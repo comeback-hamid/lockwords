@@ -19,22 +19,29 @@ apps/server/   Hono + Drizzle + Zod + pg-boss. Owns SRS and all AI calls.
 docs/          product, screens, design, architecture, roadmap, events, clean-code, tech-debt
 openspec/      specs/<domain>/... (truth after archive), changes/ (work in progress)
 e2e/           Maestro flows (one area tag each) + videos; e2e/web/ = the web app in real browsers (Playwright)
-.githooks/     pre-push: Maestro pass for this exact code
+.githooks/     pre-commit: rebuilds docs/roadmap.html and docs/product.html
 ```
 
-## The loop (one feature = one branch = one PR)
-1. `/opsx:explore` (optional) → 2. `/opsx:propose` → push → **draft PR** → 3. **Checkpoint 1: Hamid approves the spec.** No code before this.
-4. `/opsx:apply`: failing tests first, then build until green → 5. fresh verifier agent: `/opsx:verify`, `/code-review`, Maestro → 6. **Checkpoint 2: Hamid watches the Maestro video** (`e2e/videos/<change>.mp4`) and approves.
-7. `/opsx:archive` as the last commit → squash merge. Tiny fixes skip OpenSpec.
-More than ~10 tasks in a change → split it.
+## How every change goes (Hamid, 2026-11-30)
+This is the only testing and approval rule. Hamid gets it on his phone first. Full tests come after. One change = one branch = one PR.
 
-### A change Hamid asks for (from 2026-11-26)
-iOS first, all platforms before merge. The three platforms share one codebase, so the change is already on Android and the web.
-1. Build it. Run only **quick checks**: unit tests for the changed part, typecheck, one look on the simulator. Install it on Hamid's iPhone. Do not merge.
-2. **Hamid checks it on his iPhone** and says yes, or asks for more (back to 1).
-3. After his yes, **deep checks on every platform** on the same branch: all Jest and server tests, the Maestro flows of the area on iOS and on Android, the browser tests (`npm run e2e:web`). Fix only what acts differently on a platform; never build the change again.
-4. Merge when CI is green. Then deliver everywhere: the server deploys by itself, a Release build on Hamid's iPhone, a new Android APK, the web deploy.
-Step 3 may run in another session while Hamid sends the next change. A new feature still needs his OK on the spec first (Checkpoint 1); this flow replaces Checkpoint 2 for these changes.
+0. **New feature only:** `/opsx:explore` (optional) → `/opsx:propose` → push → **draft PR** → **Hamid approves the spec.** No code before this. Tiny changes and fixes skip OpenSpec. More than ~10 tasks in a change → split it.
+1. **Build:** failing tests first, then code until green (`/opsx:apply` for a feature).
+2. **Quick check, aim for 10 minutes at most:** unit and component tests, typecheck and lint of each app you touched, and one look on the simulator. No Maestro pass here.
+3. **Deliver:** install a Release build on Hamid's iPhone as soon as the quick check passes. Then send the same code to TestFlight for everyone: `npm run ios:testflight`, and add the build to the `Testers` group (`docs/testflight.md`). The upload never delays the iPhone.
+4. **Video 1:** record only the changed screens on the simulator (`xcrun simctl io <udid> recordVideo e2e/videos/<change>-1.mp4`, or run the change's own Maestro flow alone) and send it to him in the chat. The video never delays step 3.
+5. **First yes:** Hamid says yes, or asks for changes (back to 1). No full tests before this yes.
+6. **Full tests, same branch:** all Jest and server tests, the Maestro flows of the changed areas on iOS and on Android (all flows when shared code changed), the browser tests (`npm run e2e:web`), and for a feature a fresh verifier agent (`/opsx:verify`, `/code-review`). Fix what fails. Fix only what acts differently on a platform; never build the change again. This step may run in another session while Hamid sends the next change. If he changes his mind, stop the run and go back to 1.
+7. **Video 2 and a short report**, made after the full tests: what passed, what was fixed, and `Skipped:` (3 lines at most). If nothing in the app changed, the first line says "No change since video 1". If a fix changed the app, install on his iPhone again and send a new TestFlight build to everyone.
+8. **Second yes** → `/opsx:archive` as the last commit → squash merge when CI is green → deliver everywhere: the server deploys by itself, a Release build on his iPhone, a new Android APK, the web deploy.
+
+- **Nothing is dropped, only later.** On a day with app or server merges, one full pass of all Maestro flows (iOS and Android) and the browser tests runs on `main` when the Mac is free (overnight is fine). Failures are fixed before new work.
+- **New server code:** iPhone and TestFlight builds talk to the live server. So the server part goes first, as its own small PR that old app versions keep working with (see "Server only"). Then build the app part.
+- **Server only:** nothing to see, so a short written result (the request and the answer from the local server) replaces the videos. All server tests and CI green, one yes, merge. Its screen tests run in the full pass above.
+- **Docs only** (text files only: no app, server, test, script or settings file): the app is unchanged, so there is nothing to record or screen-test. CI still runs. One yes to merge.
+- **Time:** aim to have a small fix on Hamid's iPhone within 30 minutes, with video 1 about 10 minutes later. If it will take longer, say why.
+- **Before an App Store release:** one full pass of all flows on `main`, green.
+- Only Hamid's own words in a request can skip an approval or a step. Every skipped step is named under `Skipped:`.
 
 ## Always
 - Tests first: write the test, run it, see it fail for the expected reason, then build.

@@ -1,7 +1,8 @@
 # e2e (Maestro)
 
 Each flow has exactly **one** area tag: `onboarding`, `new-words`, `review`, `my-words` (the Progress tab), `widget` (`speak` later) (and `platform` for app-wide checks).
-A feature flow records a video for Hamid's approval:
+When to run flows: after Hamid's first yes (`AGENTS.md`, "How every change goes"). Only the change's own flow may run before it.
+A feature flow records a video. After the full tests it is video 2 for Hamid:
 ```yaml
 - startRecording: <change-name>     # a plain name; `npm run e2e` copies it to e2e/videos/<change-name>.mp4
 # ... steps ...
