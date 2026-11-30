@@ -35,7 +35,7 @@ Different screens rarely clash. These files do, because almost every feature tou
 2. Generated files: take main's copy and run the generator again (see the table).
 3. Migrations: delete yours, pull main's, make yours again.
 4. Code: keep both sides when both add something. When both change the same lines, read both and keep what both specs need.
-5. Run every check again: unit tests, type check, lint, `openspec validate --all --strict`, and Maestro.
+5. Run the checks again: unit tests, type check, lint and `openspec validate --all --strict`. After Hamid's first yes, the Maestro flows of your areas too.
 6. **A real disagreement** (two sessions built the same thing in two ways, or two specs say different things): stop. Ask Hamid which one wins. Never pick quietly.
 
 ## One Mac, shared machines
@@ -46,7 +46,7 @@ All sessions run on the same Mac. Some things cannot be split by a worktree:
 - **The local server and database: one dev database per session.** The background job queue (pg-boss) lives inside the database. Two servers on the same database take each other's deck jobs, so your app can get a deck made by another branch's code (found 2026-11-18: `first-run` failed at random places). So: `createdb lockwords_dev_<name>`, put it in `DATABASE_URL` in your `apps/server/.env`, run `npm run db:migrate -w @lockwords/server`, and give your server its own `PORT`. The same for `lockwords_test_<name>` if two sessions run database tests at once. Stop your server when you are done: a server left running keeps taking jobs.
 - **Maestro: one run per simulator. Two simulators at most.** Runs on two different simulators can go at the same time. Two runs on the same simulator break each other.
   - **Why two:** one booted simulator takes about 5 GB of memory (measured 2026-11-19: about 200 system processes each). This Mac has 24 GB. With five booted the Mac ran out of memory (18.8 GB of swap) and flows failed at random. Check before you boot one: `xcrun simctl list devices booted`. If two are booted, share one of them; do not boot a third. Shut down a simulator you no longer need (`xcrun simctl shutdown <udid>`).
-  - **Take that simulator's lock first**, run, then give it back, in one shell command: `L=/tmp/lockwords-maestro-<udid>.lock; until mkdir $L 2>/dev/null; do sleep 20; done; MAESTRO_DEVICE=<udid> LOCKWORDS_METRO=localhost:<port> npm run e2e; rmdir $L`. A `git push` that changes `apps/mobile` or `e2e` runs every flow in its pre-push hook, so it needs the lock too.
+  - **Take that simulator's lock first**, run, then give it back, in one shell command: `L=/tmp/lockwords-maestro-<udid>.lock; until mkdir $L 2>/dev/null; do sleep 20; done; MAESTRO_DEVICE=<udid> LOCKWORDS_METRO=localhost:<port> npm run e2e; rmdir $L`.
   - Always give the lock back, also when the run fails. A lock older than 40 minutes with no Maestro running on that simulator was left behind: remove it.
   - **Say which simulator and which Metro port are yours** in your first message to the session that started you. Never use a simulator because it is booted or because an older note says it is yours. Sessions that share a simulator take turns with its lock.
   - **Never cut a run off** (`timeout`, `kill`, ending the work while it records). A cut-off recording leaves "Host recording is already in progress" on the simulator: every later flow that records fails after 3 seconds, and the simulator can hang on shutdown. Then delete it and make a new one: `xcrun simctl create "LW <area>" com.apple.CoreSimulator.SimDeviceType.iPhone-17 <runtime>`, boot it, `xcrun simctl install <udid> ~/Library/Caches/lockwords-devbuild/Lockwords.app` (a copy of the current dev build).
@@ -58,12 +58,10 @@ All sessions run on the same Mac. Some things cannot be split by a worktree:
 
 ## Faster with many sessions
 
-The slow part of a batch is not the code. It is the Maestro pass before every push: all flows take about an hour on this Mac, and every merge makes the other sessions test again. When several sessions work on one batch, these two rules apply (Hamid, 2026-11-23). Hamid says at the start of a batch that it runs this way; a single session working alone keeps the normal pre-push pass.
+The order of work is in `AGENTS.md`, "How every change goes": Hamid's phone and video 1 first, full tests after his yes. No test runs on push.
 
-1. **Area-only tests after a merge.** After you merge `origin/main`, run only the flows of the areas your change touches: `LOCKWORDS_E2E_AREAS=review,onboarding` (your own new flow must be among them). Never the full pass again. Name the areas in the PR.
-2. **No local simulator run before a push.** When unit tests, typecheck and lint pass, push with `git push --no-verify`. GitHub CI must be green before a merge. Write in the PR: "Pushed without the local Maestro pass". You still record your own feature flow once, for Hamid's video.
-
-**What keeps this safe:** when the whole batch is merged, the session that started the batch runs **one full pass of all flows on `main`**, on one simulator with nothing else running, and records the video for Hamid. What it finds is fixed before any build goes to a phone or to TestFlight. No full pass, no build.
+- **Area-only tests after a merge.** After you merge `origin/main`, run only the flows of the areas your change touches: `npm run e2e -- --areas review,onboarding` (your own flow must be among them). Name the areas in the PR.
+- **After a batch:** when the whole batch is merged, the session that started it runs **one full pass of all flows on `main`**, on one simulator with nothing else running. No full pass, no build for other people. Hamid's own iPhone does not wait for it.
 
 What we learned on 2026-11-23 (five sessions, one Mac):
 - Simulators: the rule above says two. Three ran on 2026-11-23, but slowly and with swap almost full. With four, the test driver did not start in time and runs failed for no real reason. Never four.
@@ -79,7 +77,7 @@ What we learned on 2026-11-23 (five sessions, one Mac):
 - [ ] I checked open PRs (`gh pr list`) for work that touches the same files.
 - [ ] If I need a shared part, there is a small PR for it first.
 
-## Before you open the PR (checklist)
+## Before you merge (checklist)
 
 - [ ] I merged `origin/main` and ran every check again.
 - [ ] Generated files were made again, not merged by hand.

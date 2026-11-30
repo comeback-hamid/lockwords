@@ -278,12 +278,13 @@ footer p { color: var(--muted); font-size: 14.5px; margin: 6px 0; }
     <h1>Building Lockwords,<br>the AI-native way</h1>
     <p class="lead">One repo is the truth. Hamid decides <strong>what</strong> and what "done" means. Agents build, test and check. Fatima keeps the code clean. We ship a small piece almost every day. Rules here are settled.</p>
     <div class="oneliner">
-      <span class="chip">Spec in a draft PR</span><span class="arrow">→</span>
-      <span class="chip">Tests first</span><span class="arrow">→</span>
-      <span class="chip">Agent builds</span><span class="arrow">→</span>
-      <span class="chip">Fresh agent + CI check</span><span class="arrow">→</span>
-      <span class="chip">Video approval</span><span class="arrow">→</span>
-      <span class="chip">Archive + merge</span>
+      <span class="chip">Spec (new feature)</span><span class="arrow">→</span>
+      <span class="chip">Build + quick check</span><span class="arrow">→</span>
+      <span class="chip">iPhone + video 1</span><span class="arrow">→</span>
+      <span class="chip">First yes</span><span class="arrow">→</span>
+      <span class="chip">Full tests</span><span class="arrow">→</span>
+      <span class="chip">Video 2 + second yes</span><span class="arrow">→</span>
+      <span class="chip">Merge</span>
     </div>
   </div>
 </header>
@@ -360,7 +361,7 @@ footer p { color: var(--muted); font-size: 14.5px; margin: 6px 0; }
   specs/&lt;domain&gt;/mobile/spec.md   <span class="c"># screens, flows</span>
   specs/&lt;domain&gt;/widget/spec.md   <span class="c"># widget only</span>
   changes/  config.yaml
-<span class="d">.githooks/</span>pre-push    <span class="c"># needs a Maestro pass</span>
+<span class="d">.githooks/</span>pre-commit  <span class="c"># rebuilds HTML docs</span>
 <span class="d">.claude/</span>settings.json <span class="c"># hooks + shared plugins</span>
 AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
       <div class="table-wrap" style="align-self:start">
@@ -426,17 +427,17 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
   <!-- 4 LOOP -->
   <section id="loop">
     <div class="sec-head"><span class="num">04</span><h2>The daily loop</h2></div>
-    <p class="sub">One feature = one branch = <strong>one PR with two checkpoints</strong>. About a day of work; more than ~10 tasks → split it. Tiny fixes skip OpenSpec.</p>
+    <p class="sub">One feature = one branch = <strong>one PR</strong>. Hamid gets it on his phone first; full tests come after. A new feature needs an approved spec first. Tiny fixes skip OpenSpec. The exact rule is in <code>AGENTS.md</code>.</p>
     <div class="loop">
-      <div class="step"><div class="n" style="background:var(--muted)">1</div><span class="cmd">/opsx:explore</span><b>Think</b><p>Optional.</p><span class="who a">Agent + you</span></div>
-      <div class="step"><div class="n" style="background:var(--accent)">2</div><span class="cmd">/opsx:propose</span><b>Draft</b><p>Proposal, delta specs, design, tasks. Push → <strong>draft PR</strong>.</p><span class="who a">Agent</span></div>
-      <div class="step human"><div class="n" style="background:var(--blue)">3</div><span class="cmd">checkpoint 1</span><b>Approve spec</b><p>Hamid + Fatima review the scenarios in the PR. No code before this.</p><span class="who h">You</span></div>
-      <div class="step"><div class="n" style="background:var(--accent)">4</div><span class="cmd">/opsx:apply</span><b>Tests, then code</b><p>Failing tests first, then build until green. Same branch.</p><span class="who a">Agent</span></div>
-      <div class="step"><div class="n" style="background:var(--green)">5</div><span class="cmd">verify</span><b>Check</b><p>Fresh agent + Maestro + CI (section 7). Maestro <strong>records a video</strong> of the feature.</p><span class="who a">Agent + CI</span></div>
-      <div class="step human"><div class="n" style="background:var(--blue)">6</div><span class="cmd">checkpoint 2</span><b>Watch + approve</b><p>The agent sends Hamid the Maestro video. Hamid approves or asks for changes. Phone / TestFlight, designer or payment sandbox when needed.</p><span class="who h">You</span></div>
-      <div class="step"><div class="n" style="background:var(--accent)">7</div><span class="cmd">/opsx:archive</span><b>Merge</b><p>Archive as the last commit, PR ready, squash merge.</p><span class="who a">Agent → you merge</span></div>
+      <div class="step"><div class="n" style="background:var(--accent)">1</div><span class="cmd">/opsx:propose</span><b>Spec</b><p>New feature only. Draft PR. No code before Hamid approves it.</p><span class="who a">Agent + you</span></div>
+      <div class="step"><div class="n" style="background:var(--accent)">2</div><span class="cmd">/opsx:apply</span><b>Build</b><p>Failing tests first, then code. Quick check, aim for 10 minutes at most.</p><span class="who a">Agent</span></div>
+      <div class="step"><div class="n" style="background:var(--accent)">3</div><span class="cmd">deliver</span><b>iPhone + video 1</b><p>Install on Hamid's iPhone, then send a short video of the changed screens.</p><span class="who a">Agent</span></div>
+      <div class="step human"><div class="n" style="background:var(--blue)">4</div><span class="cmd">first yes</span><b>Try it</b><p>Hamid says yes, or asks for changes. No full tests before this.</p><span class="who h">You</span></div>
+      <div class="step"><div class="n" style="background:var(--green)">5</div><span class="cmd">full tests</span><b>Check</b><p>All unit tests, Maestro areas on iOS and Android, browser tests, fresh verifier agent.</p><span class="who a">Agent + CI</span></div>
+      <div class="step human"><div class="n" style="background:var(--blue)">6</div><span class="cmd">second yes</span><b>Watch + approve</b><p>Video 2 and a short report with "Skipped:".</p><span class="who h">You</span></div>
+      <div class="step"><div class="n" style="background:var(--accent)">7</div><span class="cmd">/opsx:archive</span><b>Merge</b><p>Squash merge when CI is green, then deliver everywhere.</p><span class="who a">Agent</span></div>
     </div>
-    <div class="callout"><strong>Video for every feature.</strong> The feature's Maestro flow uses <code>startRecording</code> / <code>stopRecording</code> and saves <code>e2e/videos/&lt;change-name&gt;.mp4</code>. The agent sends the video to Hamid and links it in the PR. No approval of the video, no merge.</div>
+    <div class="callout"><strong>Two videos.</strong> Video 1 comes right after the iPhone install and before the full tests. Video 2 comes after them. No second yes, no merge. Server-only changes show a written result instead; docs-only changes need one yes.</div>
     <div class="callout"><strong>Exception:</strong> a check that only works after the production deploy (live payment, App Store) → merge without archiving, then one tiny archive PR after the check.</div>
     <h3 style="margin:32px 0 12px; font-size:18px">tasks.md shape</h3>
     <div class="grid g2">
@@ -448,11 +449,12 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
 - [ ] 2.1 Tests first: Jest … see them fail
 - [ ] 2.2 Maestro first: flow (area <span class="d">review</span>) … fails
 - [ ] 2.3 Build screens. Jest, typecheck, lint pass
-- [ ] 2.4 Commit, <span class="d">npm run e2e -- --areas review</span> passes
 <span class="d">## 3. Docs</span>
 - [ ] 3.1 product.md / screens.md / events.md
-<span class="d">## 4. Rollout</span>
-- [ ] 4.1 After deploy: real call, timing, result
+<span class="d">## 4. Full tests</span> (after the first yes)
+- [ ] 4.1 <span class="d">npm run e2e -- --areas review</span>, video 2
+<span class="d">## 5. Rollout</span>
+- [ ] 5.1 After deploy: real call, timing, result
          written here</pre>
       <div class="grid" style="gap:16px">
         <div class="card"><h3>Honest "Not done:" notes</h3><p>A skipped part is written inside the task with its reason, e.g. <em>"Not done: Figma check, the Figma connection needed sign-in."</em> No silent gaps.</p></div>
@@ -498,7 +500,7 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
           <tr><td>Component (app)</td><td>Each screen in every state: loading, empty, error, locked</td><td>Jest + React Native Testing Library, API mocked</td><td>Every commit + CI</td></tr>
           <tr><td>Analytics</td><td>Missing or wrong events</td><td>Jest: each event in <code>events.md</code> fires</td><td>Every commit</td></tr>
           <tr class="grp"><td colspan="4">On the device</td></tr>
-          <tr><td>Maestro flows</td><td>Real flows: onboarding → deck → review → Use it</td><td><code>npm run e2e -- --areas …</code>; seed helper sets up state</td><td>Before every app push (pre-push hook). Each feature flow records a video for approval.</td></tr>
+          <tr><td>Maestro flows</td><td>Real flows: onboarding → deck → review → Use it</td><td><code>npm run e2e -- --areas …</code>; seed helper sets up state</td><td>After Hamid's first yes. Each feature flow records a video (video 2).</td></tr>
           <tr><td>Widget</td><td>The lock screen shows today's words</td><td>Maestro + screenshot, iOS simulator</td><td>Widget changes</td></tr>
           <tr><td>Design check</td><td>Screen doesn't match Figma</td><td><code>figma-design-extract</code> before, <code>design-fidelity-verify</code> after: layout values, not pixels</td><td>Every UI change</td></tr>
           <tr><td>Accessibility</td><td>Missing labels, small taps, large text breaks</td><td>ESLint a11y + one large-text flow</td><td>Every UI change</td></tr>
@@ -524,19 +526,15 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
       <div class="rung"><span class="big">1</span><div><h3>Spec check</h3><p>Checkpoint 1: are the scenarios clear and testable?</p></div><span class="tag">Draft PR</span></div>
       <div class="rung"><span class="big">2</span><div><h3>Self-check</h3><p>Builder runs tests, typecheck, lint. The <code>Stop</code> hook won't let it stop on red.</p></div><span class="tag">Builder</span></div>
       <div class="rung"><span class="big">3</span><div><h3>Fresh verifier</h3><p>A new agent runs <code>/opsx:verify</code>, <code>/code-review</code> (reads code around the diff) and the Maestro areas. Reports bugs with screenshots.</p></div><span class="tag">Separate agent</span></div>
-      <div class="rung"><span class="big">4</span><div><h3>Pre-push + CI</h3><p>Pre-push: an iOS Maestro pass for this exact code. CI: unit, integration, typecheck, lint, <code>openspec validate --strict</code>, security.</p></div><span class="tag">Automatic</span></div>
-      <div class="rung"><span class="big">5</span><div><h3>Video + real check</h3><p>Checkpoint 2: Hamid watches the Maestro video and approves; phone or TestFlight when needed.</p></div><span class="tag">Human</span></div>
+      <div class="rung"><span class="big">4</span><div><h3>Full tests + CI</h3><p>After the first yes: Maestro areas on iOS and Android, browser tests. CI: unit, integration, typecheck, lint, <code>openspec validate --strict</code>, security.</p></div><span class="tag">Automatic</span></div>
+      <div class="rung"><span class="big">5</span><div><h3>Video + real check</h3><p>Second yes: Hamid watches video 2 and reads the short report.</p></div><span class="tag">Human</span></div>
     </div>
     <div class="cycle-back" style="margin-top:14px">↺ Verifier finds bugs → builder adds a failing test per bug → fixes → re-check. <strong>Max 3 rounds</strong>, then ask a human: the spec is probably unclear.</div>
     <div class="callout">Weekly: a clean-code pass on the whole repo (Fatima, or an agent she asks). Findings go to <code>clean-code.md</code> or <code>tech-debt.md</code>.</div>
 
     <h3 style="margin:32px 0 12px; font-size:18px">Many agents at once: stay fast</h3>
-    <p style="margin:0 0 14px">On one Mac the slow part is not the code. It is the Maestro pass before every push: all flows take about an hour, and every merge makes the other sessions test again. When several sessions work on one batch, these two rules apply (Hamid, 2026-11-23). Hamid says at the start of a batch that it runs this way.</p>
-    <div class="grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px">
-      <div class="card"><h3>1 · Area-only tests after a merge</h3><p>After a session merges <code>origin/main</code>, it runs only the flows of the areas its change touches: <code>LOCKWORDS_E2E_AREAS=review,onboarding</code> (its own new flow is among them). Never the full pass again. The PR names the areas it ran.</p></div>
-      <div class="card"><h3>2 · No local simulator run before a push</h3><p>Unit tests, typecheck and lint pass → <code>git push --no-verify</code>. GitHub CI must be green before a merge. The PR says: "Pushed without the local Maestro pass". A feature still records its own flow once, for the video.</p></div>
-    </div>
-    <div class="callout warn" style="margin-top:14px"><strong>What keeps this safe.</strong> When the whole batch is merged, <strong>one full pass of all flows runs on <code>main</code></strong>, on one simulator with nothing else running, and it records the video for Hamid. What it finds is fixed before any build goes to a phone or to TestFlight. No full pass, no build. A single session working alone keeps the normal pre-push pass.</div>
+    <div class="callout">After a session merges <code>origin/main</code>, it runs only the flows of the areas its change touches. No test runs on push.</div>
+    <div class="callout warn" style="margin-top:14px"><strong>After a batch:</strong> one full pass of all flows on <code>main</code>, on one simulator with nothing else running. No full pass, no build for other people. Hamid's own iPhone does not wait for it.</div>
     <div class="callout">More in <code>docs/parallel-work.md</code> ("Faster with many sessions"): how many simulators this Mac can run, and how to tell a real failure from a busy machine.</div>
   </section>
 
@@ -586,7 +584,7 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
     <div class="grid g3">
       <div class="card"><div class="icon i-orange">↻</div><h3>Updates</h3><p>Expo EAS Update sends JS fixes the same day. Store releases only for native changes (widget, new native package).</p></div>
       <div class="card"><div class="icon i-orange">⚑</div><h3>Feature flags</h3><p>PostHog. Unfinished work hidden. Safe default = off. Delete a flag at 100%.</p></div>
-      <div class="card"><div class="icon i-orange">✈</div><h3>TestFlight per feature</h3><p>Built on GitHub Actions from the branch, so checkpoint 2 happens before merge.</p></div>
+      <div class="card"><div class="icon i-orange">✈</div><h3>TestFlight per feature</h3><p>Planned: built on GitHub Actions from the branch. Today builds are made on the Mac.</p></div>
       <div class="card"><div class="icon i-green">⬆</div><h3>Add-only migrations</h3><p>Only add tables and columns. Drop or rename in a later deploy, so a rollback always works.</p></div>
       <div class="card"><div class="icon i-green">♥</div><h3>Health check + rollback</h3><p>Deploy → migrate → <code>GET /health</code> for 60 s → back to the old version if it fails.</p></div>
       <div class="card"><div class="icon i-green">✓</div><h3>Builds check themselves</h3><p>Release build fails if the API address or the RevenueCat key is missing or wrong, and checks the final app contains them.</p></div>
@@ -609,7 +607,7 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
     <div class="sec-head"><span class="num">12</span><h2>Start here</h2></div>
     <p class="sub">In this order. Steps 1–3 are setup; 4 is the riskiest part, so it comes first among features.</p>
     <div class="ladder">
-      <div class="rung"><span class="big">1</span><div><h3>Repo skeleton</h3><p>AGENTS.md, app CLAUDE.md files, <code>openspec/config.yaml</code>, <code>.githooks/pre-push</code>, e2e runner, server layers + <code>llm/</code>. <code>product.md</code> from LOCKWORDS-V1.md.</p></div><span class="tag">Day 1</span></div>
+      <div class="rung"><span class="big">1</span><div><h3>Repo skeleton</h3><p>AGENTS.md, app CLAUDE.md files, <code>openspec/config.yaml</code>, git hooks, e2e runner, server layers + <code>llm/</code>. <code>product.md</code> from LOCKWORDS-V1.md.</p></div><span class="tag">Day 1</span></div>
       <div class="rung"><span class="big">2</span><div><h3>Hooks, CI</h3><p>Claude hooks in <code>.claude/settings.json</code>. CI for both apps. Three databases.</p></div><span class="tag">Day 1–2</span></div>
       <div class="rung"><span class="big">3</span><div><h3>DigitalOcean + login + dev build</h3><p>App Platform server, managed Postgres, Spaces. Supabase Auth: guest, Apple, Google, email code; the server checks its token. Dev builds on the simulator.</p></div><span class="tag">Day 2–3</span></div>
       <div class="rung"><span class="big">4</span><div><h3>Widget spike</h3><p>One word from the server on the iPhone lock screen. If this fails, everything else waits.</p></div><span class="tag">Day 3–4</span></div>
@@ -622,7 +620,7 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
 
 <footer>
   <div class="wrap">
-    <p class="summary">Spec in a draft PR <em>→</em> tests first <em>→</em> agent builds <em>→</em> fresh agent, Maestro and CI check <em>→</em> video approval <em>→</em> archive and merge. <em>Every day.</em></p>
+    <p class="summary">Build <em>→</em> quick check <em>→</em> iPhone and video 1 <em>→</em> first yes <em>→</em> full tests <em>→</em> video 2 and second yes <em>→</em> merge. <em>Every day.</em></p>
     <p>Sources: <code>LOCKWORDS-V1.md</code> (product) · <code>ai-native-process.html</code> (general guide)</p>
     <p>To confirm with Fatima: code vocabulary list.</p>
   </div>
