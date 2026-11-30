@@ -61,7 +61,7 @@ All sessions run on the same Mac. Some things cannot be split by a worktree:
 The order of work is in `AGENTS.md`, "How every change goes": Hamid's phone and video 1 first, full tests after his yes. No test runs on push.
 
 - **Area-only tests after a merge.** After you merge `origin/main`, run only the flows of the areas your change touches: `npm run e2e -- --areas review,onboarding` (your own flow must be among them). Name the areas in the PR.
-- **After a batch:** when the whole batch is merged, the session that started it runs **one full pass of all flows on `main`**, on one simulator with nothing else running. No full pass, no build for other people. Hamid's own iPhone does not wait for it.
+- **The full pass** (`AGENTS.md`, "Nothing is dropped, only later"): after a batch, the session that started it runs all flows on `main`, one simulator per platform, with nothing else running. TestFlight builds do not wait for it.
 
 What we learned on 2026-11-23 (five sessions, one Mac):
 - Simulators: the rule above says two. Three ran on 2026-11-23, but slowly and with swap almost full. With four, the test driver did not start in time and runs failed for no real reason. Never four.

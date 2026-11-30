@@ -11,6 +11,8 @@ It finds the last build number in App Store Connect and adds 1. It makes `ios/` 
 - The **internal group** (`dailydoses`, App Store Connect users) gets every build by itself, with no review.
 - The **external group** (`Testers`, public link https://testflight.apple.com/join/zA1FzKME) gets a build only when one is added to it. The first build of each version goes through Apple's beta review (usually less than a day).
 
+**Every change goes to both groups** (Hamid, 2026-11-30): after the quick check, and again after the full tests if the app changed. See `AGENTS.md`, "How every change goes".
+
 A change in app code only (no native change) will later reach phones by Expo update with no new build. That needs `expo-updates` in one build first; it is not in the app yet.
 
 ## The Apple account

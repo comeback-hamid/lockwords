@@ -431,13 +431,13 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
     <div class="loop">
       <div class="step"><div class="n" style="background:var(--accent)">1</div><span class="cmd">/opsx:propose</span><b>Spec</b><p>New feature only. Draft PR. No code before Hamid approves it.</p><span class="who a">Agent + you</span></div>
       <div class="step"><div class="n" style="background:var(--accent)">2</div><span class="cmd">/opsx:apply</span><b>Build</b><p>Failing tests first, then code. Quick check, aim for 10 minutes at most.</p><span class="who a">Agent</span></div>
-      <div class="step"><div class="n" style="background:var(--accent)">3</div><span class="cmd">deliver</span><b>iPhone + video 1</b><p>Install on Hamid's iPhone, then send a short video of the changed screens.</p><span class="who a">Agent</span></div>
+      <div class="step"><div class="n" style="background:var(--accent)">3</div><span class="cmd">deliver</span><b>iPhone + video 1</b><p>Install on Hamid's iPhone, send it to TestFlight for everyone, and send a short video of the changed screens.</p><span class="who a">Agent</span></div>
       <div class="step human"><div class="n" style="background:var(--blue)">4</div><span class="cmd">first yes</span><b>Try it</b><p>Hamid says yes, or asks for changes. No full tests before this.</p><span class="who h">You</span></div>
       <div class="step"><div class="n" style="background:var(--green)">5</div><span class="cmd">full tests</span><b>Check</b><p>All unit tests, Maestro areas on iOS and Android, browser tests, fresh verifier agent.</p><span class="who a">Agent + CI</span></div>
       <div class="step human"><div class="n" style="background:var(--blue)">6</div><span class="cmd">second yes</span><b>Watch + approve</b><p>Video 2 and a short report with "Skipped:".</p><span class="who h">You</span></div>
       <div class="step"><div class="n" style="background:var(--accent)">7</div><span class="cmd">/opsx:archive</span><b>Merge</b><p>Squash merge when CI is green, then deliver everywhere.</p><span class="who a">Agent</span></div>
     </div>
-    <div class="callout"><strong>Two videos.</strong> Video 1 comes right after the iPhone install and before the full tests. Video 2 comes after them. No second yes, no merge. Server-only changes show a written result instead; docs-only changes need one yes.</div>
+    <div class="callout"><strong>Two videos.</strong> Video 1 comes right after the iPhone install and before the full tests. Video 2 comes after them. No second yes, no merge. Server-only changes show a written result and need one yes. Docs-only changes (text files only) need one yes.</div>
     <div class="callout"><strong>Exception:</strong> a check that only works after the production deploy (live payment, App Store) → merge without archiving, then one tiny archive PR after the check.</div>
     <h3 style="margin:32px 0 12px; font-size:18px">tasks.md shape</h3>
     <div class="grid g2">
@@ -534,7 +534,7 @@ AGENTS.md  CLAUDE.md (@AGENTS.md)</pre>
 
     <h3 style="margin:32px 0 12px; font-size:18px">Many agents at once: stay fast</h3>
     <div class="callout">After a session merges <code>origin/main</code>, it runs only the flows of the areas its change touches. No test runs on push.</div>
-    <div class="callout warn" style="margin-top:14px"><strong>After a batch:</strong> one full pass of all flows on <code>main</code>, on one simulator with nothing else running. No full pass, no build for other people. Hamid's own iPhone does not wait for it.</div>
+    <div class="callout warn" style="margin-top:14px"><strong>Nothing is dropped, only later:</strong> on a day with app or server merges, one full pass of all flows and the browser tests runs on <code>main</code> when the Mac is free. TestFlight builds do not wait for it.</div>
     <div class="callout">More in <code>docs/parallel-work.md</code> ("Faster with many sessions"): how many simulators this Mac can run, and how to tell a real failure from a busy machine.</div>
   </section>
 
