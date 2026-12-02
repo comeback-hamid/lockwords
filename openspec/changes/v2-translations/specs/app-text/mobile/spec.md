@@ -20,7 +20,15 @@ The app SHALL show its own texts in the learner's own language when their level 
 - **THEN** the page changes language at once, and the choice is saved to the profile
 
 ### Requirement: Twenty languages, made ahead of time and checked
-The app SHALL carry a file for each of these languages with every key of `en.json`: Persian, Arabic, Turkish, Spanish, Portuguese (Brazil), French, German, Italian, Russian, Ukrainian, Polish, Hindi, Urdu, Bengali, Indonesian, Vietnamese, Thai, Chinese (Simplified), Japanese, Korean. A count uses the language's own plural forms. A check SHALL fail when a file has a missing key, a `{slot}` that differs from the English text, a missing plural form, a lost "Lockwords" or "Kai", a short label much longer than the English one, or a text made from an older English text.
+The app SHALL carry a file with every key of `en.json` for each of the 20 languages of `src/i18n/languages.json`. A count uses the language's own plural forms. A check SHALL fail when a file breaks a rule.
+
+#### Scenario: The languages
+- **WHEN** the list of languages is read
+- **THEN** it is Persian, Arabic, Turkish, Spanish, Portuguese (Brazil), French, German, Italian, Russian, Ukrainian, Polish, Hindi, Urdu, Bengali, Indonesian, Vietnamese, Thai, Chinese (Simplified), Japanese, Korean
+
+#### Scenario: What the check catches
+- **WHEN** a file has a `{slot}` that differs from the English text, a missing plural form, a lost "Lockwords" or "Kai", a short label much longer than the English one, or a text made from an older English text
+- **THEN** the check fails and names the key
 
 #### Scenario: A new key with no translation
 - **WHEN** a developer adds a key to `en.json` and does not run the translation script
