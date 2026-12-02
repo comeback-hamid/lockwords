@@ -1,6 +1,7 @@
 # Lockwords: rules for every agent
 
 Lockwords is a minimal flashcard app for any language: personal decks made by chatting with Kai, fast-swipe review (spaced repetition), hard words on the lock screen, and Use it. v1 tabs: New words · Review · Progress. Speak comes after v1.
+**V2 is being built on the branch `v2`** (a plan for the next 1,000 words; tabs Decks · Review · Profile). On that branch read `docs/v2/README.md` first: it changes the branch rule and, by Hamid's words of 2026-12-02, the approval steps until the whole V2 is on his iPhone.
 Hamid decides **what** to build and what **done** means. Agents build, test and check. Fatima keeps the code clean.
 
 ## Read first
@@ -80,8 +81,10 @@ Code says → users see. Never mix them.
 | `review` | Review |
 | `kai` | Kai |
 | `stage` (0 = new, 1–5) | level square |
-| `known` (swiped up) | I know it |
-| `useIt` | Use it |
+| `known` (swiped up) | Too easy (V2; the word is replaced) |
+| `useIt` | Make a sentence (V2) |
+| `plan` | your plan (Decks tab) |
+| `check` (quick check) | a test card in the round |
 | `talk` (Speak session) | talk |
 | `wordBank` | My words |
 

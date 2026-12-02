@@ -10,7 +10,7 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | File | What it is |
 |---|---|
 | `docs/product.md` | This file. What is decided. Read it first. |
-| `docs/screens.md` | Every Figma screen with a direct link. Figma: https://www.figma.com/design/HSABWihDUDlsVz85aixHiT |
+| `docs/screens.md` | Every Figma screen with a direct link. Figma V2: https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
 | `docs/dev-guide.html` | How we build: stack, repo, agent rules, tests, daily loop, ship. |
 | `docs/design/CHARACTER.html` | **Kai** spec + reference renderer. Data copied to `apps/mobile/src/kai/character-spec.json`. |
 | `apps/mobile/assets/kai/` | 7 still SVG poses of Kai (widgets, places with no animation). |
@@ -20,6 +20,8 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | `docs/product-review.md` | The Review page in detail (card round, swipes, Use it). The onboarding practice reuses it. |
 
 ---
+
+> **This is the V2 product doc** (branch `v2`, Hamid, 2026-12-02): a plan for the next 1,000 words, tabs Decks · Review · Profile. Lines marked "V2" win over older lines in the same section. How V2 is built: `docs/v2/README.md`. The live V1 app is described by this file on `main`.
 
 ## 1. Problem
 People learn new words, then **forget** them. They don't open study apps every day. And the words they do remember, they **can't use** when they speak or write.
@@ -37,23 +39,26 @@ Lockwords fixes both, in this order:
 - Beginners get simple, concrete words with translations. Higher levels get phrases and collocations, and meanings in the target language.
 
 ## 3. Core idea
-A **minimal flashcard app for any language**.
-- **Kai** (our pixel character) makes **personal decks** with you in a chat.
-- You review with **fast swipes**: → Easy · ← Hard · ↑ I know it.
+A **minimal flashcard app that gives you a plan for your next 1,000 words**. (V2, decided by Hamid 2026-12-02. V1 was: the learner makes decks with Kai.)
+- **A plan made for you.** About 40 decks, picked from a ready template for your level and goal, then tailored by **Kai** (our pixel character) in a short chat.
+- You review with **fast swipes**: → Got it · ← Hard · ↑ Too easy.
 - Your **hard words live on your lock screen**.
-- **Use it** turns known words into words you can use. (**Speak**, voice talks with Kai, comes after v1.)
+- **Quick checks** inside the round test the words you called easy.
+- **Make a sentence** turns known words into words you can use. (**Speak**, voice talks with Kai, comes later.)
+- You can still make your own deck, add single words and change the plan: tap Kai on the Decks tab.
 
-**The key lesson from ~214,000 competitor reviews:** we win or lose on **trust**. Wrong AI words, lost cards and paywall tricks kill these apps. The widget brings people in. Decks, review and practice make them stay and pay.
+**The key lesson from ~214,000 competitor reviews:** we win or lose on **trust**. Wrong AI words, lost cards and paywall tricks kill these apps. The widget brings people in. The plan, review and practice make them stay and pay.
 
 ## 4. Rules that never change
 1. **Minimal.** Few buttons. One green primary button per screen.
-2. **Swipes always mean the same thing:** → Easy · ← Hard · ↑ I know it. Tap flips the card.
-3. **Personal.** Every deck fits level, goal and interests: about 25% easy, 50% at their level and new, 25% a stretch. Every word has a sound button.
+2. **Swipes always mean the same thing:** → Got it (you see it less) · ← Hard (you see it more, and it goes to the lock screen) · ↑ Too easy (it leaves the deck and a harder word takes its place). Tap flips the card.
+3. **Personal and practical.** The plan fits level and goal. We teach language people use: phrases, phrasal verbs, collocations and useful expressions, not rare words. Every word has a sound button.
 4. **SRS under everything.** The server owns the SRS rules. The app never decides them.
-5. **Quality first.** Every AI card is checked before it is saved. Say "made for you", not "AI".
+5. **Quality first.** Every template is written by the strongest model and judged by two more before it is used. Every AI card is checked before it is saved. Say "made for you", not "AI".
 6. **Honest pricing.** The price is shown up front. Free limits never get tighter after launch. Cancel takes 2 taps.
 7. **No lost cards.** Sync never deletes cards.
 8. **Kai is our own character.** Never use another company's mascot.
+9. **The level is always respected.** A0 gets no idioms. A learner's own language is used where they cannot read the learned one yet (see 7.6).
 
 ## 5. Goals
 - **Launch:** v1 in about **one week** (target: 2026-11-23). App Store submission + web app.
@@ -66,6 +71,7 @@ A **minimal flashcard app for any language**.
 ---
 
 ## 6. v1 scope
+**V2 note:** the table below is the V1 scope. V2 changes are in sections 3, 4 and 7. Still not in V2: Speak, photo or link → deck, offline review, dark mode, answering on the widget.
 
 | In v1 | Not in v1 (later) |
 |---|---|
@@ -88,19 +94,27 @@ A **minimal flashcard app for any language**.
 ## 7. How it works (big picture)
 Screen details are in Figma. Behavior details go in `openspec/` when we build each feature.
 
-### 7.1 Onboarding (Figma page "Onboarding")
-1. **Languages:** what you want to learn (any language, "Other" = type it) → what language you speak.
-2. **Welcome:** the lock-screen hook.
+### 7.1 Onboarding (Figma page "Onboarding", V2 file)
+1. **Intro cards (4, with dots, swipe or Next):** Kai says welcome → your words on your lock screen → decks made for you → review by swiping. Card 4 is a moving flashcard (see `docs/v2/behavior.md`).
+2. **Languages:** what you want to learn (any language, "Other" = type it) → what language you speak.
 3. **Level:** self-rated (Brand new → Advanced). "Brand new" skips the word test.
 4. **Word test (3 pages):** tap the words you know → **Your estimate** (one big number).
-5. **Goal** and **Interests.**
-6. **Chat with Kai:** your name → chat language → Kai explains what it does → pick a deck idea (or type your own) → Kai makes the **first deck of 10 words**.
-7. **Practice** the 10 words → **Use it** with one word → **hard words go to your lock screen**.
-8. **Trial reminder** → **Paywall.**
-- The paywall is **soft**: closing it starts the free plan. It comes back only when the user hits a limit.
-- No sign-in during onboarding. The user starts as a guest.
+5. **Goal.** A new row "Pass an exam" leads to **Which exam?** (IELTS, TOEFL, GRE, Cambridge, Other). No interests page.
+6. **Words a day:** 5, 10 or 15. It can be changed in Profile.
+7. **Chat with Kai:** your name → **2 to 4 short questions** about the goal (Kai decides how many): the job or what they study, a date they must be ready for and what they want to be by then (only for exam, travel, moving and work goals), and what they want to learn first. Tap options only when most people would pick one; open questions have none. Kai uses the strongest model here. Kai does not ask for or discuss the level.
+8. **Making your plan:** a box in the chat with 4 or 5 steps. The server picks the best template for the level and goal and tailors it. **The first deck is the most personal one:** what the learner asked for, at their level. If they asked for nothing, the template is used as it is.
+9. **Your plan is ready:** a box in the chat with the plan's numbers (decks, words, words a day), the first deck, and "Show the plan". No typing from here.
+10. **The plan pop-up** (the Decks tab look): only an X to close, and "Let's practice your first deck".
+11. **First round:** 10 words of the first deck, full screen, with a 5-step tutorial on the first card (tap, Hard, Got it, Too easy, Undo) and exactly 2 quick checks.
+12. **Review home.** Onboarding ends here.
+- **No paywall and no trial screens in V2.** Everything is free for now; what becomes Pro is decided later.
+- **No widget setup in onboarding** (the learner would have to leave the app). A card on Review home asks for it, and Profile has a fixed row.
+- No sign-in during onboarding. The learner starts as a guest.
+- Only learners of **English** get a ready template in this version. For every other learned language the plan is made by the model for that learner, behind the same screens.
 
-### 7.2 Tabs: New words · Review · Progress
+### 7.2 Tabs: Decks · Review · Profile
+**Changed 2026-12-02 (V2, Hamid):** three tabs, **Decks** on the left, **Review** in the middle as the main tab, **Profile** on the right. There is no New words tab and no Progress tab. Kai's chat opens from a round Kai button that floats on the Decks tab.
+
 **Changed 2026-11-16:** v1 has no Speak tab. **My words moves into the tab bar** in Speak's place, as the **Progress** tab (chart icon, `Icon/24/graph`). There is no My words button in the top bar any more. Speak comes back as a tab in a later version.
 
 **Fonts for every language** (decided 2026-11-25, Hamid): Latin text uses Mona Sans. The Arabic script (Persian, Arabic, Urdu) uses **Vazirmatn** at the same weights. Every other script (Russian, Greek, Chinese, Japanese, Korean, Hebrew, Hindi, Thai and more) uses the phone's own font for that script at the same weight. One rule in code: `apps/mobile/src/theme/script-font.ts`.
@@ -112,7 +126,19 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 - **The text box grows** with its text up to six lines, then scrolls inside.
 - The red dot on the Review tab (new words wait there) is a small dot on the icon.
 
-**New words (Figma page "New words"):** one ongoing **chat with Kai**. **Changed 2026-11-17** (Hamid's voice note and answers).
+**Decks (Figma page "Decks"):** the learner's plan.
+- **Top band (green):** "Your next 1,000 words", the count ("360 of 1,000 words"), a progress bar, and **one sentence for this learner** from their goal ("Ready for your interview on 20 January.", "You can reach A2.", "You will talk with your family much more easily.").
+- **A word counts** toward the 1,000 once it was swiped Got it or Hard. "Too easy" words do not count. We do not wait for mastery: the bar moves from day one.
+- **A gray strip** under the band: "Your decks · 40" and **Edit**.
+- **Deck rows**, edge to edge: a square picture flush to the left, the deck name, "20 words · 12 learning", and a chain of green squares, one per word, light to dark. No ticks, no locks.
+- **Order:** "Random words · <month>" decks first (single words the learner added; 30 words each, then "<month> 2"), then the plan in order. An own deck goes right after the deck in use. The plan can be longer or shorter than 1,000 words.
+- **Edit:** drag a row to change the order; swipe a row left to remove it. When edit mode opens, one row slides left once to show Delete. Decks that are started cannot move.
+- **Only the next two decks are prepared** (meanings, pictures, quick checks, sound). The server prepares them in the background when the learner gets close. Every other deck is a skeleton: its name and words.
+- **Deck page:** the words of the deck. In a prepared deck a tap on a word opens **its card alone, back side only**, as big as the screen allows, with an X (no flip, no swipe, no Make a sentence). In a skeleton deck no card opens. Swipe a word left to remove it. No "practice" or "start" button: a deck starts when its turn comes, or sooner if the learner moves it up.
+- **After the plan's words are learned,** Kai offers the next plan, one level up.
+- **Kai button** (round, floats bottom right): opens the Kai chat full screen with an X. There the learner can **change the plan** ("too easy, make it harder", "more phrasal verbs", "no travel"), make their **own deck**, **add a word**, or **ask a question**. Plan changes touch only decks that are not started, and Kai says what changed. Own deck, single word and questions work as in V1 (below). Everyone can change the plan for now.
+
+**Kai chat rules kept from V1** (they now live behind the Kai button):
 - **Kai is an agent with memory.** Kai knows the learner's level, goal, interests, their words and the chat history, and saves what the learner says about themselves. Kai never asks for the goal; Kai may guess it.
 - **Kai does not always offer decks.** Kai can praise what the learner practiced, talk about one of their words (meaning, use, culture), or lead them to Review. Kai offers deck ideas when the learner asks, or when they practiced and need new words. Always around the learner's words and level, and brief.
 - **Deck ideas:** three at a time, as cards with **Generate**. On the first visit Kai asks before showing them. A made deck is **in the word list at once** (no "Add to My words" step). Kai then says it is in Review, the **Review tab gets a red dot**, and the options are "Let's practice" (Kai takes them to Review after one second) and "Make another deck".
@@ -126,7 +152,15 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 - Text only for now. A photo of a word comes in a later version. Free limits on this page are not decided yet.
 - **Deck size:** the first deck in onboarding has 10 words. A deck made here has **10 to 30 words**; Kai decides the number for each deck (Hamid, 2026-11-17).
 
-**Review (Figma page "Review"):** one stack of all words due today, in one round.
+**Review (Figma page "Review"):** the main tab. One round: the words due today, then today's new words.
+- **V2 changes (2026-12-02), they win over older lines below:**
+  - **Review home:** Kai, one headline with two numbers ("10 new words + 4 to review"), the deck the new words come from, and Start. No plan band here. After today's words the next deck starts by itself.
+  - **New words per day:** 5, 10 or 15 (the learner's choice). After the round, "Learn 5 more words" adds five.
+  - **Swipes:** → **Got it** (up one stage) · ← **Hard** (back to stage 1, comes back tomorrow, goes to the lock screen) · ↑ **Too easy** (the word leaves the deck, and one of the deck's 5 spare harder words takes its place). The stamps say GOT IT · BACK IN 3 DAYS, HARD · GOES TO YOUR LOCK SCREEN, TOO EASY · A HARDER WORD COMES.
+  - **Undo** is a button under the progress bar, on the right.
+  - **"Use it" is now called "Make a sentence".** How it works did not change.
+  - **Quick checks:** some items in a round are a test, not a swipe card. **Fill the gap:** a sentence with a blank and 2 options, no picture, the word not shown. **Pick the meaning:** the word and 3 options, in the learner's language up to B1 and in the learned language from B2. At most 1 in every 5 items, only for a word marked Got it the last time. Right: up one stage. Wrong: the same as Hard. **Any swipe skips it** (the stamp says SKIP): nothing changes and the word comes back as a normal card. Kai says nothing after an answer.
+  - **Widget card:** until the widget is set up or the card is closed, Review home shows a green card on top: "Put your hard words on your lock screen", "Set up the widget".
 - **Start screen** (changed 2026-11-25): Kai goes through flashcards (its `reviewing` animation), "N cards due today", under it only the time like "~2 min", and the "Let's start" button right under the text.
 - **A round that is open stays open** (changed 2026-11-25): the learner can go to another tab or out of the app and come back to the same card, with the progress bar where it was. Words made meanwhile join at the end of the round. Only after the app was closed does the start screen show again, with the cards that are left.
 - **The card** (changed 2026-11-24 and 25): the picture takes half of the front and 42 % of the back. The level square sits on the first line of the word. The word takes one line, or two for a long phrase, **never three**; a word is **never cut in the middle**: the font gets smaller instead. The swipe labels (EASY, HARD, KNOW IT) are frames with their note inside ("BACK IN 3 DAYS", "GOES TO YOUR LOCK SCREEN", "WON'T SHOW AGAIN").
@@ -140,19 +174,14 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 - **No sounds in v1**, only the speaker button (decided 2026-11-20). The speaker says the word at once, also on the first tap (the voice is loaded when the card shows), and the button gets darker while it is pressed (2026-11-25).
 - When today's cards are done, new words join by themselves (all of them, oldest deck first).
 
-**Progress (Figma page "Progress", P1–P3):** the user's word bank ("My words"), progress and decks.
-- **One meaning for every green square** (changed 2026-11-25, Hamid). A word has one color everywhere: the lightest green when it is new, the level's green for levels 1 to 4, the darkest green (with a tick where there is room) when it is mastered. An **"I know it" word is a mastered word**: it is counted as mastered and drawn dark in the words map, the meadow, the deck rows and the deck page. The numbers in the legend always match the squares.
-- **No red square for hard words, anywhere** (2026-11-25): not on the deck page, not in a list, not on a widget. The deck page keeps the "Hard N" filter and the "N HARD" text.
-- **The meadow** (2026-11-25): every leaf is one word in its level's green. The words fill one tree to its 30 leaves, then the next tree starts, so a small bank is one full tree. No Kai and no grass in the meadow: the whole width is for the trees, and every green block is a word.
-- **The time switch** (Today / In 3 months): the chosen part is a white pill with bold text and its date in green. No yellow.
-- **Above the words map**: a thin line, then one short line: "■ = 1 word · 5 spaced reviews → mastered ✓".
-- The goal of the words map is the next hundred above the whole bank (it counted only the words still to learn before).
-- **A time switch at the top (changed 2026-11-25, Hamid): "Today" and "In 3 months"**, with the real date under each. The whole page follows it. Today is the real page, so its part of the switch is gold when it is chosen; the future's part is plain. Coming back to the tab always opens on Today.
-- **Today:** the total words, the legend, one coded pixel meadow (1 tree per deck, grows with memory) with Kai, the words map (1 square per word up to the goal; squares still to come are grey), and the decks.
-- **In 3 months:** the same page as it will be 90 days from now if the learner keeps the pace of the last week. "ABOUT, AT YOUR PACE" stands over the number, the number is green and rounded to ten, the counts change (words started more than 24 days before that day are mastered), the meadow is the bigger forest with Kai, and the words map has one square per word of that total. The decks stay today's decks (nobody knows the future ones); one quiet line under them says "and about N more decks by then".
-- **The legend:** a square per level in that level's own green: new = the lightest green, learning = four greens light to dark, mastered = the darkest with a tick. No numbers. In the words map a mastered word has a tick too.
-- Gone on 2026-11-25: the second, big meadow at the goal and the "by <date> you'll master N" block. They showed the same thing as the first meadow, only later.
-- Deck list → deck words (swipe left to delete a word).
+**Profile (Figma page "Profile"):** replaces Progress.
+- **You:** name, "Learning English · speaks Spanish", level, words a day.
+- **Your goal:** its own box, one or two lines, with Change.
+- **Settings:** Languages · Words a day · App language · Lock screen widget (how to set it up) · Translations in chat. No daily reminder and no voice choice in this version.
+- **Account:** Save your progress (log in) · Delete account. No subscription row.
+- **Your memory:** a diagram of spaced repetition: five stops with longer and longer gaps (1 day, 3 days, 1 week, 2 weeks, then mastered), a green square per stop that gets darker, the **number of words at each stop**, and three totals: **New · Learning · Mastered**. "Mastered = in your long-term memory."
+- **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons.
+- Gone with Progress: the meadow, the words map, the Today / In 3 months switch, "My words". Words are seen inside their decks.
 
 ### 7.3 Kai chat rules (every chat screen)
 Copy the onboarding chat. Check the Onboarding page in Figma before designing a new chat screen.
@@ -183,6 +212,8 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - The web app with a real keyboard (2026-11-25): in a chat box **Enter sends** and Shift+Enter makes a new line. In a review round **Space or Enter flips** the card, **← is Hard, ↑ is Know it, → is Easy**, and Backspace (or Z) takes the last swipe back. The mouse drags the card like a finger.
 
 ### 7.5 SRS (owned by the server)
+**V2 (2026-12-02), wins over older lines below:** "Easy" is now **Got it**. "I know it" is now **Too easy**: the word is taken out of the deck and replaced by a spare word; it is not counted as mastered and not counted toward the 1,000. New words enter Review at the learner's pace (5, 10 or 15 a day), not a whole deck at once. A right quick check moves a word up one stage; a wrong one is a Hard.
+
 | Stage | Comes back after |
 |---|---|
 | New (waiting) | — |
@@ -203,6 +234,19 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **Hard:** the word goes to Stage 1 and comes back **tomorrow**, not in the same round (changed 2026-11-24, Hamid; from 2026-11-20 it came back once at the end of the round). It stays on the lock screen until it reaches Stage 3 (how the widget shows it: 7.4).
 - A swipe counts only for a word that is in today's round. The server keeps a history of every swipe.
 
+### 7.6 The learner's own language (V2, 2026-12-02)
+- **App text** (buttons, labels, questions, the intro cards, the tutorial): in the learner's own language for **A0 and A1** (Brand new, Beginner), in the learned language for everyone else. A switch in Profile ("App language") lets anyone change it.
+- The texts are translated **once**, ahead of time, into about 20 languages with the strongest model, and kept in the app. A language outside the list is translated on first need and kept.
+- **Kai chats** stay in the learned language. The translation switch is in every Kai chat; it starts **on for A0 and A1**. With it on, each Kai line shows the learner's language under it, and each tap option is shown **only** in the learner's language (one line).
+- Persian and Arabic: text is right-aligned in this version. Full mirroring of the layout is tech debt.
+
+### 7.7 Templates and the content engine (V2, server only)
+- A **template** is a ready plan skeleton for one journey: about 40 deck names with their word lists and 5 spare words per deck. No meanings, no pictures.
+- The first nine, for learners of English: A0→A1, A1→A2, A2→B1, B1→B2, B2→C1, C1→C2 (everyday life), B1→B2 work, B2→C1 work, B1→B2 IELTS. Other exams use the template of the level and Kai adds exam words. More languages come after the English quality is confirmed.
+- **How a template is made:** the strongest model writes it, two other strong models judge it for level fit, usefulness and mistakes, a judge decides what to fix, and it is written again until it passes. This happens once per template, not per learner. Hamid looks at the first one before the others are used.
+- **Per learner:** the server picks the template, tailors the skeleton (the first deck most of all), and then **prepares only the next two decks**: meaning in the learner's language, example, picture, quick checks and sound for each word. Each learner has their own copies for now; a shared copy per word comes after launch.
+- **Word sound:** made once on the server with a good voice and kept. The phone's own voice is only the fallback.
+
 ---
 
 ## 8. Accounts
@@ -213,6 +257,8 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - Delete account in the app removes everything.
 
 ## 9. Free vs Pro
+**V2 (2026-12-02, Hamid): everything is free for now.** No paywall, no trial screens, no weekly limits. What becomes Pro (for example plan changes through Kai) is decided after launch. The V1 limits and prices below are kept only as history.
+
 Reviews, swipes, widgets and Progress are **always unlimited**.
 
 | Weekly limit (rolling 7 days) | Free | Pro |
