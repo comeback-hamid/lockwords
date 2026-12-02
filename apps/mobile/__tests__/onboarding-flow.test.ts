@@ -1,4 +1,4 @@
-import { afterLevel, profileBody, startRoute, stepFor } from '@/onboarding/flow';
+import { afterGoal, afterLevel, isStarter, profileBody, startRoute, stepFor } from '@/onboarding/flow';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
 
 beforeEach(resetAnswers);
@@ -10,7 +10,8 @@ test('step numbers match Figma (n/10)', () => {
   expect([0, 1, 2, 3].map((page) => stepFor('word-test', page))).toEqual([3, 4, 5, 5]);
   expect(stepFor('estimate')).toBe(6);
   expect(stepFor('goal')).toBe(7);
-  expect(stepFor('interests')).toBe(8);
+  expect(stepFor('exam')).toBe(7);
+  expect(stepFor('words-a-day')).toBe(8);
 });
 
 test('Brand new skips the word test', () => {
@@ -19,7 +20,7 @@ test('Brand new skips the word test', () => {
 });
 
 test('start rule: onboarding until finished, then tabs', () => {
-  expect(startRoute(false)).toBe('/onboarding/hello'); // O0 Hello comes before the first question (2026-11-23)
+  expect(startRoute(false)).toBe('/onboarding/intro'); // the four intro cards come before the first question (V2)
   expect(startRoute(true)).toBe('/'); // V2: the start address opens Review, the main tab
 });
 
@@ -40,7 +41,7 @@ test('profile body: listed languages send the code, typed ones send the text', (
     estimate: { words: 1850, outOf: 5000, plus: false, cefr: 'A2', startingFresh: false, reliable: true, fakesTicked: 0 },
     goal: 'other',
     goalOther: ' For my grandmother ',
-    interests: ['food', 'music'],
+    wordsPerDay: 15,
   });
   expect(profileBody(getAnswers())).toEqual({
     learningLanguage: 'Swedish',
@@ -50,11 +51,24 @@ test('profile body: listed languages send the code, typed ones send the text', (
     cefr: 'A2',
     goal: 'other',
     goalOther: 'For my grandmother',
-    interests: ['food', 'music'],
+    interests: [], // V2 does not ask for interests
+    exam: null,
+    wordsPerDay: 15,
   });
 });
 
 test('profile body: no estimate and a listed goal send nulls', () => {
-  setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' }, level: 'brand_new', goal: 'travel', goalOther: 'left over text', interests: ['news'] });
-  expect(profileBody(getAnswers())).toMatchObject({ knownWords: null, cefr: null, goal: 'travel', goalOther: null });
+  setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' }, level: 'brand_new', goal: 'travel', goalOther: 'left over text', exam: 'ielts' });
+  expect(profileBody(getAnswers())).toMatchObject({ knownWords: null, cefr: null, goal: 'travel', goalOther: null, exam: null, wordsPerDay: 10 });
+});
+
+test('V2: Pass an exam asks which exam, every other goal goes to the words a day; the exam is sent only with that goal', () => {
+  expect(afterGoal('exam')).toBe('/onboarding/exam');
+  expect(afterGoal('work')).toBe('/onboarding/words-a-day');
+  setAnswers({ learning: { code: 'en', name: 'English' }, speaks: { code: 'es', name: 'Spanish' }, level: 'intermediate', goal: 'exam', exam: 'ielts', wordsPerDay: 5 });
+  expect(profileBody(getAnswers())).toMatchObject({ goal: 'exam', exam: 'ielts', wordsPerDay: 5, interests: [] });
+});
+
+test('V2: Brand new and Beginner are the starter levels (A0, A1)', () => {
+  expect((['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced'] as const).map(isStarter)).toEqual([true, true, false, false, false]);
 });

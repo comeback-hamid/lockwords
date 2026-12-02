@@ -4,7 +4,7 @@ import { createApi, type Deck } from '@/api/client';
 import KaiScreen from '@/app/onboarding/kai';
 import { api } from '@/auth/boot';
 import { DeckCard } from '@/components/chat/deck-card';
-import { BACK, kaiStateFor, QUIET_MS } from '@/onboarding/kai-script';
+import { kaiStateFor, QUIET_MS } from '@/onboarding/kai-script';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
 // kai-chat-live: talk back to Kai, Kai's state follows the chat, timed deck count, a tapped option rises up.
@@ -49,103 +49,6 @@ describe('Kai state map', () => {
     expect(kaiStateFor({ ...base, failed: true, typing: true })).toBe('oops');
     expect(kaiStateFor({ ...base, quiet: true })).toBe('waiting');
     expect(kaiStateFor({ ...base, quiet: true, composerText: true })).toBe('listening');
-  });
-});
-
-describe('talk back to Kai', () => {
-  test('a name in a sentence', async () => {
-    mockApi.kaiReply.mockResolvedValue({ onScript: true, answer: 'Maya' });
-    await render(<KaiScreen />);
-    await send('I’m Maya');
-    expect(mockApi.kaiReply).toHaveBeenCalledWith('name', 'I’m Maya', []);
-    expect(screen.getByLabelText('You: I’m Maya')).toBeOnTheScreen();
-    await waitFor(() => expect(kaiSays('Nice to meet you, Maya! 😊')).toBeOnTheScreen());
-  });
-
-  test('off the script: Kai answers, asks again, and the next name is taken', async () => {
-    mockApi.kaiReply.mockResolvedValueOnce({ onScript: false, lines: ['😊 I make **flashcards** with you.'] });
-    await render(<KaiScreen />);
-    await send('What is this app?');
-    await waitFor(() => expect(kaiSays('😊 I make flashcards with you.')).toBeOnTheScreen());
-    expect(kaiSays(BACK.name)).toBeOnTheScreen();
-    await send('Maya');
-    await waitFor(() => expect(kaiSays('Nice to meet you, Maya! 😊')).toBeOnTheScreen());
-  });
-
-  test('the Kai reply fails: the typed text is the answer', async () => {
-    mockApi.kaiReply.mockRejectedValue(new Error('502'));
-    await render(<KaiScreen />);
-    await send('Maya');
-    await waitFor(() => expect(kaiSays('Nice to meet you, Maya! 😊')).toBeOnTheScreen());
-  });
-
-  test('typed language by words, and a tapped option never asks the server', async () => {
-    await render(<KaiScreen />);
-    await send('Maya');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'English' })).toBeOnTheScreen());
-    mockApi.kaiReply.mockClear();
-    await fireEvent.press(screen.getByRole('button', { name: 'English' }));
-    expect(mockApi.kaiReply).not.toHaveBeenCalled();
-    expect(mockApi.saveChat).toHaveBeenCalledWith({ name: 'Maya', chatLanguage: 'native' });
-  });
-
-  test('typed language answer picks the option', async () => {
-    await render(<KaiScreen />);
-    await send('Maya');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Español' })).toBeOnTheScreen());
-    mockApi.kaiReply.mockResolvedValueOnce({ onScript: true, answer: 'target' });
-    await send('en español por favor');
-    expect(mockApi.kaiReply).toHaveBeenLastCalledWith('language', 'en español por favor', ['English', 'Español']);
-    await waitFor(() => expect(mockApi.saveChat).toHaveBeenCalledWith({ name: 'Maya', chatLanguage: 'target' }));
-  });
-
-  test('while the deck is proposed, a failed reply is ignored', async () => {
-    await render(<KaiScreen />);
-    await send('Maya');
-    await waitFor(() => screen.getByRole('button', { name: 'English' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'English' }));
-    await waitFor(() => screen.getByRole('button', { name: 'Ordering food' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Ordering food' }));
-    await waitFor(() => screen.getByRole('button', { name: 'Generate' }));
-    mockApi.kaiReply.mockRejectedValueOnce(new Error('502'));
-    await send('hmm');
-    await waitFor(() => expect(mockApi.kaiReply).toHaveBeenLastCalledWith('proposed', 'hmm', []));
-    expect(mockApi.generateDeck).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Generate' })).toBeOnTheScreen();
-  });
-});
-
-describe('Kai state on the screen', () => {
-  afterEach(() => jest.useRealTimers());
-
-  test('opens in greeting; listening while typing; waiting after 20 s of quiet', async () => {
-    jest.useFakeTimers();
-    await render(<KaiScreen />);
-    expect(kaiState()).toBe('greeting');
-    await type('Ma');
-    expect(kaiState()).toBe('listening');
-    await type('');
-    await act(async () => void jest.advanceTimersByTime(QUIET_MS + 100));
-    expect(kaiState()).toBe('waiting');
-    await type('M');
-    expect(kaiState()).toBe('listening');
-  });
-
-  test('making while the deck is made (with progress), then celebrate', async () => {
-    let finish!: (d: Deck) => void;
-    mockApi.generateDeck.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    await render(<KaiScreen />);
-    await send('Maya');
-    await waitFor(() => screen.getByRole('button', { name: 'English' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'English' }));
-    await waitFor(() => screen.getByRole('button', { name: 'Ordering food' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Ordering food' }));
-    await waitFor(() => screen.getByRole('button', { name: 'Generate' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Generate' }));
-    expect(kaiState()).toBe('making');
-    expect(screen.getByTestId('kai-canvas').props.progress).toBeGreaterThan(0);
-    await act(async () => finish(ready));
-    await waitFor(() => expect(kaiState()).toBe('celebrate'));
   });
 });
 

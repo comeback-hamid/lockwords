@@ -202,9 +202,23 @@ A card carries `voiceUrl?`: the full address of the word's sound, a small MP3 (`
 - **Server:** whoever saves new cards starts the sounds: `voiceJobs.start({ deckId })` for a deck (it does the cards with no sound, so it is safe to call again) or `voiceJobs.start({ cardId })` for one card (`apps/server/src/voice/jobs.ts`; in a job of your own call `ensureVoice(deps, cardId)` or `ensureDeckVoices(deps, deckId)` from `voice/voices.ts`). It never waits and never throws. A store that reads cards sends `voicePath(card.voiceId)` (`voice/store.ts`) and the route makes it a full address with `voiceUrl(origin, path)` (`voice/routes.ts`).
 
 ## 8. Kai in onboarding (stream E)
-The chat uses the existing turn routes. New in a Kai message:
-- `options?: string[]`: tap answers. The server sends them only when most people would pick one (2 or 3). Open questions ("What do you do?") have none.
-- `planBox?: { "deckCount": 40, "words": 1000, "wordsPerDay": 10, "sentence": "…", "firstDeck": PlanDeck }`: the last message of the onboarding chat. After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
+Changed by stream E when it was built (2026-12-02): the onboarding chat has its own small route, not the turn routes of the Kai chat, and the app builds the plan box itself from `GET /v1/plan`.
+
+`POST /v1/kai/onboarding` `{ "turns": [ { "from": "kai | user", "text": "…" } ] }` → `KaiOnboardingReply`
+```json
+{ "done": false,
+  "lines": [ { "text": "What do you **do**?", "translation?": "¿A qué te dedicas?" } ],
+  "options?": [ { "text": "Words for my interview", "translation?": "Palabras para mi entrevista" } ],
+  "answers": { "occupation?": "Product designer", "targetDate?": "2027-01-20", "targetNote?": "…", "firstWords?": "…" } }
+```
+- The app sends the questions and answers so far (none for the first question; a Kai turn is Kai's lines joined by a space). The server keeps nothing: one call is one model call to the strongest model.
+- `lines`: 1 to 3 short lines in the language being learned; the last one is the question. `translation` is the same line in the learner's own language (left out when it would be the same).
+- `options`: only when most people would pick one, 2 to 4 of them. Open questions have none.
+- `done: true` after 2 to 4 answered questions (never more than 4): `lines` is then a short closing line or empty, and `answers` is what Kai read. `answers` is filled on every turn with what is known so far. `targetDate` and `targetNote` come only for the goals exam, travel, move abroad and work.
+- `409 { "error": "no_profile" }` before `PUT /v1/profile`. `502 { "error": "kai_unavailable" }` when the model fails twice: the app then asks its two built-in questions.
+- **Order in the app:** `PUT /v1/profile` → the name: `PUT /v1/profile/chat { name }` → the turns → `PUT /v1/profile/chat` with `answers` → `POST /v1/plan` → `GET /v1/plan/status` every second → `GET /v1/plan`.
+- **The plan box** ("Your plan is ready") is drawn by the app from `GET /v1/plan`: `deckCount`, `goalWords`, `wordsPerDay`, `sentence` and the first deck with `kind = plan`. After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
+- Kai's fixed lines (hello, the name, "making your plan", "plan ready", "plan failed", the two built-in questions) are keys of `GET /v1/kai/script`, translated once per language and kept.
 
 ## 9. App text (F1, F2)
 No route. The texts are files in the app: `apps/mobile/src/i18n/en.json` and one file per language. Keys are stable; English is the source.

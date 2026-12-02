@@ -15,14 +15,15 @@ export type Answers = {
   retried: boolean; // "Try again" was used once after guessing
   goal: Profile['goal'] | null;
   goalOther: string;
-  interests: Profile['interests'];
+  exam: NonNullable<Profile['exam']> | null; // only with the goal "Pass an exam"
+  wordsPerDay: 5 | 10 | 15;
 };
 
 const empty = (): Answers => ({
-  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', interests: [],
+  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, wordsPerDay: 10,
 });
 
-// Onboarding answers live in memory until O9 saves them. A restart starts onboarding again.
+// Onboarding answers live in memory until the words-a-day page (O9) saves them. A restart starts onboarding again.
 let answers = empty();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
