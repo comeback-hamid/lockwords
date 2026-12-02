@@ -202,6 +202,9 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       if (!made) throw new Error('no plan');
       setPlan(made);
       setStep('ready');
+      // The plan is on the server: onboarding is done, even if the app is closed before Practice (code review A6).
+      // A restart then opens the tabs, and the Review tab starts the first round's tutorial by itself.
+      void markOnboardingFinished().catch(() => {});
       say(...kai(name.current ? script.line('planReady', { name: name.current }) : script.line('planReadyNoName')), { from: 'plan' });
     } catch {
       if (!live.current) return;

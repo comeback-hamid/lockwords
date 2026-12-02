@@ -66,7 +66,7 @@ Checked and fine: Zod limits on every new body (words per day 5/10/15, ids are u
 | A3 | Double tap on GOT IT answers the next card too. | medium | Fixed: a button answers only the card it was drawn with. |
 | A4 | Double tap on "Learn 5 more" adds 10. | medium | Fixed in the app (one request at a time). The server still adds 5 per request. |
 | A5 | The Decks tab polls the plan status with no time limit. | medium | Fixed: the same 4-minute limit as onboarding, then Try again. |
-| A6 | Onboarding answers live only in memory; the app killed before Practice starts onboarding again, and a new level keeps the old plan. | medium | Open. |
+| A6 | Onboarding answers live only in memory; the app killed before Practice starts onboarding again, and a new level keeps the old plan. | medium | Fixed: onboarding counts as finished as soon as the plan is ready (not at Practice). A restart opens the tabs, and the Review tab starts the first-round tutorial. Decided: the answers before the plan stay in memory, as `src/onboarding/store.ts` says; a restart before the plan is asked for starts again, and that is safe. Not fixed: an app killed in the minute while the plan is being made starts onboarding again, and a new level there keeps the plan being made (rare; the server would need to make the plan again when the level changes). |
 | A7 | Double tap on a Kai onboarding option sends two answers. | medium | Fixed: one question at a time; Try again makes one plan. |
 | A8 | Two quick reorders can overwrite each other. | minor | Open. |
 | A9 | Undo has no in-flight guard. | minor | Fixed. |
