@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { imageUrl, publicOrigin } from './pictures.js';
+import { voiceUrl } from '../voice/routes.js';
 
 import type { CardsStore, ReviewCard, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
@@ -26,7 +27,7 @@ const idParam = z.object({ id: z.string() });
 const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
 export const ReviewCardSchema = z
-  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
+  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
   .openapi('ReviewCard');
 const SwipeResultSchema = z
   .object({ id: z.string(), stage: z.number().int(), known: z.boolean(), hard: z.boolean(), backInDays: z.number().int().nullable(), again: z.boolean() })
@@ -140,8 +141,9 @@ export function reviewRoutes(deps: Deps) {
   const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
   const forApp = (card: ReviewCard, c: Context) => {
     // imageUrl is sent only for a card that has a picture (like `meaning`).
-    const { imageUrl: path, ...rest } = card;
-    return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}) });
+    // voiceUrl (the word's sound, an MP3 address) the same way: without it the app uses the phone's own voice.
+    const { imageUrl: path, voiceUrl: voice, ...rest } = card;
+    return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
   };
   return app
     .openapi(getReview, async (c) => {

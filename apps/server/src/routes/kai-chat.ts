@@ -6,6 +6,7 @@ import type { RandomWordsStore } from '../decks/random-words.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
 import { kaiTurn, readChat, type KaiMessage, type KaiStore } from '../kai/chat.js';
 import type { KaiChat } from '../llm/kai-chat.js';
+import type { VoiceJobs } from '../voice/jobs.js';
 import { UnauthorizedSchema } from './me.js';
 
 // The New words chat with Kai: read it, take a turn (or let Kai open), and the translation switch.
@@ -118,7 +119,7 @@ const postAddWord = createRoute({
 
 const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}) });
 
-type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs };
+type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs };
 
 export function kaiChatRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -166,6 +167,8 @@ export function kaiChatRoutes(deps: Deps) {
         // cannot start loses only the picture.
         const { deckId } = added.result;
         if (added.cardId && deps.wordPictures) void Promise.resolve(added.cardId).then((cardId) => deps.wordPictures!.start(deckId, cardId)).catch(() => {});
+        // Its sound too (voice/jobs.ts).
+        if (added.cardId && deps.voiceJobs) void Promise.resolve(added.cardId).then((cardId) => deps.voiceJobs!.start({ cardId })).catch(() => {});
         return c.json(added.result, 200);
       }
       return added.error === 'no_word' ? c.json({ error: added.error }, 409) : c.json({ error: added.error }, 404);

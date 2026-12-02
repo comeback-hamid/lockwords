@@ -12,6 +12,8 @@ const schema = z.object({
   // Optional: the image model for deck pictures (OpenAI Images API). Without it: no pictures in production, a stand-in sheet elsewhere.
   OPENAI_API_KEY: z.string().min(1).optional(),
   OPENAI_IMAGE_MODEL: z.string().min(1).optional(),
+  // Optional: another audio model for word sounds (default in src/voice/speech.ts). The key is OPENAI_API_KEY.
+  OPENAI_SPEECH_MODEL: z.string().min(1).optional(),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   SUPABASE_JWT_ISSUER: z.string().url().default('http://127.0.0.1:54321/auth/v1'),
