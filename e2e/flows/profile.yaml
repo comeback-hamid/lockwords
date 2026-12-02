@@ -1,5 +1,5 @@
 # The Profile tab (docs/product.md 7.2 Profile): you, the goal, words a day, the app language switch, the
-# translations switch, the widget how-to, the log in page, and "Your memory" with the number of words at each stop.
+# translations switch, the widget how-to, no log in row (guest only for now), and "Your memory" with the number of words at each stop.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
@@ -51,16 +51,11 @@ tags:
     visible: "Hard words go to your lock screen"
     timeout: 10000
 - tapOn: "Back"
-# The log in page: one picture, the title, the line, three buttons
-- tapOn: "Save your progress, Sign in"
-- extendedWaitUntil:
-    visible: "Log in"
-    timeout: 10000
-- assertVisible: "So you never lose your progress."
-- assertVisible: "Continue with Apple"
-- assertVisible: "Continue with Google"
-- assertVisible: "Continue with email"
-- tapOn: "Back"
+# Guest only for now (docs/product.md 8): no "Save your progress" row, so nothing opens the log in page. Delete account is there.
+- scrollUntilVisible:
+    element: "Delete account"
+    direction: DOWN
+- assertNotVisible: "Save your progress.*"
 # Your memory: five stops, the numbers, three totals
 - scrollUntilVisible:
     element: "Mastered = in your long-term memory."
