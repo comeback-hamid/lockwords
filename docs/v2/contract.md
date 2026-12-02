@@ -38,11 +38,13 @@ One JSON file per journey in `apps/server/templates/`. A template is a **skeleto
       "spares": [ { "text": "circle back", "kind": "phrasal_verb" } ]
     }
   ],
-  "judged": { "by": ["claude-…", "gpt-…"], "score": 0, "notes": "short" }
+  "judged": { "by": ["claude-…", "gpt-…"], "score": 0, "rounds": 1, "passed": true, "notes": "short" }
 }
 ```
-- About 40 decks, about 1,000 items in total. A deck has 20 to 30 items (10 to 15 for A0 to A1). The total does not need to be exactly 1,000.
-- Every deck has **5 spares**: harder items for the same situation. They replace "Too easy" words.
+- About 40 decks (36 to 44), about 1,000 items in total. A deck has 20 to 30 items (10 to 15 for A0 to A1). The total does not need to be exactly 1,000. **`en-a0-a1` has small decks, so it holds about 500 items, not 1,000.**
+- Every deck has **5 spares**: harder items for the same situation. They replace "Too easy" words. A spare has no `band`.
+- No item is twice in a template, as an item or as a spare.
+- `judged`: `score` is the mean of the two judges' scores (0 to 100) at the last judging, `rounds` is how many judge-and-fix rounds ran (1 to 3), `passed` says whether it passed (no "must" fix left and a score of 85 or more). Read the files with the Zod shape in `apps/server/src/templates/shape.ts` (`TemplateSchema`, `JOURNEYS`, `templateId`).
 - The word rules are in `docs/vocab-engine.md`. The focus is **practical language**: phrases, phrasal verbs, collocations and useful expressions, not rare words. A0 gets no idioms.
 
 The first 9 templates: `en-a0-a1`, `en-a1-a2`, `en-a2-b1`, `en-b1-b2`, `en-b2-c1`, `en-c1-c2` (focus general), `en-b1-b2-work`, `en-b2-c1-work`, `en-b1-b2-ielts`.
