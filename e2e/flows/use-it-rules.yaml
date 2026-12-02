@@ -1,5 +1,6 @@
-# Use it: a weak sentence keeps its options, a good one moves the word up, then a follow-up question to Kai.
-# Needs the local stack: `npm run dev:up`. Dev build. The stand-in AI gives fixed answers.
+# Make a sentence (V2 name of Use it; how it works did not change): a weak sentence keeps its options, a good one
+# moves the word up, then a follow-up question to Kai, and "Next card" goes back into the round.
+# Needs the local stack with the stand-in AI (the judge looks for the word in the sentence). Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -9,42 +10,37 @@ tags:
     clearKeychain: true
 - startRecording: use-it-rules
 - runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Learn 5 more words"
 - extendedWaitUntil:
-    visible: "10 cards due today"
+    visible: "my word 11"
     timeout: 20000
-- tapOn: "Let’s start"
-- assertVisible: "la cuenta"
-# First day: Use it is offered on every card
 - tapOn:
-    id: "review-card"
-- assertVisible: "the bill"
-- tapOn: "Use it"
-- assertVisible: ".*Write one sentence with la cuenta.*"
-# A weak sentence: Kai says what is missing, the two options stay
+    id: "card-front"
+- assertVisible: "≈ my word 11"
+- tapOn: "Make a sentence"
+- extendedWaitUntil:
+    visible: ".*Write one sentence with my word 11.*"
+    timeout: 20000
 - tapOn: "Message.*"
-- inputText: "No tengo dinero."
+- inputText: "I like coffee."
 - tapOn: "Send"
 - extendedWaitUntil:
     visible: ".*I can’t find.*"
     timeout: 20000
 - assertVisible: "Show me an example"
 - assertVisible: "Skip this word"
-# A good sentence: the word moves up, and Kai offers a follow-up question
 - tapOn: "Message.*"
-- inputText: "Quiero la cuenta, por favor."
+- inputText: "I use my word 11 at work."
 - tapOn: "Send"
 - extendedWaitUntil:
     visible: ".*Great sentence.*"
     timeout: 20000
-- assertVisible: "LA CUENTA MOVED UP A LEVEL"
+- assertVisible: "MY WORD 11 MOVED UP A LEVEL"
 - assertVisible: "Next card"
-# The follow-up question: Kai answers, the level does not move again
 - tapOn: "Can I say it another way?"
 - extendedWaitUntil:
     visible: ".*Good question.*"
     timeout: 20000
-- assertVisible: "Next card"
-# A typed question is a question too
 - tapOn: ".*Ask Kai about this word…"
 - inputText: "Is it formal?"
 - tapOn: "Send"
@@ -56,7 +52,7 @@ tags:
     timeout: 20000
 - tapOn: "Next card"
 - extendedWaitUntil:
-    visible: "9 words left"
+    visible: "my word 12"
     timeout: 15000
-- assertVisible: "la propina"
+- assertVisible: "4 words left"
 - stopRecording

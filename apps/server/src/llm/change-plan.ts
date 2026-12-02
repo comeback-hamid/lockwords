@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { checkSkeleton, deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
 import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
-import { BANDS, ITEM_KINDS, ItemSchema, SkeletonDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
+import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
 
@@ -27,14 +27,14 @@ const AnswerSchema = z.object({
         deck: z.number().int(),
         harder: z.boolean().nullish(),
         title: z.string().trim().min(1).max(120).nullish(),
-        titleTranslation: z.string().trim().min(1).max(240).nullish(),
+        titleTranslation: z.string().trim().min(1).max(240).nullish().catch(null),
         drop: z.array(z.string()).nullish(),
-        add: z.array(ItemSchema).nullish(),
-        spares: z.array(SpareSchema).nullish(), // new spares; left out = the deck keeps its own
+        add: modelItems().nullish(), // a bad word is left out, not the whole answer (I1)
+        spares: modelSpares().nullish(), // new spares; left out = the deck keeps its own
       }),
     )
     .nullish(),
-  add: z.array(z.object({ after: z.number().int(), deck: SkeletonDeckSchema })).nullish(),
+  add: z.array(z.object({ after: z.number().int(), deck: ModelDeckSchema })).nullish(),
 });
 
 // What Kai's card says (titles).

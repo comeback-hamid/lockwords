@@ -1,0 +1,5 @@
+# Answer the card on top with a button (${ANSWER}: "Got it", "Hard" or "Too easy") and wait for the next card's word.
+appId: com.dailydoses.lockwords
+---
+- tapOn: ${ANSWER}
+- assertVisible: ${NEXT}

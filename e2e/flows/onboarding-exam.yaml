@@ -1,0 +1,67 @@
+# The exam goal (docs/product.md 7.1 step 5): "Pass an exam" leads to "Which exam?" (IELTS, TOEFL, GRE, Cambridge,
+# Other); then 15 words a day, Kai's chat and the plan. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: onboarding-exam
+- runFlow: ../subflows/intro-cards.yaml
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Spanish"
+- tapOn: "Continue"
+- tapOn: "Intermediate"
+- tapOn: "Continue"
+- runFlow: ../subflows/word-test-a2.yaml
+- tapOn: "Continue"
+- assertVisible: "Why are you learning?"
+- assertNotVisible: "Pick your interests"
+- tapOn: "Pass an exam"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Which exam?"
+    timeout: 10000
+- assertVisible: "IELTS"
+- assertVisible: "TOEFL"
+- assertVisible: "GRE"
+- assertVisible: "Cambridge \\(FCE, CAE\\)"
+- assertVisible: "Other"
+- tapOn: "IELTS"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "How many new words a day?"
+    timeout: 10000
+- tapOn: "15 words"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".*What.s your name.*"
+    timeout: 30000
+- tapOn: "Message.*"
+- inputText: "Ali"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*What do you .*do.*"
+    timeout: 30000
+- tapOn: "Message.*"
+- inputText: "I study medicine"
+- tapOn: "Send"
+# The exam goal has a date question
+- extendedWaitUntil:
+    visible: "No date"
+    timeout: 30000
+- tapOn: "Message.*"
+- inputText: "My IELTS exam is on 2027-03-14"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Words for speaking"
+    timeout: 30000
+- tapOn: "Words for speaking"
+- extendedWaitUntil:
+    visible: "Let.s practice your first deck"
+    timeout: 90000
+- assertVisible: "Ready for your IELTS on 14 March\\."
+- assertVisible: ".*15.*"
+- stopRecording

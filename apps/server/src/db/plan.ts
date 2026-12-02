@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
@@ -8,7 +8,7 @@ import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
 import { voicePath } from '../voice/store.js';
 import { picturePath } from './pictures.js';
-import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './schema.js';
+import { cards, decks, plans, profiles, quickChecks } from './schema.js';
 
 // The learner's plan in the database (V2, src/plan/). The plan row holds the making status and the sentence;
 // its decks are rows of `decks` with a `position`, their words rows of `cards`.
@@ -84,8 +84,13 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
         };
       });
   }
+  // Every transaction that writes several of one learner's deck rows takes the learner's lock first (the same lock as a
+  // plan change, a chat turn and adding a word: src/db/plan-changes.ts), so two of them never wait on each other's rows.
+  // Placing an own deck while the deck names were saved deadlocked, and the plan failed (found 2026-12-02).
+  const lockDecks = (tx: Pick<Db, 'execute'>, userId: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
   // One statement after another: a transaction has one connection.
-  const setOrder = async (tx: Pick<Db, 'update'>, userId: string, deckIds: string[]) => {
+  const setOrder = async (tx: Pick<Db, 'update' | 'execute'>, userId: string, deckIds: string[]) => {
+    await lockDecks(tx, userId);
     for (const [position, id] of deckIds.entries()) await tx.update(decks).set({ position }).where(and(eq(decks.id, id), eq(decks.userId, userId)));
   };
 
@@ -143,6 +148,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     },
     async saveTexts(userId, texts) {
       await db.transaction(async (tx) => {
+        await lockDecks(tx, userId);
         if (texts.sentenceNative) await tx.update(plans).set({ sentenceNative: texts.sentenceNative }).where(and(eq(plans.userId, userId), isNull(plans.sentenceNative)));
         for (const d of texts.titles)
           await tx.update(decks).set({ titleTranslation: d.titleTranslation }).where(and(eq(decks.id, d.id), eq(decks.userId, userId), eq(decks.title, d.title), isNull(decks.titleTranslation)));
@@ -161,12 +167,13 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       await db.transaction((tx) => setOrder(tx, userId, deckIds));
     },
     async learnedWords(userId) {
-      // Swiped Got it or Hard at least once (V1 names: easy, hard), not taken back. A "Too easy" word does not count.
+      // Words met at least once and still in the plan: a stage above 0 (Got it, Hard, a good sentence; an undo puts the
+      // stage back), not "Too easy", not removed. Counted from the cards, so V1 words and removed words come out right.
       const [row] = await db
-        .select({ n: sql<number>`count(distinct ${reviewEvents.cardId})::int` })
-        .from(reviewEvents)
-        .innerJoin(cards, eq(reviewEvents.cardId, cards.id))
-        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, ['easy', 'got_it', 'hard']), eq(cards.known, false)));
+        .select({ n: sql<number>`count(*)::int` })
+        .from(cards)
+        .innerJoin(decks, eq(cards.deckId, decks.id))
+        .where(and(live(userId), isNull(cards.removedAt), gt(cards.stage, 0), eq(cards.known, false)));
       return row?.n ?? 0;
     },
     async claim(deckId, force = false) {

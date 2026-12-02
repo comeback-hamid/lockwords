@@ -185,7 +185,8 @@ export function reviewRoutes(deps: Deps) {
       const today = await store.today(userId, id, day);
       if (!canSwipe(card, today, end, direction)) return c.json({ error: 'not_due' as const }, 409); // also: today's new words are used up
       const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
-      await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next });
+      // Judged again inside the save: a second send of the same swipe at the same moment is refused, not saved twice.
+      if (!(await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next }, (t) => canSwipe(card, t, end, direction)))) return c.json({ error: 'not_due' as const }, 409);
       await afterHard();
       // Too easy: one of the deck's spare words takes the place. Its card is made in the background.
       const replacement = direction === 'too_easy' && store.takeSpare ? await store.takeSpare(userId, id) : null;
@@ -237,8 +238,8 @@ export function reviewRoutes(deps: Deps) {
         // Once per card per day, only for a card of today's round, and only when Use it is offered for it.
         const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
         const today = await store.today(userId, id, day);
-        const movedUp = card.stage < 5 && !today.usedItToday && canSwipe(card, today, end);
-        if (movedUp) await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after });
+        const may = (t: typeof today) => card.stage < 5 && !t.usedItToday && canSwipe(card, t, end);
+        const movedUp = may(today) && (await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after }, may));
         return c.json({ ...answer, movedUp, stage: movedUp ? next.stage : card.stage }, 200);
       } catch {
         return c.json({ error: 'check_failed' as const }, 502);

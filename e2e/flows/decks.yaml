@@ -1,0 +1,104 @@
+# The Decks tab (docs/product.md 7.2 Decks): the green plan band, the gray strip, the rows; a prepared deck's page and
+# one word's card (back side only, X closes it); a skeleton deck (words only, no card); Edit: drag a row, swipe a row
+# left to remove it. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: decks
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Decks"
+# The band: a word counts once it was swiped Got it or Hard (10 in the first round)
+- extendedWaitUntil:
+    visible: "Your next [0-9,]+ words"
+    timeout: 15000
+- assertVisible: "10 OF [0-9,]+ WORDS"
+- assertVisible:
+    id: "plan-bar"
+- assertVisible:
+    id: "plan-sentence"
+# The strip and the rows: the deck in use first, the plan in order
+- assertVisible: "YOUR DECKS · 45"
+- assertVisible: "Edit"
+- assertVisible: "Open deck, For you: Words for my interview"
+- assertVisible: "Open deck, Meeting and greeting people"
+- assertVisible: "Chat with Kai"
+# A prepared deck: its page, then one word's card (back side only)
+- tapOn: "Open deck, For you: Words for my interview"
+- extendedWaitUntil:
+    visible: "20 WORDS · A2 · 10 LEARNING"
+    timeout: 15000
+- assertVisible: "Tap a word to see its card · swipe left to remove it"
+- assertNotVisible: "Practice these words"
+- assertNotVisible: "Start this deck"
+- tapOn: "my word 2, ≈ my word 2"
+- assertVisible:
+    id: "card-popup"
+- assertVisible: "Say the word"
+- assertVisible: "I use my word 2 every day."
+- assertNotVisible: "TAP TO FLIP"
+- assertNotVisible: "Make a sentence"
+- tapOn: "Close"
+- assertNotVisible:
+    id: "card-popup"
+# Swipe a word left to remove it
+- swipe:
+    start: "300, 330"
+    end: "60, 330"
+- tapOn: "Delete my word 1"
+- extendedWaitUntil:
+    notVisible: "my word 1, .*"
+    timeout: 10000
+- assertVisible: "19 WORDS.*"
+- tapOn: "Back"
+# A skeleton deck (not among the next two): words only, no card opens
+- tapOn: "Open deck, Family and relationships"
+- extendedWaitUntil:
+    visible: "Cards come when you get close to this deck."
+    timeout: 15000
+- tapOn:
+    point: "50%, 45%"
+- assertNotVisible:
+    id: "card-popup"
+- tapOn: "Back"
+# Edit: started decks cannot move; drag the 3rd row above the 2nd; swipe a row left and remove it
+- tapOn: "Edit"
+- assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
+- assertVisible: "Done"
+- swipe:
+    start: "373, 407"
+    end: "373, 300"
+    duration: 1500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    text: "Your daily routine, .*"
+    below: "For you: Words for my interview, .*"
+- assertVisible:
+    text: "Meeting and greeting people, .*"
+    below: "Your daily routine, .*"
+- swipe:
+    start: "300, 660"
+    end: "60, 660"
+- tapOn: "Delete Cafés and restaurants"
+- assertVisible: "Remove this deck?"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    notVisible: "Cafés and restaurants, .*"
+    timeout: 10000
+- tapOn: "Done"
+- assertVisible: "YOUR DECKS · 44"
+# The order is kept after a restart
+- stopApp
+- launchApp
+- tapOn: "Decks"
+- extendedWaitUntil:
+    visible: "YOUR DECKS · 44"
+    timeout: 15000
+- assertVisible:
+    text: "Open deck, Meeting and greeting people"
+    below: "Open deck, Your daily routine"
+- stopRecording

@@ -29,17 +29,17 @@ Reorder, remove a deck and "Learn 5 more" prepare at most the plan's own decks, 
 |---|---|---|---|
 | J1 | **A deck could stay "preparing" for ever** when its job died (server stopped after pg-boss gave up, or the job expired). Nothing took it again, and Kai could not change it. | serious | Fixed: a deck "preparing" for 15 minutes is taken again (`beingPrepared`, `claim`). |
 | J2 | A failed picture or sound never blocks a deck: `drawDeckPictures` never throws; sounds are started and never waited for. | — | Checked, fine. |
-| J3 | Background failures are swallowed with no log line (`make.ts`, `prepare.ts`, `spare.ts`, `plan-change.ts`). Failures on the live server are invisible. | minor | Open. |
+| J3 | Background failures are swallowed with no log line (`make.ts`, `prepare.ts`, `spare.ts`, `plan-change.ts`). Failures on the live server are invisible. | minor | Fixed: one `console.error` line per failed job (`src/log.ts`): what failed, the id, the error message cut to 300 characters. Never a prompt or profile text. |
 
 ## 4. Rules (review)
 Checked and fine: stages and dates per swipe, the V1 names `easy` and `known`, the 04:00 day in the `X-Time-Zone` zone (bad or missing = UTC), new words per day across days and decks, Too easy (not counted, spare in, none left), quick checks (1 in 5, only after Got it, type by stage), a V1 learner's decks and cards under V2.
 | # | Finding | How bad | State |
 |---|---|---|---|
-| R1 | Two swipes on one card at the same moment (app retry, double tap) are both saved: two history rows, one stage step. Undo then takes back one. Two new cards can also pass when one new word is left. | serious | Open (next PR). |
-| R2 | Undo can run twice at once; a Too easy spare goes back into `spares` twice. | medium | Open (next PR). |
-| R3 | Undo after a check answer that saved no history row (first round, or word not due) takes back the swipe before it. | medium | Open (next PR, with app finding A2). |
-| R4 | Undo leaves `lastReviewedAt`: a deck swiped once by mistake and undone counts as started for good (cannot move). | medium | Open (next PR). |
-| R5 | `learnedWords` counts removed cards and misses words moved by Use it. | medium | Open (next PR). |
+| R1 | Two swipes on one card at the same moment (app retry, double tap) are both saved: two history rows, one stage step. Undo then takes back one. Two new cards can also pass when one new word is left. | serious | Fixed: the check and the save run under one lock per learner; the second send gets 409. |
+| R2 | Undo can run twice at once; a Too easy spare goes back into `spares` twice. | medium | Fixed: undo takes the same lock. |
+| R3 | Undo after a check answer that saved no history row (first round, or word not due) takes back the swipe before it. | medium | Fixed: `review_days` keeps the day's newest answer and its time (migration 0022); when it is newer than the newest row, Undo takes back only that answer. |
+| R4 | Undo leaves `lastReviewedAt`: a deck swiped once by mistake and undone counts as started for good (cannot move). | medium | Fixed: the history row keeps the card's old `lastReviewedAt`; undo puts it back. Also: undo of a removed card changes nothing (it used to change the card, then answer 409). |
+| R5 | `learnedWords` counts removed cards and misses words moved by Use it. | medium | Fixed: counted from the cards (stage above 0, not Too easy, not removed). |
 | R6 | The swipe route takes a new card that is not in today's round (a spare with no content yet, a later deck). | minor | Open. |
 | R7 | On the night clocks go back, a Hard word can come back the same day. | minor | Open. |
 
@@ -47,9 +47,9 @@ Checked and fine: stages and dates per swipe, the V1 names `easy` and `known`, t
 Checked and fine: Zod limits on every new body (words per day 5/10/15, ids are uuids, order max 200, answers 300 chars, Kai text 500); model output is cut and checked before it is saved (card content, checks, skeleton, plan changes); no model output reaches SQL, code or markup; no new log line prints a token, an email or profile text.
 | # | Finding | How bad | State |
 |---|---|---|---|
-| I1 | One model item over 60 characters fails a whole skeleton or plan change (the array is parsed whole). For a language with no template, two such answers fail the plan. | medium | Open. |
-| I2 | Quick-check options have no length cap; a non-string value fails the whole deck's preparation. | minor | Open. |
-| I3 | No size cap on a word sound before it is saved. | minor | Open. |
+| I1 | One model item over 60 characters fails a whole skeleton or plan change (the array is parsed whole). For a language with no template, two such answers fail the plan. | medium | Fixed: model answers use `ModelDeckSchema` (a bad item is left out, a too-long side text is dropped); template files stay strict. |
+| I2 | Quick-check options have no length cap; a non-string value fails the whole deck's preparation. | minor | Fixed: anything that is not text is empty; an option over 120 characters is left out. |
+| I3 | No size cap on a word sound before it is saved. | minor | Fixed: a sound over 512 KB is not kept. |
 
 ## 6. Migrations
 0016 to 0019: add-only, nullable or constant defaults, keys and indexes only on new empty tables. Safe on the live database.
@@ -61,17 +61,21 @@ Checked and fine: Zod limits on every new body (words per day 5/10/15, ids are u
 ## 7. The app
 | # | Finding | How bad | State |
 |---|---|---|---|
-| A1 | A swipe saved after the app's 10-second timeout is sent again; the server answers 409 for ever and the round never ends (no Close in the first round). | serious | Open (next PR). |
-| A2 | Undo after a quick check takes back the wrong thing (see R3). | serious | Open (next PR). |
-| A3 | Double tap on GOT IT answers the next card too. | medium | Open. |
-| A4 | Double tap on "Learn 5 more" adds 10. | medium | Open. |
-| A5 | The Decks tab polls the plan status with no time limit. | medium | Open. |
-| A6 | Onboarding answers live only in memory; the app killed before Practice starts onboarding again, and a new level keeps the old plan. | medium | Open. |
-| A7 | Double tap on a Kai onboarding option sends two answers. | medium | Open. |
+| A1 | A swipe saved after the app's 10-second timeout is sent again; the server answers 409 for ever and the round never ends (no Close in the first round). | serious | Fixed: a 409 or 404 answer is final and counts as saved; only network errors and 5xx are tried again. |
+| A2 | Undo after a quick check takes back the wrong thing (see R3). | serious | Fixed on the server (R3). |
+| A3 | Double tap on GOT IT answers the next card too. | medium | Fixed: a button answers only the card it was drawn with. |
+| A4 | Double tap on "Learn 5 more" adds 10. | medium | Fixed in the app (one request at a time). The server still adds 5 per request. |
+| A5 | The Decks tab polls the plan status with no time limit. | medium | Fixed: the same 4-minute limit as onboarding, then Try again. |
+| A6 | Onboarding answers live only in memory; the app killed before Practice starts onboarding again, and a new level keeps the old plan. | medium | Fixed: onboarding counts as finished as soon as the plan is ready (not at Practice). A restart opens the tabs, and the Review tab starts the first-round tutorial. Decided: the answers before the plan stay in memory, as `src/onboarding/store.ts` says; a restart before the plan is asked for starts again, and that is safe. An app closed while the plan is being made: at start, a learner who has not finished onboarding but has a plan on the server goes back to the Kai screen at "Making your plan" (`src/onboarding/resume.ts`), then the plan box, or Try again if it failed. Nothing is saved again; the answers are on the server with the profile. |
+| A7 | Double tap on a Kai onboarding option sends two answers. | medium | Fixed: one question at a time; Try again makes one plan. |
 | A8 | Two quick reorders can overwrite each other. | minor | Open. |
-| A9 | Undo has no in-flight guard. | minor | Open. |
+| A9 | Undo has no in-flight guard. | minor | Fixed. |
 Checked and fine: a skeleton deck opens no card, no picture or sound falls back, `GET /v1/plan` 404 shows "make a plan", the onboarding and Kai plan-change waits have time limits.
+
+## Open serious findings
+None after PR 2. Open medium ones: A6 (onboarding answers only in memory), I1 (one long model item fails a skeleton), J3 (no log line for background failures).
 
 ## Could not check
 - The real models and the real pg-boss queue under load (tests use stand-ins and the inline runner; the queue paths were read, not run).
 - The app on a device (no simulator in this session).
+- Two Jest tests in `__tests__/review-v2-round.test.tsx` ("a right answer …", "Undo takes back a quick-check answer …") fail in a full run under load and pass alone, on the old code too: a 50 ms timer. Fixed by #111 (all 737 app tests pass after the merge). Other tests the lead saw fail at random on the busy Mac (2026-12-02): `test/unit/kai-script.test.ts` (two calls at once make one AI call), `kai-plan-change.test.ts` (waits 5 s for background work), `review-v2.test.ts` (a deck still `preparing`). The new `v2-safety.test.ts` waits up to 15 s for background work for the same reason.

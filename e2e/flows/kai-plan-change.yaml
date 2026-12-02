@@ -1,0 +1,45 @@
+# Kai changes the plan (docs/product.md 7.2 Kai button, contract 10): the Kai button opens the chat with four
+# options; "Change my plan" → "Harder" → Kai works on it → "What changed" card → "Show my plan" closes the chat on the
+# Decks tab. The stand-in Kai speaks Spanish (src/kai/abilities/plan.ts). Local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: kai-plan-change
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Decks"
+- tapOn: "Chat with Kai"
+# The opening: short lines and the four options
+- extendedWaitUntil:
+    visible: "Cambiar mi plan"
+    timeout: 30000
+- assertVisible: "Hacer mi propio mazo"
+- assertVisible: "Añadir una palabra"
+- assertVisible: "Hacer una pregunta"
+- assertVisible: "Close"
+- tapOn: "Cambiar mi plan"
+- extendedWaitUntil:
+    visible: "Más difícil"
+    timeout: 30000
+- tapOn: "Más difícil"
+- extendedWaitUntil:
+    visible: ".*cambiando tu .*plan.*"
+    timeout: 30000
+# The change runs in the background; then Kai says it is done, with the card
+- extendedWaitUntil:
+    visible: "WHAT CHANGED"
+    timeout: 120000
+- assertVisible:
+    id: "plan-change-card"
+- assertVisible: "Decks you already started did not change."
+- assertVisible: "Ver mi plan"
+- assertVisible: "Cambiar otra cosa"
+- tapOn: "Ver mi plan"
+- extendedWaitUntil:
+    visible: "Your next [0-9,]+ words"
+    timeout: 15000
+- assertVisible: "Chat with Kai"
+- stopRecording

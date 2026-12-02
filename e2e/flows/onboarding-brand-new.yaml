@@ -1,0 +1,66 @@
+# A brand-new learner (A0) who speaks Persian (docs/product.md 7.6): "Brand new" skips the word test; from then on the
+# app's own text is in Persian (goal, words a day, the chat's buttons, the plan box, the tutorial); the Kai chat's
+# translation switch starts on. Kai's lines stay in English: the stand-in Kai "translates" into English.
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: onboarding-brand-new
+- runFlow: ../subflows/intro-cards.yaml
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Persian"
+- tapOn: "Continue"
+- assertVisible: "Your English level"
+- tapOn: "Brand new"
+- tapOn: "Continue"
+# No word test: straight to the goal, in Persian
+- extendedWaitUntil:
+    visible: "چرا یاد می‌گیری؟"
+    timeout: 15000
+- assertNotVisible: "BASIC WORDS"
+- tapOn: "سفر"
+- tapOn: "ادامه"
+- extendedWaitUntil:
+    visible: "روزی چند کلمهٔ جدید؟"
+    timeout: 10000
+- tapOn: "10 کلمه"
+- tapOn: "ادامه"
+# Kai's chat: the translation switch is on for A0
+- extendedWaitUntil:
+    visible: ".*What.s your name.*"
+    timeout: 30000
+- assertVisible: "ترجمه، روشن"
+- tapOn: "پیام.*"
+- inputText: "Sara"
+- tapOn: "ارسال"
+- extendedWaitUntil:
+    visible: ".*What do you .*do.*"
+    timeout: 30000
+- tapOn: "پیام.*"
+- inputText: "I am a nurse"
+- tapOn: "ارسال"
+- extendedWaitUntil:
+    visible: "A trip"
+    timeout: 30000
+- tapOn: "A trip"
+- extendedWaitUntil:
+    visible: "At the airport"
+    timeout: 30000
+- tapOn: "At the airport"
+# The plan box and the practice button in Persian
+- extendedWaitUntil:
+    visible: "بیا اولین دسته‌ات را تمرین کنیم"
+    timeout: 90000
+- assertVisible: "نمایش برنامه"
+- tapOn: "بیا اولین دسته‌ات را تمرین کنیم"
+# The tutorial in Persian
+- extendedWaitUntil:
+    visible: "روی کارت ضربه بزن"
+    timeout: 30000
+- takeScreenshot: brand-new-tutorial-persian
+- stopRecording

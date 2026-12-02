@@ -1,0 +1,53 @@
+# A fresh install up to the plan box: intro cards → learns English, speaks Spanish → Intermediate → word test (about
+# 2,100 words, A2) → goal Work → 10 words a day → Kai's chat (name, job, a date, what first) → "Making your plan" →
+# "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
+# (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
+appId: com.dailydoses.lockwords
+---
+- runFlow: intro-cards.yaml
+# O1 I'm learning, O1c I speak
+- tapOn: "English"
+- tapOn: "Continue"
+- assertVisible: "What language do you speak?"
+- tapOn: "Spanish"
+- tapOn: "Continue"
+# O3 Level
+- assertVisible: "Your English level"
+- tapOn: "Intermediate"
+- tapOn: "Continue"
+# O4–O7 Word test: all 20 real basic words, 10 intermediate words, no advanced word → ≈ 2,100, A2
+- runFlow: word-test-a2.yaml
+# O8 Goal
+- tapOn: "Continue"
+- assertVisible: "Why are you learning?"
+- tapOn: "Work"
+- tapOn: "Continue"
+# O8c Words a day
+- assertVisible: "How many new words a day?"
+- tapOn: "10 words"
+- tapOn: "Continue"
+# O10 Kai: the name (typed), then the stand-in's three questions
+- extendedWaitUntil:
+    visible: ".*What.s your name.*"
+    timeout: 30000
+- tapOn: "Message.*"
+- inputText: "Maya"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*What do you .*do.*"
+    timeout: 30000
+- tapOn: "Message.*"
+- inputText: "I am a product designer"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "A job interview"
+    timeout: 30000
+- tapOn: "A job interview"
+- extendedWaitUntil:
+    visible: "Words for my interview"
+    timeout: 30000
+- tapOn: "Words for my interview"
+# O10e Making your plan → O10f Your plan is ready
+- extendedWaitUntil:
+    visible: "Let.s practice your first deck"
+    timeout: 90000

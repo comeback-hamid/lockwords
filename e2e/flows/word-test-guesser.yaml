@@ -1,4 +1,4 @@
-# Word test, situation 4: a guesser. 3 of the 6 made-up words ticked → "Were you guessing?" once, then an honest retry.
+# Word test, situation 4: a guesser. 3 of the 6 made-up words ticked → "Were you guessing\\?|¿Estabas adivinando\\?" once, then an honest retry.
 # Needs the local stack: `npm run dev:up`.
 appId: com.dailydoses.lockwords
 tags:
@@ -10,8 +10,8 @@ tags:
 - startRecording: word-test-guesser
 - runFlow: ../subflows/to-level.yaml
 - tapOn: "Some basics"
-- tapOn: "Continue"
-- assertVisible: "BASIC WORDS"
+- tapOn: "Continue|Continuar"
+- assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - tapOn: "la casa"
 - tapOn: "la noche"
 - tapOn: "comer"
@@ -21,31 +21,31 @@ tags:
 - tapOn: "el tarbo"
 - tapOn: "la mesilda"
 - tapOn: "pindar"
-- assertVisible: "8 SELECTED"
+- assertVisible: "8 SELECTED|8 SELECCIONADAS"
 - runFlow: ../subflows/next-page.yaml
-- assertVisible: "INTERMEDIATE WORDS"
-- tapOn: "I don’t know any of these"
+- assertVisible: "INTERMEDIATE WORDS|PALABRAS INTERMEDIAS"
+- tapOn: "I don’t know any of these|No conozco ninguna de estas"
 - extendedWaitUntil:
-    visible: "Were you guessing?"
+    visible: "Were you guessing\\?|¿Estabas adivinando\\?"
     timeout: 15000
-- tapOn: "Try again"
+- tapOn: "Try again|Intentar de nuevo|Inténtalo de nuevo"
 # Back on the first page, every answer cleared
-- assertVisible: "BASIC WORDS"
-- assertVisible: "0 SELECTED"
+- assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
+- assertVisible: "0 SELECTED|0 SELECCIONADAS"
 - tapOn: "la casa"
 - tapOn: "la noche"
 - tapOn: "comer"
 - tapOn: "la familia"
 - tapOn: "la mano"
 - runFlow: ../subflows/next-page.yaml
-- assertVisible: "INTERMEDIATE WORDS"
+- assertVisible: "INTERMEDIATE WORDS|PALABRAS INTERMEDIAS"
 - tapOn: "el reloj"
 - runFlow: ../subflows/next-page.yaml
 - extendedWaitUntil:
-    visible: "YOU ALREADY KNOW"
+    visible: "YOU ALREADY KNOW|YA CONOCES"
     timeout: 15000
 - extendedWaitUntil:
     visible: "150"
     timeout: 5000
-- assertVisible: "About level A1"
+- assertVisible: "About level A1|Más o menos nivel A1"
 - stopRecording

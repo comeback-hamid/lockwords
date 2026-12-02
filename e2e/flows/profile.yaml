@@ -1,0 +1,81 @@
+# The Profile tab (docs/product.md 7.2 Profile): you, the goal, words a day, the app language switch, the
+# translations switch, the widget how-to, the log in page, and "Your memory" with the number of words at each stop.
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - profile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: profile
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Maya"
+    timeout: 15000
+- assertVisible: "Learning English · speaks Spanish"
+- assertVisible: "LEVEL A2"
+- assertVisible: "10 WORDS A DAY"
+- assertVisible: "YOUR GOAL"
+- assertVisible:
+    id: "profile-goal"
+# Words a day: 15, saved
+- tapOn: "Words a day, 10"
+- tapOn: "15"
+- extendedWaitUntil:
+    visible: "15 WORDS A DAY"
+    timeout: 10000
+# App language: the learner's own language, then back
+- tapOn: "App language, English"
+- tapOn: "Español"
+- extendedWaitUntil:
+    visible: "Perfil"
+    timeout: 10000
+- assertVisible: "Mazos"
+- assertVisible: "Idioma de la app, Español"
+- tapOn: "Idioma de la app, Español"
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Decks"
+    timeout: 10000
+- assertVisible: "App language, English"
+# Translations in chat: off for A2, switch it on
+- tapOn: "Translations in chat, Off"
+- extendedWaitUntil:
+    visible: "Translations in chat, On"
+    timeout: 10000
+# The widget how-to page
+- tapOn: "Lock screen widget, How to set it up"
+- extendedWaitUntil:
+    visible: "Hard words go to your lock screen"
+    timeout: 10000
+- tapOn: "Back"
+# The log in page: one picture, the title, the line, three buttons
+- tapOn: "Save your progress, Sign in"
+- extendedWaitUntil:
+    visible: "Log in"
+    timeout: 10000
+- assertVisible: "So you never lose your progress."
+- assertVisible: "Continue with Apple"
+- assertVisible: "Continue with Google"
+- assertVisible: "Continue with email"
+- tapOn: "Back"
+# Your memory: five stops, the numbers, three totals
+- scrollUntilVisible:
+    element: "Mastered = in your long-term memory."
+    direction: DOWN
+- assertVisible: "YOUR MEMORY"
+- assertVisible:
+    id: "memory-diagram"
+- assertVisible: "Learning, 10"
+- assertVisible: "Mastered, 0"
+- assertVisible: "New, \\d+"
+# A restart keeps the changes
+- stopApp
+- launchApp
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "15 WORDS A DAY"
+    timeout: 15000
+- stopRecording

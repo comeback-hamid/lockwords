@@ -1,14 +1,15 @@
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 
 import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
+import { resumeOnStart } from '@/onboarding/resume';
 import { installPageStyle } from '@/platform/page-style';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
@@ -18,6 +19,9 @@ import { startWidgetSync } from '@/widgets/sync';
 import { firstFromUrl, tapped } from '@/widgets/tapped';
 
 SplashScreen.preventAutoHideAsync();
+// A harmless React Native notice in the dev build (an animation with a listener runs on the native side). Its yellow
+// banner sat over the intro's Next button and took the first tap of every test run (found 2026-12-02).
+LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered']);
 installPageStyle(); // the browser only
 
 export default function RootLayout() {
@@ -40,6 +44,8 @@ export default function RootLayout() {
       .then(loadOnboardingFinished)
       .then(loadSpeechLanguage)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
+      // Closed while the plan was being made: back to "Making your plan", not the start of onboarding (code review A6).
+      .then(() => resumeOnStart(isOnboardingFinished(), api, (name) => router.replace({ pathname: '/onboarding/kai', params: { resume: '1', name } })).catch(() => {}))
       .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
       .then(() => (stopWidgetSync = startWidgetSync())); // the widget gets its hard words when the app opens or comes back
     let stopWidgetSync = () => {};

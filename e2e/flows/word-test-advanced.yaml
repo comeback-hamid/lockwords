@@ -10,5 +10,5 @@ tags:
 - startRecording: word-test-advanced
 # The steps live in a shared subflow (card-meaning.yaml uses them too).
 - runFlow: ../subflows/advanced-to-goal.yaml
-- assertVisible: "Why are you learning?"
+- assertVisible: "Why are you learning\\?|¿Por qué estás aprendiendo\\?"
 - stopRecording
