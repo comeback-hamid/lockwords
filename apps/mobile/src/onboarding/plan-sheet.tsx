@@ -23,7 +23,7 @@ export function PlanSheet({ plan, visible, onClose, onPractice }: { plan: Plan; 
           <Text accessibilityRole="header" style={[type.bodyStrong, styles.ink]}>
             {t('onboarding.plan.sheetTitle')}
           </Text>
-          <View style={styles.close} />
+          <View style={styles.spacer} />
         </View>
         <View style={styles.body}>
           <PlanList plan={plan} />
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   top: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space[12], backgroundColor: colors.greenBg },
   close: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  spacer: { width: 32 },
   body: { flex: 1 },
   ink: { color: colors.text },
   muted: { color: colors.muted },
