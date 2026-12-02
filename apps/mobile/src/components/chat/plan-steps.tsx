@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   dotDone: { backgroundColor: colors.button },
   dotNow: { backgroundColor: levelColors[1] },
   dotLater: { backgroundColor: colors.chip },
-  label: { flex: 1 },
+  label: { flex: 1, textAlign: 'left' }, // next to its dot, in every app language
   ink: { color: colors.text },
   muted: { color: colors.muted },
   bar: { height: 4, borderRadius: radius.pill, backgroundColor: colors.chip, overflow: 'hidden', marginTop: space[4] },

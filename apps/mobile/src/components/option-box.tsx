@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { colors, levelColors, radius, space, type } from '@/theme/theme';
 
-type Option<T extends string> = { value: T; label: string; description?: string; leading: ReactNode | ((selected: boolean) => ReactNode) };
+type Option<T extends string> = { value: T; label: string; description?: string; leading?: ReactNode | ((selected: boolean) => ReactNode) };
 
 // Figma Box + Option row (trailing = radio). One row can be selected.
 export function OptionBox<T extends string>({ options, value, onChange }: { options: Option<T>[]; value: T | null; onChange(value: T): void }) {
@@ -21,10 +21,11 @@ export function OptionBox<T extends string>({ options, value, onChange }: { opti
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(o.value)}
             style={[styles.row, o.description ? styles.tall : null, selected && styles.rowSelected, !last && (selected ? styles.dividerSelected : styles.divider)]}>
-            <View style={styles.leading}>{typeof o.leading === 'function' ? o.leading(selected) : o.leading}</View>
+            {/* A row with no leading part (Which exam?) starts with its text. */}
+            {o.leading ? <View style={styles.leading}>{typeof o.leading === 'function' ? o.leading(selected) : o.leading}</View> : null}
             <View style={styles.text}>
-              <Text style={[selected ? type.bodyStrong : type.body, { color: selected ? colors.greenText : colors.text }]}>{o.label}</Text>
-              {o.description ? <Text style={[type.caption, styles.description]}>{o.description}</Text> : null}
+              <Text style={[selected ? type.bodyStrong : type.body, styles.left, { color: selected ? colors.greenText : colors.text }]}>{o.label}</Text>
+              {o.description ? <Text style={[type.caption, styles.description, styles.left]}>{o.description}</Text> : null}
             </View>
             <Radio on={selected} />
           </Pressable>
@@ -69,6 +70,8 @@ const styles = StyleSheet.create({
   dividerSelected: { borderBottomWidth: 1, borderBottomColor: levelColors[1] },
   leading: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
+  // The box is not mirrored for Persian or Arabic: the label stays next to its icon, on the left.
+  left: { textAlign: 'left' },
   description: { color: colors.muted },
   radio: { width: 20, height: 20, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderWidth: 0, backgroundColor: colors.button },

@@ -435,6 +435,7 @@ export default function KaiChatScreen() {
       pose={newWordsKaiState({ failed: oops, making: making !== null, waiting: busy || changing !== null, typing: coming.lines.length > 0, composerText, rest, celebrate: celebrate > 0, greeting })}
       playKey={celebrate}
       progress={making ? madeWords / making.wordCount : undefined}
+      compact
       icon="close"
       onBack={close}
       right={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}

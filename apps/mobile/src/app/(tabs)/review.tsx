@@ -23,7 +23,8 @@ import { colors, layout, radius, space, type } from "@/theme/theme";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
-const KAI_SIZE = 168;
+const KAI_SIZE = 224; // Figma R1: Kai is about 150 wide with its cards; 8 points per Kai unit
+const KAI_SMALL = 168;
 const MORE_WORDS = 5 as const; // "Learn 5 more words"
 
 // Review tab (V2): Review home (Figma R1, R1b: what waits today, as two numbers), the round itself (A3–A7 and the
@@ -192,7 +193,7 @@ export default function ReviewScreen() {
       ) : null}
       <View style={styles.middle}>
         {failed ? (
-          <LoadError
+          <LoadError withKai
             message={t('review.home.loadFailed')}
             onRetry={() => {
               setState({ round: null, home: null, summary: null, failed: false });
@@ -205,12 +206,13 @@ export default function ReviewScreen() {
           <>
             {/* Kai goes through flashcards (the `reviewing` state of the character spec). */}
             <Kai state="reviewing" size={KAI_SIZE} />
-            <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
+            {/* Figma R1: the two numbers fit on one line, so the headline is one size under a page title. */}
+            <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai]}>
               {headline}
             </Text>
             {/* The deck today's new words come from. */}
             {newCount && home?.fromDeckTitle ? (
-              <LangText style={[type.body, styles.muted, styles.center]}>{t('review.home.from', { deck: shownTitle({ title: home.fromDeckTitle, titleTranslation: home.fromDeckTitleTranslation }) })}</LangText>
+              <LangText style={[type.callout, styles.muted, styles.center]}>{t('review.home.from', { deck: shownTitle({ title: home.fromDeckTitle, titleTranslation: home.fromDeckTitleTranslation }) })}</LangText>
             ) : null}
             {/* The button sits with the text, not at the bottom of the screen. */}
             <View style={styles.start}>
@@ -228,7 +230,8 @@ export default function ReviewScreen() {
           </>
         ) : (
           <>
-            <Kai state="allDone" size={KAI_SIZE} />
+            {/* With the widget card on top the page is full: Kai is one size smaller there. */}
+            <Kai state="allDone" size={widgetCard ? KAI_SMALL : KAI_SIZE} />
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.done.title')}
             </Text>

@@ -88,7 +88,7 @@ export function DeckTexts({ deck }: { deck: PlanDeck }) {
       <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={1}>
         {shownTitle(deck)}
       </LangText>
-      <Text style={[type.caption, styles.muted]} numberOfLines={1}>
+      <Text style={[type.caption, styles.muted, styles.line]} numberOfLines={1}>
         {line(deck)}
       </Text>
       <View style={styles.chain}>
@@ -172,6 +172,8 @@ const styles = StyleSheet.create({
   picture: { width: DECK_ROW_HEIGHT, height: DECK_ROW_HEIGHT - 1, backgroundColor: colors.canvas },
   pictureEmpty: { alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, paddingLeft: space[12] + 2, paddingRight: space[12], gap: 2 },
+  // Under the deck's name, on the same edge as the name and the squares, in every app language.
+  line: { textAlign: 'left' },
   chain: { flexDirection: 'row', gap: 3, paddingTop: space[4], height: SQUARE + space[4], overflow: 'hidden' },
   square: { width: SQUARE, height: SQUARE, borderRadius: 2, flexShrink: 1 },
   arrow: { width: 16 + layout.sideMargin, alignItems: 'flex-start' },

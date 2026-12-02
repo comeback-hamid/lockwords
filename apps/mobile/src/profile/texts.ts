@@ -22,7 +22,9 @@ const LEVELS: Record<string, TextKey> = {
 
 // The goal box: what the learner told Kai they want to be able to do; else their own reason; else the goal they picked.
 export function goalLine(p: Pick<ProfileView, 'goal' | 'goalOther' | 'targetNote'>, t: (key: TextKey) => string): string {
-  return p.targetNote?.trim() || p.goalOther?.trim() || t(GOALS[p.goal] ?? 'profile.goal.none');
+  // Kai's note can start small ("ready for a job interview"): in its own box it starts with a capital letter.
+  const own = p.targetNote?.trim() || p.goalOther?.trim();
+  return own ? own.charAt(0).toLocaleUpperCase() + own.slice(1) : t(GOALS[p.goal] ?? 'profile.goal.none');
 }
 
 // "B1" from the word test, or the level the learner picked.

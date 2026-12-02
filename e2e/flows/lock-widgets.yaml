@@ -13,7 +13,7 @@ tags:
 # The hard word: my word 9 (the first round's wrong quick check changes no level)
 - tapOn: "Set up the widget"
 - extendedWaitUntil:
-    visible: "Hard words go to your lock screen"
+    visible: "I set it up"
     timeout: 15000
 - assertVisible:
     id: "lock-widget"

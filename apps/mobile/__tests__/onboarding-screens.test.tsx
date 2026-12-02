@@ -213,7 +213,7 @@ describe('O3 Level', () => {
   test('title uses the language; five levels with a second line', async () => {
     await render(<LevelScreen />);
     expect(screen.getByRole('header', { name: 'Your Spanish level' })).toBeOnTheScreen();
-    expect(screen.getByText('2/10')).toBeOnTheScreen();
+    expect(screen.getByText('3/10')).toBeOnTheScreen();
     for (const name of ['Brand new', 'Beginner', 'Some basics', 'Intermediate', 'Advanced']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
     expect(screen.getByText('I can order food')).toBeOnTheScreen();
   });
@@ -239,7 +239,7 @@ describe('O3 Level', () => {
 test('O8 Goal: eight goals with Pass an exam; pick one and continue', async () => {
   await render(<GoalScreen />);
   expect(screen.getByRole('header', { name: 'Why are you learning?' })).toBeOnTheScreen();
-  expect(screen.getByText('7/10')).toBeOnTheScreen();
+  expect(screen.getByText('8/10')).toBeOnTheScreen();
   for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'School', 'Pass an exam', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   expect(isOff(continueButton())).toBe(true);
   await fireEvent.press(screen.getByRole('radio', { name: 'Travel' }));

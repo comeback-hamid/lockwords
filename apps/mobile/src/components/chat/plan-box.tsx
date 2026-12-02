@@ -35,9 +35,9 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
         {plan.sentence ? <LangText style={[type.callout, styles.green]}>{plan.sentence}</LangText> : null}
       </View>
       <View style={styles.numbers}>
-        {numbers.map((x) => (
-          <View key={x.label} style={styles.number} accessible accessibilityLabel={`${x.n} ${x.label}`}>
-            <Text style={[type.headline, styles.ink]}>{x.n}</Text>
+        {numbers.map((x, i) => (
+          <View key={x.label} style={[styles.number, ALIGN[i]]} accessible accessibilityLabel={`${x.n} ${x.label}`}>
+            <Text style={[type.title, styles.ink]}>{x.n}</Text>
             <Text style={[type.labelTag, styles.muted]}>{x.label}</Text>
           </View>
         ))}
@@ -47,8 +47,8 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
           {deck.pictureUrl ? (
             <Image testID="plan-first-deck-picture" source={{ uri: deck.pictureUrl }} style={styles.picture} contentFit="cover" />
           ) : (
-            <View style={[styles.picture, styles.noPicture]}>
-              <Icon name="books" size={24} color={colors.subtle} />
+            <View testID="plan-first-deck-no-picture" style={[styles.picture, styles.noPicture]}>
+              <Icon name="deck" size={24} color={colors.subtle} />
             </View>
           )}
           <View style={styles.deckText}>
@@ -72,6 +72,10 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
   );
 }
 
+// Figma O10f: the three numbers stand left, in the middle and right.
+const ALIGN = [{ alignItems: 'flex-start' }, { alignItems: 'center' }, { alignItems: 'flex-end' }] as const;
+const DECK_ROW = 72;
+
 const styles = StyleSheet.create({
   box: { alignSelf: 'stretch', borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: 'hidden' },
   band: { backgroundColor: colors.greenBg, padding: space[16], gap: space[8] },
@@ -80,10 +84,11 @@ const styles = StyleSheet.create({
   green: { color: colors.greenText },
   numbers: { flexDirection: 'row', paddingHorizontal: space[16], paddingVertical: space[12], borderBottomWidth: 1, borderBottomColor: colors.divider },
   number: { flex: 1, gap: 2 },
-  deck: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16] },
-  picture: { width: 64, height: 64, borderRadius: radius.control, backgroundColor: colors.canvas },
+  // The first deck looks like a row of the Decks tab: a square picture flush to the left edge, a line under it.
+  deck: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: DECK_ROW, paddingRight: space[16], borderBottomWidth: 1, borderBottomColor: colors.divider, marginBottom: space[12] },
+  picture: { width: DECK_ROW, alignSelf: 'stretch', minHeight: DECK_ROW, backgroundColor: colors.canvas },
   noPicture: { alignItems: 'center', justifyContent: 'center' },
-  deckText: { flex: 1, gap: 2 },
+  deckText: { flex: 1, gap: 2, paddingVertical: space[8] },
   show: { height: layout.buttonHeight - 8, marginHorizontal: space[16], marginBottom: space[16], alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   pressed: { backgroundColor: colors.canvas },
 });
