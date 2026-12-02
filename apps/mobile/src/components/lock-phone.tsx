@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, levelColors, lift, radius, space, type } from '@/theme/theme';

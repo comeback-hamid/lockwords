@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Deck } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';

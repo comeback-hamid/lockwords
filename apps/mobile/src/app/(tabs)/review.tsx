@@ -1,7 +1,8 @@
+import { Text } from "@/components/app-text";
 import { useT } from '@/i18n';
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { ReviewCard, ReviewSummary } from "@/api/client";
 import RoundScreen from "@/app/review/round";

@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { memo, useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import type { Direction, ReviewCard } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';

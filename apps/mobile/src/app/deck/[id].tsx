@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Deck } from '@/api/client';
 import { api } from '@/auth/boot';
+import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LevelChain } from '@/components/level-chain';

@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Profile } from '@/api/client';
 import { api } from '@/auth/boot';
+import { Text } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icon';
 import { QuestionScreen } from '@/components/question-screen';
 import { profileBody, stepFor } from '@/onboarding/flow';

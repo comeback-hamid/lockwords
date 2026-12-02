@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { FadeIn } from '@/components/fade-in';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT } from '@/i18n';

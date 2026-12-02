@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import type { Memory } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { colors, levelColors, type } from '@/theme/theme';

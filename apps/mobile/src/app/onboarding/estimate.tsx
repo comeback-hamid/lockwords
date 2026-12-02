@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import type { Estimate } from '@/api/client';
 import { api } from '@/auth/boot';
+import { Text } from '@/components/app-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLoad } from '@/components/use-load';
