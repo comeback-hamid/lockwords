@@ -22,6 +22,8 @@ export async function markOnboardingFinished() {
   await SecureStore.setItemAsync(KEY, '1');
   set(true);
 }
+// For code outside components.
+export const isOnboardingFinished = () => finished === true;
 export function useOnboardingFinished() {
   return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => finished, () => finished);
 }

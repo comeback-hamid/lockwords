@@ -54,6 +54,12 @@ export async function loadAppLanguage() {
   setLanguage(code && hasLanguage(code) ? code : 'en');
 }
 
+// At app start, after sign-in: the profile is the truth (it may have been changed on another phone, or this is a
+// fresh install of an old account). No profile yet (onboarding not done) or no network changes nothing.
+export async function syncAppLanguage(fetchProfile: () => Promise<Learner>) {
+  await fetchProfile().then(applyAppLanguage, () => {});
+}
+
 // Onboarding: the answers are only in memory until the profile is saved. As soon as the learner's own language and
 // level are both picked, the app switches. No answers (onboarding is over, or not started) changes nothing.
 export function useOnboardingLanguage() {

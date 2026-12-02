@@ -6,11 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { bootSession } from '@/auth/boot';
+import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
-import { loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
+import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { installPageStyle } from '@/platform/page-style';
-import { loadAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
+import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
 import { loadSpeechLanguage } from '@/review/speech-language';
 import { fonts } from '@/theme/fonts';
@@ -40,6 +40,7 @@ export default function RootLayout() {
       .then(loadOnboardingFinished)
       .then(loadSpeechLanguage)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
+      .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
       .then(() => (stopWidgetSync = startWidgetSync())); // the widget gets its hard words when the app opens or comes back
     let stopWidgetSync = () => {};
     return () => stopWidgetSync();

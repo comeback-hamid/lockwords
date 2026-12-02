@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { Text } from '@/components/app-text';
 import { getLanguage, setLanguage, useT } from '@/i18n';
-import { appLanguageFor, applyAppLanguage, languageCode, loadAppLanguage, ownName, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
+import { appLanguageFor, applyAppLanguage, languageCode, loadAppLanguage, ownName, syncAppLanguage, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
 const mockStore = new Map<string, string>();
@@ -76,6 +76,13 @@ describe('the choice on the phone', () => {
     expect(getLanguage()).toBe('es');
     setLanguage('en'); // a restart
     await loadAppLanguage();
+    expect(getLanguage()).toBe('es');
+  });
+
+  it('follows the profile at app start, and stays as it is with no profile or no network', async () => {
+    await act(async () => syncAppLanguage(async () => maya));
+    expect(getLanguage()).toBe('es');
+    await act(async () => syncAppLanguage(async () => Promise.reject(new Error('no profile'))));
     expect(getLanguage()).toBe('es');
   });
 
