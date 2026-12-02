@@ -20,7 +20,7 @@ const users: UsersStore = { upsert: async (id, isGuest) => ({ id, isGuest, creat
 const profilesStore: ProfilesStore = {
   upsert: async (userId, p) => (profiles.set(userId, p), p),
   get: async (userId) => profiles.get(userId) ?? null,
-  setChat: async (userId, name, chatLanguage) => {
+  setChat: async (userId, { name, chatLanguage }) => {
     const p = profiles.get(userId);
     if (!p) return false;
     profiles.set(userId, { ...p, name, chatLanguage });

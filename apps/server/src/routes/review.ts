@@ -5,6 +5,7 @@ import { voiceUrl } from '../voice/routes.js';
 
 import type { CardsStore, ReviewCard, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
+import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
@@ -120,7 +121,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { planJobs?: PlanJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -190,6 +191,8 @@ export function reviewRoutes(deps: Deps) {
       const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
       await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next });
       await afterHard();
+      // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
+      void deps.planJobs?.keepPrepared(userId).catch(() => {});
       return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {

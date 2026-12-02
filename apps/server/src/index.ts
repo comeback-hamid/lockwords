@@ -30,6 +30,12 @@ import { createQueuedVoiceJobs } from './voice/jobs.js';
 import { openaiSpeechMaker } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
+import { createLearnerPlanStore } from './db/plan.js';
+import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
+import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
+import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
+import { createQueuedPlanJobs } from './plan/jobs.js';
+import { readTemplates } from './plan/template.js';
 
 const env = loadEnv();
 const { db } = createDb(env.DATABASE_URL);
@@ -51,7 +57,22 @@ await boss.start();
 const voices = createVoiceStore(db);
 const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voices, speech: openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL) }) : undefined;
 
+// V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
+const learnerPlan = createLearnerPlanStore(db);
+const planJobs = await createQueuedPlanJobs(boss, {
+  plan: learnerPlan,
+  templates: readTemplates(),
+  tailor: env.ANTHROPIC_API_KEY ? claudePlanTailor(env.ANTHROPIC_API_KEY) : fixturePlanTailor,
+  contentMaker: env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker,
+  checkMaker: env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker,
+  pictures,
+  sheetMaker,
+  voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
+});
+
 const app = createApp({
+  learnerPlan,
+  planJobs,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),
   issuer: env.SUPABASE_JWT_ISSUER,
   users: createUsersStore(db),

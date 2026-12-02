@@ -1,0 +1,81 @@
+import { z } from 'zod';
+
+import type { Learner } from '../plan/learner.js';
+import { askJson, FAST_MODEL, list, obj, str, type Fetch } from '../plan/model.js';
+import { languageName } from './make-deck.js';
+
+// AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
+// - gap: a sentence with a blank and 2 options (the word and one wrong word). No picture, the word is not shown.
+// - meaning: the word and 3 options. In the learner's language up to B1, in the learned language from B2.
+// The model writes the gap sentence and the wrong options; the right option of "meaning" is the card's own translation
+// (or meaning), so a check never disagrees with its card. The round and the answers are stream B2 (src/review/).
+export type RawCheck = { word?: string | null; gap_sentence?: string | null; gap_answer?: string | null; gap_wrong?: string | null; meaning_wrong?: (string | null)[] | null };
+export type NewCheck = { type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
+export type QuickCheckMaker = { checks(learner: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): Promise<RawCheck[]> };
+
+export const GAP = '______';
+const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+
+// The right option goes to a random place; `answer` says where.
+function shuffled(right: string, wrong: string[], rng: () => number): { options: string[]; answer: number } {
+  const answer = Math.min(wrong.length, Math.floor(rng() * (wrong.length + 1)));
+  return { options: [...wrong.slice(0, answer), right, ...wrong.slice(answer)], answer };
+}
+
+// The checks of one card, 0 to 2. A check that cannot be built whole is left out, never guessed.
+// `others`: the right options of the deck's other cards, to fill a missing wrong option of "meaning".
+export function buildChecks(card: { word: string; translation: string; meaning?: string | null }, raw: RawCheck | undefined, optionsIn: 'native' | 'target', others: string[], rng: () => number = Math.random): NewCheck[] {
+  const out: NewCheck[] = [];
+  const sentence = raw?.gap_sentence?.trim().replace(/_{2,}/g, GAP) ?? '';
+  const fits = raw?.gap_answer?.trim() || card.word, wrong = raw?.gap_wrong?.trim() ?? '';
+  if (sentence.split(GAP).length === 2 && wrong && !same(wrong, fits) && !same(wrong, card.word))
+    out.push({ type: 'gap', prompt: sentence.slice(0, 240), ...shuffled(fits, [wrong], rng), optionsIn: 'target' });
+
+  // From B2 the options are meanings in the learned language. A card with no meaning keeps the learner's own language.
+  const inTarget = optionsIn === 'target' && !!card.meaning;
+  const right = inTarget ? card.meaning! : card.translation;
+  const wrongs: string[] = [];
+  for (const w of [...(inTarget || optionsIn === 'native' ? (raw?.meaning_wrong ?? []) : []), ...(inTarget ? [] : others)]) {
+    const text = w?.trim();
+    if (text && !same(text, right) && !wrongs.some((x) => same(x, text))) wrongs.push(text);
+  }
+  if (wrongs.length >= 2) out.push({ type: 'meaning', prompt: card.word, ...shuffled(right, wrongs.slice(0, 2), rng), optionsIn: inTarget ? 'target' : 'native' });
+  return out;
+}
+
+export const CHECKS_SYSTEM = 'You write short test questions for a vocabulary app. Every sentence is natural and correct. A wrong option is clearly wrong for a careful learner, but not silly.';
+
+export function checksPrompt(l: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): string {
+  const language = languageName(l.learningLanguage), native = languageName(l.nativeLanguage);
+  return `A learner who speaks ${native} learns these ${words.length} ${language} items (level ${l.cefr ?? l.level}):
+${words.map((w, i) => `${i + 1}. ${w.word}`).join('\n')}
+
+For each item, in the same order:
+- word: the item exactly as given.
+- gap_sentence: one short, natural sentence in ${language} (at most 14 words, simple for their level) where the item is replaced by ${GAP} (six underscores, exactly once). The sentence must make the item the only good answer.
+- gap_answer: the form of the item that fits the gap (for a verb the right tense; else the item itself).
+- gap_wrong: one wrong option in ${language}, the same kind of word and the same form, that does NOT fit this sentence. Not a synonym of the item.
+- meaning_wrong: exactly 2 wrong meanings for a "pick the meaning" question, written as ${optionsIn === 'target' ? `short meanings in ${language} (simple definitions, at most 12 words, not translations)` : `short translations in ${native} (1 to 4 words), like a dictionary gives`}. They are meanings of other words: near enough to make the learner think, never a second correct meaning of the item.`;
+}
+
+const CHECKS_SCHEMA = obj({ checks: list(obj({ word: str, gap_sentence: str, gap_answer: str, gap_wrong: str, meaning_wrong: list(str) })) });
+const Answer = z.object({ checks: z.array(z.record(z.string(), z.unknown())) });
+
+export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch): QuickCheckMaker {
+  return {
+    async checks(learner, words, optionsIn) {
+      const raw = await askJson({ apiKey, fetchFn, model: FAST_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
+      return Answer.parse(raw).checks as RawCheck[];
+    },
+  };
+}
+
+// The stand-in for tests and local runs with no key.
+export const fixtureQuickCheckMaker: QuickCheckMaker = {
+  checks: async (_learner, words) => words.map((w) => ({ word: w.word, gap_sentence: `I often say ${GAP} at work.`, gap_answer: w.word, gap_wrong: `not ${w.word}`, meaning_wrong: [`≈ not ${w.word}`, '≈ something else'] })),
+};
+
+// Which raw check belongs to which word: by the word, or by the place when the count is right.
+export function checkFor(raw: RawCheck[], words: { word: string }[], at: number): RawCheck | undefined {
+  return raw.find((r) => r?.word && same(r.word, words[at]!.word)) ?? (raw.length === words.length ? raw[at] : undefined);
+}

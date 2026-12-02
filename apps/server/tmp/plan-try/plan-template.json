@@ -1,0 +1,910 @@
+{
+  "decks": [
+    "Nursing Job Interview",
+    "Job Interviews",
+    "Skills and Experience",
+    "Tasks and Responsibilities",
+    "Teamwork and Collaboration",
+    "Risk and Safety",
+    "Stress and Wellbeing",
+    "Attitudes and Behaviour",
+    "Explaining and Clarifying",
+    "Problems and Solutions",
+    "Contracts and Conditions",
+    "Career and Promotion",
+    "Feedback and Evaluation",
+    "Requests and Offers",
+    "Agreeing and Disagreeing",
+    "Giving Your Opinion",
+    "Small Talk with Colleagues",
+    "Phone and Video Calls",
+    "Professional Emails",
+    "Rules and Policies",
+    "Quality and Improvement",
+    "Cause and Effect",
+    "Linking Your Ideas",
+    "Making Decisions",
+    "Deadlines and Schedules",
+    "Meetings and Discussions",
+    "Management and Leadership",
+    "Reports and Documents",
+    "Technology at Work",
+    "Customers and Service",
+    "Company and Organisation",
+    "Numbers and Data",
+    "Trends and Changes",
+    "Presentations and Speaking",
+    "Projects and Planning",
+    "Money and Budgets",
+    "Business Travel",
+    "Economy and Business News"
+  ],
+  "firstDeck": [
+    {
+      "id": "d934584d-e948-40f7-8729-614c6a730694",
+      "word": "nurse",
+      "translation": "enfermero/a",
+      "example": "I am a nurse and I love my job.",
+      "example_translation": "Soy enfermera y me encanta mi trabajo.",
+      "meaning": null,
+      "picture_id": "8904e569-e40d-4f5d-8044-20e2aac1dd13"
+    },
+    {
+      "id": "cd7b85c6-157d-4e12-88bc-3c3bb7be0a48",
+      "word": "patient",
+      "translation": "paciente",
+      "example": "Every patient needs kind and careful help.",
+      "example_translation": "Todo paciente necesita ayuda amable y cuidadosa.",
+      "meaning": null,
+      "picture_id": "46a9fc67-7538-4486-8053-821dde8a42b3"
+    },
+    {
+      "id": "af95dec3-15f5-4065-903b-49b6b9bdd401",
+      "word": "ward",
+      "translation": "planta, sala",
+      "example": "I work on a surgical ward in my hospital.",
+      "example_translation": "Trabajo en una planta de cirugía en mi hospital.",
+      "meaning": null,
+      "picture_id": "a2f5e77c-e2fa-44fc-8766-b73a9fa828c4"
+    },
+    {
+      "id": "43045528-fe2c-4b98-bd6a-de4921af24f9",
+      "word": "shift",
+      "translation": "turno",
+      "example": "My shift starts at seven in the morning.",
+      "example_translation": "Mi turno empieza a las siete de la mañana.",
+      "meaning": null,
+      "picture_id": "3629d3b3-3060-40e3-9da3-fb88e7a29b0c"
+    },
+    {
+      "id": "e73d2351-cd5c-4ed3-b7ae-42efedf8351f",
+      "word": "work in a team",
+      "translation": "trabajar en equipo",
+      "example": "I like to work in a team with doctors.",
+      "example_translation": "Me gusta trabajar en equipo con los médicos.",
+      "meaning": null,
+      "picture_id": "73328fe0-37a6-4329-a596-2fc02d345c3c"
+    },
+    {
+      "id": "f2888b71-d7dc-48b7-87cd-c423745053da",
+      "word": "look after patients",
+      "translation": "cuidar a pacientes",
+      "example": "I look after patients every day with care.",
+      "example_translation": "Cuido a pacientes todos los días con cariño.",
+      "meaning": null,
+      "picture_id": "1a43326f-307f-492f-846a-5b488b9a9c7e"
+    },
+    {
+      "id": "5b07088d-60fe-400a-bdea-101cec0560bd",
+      "word": "I have worked as a nurse for",
+      "translation": "Llevo trabajando de enfermera",
+      "example": "I have worked as a nurse for five years.",
+      "example_translation": "Llevo cinco años trabajando como enfermera.",
+      "meaning": null,
+      "picture_id": "9d9e7784-0be4-4f8d-97fd-5cca57f8c2c2"
+    },
+    {
+      "id": "b6fd0ab4-e088-4396-87f9-35f23192814e",
+      "word": "night shift",
+      "translation": "turno de noche",
+      "example": "I often do the night shift at the hospital.",
+      "example_translation": "A menudo hago el turno de noche en el hospital.",
+      "meaning": null,
+      "picture_id": "e48c822a-1450-483e-bde4-3b65c59eabb8"
+    },
+    {
+      "id": "4850776c-1f29-45fc-962b-17f04df19cba",
+      "word": "patient care",
+      "translation": "atención al paciente",
+      "example": "Good patient care is the most important part of my job.",
+      "example_translation": "Una buena atención al paciente es lo más importante de mi trabajo.",
+      "meaning": null,
+      "picture_id": "c7ae24bd-6d25-4a0b-bce7-89bc69b48b1e"
+    },
+    {
+      "id": "02981966-20f2-4427-9a24-28b254fb9355",
+      "word": "registered nurse",
+      "translation": "enfermero/a titulado/a",
+      "example": "I want to work as a registered nurse in London.",
+      "example_translation": "Quiero trabajar como enfermera titulada en Londres.",
+      "meaning": null,
+      "picture_id": "f883cb5a-1b3c-4113-8755-ed2191b00380"
+    },
+    {
+      "id": "2466d920-1c3e-4347-9e8f-8f0235fed690",
+      "word": "healthcare",
+      "translation": "sanidad, atención sanitaria",
+      "example": "I have worked in healthcare for many years.",
+      "example_translation": "Llevo muchos años trabajando en la sanidad.",
+      "meaning": null,
+      "picture_id": "106b18dd-dedb-400e-9cd2-8e234918d007"
+    },
+    {
+      "id": "d148ec21-68d1-430e-a2c1-bf817403fe9d",
+      "word": "stay calm",
+      "translation": "mantener la calma",
+      "example": "I always stay calm when a patient is worried.",
+      "example_translation": "Siempre mantengo la calma cuando un paciente está preocupado.",
+      "meaning": null,
+      "picture_id": "11b89f4a-494f-40e2-8de6-1d3b541bb905"
+    },
+    {
+      "id": "df78b415-c016-4f65-a586-221f19020c4e",
+      "word": "give medication",
+      "translation": "administrar medicación",
+      "example": "I give medication to my patients every morning.",
+      "example_translation": "Administro medicación a mis pacientes cada mañana.",
+      "meaning": null,
+      "picture_id": "ce36fc9c-7096-4ae2-9514-1c3f87df556b"
+    },
+    {
+      "id": "90413dba-46f5-4c61-a4d2-02d85e6f7458",
+      "word": "a busy ward",
+      "translation": "una planta muy ocupada",
+      "example": "I work on a busy ward with many patients.",
+      "example_translation": "Trabajo en una planta muy ocupada con muchos pacientes.",
+      "meaning": null,
+      "picture_id": "63102035-3e92-4af3-848b-bc8bcab8fc94"
+    },
+    {
+      "id": "d97ec6c4-9472-4615-af23-dbd68eb82424",
+      "word": "deal with an emergency",
+      "translation": "afrontar una emergencia",
+      "example": "I know how to deal with an emergency quickly.",
+      "example_translation": "Sé cómo afrontar una emergencia con rapidez.",
+      "meaning": null,
+      "picture_id": "331be836-86e2-4c19-9339-6791ce2be879"
+    },
+    {
+      "id": "6c7e0a3c-34ad-41aa-9c2a-1b24cab2ee26",
+      "word": "patient safety",
+      "translation": "seguridad del paciente",
+      "example": "Patient safety is my first priority at work.",
+      "example_translation": "La seguridad del paciente es mi primera prioridad en el trabajo.",
+      "meaning": null,
+      "picture_id": "7ed20fff-37d2-4f76-8641-a4264889d699"
+    },
+    {
+      "id": "24f1fa3a-3a5e-457d-9faa-ac2045863ed5",
+      "word": "I am passionate about",
+      "translation": "Me apasiona",
+      "example": "I am passionate about helping sick people.",
+      "example_translation": "Me apasiona ayudar a las personas enfermas.",
+      "meaning": null,
+      "picture_id": "c5a89876-c241-4732-8fe1-721575636801"
+    },
+    {
+      "id": "b39bd5f9-c60b-45f2-b581-971259ccc70f",
+      "word": "treat patients with dignity",
+      "translation": "tratar con dignidad",
+      "example": "I always treat patients with dignity and respect.",
+      "example_translation": "Siempre trato a los pacientes con dignidad y respeto.",
+      "meaning": null,
+      "picture_id": "18225b03-065c-4a77-abf8-bd424183f85d"
+    },
+    {
+      "id": "1ebf8ef8-f5a3-4f09-b863-4455183c2f4e",
+      "word": "care plan",
+      "translation": "plan de cuidados",
+      "example": "I write a care plan for each new patient.",
+      "example_translation": "Escribo un plan de cuidados para cada paciente nuevo.",
+      "meaning": null,
+      "picture_id": "a8872d06-5ec9-4af6-a863-ff15dc11abc4"
+    },
+    {
+      "id": "828fe1c7-21ca-4831-a946-cd3bd4af6b0d",
+      "word": "can you give me an example of",
+      "translation": "¿puede darme un ejemplo de?",
+      "example": "At the interview, I can ask, 'Can you give me an example of teamwork?'",
+      "example_translation": "En la entrevista, puedo preguntar: '¿Puede darme un ejemplo de trabajo en equipo?'",
+      "meaning": null,
+      "picture_id": "17aa0e9a-2683-41d1-a958-cc917426b542"
+    },
+    {
+      "id": "0e7c0ce2-b8d6-4fac-8668-f16bdab0aa0b",
+      "word": "compassionate",
+      "translation": "compasivo/a",
+      "example": "I am a compassionate nurse who listens to patients.",
+      "example_translation": "Soy una enfermera compasiva que escucha a los pacientes.",
+      "meaning": null,
+      "picture_id": "21e69501-a81f-445d-a86b-f88fc3f4c65b"
+    },
+    {
+      "id": "2b591d2b-914e-47f1-a4af-a375649af561",
+      "word": "empathy",
+      "translation": "empatía",
+      "example": "I show empathy when patients feel afraid.",
+      "example_translation": "Muestro empatía cuando los pacientes tienen miedo.",
+      "meaning": null,
+      "picture_id": "5e2ef420-29be-45a5-9556-7efd54e3d4ca"
+    },
+    {
+      "id": "4b3b45d6-963a-48ca-810d-d1eb972e4925",
+      "word": "prioritise",
+      "translation": "priorizar",
+      "example": "I prioritise the most urgent patients first.",
+      "example_translation": "Priorizo primero a los pacientes más urgentes.",
+      "meaning": null,
+      "picture_id": "516139ae-9692-4647-9ca3-9fd5dc13d51a"
+    },
+    {
+      "id": "3110a90a-b7af-4706-91f5-a206147e9042",
+      "word": "handover",
+      "translation": "relevo, traspaso de turno",
+      "example": "I give a clear handover at the end of my shift.",
+      "example_translation": "Hago un relevo claro al final de mi turno.",
+      "meaning": null,
+      "picture_id": "bb35acb7-b4e8-4b15-99e2-a093566b4813"
+    },
+    {
+      "id": "1c8c7d87-d84f-4c29-9dcb-ca7b28f05486",
+      "word": "attention to detail",
+      "translation": "atención al detalle",
+      "example": "My attention to detail helps me avoid mistakes.",
+      "example_translation": "Mi atención al detalle me ayuda a evitar errores.",
+      "meaning": null,
+      "picture_id": "6d946c67-625c-4e98-bf59-eb1dc763400a"
+    },
+    {
+      "id": "2ad69f83-3f88-46e5-ac66-6cebf8345203",
+      "word": "bedside manner",
+      "translation": "trato con el paciente",
+      "example": "I have a good bedside manner with older patients.",
+      "example_translation": "Tengo buen trato con los pacientes mayores.",
+      "meaning": null,
+      "picture_id": "8352ad4c-798e-4b69-9886-12896dc340bf"
+    },
+    {
+      "id": "98afe621-508c-423e-816f-7ee1da128422",
+      "word": "raise a concern",
+      "translation": "expresar una preocupación",
+      "example": "I will raise a concern if something is not safe.",
+      "example_translation": "Expresaré una preocupación si algo no es seguro.",
+      "meaning": null,
+      "picture_id": "10c70c4d-93b7-4971-9793-0731d2cfea99"
+    }
+  ],
+  "checks": [
+    {
+      "card_id": "d934584d-e948-40f7-8729-614c6a730694",
+      "type": "gap",
+      "prompt": "The ______ checked my blood pressure and wrote it down.",
+      "options": [
+        "pilot",
+        "nurse"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "d934584d-e948-40f7-8729-614c6a730694",
+      "type": "meaning",
+      "prompt": "nurse",
+      "options": [
+        "médico",
+        "enfermero/a",
+        "farmacéutico"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "cd7b85c6-157d-4e12-88bc-3c3bb7be0a48",
+      "type": "gap",
+      "prompt": "The ______ was waiting to see the doctor.",
+      "options": [
+        "visitor",
+        "patient"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "cd7b85c6-157d-4e12-88bc-3c3bb7be0a48",
+      "type": "meaning",
+      "prompt": "patient",
+      "options": [
+        "paciente",
+        "enfermero",
+        "paciencia"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "af95dec3-15f5-4065-903b-49b6b9bdd401",
+      "type": "gap",
+      "prompt": "She works in the children's ______ at the hospital.",
+      "options": [
+        "garden",
+        "ward"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "af95dec3-15f5-4065-903b-49b6b9bdd401",
+      "type": "meaning",
+      "prompt": "ward",
+      "options": [
+        "quirófano",
+        "planta, sala",
+        "ambulancia"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "43045528-fe2c-4b98-bd6a-de4921af24f9",
+      "type": "gap",
+      "prompt": "My ______ starts at seven in the morning and ends at three.",
+      "options": [
+        "shift",
+        "holiday"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "43045528-fe2c-4b98-bd6a-de4921af24f9",
+      "type": "meaning",
+      "prompt": "shift",
+      "options": [
+        "vacaciones",
+        "turno",
+        "sueldo"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "e73d2351-cd5c-4ed3-b7ae-42efedf8351f",
+      "type": "gap",
+      "prompt": "In a hospital, you have to ______ with doctors and other nurses.",
+      "options": [
+        "work in a team",
+        "work alone"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "e73d2351-cd5c-4ed3-b7ae-42efedf8351f",
+      "type": "meaning",
+      "prompt": "work in a team",
+      "options": [
+        "trabajar solo",
+        "trabajar duro",
+        "trabajar en equipo"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "f2888b71-d7dc-48b7-87cd-c423745053da",
+      "type": "gap",
+      "prompt": "Nurses ______ and make sure they are comfortable.",
+      "options": [
+        "look for patients",
+        "look after patients"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "f2888b71-d7dc-48b7-87cd-c423745053da",
+      "type": "meaning",
+      "prompt": "look after patients",
+      "options": [
+        "buscar pacientes",
+        "operar pacientes",
+        "cuidar a pacientes"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "5b07088d-60fe-400a-bdea-101cec0560bd",
+      "type": "gap",
+      "prompt": "______ ten years, and I love my job.",
+      "options": [
+        "I will work as a nurse for",
+        "I have worked as a nurse for"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "5b07088d-60fe-400a-bdea-101cec0560bd",
+      "type": "meaning",
+      "prompt": "I have worked as a nurse for",
+      "options": [
+        "Trabajaré como enfermero durante",
+        "Quiero ser enfermero desde hace",
+        "Llevo trabajando de enfermera"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "b6fd0ab4-e088-4396-87f9-35f23192814e",
+      "type": "gap",
+      "prompt": "He sleeps during the day because he works the ______.",
+      "options": [
+        "day off",
+        "night shift"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "b6fd0ab4-e088-4396-87f9-35f23192814e",
+      "type": "meaning",
+      "prompt": "night shift",
+      "options": [
+        "turno de mañana",
+        "turno de noche",
+        "noche libre"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "4850776c-1f29-45fc-962b-17f04df19cba",
+      "type": "gap",
+      "prompt": "Good ______ means listening to people and treating them kindly.",
+      "options": [
+        "hospital food",
+        "patient care"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "4850776c-1f29-45fc-962b-17f04df19cba",
+      "type": "meaning",
+      "prompt": "patient care",
+      "options": [
+        "paciencia",
+        "cuidado infantil",
+        "atención al paciente"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "02981966-20f2-4427-9a24-28b254fb9355",
+      "type": "gap",
+      "prompt": "After three years of study, she became a ______.",
+      "options": [
+        "hotel manager",
+        "registered nurse"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "02981966-20f2-4427-9a24-28b254fb9355",
+      "type": "meaning",
+      "prompt": "registered nurse",
+      "options": [
+        "enfermero/a titulado/a",
+        "enfermero voluntario",
+        "médico jefe"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "2466d920-1c3e-4347-9e8f-8f0235fed690",
+      "type": "gap",
+      "prompt": "She wants a job in ______ because she likes helping sick people.",
+      "options": [
+        "healthcare",
+        "banking"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "2466d920-1c3e-4347-9e8f-8f0235fed690",
+      "type": "meaning",
+      "prompt": "healthcare",
+      "options": [
+        "sanidad, atención sanitaria",
+        "seguro de coche",
+        "comida sana"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "d148ec21-68d1-430e-a2c1-bf817403fe9d",
+      "type": "gap",
+      "prompt": "In an emergency, it is important to ______ and think clearly.",
+      "options": [
+        "get angry",
+        "stay calm"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "d148ec21-68d1-430e-a2c1-bf817403fe9d",
+      "type": "meaning",
+      "prompt": "stay calm",
+      "options": [
+        "quedarse en casa",
+        "mantener la calma",
+        "darse prisa"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "df78b415-c016-4f65-a586-221f19020c4e",
+      "type": "gap",
+      "prompt": "The nurse will ______ to the patient at noon.",
+      "options": [
+        "give medication",
+        "take photographs"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "df78b415-c016-4f65-a586-221f19020c4e",
+      "type": "meaning",
+      "prompt": "give medication",
+      "options": [
+        "recetar dieta",
+        "pedir cita",
+        "administrar medicación"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "90413dba-46f5-4c61-a4d2-02d85e6f7458",
+      "type": "gap",
+      "prompt": "It was hard to rest because I was working in ______.",
+      "options": [
+        "a busy ward",
+        "an empty garden"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "90413dba-46f5-4c61-a4d2-02d85e6f7458",
+      "type": "meaning",
+      "prompt": "a busy ward",
+      "options": [
+        "una sala vacía",
+        "una planta muy ocupada",
+        "una sala de espera"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "d97ec6c4-9472-4615-af23-dbd68eb82424",
+      "type": "gap",
+      "prompt": "Nurses are trained to ______ quickly and safely.",
+      "options": [
+        "deal with an emergency",
+        "plan a party"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "d97ec6c4-9472-4615-af23-dbd68eb82424",
+      "type": "meaning",
+      "prompt": "deal with an emergency",
+      "options": [
+        "evitar una urgencia",
+        "llamar a un médico",
+        "afrontar una emergencia"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "6c7e0a3c-34ad-41aa-9c2a-1b24cab2ee26",
+      "type": "gap",
+      "prompt": "Washing your hands is very important for ______.",
+      "options": [
+        "patient safety",
+        "hospital parking"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "6c7e0a3c-34ad-41aa-9c2a-1b24cab2ee26",
+      "type": "meaning",
+      "prompt": "patient safety",
+      "options": [
+        "paciencia del enfermo",
+        "seguridad del paciente",
+        "seguro médico"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "24f1fa3a-3a5e-457d-9faa-ac2045863ed5",
+      "type": "gap",
+      "prompt": "______ helping people, so I chose nursing.",
+      "options": [
+        "I am afraid of",
+        "I am passionate about"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "24f1fa3a-3a5e-457d-9faa-ac2045863ed5",
+      "type": "meaning",
+      "prompt": "I am passionate about",
+      "options": [
+        "Me apasiona",
+        "Estoy cansado de",
+        "Me preocupa"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "b39bd5f9-c60b-45f2-b581-971259ccc70f",
+      "type": "gap",
+      "prompt": "A good nurse will always ______ and respect their privacy.",
+      "options": [
+        "treat patients with dignity",
+        "treat patients with anger"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "b39bd5f9-c60b-45f2-b581-971259ccc70f",
+      "type": "meaning",
+      "prompt": "treat patients with dignity",
+      "options": [
+        "curar enfermedades graves",
+        "tratar con dignidad",
+        "tratar con prisa"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "1ebf8ef8-f5a3-4f09-b863-4455183c2f4e",
+      "type": "gap",
+      "prompt": "The nurse updated the ______ after talking to the doctor.",
+      "options": [
+        "bus timetable",
+        "care plan"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "1ebf8ef8-f5a3-4f09-b863-4455183c2f4e",
+      "type": "meaning",
+      "prompt": "care plan",
+      "options": [
+        "plan de cuidados",
+        "seguro médico",
+        "plan de estudios"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "828fe1c7-21ca-4831-a946-cd3bd4af6b0d",
+      "type": "gap",
+      "prompt": "______ a time you solved a problem at work?",
+      "options": [
+        "Can you give me a present of",
+        "Can you give me an example of"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "828fe1c7-21ca-4831-a946-cd3bd4af6b0d",
+      "type": "meaning",
+      "prompt": "can you give me an example of",
+      "options": [
+        "¿Puede darme una receta de",
+        "¿puede darme un ejemplo de?",
+        "¿Puede explicarme el precio de"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "0e7c0ce2-b8d6-4fac-8668-f16bdab0aa0b",
+      "type": "gap",
+      "prompt": "The ______ nurse held the old man's hand and listened to him.",
+      "options": [
+        "compassionate",
+        "careless"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "0e7c0ce2-b8d6-4fac-8668-f16bdab0aa0b",
+      "type": "meaning",
+      "prompt": "compassionate",
+      "options": [
+        "compasivo/a",
+        "apasionado",
+        "competente"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "2b591d2b-914e-47f1-a4af-a375649af561",
+      "type": "gap",
+      "prompt": "She showed great ______ because she understood how scared he felt.",
+      "options": [
+        "anger",
+        "empathy"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "2b591d2b-914e-47f1-a4af-a375649af561",
+      "type": "meaning",
+      "prompt": "empathy",
+      "options": [
+        "simpatía fingida",
+        "energía",
+        "empatía"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "4b3b45d6-963a-48ca-810d-d1eb972e4925",
+      "type": "gap",
+      "prompt": "When you are busy, you must ______ the most urgent tasks.",
+      "options": [
+        "prioritise",
+        "forget"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "4b3b45d6-963a-48ca-810d-d1eb972e4925",
+      "type": "meaning",
+      "prompt": "prioritise",
+      "options": [
+        "posponer",
+        "privatizar",
+        "priorizar"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "3110a90a-b7af-4706-91f5-a206147e9042",
+      "type": "gap",
+      "prompt": "At the end of her shift, the nurse gave a ______ to the next team.",
+      "options": [
+        "holiday",
+        "handover"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "3110a90a-b7af-4706-91f5-a206147e9042",
+      "type": "meaning",
+      "prompt": "handover",
+      "options": [
+        "despedida",
+        "relevo, traspaso de turno",
+        "informe de gastos"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "1c8c7d87-d84f-4c29-9dcb-ca7b28f05486",
+      "type": "gap",
+      "prompt": "Checking the dose carefully shows good ______.",
+      "options": [
+        "love of travel",
+        "attention to detail"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "1c8c7d87-d84f-4c29-9dcb-ca7b28f05486",
+      "type": "meaning",
+      "prompt": "attention to detail",
+      "options": [
+        "atención al detalle",
+        "atención al cliente",
+        "falta de interés"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "2ad69f83-3f88-46e5-ac66-6cebf8345203",
+      "type": "gap",
+      "prompt": "The doctor has a kind ______ and always explains things gently.",
+      "options": [
+        "bedside manner",
+        "bedroom furniture"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "2ad69f83-3f88-46e5-ac66-6cebf8345203",
+      "type": "meaning",
+      "prompt": "bedside manner",
+      "options": [
+        "mesa de noche",
+        "trato con el paciente",
+        "manera de dormir"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "98afe621-508c-423e-816f-7ee1da128422",
+      "type": "gap",
+      "prompt": "If you see a safety problem, you should ______ with your manager.",
+      "options": [
+        "raise a salary",
+        "raise a concern"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "98afe621-508c-423e-816f-7ee1da128422",
+      "type": "meaning",
+      "prompt": "raise a concern",
+      "options": [
+        "subir el sueldo",
+        "expresar una preocupación",
+        "levantar una queja ruidosa"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    }
+  ]
+}

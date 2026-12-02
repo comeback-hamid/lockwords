@@ -45,7 +45,7 @@ export type DeckMaker = {
 // vocab-engine 2.3 "Checks after the answer": drop items with no word, translation or example; drop duplicates
 // (ignoring case); remove the *asterisks* around the word. Fewer than the deck's size left = a failed try. More = the first ones.
 // A meaning is kept only when it is there, short enough, and does not just repeat the word. Otherwise the card shows its translation.
-function goodMeaning(raw: string | null | undefined, word: string): string | null {
+export function goodMeaning(raw: string | null | undefined, word: string): string | null {
   const meaning = raw?.replace(/\*/g, '').trim();
   if (!meaning || meaning.length > MEANING_MAX) return null;
   // The word without a short first word (an article): "la propina" → "propina", "el menú del día" → "menú del día".
@@ -75,7 +75,7 @@ export const DECK_SYSTEM_PROMPT =
   'You make small personal vocabulary decks for a language-learning app. You are careful: every word is real, common in that language and correctly spelled, and every translation is correct. You write short, simple, natural sentences.';
 
 const LEVEL_NAME: Record<Profile['level'], string> = { brand_new: 'Starting from zero', beginner: 'Beginner', some_basics: 'Some basics', intermediate: 'Intermediate', advanced: 'Advanced' };
-const GOAL_NAME: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', other: 'other' };
+const GOAL_NAME: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', exam: 'passing an exam', other: 'other' };
 
 // A profile may hold a code ("es") or a name ("Spanish"): the prompt wants a name in English.
 export function languageName(code: string): string {

@@ -1,0 +1,45 @@
+import type { LevelCode, SkeletonDeck } from './template.js';
+
+// The code check of a plan skeleton, after the model and before anything is saved: shape, duplicates, level rules.
+// It repairs what it can (drops a repeated word, cuts a long deck) and throws on what it cannot.
+export const SPARES = 5;
+const MAX_ITEMS = 30;
+// docs/v2/contract.md 2: a deck has 20 to 30 items, 10 to 15 for A0 and A1.
+export const deckSize = (from: LevelCode) => (from === 'a0' || from === 'a1' ? { min: 10, max: 15 } : { min: 20, max: 30 });
+const key = (text: string) => text.trim().toLocaleLowerCase();
+
+// `strictFirst`: the first deck was written by the model for this learner, so it must be whole: the right size and 5 spares.
+export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false } = {}): SkeletonDeck[] {
+  const size = deckSize(from);
+  const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
+  const seen = new Set<string>();
+  // Words first, for the whole plan: a word is learned once, in the first deck that has it.
+  const withItems = decks.map((deck) => ({
+    deck,
+    items: deck.items.filter((item) => {
+      const k = key(item.text);
+      if (!k || !allowed(item.kind) || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }),
+  }));
+  const out: SkeletonDeck[] = [];
+  for (const [at, { deck, items }] of withItems.entries()) {
+    const spares = (deck.spares ?? []).filter((spare) => {
+      const k = key(spare.text);
+      if (!k || !allowed(spare.kind) || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    const title = deck.title.trim();
+    if (strictFirst && at === 0) {
+      if (!title || items.length < size.min || items.length > MAX_ITEMS) throw new Error(`first deck has ${items.length} words`);
+      if (spares.length < SPARES) throw new Error(`first deck has ${spares.length} spare words`);
+    }
+    // A template deck that lost most of its words (they were in earlier decks) is not a deck any more.
+    if (!title || items.length < Math.ceil(size.min / 2)) continue;
+    out.push({ title, titleTranslation: deck.titleTranslation?.trim() || null, situation: deck.situation?.trim() || null, items: items.slice(0, MAX_ITEMS), spares: spares.slice(0, SPARES) });
+  }
+  if (out.length === 0) throw new Error('the plan has no deck');
+  return out;
+}

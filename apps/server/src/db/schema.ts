@@ -26,6 +26,14 @@ export const profiles = pgTable('profiles', {
   name: text('name'), // from the Kai chat (O10)
   chatLanguage: text('chat_language'), // 'native' | 'target' (O10b)
   kaiTranslationOn: boolean('kai_translation_on'), // New words chat: null = follow the level (on for A1/A2)
+  // V2 (docs/v2/contract.md 1).
+  exam: text('exam'), // 'ielts' | 'toefl' | 'gre' | 'cambridge' | 'other'; only with goal = 'exam'
+  wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15
+  appLanguage: text('app_language'), // 'native' | 'target'; null = follow the level
+  occupation: text('occupation'), // answers from the onboarding chat, free text
+  targetDate: text('target_date'), // ISO date
+  targetNote: text('target_note'),
+  firstWords: text('first_words'),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -44,6 +52,12 @@ export const decks = pgTable('decks', {
   kind: text('kind').notNull().default('topic'), // 'topic' | 'random' ("Random Words N": single words from the chat)
   removedAt: timestamp('removed_at', { withTimezone: true }), // set = the learner removed the deck. A mark, not a delete: chat messages point at decks.
   picturesStatus: text('pictures_status').notNull().default('none'), // 'none' | 'making' | 'ready' | 'failed' (decks/pictures.ts)
+  // V2 plan (src/plan/). planState: null = not a deck of the plan's template (an own deck or single words).
+  // A plan deck keeps status 'proposed' until it is prepared, so V1 readers (the round, the lists) skip it.
+  planState: text('plan_state'), // 'skeleton' | 'preparing' | 'ready'
+  position: integer('position'), // the place in the plan; null = not placed yet (single-word decks never are)
+  situation: text('situation'), // one line: when the learner needs these words
+  spares: jsonb('spares').$type<{ text: string; kind: string }[]>(), // harder words that replace "Too easy" words
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -67,6 +81,9 @@ export const cards = pgTable('cards', {
   pictureHint: text('picture_hint'), // what to draw for this word, in English, from the word maker. Never shown.
   pictureId: uuid('picture_id'), // the card's picture in card_pictures; null = none (yet)
   voiceId: uuid('voice_id'), // the word's sound in word_voices; null = none (yet): the app uses the phone's own voice
+  // V2 plan: a skeleton card has only its word (translation and example are ''), until its deck is prepared.
+  kind: text('kind'), // 'word' | 'phrase' | 'phrasal_verb' | 'collocation' | 'idiom'
+  band: text('band'), // 'easy' | 'at_level' | 'stretch'
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -208,4 +225,35 @@ export const reviewEvents = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('review_events_user_day').on(t.userId, t.reviewDay)],
+);
+
+// V2: the learner's plan (src/plan/). One row per learner. Its decks are rows of `decks` with a position.
+export const plans = pgTable('plans', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id),
+  state: text('state').notNull(), // 'making' | 'ready' | 'failed'
+  steps: text('steps').array().notNull().default([]), // the steps that are done: 'pick' | 'tailor' | 'check' | 'first_deck' | 'pictures'
+  templateId: text('template_id'), // null = the skeleton was made by the model (no template for that language)
+  sentence: text('sentence').notNull().default(''), // one sentence for this learner, on the plan band
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// V2: quick checks, two per prepared card (src/llm/quick-checks.ts). The round and the answers are stream B2.
+export const quickChecks = pgTable(
+  'quick_checks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    cardId: uuid('card_id')
+      .notNull()
+      .references(() => cards.id),
+    type: text('type').notNull(), // 'gap' | 'meaning'
+    prompt: text('prompt').notNull(), // gap: the sentence with ______; meaning: the word
+    options: text('options').array().notNull(), // gap: 2, meaning: 3
+    answer: integer('answer').notNull(), // index of the right option
+    optionsIn: text('options_in').notNull(), // 'native' | 'target'
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('quick_checks_card').on(t.cardId)],
 );

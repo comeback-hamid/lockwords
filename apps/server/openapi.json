@@ -95,6 +95,7 @@
               "family_friends",
               "brain",
               "school",
+              "exam",
               "other"
             ]
           },
@@ -132,8 +133,54 @@
                 "culture"
               ]
             },
-            "minItems": 1,
             "maxItems": 5
+          },
+          "exam": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ielts",
+              "toefl",
+              "gre",
+              "cambridge",
+              "other",
+              null
+            ]
+          },
+          "wordsPerDay": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  5
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  10
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  15
+                ]
+              }
+            ]
+          },
+          "appLanguage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "native",
+              "target",
+              null
+            ]
           }
         },
         "required": [
@@ -410,12 +457,33 @@
               "native",
               "target"
             ]
+          },
+          "occupation": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "targetDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "targetNote": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "firstWords": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
           }
-        },
-        "required": [
-          "name",
-          "chatLanguage"
-        ]
+        }
       },
       "NoProfile": {
         "type": "object",
@@ -484,6 +552,14 @@
           },
           "picturesReady": {
             "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "skeleton",
+              "preparing",
+              "ready"
+            ]
           },
           "cards": {
             "type": "array",
@@ -556,6 +632,9 @@
             "type": "boolean"
           },
           "known": {
+            "type": "boolean"
+          },
+          "cardReady": {
             "type": "boolean"
           }
         },
@@ -1806,6 +1885,241 @@
         "required": [
           "error"
         ]
+      },
+      "PlanStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "making",
+              "ready",
+              "failed"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "pick",
+                    "tailor",
+                    "check",
+                    "first_deck",
+                    "pictures"
+                  ]
+                },
+                "done": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "done"
+              ]
+            }
+          }
+        },
+        "required": [
+          "state",
+          "steps"
+        ]
+      },
+      "NoPlan": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "no_plan"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "goalWords": {
+            "type": "integer"
+          },
+          "learnedWords": {
+            "type": "integer"
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "deckCount": {
+            "type": "integer"
+          },
+          "wordsPerDay": {
+            "type": "integer"
+          },
+          "decks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDeck"
+            }
+          }
+        },
+        "required": [
+          "goalWords",
+          "learnedWords",
+          "sentence",
+          "deckCount",
+          "wordsPerDay",
+          "decks"
+        ]
+      },
+      "PlanDeck": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titleTranslation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "own",
+              "random"
+            ]
+          },
+          "wordCount": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "skeleton",
+              "preparing",
+              "ready"
+            ]
+          },
+          "pictureUrl": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "title",
+          "titleTranslation",
+          "kind",
+          "wordCount",
+          "state",
+          "stages",
+          "started"
+        ]
+      },
+      "DeckStarted": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "deck_started"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PlanOrder": {
+        "type": "object",
+        "properties": {
+          "deckIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "deckIds"
+        ]
+      },
+      "CardBack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "example": {
+            "type": "string"
+          },
+          "exampleTranslation": {
+            "type": "string"
+          },
+          "pictureUrl": {
+            "type": "string"
+          },
+          "voiceUrl": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "word",
+          "translation",
+          "example",
+          "exampleTranslation",
+          "stage"
+        ]
+      },
+      "CardNotReady": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "card_not_ready"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
       }
     },
     "parameters": {}
@@ -2545,6 +2859,65 @@
             }
           }
         }
+      },
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The back of the card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardBack"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The deck of this word is not prepared yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardNotReady"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/review": {
@@ -3163,7 +3536,7 @@
         }
       }
     },
-    "/v1/plan": {
+    "/v1/word-plan": {
       "get": {
         "security": [
           {
@@ -3652,6 +4025,249 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KaiNoWord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The plan is being made (or is already there): poll GET /v1/plan/status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Save the profile first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No plan yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan/status": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How far the plan is",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No plan was asked for yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan/order": {
+      "put": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan in the new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The list must name every plan and own deck once (single-word decks are not in it)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No plan yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoPlan"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A deck that is started cannot move",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckStarted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan/decks/{id}": {
+      "delete": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan without that deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
                 }
               }
             }

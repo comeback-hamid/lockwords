@@ -17,7 +17,10 @@ Field names are the JSON names. `?` means the field can be missing or null.
 | `appLanguage?` | `native` or `target`. Null = follow the level: `native` for brand new and beginner (A0, A1), `target` for the rest. |
 
 Answers from the onboarding chat (all free text, all optional), saved by `PUT /v1/profile/chat`:
-`name`, `occupation` (job or field of study), `targetDate?` (ISO date), `targetNote?` (what they want to be by then), `firstWords?` (what they want to learn first).
+`name`, `occupation` (job or field of study), `targetDate?` (ISO date, `2027-01-20`), `targetNote?` (what they want to be by then), `firstWords?` (what they want to learn first).
+- Only the fields that are sent are saved; a field left out keeps its value. Free text is at most 300 characters. The V1 field `chatLanguage` is still taken.
+- `PUT /v1/profile` answers with the profile and its V2 fields: `exam` (null unless `goal = exam`), `wordsPerDay` (10 when not sent), `appLanguage` (null when not sent). Saving the profile again keeps the chat answers.
+- **Built by B1** (the fields, the two routes). Stream E only sends them.
 
 ## 2. Templates (stream A makes them, B1 reads them)
 One JSON file per journey in `apps/server/templates/`. A template is a **skeleton**: names and word lists only. No meanings, no pictures, no quick checks.
@@ -49,7 +52,9 @@ The first 9 templates: `en-a0-a1`, `en-a1-a2`, `en-a2-b1`, `en-b1-b2`, `en-b2-c1
 
 ## 3. The plan
 ### Make it (end of the onboarding chat)
-`POST /v1/plan` → `202 PlanStatus`. The server picks the template for the learner's level and goal, tailors it with what the chat learned, and prepares the first deck.
+`POST /v1/plan` (no body) → `202 PlanStatus`. The server picks the template for the learner's level and goal, tailors it with what the chat learned, and prepares the first deck. Send it **after** `PUT /v1/profile/chat`.
+- `409 { "error": "no_profile" }` when the profile is not saved yet.
+- Asking again while a plan is being made or is ready makes nothing new and answers with the same status. After `failed`, asking again tries again (the saved decks are kept).
 
 `GET /v1/plan/status` → `PlanStatus`
 ```json
@@ -57,9 +62,11 @@ The first 9 templates: `en-a0-a1`, `en-a1-a2`, `en-a2-b1`, `en-b1-b2`, `en-b2-c1
   "steps": [ { "key": "pick | tailor | check | first_deck | pictures", "done": true } ] }
 ```
 The app shows the steps in the "Making your plan" box and polls every second.
+- `steps` always has the five keys, in this order. `404 { "error": "no_plan" }` before the first `POST /v1/plan`.
+- `ready` comes when the first deck has its words and pictures (about a minute with the real models). The next two decks are prepared after that, in the background: read their `state` from `GET /v1/plan`.
 
 ### Read it
-`GET /v1/plan` → `Plan`
+`GET /v1/plan` → `Plan` (`404 { "error": "no_plan" }` before the first `POST /v1/plan`; while the plan is being made `decks` can be empty)
 ```json
 {
   "goalWords": 1000,
@@ -76,29 +83,35 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "id": "uuid",
   "position": 0,
   "title": "Your job interview",
-  "titleTranslation?": "Tu entrevista de trabajo",
+  "titleTranslation": "Tu entrevista de trabajo",  // null when there is none
   "kind": "plan | own | random",
   "wordCount": 20,
   "state": "skeleton | preparing | ready",
-  "pictureUrl?": "/pictures/<id>",
+  "pictureUrl?": "https://<server>/pictures/<id>",  // a full address; left out when the deck has no picture yet
   "stages": [3, 3, 2, 1, 0],
   "started": true
 }
 ```
-- `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares.
-- `state = ready` means every card has its meaning, picture and quick checks. Only the **next two decks** after the one in use are kept ready. The rest are `skeleton`.
+- `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
+- `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is always 1000.
+- `started` is true once one word of the deck was swiped.
+- `state = ready` means every card has its meaning, picture and quick checks. Only the deck in use and the **next two decks** after it are kept ready. The rest are `skeleton`. `preparing` = a job is making the cards now (about a minute). A deck whose picture or quick-check call failed is still `ready`: some cards then have no picture or no check.
+- **The deck in use** is the first deck in the plan's order that still has a new word (stage 0).
 - `learnedWords` counts every word swiped Got it or Hard at least once. "Too easy" words do not count.
-- `kind = random` decks ("Random words · December") come first in the list. An `own` deck goes right after the deck in use.
+- `kind = random` decks ("Random words · December", then "Random words · December 2") come first in the list, oldest first. An `own` deck goes right after the deck in use (it gets its place the first time the plan is read after it was made).
 
 ### Change it
-- `PUT /v1/plan/order` `{ "deckIds": ["…"] }` → `Plan`. Only decks that are not started can move.
-- `DELETE /v1/plan/decks/{id}` → `Plan`.
+- `PUT /v1/plan/order` `{ "deckIds": ["…"] }` → `Plan`. Only decks that are not started can move. `deckIds` names **every `plan` and `own` deck once**, in the new order, and **no `random` deck** (they always come first). Anything else → `400 { "error": "bad_request" }`. A started deck that would change its place → `409 { "error": "deck_started" }`.
+- `DELETE /v1/plan/decks/{id}` → `Plan`. `404 { "error": "not_found" }` for an unknown deck. Any deck of the list can be removed.
+- After both, the server prepares what is now among the next two decks.
 - Kai's plan changes (stream H) use the chat routes; they only touch `skeleton` decks.
 
 ## 4. A deck page
 `GET /v1/decks/{id}` → V1 `Deck` plus `state` and, per word, `cardReady: boolean`.
-- `state = ready`: tapping a word opens its card. `GET /v1/cards/{id}` → the card back: `word`, `translation`, `meaning?`, `example`, `exampleTranslation`, `pictureUrl?`, `voiceUrl?`, `stage`.
-- `state = skeleton`: words only (`word`, no translation needed). No card opens.
+- `state = ready`: tapping a word opens its card. `GET /v1/cards/{id}` → the card back: `id`, `word`, `translation`, `meaning?`, `example`, `exampleTranslation`, `pictureUrl?`, `voiceUrl?`, `stage`. `pictureUrl` is a full address (in the V1 `Deck` the same picture is `imageUrl` on each card).
+- `state = skeleton` or `preparing`: words only (`word`; `translation` and `example` are empty strings). No card opens: `GET /v1/cards/{id}` → `409 { "error": "card_not_ready" }`.
+- A single-word deck's `title` is its month name here too ("Random words · December"). Kai's chat still says "Random Words 1" until stream H changes the chat.
+- The V1 route `GET /v1/plan` (three deck ideas) moved to `GET /v1/word-plan`. The app never called it.
 - `DELETE /v1/cards/{id}` works in both states.
 
 ## 5. Review
