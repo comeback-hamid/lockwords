@@ -1,6 +1,7 @@
 import type { PicturesStore } from '../app.js';
 import { gridFor, sheetSizes, SINGLE, type PictureItem, type SheetMaker } from '../llm/deck-pictures.js';
 import { cutSheet, cutSingle } from './cut-sheet.js';
+import { logFailure } from '../log.js';
 import { FAST_FAILURE_MS } from './jobs.js';
 
 // The pictures of a deck, made right after its words. The deck is already ready and in Review: this only adds pictures.
@@ -22,9 +23,11 @@ export async function drawSheet({ pictures, sheetMaker, now = Date.now }: Pictur
   try {
     await once();
     return true;
-  } catch {
+  } catch (error) {
+    // The reason is kept (the model's status, a time-out, a sheet that could not be cut): before, nobody could tell why.
+    logFailure('deck-pictures', deckId, error);
     if (now() - started >= FAST_FAILURE_MS) return false;
-    return once().then(() => true, () => false);
+    return once().then(() => true, (again) => (logFailure('deck-pictures (second try)', deckId, again), false));
   }
 }
 

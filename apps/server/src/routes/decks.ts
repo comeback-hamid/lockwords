@@ -7,6 +7,7 @@ import { ideasFor } from '../decks/ideas.js';
 import { inlineDeckJobs, type DeckJobs } from '../decks/jobs.js';
 import { CardSchema, type DeckMaker } from '../llm/make-deck.js';
 import type { LearnerPlanStore } from '../db/plan.js';
+import type { PlanJobs } from '../plan/jobs.js';
 import { randomTitles } from '../plan/order.js';
 import { UnauthorizedSchema } from './me.js';
 import { imageUrl, publicOrigin } from './pictures.js';
@@ -107,7 +108,7 @@ const deleteCard = createRoute({
   responses: { 204: { description: 'The card is removed' }, 404: json(NotFound, 'No such card'), ...unauthorized },
 });
 
-type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number; learnerPlan?: LearnerPlanStore };
+type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number; learnerPlan?: LearnerPlanStore; planJobs?: Pick<PlanJobs, 'openDeck'> };
 
 const POLL_MS = 300;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -187,6 +188,8 @@ export function deckRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const deck = isUuid(id) ? await need('decks').get(userId, id) : null;
       if (!deck) return c.json({ error: 'not_found' as const }, 404);
+      // Pictures that failed are drawn again when the learner opens the deck (src/plan/pictures.ts). The answer does not wait.
+      if (deck.picturesStatus === 'failed' || deck.picturesStatus === 'making') void deps.planJobs?.openDeck(userId, id).catch(() => {});
       // V2: a single-word deck shows its month name, as in the plan ("Random words · December").
       const title = deck.kind === 'random' && deps.learnerPlan ? randomTitles(await deps.learnerPlan.decks(userId)).get(id) : undefined;
       return c.json(out(title ? { ...deck, title } : deck, c), 200);

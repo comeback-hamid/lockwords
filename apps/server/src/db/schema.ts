@@ -54,6 +54,9 @@ export const decks = pgTable('decks', {
   kind: text('kind').notNull().default('topic'), // 'topic' | 'random' ("Random Words N": single words from the chat)
   removedAt: timestamp('removed_at', { withTimezone: true }), // set = the learner removed the deck. A mark, not a delete: chat messages point at decks.
   picturesStatus: text('pictures_status').notNull().default('none'), // 'none' | 'making' | 'ready' | 'failed' (decks/pictures.ts)
+  // Pictures that failed are drawn again, a few times (src/plan/pictures.ts): how many runs were started, and when the last one was.
+  picturesTries: integer('pictures_tries').notNull().default(0),
+  picturesTriedAt: timestamp('pictures_tried_at', { withTimezone: true }),
   // V2 plan (src/plan/). planState: null = not a deck of the plan's template (an own deck or single words).
   // A plan deck keeps status 'proposed' until it is prepared, so V1 readers (the round, the lists) skip it.
   planState: text('plan_state'), // 'skeleton' | 'preparing' | 'ready'

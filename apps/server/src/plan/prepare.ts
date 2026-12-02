@@ -7,14 +7,16 @@ import { buildChecks, checkFor, type NewCheck, type QuickCheckMaker } from '../l
 import { checkContent, meaningFor, type CardContentMaker } from './card-content.js';
 import type { VoiceJobs } from '../voice/jobs.js';
 import { optionsIn } from './learner.js';
+import { planNextPictures } from './pictures.js';
 import { levelCode } from './template.js';
 import { logFailure } from '../log.js';
 
 // Turning a skeleton deck into a ready one: every word gets its card content and two quick checks (two model calls,
 // at the same time), then the deck's pictures (one image call). A failed try saves nothing.
 // `texts`: the plan's sentence and deck names in the learner's own language (src/plan/texts.ts).
+// `picturesLater`: plans one more try for pictures that failed (src/plan/pictures.ts).
 // `voices`: the word sounds (stream G, src/voice/jobs.ts). Started when a deck's cards are saved; a deck never waits for them.
-export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'>; texts?: PlanTexts };
+export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'>; texts?: PlanTexts; picturesLater?: (deckId: string, afterMs: number) => void };
 
 const twice = async <T>(run: () => Promise<T>): Promise<T> => run().catch(() => run());
 
@@ -49,6 +51,8 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
 export async function finishDeck(deps: PrepareDeps, deckId: string): Promise<void> {
   if (deps.pictures && deps.sheetMaker) await drawDeckPictures({ pictures: deps.pictures, sheetMaker: deps.sheetMaker, now: deps.now }, deckId);
   await deps.plan.finish(deckId);
+  // Pictures that failed are drawn again later, by themselves. The deck is ready now.
+  await planNextPictures(deps, deckId).catch(() => {});
 }
 
 // The whole job for one claimed deck. false = nothing was saved and the deck is a skeleton again.
