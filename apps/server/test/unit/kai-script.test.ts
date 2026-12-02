@@ -98,3 +98,16 @@ test('the app’s built-in English lines are the same as the server’s', async 
   const missing = lines.filter(([, text]) => !app.includes(text) && !app.includes(text.replace('{language}', '${language}'))).map(([key]) => key);
   expect(missing).toEqual([]);
 });
+
+// V2 join, 2026-12-02: the app asks for the script early (when the language is picked) and the chat asks again.
+test('two calls for the same language at the same time make one AI call', async () => {
+  let done: (lines: Record<string, string>) => void = () => {};
+  translate.mockImplementationOnce(() => new Promise((resolve) => (done = resolve)));
+  const both = Promise.all([call('native=Persian&learning=en'), call('native=persian&learning=en')]);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  done(persian());
+  const [a, b] = await both;
+  expect(((await a.json()) as { native: Record<string, string> }).native.hi).toBe('فا Hi! I’m Kai 👋');
+  expect(((await b.json()) as { native: Record<string, string> }).native.hi).toBe('فا Hi! I’m Kai 👋');
+  expect(translate).toHaveBeenCalledTimes(1);
+});

@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { exampleMark } from './example-mark';
 import { memo, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -98,7 +99,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDay
   const fit = wordLayout(card.word);
 
   const imageUrl = (card as ReviewCard & { imageUrl?: string | null }).imageUrl ?? null; // the picture field of the card API
-  const bare = card.word.replace(/^\S+\s+/, ''); // the word without its article, to color it in the example
+  const bare = exampleMark(card.word, card.example); // the part of the example to color
   const parts = card.example.split(bare);
   const say = tap(() => sayWord(card.word, card.voiceUrl));
   // The word's sound file (when the card has one) is loaded as soon as the card is drawn, also under the top card.

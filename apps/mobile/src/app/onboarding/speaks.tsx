@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useT } from '@/i18n';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers, type LanguageChoice } from '@/onboarding/store';
+import { warmKaiScript } from '@/onboarding/warm-script';
 
 // Same language = same code, or the same typed name.
 const same = (a: LanguageChoice, b: LanguageChoice) => (a.code && b.code ? a.code === b.code : !a.code && !b.code && a.name.trim().toLowerCase() === b.name.trim().toLowerCase());
@@ -20,6 +21,7 @@ export default function SpeaksScreen() {
       blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: learning.name }) : null)}
       onContinue={(speaks) => {
         setAnswers({ speaks });
+        warmKaiScript(speaks, learning);
         router.push('/onboarding/level');
       }}
     />
