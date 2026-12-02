@@ -12,7 +12,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | Wave | Stream | What | Status |
 |---|---|---|---|
 | 0 | Spec | product.md, screens, contract, behavior notes, this table | ✅ |
-| 1 | A. Templates | Template agent with two judge models; 9 English templates | ⬜ |
+| 1 | A. Templates | Template agent with two judge models; 9 English templates (`apps/server/templates/`; how: `apps/server/src/templates/README.md`) | ✅ 2026-12-02 (`feature/v2-templates`; 3 of 9 passed the judges, the others scored 83 to 86 and `en-c1-c2` 78: see the PR) |
 | 1 | B1. Plan and decks | Plan tables and routes, pick and tailor a template, keep the next two decks prepared | ✅ 2026-12-02 (`feature/v2-plan`; server only; the 9 real templates come with stream A) |
 | 1 | F1. App text groundwork | Every label from one text file with keys (`apps/mobile/src/i18n/`, `t('key')`; how: `apps/mobile/CLAUDE.md`, "How to add a text") | ✅ |
 | 1 | G. Word voice | Word sound made once on the server; the speaker plays it, the phone's voice is the fallback | ✅ |
