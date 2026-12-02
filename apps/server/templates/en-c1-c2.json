@@ -1,0 +1,6961 @@
+{
+  "id": "en-c1-c2",
+  "learning": "English",
+  "from": "c1",
+  "to": "c2",
+  "focus": "general",
+  "decks": [
+    {
+      "title": "Catching up with friends",
+      "situation": "When you meet a friend after a while and want to swap news naturally.",
+      "items": [
+        {
+          "text": "how's life treating you?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "it's been far too long",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "fill someone in",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "keep someone posted",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "hectic",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "can't complain",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "bump into",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "same old, same old",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be snowed under",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "have a lot on your plate",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be rushed off your feet",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "eventful",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "long-overdue catch-up",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "where does the time go?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pick up where you left off",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "get around to",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "one thing after another",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "you haven't changed a bit",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "settle into a routine",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "milestone",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reminisce",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "get back into the swing of things",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "whirlwind",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be at a loose end",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "plod along",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "be run ragged",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "chew the fat",
+          "kind": "idiom"
+        },
+        {
+          "text": "muddle along",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "tread water",
+          "kind": "idiom"
+        },
+        {
+          "text": "on an even keel",
+          "kind": "idiom"
+        },
+        {
+          "text": "shoot the breeze",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Small talk with strangers",
+      "situation": "When you chat with neighbours, colleagues or people you have just met.",
+      "items": [
+        {
+          "text": "break the ice",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "make small talk",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "what brings you here?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I didn't catch your name",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "strike up a conversation",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "find common ground",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "acquaintance",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "small world",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "mutual friend",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "what line of work are you in?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "put a face to a name",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "ring a bell",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "awkward silence",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "chit-chat",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mingle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get chatting",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "forthcoming",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "I won't keep you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "keep the conversation going",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll let you get on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "exchange pleasantries",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "lull in the conversation",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "I don't mean to pry",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "tongue-tied",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "passing remark",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "idle chatter",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "pass the time of day",
+          "kind": "idiom"
+        },
+        {
+          "text": "gift of the gab",
+          "kind": "idiom"
+        },
+        {
+          "text": "garrulous",
+          "kind": "word"
+        },
+        {
+          "text": "natter",
+          "kind": "word"
+        },
+        {
+          "text": "nodding acquaintance",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Making and changing plans",
+      "situation": "When you arrange, postpone or cancel something with friends or family.",
+      "items": [
+        {
+          "text": "something has come up",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "bail on someone",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "at short notice",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "call off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "count me in",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "take a rain check",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "reschedule",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "are we still on for tonight?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "let's touch base nearer the time",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pencil in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "bring forward",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "push back",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fall through",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "back out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "double-book",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "clash with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "prior commitment",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "firm up plans",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "play it by ear",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "tentative",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "up in the air",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "set in stone",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "on the spur of the moment",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "impromptu",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "at the eleventh hour",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "leave someone in the lurch",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "scupper",
+          "kind": "word"
+        },
+        {
+          "text": "cry off",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "put something on ice",
+          "kind": "idiom"
+        },
+        {
+          "text": "throw a spanner in the works",
+          "kind": "idiom"
+        },
+        {
+          "text": "in the offing",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Saying how you feel",
+      "situation": "When you want to describe your mood precisely, good or bad.",
+      "items": [
+        {
+          "text": "over the moon",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "get under someone's skin",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "on edge",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "mixed feelings",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "let off steam",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "in high spirits",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "mood swings",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "irritable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "apprehensive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "elated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "deflated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "livid",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wound up",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bottle up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "down in the dumps",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "out of sorts",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "a weight off your mind",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "your heart sinks",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "in a foul mood",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get choked up",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "exasperated",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wistful",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "despondent",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "beside yourself",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "at the end of your tether",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "have a lump in your throat",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "tetchy",
+          "kind": "word"
+        },
+        {
+          "text": "crestfallen",
+          "kind": "word"
+        },
+        {
+          "text": "morose",
+          "kind": "word"
+        },
+        {
+          "text": "like a bear with a sore head",
+          "kind": "idiom"
+        },
+        {
+          "text": "disconsolate",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Eating out",
+      "situation": "When you book a table, order, comment on the food or sort out the bill.",
+      "items": [
+        {
+          "text": "grab a bite",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "split the bill",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "it's on me",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "set menu",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "sharing platter",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "medium rare",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "dietary requirements",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "service charge",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "generous portions",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bland",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overpriced",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "peckish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cooked to perfection",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "tuck in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "send back",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "go halves",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be spoilt for choice",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "hit the spot",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "I couldn't eat another bite",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "polish off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "underwhelming",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "to die for",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "gratuity",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "ravenous",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "succulent",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "foot the bill",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "have eyes bigger than your stomach",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "corkage",
+          "kind": "word"
+        },
+        {
+          "text": "moreish",
+          "kind": "word"
+        },
+        {
+          "text": "cloying",
+          "kind": "word"
+        },
+        {
+          "text": "sommelier",
+          "kind": "word"
+        },
+        {
+          "text": "amuse-bouche",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Cooking at home",
+      "situation": "When you follow a recipe, cook for others or talk about what you made.",
+      "items": [
+        {
+          "text": "cook from scratch",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "bring to the boil",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "cook until golden brown",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "simmer",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "batch-cook",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "home-cooked meal",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "whip up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "throw together",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "use up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "boil over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "season to taste",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pinch of salt",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "on a low heat",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "finely chopped",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "drizzle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "whisk",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "grate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "marinate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "garnish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "comfort food",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "signature dish",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "rustle up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "fold in",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "knead",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sear",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "curdle",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "burn to a crisp",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "blanch",
+          "kind": "word"
+        },
+        {
+          "text": "braise",
+          "kind": "word"
+        },
+        {
+          "text": "parboil",
+          "kind": "word"
+        },
+        {
+          "text": "deglaze",
+          "kind": "word"
+        },
+        {
+          "text": "a dab hand in the kitchen",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Food shopping and groceries",
+      "situation": "When you do the weekly shop, compare products and talk about what is in the fridge.",
+      "items": [
+        {
+          "text": "do the weekly shop",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "best-before date",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "stock up on",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "on special offer",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "use-by date",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "go off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "pop to the shops",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "grab a few essentials",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be running low on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "aisle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fresh produce",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "own brand",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "shelf life",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "buy in bulk",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in season",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "locally sourced",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "free-range eggs",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "loyalty card",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "convenience food",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stale",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wilted",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "staple",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "perishable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "on the turn",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "past its best",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "rancid",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "raid the fridge",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "provisions",
+          "kind": "word"
+        },
+        {
+          "text": "eke out",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "glut",
+          "kind": "word"
+        },
+        {
+          "text": "shrinkflation",
+          "kind": "word"
+        },
+        {
+          "text": "bulk out a meal",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Feeling under the weather",
+      "situation": "When you describe minor illness, aches and how run-down you feel.",
+      "items": [
+        {
+          "text": "under the weather",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "come down with",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "splitting headache",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "blocked sinuses",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "upset stomach",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "run-down",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "there's a bug going around",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "stomach bug",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fight off a cold",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "shake off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "feel rough",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "ache all over",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "run a temperature",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "nagging cough",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "queasy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "groggy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "light-headed",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "feverish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hoarse",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "on the mend",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be back on your feet",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be laid up",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "off colour",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "bunged up",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "clammy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "twinge",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "as right as rain",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "peaky",
+          "kind": "word"
+        },
+        {
+          "text": "malaise",
+          "kind": "word"
+        },
+        {
+          "text": "at death's door",
+          "kind": "idiom"
+        },
+        {
+          "text": "bedridden",
+          "kind": "word"
+        },
+        {
+          "text": "convalesce",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "At the doctor's",
+      "situation": "When you explain symptoms, understand a diagnosis and discuss treatment.",
+      "items": [
+        {
+          "text": "book a follow-up appointment",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "repeat prescription",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "anti-inflammatory",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "allergic reaction",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "shooting pain",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "medical history",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "keep an eye on it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "prescribe",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dosage",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rash",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dull ache",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "throbbing pain",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "flare up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "clear up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "wear off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "pass out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "the pain comes and goes",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "run some tests",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "course of antibiotics",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "second opinion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "refer someone to a specialist",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "over-the-counter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bout of flu",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "underlying condition",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "tender to the touch",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "benign",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "excruciating",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "relapse",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "exacerbate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "asymptomatic",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "prognosis",
+          "kind": "word"
+        },
+        {
+          "text": "palpitations",
+          "kind": "word"
+        },
+        {
+          "text": "debilitating",
+          "kind": "word"
+        },
+        {
+          "text": "clean bill of health",
+          "kind": "idiom"
+        },
+        {
+          "text": "be signed off work",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Managing everyday money",
+      "situation": "When you talk about budgeting, bills, saving and what things cost.",
+      "items": [
+        {
+          "text": "make ends meet",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "cut back on",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "set aside",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "tight budget",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "cost a fortune",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "cost of living",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "get by",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "chip in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "splash out on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fork out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "utility bills",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "direct debit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "outgoings",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overdrawn",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "frugal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rip-off",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dip into your savings",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "keep track of your spending",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "live within your means",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "strapped for cash",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "break the bank",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "save for a rainy day",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "tide someone over",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "squander",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "extortionate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "nest egg",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "pay through the nose",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "feel the pinch",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "scrimp and save",
+          "kind": "idiom"
+        },
+        {
+          "text": "fritter away",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "on a shoestring",
+          "kind": "idiom"
+        },
+        {
+          "text": "exorbitant",
+          "kind": "word"
+        },
+        {
+          "text": "live from hand to mouth",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Shopping for clothes and things",
+      "situation": "When you browse, try things on, hunt for bargains and judge quality.",
+      "items": [
+        {
+          "text": "true to size",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "shop around",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "value for money",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "window shopping",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "impulse buy",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "bargain hunting",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "treat yourself to something",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "go up a size",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "snap up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "mark down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "flattering",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "snug fit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hard-wearing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "flimsy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tacky",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "haggle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "retail therapy",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be a steal",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "it doesn't do anything for me",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "shoddy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "garish",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cheap and cheerful",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "buyer's remorse",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "off the peg",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "ostentatious",
+          "kind": "word"
+        },
+        {
+          "text": "drive a hard bargain",
+          "kind": "idiom"
+        },
+        {
+          "text": "tat",
+          "kind": "word"
+        },
+        {
+          "text": "frumpy",
+          "kind": "word"
+        },
+        {
+          "text": "false economy",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Returns and complaints",
+      "situation": "When something is faulty or the service is poor and you want it put right.",
+      "items": [
+        {
+          "text": "like-for-like replacement",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "proof of purchase",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "faulty",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "under warranty",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "money-back guarantee",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "returns policy",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be out of pocket",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "store credit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be entitled to",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "put something right",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "defective",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reimburse",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "intermittent fault",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "escalate a complaint",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "damaged in transit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "within your rights",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "goodwill gesture",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "lodge a complaint",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take the matter further",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "not up to scratch",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "kick up a fuss",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "not fit for purpose",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "fob someone off",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "disgruntled",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "give someone the runaround",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "statutory rights",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "redress",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "recourse",
+          "kind": "word"
+        },
+        {
+          "text": "remonstrate",
+          "kind": "word"
+        },
+        {
+          "text": "ombudsman",
+          "kind": "word"
+        },
+        {
+          "text": "arbitration",
+          "kind": "word"
+        },
+        {
+          "text": "stonewall",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "On the phone",
+      "situation": "When you make calls, deal with call centres, leave messages or have a bad line.",
+      "items": [
+        {
+          "text": "put someone through",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "put someone on speaker",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "get cut off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "be on the other line",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "bad reception",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "return someone's call",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "you're breaking up",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be put on hold",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get through to someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "have I caught you at a bad time?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "patchy signal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bear with me",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the line went dead",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "go straight to voicemail",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pass on a message",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cold call",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "screen your calls",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "crackly line",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "nuisance call",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "muffled",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "withheld number",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "ring round",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "play phone tag",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be passed from pillar to post",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "garbled",
+          "kind": "word"
+        },
+        {
+          "text": "give someone the brush-off",
+          "kind": "idiom"
+        },
+        {
+          "text": "brusque",
+          "kind": "word"
+        },
+        {
+          "text": "get short shrift",
+          "kind": "idiom"
+        },
+        {
+          "text": "curt",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Texting and messaging",
+      "situation": "When you write informal messages, reply in group chats and keep the tone right.",
+      "items": [
+        {
+          "text": "ghost",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "voice note",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "text someone back",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "drop someone a line",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "sorry for the late reply",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "just checking in",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "typo",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "autocorrect",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "no worries if not",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "give me a shout",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "heads-up",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mute a chat",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "read receipt",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "leave someone on read",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "slip your mind",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "fire off a message",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "come across as rude",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "read too much into something",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "get the wrong end of the stick",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "read between the lines",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "long-winded",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "strike the right tone",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "radio silence",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "terse",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "misconstrue",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "be at cross-purposes",
+          "kind": "idiom"
+        },
+        {
+          "text": "incommunicado",
+          "kind": "word"
+        },
+        {
+          "text": "peremptory",
+          "kind": "word"
+        },
+        {
+          "text": "verbose",
+          "kind": "word"
+        },
+        {
+          "text": "laconic",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Life online",
+      "situation": "When you talk about social media, apps, accounts, scams and screen habits.",
+      "items": [
+        {
+          "text": "go viral",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "scroll through",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "be bombarded with ads",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "privacy settings",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "screen time",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "push notifications",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "compromised account",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "phishing email",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fall for a scam",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "too good to be true",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "two-factor authentication",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be locked out of your account",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "identity theft",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "data breach",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "opt out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "clickbait",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "be glued to your screen",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "doomscrolling",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "digital detox",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "gullible",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overshare",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "digital footprint",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "go down a rabbit hole",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "echo chamber",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "bogus",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be taken in by",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "hoodwink",
+          "kind": "word"
+        },
+        {
+          "text": "dupe",
+          "kind": "word"
+        },
+        {
+          "text": "catfish",
+          "kind": "word"
+        },
+        {
+          "text": "virtue signalling",
+          "kind": "collocation"
+        },
+        {
+          "text": "deepfake",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Housework and chores",
+      "situation": "When you clean, tidy, do the laundry and share the jobs at home.",
+      "items": [
+        {
+          "text": "share out the chores",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "hang out the washing",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "let the housework pile up",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take the bins out",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "wipe down",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "pick up after someone",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "do your fair share",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pull your weight",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "spotless",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "scrub",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stubborn stain",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "leave something to soak",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pile of ironing",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "spring clean",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "declutter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "have a clear-out",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stay on top of the housework",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "give something a once-over",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "grime",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "limescale",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "not lift a finger",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "elbow grease",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "spick and span",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "house-proud",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "fastidious",
+          "kind": "word"
+        },
+        {
+          "text": "squalor",
+          "kind": "word"
+        },
+        {
+          "text": "slovenly",
+          "kind": "word"
+        },
+        {
+          "text": "a lick and a promise",
+          "kind": "idiom"
+        },
+        {
+          "text": "drudgery",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Repairs around the house",
+      "situation": "When something breaks or leaks and you fix it or call someone in.",
+      "items": [
+        {
+          "text": "blocked drain",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "power cut",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "dripping tap",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "call someone out",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "get a quote",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "handyman",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "burst pipe",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "spring a leak",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "blow a fuse",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fuse box",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "damp patch",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "come loose",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "call-out charge",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "quick fix",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "patch up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "pack up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be on the blink",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be handy around the house",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "wonky",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "makeshift",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "seize up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "botched job",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "bleed a radiator",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "give up the ghost",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "rickety",
+          "kind": "word"
+        },
+        {
+          "text": "jury-rigged",
+          "kind": "word"
+        },
+        {
+          "text": "cowboy builder",
+          "kind": "idiom"
+        },
+        {
+          "text": "conk out",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "stopgap",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Renting and moving house",
+      "situation": "When you look for a place, deal with a landlord or agent and move in.",
+      "items": [
+        {
+          "text": "put down a deposit",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "sign a lease",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fully furnished",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "bills included",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "give notice",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "flat hunting",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "tenancy agreement",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "rental agency",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "arrange a viewing",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "notice period",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "house share",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cramped",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take a meter reading",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "wear and tear",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "fall behind with the rent",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "up-and-coming area",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "guarantor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sublet",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "evict",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "a stone's throw from",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "upheaval",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dingy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "poky",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fixtures and fittings",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "dilapidated",
+          "kind": "word"
+        },
+        {
+          "text": "rent arrears",
+          "kind": "collocation"
+        },
+        {
+          "text": "out in the sticks",
+          "kind": "idiom"
+        },
+        {
+          "text": "break clause",
+          "kind": "collocation"
+        },
+        {
+          "text": "salubrious",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Family life",
+      "situation": "When you talk about relatives, family ties, gatherings and tensions at home.",
+      "items": [
+        {
+          "text": "close-knit family",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "family resemblance",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "marry into a family",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "family ties",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "blended family",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "next of kin",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "on your mother's side",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "distant relative",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "run in the family",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "upbringing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "breadwinner",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sibling rivalry",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bicker",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "keep the peace",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "under one roof",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "family feud",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be the spitting image of",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "black sheep of the family",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "fly the nest",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "overbearing",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "estranged",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "blood is thicker than water",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be at each other's throats",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "your own flesh and blood",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "a chip off the old block",
+          "kind": "idiom"
+        },
+        {
+          "text": "skeleton in the cupboard",
+          "kind": "idiom"
+        },
+        {
+          "text": "rule the roost",
+          "kind": "idiom"
+        },
+        {
+          "text": "matriarch",
+          "kind": "word"
+        },
+        {
+          "text": "nearest and dearest",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Raising children",
+      "situation": "When you talk about kids, their behaviour, school and the daily routine of parenting.",
+      "items": [
+        {
+          "text": "sleep through the night",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "tell someone off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "bedtime routine",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "throw a tantrum",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "terrible twos",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "juggle work and childcare",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "school run",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "grow out of",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fussy eater",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "act up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "answer back",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "sulk",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "peer pressure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set boundaries",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "go through a phase",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be a handful",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "have your hands full",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "put your foot down",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "clingy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "boisterous",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dote on",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "precocious",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "run rings around someone",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "wrap someone in cotton wool",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "mollycoddle",
+          "kind": "word"
+        },
+        {
+          "text": "petulant",
+          "kind": "word"
+        },
+        {
+          "text": "wayward",
+          "kind": "word"
+        },
+        {
+          "text": "tearaway",
+          "kind": "word"
+        },
+        {
+          "text": "rule with a rod of iron",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Dating and relationships",
+      "situation": "When you talk about meeting someone, being a couple, rough patches and break-ups.",
+      "items": [
+        {
+          "text": "send mixed signals",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fall for someone",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "break it off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "have a crush on someone",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "long-distance relationship",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "blind date",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be seeing someone",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "hit it off",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "move in together",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "cheat on someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get over someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "heartbroken",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stand someone up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "go through a rough patch",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "head over heels in love",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "lead someone on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "play hard to get",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "rekindle a relationship",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "infatuated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "be an item",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "on the rebound",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "smitten",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be besotted with",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "string someone along",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "on the rocks",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "old flame",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "carry a torch for someone",
+          "kind": "idiom"
+        },
+        {
+          "text": "unrequited love",
+          "kind": "collocation"
+        },
+        {
+          "text": "play the field",
+          "kind": "idiom"
+        },
+        {
+          "text": "tempestuous",
+          "kind": "word"
+        },
+        {
+          "text": "dalliance",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Friendships and falling out",
+      "situation": "When you talk about how close you are to friends, drifting apart and making up.",
+      "items": [
+        {
+          "text": "get on like a house on fire",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "have someone's back",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "be on the same wavelength",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "fall out with someone",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "go behind someone's back",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "be there for someone",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "drift apart",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "go back a long way",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "click with someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bond over something",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "confide in someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "stick up for someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "stand by someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "take sides",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "inseparable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "betray someone's trust",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hold a grudge",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "through thick and thin",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "give someone the cold shoulder",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "fair-weather friend",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be on speaking terms",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "kindred spirit",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "thick as thieves",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be joined at the hip",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "bad blood",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "rift",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cliquey",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "freeze someone out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "confidant",
+          "kind": "word"
+        },
+        {
+          "text": "at loggerheads",
+          "kind": "idiom"
+        },
+        {
+          "text": "acrimonious",
+          "kind": "word"
+        },
+        {
+          "text": "recriminations",
+          "kind": "word"
+        },
+        {
+          "text": "close ranks",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Describing people's character",
+      "situation": "When you say what someone is really like, kindly or critically.",
+      "items": [
+        {
+          "text": "down-to-earth",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "laid-back",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "strong-willed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "people person",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "two-faced",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "full of yourself",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "pushy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "opinionated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "level-headed",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thick-skinned",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "conscientious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "condescending",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tactless",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "control freak",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pushover",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "set in your ways",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "have a short fuse",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "have a heart of gold",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "wouldn't hurt a fly",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "wear your heart on your sleeve",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "aloof",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "stand-offish",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "unassuming",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "highly strung",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "fickle",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "conceited",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "self-effacing",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "soft touch",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "cantankerous",
+          "kind": "word"
+        },
+        {
+          "text": "sanctimonious",
+          "kind": "word"
+        },
+        {
+          "text": "obsequious",
+          "kind": "word"
+        },
+        {
+          "text": "mercurial",
+          "kind": "word"
+        },
+        {
+          "text": "curmudgeon",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Planning a trip",
+      "situation": "When you research, book and organise a holiday or weekend away.",
+      "items": [
+        {
+          "text": "weekend away",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "cancellation policy",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "read up on",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "peak season",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "city break",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "budget airline",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "itinerary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "getaway",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "last-minute deal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "all-inclusive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "self-catering",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "off-peak",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "long-haul flight",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "non-refundable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tourist trap",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hidden gem",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bucket list",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "travel light",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "staycation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "off the beaten track",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "cram in",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "red-eye flight",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "shoulder season",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "wanderlust",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "have itchy feet",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "whistle-stop tour",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "far-flung",
+          "kind": "word"
+        },
+        {
+          "text": "jaunt",
+          "kind": "word"
+        },
+        {
+          "text": "intrepid",
+          "kind": "word"
+        },
+        {
+          "text": "gallivant",
+          "kind": "word"
+        },
+        {
+          "text": "open-jaw ticket",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Getting through travel hassles",
+      "situation": "When flights, connections, luggage or bookings go wrong and you must sort it out.",
+      "items": [
+        {
+          "text": "miss your connection",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "breeze through security",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "tight connection",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be held up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "hang around",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "get over the jet lag",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "file a lost baggage report",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stranded",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "layover",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overbooked",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rebook",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "claim compensation",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "baggage allowance",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "excess baggage",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "turbulence",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "divert a flight",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "ground a flight",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "mix-up",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "knock-on effect",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in the nick of time",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "on standby",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "cut it fine",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "by the skin of your teeth",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "go astray",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "mislay",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "industrial action",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "get bumped from a flight",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "kick your heels",
+          "kind": "idiom"
+        },
+        {
+          "text": "marooned",
+          "kind": "word"
+        },
+        {
+          "text": "be left high and dry",
+          "kind": "idiom"
+        },
+        {
+          "text": "interminable",
+          "kind": "word"
+        },
+        {
+          "text": "debacle",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Staying somewhere",
+      "situation": "When you check in, deal with a host or hotel and comment on the place.",
+      "items": [
+        {
+          "text": "en-suite bathroom",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "room with a view",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "damage deposit",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "late checkout",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be within walking distance",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "amenities",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "complimentary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "key card",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "housekeeping",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "concierge",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "centrally located",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "let yourself in",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be tucked away",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "no-frills",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stuffy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "musty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "glowing review",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "scathing review",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "live up to expectations",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "go out of your way",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "home away from home",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "immaculate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "plush",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "spartan",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "rough around the edges",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "nothing was too much trouble",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "in the lap of luxury",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "well-appointed",
+          "kind": "word"
+        },
+        {
+          "text": "palatial",
+          "kind": "word"
+        },
+        {
+          "text": "threadbare",
+          "kind": "word"
+        },
+        {
+          "text": "dank",
+          "kind": "word"
+        },
+        {
+          "text": "opulent",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Getting around town",
+      "situation": "When you commute, use public transport, take a taxi or find your way.",
+      "items": [
+        {
+          "text": "beat the traffic",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "squeeze onto a packed train",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "top up your card",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "commuter",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "service disruption",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "rush-hour traffic",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "hail a taxi",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hop on a bus",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "miss your stop",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "double back",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "detour",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "outskirts",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cycle lane",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take a wrong turn",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sense of direction",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get your bearings",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "cut through",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "flag down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "well connected",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "door to door",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "standing room only",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "back streets",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "a bit of a trek",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "keep the meter running",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "packed like sardines",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "as the crow flies",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "know somewhere like the back of your hand",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "thoroughfare",
+          "kind": "word"
+        },
+        {
+          "text": "warren of streets",
+          "kind": "collocation"
+        },
+        {
+          "text": "schlep",
+          "kind": "word"
+        },
+        {
+          "text": "throng",
+          "kind": "word"
+        },
+        {
+          "text": "jostle",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Driving and cars",
+      "situation": "When you drive, hire a car, park, deal with traffic or a breakdown.",
+      "items": [
+        {
+          "text": "pull over",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "run a red light",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fill up the tank",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "speeding ticket",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "parking fine",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fully comprehensive insurance",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "overtake",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "roadworks",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "merge into traffic",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bumper to bumper",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "road rage",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "tailgate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "swerve",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "skid",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stall",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "slam on the brakes",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "blind spot",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "flat battery",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "tow away",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "roadside assistance",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "near miss",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "gridlock",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pile-up",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "write off a car",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "jump-start",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hairpin bend",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "back-seat driver",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "fishtail",
+          "kind": "word"
+        },
+        {
+          "text": "rubbernecking",
+          "kind": "word"
+        },
+        {
+          "text": "aquaplane",
+          "kind": "word"
+        },
+        {
+          "text": "jackknife",
+          "kind": "word"
+        },
+        {
+          "text": "black ice",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Free time and hobbies",
+      "situation": "When you talk about what you do to unwind and what you are into.",
+      "items": [
+        {
+          "text": "have time on your hands",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "throw yourself into something",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "have a go at something",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "unwind",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pastime",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "carve out time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get hooked on",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "lose track of time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take your mind off things",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "get the hang of something",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "try your hand at something",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "brush up on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "dabble in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "laze around",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "creative outlet",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "therapeutic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "outdoorsy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "homebody",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "have a knack for something",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "not my cup of tea",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "tinker with",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "hone your skills",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "be engrossed in",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "passing fad",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "right up your street",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "while away the hours",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "culture vulture",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "aficionado",
+          "kind": "word"
+        },
+        {
+          "text": "potter about",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "dilettante",
+          "kind": "word"
+        },
+        {
+          "text": "busman's holiday",
+          "kind": "idiom"
+        },
+        {
+          "text": "be an old hand at something",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Films, series and books",
+      "situation": "When you recommend, review or argue about something you watched or read.",
+      "items": [
+        {
+          "text": "binge-watch",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "plot twist",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "no spoilers",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "spin-off",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "page-turner",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "based on a true story",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "gripping",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "far-fetched",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overrated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cliffhanger",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thought-provoking",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cheesy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tear-jerker",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rave reviews",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cult classic",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "guilty pleasure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "give away the ending",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "drag on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "couldn't put it down",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on the edge of your seat",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "steal the show",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "slow burn",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "formulaic",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "harrowing",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "highbrow",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wooden acting",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "be panned by the critics",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "suspend disbelief",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "denouement",
+          "kind": "word"
+        },
+        {
+          "text": "jump the shark",
+          "kind": "idiom"
+        },
+        {
+          "text": "schmaltzy",
+          "kind": "word"
+        },
+        {
+          "text": "hackneyed",
+          "kind": "word"
+        },
+        {
+          "text": "potboiler",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Keeping fit",
+      "situation": "When you talk about exercise, the gym, sport and getting into shape.",
+      "items": [
+        {
+          "text": "get into shape",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "feel the burn",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "catch your breath",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "pull a muscle",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "core strength",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "stamina",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "work up a sweat",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pace yourself",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "build up your strength",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "burn off calories",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "shed a few pounds",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "push yourself to the limit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sedentary lifestyle",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "strenuous",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "toned",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supple",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get a stitch",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stick at it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "limber up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "gruelling",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fighting fit",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "get your second wind",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "as fit as a fiddle",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be a glutton for punishment",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "lithe",
+          "kind": "word"
+        },
+        {
+          "text": "in fine fettle",
+          "kind": "idiom"
+        },
+        {
+          "text": "hit the wall",
+          "kind": "idiom"
+        },
+        {
+          "text": "sprightly",
+          "kind": "word"
+        },
+        {
+          "text": "wiry",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Sleep, stress and energy",
+      "situation": "When you talk about being exhausted, burnt out, sleeping badly or recharging.",
+      "items": [
+        {
+          "text": "worn out",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "drained",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "nod off",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "have a lie-in",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "toss and turn",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "recharge your batteries",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "shattered",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "light sleeper",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "catch up on sleep",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "wind down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "crash out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "not sleep a wink",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sleep like a log",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sluggish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lethargic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take its toll",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "run out of steam",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be running on empty",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "burn the candle at both ends",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "frazzled",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bleary-eyed",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "listless",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "frayed nerves",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "out like a light",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be dead on your feet",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "haggard",
+          "kind": "word"
+        },
+        {
+          "text": "be dead to the world",
+          "kind": "idiom"
+        },
+        {
+          "text": "forty winks",
+          "kind": "idiom"
+        },
+        {
+          "text": "run yourself into the ground",
+          "kind": "idiom"
+        },
+        {
+          "text": "careworn",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Hosting and being a guest",
+      "situation": "When you invite people over, welcome them or visit someone's home politely.",
+      "items": [
+        {
+          "text": "make yourself at home",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "have someone over",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "drop by",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "thanks for having me",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "bring a bottle",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "pop round",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "stay over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "put someone up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "show someone round",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "you shouldn't have",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "don't go to any trouble",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "make someone feel welcome",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make a fuss of someone",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "entertain guests",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hospitable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "turn up unannounced",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the more the merrier",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "I should be making a move",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "see someone out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "outstay your welcome",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "impose on someone",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "I don't want to put you out",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "put on a spread",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "wait on someone hand and foot",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "convivial",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "eat someone out of house and home",
+          "kind": "idiom"
+        },
+        {
+          "text": "ply someone with drinks",
+          "kind": "collocation"
+        },
+        {
+          "text": "sponge off someone",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "bonhomie",
+          "kind": "word"
+        },
+        {
+          "text": "unstinting",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Celebrations and special occasions",
+      "situation": "When you go to weddings, birthdays and parties and need the right words and wishes.",
+      "items": [
+        {
+          "text": "RSVP",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "many happy returns",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "propose a toast",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "wedding reception",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "get-together",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "plus-one",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tie the knot",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "raise a glass to someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "here's to the happy couple",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "mark the occasion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "newlyweds",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "exchange vows",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "housewarming",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "give someone a good send-off",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "festive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wishing you every happiness",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "let your hair down",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "life and soul of the party",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "go all out",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "gatecrash",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "festivities",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "raucous",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be in full swing",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "have a whale of a time",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "push the boat out",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "pull out all the stops",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "shindig",
+          "kind": "word"
+        },
+        {
+          "text": "knees-up",
+          "kind": "word"
+        },
+        {
+          "text": "nuptials",
+          "kind": "word"
+        },
+        {
+          "text": "revelry",
+          "kind": "word"
+        },
+        {
+          "text": "paint the town red",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Weather and the seasons",
+      "situation": "When you comment on the weather and how it affects your day and plans.",
+      "items": [
+        {
+          "text": "heatwave",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "overcast",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "glorious weather",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "it's pouring down",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "brighten up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "get caught in the rain",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "wrap up warm",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "muggy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nippy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sweltering",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "blustery",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sleet",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unsettled",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bitterly cold",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "torrential rain",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cold snap",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "dry spell",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "let up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be rained off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be soaked to the skin",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "it's coming down in sheets",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "come rain or shine",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "balmy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bracing",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "the heavens open",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "nip in the air",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "the nights are drawing in",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "inclement",
+          "kind": "word"
+        },
+        {
+          "text": "squall",
+          "kind": "word"
+        },
+        {
+          "text": "deluge",
+          "kind": "word"
+        },
+        {
+          "text": "sultry",
+          "kind": "word"
+        },
+        {
+          "text": "oppressive heat",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Giving opinions and disagreeing",
+      "situation": "When you say what you think in conversation, push back politely or concede a point.",
+      "items": [
+        {
+          "text": "fair enough",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I have my reservations",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "don't get me wrong",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "agree to disagree",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "the way I see it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "for what it's worth",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I take your point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I wouldn't go that far",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll give you that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "that's beside the point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "with all due respect",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I beg to differ",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "concede",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pedantic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "see eye to eye",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sit on the fence",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "play devil's advocate",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sweeping statement",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "contentious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "be that as it may",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "I'd take issue with that",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "I stand corrected",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "moot point",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "split hairs",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "not hold water",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "specious",
+          "kind": "word"
+        },
+        {
+          "text": "pontificate",
+          "kind": "word"
+        },
+        {
+          "text": "equivocate",
+          "kind": "word"
+        },
+        {
+          "text": "tendentious",
+          "kind": "word"
+        },
+        {
+          "text": "bone of contention",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Asking favours and saying no",
+      "situation": "When you ask for help, offer it, or turn someone down without offending.",
+      "items": [
+        {
+          "text": "put in a good word for someone",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "lend a hand",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "bail someone out",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "I owe you one",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "now's not a good time",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "if it's not too much trouble",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I hate to ask, but",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "any chance you could help?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "return the favour",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "it's the least I can do",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "you're a lifesaver",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've got too much on at the moment",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm afraid I'll have to pass",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "turn someone down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "step in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "politely decline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take someone up on an offer",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "could I pick your brains?",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "big ask",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "call in a favour",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "twist someone's arm",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "bend over backwards",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "tall order",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "no strings attached",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "begrudge",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "beholden",
+          "kind": "word"
+        },
+        {
+          "text": "prevail on someone",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "beg off",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "one good turn deserves another",
+          "kind": "idiom"
+        },
+        {
+          "text": "demur",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Giving advice and support",
+      "situation": "When a friend has a problem and you want to comfort, encourage or advise them.",
+      "items": [
+        {
+          "text": "if I were in your shoes",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "lift someone's spirits",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "talk something over",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "hang in there",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "look on the bright side",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "it's not the end of the world",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "I'd steer clear of that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd think twice about that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "that must be really tough",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "don't be so hard on yourself",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "take it one day at a time",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "word of advice",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "put things in perspective",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pep talk",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bounce back",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "sleep on it",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "get something off your chest",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "shoulder to cry on",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "keep your chin up",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "easier said than done",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "blessing in disguise",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sounding board",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "rally round",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "tower of strength",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "err on the side of caution",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "commiserate",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "solace",
+          "kind": "word"
+        },
+        {
+          "text": "take heart",
+          "kind": "idiom"
+        },
+        {
+          "text": "lend a sympathetic ear",
+          "kind": "idiom"
+        },
+        {
+          "text": "heed someone's advice",
+          "kind": "collocation"
+        },
+        {
+          "text": "a problem shared is a problem halved",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Apologising and clearing the air",
+      "situation": "When you have upset someone, had an argument or need to smooth things over.",
+      "items": [
+        {
+          "text": "I owe you an apology",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "no hard feelings",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "touch a nerve",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "fly off the handle",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "take the blame",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "make up with someone",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "clear the air",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "I was out of order",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "that came out wrong",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I was in the wrong",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I don't know what came over me",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the heat of the moment",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "own up to something",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "make it up to someone",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "smooth things over",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "have it out with someone",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "water under the bridge",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "let bygones be bygones",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "bury the hatchet",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "swallow your pride",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "make amends",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "apologise profusely",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "grovel",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mend fences",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "eat humble pie",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "extend an olive branch",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "contrite",
+          "kind": "word"
+        },
+        {
+          "text": "conciliatory",
+          "kind": "word"
+        },
+        {
+          "text": "placate",
+          "kind": "word"
+        },
+        {
+          "text": "mollify",
+          "kind": "word"
+        },
+        {
+          "text": "make a clean breast of it",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Gossip and telling stories",
+      "situation": "When you tell an anecdote, pass on news about others or react to someone's story.",
+      "items": [
+        {
+          "text": "you'll never guess what happened",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I was taken aback",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "where was I?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "between you and me",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "rumour has it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "to cut a long story short",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "out of the blue",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "keep it to yourself",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "by all accounts",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to top it all",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "let slip",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "gobsmacked",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hear something through the grapevine",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "a little bird told me",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "don't breathe a word",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "spill the beans",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "my jaw dropped",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "lo and behold",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "go off on a tangent",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "blow something out of proportion",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "you couldn't make it up",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "the plot thickens",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "embellish",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hearsay",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dish the dirt",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "set tongues wagging",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "tittle-tattle",
+          "kind": "word"
+        },
+        {
+          "text": "spin a yarn",
+          "kind": "idiom"
+        },
+        {
+          "text": "raconteur",
+          "kind": "word"
+        },
+        {
+          "text": "cock-and-bull story",
+          "kind": "idiom"
+        },
+        {
+          "text": "scurrilous",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Dealing with paperwork",
+      "situation": "When you handle banks, insurance, forms, appointments and official offices.",
+      "items": [
+        {
+          "text": "get something in writing",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "proof of address",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "supporting documents",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "put in a claim",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "standing order",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "small print",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "red tape",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "chase up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "backlog",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "insurance premium",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "waive a fee",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "file a tax return",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be liable for",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "certified copy",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "power of attorney",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "meet the criteria",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "jump through hoops",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "sign on the dotted line",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "null and void",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "cooling-off period",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "let a policy lapse",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "stipulate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "box-ticking exercise",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "dot the i's and cross the t's",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "countersign",
+          "kind": "word"
+        },
+        {
+          "text": "rescind",
+          "kind": "word"
+        },
+        {
+          "text": "indemnity",
+          "kind": "word"
+        },
+        {
+          "text": "pen-pusher",
+          "kind": "word"
+        },
+        {
+          "text": "officialdom",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Bad news and hard times",
+      "situation": "When you talk about loss, serious illness, money trouble or offer condolences.",
+      "items": [
+        {
+          "text": "break the news",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "pass away",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "I'm so sorry for your loss",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "come as a shock",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be made redundant",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fall apart",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "devastated",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "come to terms with",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "bereavement",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "grieve",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "terminally ill",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take a turn for the worse",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "pull through",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "my thoughts are with you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pay your respects",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "put on a brave face",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "pick up the pieces",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "fall on hard times",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "keep your head above water",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "hit rock bottom",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be in remission",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "touch and go",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "bitter pill to swallow",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "in dire straits",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "bereft",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "eulogy",
+          "kind": "word"
+        },
+        {
+          "text": "at a low ebb",
+          "kind": "idiom"
+        },
+        {
+          "text": "it never rains but it pours",
+          "kind": "idiom"
+        },
+        {
+          "text": "destitute",
+          "kind": "word"
+        },
+        {
+          "text": "palliative care",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Big life decisions",
+      "situation": "When you weigh up changing jobs, moving, settling down or starting over.",
+      "items": [
+        {
+          "text": "have a change of heart",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "weigh up the pros and cons",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take the plunge",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "have second thoughts",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fresh start",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "make a go of it",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "at a crossroads",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "turning point",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be torn between",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "mull over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "leap of faith",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "take stock",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "keep your options open",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "go with your gut",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "in two minds",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "get cold feet",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "bite the bullet",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "put down roots",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "burn your bridges",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "soul-searching",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "agonise over",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "dither",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "uproot",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "throw caution to the wind",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "point of no return",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "quandary",
+          "kind": "word"
+        },
+        {
+          "text": "vacillate",
+          "kind": "word"
+        },
+        {
+          "text": "irrevocable",
+          "kind": "word"
+        },
+        {
+          "text": "prevaricate",
+          "kind": "word"
+        },
+        {
+          "text": "the die is cast",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Humour, irony and understatement",
+      "situation": "When you joke, tease, play things down or react to banter like a native speaker.",
+      "items": [
+        {
+          "text": "pull someone's leg",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "take a joke",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "have a laugh at someone's expense",
+          "kind": "idiom",
+          "band": "easy"
+        },
+        {
+          "text": "tell me about it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "crack a joke",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "burst out laughing",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "banter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tongue-in-cheek",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "poke fun at",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "laugh something off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "keep a straight face",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "fall flat",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "be in stitches",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "to put it mildly",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "you don't say",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "no pun intended",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "dry sense of humour",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "play down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "running joke",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "deadpan",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "self-deprecating",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be the butt of the joke",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "pull the other one",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "wry smile",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "quip",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "facetious",
+          "kind": "word"
+        },
+        {
+          "text": "droll",
+          "kind": "word"
+        },
+        {
+          "text": "gallows humour",
+          "kind": "collocation"
+        },
+        {
+          "text": "repartee",
+          "kind": "word"
+        },
+        {
+          "text": "sardonic",
+          "kind": "word"
+        }
+      ]
+    }
+  ],
+  "judged": {
+    "by": [
+      "claude-fable-5-2",
+      "gpt-6.2-astra"
+    ],
+    "score": 78,
+    "rounds": 3,
+    "passed": false,
+    "notes": "This is a strong template: 44 well-ordered everyday decks, correct item and spare counts, no real duplicates, nothing offensive, and mostly natural idiomatic language. The must fixes are the automatic stretch-share failure in deck 9, a handful of B1-B2 items a C1 learner surely knows, and the wrong kind on 'ghost someone'. The should fixes cover a few band relabels, several British-only items with more international alternatives, and spares that are no harder than their deck's stretch items. Th… | claude-fable-5-2 (89): A strong template that needs only small fixes. It has 44 well-chosen everyday situations in a sensible order, correct item and spare counts, no duplicates found across decks, nothing offensive, and mostly natural, well-graded idiomatic language. Three weaknesses recur. First, a handful of B1-B2 items are surely known at C1 ('get on someone's nerves', 'take after', 'full refund', 'give someone a lift', 'call off', 'break the ice', 'pull over'), and a few easy items are ban… | gpt-6.2-astra (67): Structurally sound: 44 decks, titles and use lines, 20–30 core entries per deck and five spares each. Deck 1 is immediately usable and Deck 44 is a sensible advanced endpoint. The decisive failure is calibration, not English spelling: again and again the easy band starts below C1, the acquisition band teaches routine labels, and the stretch band promotes familiar idioms. A local expression, formal synonym or obscure proverb is not automatically a better spare. The order acro… | 1 repair of code-check problems after the last judging. | After the last judging its 8 \"must\" fixes were made; the result was not judged again."
+  }
+}

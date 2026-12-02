@@ -1,0 +1,3890 @@
+{
+  "id": "en-a0-a1",
+  "learning": "English",
+  "from": "a0",
+  "to": "a1",
+  "focus": "general",
+  "decks": [
+    {
+      "title": "Saying hello and goodbye",
+      "situation": "When you meet someone or leave and need the first polite words.",
+      "items": [
+        {
+          "text": "hello",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hi",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bye",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "goodbye",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "good morning",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "fine",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "how are you?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "welcome",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "see",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "meet",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "again",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "soon",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "nice to meet you",
+          "kind": "phrase"
+        },
+        {
+          "text": "goodnight",
+          "kind": "word"
+        },
+        {
+          "text": "greet",
+          "kind": "word"
+        },
+        {
+          "text": "introduce",
+          "kind": "word"
+        },
+        {
+          "text": "wave",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Yes, no and please",
+      "situation": "When you need to answer simply, agree, refuse or be polite.",
+      "items": [
+        {
+          "text": "yes",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "no",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "please",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "thanks",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thank you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "OK",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sorry",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "not",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "yeah",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "maybe",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sure",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "excuse me",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "absolutely",
+          "kind": "word"
+        },
+        {
+          "text": "exactly",
+          "kind": "word"
+        },
+        {
+          "text": "you're welcome",
+          "kind": "phrase"
+        },
+        {
+          "text": "certainly",
+          "kind": "word"
+        },
+        {
+          "text": "definitely",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "About me",
+      "situation": "When you tell someone your name, where you are from and who you are.",
+      "items": [
+        {
+          "text": "I",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "you",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "my",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "name",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "be",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "your",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "from",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "live",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "country",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "age",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "speak",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "English",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "address",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "how old are you?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "nationality",
+          "kind": "word"
+        },
+        {
+          "text": "surname",
+          "kind": "word"
+        },
+        {
+          "text": "first name",
+          "kind": "word"
+        },
+        {
+          "text": "married",
+          "kind": "word"
+        },
+        {
+          "text": "date of birth",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Numbers one to ten",
+      "situation": "When you count things, give a quantity or say a phone number.",
+      "items": [
+        {
+          "text": "one",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "two",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "three",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "four",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "five",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "six",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "seven",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "eight",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nine",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ten",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "zero",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "number",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "count",
+          "kind": "word"
+        },
+        {
+          "text": "pair",
+          "kind": "word"
+        },
+        {
+          "text": "double",
+          "kind": "word"
+        },
+        {
+          "text": "dozen",
+          "kind": "word"
+        },
+        {
+          "text": "several",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "People around me",
+      "situation": "When you talk about a man, a woman, a child or a friend.",
+      "items": [
+        {
+          "text": "man",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "woman",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "friend",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "boy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "girl",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "he",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "she",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "it",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "child",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "people",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "we",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "they",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "person",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "adult",
+          "kind": "word"
+        },
+        {
+          "text": "teenager",
+          "kind": "word"
+        },
+        {
+          "text": "guy",
+          "kind": "word"
+        },
+        {
+          "text": "stranger",
+          "kind": "word"
+        },
+        {
+          "text": "guest",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "My family",
+      "situation": "When you talk about your mother, father, children and other family.",
+      "items": [
+        {
+          "text": "family",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "mother",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "father",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "brother",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sister",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "son",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "daughter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "baby",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "husband",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wife",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "parent",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "grandmother",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "grandfather",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "uncle",
+          "kind": "word"
+        },
+        {
+          "text": "aunt",
+          "kind": "word"
+        },
+        {
+          "text": "cousin",
+          "kind": "word"
+        },
+        {
+          "text": "grandparent",
+          "kind": "word"
+        },
+        {
+          "text": "relative",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Food I eat",
+      "situation": "When you say what you eat or want to eat every day.",
+      "items": [
+        {
+          "text": "eat",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "food",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bread",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "egg",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rice",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "meat",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "chicken",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cheese",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "breakfast",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "lunch",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dinner",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "seafood",
+          "kind": "word"
+        },
+        {
+          "text": "snack",
+          "kind": "word"
+        },
+        {
+          "text": "beef",
+          "kind": "word"
+        },
+        {
+          "text": "pork",
+          "kind": "word"
+        },
+        {
+          "text": "sausage",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Something to drink",
+      "situation": "When you ask for something to drink at home or in a cafe.",
+      "items": [
+        {
+          "text": "water",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tea",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "coffee",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "drink",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "milk",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "juice",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cup",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "glass",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bottle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sugar",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "beer",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wine",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "mineral water",
+          "kind": "word"
+        },
+        {
+          "text": "hot chocolate",
+          "kind": "word"
+        },
+        {
+          "text": "lemonade",
+          "kind": "word"
+        },
+        {
+          "text": "mug",
+          "kind": "word"
+        },
+        {
+          "text": "soft drink",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "At home",
+      "situation": "When you talk about your house and the rooms in it.",
+      "items": [
+        {
+          "text": "home",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "house",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "room",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "door",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "window",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "kitchen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bedroom",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bathroom",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "toilet",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "garden",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "floor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wall",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "apartment",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "living room",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "stairs",
+          "kind": "word"
+        },
+        {
+          "text": "roof",
+          "kind": "word"
+        },
+        {
+          "text": "garage",
+          "kind": "word"
+        },
+        {
+          "text": "balcony",
+          "kind": "word"
+        },
+        {
+          "text": "ceiling",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Things in the home",
+      "situation": "When you name the furniture and objects you use at home every day.",
+      "items": [
+        {
+          "text": "bed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "table",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "chair",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "TV",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "key",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lamp",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "light",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sofa",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "shower",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fridge",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mirror",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cupboard",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "shelf",
+          "kind": "word"
+        },
+        {
+          "text": "pillow",
+          "kind": "word"
+        },
+        {
+          "text": "blanket",
+          "kind": "word"
+        },
+        {
+          "text": "towel",
+          "kind": "word"
+        },
+        {
+          "text": "washing machine",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Days and time words",
+      "situation": "When you say today, tomorrow or which day of the week something is.",
+      "items": [
+        {
+          "text": "day",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "today",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "week",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tomorrow",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "Monday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Tuesday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Wednesday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Thursday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Friday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Saturday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Sunday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "yesterday",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "weekend",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "tonight",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "weekday",
+          "kind": "word"
+        },
+        {
+          "text": "daily",
+          "kind": "word"
+        },
+        {
+          "text": "the day after tomorrow",
+          "kind": "phrase"
+        },
+        {
+          "text": "the day before yesterday",
+          "kind": "phrase"
+        },
+        {
+          "text": "public holiday",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Telling the time",
+      "situation": "When you ask or say what time it is or when something starts.",
+      "items": [
+        {
+          "text": "time",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "morning",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "night",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hour",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "minute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "clock",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "afternoon",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "evening",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "o'clock",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "what time is it?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "late",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "early",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "half",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "start",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "quarter",
+          "kind": "word"
+        },
+        {
+          "text": "midnight",
+          "kind": "word"
+        },
+        {
+          "text": "noon",
+          "kind": "word"
+        },
+        {
+          "text": "on time",
+          "kind": "phrase"
+        },
+        {
+          "text": "alarm clock",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "How often and when",
+      "situation": "When you say you do something always, sometimes, now or later.",
+      "items": [
+        {
+          "text": "now",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "year",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "always",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "never",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "later",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "every",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "next",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "last",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "before",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "after",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sometimes",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "often",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "usually",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "already",
+          "kind": "word"
+        },
+        {
+          "text": "twice",
+          "kind": "word"
+        },
+        {
+          "text": "recently",
+          "kind": "word"
+        },
+        {
+          "text": "rarely",
+          "kind": "word"
+        },
+        {
+          "text": "once a week",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Asking simple questions",
+      "situation": "When you need to ask who, what, where, when or why.",
+      "items": [
+        {
+          "text": "what",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "who",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "where",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "how",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "when",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "why",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "this",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "that",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "which",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ask",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "question",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "answer",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "how many?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "whose",
+          "kind": "word"
+        },
+        {
+          "text": "how long?",
+          "kind": "phrase"
+        },
+        {
+          "text": "whether",
+          "kind": "word"
+        },
+        {
+          "text": "what about you?",
+          "kind": "phrase"
+        },
+        {
+          "text": "reply",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "I don't understand",
+      "situation": "When you do not understand and need help with the language.",
+      "items": [
+        {
+          "text": "help",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "say",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "word",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "know",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "I don't know",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "understand",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "I don't understand",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "mean",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tell",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "slowly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "repeat",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "language",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "spell",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sentence",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "explain",
+          "kind": "word"
+        },
+        {
+          "text": "translate",
+          "kind": "word"
+        },
+        {
+          "text": "pronounce",
+          "kind": "word"
+        },
+        {
+          "text": "clearly",
+          "kind": "word"
+        },
+        {
+          "text": "could you say that again?",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Good, bad, big, small",
+      "situation": "When you describe a thing or a place with a simple word.",
+      "items": [
+        {
+          "text": "good",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bad",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "big",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "small",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "new",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "old",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nice",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "very",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "long",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "short",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "great",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "easy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "difficult",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "heavy",
+          "kind": "word"
+        },
+        {
+          "text": "huge",
+          "kind": "word"
+        },
+        {
+          "text": "tiny",
+          "kind": "word"
+        },
+        {
+          "text": "terrible",
+          "kind": "word"
+        },
+        {
+          "text": "wonderful",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Colours of things",
+      "situation": "When you say what colour something is or which one you want.",
+      "items": [
+        {
+          "text": "red",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "blue",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "green",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "black",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "white",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "colour",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "yellow",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "brown",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pink",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "grey",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dark",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "purple",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "bright",
+          "kind": "word"
+        },
+        {
+          "text": "pale",
+          "kind": "word"
+        },
+        {
+          "text": "gold",
+          "kind": "word"
+        },
+        {
+          "text": "silver",
+          "kind": "word"
+        },
+        {
+          "text": "colourful",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "How I feel",
+      "situation": "When you tell someone you are happy, sad, tired or hungry.",
+      "items": [
+        {
+          "text": "happy",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "sad",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tired",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hungry",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "feel",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thirsty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "angry",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "smile",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cry",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "laugh",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "afraid",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bored",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "excited",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "worried",
+          "kind": "word"
+        },
+        {
+          "text": "nervous",
+          "kind": "word"
+        },
+        {
+          "text": "surprised",
+          "kind": "word"
+        },
+        {
+          "text": "upset",
+          "kind": "word"
+        },
+        {
+          "text": "lonely",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "In the shop",
+      "situation": "When you buy something and talk to the person in the shop.",
+      "items": [
+        {
+          "text": "shop",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "buy",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "open",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bag",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "need",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "look",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "give",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "more",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "close",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sell",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "show",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "find",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "here you are",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "can I help you?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "customer",
+          "kind": "word"
+        },
+        {
+          "text": "shop assistant",
+          "kind": "word"
+        },
+        {
+          "text": "basket",
+          "kind": "word"
+        },
+        {
+          "text": "checkout",
+          "kind": "word"
+        },
+        {
+          "text": "I'm just looking",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Money and paying",
+      "situation": "When you ask the price and pay for something.",
+      "items": [
+        {
+          "text": "money",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pay",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "how much?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "price",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "card",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cost",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cheap",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cash",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dollar",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "euro",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "expensive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "spend",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "change",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "receipt",
+          "kind": "word"
+        },
+        {
+          "text": "wallet",
+          "kind": "word"
+        },
+        {
+          "text": "discount",
+          "kind": "word"
+        },
+        {
+          "text": "coin",
+          "kind": "word"
+        },
+        {
+          "text": "credit card",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Bigger numbers",
+      "situation": "When you understand prices, ages and numbers above ten.",
+      "items": [
+        {
+          "text": "eleven",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "twelve",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "twenty",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "thirteen",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "fourteen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fifteen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sixteen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nineteen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thirty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "forty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fifty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sixty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ninety",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hundred",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "thousand",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "million",
+          "kind": "word"
+        },
+        {
+          "text": "percent",
+          "kind": "word"
+        },
+        {
+          "text": "total",
+          "kind": "word"
+        },
+        {
+          "text": "amount",
+          "kind": "word"
+        },
+        {
+          "text": "billion",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Clothes I wear",
+      "situation": "When you talk about what you wear or buy clothes.",
+      "items": [
+        {
+          "text": "shoe",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "shirt",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hat",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "coat",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dress",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wear",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "clothes",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "T-shirt",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "jacket",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "trousers",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "jeans",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "size",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "sweater",
+          "kind": "word"
+        },
+        {
+          "text": "scarf",
+          "kind": "word"
+        },
+        {
+          "text": "boot",
+          "kind": "word"
+        },
+        {
+          "text": "belt",
+          "kind": "word"
+        },
+        {
+          "text": "pocket",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Eating in a restaurant",
+      "situation": "When you order food and ask for the bill in a restaurant or cafe.",
+      "items": [
+        {
+          "text": "menu",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "restaurant",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "soup",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "salad",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "plate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "meal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "waiter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "order",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "knife",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fork",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "spoon",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bill",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dessert",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "tip",
+          "kind": "word"
+        },
+        {
+          "text": "reservation",
+          "kind": "word"
+        },
+        {
+          "text": "main course",
+          "kind": "word"
+        },
+        {
+          "text": "delicious",
+          "kind": "word"
+        },
+        {
+          "text": "vegetarian",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Fruit and vegetables",
+      "situation": "When you buy fresh food at the market or the supermarket.",
+      "items": [
+        {
+          "text": "apple",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "banana",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "orange",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "fruit",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tomato",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "potato",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lemon",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "vegetable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "onion",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "carrot",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "grape",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "strawberry",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "mushroom",
+          "kind": "word"
+        },
+        {
+          "text": "garlic",
+          "kind": "word"
+        },
+        {
+          "text": "cucumber",
+          "kind": "word"
+        },
+        {
+          "text": "peach",
+          "kind": "word"
+        },
+        {
+          "text": "cabbage",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Places in town",
+      "situation": "When you talk about where you go in a town or city.",
+      "items": [
+        {
+          "text": "city",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "town",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "street",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "park",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bank",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "place",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "market",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supermarket",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cinema",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "museum",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "library",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "post office",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "church",
+          "kind": "word"
+        },
+        {
+          "text": "square",
+          "kind": "word"
+        },
+        {
+          "text": "bridge",
+          "kind": "word"
+        },
+        {
+          "text": "theatre",
+          "kind": "word"
+        },
+        {
+          "text": "police station",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Where is it?",
+      "situation": "When you ask the way or say where something is.",
+      "items": [
+        {
+          "text": "here",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "there",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "in",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "on",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "under",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "near",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "left",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "right",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "far",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "map",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "next to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "behind",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "between",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "in front of",
+          "kind": "phrase"
+        },
+        {
+          "text": "opposite",
+          "kind": "word"
+        },
+        {
+          "text": "corner",
+          "kind": "word"
+        },
+        {
+          "text": "straight ahead",
+          "kind": "phrase"
+        },
+        {
+          "text": "direction",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Bus, train and car",
+      "situation": "When you travel in town or to another city.",
+      "items": [
+        {
+          "text": "bus",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "car",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "train",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "taxi",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ticket",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "drive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "station",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bike",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "road",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wait",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "driver",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bus stop",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "platform",
+          "kind": "word"
+        },
+        {
+          "text": "traffic",
+          "kind": "word"
+        },
+        {
+          "text": "timetable",
+          "kind": "word"
+        },
+        {
+          "text": "passenger",
+          "kind": "word"
+        },
+        {
+          "text": "journey",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Travelling and hotels",
+      "situation": "When you are at the airport or stay in a hotel.",
+      "items": [
+        {
+          "text": "hotel",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "airport",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "plane",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "travel",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "passport",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "trip",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "visit",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "arrive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "leave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "suitcase",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "flight",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "tourist",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "luggage",
+          "kind": "word"
+        },
+        {
+          "text": "reception",
+          "kind": "word"
+        },
+        {
+          "text": "departure",
+          "kind": "word"
+        },
+        {
+          "text": "boarding pass",
+          "kind": "word"
+        },
+        {
+          "text": "abroad",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "My body",
+      "situation": "When you name parts of your body.",
+      "items": [
+        {
+          "text": "head",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hand",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "eye",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "body",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "face",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "arm",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "leg",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "foot",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mouth",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nose",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ear",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "tooth",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "finger",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "stomach",
+          "kind": "word"
+        },
+        {
+          "text": "neck",
+          "kind": "word"
+        },
+        {
+          "text": "knee",
+          "kind": "word"
+        },
+        {
+          "text": "shoulder",
+          "kind": "word"
+        },
+        {
+          "text": "skin",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Feeling ill",
+      "situation": "When you are not well and need a doctor or medicine.",
+      "items": [
+        {
+          "text": "doctor",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "ill",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "sick",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hospital",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hurt",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "medicine",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pain",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nurse",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "headache",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tablet",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pharmacy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dentist",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "what's wrong?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "fever",
+          "kind": "word"
+        },
+        {
+          "text": "cough",
+          "kind": "word"
+        },
+        {
+          "text": "appointment",
+          "kind": "word"
+        },
+        {
+          "text": "ambulance",
+          "kind": "word"
+        },
+        {
+          "text": "prescription",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Work and jobs",
+      "situation": "When you say what your job is and where you work.",
+      "items": [
+        {
+          "text": "job",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "work",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "office",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "boss",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "busy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "worker",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "company",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "team",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "meeting",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "manager",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "desk",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "what do you do?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "colleague",
+          "kind": "word"
+        },
+        {
+          "text": "salary",
+          "kind": "word"
+        },
+        {
+          "text": "employee",
+          "kind": "word"
+        },
+        {
+          "text": "factory",
+          "kind": "word"
+        },
+        {
+          "text": "interview",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "School and learning",
+      "situation": "When you are in a class or talk about learning something.",
+      "items": [
+        {
+          "text": "school",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "book",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "teacher",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "read",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "write",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "learn",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "student",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "class",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lesson",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "study",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "homework",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "exam",
+          "kind": "word"
+        },
+        {
+          "text": "notebook",
+          "kind": "word"
+        },
+        {
+          "text": "grammar",
+          "kind": "word"
+        },
+        {
+          "text": "vocabulary",
+          "kind": "word"
+        },
+        {
+          "text": "subject",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Phone and internet",
+      "situation": "When you use your phone, make a call or go online.",
+      "items": [
+        {
+          "text": "phone",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "call",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "internet",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "computer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "email",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "message",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "photo",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "send",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "online",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "app",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Wi-Fi",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "website",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "password",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "laptop",
+          "kind": "word"
+        },
+        {
+          "text": "screen",
+          "kind": "word"
+        },
+        {
+          "text": "charger",
+          "kind": "word"
+        },
+        {
+          "text": "download",
+          "kind": "word"
+        },
+        {
+          "text": "account",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Free time",
+      "situation": "When you say what you like to do when you are not working.",
+      "items": [
+        {
+          "text": "play",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "music",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "game",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "film",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sport",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "watch",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "listen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "walk",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "football",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "swim",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hobby",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "concert",
+          "kind": "word"
+        },
+        {
+          "text": "guitar",
+          "kind": "word"
+        },
+        {
+          "text": "relax",
+          "kind": "word"
+        },
+        {
+          "text": "gym",
+          "kind": "word"
+        },
+        {
+          "text": "painting",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "What I like",
+      "situation": "When you say what you like, love, want or do not like.",
+      "items": [
+        {
+          "text": "like",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "love",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "want",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "fun",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "really",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "me too",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "favourite",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "boring",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "enjoy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "interesting",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "prefer",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "fantastic",
+          "kind": "word"
+        },
+        {
+          "text": "amazing",
+          "kind": "word"
+        },
+        {
+          "text": "awful",
+          "kind": "word"
+        },
+        {
+          "text": "dislike",
+          "kind": "word"
+        },
+        {
+          "text": "I don't mind",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "The weather",
+      "situation": "When you make small talk about the sun, the rain or the cold.",
+      "items": [
+        {
+          "text": "sun",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "rain",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hot",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "cold",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "weather",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "snow",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wind",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "warm",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "summer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "winter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cloud",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "spring",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "autumn",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "umbrella",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "storm",
+          "kind": "word"
+        },
+        {
+          "text": "fog",
+          "kind": "word"
+        },
+        {
+          "text": "temperature",
+          "kind": "word"
+        },
+        {
+          "text": "forecast",
+          "kind": "word"
+        },
+        {
+          "text": "freezing",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Months and dates",
+      "situation": "When you say a date, a birthday or the time of year.",
+      "items": [
+        {
+          "text": "month",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "January",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "February",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "March",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "April",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "May",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "June",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "July",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "August",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "September",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "October",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "November",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "December",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "date",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "birthday",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "season",
+          "kind": "word"
+        },
+        {
+          "text": "calendar",
+          "kind": "word"
+        },
+        {
+          "text": "anniversary",
+          "kind": "word"
+        },
+        {
+          "text": "century",
+          "kind": "word"
+        },
+        {
+          "text": "New Year",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Making plans with friends",
+      "situation": "When you invite a friend or agree when and where to meet.",
+      "items": [
+        {
+          "text": "can",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "party",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "free",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "let's go",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "idea",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "plan",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "together",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ready",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bring",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "invite",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "join",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sounds good",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "arrange",
+          "kind": "word"
+        },
+        {
+          "text": "cancel",
+          "kind": "word"
+        },
+        {
+          "text": "available",
+          "kind": "word"
+        },
+        {
+          "text": "I'd love to",
+          "kind": "phrase"
+        },
+        {
+          "text": "invitation",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "My day",
+      "situation": "When you say what you do every day.",
+      "items": [
+        {
+          "text": "go",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "come",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "have",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "do",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "make",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sleep",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sit",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wash",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cook",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "clean",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "stop",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wake",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "tidy",
+          "kind": "word"
+        },
+        {
+          "text": "prepare",
+          "kind": "word"
+        },
+        {
+          "text": "hurry",
+          "kind": "word"
+        },
+        {
+          "text": "rest",
+          "kind": "word"
+        },
+        {
+          "text": "routine",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Describing people",
+      "situation": "When you say what a person looks like or is like.",
+      "items": [
+        {
+          "text": "tall",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "young",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hair",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "beautiful",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pretty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "strong",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "funny",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "kind",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "friendly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quiet",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "thin",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "clever",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "handsome",
+          "kind": "word"
+        },
+        {
+          "text": "slim",
+          "kind": "word"
+        },
+        {
+          "text": "shy",
+          "kind": "word"
+        },
+        {
+          "text": "polite",
+          "kind": "word"
+        },
+        {
+          "text": "beard",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Animals and nature",
+      "situation": "When you talk about pets, animals and things you see outside.",
+      "items": [
+        {
+          "text": "dog",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "cat",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tree",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bird",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "animal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sea",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "flower",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "horse",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "river",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pet",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "beach",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mountain",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "forest",
+          "kind": "word"
+        },
+        {
+          "text": "island",
+          "kind": "word"
+        },
+        {
+          "text": "insect",
+          "kind": "word"
+        },
+        {
+          "text": "rabbit",
+          "kind": "word"
+        },
+        {
+          "text": "countryside",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Small linking words",
+      "situation": "When you join simple ideas with words like and, but and because.",
+      "items": [
+        {
+          "text": "and",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "or",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "but",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "with",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "so",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "because",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "also",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "then",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "if",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "only",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "without",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "for example",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "however",
+          "kind": "word"
+        },
+        {
+          "text": "although",
+          "kind": "word"
+        },
+        {
+          "text": "instead",
+          "kind": "word"
+        },
+        {
+          "text": "until",
+          "kind": "word"
+        },
+        {
+          "text": "that's why",
+          "kind": "phrase"
+        }
+      ]
+    }
+  ],
+  "judged": {
+    "by": [
+      "claude-fable-5-2",
+      "gpt-6.2-astra"
+    ],
+    "score": 90,
+    "rounds": 1,
+    "passed": true,
+    "notes": "This is a strong A0–A1 template: I checked the whole list and found no duplicates, wrong kinds, misspellings or offensive items, so there are no must fixes. I rejected both of the second examiner's 'must' claims: 'people'/'person' and 'late'/'later' are separate dictionary headwords in learner word lists, not two forms of one word. I accepted the points on number gaps in deck 21, misplaced 'it', 'year' and 'stop', the weak spares 'whether' and 'century', and the late position of the repair and… | claude-fable-5-2 (91): A solid, publishable-quality A0–A1 template. All 42 decks meet the size, phrase and spare counts, the kinds and spellings are honest and consistent, and I found no duplicates and nothing offensive. There are no must-fix issues. The weaknesses are small: a few spares are not really harder than their deck (decks 1, 5, 6, 20), a few items do not fit their situation ('it' in deck 5, 'year' in deck 13, 'stop' in deck 39, spares 'whether', 'billion', 'century'), deck 21 leaves… | gpt-6.2-astra (88): The skeleton is usable: 42 decks, all within the main-item limits, all with five spares, and no offensive content. Most entries are natural A0–A1 targets; there is no basis for assuming a learner starting from zero already knows them. The principal fixes are duplicate forms, incomplete coverage of everyday numbers, a few weak spare or band choices, and sequencing. Move communication repair and routine verbs forward before expanding the inventory. Do not treat legitimate comp…"
+  }
+}
