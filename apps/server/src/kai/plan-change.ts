@@ -4,7 +4,7 @@ import type { LearnerPlanStore } from '../db/plan.js';
 import type { PlanChange, PlanChangeStore } from '../db/plan-changes.js';
 import { applyChange, type ChangeResult, type PlanChanger } from '../llm/change-plan.js';
 import type { PlanJobs } from '../plan/jobs.js';
-import { isStarted, placed, type PlanRow } from '../plan/order.js';
+import { goalWords, isStarted, listed, placed, type PlanRow } from '../plan/order.js';
 import { journey, levelCode } from '../plan/template.js';
 import type { PlanFacts } from './abilities/plan.js';
 
@@ -81,9 +81,11 @@ export function createPlanChanges(deps: Pick<PlanChangeDeps, 'changes' | 'plan'>
     async facts(userId) {
       const status = await deps.plan.status(userId);
       if (status?.state !== 'ready') return null;
-      const [rows, working] = await Promise.all([deps.plan.decks(userId), deps.changes.working(userId)]);
+      const [rows, working, learned] = await Promise.all([deps.plan.decks(userId), deps.changes.working(userId), deps.plan.learnedWords(userId)]);
       const open = canChange(rows);
-      return { decks: placed(rows).length, canChange: open.length, titles: open.slice(0, FACT_TITLES).map((d) => d.title), working };
+      // The same number as the band of the Decks tab (src/plan/routes.ts): every listed deck's words, no "Too easy" words.
+      const planWords = listed(rows).reduce((n, d) => n + d.cards.filter((card) => !card.known).length, 0);
+      return { goalWords: goalWords(planWords, learned), decks: placed(rows).length, canChange: open.length, titles: open.slice(0, FACT_TITLES).map((d) => d.title), working };
     },
     get: (userId, id) => deps.changes.get(userId, id),
     start: (id) => jobs.start(id),
