@@ -78,7 +78,7 @@ None. `e2e/quarantine.txt` is empty.
 On the final `v2` (`83a6389`), 2026-12-02:
 - Jest (app): 94 suites, **745 passed**.
 - Server unit tests: 58 files, **453 passed**.
-- Server database tests: 34 files, **159 passed**. The first run (while the Maestro pass ran) had 2 timing failures: the new deadlock test hit Vitest's 5-second limit, and "a plan made before this rule gets its translations" gave the background job only 2 seconds. The second run passed 159 of 159. This PR gives the two tests more time (60 s and 10 s); no rule changed.
+- Server database tests: 34 files, **159 passed**. The first run (while the Maestro pass ran) had 2 timing failures: the new deadlock test hit Vitest's 5-second limit, and "a plan made before this rule gets its translations" gave the background job only 2 seconds. The second run passed 159 of 159, and `plan.test.ts` alone passed every time it was run alone. By the lead's rule for tonight (a test that fails only under load is noted, not changed), the two tests are left as they are.
 - Typecheck: app and server clean. Lint: `npm run lint` (app) clean, server `eslint src test` clean.
 - `openspec validate --all --strict`: 31 passed, 0 failed.
 - `npm run audit`: no high or critical advisories (picomatch skipped by rule).
