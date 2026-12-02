@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,12 +78,16 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { learning, speaks, level } = getAnswers();
-  const [step, setStep] = useState<Step>('name');
+  // `resume`: the app was closed while the plan was being made (src/onboarding/resume.ts). The chat starts at
+  // "Making your plan": the name and the answers are already on the server.
+  const params = useLocalSearchParams<{ resume?: string; name?: string }>();
+  const resumed = useRef(params.resume === '1').current;
+  const [step, setStep] = useState<Step>(resumed ? 'making' : 'name');
   const [script] = useState(() => makeScript(loaded));
   // The switch starts on for Brand new and Beginner (A0, A1), off for everyone else.
   const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, isStarter(level));
   // Kai types every bubble (dots first, one after another); options wait for the last one.
-  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => kai(script.line('hi'), script.line('askName', { language: learning?.name ?? '' })));
+  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => (resumed ? [] : kai(script.line('hi'), script.line('askName', { language: learning?.name ?? '' }))));
   const [options, setOptions] = useState<Option[]>([]);
   const [waiting, setWaiting] = useState(false); // waiting for the server
   const [composerText, setComposerText] = useState(false);
@@ -94,7 +98,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [sheet, setSheet] = useState(false);
   const [starting, setStarting] = useState(false);
-  const name = useRef('');
+  const name = useRef(resumed ? (params.name ?? '').slice(0, 40) : '');
   const turns = useRef<KaiOnboardingTurn[]>([]);
   const answers = useRef<Answers>({}); // what Kai has read so far
   const builtIn = useRef<BuiltIn[]>([]); // Kai's own questions, asked when the server could not
@@ -107,6 +111,11 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
     return () => {
       live.current = false;
     };
+  }, []);
+  useEffect(() => {
+    if (resumed) void makePlan();
+    // Once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useScrollToEndOnKeyboard(scroll);
@@ -178,9 +187,11 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
     say(...kai(script.line('makingPlan')), { from: 'steps' });
     try {
       // The plan is made from what is saved: an answer that could not be saved only makes it less personal.
-      await Promise.resolve()
-        .then(() => api.saveChat(chatBody(name.current, answers.current)))
-        .catch(() => {});
+      // Resumed after a restart: the answers are on the server already, and the ones in memory are empty.
+      if (!resumed)
+        await Promise.resolve()
+          .then(() => api.saveChat(chatBody(name.current, answers.current)))
+          .catch(() => {});
       let status = await api.startPlan();
       const until = Date.now() + PLAN_WAIT_MS;
       let misses = 0;
