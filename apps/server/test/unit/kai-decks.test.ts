@@ -418,3 +418,10 @@ test('deck answers carry titleTranslation (null for an older deck) and wordCount
   delete (old as { titleTranslation?: unknown }).titleTranslation;
   expect(((await (await app.request(`/v1/decks/${id}`, { headers })).json()) as { titleTranslation: unknown }).titleTranslation).toBeNull();
 });
+
+test('fixture: each of the four opening options gets its own answer (the Maestro flows tap them)', async () => {
+  const answer = async (userText: string) => KaiAnswerSchema.parse(await fixtureKaiChat.answer(ctx({ userText })));
+  for (const own of ['Hacer mi propio mazo', 'Make my own deck']) expect((await answer(own)).lines[0]!.translation).toBe('Great! Tell me what you need. For example: a deck about work.');
+  for (const word of ['Añadir una palabra', 'Add a word']) expect((await answer(word)).lines[0]!.translation).toBe('Sure! Which word? Ask me: “How do I say…?”');
+  for (const question of ['Hacer una pregunta', 'Ask a question']) expect((await answer(question)).lines[0]!.translation).toBe('Sure! What is your question?');
+});

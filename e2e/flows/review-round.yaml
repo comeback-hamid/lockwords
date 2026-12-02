@@ -1,0 +1,99 @@
+# A round after the first one (docs/product.md 7.2 Review): "Learn 5 more words" brings 5 new words of the same deck.
+# Flip, the sound button, Got it, Hard, Too easy (a spare word takes the word's place in the deck), Undo, Make a
+# sentence, All cards done. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: review-round
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Learn 5 more words"
+- extendedWaitUntil:
+    visible: "my word 11"
+    timeout: 20000
+- assertVisible: "5 words left"
+- assertVisible: "TAP TO FLIP"
+# The sound button, then flip: the back has the meaning, the example and Make a sentence
+- tapOn: "Say the word"
+- tapOn:
+    id: "card-front"
+- assertVisible:
+    id: "card-back"
+- assertVisible: "≈ my word 11"
+- assertVisible: "I use my word 11 every day."
+- assertVisible: "Make a sentence"
+# Got it (swipe right)
+- swipe:
+    start: "50%, 40%"
+    end: "95%, 40%"
+- extendedWaitUntil:
+    visible: "my word 12"
+    timeout: 10000
+- assertVisible: "4 words left"
+# Hard (swipe left)
+- swipe:
+    start: "50%, 40%"
+    end: "5%, 40%"
+- extendedWaitUntil:
+    visible: "my word 13"
+    timeout: 10000
+# Undo takes the Hard back
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "my word 12"
+    timeout: 10000
+- assertVisible: "4 words left"
+- tapOn: "Hard"
+- extendedWaitUntil:
+    visible: "my word 13"
+    timeout: 10000
+# Too easy (swipe up): the word leaves the deck, a spare word takes its place
+- swipe:
+    start: "50%, 55%"
+    end: "50%, 8%"
+- extendedWaitUntil:
+    visible: "my word 14"
+    timeout: 10000
+# Make a sentence: a short Kai chat; a good sentence moves the word up and it is done for today
+- tapOn:
+    id: "card-front"
+- tapOn: "Make a sentence"
+- extendedWaitUntil:
+    visible: ".*my word 14.*"
+    timeout: 20000
+- tapOn: "Message.*"
+- inputText: "I use my word 14 at work every day."
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "MY WORD 14 MOVED UP A LEVEL"
+    timeout: 30000
+- tapOn: "Next card"
+- extendedWaitUntil:
+    visible: "my word 15"
+    timeout: 15000
+- tapOn: "Got it"
+# "Too easy" does not use up one of today's new words (contract 5), so one more waits on Review home
+- extendedWaitUntil:
+    visible: "1 new word"
+    timeout: 20000
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "my word 16"
+    timeout: 15000
+- tapOn: "Got it"
+# All cards done: today's numbers, and more prepared words wait
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000
+- assertVisible: "Learn 5 more words"
+# The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words
+- tapOn: "Decks"
+- tapOn: "Open deck, For you: Words for my interview"
+- extendedWaitUntil:
+    visible: "20 WORDS.*"
+    timeout: 15000
+- assertNotVisible: "my word 13, .*"
+- stopRecording

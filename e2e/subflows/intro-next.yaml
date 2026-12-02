@@ -1,0 +1,14 @@
+# Tap Next on an intro card and wait for the next card (its text is ${NEXT}).
+# On the simulator a synthetic tap on Next is sometimes not taken (found 2026-12-02, about 1 in 3, the screen keeps
+# moving with Kai). Then the flow taps once more. See docs/v2/test-report.md, "Open".
+appId: com.dailydoses.lockwords
+---
+- tapOn: "Next"
+- waitForAnimationToEnd:
+    timeout: 1500
+- runFlow:
+    when:
+      notVisible: ${NEXT}
+    commands:
+      - tapOn: "Next"
+- assertVisible: ${NEXT}

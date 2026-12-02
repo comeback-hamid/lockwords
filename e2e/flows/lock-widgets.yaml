@@ -1,7 +1,6 @@
-# The app side of the lock screen widget: O14 shows the widget look, and the address a widget tap opens
-# (lockwords://review?first=<id>) starts Review on that hard word. Maestro cannot tap a widget on the lock screen,
-# so the flow reads the address from a dev-only line on the Review tab.
-# Needs the local stack: `npm run dev:up`. Dev build with the widget (expo-widgets).
+# The app side of the lock screen widget (docs/product.md 7.4): the widget card on Review home opens the how-to page
+# with the widget's look (a sample word) and the three steps; the address a widget tap opens starts Review on that word, as a
+# look card (not due today: flip and Next, no swipe). Needs the local stack. Dev build (the address shows in dev builds).
 appId: com.dailydoses.lockwords
 tags:
   - widget
@@ -11,38 +10,24 @@ tags:
     clearKeychain: true
 - startRecording: lock-widgets
 - runFlow: ../subflows/finish-onboarding.yaml
-- extendedWaitUntil:
-    visible: "10 cards due today"
-    timeout: 20000
-- tapOn: "Let’s start"
-- assertVisible: "la cuenta"
-# One hard word, the rest easy
-- tapOn: "Hard"
-- extendedWaitUntil:
-    visible: "9 words left"
-    timeout: 15000
-- repeat:
-    times: 9
-    commands:
-      - tapOn: "Easy"
-      - waitForAnimationToEnd
+# The hard word: my word 9 (the first round's wrong quick check changes no level)
+- tapOn: "Set up the widget"
 - extendedWaitUntil:
     visible: "Hard words go to your lock screen"
     timeout: 15000
-# O14: the phone shows the widget as it really looks, and how to add it
 - assertVisible:
     id: "lock-widget"
 - assertVisible: "Look 1 of 5"
-- assertVisible: "Hold your lock screen, tap Customize, then add Lockwords."
-- assertVisible: "YOUR HARD WORDS · 1"
-- tapOn: "Continue"
-- tapOn: "Continue"
+- assertVisible: "Hold your lock screen, then tap Customize."
+- assertVisible: "Pick Lockwords and tap Done."
+- tapOn: "Back"
+# The widget card can be closed, and stays closed
 - tapOn: "Close"
-- tapOn: "Review"
+- assertNotVisible:
+    id: "widget-card"
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 15000
-# The widget now shows the hard word. A tap on it opens this address.
 - extendedWaitUntil:
     visible:
       id: "dev-widget-url"
@@ -50,19 +35,19 @@ tags:
 - copyTextFrom:
     id: "dev-widget-url"
 - openLink: ${maestro.copiedText}
-# The simulator asks before it opens the app from an address. A real widget tap does not ask.
 - tapOn:
     text: "Open"
     optional: true
-# Review opens inside the round on that word. It was swiped today, so it is a look card: Next, no swipes.
 - extendedWaitUntil:
     visible: "1 word left"
     timeout: 15000
-- assertVisible: "la cuenta"
+- assertVisible: "my word 9"
 - assertVisible: "NEXT"
-- assertNotVisible: "EASY"
-- tapOn: "la cuenta"
-- assertVisible: "the bill"
+- assertNotVisible: "GOT IT"
+- tapOn:
+    id: "card-front"
+- assertVisible:
+    id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
     visible: "All cards done"
