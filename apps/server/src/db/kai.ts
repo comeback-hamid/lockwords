@@ -1,29 +1,32 @@
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import { toChatDecks } from '../kai/abilities/decks.js';
+import { toCard } from '../kai/abilities/plan.js';
+import { STALE_MS } from './plan-changes.js';
 import { nextRandomDeckTitle } from '../decks/random-words.js';
 import { OPENING_GAP_MS, type KaiMessage, type KaiStore } from '../kai/chat.js';
 import type { createDb } from './client.js';
-import { cards, decks, kaiMessages, kaiNotes, profiles } from './schema.js';
+import { cards, decks, kaiMessages, kaiNotes, planChanges, profiles } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore {
+// `clock`: only for how old a running plan change is (tests pass their own).
+export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () => Date = () => new Date()): KaiStore {
   type Row = typeof kaiMessages.$inferSelect;
   // Rows → messages. A word card also says which Random Words deck takes it now (or took it) and what happened to it.
   const toMessages = async (reader: Pick<typeof db, 'select'>, userId: string, rows: Row[]): Promise<KaiMessage[]> => {
-    const next = rows.some((r) => r.word && !r.word.result) ? await nextRandomDeckTitle(reader, userId) : '';
+    const next = rows.some((r) => r.word && !r.word.result) ? await nextRandomDeckTitle(reader, userId) : { title: '', label: '' };
     return rows.map((r) => {
       if (!r.word) return toMessage(r);
       const { result, ...word } = r.word;
-      return { ...toMessage(r), word: { ...word, addTo: result?.deckTitle ?? next, added: result ? !result.already : false, already: result?.already ?? false } };
+      return { ...toMessage(r), word: { ...word, addTo: result?.deckTitle ?? next.title, addToLabel: result?.deckLabel ?? result?.deckTitle ?? next.label, added: result ? !result.already : false, already: result?.already ?? false } };
     });
   };
   // Ability "decks": the deck cards under each line. `current` = the user's newest line that has decks.
   async function withDecks(tx: Pick<typeof db, 'select'>, userId: string, rows: Row[]): Promise<KaiMessage[]> {
     const messages = await toMessages(tx, userId, rows);
     const ids = rows.flatMap((r) => r.deckIds);
-    if (ids.length === 0) return messages;
+    if (ids.length === 0) return withChanges(tx, userId, rows, messages);
     const [found, [newest]] = await Promise.all([
       tx.select().from(decks).where(and(eq(decks.userId, userId), inArray(decks.id, ids), isNull(decks.removedAt))), // a removed deck is left out of the chat
       tx
@@ -34,7 +37,27 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
         .limit(1),
     ]);
     const byId = new Map(found.map((d) => [d.id, d]));
-    return rows.map((r, i) => (r.deckIds.length ? { ...messages[i]!, decks: toChatDecks(r.deckIds, byId, r.id === newest?.id) } : messages[i]!));
+    return withChanges(tx, userId, rows, rows.map((r, i) => (r.deckIds.length ? { ...messages[i]!, decks: toChatDecks(r.deckIds, byId, r.id === newest?.id) } : messages[i]!)));
+  }
+  // Ability "plan": the line that started a change says how the change is doing; the line that ended it carries the card.
+  async function withChanges(tx: Pick<typeof db, 'select'>, userId: string, rows: Row[], messages: KaiMessage[]): Promise<KaiMessage[]> {
+    const ids = [...new Set(rows.flatMap((r) => [r.planChangeId, r.planChangedId]).filter((id): id is string => id !== null))];
+    if (ids.length === 0) return messages;
+    const [found, told] = await Promise.all([
+      tx.select().from(planChanges).where(and(eq(planChanges.userId, userId), inArray(planChanges.id, ids))),
+      tx.select({ id: kaiMessages.planChangedId }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), inArray(kaiMessages.planChangedId, ids))),
+    ]);
+    const stateOf = (c: (typeof found)[number]) => (c.state === 'working' && clock().getTime() - c.createdAt.getTime() > STALE_MS ? 'failed' : (c.state as 'working' | 'done' | 'failed'));
+    return rows.map((r, i) => {
+      const started = found.find((c) => c.id === r.planChangeId);
+      const ended = found.find((c) => c.id === r.planChangedId);
+      const endState = ended ? stateOf(ended) : 'working';
+      return {
+        ...messages[i]!,
+        ...(started ? { planChange: { id: started.id, state: stateOf(started), told: told.some((t) => t.id === started.id) } } : {}),
+        ...(ended && endState !== 'working' ? { planChanged: toCard(endState, ended.summary) } : {}),
+      };
+    });
   }
   const toMessage = (r: Row): KaiMessage => ({
     id: r.id,
@@ -44,6 +67,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
     options: r.options,
     opening: r.opening,
     createdAt: r.createdAt,
+    ...(r.choices ? { choices: r.choices } : {}),
   });
   return {
     async messages(userId, limit) {
@@ -122,6 +146,19 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
       const [row] = await db.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.picturesDeckId, deckId))).limit(1);
       return row !== undefined;
     },
+    async saidChanged(userId, changeId) {
+      const [row] = await db.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.planChangedId, changeId))).limit(1);
+      return row !== undefined;
+    },
+    async menu(userId) {
+      const rows = await db
+        .select({ choices: kaiMessages.choices })
+        .from(kaiMessages)
+        .where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.opening, true), sql`jsonb_array_length(coalesce(${kaiMessages.choices}, '[]'::jsonb)) = 4`))
+        .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.position))
+        .limit(1);
+      return rows[0]?.choices ?? null;
+    },
     async addTurn(userId, turn, now) {
       // The learner's message, Kai's lines and the notes land together or not at all.
       return db.transaction(async (tx) => {
@@ -145,6 +182,19 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
           const [said] = await tx.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.picturesDeckId, turn.picturesDeckId))).limit(1);
           if (said) return { userMessage: null, messages: [] };
         }
+        if (turn.planChangedId) {
+          const [said] = await tx.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.planChangedId, turn.planChangedId))).limit(1);
+          if (said) return { userMessage: null, messages: [] };
+        }
+        // A plan change starts with this turn. One at a time: a second request while one runs starts nothing.
+        let planChangeId: string | null = null;
+        if (turn.planChange) {
+          const running = await tx.select({ createdAt: planChanges.createdAt }).from(planChanges).where(and(eq(planChanges.userId, userId), eq(planChanges.state, 'working')));
+          if (!running.some((c) => now.getTime() - c.createdAt.getTime() <= STALE_MS)) {
+            const [row] = await tx.insert(planChanges).values({ userId, request: turn.planChange.request, createdAt: now, updatedAt: now }).returning({ id: planChanges.id });
+            planChangeId = row!.id;
+          }
+        }
         // Deck ideas become proposed decks, in the order Kai gave them.
         const ideas = turn.decks?.ideas ?? [];
         const deckIds: string[] = [];
@@ -157,7 +207,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
         const values = [
           ...(turn.user === null ? [] : [{ role: 'user', text: turn.user, translation: null as string | null, options: [] as string[], word: null }]),
           ...turn.kai.map((l, i) => ({ role: 'kai', text: l.text, translation: l.translation as string | null, options: i === turn.kai.length - 1 ? turn.options : [], word: i === turn.kai.length - 1 ? (turn.word ?? null) : null })),
-        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null }));
+        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null, choices: null as KaiMessage['choices'] | null, planChangeId: null as string | null, planChangedId: null as string | null }));
         // Kai's last line carries the turn's deck cards and the "ready" mark.
         const last = values.at(-1)!;
         last.deckIds = deckIds;
@@ -166,6 +216,10 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db']): KaiStore 
         if (turn.picturesDeckId) values.find((v) => v.role === 'kai')!.deckIds = [turn.picturesDeckId];
         last.readyDeckId = turn.readyDeckId ?? null;
         last.picturesDeckId = turn.picturesDeckId ?? null;
+        if (last.role === 'kai' && turn.choices?.length) last.choices = turn.choices;
+        last.planChangeId = planChangeId;
+        // "I changed your plan": the card goes under Kai's first line of the turn (Figma K5).
+        if (turn.planChangedId) values.find((v) => v.role === 'kai')!.planChangedId = turn.planChangedId;
         const rows = await withDecks(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.position - b.position));
         if (turn.notes.drop > 0) {
           const oldest = await tx.select({ id: kaiNotes.id }).from(kaiNotes).where(eq(kaiNotes.userId, userId)).orderBy(asc(kaiNotes.createdAt), asc(kaiNotes.id)).limit(turn.notes.drop);

@@ -3,6 +3,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { createDb } from '../db/client.js';
 import { cards, decks, kaiMessages, profiles } from '../db/schema.js';
 import { cardExample } from '../kai/abilities/words.js';
+import { randomTitles, type PlanRow } from '../plan/order.js';
 
 // "Random Words N": decks for single words the learner keeps from the chat. The server makes them; the learner never picks one.
 // A word goes to the newest Random Words deck with room. When there is none, a new one starts with the next number.
@@ -17,7 +18,8 @@ export function pickRandomDeck(existing: readonly { id: string; count: number; r
   return at < 0 ? { id: null, number: existing.length + 1 } : { id: existing[at]!.id, number: existing.length - at };
 }
 
-export type AddWordResult = { deckId: string; deckTitle: string; count: number; already: boolean };
+// deckTitle: the deck's saved title ("Random Words 1"; older app versions show it). deckLabel: the name the V2 app shows.
+export type AddWordResult = { deckId: string; deckTitle: string; deckLabel?: string; count: number; already: boolean };
 export type RandomWordsStore = {
   // Adds the word of one Kai message. Safe to repeat: the second call gives the first result.
   // `cardId`: the card this call made (none when nothing was added). The route starts its picture (decks/word-pictures.ts).
@@ -38,9 +40,19 @@ const randomDecksOf = (db: Reader, userId: string) =>
     .where(and(eq(decks.userId, userId), eq(decks.kind, 'random')))
     .orderBy(desc(decks.createdAt), desc(decks.title));
 
-// The title of the deck that would take a word right now. The chat shows it on the Add button.
-export async function nextRandomDeckTitle(db: Reader, userId: string): Promise<string> {
-  return randomDeckTitle(pickRandomDeck(await randomDecksOf(db, userId)).number);
+// The name the learner sees (V2): by the month the deck was started in, "Random words · December", then
+// "Random words · December 2", as on the Decks tab (`randomTitles` in src/plan/order.ts). The saved title stays
+// "Random Words N". `deckId: null` = the deck that would be started now.
+export async function randomDeckLabel(db: Reader, userId: string, deckId: string | null, now: Date = new Date()): Promise<string> {
+  const live = await db.select({ id: decks.id, createdAt: decks.createdAt }).from(decks).where(and(eq(decks.userId, userId), eq(decks.kind, 'random'), isNull(decks.removedAt)));
+  const rows = [...live, ...(deckId ? [] : [{ id: 'new', createdAt: now }])].map((d) => ({ ...d, kind: 'random' as const }));
+  return randomTitles(rows as PlanRow[]).get(deckId ?? 'new') ?? randomDeckTitle(1);
+}
+
+// The deck that would take a word right now: its saved title and the name the V2 chat shows on the Add button.
+export async function nextRandomDeckTitle(db: Reader, userId: string): Promise<{ title: string; label: string }> {
+  const next = pickRandomDeck(await randomDecksOf(db, userId));
+  return { title: randomDeckTitle(next.number), label: await randomDeckLabel(db, userId, next.id) };
 }
 
 export function createRandomWordsStore(db: Db): RandomWordsStore {
@@ -65,12 +77,12 @@ export function createRandomWordsStore(db: Db): RandomWordsStore {
 
         // Already in the learner's words (any deck, capital letters ignored): nothing is added.
         const [have] = await tx
-          .select({ deckId: decks.id, deckTitle: decks.title })
+          .select({ deckId: decks.id, deckTitle: decks.title, kind: decks.kind })
           .from(cards)
           .innerJoin(decks, eq(cards.deckId, decks.id))
           .where(and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), sql`lower(${cards.word}) = lower(${word.word})`))
           .limit(1);
-        if (have) return save({ ...have, count: await countIn(have.deckId), already: true });
+        if (have) return save({ deckId: have.deckId, deckTitle: have.deckTitle, deckLabel: have.kind === 'random' ? await randomDeckLabel(tx, userId, have.deckId) : have.deckTitle, count: await countIn(have.deckId), already: true });
 
         const target = pickRandomDeck(await randomDecksOf(tx, userId));
         const title = randomDeckTitle(target.number);
@@ -87,7 +99,7 @@ export function createRandomWordsStore(db: Db): RandomWordsStore {
           .insert(cards)
           .values({ deckId, position: await nextPosition(deckId), word: word.word, translation: word.translation, example: cardExample(word.example), exampleTranslation: word.exampleTranslation })
           .returning({ id: cards.id });
-        return save({ deckId, deckTitle: title, count: await countIn(deckId), already: false }, card!.id);
+        return save({ deckId, deckTitle: title, deckLabel: await randomDeckLabel(tx, userId, deckId), count: await countIn(deckId), already: false }, card!.id);
       });
     },
   };

@@ -158,8 +158,6 @@ export const decksAbility = {
         ...lines,
         `The learner tapped this idea in their word plan: "${plan.topic}", ${plan.words} items, ${plan.kind}. Do not ask a question: show exactly 1 deck idea for it now, with "wordCount" ${plan.words}.`,
       ];
-    if (c.opening && c.firstVisit)
-      return [...lines, `End by telling them you have 3 decks ready for them and asking if they want to see them, with two options (yes, and not now). Do not send "decks" in this answer: the cards come only after they say yes.`];
     return lines;
   },
 } satisfies Ability;

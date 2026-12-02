@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { fixtureDecks, type DeckFacts, type DeckReady, type PlanDeck } from '../kai/abilities/decks.js';
+import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '../kai/abilities/plan.js';
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
@@ -23,12 +24,15 @@ export type KaiContext = {
   userText: string | null; // null on an opening
   decks?: DeckFacts; // ability "decks": what the learner has and was offered
   planDeck?: PlanDeck; // ability "decks": the learner asked for this idea from their word plan
-  event?: { deckReady: DeckReady }; // ability "decks": something happened in the app that Kai speaks about (no learner text)
+  // Something happened in the app that Kai speaks about (no learner text). deckReady: ability "decks". planChanged: ability "plan".
+  event?: { deckReady?: DeckReady; planChanged?: PlanChangedCard };
+  plan?: PlanFacts | null; // ability "plan": the learner's plan and what can change
 };
 
 export const MAX_LINES = 3;
 export const MAX_LINE_CHARS = 160;
-export const MAX_OPTIONS = 3;
+export const MAX_OPTIONS = 3; // what Kai is asked for in a normal answer
+export const MAX_MENU_OPTIONS = 4; // the opening has four (Figma K1)
 export const MAX_OPTION_CHARS = 30;
 export const MAX_NOTE_CHARS = 200;
 export const MAX_NOTES_PER_TURN = 5;
@@ -46,7 +50,12 @@ export const KaiAnswerSchema = z.object({
       }))
     .min(1)
     .max(MAX_LINES),
-  options: z.array(z.string().trim().min(1).max(MAX_OPTION_CHARS)).max(MAX_OPTIONS).default([]),
+  options: z.array(z.string().trim().min(1).max(MAX_OPTION_CHARS)).max(MAX_MENU_OPTIONS).default([]),
+  // The options in the learner's own language. Extra: anything that is not a list of texts is dropped, it never fails Kai's lines.
+  optionTranslations: z
+    .unknown()
+    .optional()
+    .transform((t) => (Array.isArray(t) && t.every((o): o is string => typeof o === 'string') && t.length ? t.map((o) => o.trim().slice(0, MAX_OPTION_CHARS * 2)) : undefined)),
   // Notes are extra. A bad one (not text, empty, too long, too many) is cut or dropped; it never fails Kai's lines.
   remember: z
     .unknown()
@@ -80,7 +89,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
   const N = c.nativeLanguage;
   const level = c.cefr ?? 'A1';
   const system = [
-    `You are Kai, the friendly tutor inside Lockwords, a flashcard app. You chat with one learner on the "New words" tab.`,
+    `You are Kai, the friendly tutor inside Lockwords, a flashcard app. You chat with one learner in the app's Kai chat (the "New words" tab of older app versions).`,
     `The learner speaks ${N} and is learning ${L}. Their level is CEFR ${level}.`,
     ``,
     `How you write:`,
@@ -106,7 +115,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     ...words.wordPromptPart(L, N),
     ``,
     `Answer with JSON only, in this shape:`,
-    `{"lines": [{"text": string, "translation": string}], "options": string[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
+    `{"lines": [{"text": string, "translation": string}], "options": string[], "optionTranslations": string[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
   ].join('\n');
 
   const who = [
@@ -120,15 +129,16 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
 
   const history = c.history.length ? ['', 'The chat so far (oldest first):', ...c.history.map((m) => `${m.from === 'kai' ? 'Kai' : 'Learner'}: ${m.text}`)] : [];
 
+  // The opening (Figma K1): short bubbles, then what the learner can do here.
+  const canDo = `say in one line what you can do for them here: change their plan, make a new deck, or add a word (these key words in **bold**)`;
   const base = c.opening
     ? c.firstVisit
       ? [
           '',
-          `This is the learner's first visit to this chat. Open it: say hello, say who you are, and say in simple words that you help them find words that fit their level and their goals.`,
+          `This is the learner's first visit to this chat. Open it with exactly 3 very short lines: say hello with their name and that you are Kai; ${canDo}; then ask what they need.`,
           ...(isBeginner(c.cefr) ? [`Also tell them they may write in ${N} whenever they want.`] : []),
-          `End with something they can answer.`,
         ]
-      : ['', `The learner just opened the chat again. Greet them in a fresh way that fits what you know: their practice, one of their words, or a nudge to review if words are due. Do not repeat your last greeting.`]
+      : ['', `The learner just opened the chat again. Open it with 2 or 3 very short lines: a fresh hello that fits what you know (their practice, or one of their words; do not repeat your last greeting); ${canDo}; then ask what they need.`]
     : ['', `The learner now says: ${c.userText ?? ''}`];
   const now = abilities.reduce((lines, a) => a.now?.(c, lines) ?? lines, base);
 
@@ -140,23 +150,12 @@ const wantsPractice = /practic|repas|review/i;
 const aboutMe = /\b(i am|i'm|i work|i like|i love|i live|i start|soy|trabajo|me gusta|vivo)\b/i;
 export const fixtureKaiChat: KaiChat = {
   answer: async (c) => {
-    if (c.opening && c.firstVisit)
-      return {
-        lines: [
-          { text: `¡Hola${c.name ? ` ${c.name}` : ''}! 👋 Soy **Kai**.`, translation: `Hi${c.name ? ` ${c.name}` : ''}! I'm Kai.` },
-          { text: 'Te ayudo a encontrar palabras para **tu nivel** y **tus metas**.', translation: 'I help you find words for your level and your goals.' },
-          { text: 'Tengo **3 mazos** listos para ti. ¿Quieres verlos? 👀', translation: 'I have 3 decks ready for you. Want to see them?' },
-        ],
-        options: ['Sí, quiero verlos', 'Ahora no'],
-      };
-    if (c.opening)
-      return {
-        lines: [
-          { text: `¡Hola de nuevo! 👋 Tienes **${c.words.dueNow} palabras** para hoy.`, translation: `Hi again! You have ${c.words.dueNow} words for today.` },
-          { text: '¿Practicamos? 💪', translation: 'Shall we practice?' },
-        ],
-        options: ['Vamos a practicar', 'Ahora no'],
-      };
+    const canDo = { text: 'Puedo **cambiar tu plan**, hacer un **mazo nuevo** o **añadir una palabra** ✏️', translation: 'I can change your plan, make a new deck, or add a word.' };
+    const ask = { text: '¿Qué necesitas?', translation: 'What do you need?' };
+    if (c.opening && c.firstVisit) return { lines: [{ text: `¡Hola${c.name ? ` ${c.name}` : ''}! 👋 Soy **Kai**.`, translation: `Hi${c.name ? ` ${c.name}` : ''}! I'm Kai.` }, canDo, ask], ...fixtureMenu };
+    if (c.opening) return { lines: [{ text: `¡Hola de nuevo! 👋 Tienes **${c.words.dueNow} palabras** para hoy.`, translation: `Hi again! You have ${c.words.dueNow} words for today.` }, canDo, ask], ...fixtureMenu };
+    const plan = fixturePlan(c);
+    if (plan) return plan;
     const decks = fixtureDecks(c);
     if (decks) return decks;
     const text = c.userText ?? '';
