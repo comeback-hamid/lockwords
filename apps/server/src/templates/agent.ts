@@ -1,6 +1,6 @@
 // The template agent's loop: write → code checks + two judges → a chief judge decides → the writer fixes → again.
 // The models come in from outside (models.ts for the real ones), so the tests run the loop with fakes.
-import { checkTemplate, type Problem } from './checks.js';
+import { checkTemplate, normalize, type Problem } from './checks.js';
 import type { FixNote, Report } from './prompts.js';
 import { templateId, type Deck, type Journey, type Template } from './shape.js';
 
@@ -16,7 +16,7 @@ export type Writer = {
 export type Judge = { name: string; judge(j: Journey, template: Template): Promise<Report> };
 export type Chief = { decide(j: Journey, template: Template, problems: Problem[], reports: { name: string; report: Report }[]): Promise<{ fixes: Fix[]; notes: string }> };
 
-export type Parts = { writer: Writer; judges: [Judge, Judge]; chief: Chief; work?: WorkStore; log?: (line: string) => void };
+export type Parts = { writer: Writer; judges: [Judge, Judge]; chief: Chief; work?: WorkStore; log?: (line: string) => void; rounds?: number; judgeOnly?: boolean }; // rounds: fewer than MAX_ROUNDS, for a cheaper second pass over a finished file. judgeOnly: one judging, nothing is changed
 // `history`: every judging in full (both reports and the fix list), for the judging file next to the template.
 export type Judging = { round: number; score: number; pass: boolean; problems: Problem[]; reports: { name: string; report: Report }[]; fixes: Fix[]; notes: string };
 export type Result = { template: Template; problems: Problem[]; history: Judging[] };
@@ -61,10 +61,27 @@ const afterNotes = (applied: number, repairs: number) => [
 ];
 
 // The last step for a template: make the given "must" fixes once, then the code checks must pass (a few tries on those alone).
+// Puts the writer's fixed decks back. A deck nobody asked for stays. So does a deck handed back under the wrong number
+// (the real en-a2-b1 run: five decks came back as copies of their neighbours): a fixed deck must still be that deck,
+// by its title or by at least 30 % of its items.
+function putBack(template: Template, fixes: Fix[], fixed: { index: number; deck: Deck }[], log: (line: string) => void) {
+  const asked = new Set(fixes.map((f) => f.deck));
+  for (const { index, deck } of fixed) {
+    const now = template.decks[index];
+    if (!now || !asked.has(index)) continue;
+    const had = new Set(now.items.map((i) => normalize(i.text)));
+    const kept = deck.items.filter((i) => had.has(normalize(i.text))).length;
+    if (normalize(deck.title) !== normalize(now.title) && kept < now.items.length * 0.3) {
+      log(`deck ${index + 1}: the fixed deck is another deck ("${deck.title}"), not used`);
+      continue;
+    }
+    template.decks[index] = deck;
+  }
+}
+
 export async function finishTemplate(j: Journey, template: Template, musts: Fix[], { writer, work, log = () => {} }: Pick<Parts, 'writer' | 'work' | 'log'>): Promise<{ problems: Problem[]; applied: number; repairs: number }> {
   const apply = async (fixes: Fix[]) => {
-    const asked = new Set(fixes.map((f) => f.deck));
-    for (const { index, deck } of await writer.fix(j, template, fixes)) if (asked.has(index)) template.decks[index] = deck; // a deck nobody asked for stays
+    putBack(template, fixes, await writer.fix(j, template, fixes), log);
     work?.save({ outline: template.decks.map((d) => ({ title: d.title, situation: d.situation })), decks: template.decks });
   };
   const inRange = musts.filter((f) => f.deck >= 0 && f.deck < template.decks.length);
@@ -91,14 +108,13 @@ export async function polishTemplate(j: Journey, template: Template, last: Judgi
   return { template: copy, problems };
 }
 
-export async function makeTemplate(j: Journey, { writer, judges, chief, work, log = () => {} }: Parts, start?: Template): Promise<Result> {
+export async function makeTemplate(j: Journey, { writer, judges, chief, work, log = () => {}, rounds: maxRounds = MAX_ROUNDS, judgeOnly = false }: Parts, start?: Template): Promise<Result> {
   // `start` = a template made before: its decks are judged and fixed again, nothing is written from zero.
   const { outline, decks } = start ? { outline: start.decks.map((d) => ({ title: d.title, situation: d.situation })), decks: structuredClone(start.decks) } : await writeDecks(j, { writer, work, log });
 
   const template: Template = { id: templateId(j), learning: j.learning, from: j.from, to: j.to, focus: j.focus, decks, judged: { by: judges.map((x) => x.name), score: 0, rounds: 1, passed: false, notes: '' } };
   const applyFixes = async (fixes: Fix[]) => {
-    const asked = new Set(fixes.map((f) => f.deck));
-    for (const { index, deck } of await writer.fix(j, template, fixes)) if (asked.has(index)) template.decks[index] = deck; // a deck nobody asked for stays
+    putBack(template, fixes, await writer.fix(j, template, fixes), log);
     work?.save({ outline, decks: template.decks });
   };
 
@@ -119,13 +135,13 @@ export async function makeTemplate(j: Journey, { writer, judges, chief, work, lo
   const keep = (round: number) => history.push({ round, score: verdict.score, pass: verdict.pass, problems: verdict.problems, reports: verdict.reports, fixes: verdict.fixes, notes: verdict.notes });
   let rounds = 0;
   let changedSince = false; // changed after the last judging
-  while (rounds < MAX_ROUNDS) {
+  while (rounds < Math.min(maxRounds, MAX_ROUNDS)) {
     rounds++;
     verdict = await judgeOnce();
     keep(rounds);
     changedSince = false;
     log(`round ${rounds}: scores ${verdict.reports.map((r) => r.report.score).join(' and ')}, ${verdict.problems.length} code problems, ${verdict.fixes.filter((f) => f.severity === 'must').length} must and ${verdict.fixes.filter((f) => f.severity === 'should').length} should fixes${verdict.pass ? ' → pass' : ''}`);
-    if (verdict.pass || verdict.fixes.length === 0) break; // nothing to fix: judging again would change nothing
+    if (verdict.pass || verdict.fixes.length === 0 || judgeOnly) break; // nothing to fix: judging again would change nothing
     await applyFixes(verdict.fixes);
     changedSince = true;
   }
@@ -136,7 +152,7 @@ export async function makeTemplate(j: Journey, { writer, judges, chief, work, lo
   }
 
   // "Must" fixes of the last judging are not left in the file. They are made once, with no new judging after them.
-  const { problems, applied, repairs } = await finishTemplate(j, template, verdict.pass ? [] : verdict.fixes.filter((f) => f.severity === 'must'), { writer, work, log });
+  const { problems, applied, repairs } = await finishTemplate(j, template, verdict.pass || judgeOnly ? [] : verdict.fixes.filter((f) => f.severity === 'must'), { writer, work, log });
 
   template.judged = {
     by: judges.map((x) => x.name),

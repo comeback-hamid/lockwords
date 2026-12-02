@@ -181,3 +181,47 @@ test('polish: the "must" fixes that the last judging of a finished file left are
   expect(r.template.judged).toMatchObject({ score: before.judged.score, passed: before.judged.passed });
   expect(r.template.judged.notes).toContain('its 1 "must" fix was made');
 });
+
+test('fewer rounds can be asked for: one round, the last judging, its "must" fixes', async () => {
+  const must: Fix[] = [{ deck: 0, severity: 'must', what: 'again' }];
+  const { writer, asked } = fakeWriter(good());
+  const r = await makeTemplate(journey, { writer, judges: [judge('a', 90), judge('b', 90)], chief: chiefWith([must, must]), rounds: 1 }, goodTemplate(journey));
+  expect(asked).toHaveLength(2);
+  expect(r.history).toHaveLength(2);
+  expect(r.template.judged).toMatchObject({ rounds: 1, passed: false });
+});
+
+test('a C1 learner gets a level text of their own, not the engine text written for B2', () => {
+  const c1 = writerRules(JOURNEYS[5]!);
+  expect(c1).toContain('Advanced (C1). Nothing a B2 learner already knows');
+  expect(c1).not.toContain('Upper-intermediate to advanced (B2–C1)');
+  expect(writerRules(JOURNEYS[4]!)).toContain('Upper-intermediate to advanced (B2–C1)');
+});
+
+test('a fixed deck that is really another deck is not used', async () => {
+  const { writer } = fakeWriter(good());
+  writer.fix = async (_j, t) => [{ index: 3, deck: structuredClone(t.decks[2]!) }]; // deck 3 handed back under number 4
+  const r = await makeTemplate(journey, { writer, judges: [judge('a', 90), judge('b', 90)], chief: chiefWith([[{ deck: 3, severity: 'must', what: 'x' }], []]) });
+  expect(r.template.decks[3]!.title).toBe('Deck 4');
+  expect(checkTemplate(r.template)).toEqual([]);
+});
+
+test('a fixed deck may get a new title when it keeps its words, or new words when it keeps its title', async () => {
+  const { writer } = fakeWriter(good());
+  writer.fix = async (_j, t) => [
+    { index: 3, deck: { ...t.decks[3]!, title: 'A better name' } },
+    { index: 4, deck: { ...t.decks[4]!, items: t.decks[4]!.items.map((it, i) => ({ ...it, text: it.kind === 'word' ? `new${i}` : `go new${i}` })) } },
+  ];
+  const r = await makeTemplate(journey, { writer, judges: [judge('a', 90), judge('b', 90)], chief: chiefWith([[{ deck: 3, severity: 'must', what: 'x' }, { deck: 4, severity: 'must', what: 'y' }], []]) });
+  expect(r.template.decks[3]!.title).toBe('A better name');
+  expect(r.template.decks[4]!.items[0]!.text).toBe('new0');
+});
+
+test('judge only: one judging, no word is changed, the score is the new one', async () => {
+  const before = goodTemplate(journey);
+  const { writer, asked } = fakeWriter(before.decks);
+  const r = await makeTemplate(journey, { writer, judges: [judge('a', 80), judge('b', 84)], chief: chiefWith([[{ deck: 0, severity: 'must', what: 'x' }]]), judgeOnly: true }, before);
+  expect(asked).toEqual([]);
+  expect(r.template.decks).toEqual(before.decks);
+  expect(r.template.judged).toMatchObject({ score: 82, rounds: 1, passed: false });
+});

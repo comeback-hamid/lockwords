@@ -40,6 +40,8 @@ npx tsx scripts/templates-make.ts all                  # every one of the nine t
 npx tsx scripts/templates-make.ts es-a1-a2 Spanish     # a new journey: <code>-<from>-<to>[-work|-ielts] and the language's name
 #   --again        start from zero and write over the file
 #   --continue     judge and fix the file that is there again (up to 3 more rounds; nothing is written from zero)
+#   --rounds N     fewer rounds than 3 (for example: --continue --rounds 1)
+#   --judge-only   judge the file once and write the new score; no word is changed (about $2)
 #   --polish       only make the "must" fixes the last judging left (no judging, Claude only)
 #   --write-only   write the decks and stop before the judges (Claude only)
 npx tsx scripts/templates-check.ts                     # the code checks on every file, no AI
@@ -77,3 +79,9 @@ What the first run taught us:
 - The two judges do not score alike. OpenAI's judge scored about 8 to 10 points lower than Claude's on every template. Read both summaries in `judged.notes`.
 - Three rounds raise the score a little and remove the clear mistakes, but each round the judges also find new small things, so "no must fix left" is rare after 3 rounds. 3 of 9 passed.
 - A rule the judges can read in two ways costs a whole run. The first `en-a0-a1` run failed only because one judge read "the 500 most frequent words" as a limit for every single word. One sentence in `writerRules` fixed it. So: when a judge's score looks wrong, read its summary in `templates/judging/<id>.json` before running again.
+
+What the second pass (2026-12-02, about $37) taught us:
+- Making the rule texts clearer did more than more rounds. Two templates passed after one sentence was added for the judges ("a kind or band that can be argued both ways is `should`, never `must`") and the words "a two-word compound that names one thing is a `word`".
+- The engine's top band is written for a B2 learner. Given to a C1 learner it let B2 items in. C1 has its own text now (`C1_TEXT` in `prompts.ts`).
+- The writer once handed fixed decks back under the wrong numbers, so five decks became copies of their neighbours. The code checks caught it as duplicates and the repair step fixed it. `putBack` in `agent.ts` now refuses a fixed deck that is not that deck.
+- `en-c1-c2` is still the weakest (75): Claude's judge says 88, OpenAI's 62. They disagree about what a C1 learner already knows, not about single words. A person has to decide that.

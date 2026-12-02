@@ -169,7 +169,7 @@
         },
         {
           "text": "group chat",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -194,6 +194,11 @@
         },
         {
           "text": "No worries",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Never mind",
           "kind": "phrase",
           "band": "easy"
         },
@@ -224,7 +229,7 @@
         },
         {
           "text": "direct message",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -244,11 +249,6 @@
         },
         {
           "text": "Give me a sec",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "Never mind",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -326,12 +326,12 @@
           "band": "easy"
         },
         {
-          "text": "comment",
+          "text": "viewpoint",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "topic",
+          "text": "side note",
           "kind": "word",
           "band": "easy"
         },
@@ -504,7 +504,7 @@
           "band": "easy"
         },
         {
-          "text": "currently",
+          "text": "backlog",
           "kind": "word",
           "band": "at_level"
         },
@@ -988,17 +988,22 @@
           "band": "easy"
         },
         {
+          "text": "by the way",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "That sounds fun",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
           "text": "commute",
           "kind": "word",
           "band": "at_level"
         },
         {
           "text": "exhausted",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "weather forecast",
           "kind": "word",
           "band": "at_level"
         },
@@ -1018,8 +1023,8 @@
           "band": "at_level"
         },
         {
-          "text": "eat out",
-          "kind": "phrasal_verb",
+          "text": "run errands",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -1038,7 +1043,7 @@
           "band": "at_level"
         },
         {
-          "text": "by the way",
+          "text": "That reminds me",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -1054,11 +1059,6 @@
         },
         {
           "text": "Same as usual",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "That sounds fun",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -1151,6 +1151,11 @@
           "band": "easy"
         },
         {
+          "text": "Thanks for calling",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
           "text": "dial",
           "kind": "word",
           "band": "at_level"
@@ -1221,11 +1226,6 @@
           "band": "at_level"
         },
         {
-          "text": "Thanks for calling",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
           "text": "Sorry, I can't hear you very well",
           "kind": "phrase",
           "band": "at_level"
@@ -1247,7 +1247,7 @@
         },
         {
           "text": "get cut off",
-          "kind": "collocation",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -1294,7 +1294,7 @@
           "band": "easy"
         },
         {
-          "text": "calendar",
+          "text": "calendar invite",
           "kind": "word",
           "band": "easy"
         },
@@ -1340,7 +1340,7 @@
         },
         {
           "text": "time slot",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -1399,8 +1399,8 @@
           "band": "stretch"
         },
         {
-          "text": "bring forward",
-          "kind": "phrasal_verb",
+          "text": "move something forward",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -1487,7 +1487,7 @@
           "band": "at_level"
         },
         {
-          "text": "specific",
+          "text": "misleading",
           "kind": "word",
           "band": "at_level"
         },
@@ -1610,7 +1610,7 @@
       "situation": "When you are in your first weeks, meeting the team, getting set up and learning how things work.",
       "items": [
         {
-          "text": "colleague",
+          "text": "new hire",
           "kind": "word",
           "band": "easy"
         },
@@ -1625,11 +1625,6 @@
           "band": "easy"
         },
         {
-          "text": "welcome pack",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
           "text": "join the team",
           "kind": "collocation",
           "band": "easy"
@@ -1638,6 +1633,11 @@
           "text": "I'm new here",
           "kind": "phrase",
           "band": "easy"
+        },
+        {
+          "text": "orientation",
+          "kind": "word",
+          "band": "at_level"
         },
         {
           "text": "supervisor",
@@ -1793,7 +1793,17 @@
           "band": "easy"
         },
         {
-          "text": "I work as a",
+          "text": "deal with",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "I work as",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "What do you do for a living?",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1828,11 +1838,6 @@
           "band": "at_level"
         },
         {
-          "text": "deal with",
-          "kind": "phrasal_verb",
-          "band": "at_level"
-        },
-        {
           "text": "be in charge of",
           "kind": "collocation",
           "band": "at_level"
@@ -1859,11 +1864,6 @@
         },
         {
           "text": "On a typical day",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "What do you do for a living?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -2114,12 +2114,12 @@
           "band": "easy"
         },
         {
-          "text": "failure",
+          "text": "breakdown",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "impact",
+          "text": "disruption",
           "kind": "word",
           "band": "at_level"
         },
@@ -2262,7 +2262,7 @@
           "band": "easy"
         },
         {
-          "text": "fix",
+          "text": "backup plan",
           "kind": "word",
           "band": "easy"
         },
@@ -2287,7 +2287,7 @@
           "band": "at_level"
         },
         {
-          "text": "effective",
+          "text": "straightforward",
           "kind": "word",
           "band": "at_level"
         },
@@ -2460,7 +2460,7 @@
           "band": "at_level"
         },
         {
-          "text": "opening hours",
+          "text": "business hours",
           "kind": "word",
           "band": "at_level"
         },
@@ -2781,13 +2781,13 @@
           "band": "at_level"
         },
         {
-          "text": "to be honest",
-          "kind": "phrase",
+          "text": "hesitant",
+          "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "That makes sense",
-          "kind": "phrase",
+          "text": "diplomatic",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -2924,6 +2924,11 @@
           "band": "easy"
         },
         {
+          "text": "look after",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
           "text": "Could you do me a favour?",
           "kind": "phrase",
           "band": "easy"
@@ -2945,7 +2950,7 @@
         },
         {
           "text": "rely on someone",
-          "kind": "collocation",
+          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
@@ -2961,11 +2966,6 @@
         {
           "text": "take responsibility for something",
           "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "look after",
-          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
@@ -3072,7 +3072,7 @@
           "band": "easy"
         },
         {
-          "text": "software",
+          "text": "pop-up",
           "kind": "word",
           "band": "easy"
         },
@@ -3083,6 +3083,11 @@
         },
         {
           "text": "install",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "internet connection",
           "kind": "word",
           "band": "easy"
         },
@@ -3118,17 +3123,12 @@
         },
         {
           "text": "error message",
-          "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "internet connection",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
           "text": "IT support",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -3250,6 +3250,11 @@
           "band": "easy"
         },
         {
+          "text": "microphone",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
           "text": "video call",
           "kind": "word",
           "band": "easy"
@@ -3258,11 +3263,6 @@
           "text": "join a meeting",
           "kind": "collocation",
           "band": "easy"
-        },
-        {
-          "text": "microphone",
-          "kind": "word",
-          "band": "at_level"
         },
         {
           "text": "webcam",
@@ -3295,7 +3295,7 @@
           "band": "at_level"
         },
         {
-          "text": "work from home",
+          "text": "raise your hand",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3393,7 +3393,7 @@
           "band": "easy"
         },
         {
-          "text": "career",
+          "text": "skill set",
           "kind": "word",
           "band": "easy"
         },
@@ -3463,7 +3463,7 @@
           "band": "at_level"
         },
         {
-          "text": "current position",
+          "text": "reason for leaving",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3571,12 +3571,17 @@
           "band": "easy"
         },
         {
-          "text": "proud",
+          "text": "committed",
           "kind": "word",
           "band": "easy"
         },
         {
           "text": "confident",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hard-working",
           "kind": "word",
           "band": "easy"
         },
@@ -3607,11 +3612,6 @@
         },
         {
           "text": "ambitious",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "hard-working",
           "kind": "word",
           "band": "at_level"
         },
@@ -3892,7 +3892,7 @@
           "band": "easy"
         },
         {
-          "text": "average",
+          "text": "bar chart",
           "kind": "word",
           "band": "easy"
         },
@@ -3917,7 +3917,7 @@
           "band": "easy"
         },
         {
-          "text": "growth",
+          "text": "gradual",
           "kind": "word",
           "band": "at_level"
         },
@@ -3932,7 +3932,7 @@
           "band": "at_level"
         },
         {
-          "text": "significant",
+          "text": "double",
           "kind": "word",
           "band": "at_level"
         },
@@ -4406,17 +4406,17 @@
           "band": "easy"
         },
         {
-          "text": "positive feedback",
-          "kind": "collocation",
-          "band": "easy"
-        },
-        {
           "text": "honest opinion",
           "kind": "collocation",
           "band": "easy"
         },
         {
           "text": "Thanks for the feedback",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "That's good to know",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4432,11 +4432,6 @@
         },
         {
           "text": "respond",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "aware",
           "kind": "word",
           "band": "at_level"
         },
@@ -4466,6 +4461,11 @@
           "band": "at_level"
         },
         {
+          "text": "take note of something",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
           "text": "room for improvement",
           "kind": "collocation",
           "band": "at_level"
@@ -4476,7 +4476,7 @@
           "band": "at_level"
         },
         {
-          "text": "That's good to know",
+          "text": "I wasn't aware of that",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -4679,8 +4679,8 @@
           "band": "stretch"
         },
         {
-          "text": "well deserved",
-          "kind": "collocation",
+          "text": "well-deserved",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -4757,6 +4757,11 @@
           "band": "easy"
         },
         {
+          "text": "Let me introduce myself",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
           "text": "outline",
           "kind": "word",
           "band": "at_level"
@@ -4813,11 +4818,6 @@
         },
         {
           "text": "Thank you all for coming",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "Let me introduce myself",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5183,7 +5183,7 @@
           "band": "stretch"
         },
         {
-          "text": "go round the table",
+          "text": "go around the table",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -5371,7 +5371,7 @@
           "kind": "phrase"
         },
         {
-          "text": "a matter of urgency",
+          "text": "as a matter of urgency",
           "kind": "phrase"
         },
         {
@@ -5592,6 +5592,11 @@
           "band": "easy"
         },
         {
+          "text": "I'm not feeling well today",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
           "text": "absence",
           "kind": "word",
           "band": "at_level"
@@ -5602,7 +5607,7 @@
           "band": "at_level"
         },
         {
-          "text": "annual leave",
+          "text": "paid leave",
           "kind": "word",
           "band": "at_level"
         },
@@ -5617,7 +5622,7 @@
           "band": "at_level"
         },
         {
-          "text": "sick note",
+          "text": "doctor's note",
           "kind": "word",
           "band": "at_level"
         },
@@ -5634,11 +5639,6 @@
         {
           "text": "arrange cover",
           "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "I'm not feeling well today",
-          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -5750,11 +5750,6 @@
           "band": "easy"
         },
         {
-          "text": "income",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
           "text": "payslip",
           "kind": "word",
           "band": "at_level"
@@ -5775,13 +5770,18 @@
           "band": "at_level"
         },
         {
-          "text": "pay rise",
-          "kind": "word",
+          "text": "pay increase",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
           "text": "pay cut",
           "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "negotiate a salary",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -6723,7 +6723,7 @@
           "band": "easy"
         },
         {
-          "text": "performance",
+          "text": "development plan",
           "kind": "word",
           "band": "easy"
         },
@@ -6753,7 +6753,7 @@
           "band": "easy"
         },
         {
-          "text": "potential",
+          "text": "coaching",
           "kind": "word",
           "band": "at_level"
         },
@@ -7059,11 +7059,6 @@
           "band": "easy"
         },
         {
-          "text": "connect",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
           "text": "business card",
           "kind": "word",
           "band": "easy"
@@ -7100,6 +7095,11 @@
         },
         {
           "text": "networking",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "keynote speaker",
           "kind": "word",
           "band": "at_level"
         },
@@ -7223,9 +7223,9 @@
       "claude-fable-5-2",
       "gpt-6.2-astra"
     ],
-    "score": 85,
-    "rounds": 3,
-    "passed": false,
-    "notes": "This is a strong template: 44 relevant work situations in a sensible order, natural and current language, correct deck sizes, no real duplicates, no spelling errors and nothing offensive. The accepted fixes are almost all small: a handful of words too basic to teach, some easy formulas labelled at_level, a few items that sit outside their situation or are region-specific, one idiom above B2 in a main list and two or three spares that are not harder than their deck. I rejected the demand to lowe… | claude-fable-5-2 (89): A strong template that needs only small fixes. It has 44 well-chosen work situations, ordered sensibly from everyday emails to networking, with natural and current language and an honest choice of kinds. I found no exact duplicates, no spelling mistakes and nothing offensive. The problems are all minor: some easy-band words a B1 learner surely knows (calendar, headphones, proud, comment, topic, absolutely, definitely); a number of wrong band labels (easy phrases marked at… | gpt-6.2-astra (81): The structure passes: 44 relevant situations, 20–30 main entries and five spares per deck, a usable first deck and sensible separation of related needs such as giving versus receiving feedback. I found no clear repeated whole item across decks and no offensive content. Related derivatives, a headword reused inside a useful longer chunk, and distinct synonyms are not automatically duplicates. The main publication issue is calibration, not topic choice: too many elementary lab… | After the last judging its 1 \"must\" fix was made; the result was not judged again."
+    "score": 87,
+    "rounds": 1,
+    "passed": true,
+    "notes": "This is a strong template: 44 well-ordered decks of natural workplace language, with correct counts and spares, and my own scan found no duplicates, misspellings or offensive items, so there are no must fixes. I accepted the first examiner's points on band labels, the ambiguous 'move something forward' and weak spares, and a small part of the second examiner's list (a few far-too-easy items, variety-specific wording, deck order). I rejected the global lower-casing of phrases, because the rules'… | claude-fable-5-2 (91): This is a strong template that needs only small fixes. It has 44 decks ordered sensibly from everyday needs to harder ones, with natural, current workplace language, correct item form and the required five spares in every deck. I found no duplicates, no offensive content and no invented or misspelled items. The issues are all 'should' level: a few band labels set too low or too high, one ambiguous item ('move something forward'), one item without its object, and a few wea… | gpt-6.2-astra (83): The structure passes: 44 situational decks, all within the item-count limit, five spares each, short titles and a usable first deck. The coverage of office and service work is broad without becoming profession-specific. I found no offensive content or clear repeated headword that warrants a duplicate penalty; related families such as attach/attachment and genuinely different synonymous expressions are allowed. The main revision is level calibration, not wholesale replacement…"
   }
 }

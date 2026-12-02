@@ -9,6 +9,8 @@
 //   npx tsx scripts/templates-make.ts es-a1-a2 Spanish       a new journey: <code>-<from>-<to>[-work|-ielts] and the language's name
 //   add --again to start from zero and write over a file that is already there
 //   add --continue to judge and fix the file that is there again (nothing is written from zero; much cheaper)
+//   add --rounds N (1 to 3) for fewer rounds than 3, for example with --continue
+//   add --judge-only to judge the file that is there once and write the new score; no word is changed
 //   add --polish to make the "must" fixes that the last judging of a finished file left (no new judging; only Claude is used)
 //   add --write-only to write the decks and stop before the judges (only Claude is used; the next run goes on from there)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,12 +22,15 @@ import { CLAUDE_MODEL, claudeAsk, Meter, modelChief, modelJudge, modelWriter, OP
 import { FOCUSES, JOURNEYS, LEVELS, TemplateSchema, templateId, type Focus, type Journey, type Level } from '../src/templates/shape.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates');
-const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const roundsAt = process.argv.indexOf('--rounds');
+const rounds = roundsAt > 0 ? Number(process.argv[roundsAt + 1]) : undefined;
+const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--rounds');
 const fresh = process.argv.includes('--again');
 const more = process.argv.includes('--continue');
 const writeOnly = process.argv.includes('--write-only');
 const polish = process.argv.includes('--polish');
-const over = fresh || more || polish; // may write over a file that is there
+const judgeOnly = process.argv.includes('--judge-only');
+const over = fresh || more || polish || judgeOnly; // may write over a file that is there
 
 function journeyFor(id: string, learning?: string): Journey {
   const known = JOURNEYS.find((j) => templateId(j) === id);
@@ -85,8 +90,8 @@ for (const j of journeys) {
       log(problems.length ? 'NOT saved: code problems are left' : `saved ${file}`);
       continue;
     }
-    const before = more && existsSync(file) ? TemplateSchema.parse(JSON.parse(readFileSync(file, 'utf8'))) : undefined;
-    const { template, problems, history } = await makeTemplate(j, { writer, judges: [modelJudge(CLAUDE_MODEL, claude), modelJudge(OPENAI_MODEL, openaiAsk(openai, meter))], chief: modelChief(claude), work, log }, before);
+    const before = (more || judgeOnly) && existsSync(file) ? TemplateSchema.parse(JSON.parse(readFileSync(file, 'utf8'))) : undefined;
+    const { template, problems, history } = await makeTemplate(j, { writer, judges: [modelJudge(CLAUDE_MODEL, claude), modelJudge(OPENAI_MODEL, openaiAsk(openai, meter))], chief: modelChief(claude), work, log, rounds, judgeOnly }, before);
     const items = template.decks.reduce((n, d) => n + d.items.length, 0);
     // A template that fails the code checks is kept as a draft, never under its real name.
     const out = problems.length ? join(dir, `${id}.draft.json`) : file;
