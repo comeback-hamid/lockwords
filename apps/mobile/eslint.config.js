@@ -42,4 +42,14 @@ const noTypedText = {
   },
 };
 
-module.exports = defineConfig([expoConfig, { ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*'] }, noTypedText]);
+// Every screen takes Text from '@/components/app-text': it right-aligns Persian, Arabic and Urdu and picks the font
+// of the text's script. React Native's own Text does neither.
+const appText = {
+  files: ['src/**/*.tsx'],
+  ignores: ['src/components/app-text.tsx', 'src/components/lang-text.tsx', 'src/**/*.web.tsx', 'src/platform/**', 'src/widgets/**'],
+  rules: {
+    'no-restricted-imports': ['error', { paths: [{ name: 'react-native', importNames: ['Text'], message: "Import Text from '@/components/app-text' (right-aligned text and fonts for every language)." }] }],
+  },
+};
+
+module.exports = defineConfig([expoConfig, { ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*'] }, noTypedText, appText]);

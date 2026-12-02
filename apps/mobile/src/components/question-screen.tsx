@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/app-text';
 import { avoidKeyboard } from '@/components/chat/keyboard';
 import { useT } from '@/i18n';
 import { TOTAL_STEPS } from '@/onboarding/flow';

@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';

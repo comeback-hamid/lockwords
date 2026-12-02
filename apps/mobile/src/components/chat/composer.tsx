@@ -1,7 +1,8 @@
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { micRefused } from '@/platform/dialog';

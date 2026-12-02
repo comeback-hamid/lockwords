@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { tell } from '@/platform/dialog';
 
 import type { LanguageCheck } from '@/api/client';
