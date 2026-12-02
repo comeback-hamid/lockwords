@@ -142,9 +142,13 @@ test('when a deck has no new words left the next deck starts by itself, and the 
   await db.execute(sql`update cards set stage = 1, last_reviewed_at = now(), due_at = now() + interval '20 days' where deck_id = ${l.decks[0]!.id}`);
   expect((await l.round()).cards.map((c) => c.word)).toEqual(words(2, 1, 10));
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 10, fromDeckTitle: 'Deck 2' });
-  await new Promise((r) => setTimeout(r, 400)); // the round does not wait for the preparation
-  expect((await json<Plan>(l.me('/v1/plan'))).decks.map((d) => d.state)).toEqual(['ready', 'ready', 'ready', 'ready', 'skeleton', 'skeleton']);
-});
+  // The round does not wait for the preparation: wait for it here, reading the database (GET /v1/plan would itself
+  // start a preparation). A fixed 400 ms was too short on a busy Mac.
+  const statesNow = async () => (await db.execute(sql`select plan_state from decks where user_id = ${l.sub} and removed_at is null order by position`)).rows.map((r) => r.plan_state);
+  const want = ['ready', 'ready', 'ready', 'ready', 'skeleton', 'skeleton'];
+  for (const end = Date.now() + 15_000; Date.now() < end && JSON.stringify(await statesNow()) !== JSON.stringify(want); ) await new Promise((r) => setTimeout(r, 50));
+  expect((await json<Plan>(l.me('/v1/plan'))).decks.map((d) => d.state)).toEqual(want);
+}, 30_000);
 
 test('Too easy: the word leaves the deck and a spare takes its place, prepared in the background; undo gives the spare back; no spare, no replacement', async () => {
   const l = await learner(5);
