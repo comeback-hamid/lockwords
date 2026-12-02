@@ -9,11 +9,13 @@ import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
 
 const persian = () => Object.fromEntries(SCRIPT_KEYS.map((k) => [k, `فا ${ENGLISH_SCRIPT[k]}`]));
 
-test('the script has Kai’s lines, the tap answers and every deck idea', () => {
+test('the script has Kai’s fixed lines of the V2 onboarding chat and of the Use it chat', () => {
   expect(ENGLISH_SCRIPT.askName).toBe('I’ll help you learn **{language}** words. What’s your name?');
-  expect(ENGLISH_SCRIPT.replyPractice).toBe('OK, let’s practice!');
-  expect(ENGLISH_SCRIPT['idea:Ordering food']).toBe('Ordering food');
-  expect(SCRIPT_KEYS.length).toBeGreaterThan(40);
+  expect(ENGLISH_SCRIPT.makingPlan).toBe('Perfect. I’m making your **plan** now… ✨');
+  expect(ENGLISH_SCRIPT.useItIntro).toBe('Time to use a word! ✍️');
+  // V2 has no chat-language question, no first deck in the chat and no deck ideas as tap answers.
+  for (const gone of ['whichLanguage', 'explain1', 'replyPractice', 'picturesReady', 'idea:Ordering food']) expect(ENGLISH_SCRIPT[gone]).toBeUndefined();
+  expect(SCRIPT_KEYS.length).toBeGreaterThan(15);
 });
 
 test('a translation is good only with every key, its place holders and its bold marks', () => {
@@ -22,7 +24,7 @@ test('a translation is good only with every key, its place holders and its bold 
   void _hi;
   expect(goodScript(missing)).toBe(false);
   expect(goodScript({ ...persian(), niceToMeet: 'خوشوقتم! 😊' })).toBe(false); // {name} is gone
-  expect(goodScript({ ...persian(), ready: 'آماده است 🎉' })).toBe(false); // the bold marks are gone
+  expect(goodScript({ ...persian(), makingPlan: 'دارم برنامه‌ات را می‌سازم ✨' })).toBe(false); // the bold marks are gone
   expect(goodScript({ ...persian(), hi: '' })).toBe(false);
   expect(goodScript(null)).toBe(false);
 });
@@ -92,7 +94,20 @@ test('the app’s built-in English lines are the same as the server’s', async 
   const { readFileSync } = await import('node:fs');
   const app = readFileSync(new URL('../../../mobile/src/onboarding/kai-script.ts', import.meta.url), 'utf8');
   const lines = Object.entries(ENGLISH_SCRIPT).filter(([key]) => !key.startsWith('idea:'));
-  // The app writes {language} and {name} as template slots.
-  const missing = lines.filter(([, text]) => !app.includes(text.replace('{language}', '${language}').replace('{name}', '${name}'))).map(([key]) => key);
+  // The app writes {language} as a template slot in the opening line.
+  const missing = lines.filter(([, text]) => !app.includes(text) && !app.includes(text.replace('{language}', '${language}'))).map(([key]) => key);
   expect(missing).toEqual([]);
+});
+
+// V2 join, 2026-12-02: the app asks for the script early (when the language is picked) and the chat asks again.
+test('two calls for the same language at the same time make one AI call', async () => {
+  let done: (lines: Record<string, string>) => void = () => {};
+  translate.mockImplementationOnce(() => new Promise((resolve) => (done = resolve)));
+  const both = Promise.all([call('native=Persian&learning=en'), call('native=persian&learning=en')]);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  done(persian());
+  const [a, b] = await both;
+  expect(((await a.json()) as { native: Record<string, string> }).native.hi).toBe('فا Hi! I’m Kai 👋');
+  expect(((await b.json()) as { native: Record<string, string> }).native.hi).toBe('فا Hi! I’m Kai 👋');
+  expect(translate).toHaveBeenCalledTimes(1);
 });

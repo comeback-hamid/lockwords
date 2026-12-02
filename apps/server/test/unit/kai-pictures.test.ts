@@ -104,11 +104,9 @@ test('a pictures turn is saved with its own mark, not the "ready" mark', async (
 });
 
 // ---- the onboarding chat ----
-test('the onboarding script has the picture lines, with their place holders', () => {
-  for (const key of ['wordsReady', 'whileDrawing', 'picturesProgress', 'picturesReady', 'picturesFailed', 'backDrawing']) expect(ENGLISH_SCRIPT[key]).toBeTruthy();
-  expect(ENGLISH_SCRIPT.picturesProgress).toContain('{ready}');
-  expect(ENGLISH_SCRIPT.picturesProgress).toContain('{total}');
-  expect(ENGLISH_SCRIPT.whileDrawing).toMatch(/question/);
+test('V2: the onboarding script has no picture lines (the plan box shows the steps), and a translated copy is still good', () => {
+  for (const key of ['wordsReady', 'whileDrawing', 'picturesProgress', 'picturesReady', 'picturesFailed', 'backDrawing']) expect(ENGLISH_SCRIPT[key]).toBeUndefined();
+  expect(ENGLISH_SCRIPT.planReady).toContain('{name}');
   expect(goodScript(Object.fromEntries(Object.entries(ENGLISH_SCRIPT).map(([k, v]) => [k, `فا ${v}`])))).toBe(true);
 });
 

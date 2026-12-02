@@ -46,6 +46,6 @@ test('the app opens on Review, the main tab', async () => {
 test('a learner who has not finished onboarding is sent to its first screen', async () => {
   mockFinished = false;
   await render(<TabsLayout />);
-  expect(mockRedirect).toHaveBeenCalledWith('/onboarding/hello');
+  expect(mockRedirect).toHaveBeenCalledWith('/onboarding/intro'); // V2: the intro cards are the first screen
   expect(screen.queryByTestId('tabs')).toBeNull();
 });

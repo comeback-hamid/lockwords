@@ -1,0 +1,924 @@
+{
+  "id": "en-a0-a1",
+  "cost": 0.94,
+  "history": [
+    {
+      "round": 1,
+      "score": 90,
+      "pass": true,
+      "problems": [],
+      "reports": [
+        {
+          "name": "claude-fable-5-2",
+          "report": {
+            "decks": [
+              {
+                "deck": 1,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Good first deck. Spares 'goodnight' and 'nice to meet you' are hardly harder than the deck."
+              },
+              {
+                "deck": 2,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Clean. 'thanks' and 'thank you' are close but acceptable."
+              },
+              {
+                "deck": 3,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 4,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 5,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "'it' is not a people word. Spare 'guy' is not harder than the deck."
+              },
+              {
+                "deck": 6,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Spares 'uncle' and 'aunt' are plain A1, barely above the stretch items."
+              },
+              {
+                "deck": 7,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 8,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 9,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 10,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 11,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 12,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 13,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "'year' fits the days or months decks better than a frequency deck."
+              },
+              {
+                "deck": 14,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Spare 'whether' is not a question word a beginner would ask with."
+              },
+              {
+                "deck": 15,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Useful deck, but 'know' and 'understand' are each taught twice, as a word and inside a phrase."
+              },
+              {
+                "deck": 16,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 17,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Consistent British spelling. The colour 'orange' is absent only because the fruit is in deck 24."
+              },
+              {
+                "deck": 18,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 19,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 20,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Spares 'coin' and 'credit card' are barely harder than the deck."
+              },
+              {
+                "deck": 21,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Seventeen, eighteen, seventy and eighty are missing, and 'twenty' is placed before 'thirteen'. Spare 'billion' is of little everyday use."
+              },
+              {
+                "deck": 22,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 23,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 24,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 25,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 26,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 27,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 28,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "'flight' and 'suitcase' are at the A1/A2 border but fair as stretch items."
+              },
+              {
+                "deck": 29,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 30,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Leans towards A2 ('pain', 'pharmacy', 'headache'), but the situation needs these words."
+              },
+              {
+                "deck": 31,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "'boss' and 'manager' are borderline A2, acceptable for the focus."
+              },
+              {
+                "deck": 32,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 33,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 34,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 35,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 36,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 37,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Spare 'century' does not serve dates and birthdays."
+              },
+              {
+                "deck": 38,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "'invite' is A2 on most lists; tolerable as a stretch item."
+              },
+              {
+                "deck": 39,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "'stop' does not belong to a daily routine."
+              },
+              {
+                "deck": 40,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 41,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              },
+              {
+                "deck": 42,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Nothing to fix."
+              }
+            ],
+            "issues": [
+              {
+                "deck": 5,
+                "item": "it",
+                "problem": "The deck is about people; 'it' does not refer to a person and does not fit the situation.",
+                "severity": "should",
+                "suggestion": "Replace with 'kid' or 'neighbour', or move 'it' to deck 14 beside 'this' and 'that'."
+              },
+              {
+                "deck": 5,
+                "item": "guy",
+                "problem": "Spare is not harder than the deck's stretch items; it is a very common informal word.",
+                "severity": "should",
+                "suggestion": "Replace with 'neighbour' or 'couple'."
+              },
+              {
+                "deck": 6,
+                "item": "uncle / aunt",
+                "problem": "These spares are plain A1 family words, not a step above 'grandmother' and 'grandfather'.",
+                "severity": "should",
+                "suggestion": "Replace with 'nephew' and 'niece', or 'grandson' and 'granddaughter'."
+              },
+              {
+                "deck": 1,
+                "item": "goodnight",
+                "problem": "Spare is at the same level as the deck items, not harder.",
+                "severity": "should",
+                "suggestion": "Replace with 'see you later' or 'take care'."
+              },
+              {
+                "deck": 13,
+                "item": "year",
+                "problem": "A calendar noun in a deck of frequency and time adverbs, and marked easy; it belongs with days or months.",
+                "severity": "should",
+                "suggestion": "Move 'year' to deck 37 and put 'once' or 'today' style adverb such as 'once' here."
+              },
+              {
+                "deck": 14,
+                "item": "whether",
+                "problem": "Spare is a B1 conjunction, not something a beginner uses to ask simple questions.",
+                "severity": "should",
+                "suggestion": "Replace with 'how often?' or 'what kind?'."
+              },
+              {
+                "deck": 15,
+                "item": "know / understand",
+                "problem": "Both words appear again in the same deck inside 'I don't know' and 'I don't understand', which wastes two slots.",
+                "severity": "should",
+                "suggestion": "Keep the two phrases and replace the single words with 'again' style helpers such as 'write' is taken, so use 'English word' needs like 'meaning' or 'listen' is taken; simplest: replace 'know' with 'meaning'."
+              },
+              {
+                "deck": 21,
+                "item": "seventeen / eighteen / seventy / eighty",
+                "problem": "The number set has gaps, so the learner cannot say or understand many prices and ages.",
+                "severity": "should",
+                "suggestion": "Split into two decks (11–19 and tens to thousand) or drop 'thousand' to the spares and add the missing numbers."
+              },
+              {
+                "deck": 21,
+                "item": "billion",
+                "problem": "Spare has almost no everyday use for prices and ages.",
+                "severity": "should",
+                "suggestion": "Replace with 'half price' or 'plus'."
+              },
+              {
+                "deck": 37,
+                "item": "century",
+                "problem": "Spare does not fit dates, birthdays and time of year in everyday talk.",
+                "severity": "should",
+                "suggestion": "Replace with 'holiday' or 'leap year'; 'holiday' is the more useful."
+              },
+              {
+                "deck": 39,
+                "item": "stop",
+                "problem": "Not a daily-routine verb; it does not fit the situation.",
+                "severity": "should",
+                "suggestion": "Replace with 'finish'."
+              }
+            ],
+            "summary": "A solid, publishable-quality A0–A1 template. All 42 decks meet the size, phrase and spare counts, the kinds and spellings are honest and consistent, and I found no duplicates and nothing offensive. There are no must-fix issues. The weaknesses are small: a few spares are not really harder than their deck (decks 1, 5, 6, 20), a few items do not fit their situation ('it' in deck 5, 'year' in deck 13, 'stop' in deck 39, spares 'whether', 'billion', 'century'), deck 21 leaves gaps in the numbers, and deck 15 teaches 'know' and 'understand' twice. Decks 30, 31 and 38 lean slightly towards A2 but stay within what the focus needs.",
+            "score": 91
+          }
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "report": {
+            "decks": [
+              {
+                "deck": 1,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 4,
+                "note": "Immediately usable opening deck. The greeting formulas are stronger than the isolated fragments of farewells."
+              },
+              {
+                "deck": 2,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Good survival language, but agreement gets several slots while a basic response to a request is missing."
+              },
+              {
+                "deck": 3,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 4,
+                "note": "Good introduction and form-filling vocabulary. One spare needs a different entry type or a replacement."
+              },
+              {
+                "deck": 4,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "A complete first counting set, including zero for phone numbers."
+              },
+              {
+                "deck": 5,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 3,
+                "note": "The ordinary singular and plural for a human being are both counted. One pronoun is poorly matched to the stated referents."
+              },
+              {
+                "deck": 6,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Immediate family first, with extended kinship terms available as substitutes."
+              },
+              {
+                "deck": 7,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Concrete staples and meal names; all are useful without specialist food knowledge."
+              },
+              {
+                "deck": 8,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Useful drink names, containers and additions. The beverage compounds are legitimate word entries."
+              },
+              {
+                "deck": 9,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Good basic distinctions between dwellings, rooms and parts of rooms."
+              },
+              {
+                "deck": 10,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Strong object inventory apart from one generic placeholder."
+              },
+              {
+                "deck": 11,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Complete weekday coverage and useful relative-day expressions."
+              },
+              {
+                "deck": 12,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "The question, clock units and parts of the day support an identifiable exchange."
+              },
+              {
+                "deck": 13,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 4,
+                "note": "Useful frequency adverbs, but the deck mixes several time functions and one spare is a productive construction rather than a fixed expression."
+              },
+              {
+                "deck": 14,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Strong core interrogatives. One spare belongs to reporting or embedding a question, not asking a simple one."
+              },
+              {
+                "deck": 15,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Excellent communication-repair material, needed much earlier in a zero-beginner sequence."
+              },
+              {
+                "deck": 16,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Useful foundational descriptions; the band split can be made more consistent with the other 13-item decks."
+              },
+              {
+                "deck": 17,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Practical basic colours followed by distinctions of shade. The spelling convention is consistent."
+              },
+              {
+                "deck": 18,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Physical states, emotions and their visible expression fit the situation well."
+              },
+              {
+                "deck": 19,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Useful transaction verbs and recognizable formulas from both sides of the counter."
+              },
+              {
+                "deck": 20,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Strong payment deck. The placement of a concrete money noun among the harder substitutes is questionable."
+              },
+              {
+                "deck": 21,
+                "level_fit": 4,
+                "usefulness": 3,
+                "correctness": 5,
+                "note": "The individual numerals are correct, but the selection leaves holes in ordinary prices and ages while providing two very large number units."
+              },
+              {
+                "deck": 22,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Common garments plus the essential shopping word 'size'. Plural headwords such as 'jeans' are appropriate."
+              },
+              {
+                "deck": 23,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Useful restaurant nouns, but the list is better at naming table settings than at placing an order."
+              },
+              {
+                "deck": 24,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Suitable first produce vocabulary, with more specific alternatives in reserve."
+              },
+              {
+                "deck": 25,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "A useful set of destinations for errands and leisure."
+              },
+              {
+                "deck": 26,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Strong on position words, less complete for understanding an actual instruction on the street."
+              },
+              {
+                "deck": 27,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Transport modes, tickets and stopping places are appropriately prioritized."
+              },
+              {
+                "deck": 28,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Good airport vocabulary; the hotel half lacks a basic action for securing a room."
+              },
+              {
+                "deck": 29,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Concrete, readily identifiable body parts; singular dictionary forms are appropriate."
+              },
+              {
+                "deck": 30,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Practical first medical vocabulary. Both 'ill' and 'sick' are worth recognizing and are distinct lexical items."
+              },
+              {
+                "deck": 31,
+                "level_fit": 4,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Good workplace vocabulary, though office roles dominate the answers a learner can give about a job."
+              },
+              {
+                "deck": 32,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Useful in a language class. One concrete object would work better in the main list than as a harder substitute."
+              },
+              {
+                "deck": 33,
+                "level_fit": 4,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Relevant contemporary vocabulary. The difficulty ordering of connection and account terminology needs attention."
+              },
+              {
+                "deck": 34,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Activities and media give the learner several practical ways to talk about leisure."
+              },
+              {
+                "deck": 35,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "A well-matched set of preference verbs, evaluations and a short agreement formula."
+              },
+              {
+                "deck": 36,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Common weather and season words with useful, more specific spares."
+              },
+              {
+                "deck": 37,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "The months are complete. The substitutes do little to help with the other half of a spoken date: the day number."
+              },
+              {
+                "deck": 38,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Inviting, accepting and changing plans are covered with useful words and compact formulas."
+              },
+              {
+                "deck": 39,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "The vocabulary is fundamental; its placement after nearly all the situations that need it is not."
+              },
+              {
+                "deck": 40,
+                "level_fit": 5,
+                "usefulness": 5,
+                "correctness": 5,
+                "note": "Clear first words for appearance and personality. The two senses named in the situation are both represented."
+              },
+              {
+                "deck": 41,
+                "level_fit": 5,
+                "usefulness": 4,
+                "correctness": 5,
+                "note": "Accessible words, but pets and landscape features answer rather different conversational needs."
+              },
+              {
+                "deck": 42,
+                "level_fit": 4,
+                "usefulness": 3,
+                "correctness": 5,
+                "note": "The English is correct. The deck is organized by a grammatical category rather than a real situation, and not all entries serve its stated linking function."
+              }
+            ],
+            "issues": [
+              {
+                "deck": 1,
+                "item": "see · again · soon",
+                "problem": "These words are useful inside farewells, but none by itself is the ordinary farewell the learner needs. Three slots teach fragments without giving the usable expression.",
+                "severity": "should",
+                "suggestion": "Use 'see you' as one fixed phrase in place of the three fragments. Move 'good morning' to a later time-of-day context to keep the main list to two phrases; the deck still has ten main entries."
+              },
+              {
+                "deck": 1,
+                "item": "goodnight",
+                "problem": "The usual written farewell is 'good night'. The closed spelling exists, particularly as a noun or modifier, but is a poor model for writing the farewell. The farewell is also easier than the intended harder substitutes.",
+                "severity": "should",
+                "suggestion": "If retaining the farewell, teach 'good night' as a phrase. For a genuinely harder single-word spare, use 'handshake' instead."
+              },
+              {
+                "deck": 2,
+                "item": "yeah",
+                "problem": "An informal variant of the first item takes a main slot in a deck that already teaches 'OK' and 'sure', but has no basic word for accepting or declining something as sufficient.",
+                "severity": "should",
+                "suggestion": "Replace with 'enough' in the later part of the list. 'Yeah' is natural English, not a spelling error."
+              },
+              {
+                "deck": 3,
+                "item": "date of birth",
+                "problem": "This is a nominal form label, not an utterance or sentence stem. It is also three words, outside the supplied two-word compound exception for word entries.",
+                "severity": "should",
+                "suggestion": "Use 'birthplace' [word] as a harder personal-information field that fits the entry rules."
+              },
+              {
+                "deck": 5,
+                "item": "people · person",
+                "problem": "In this situation 'people' is the ordinary irregular plural of 'person'. The two entries therefore violate the explicit ban on two forms of one word.",
+                "severity": "must",
+                "suggestion": "Keep 'person' as the headword, teach its plural with it downstream, and use 'someone' for the other slot."
+              },
+              {
+                "deck": 5,
+                "item": "it",
+                "problem": "In a list of pronouns for a man, woman, child or friend, 'it' risks being learned as an ordinary way to refer to a person. That is not its normal use.",
+                "severity": "should",
+                "suggestion": "Teach 'it' with objects, for example in place of 'thing' in deck 10. Use 'neighbour' for a person here and place it near the end."
+              },
+              {
+                "deck": 10,
+                "item": "thing",
+                "problem": "This placeholder names none of the daily objects promised by the situation.",
+                "severity": "should",
+                "suggestion": "Use the slot for referring to an object with 'it' transferred from deck 5, or for a specific object such as 'clock' transferred from deck 12. Do not retain the transferred entry twice."
+              },
+              {
+                "deck": 13,
+                "item": "later",
+                "problem": "In the ordinary time contrast this is the comparative form of 'late', already an item in deck 12. It has a useful standalone use, but the template explicitly excludes two forms of one word.",
+                "severity": "must",
+                "suggestion": "Retain 'late' in deck 12 and use 'once' here."
+              },
+              {
+                "deck": 13,
+                "item": "once a week",
+                "problem": "The meaning is entirely supplied by the productive frequency pattern: twice a week, once a month, and so on. It is useful practice material, not a fixed phrase of the specified kind.",
+                "severity": "should",
+                "suggestion": "Replace the spare with 'weekly' [word] and practise 'once a week' later using the component vocabulary."
+              },
+              {
+                "deck": 14,
+                "item": "whether",
+                "problem": "This introduces an indirect question or alternatives; it does not introduce an ordinary direct yes/no question. It is a poor harder substitute for this particular situation.",
+                "severity": "should",
+                "suggestion": "Replace with 'how often?' [phrase], retaining no more than three phrases across the deck by replacing 'what about you?' with 'wonder' [word] if necessary."
+              },
+              {
+                "deck": 15,
+                "item": "deck position",
+                "problem": "The learner encounters fourteen decks before getting the basic tools for saying they do not understand or asking for repetition.",
+                "severity": "should",
+                "suggestion": "Move this intact to the opening group, after initial greetings and politeness."
+              },
+              {
+                "deck": 16,
+                "item": "small [easy]",
+                "problem": "The split is 4 easy, 6 at_level, 3 stretch. For 13 entries, 3/7/3 is closer to the requested quarters and matches the other decks of this size.",
+                "severity": "should",
+                "suggestion": "Keep 'small' fourth but mark it at_level."
+              },
+              {
+                "deck": 20,
+                "item": "coin",
+                "problem": "A concrete basic unit of cash is not a convincing step above the transaction sense of 'change' already in stretch.",
+                "severity": "should",
+                "suggestion": "Put 'coin' alongside 'cash' in the core and move 'change' to the spares."
+              },
+              {
+                "deck": 21,
+                "item": "nineteen · ninety · million · billion",
+                "problem": "The plan skips seventeen and eighteen within the teens and seventy and eighty within the tens. This matters for hearing a price or giving an age; 'billion' does not compensate for those gaps.",
+                "severity": "should",
+                "suggestion": "Keep the 15-entry cap: use eleven through nineteen, then twenty, thirty, forty, fifty, hundred and thousand. Put sixty, seventy, eighty, ninety and million in reserve as the extension set, ordered before million. If all spares must be strictly harder, split teen numbers and larger prices into two situations instead."
+              },
+              {
+                "deck": 21,
+                "item": "ninety [stretch]",
+                "problem": "Only three of 15 entries are stretch here, versus the closer 4/7/4 split used in the other 15-item lists.",
+                "severity": "should",
+                "suggestion": "After settling the number inventory, start stretch at position 12, not position 13."
+              },
+              {
+                "deck": 23,
+                "item": "plate · knife · fork · spoon",
+                "problem": "Four slots go to tableware, but there is no fixed way for the learner to initiate the order promised in the situation.",
+                "severity": "should",
+                "suggestion": "Keep the cutlery and replace 'plate' with the short ordering stem \"I'd like\" [phrase]."
+              },
+              {
+                "deck": 26,
+                "item": "map",
+                "problem": "A map is useful, but the basic direction verb 'turn' is absent, so a learner who recognizes left and right still lacks the action commonly paired with them.",
+                "severity": "should",
+                "suggestion": "Keep 'map' and add 'turn' [word] immediately before 'left'; 14 entries are allowed."
+              },
+              {
+                "deck": 28,
+                "item": "tourist",
+                "problem": "Naming a tourist contributes less to the stated hotel need than being able to say a room is reserved or ask for one.",
+                "severity": "should",
+                "suggestion": "Replace 'tourist' with 'single room' [word]. This adds a usable hotel term without duplicating the headword 'book' in deck 32."
+              },
+              {
+                "deck": 31,
+                "item": "desk [stretch] · worker",
+                "problem": "'Desk' is a simple concrete object placed after more demanding workplace vocabulary. 'Worker' is correct but gives little information in answer to the deck's job question.",
+                "severity": "should",
+                "suggestion": "Move 'desk' forward near 'office', and replace 'worker' with a specific everyday occupation such as 'cook' transferred from deck 39 or 'farmer' without a transfer."
+              },
+              {
+                "deck": 32,
+                "item": "notebook",
+                "problem": "This readily demonstrated classroom object is not a step up from stretch entries such as 'study' and 'homework'.",
+                "severity": "should",
+                "suggestion": "Put 'notebook' next to 'pen' and move 'homework' to the spare list."
+              },
+              {
+                "deck": 33,
+                "item": "Wi-Fi [stretch] · account [spare]",
+                "problem": "'Wi-Fi' is a recognizable label at the point of use. The list puts it after 'online' and 'message', as if it were one of the three hardest items. 'Account', by contrast, really is a more demanding concept.",
+                "severity": "should",
+                "suggestion": "Move 'Wi-Fi' beside 'phone' or 'internet' and put 'online' later. Keep 'account' in reserve."
+              },
+              {
+                "deck": 37,
+                "item": "century",
+                "problem": "A hundred-year period is of little help in giving a birthday or saying a calendar date. No ordinal day numbers appear anywhere as headwords.",
+                "severity": "should",
+                "suggestion": "Replace 'century' with 'first' [word] and give ordinal numbers a small date-focused extension deck if fuller coverage is wanted; the plan has room for it."
+              },
+              {
+                "deck": 39,
+                "item": "deck position",
+                "problem": "'Go', 'come', 'have' and 'do' are needed for plans, meals, travel, work and leisure long before deck 39. This is a concrete reversal of the required priority order.",
+                "severity": "should",
+                "suggestion": "Move the routine deck into the first third, before detailed scheduling, travel and leisure."
+              },
+              {
+                "deck": 41,
+                "item": "pet · sea · river · beach · mountain",
+                "problem": "Talking about one's pet and identifying landscape features are two separate needs. The broad 'things you see outside' description does not give the deck one clear use.",
+                "severity": "should",
+                "suggestion": "Use one situation such as 'On a country walk', retain animals and features encountered there, and transfer 'pet' to the household topic. Alternatively, build the deck around talking about a pet and replace the landscape group."
+              },
+              {
+                "deck": 42,
+                "item": "Small linking words · only · with · without",
+                "problem": "The title names a word class, not a real-life task. 'Only' restricts meaning rather than joining ideas, and 'with' and 'without' normally introduce complements, unlike the clause linkers in the stated use.",
+                "severity": "should",
+                "suggestion": "Reframe as 'Explaining a choice', retaining 'or', 'but', 'because', 'so', 'with' and 'without' for alternatives, reasons and options. Rewrite the use line accordingly; move entries such as 'then' to routine or sequencing if they no longer fit."
+              }
+            ],
+            "summary": "The skeleton is usable: 42 decks, all within the main-item limits, all with five spares, and no offensive content. Most entries are natural A0–A1 targets; there is no basis for assuming a learner starting from zero already knows them. The principal fixes are duplicate forms, incomplete coverage of everyday numbers, a few weak spare or band choices, and sequencing. Move communication repair and routine verbs forward before expanding the inventory. Do not treat legitimate compounds, different synonyms, or words recurring inside genuinely different fixed expressions as automatic duplicates.",
+            "score": 88
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "deck": 4,
+          "severity": "should",
+          "what": "Remove 'it' from this people deck and replace it with 'neighbour' [word, stretch], placed near the end. Add 'it' [word, at_level] to deck 14 beside 'this' and 'that'."
+        },
+        {
+          "deck": 12,
+          "severity": "should",
+          "what": "Move 'year' out of this adverb deck into deck 11 after 'week' (deck 11 then has 15 items; deck 37 is already full). Put 'once' [word, at_level] here instead and start the deck with 'now', 'always', 'never' as easy."
+        },
+        {
+          "deck": 13,
+          "severity": "should",
+          "what": "Replace the spare 'whether' (a B1 conjunction that does not ask a direct question) with the single word 'reason' [word]. Do not use another phrase, because the deck already has three."
+        },
+        {
+          "deck": 14,
+          "severity": "should",
+          "what": "Move this deck, unchanged, up to position 3, right after greetings and politeness. A beginner needs these repair words in the first week."
+        },
+        {
+          "deck": 20,
+          "severity": "should",
+          "what": "Close the number gaps by splitting this into two adjacent decks: 'Numbers eleven to twenty' (eleven through twenty, 10 items) and 'Tens, hundreds, thousands' (thirty through ninety, hundred, thousand, million, 10 items). Give each 5 harder spares not used elsewhere (for example percent, total, amount, plus, minus for one), drop 'billion', and set the bands by quarters; the template then has 43 decks."
+        },
+        {
+          "deck": 22,
+          "severity": "should",
+          "what": "Replace 'plate' with the ordering stem \"I'd like\" [phrase, stretch] so the learner can actually order. Keep the cutlery and adjust the bands."
+        },
+        {
+          "deck": 25,
+          "severity": "should",
+          "what": "Add 'turn' [word, at_level] just before 'left' so the learner can follow directions. The deck then has 14 items."
+        },
+        {
+          "deck": 36,
+          "severity": "should",
+          "what": "Replace the spare 'century' with 'annual' [word], which fits dates and birthdays better."
+        },
+        {
+          "deck": 38,
+          "severity": "should",
+          "what": "Move this deck into the first third (around position 10), because go, come, have and do are needed long before deck 39. Replace 'stop' with 'finish' [word, stretch], which is a daily-routine verb."
+        }
+      ],
+      "notes": "This is a strong A0–A1 template: I checked the whole list and found no duplicates, wrong kinds, misspellings or offensive items, so there are no must fixes. I rejected both of the second examiner's 'must' claims: 'people'/'person' and 'late'/'later' are separate dictionary headwords in learner word lists, not two forms of one word. I accepted the points on number gaps in deck 21, misplaced 'it', 'year' and 'stop', the weak spares 'whether' and 'century', and the late position of the repair and routine decks. The other notes (band splits, 'yeah', 'thing', 'tourist', spare swaps, reframing decks 41 and 42) are matters of taste or run against the single-word rule, and I dropped them."
+    }
+  ]
+}

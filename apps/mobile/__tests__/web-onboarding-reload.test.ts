@@ -10,7 +10,7 @@ test('a later onboarding screen with no answers must start over', () => {
 });
 
 test('the first two screens need no answers; a screen with answers stays', () => {
-  expect(lostAnswers('/onboarding/hello', false)).toBe(false);
+  expect(lostAnswers('/onboarding/intro', false)).toBe(false);
   expect(lostAnswers('/onboarding/learning', false)).toBe(false);
   expect(lostAnswers('/onboarding/kai', true)).toBe(false);
   expect(lostAnswers('/onboarding/speaks', true)).toBe(false);
@@ -24,6 +24,6 @@ test('an address outside onboarding is never touched', () => {
 test('where a reload with lost answers goes: the app for a learner who finished onboarding, Hello for a new one', () => {
   const { restartRoute } = jest.requireActual<typeof import('@/platform/onboarding-reload')>('@/platform/onboarding-reload');
   expect(restartRoute(true)).toBe('/');
-  expect(restartRoute(false)).toBe('/onboarding/hello');
-  expect(restartRoute(null)).toBe('/onboarding/hello');
+  expect(restartRoute(false)).toBe('/onboarding/intro');
+  expect(restartRoute(null)).toBe('/onboarding/intro');
 });
