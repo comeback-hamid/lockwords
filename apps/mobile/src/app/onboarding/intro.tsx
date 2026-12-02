@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { LevelChain } from '@/components/level-chain';

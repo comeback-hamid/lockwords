@@ -1,7 +1,8 @@
+import { Text } from "@/components/app-text";
 import { useT } from '@/i18n';
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ReviewSummary } from "@/api/client";

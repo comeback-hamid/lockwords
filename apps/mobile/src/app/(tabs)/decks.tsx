@@ -1,10 +1,11 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Plan, PlanDeck } from '@/api/client';
 import { api } from '@/auth/boot';
+import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { LoadError, Loading } from '@/components/load-state';
 import { takeEditHint } from '@/decks/edit-hint';

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { KaiWord } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';

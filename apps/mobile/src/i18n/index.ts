@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 import en from './en.json';
+import { locales } from './locales';
+import { pluralForm, type PluralForm } from './plural';
 
 // Every text the app itself shows (buttons, labels, questions) lives in en.json under a key.
 // Screens read it with t('key') or, in a component, with the t from useT().
@@ -8,7 +10,6 @@ import en from './en.json';
 
 type English = typeof en;
 type RawKey = keyof English;
-type PluralForm = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 // A text with a plural has the keys "name_one" and "name_other"; code asks for "name" with { count }.
 type PluralKey = RawKey extends infer K ? (K extends `${infer Base}_other` ? Base : never) : never;
 type PluralPart = `${PluralKey}_${PluralForm}`;
@@ -19,17 +20,9 @@ export type TextVars = Record<string, string | number>;
 export type TextTable = Partial<Record<RawKey | PluralPart, string>>;
 export type Translate = (key: TextKey, vars?: TextVars) => string;
 
-const tables: Record<string, TextTable> = { en };
+// English, and the 20 languages made ahead of time by scripts/translate.mjs (src/i18n/locales/).
+const tables: Record<string, TextTable> = { en, ...locales };
 const RIGHT_TO_LEFT = ['ar', 'fa', 'he', 'ur'];
-
-// "one", "other" and so on for a number, by the language's own rule. English's rule when the phone has no Intl.PluralRules.
-function pluralForm(language: string, count: number): PluralForm {
-  try {
-    return new Intl.PluralRules(language).select(count) as PluralForm;
-  } catch {
-    return count === 1 ? 'one' : 'other';
-  }
-}
 
 function find(language: string, key: string, vars?: TextVars): string {
   const count = vars?.count;
@@ -54,12 +47,14 @@ const translator =
   (key, vars) =>
     fill(find(language, key, vars), vars);
 
-// The one place that knows the app's language. English until the translation stream turns others on.
+// The one place that knows the app's language. Which language it is for a learner: ./app-language.ts.
 let language = 'en';
 let current = translator(language);
 const listeners = new Set<() => void>();
 
 export const getLanguage = () => language;
+// True when we have this language's texts.
+export const hasLanguage = (code: string) => code in tables;
 
 // Adds or replaces a language's texts (for example the content of es.json). Missing keys fall back to English.
 export function addLanguage(code: string, table: TextTable) {
@@ -87,6 +82,10 @@ const subscribe = (listener: () => void) => {
   };
 };
 const snapshot = () => current;
+const languageNow = () => language;
 
 // For components: const t = useT(). The t it gives is a new function after a language change, so the component draws again.
 export const useT = (): Translate => useSyncExternalStore(subscribe, snapshot, snapshot);
+
+// For components that need the language itself (the text component, for right-aligned text).
+export const useLanguage = (): string => useSyncExternalStore(subscribe, languageNow, languageNow);

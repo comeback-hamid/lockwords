@@ -1,15 +1,17 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Memory, ProfileView } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
+import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { useT } from '@/i18n';
+import { applyAppLanguage, ownName } from '@/i18n/app-language';
 import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -52,6 +54,10 @@ export default function ProfileScreen() {
   }, []);
   // Each time the tab shows: a round moves the memory numbers, and the chat can change its switch.
   useFocusEffect(load);
+  // The app is in the profile's language: at once after a tap on App language, and back again if the save fails.
+  useEffect(() => {
+    if (profile) applyAppLanguage(profile);
+  }, [profile]);
 
   // A setting changes at once; a save that fails puts the old value back.
   async function save(next: ProfileView, call: () => Promise<ProfileView>) {
@@ -88,7 +94,8 @@ export default function ProfileScreen() {
 
   const name = profile.name?.trim() || t('profile.you.noName');
   const appLanguage = appLanguageOf(profile);
-  const languageName = { native: profile.nativeName, target: profile.learningName };
+  // Each language in its own letters, so the row can be read in either app language.
+  const languageName = { native: ownName(profile.nativeLanguage, profile.nativeName), target: ownName(profile.learningLanguage, profile.learningName) };
   return (
     // The page scrolls under the tab bar, never under the status bar.
     <View style={[styles.root, { paddingTop: insets.top }]}>

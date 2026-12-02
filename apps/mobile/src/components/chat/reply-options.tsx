@@ -1,5 +1,6 @@
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';

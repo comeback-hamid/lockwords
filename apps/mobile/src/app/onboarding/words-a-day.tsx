@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { api } from '@/auth/boot';
+import { Text } from '@/components/app-text';
 import { LevelMark, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT, type TextKey } from '@/i18n';

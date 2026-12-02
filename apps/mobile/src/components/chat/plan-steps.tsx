@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { PlanStatus } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT, type TextKey } from '@/i18n';
 import { colors, levelColors, radius, space, type } from '@/theme/theme';

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icon';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';

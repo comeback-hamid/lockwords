@@ -64,7 +64,9 @@
     "widget:kai": "node scripts/gen-widget-kai.mjs",
     "icon:app": "node scripts/gen-app-icon.mjs",
     "icons:gen": "node scripts/gen-icons.mjs",
-    "android-icon:gen": "node scripts/gen-android-icon.mjs"
+    "android-icon:gen": "node scripts/gen-android-icon.mjs",
+    "i18n:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs",
+    "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs --check"
   },
   "private": true,
   "jest": {

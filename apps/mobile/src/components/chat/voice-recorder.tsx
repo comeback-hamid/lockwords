@@ -1,7 +1,8 @@
 import { RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { colors, radius, space, type } from '@/theme/theme';
