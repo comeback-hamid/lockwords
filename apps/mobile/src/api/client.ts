@@ -30,6 +30,9 @@ export type KaiTurn = components['schemas']['KaiTurn'];
 export type KaiWord = components['schemas']['KaiWord'];
 export type KaiAddedWord = components['schemas']['KaiAddedWord'];
 export type ChatDeck = components['schemas']['KaiChatDeck'];
+export type KaiChoice = components['schemas']['KaiChoice'];
+export type KaiPlanChanged = NonNullable<KaiMessage['planChanged']>;
+export type KaiPlanChangeState = components['schemas']['KaiPlanChange']['state'];
 // A Kai turn can fail in two ways the screen treats differently, so it does not throw.
 export type KaiTurnResult = { ok: true; turn: KaiTurn } | { ok: false; error: 'too_many_messages' | 'failed' };
 
@@ -56,7 +59,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     return result.data;
   };
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
-  async function kaiTurn(body: { text: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string }): Promise<KaiTurnResult> {
+  async function kaiTurn(body: { text: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
     try {
       const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
       if (data) return { ok: true, turn: data };
@@ -77,6 +80,12 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     deckReady: (deckId: string) => kaiTurn({ event: 'deck_ready', deckId }),
     // The deck's pictures are done (or failed): Kai says so. Answered once per deck, like deckReady.
     deckPictures: (deckId: string) => kaiTurn({ event: 'deck_pictures', deckId }),
+    // V2: a plan change Kai started ended (done or failed): Kai says so, with the "What changed" card. Answered once per change.
+    planChanged: (changeId: string) => kaiTurn({ event: 'plan_changed', changeId }),
+    // How a plan change is doing. The chat asks every 2 seconds while it is `working`.
+    async fetchPlanChange(id: string): Promise<KaiPlanChangeState> {
+      return unwrap(await client.GET('/v1/kai/plan-changes/{id}', { params: { path: { id } } })).state;
+    },
     async setKaiTranslation(on: boolean): Promise<void> {
       unwrap(await client.PUT('/v1/kai/chat/translation', { body: { on } }));
     },

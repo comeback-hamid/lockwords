@@ -189,6 +189,16 @@
   "newWords.older": "Loading older messages…",
   "newWords.olderSpoken": "Loading older messages",
 
+  "kai.planChange.title": "WHAT CHANGED",
+  "kai.planChange.added_one": "1 new deck: {titles}",
+  "kai.planChange.added_other": "{count} new decks: {titles}",
+  "kai.planChange.harder_one": "1 deck is one step harder",
+  "kai.planChange.harder_other": "{count} decks are one step harder",
+  "kai.planChange.changed_one": "1 deck has other words",
+  "kai.planChange.changed_other": "{count} decks have other words",
+  "kai.planChange.removed": "Removed: {titles}",
+  "kai.planChange.kept": "Decks you already started did not change.",
+
   "deck.card.meta": "{level} · {n} WORDS",
   "deck.card.justNow": "JUST NOW",
   "deck.card.quoted": "“{title}”",

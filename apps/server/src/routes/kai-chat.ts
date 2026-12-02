@@ -55,8 +55,9 @@ const ChatSchema = z
   .object({
     messages: z.array(MessageSchema),
     options: z.array(z.string()),
-    choices: z.array(ChoiceSchema), // the same options, with translations
-    menu: z.array(ChoiceSchema), // what the chat offers when there are no options: change my plan, own deck, add a word, a question
+    // Always sent. Optional in the shape, so app code and tests written before V2 still fit.
+    choices: z.array(ChoiceSchema).optional(), // the same options, with translations
+    menu: z.array(ChoiceSchema).optional(), // what the chat offers when there are no options: change my plan, own deck, add a word, a question
     translationOn: z.boolean(),
     nativeLanguage: z.string().nullable(),
     hasMore: z.boolean().optional(), // true when older messages are left; left out when there are none
@@ -64,7 +65,7 @@ const ChatSchema = z
   .openapi('KaiChat');
 // userMessage is a union, not `.nullable()`: on a named schema that makes a type the app cannot use.
 const TurnSchema = z
-  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema), action: z.enum(['review']).nullable() })
+  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable() })
   .openapi('KaiTurn');
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.

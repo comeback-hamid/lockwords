@@ -1770,8 +1770,6 @@
         "required": [
           "messages",
           "options",
-          "choices",
-          "menu",
           "translationOn",
           "nativeLanguage"
         ]
@@ -2054,7 +2052,6 @@
           "userMessage",
           "messages",
           "options",
-          "choices",
           "action"
         ]
       },
