@@ -10,6 +10,8 @@ export const SPEECH_MODEL = 'gpt-audio-1.5';
 // One voice for every language: OpenAI's voices are not per language, and its docs name `marin` and `cedar` as the best.
 export const VOICE = 'marin';
 const SPEECH_TIMEOUT_MS = 30_000;
+// One word is a few kilobytes of MP3. A bigger answer is not one word (code review I3): it is not kept.
+export const MAX_SOUND_BYTES = 512 * 1024;
 
 // The model is a chat model, so it is told to only read. The user message is the word alone.
 export const speechPrompt = (language: string) => {
@@ -35,6 +37,8 @@ export const openaiSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch,
     if (typeof audio?.data !== 'string' || !audio.data) throw new Error('speech has no audio');
     // The model writes down what it said. Anything but the word (an answer, a greeting) is thrown away.
     if (typeof audio.transcript !== 'string' || !sameWords(audio.transcript, text)) throw new Error('speech said something else');
-    return Buffer.from(audio.data, 'base64');
+    const sound = Buffer.from(audio.data, 'base64');
+    if (sound.length > MAX_SOUND_BYTES) throw new Error('speech is too big');
+    return sound;
   },
 });

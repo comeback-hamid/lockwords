@@ -47,9 +47,9 @@ Checked and fine: stages and dates per swipe, the V1 names `easy` and `known`, t
 Checked and fine: Zod limits on every new body (words per day 5/10/15, ids are uuids, order max 200, answers 300 chars, Kai text 500); model output is cut and checked before it is saved (card content, checks, skeleton, plan changes); no model output reaches SQL, code or markup; no new log line prints a token, an email or profile text.
 | # | Finding | How bad | State |
 |---|---|---|---|
-| I1 | One model item over 60 characters fails a whole skeleton or plan change (the array is parsed whole). For a language with no template, two such answers fail the plan. | medium | Open. |
-| I2 | Quick-check options have no length cap; a non-string value fails the whole deck's preparation. | minor | Open. |
-| I3 | No size cap on a word sound before it is saved. | minor | Open. |
+| I1 | One model item over 60 characters fails a whole skeleton or plan change (the array is parsed whole). For a language with no template, two such answers fail the plan. | medium | Fixed: model answers use `ModelDeckSchema` (a bad item is left out, a too-long side text is dropped); template files stay strict. |
+| I2 | Quick-check options have no length cap; a non-string value fails the whole deck's preparation. | minor | Fixed: anything that is not text is empty; an option over 120 characters is left out. |
+| I3 | No size cap on a word sound before it is saved. | minor | Fixed: a sound over 512 KB is not kept. |
 
 ## 6. Migrations
 0016 to 0019: add-only, nullable or constant defaults, keys and indexes only on new empty tables. Safe on the live database.

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
 import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
-import { BANDS, ITEM_KINDS, SkeletonDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
+import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 
 // AI task: tailor a plan skeleton to one learner (docs/product.md 7.1 step 8, 7.7). One strong model call gets the
@@ -17,14 +17,17 @@ export type PlanTailor = {
   skeleton(input: SkeletonInput): Promise<unknown>; // no template for this language: { sentence, decks }
 };
 
+// A sentence that is too long is dropped (the plan gets the fallback sentence), never the whole answer.
+const sentenceSchema = z.string().trim().min(1).max(140).nullish().catch(null);
+const sentenceTranslationSchema = z.string().trim().max(240).nullish().catch(null);
 const AnswerSchema = z.object({
-  sentence: z.string().trim().min(1).max(140).nullish(),
-  sentenceTranslation: z.string().trim().max(240).nullish(), // the sentence in the learner's own language
-  firstDeck: SkeletonDeckSchema.nullish(),
+  sentence: sentenceSchema,
+  sentenceTranslation: sentenceTranslationSchema, // the sentence in the learner's own language
+  firstDeck: ModelDeckSchema.nullish(),
   order: z.array(z.number()).nullish(), // deck numbers of the template (from 1), in the new order; a number left out = that deck is dropped
   titleTranslations: z.array(z.string()).nullish(), // one per deck of the new plan, in order
 });
-export const SkeletonAnswerSchema = z.object({ sentence: z.string().trim().min(1).max(140).nullish(), sentenceTranslation: z.string().trim().max(240).nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
+export const SkeletonAnswerSchema = z.object({ sentence: sentenceSchema, sentenceTranslation: sentenceTranslationSchema, decks: z.array(ModelDeckSchema).min(1) });
 
 // The model may leave out a few decks ("no travel"), not most of the plan.
 const MIN_KEPT = 0.7;
