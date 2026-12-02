@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Fragment, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import type { ChatDeck, KaiTurnResult } from '@/api/client';
+import type { ChatDeck, KaiChoice, KaiTurnResult } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
@@ -20,6 +20,8 @@ import { WordCard } from '@/components/chat/word-card';
 import { LoadError } from '@/components/load-state';
 import { useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
+import { asChoices, CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS, optionLabel, pendingChange } from '@/new-words/plan-change';
+import { PlanChangeCard } from '@/new-words/plan-change-card';
 import { useDeckPictures } from '@/new-words/pictures';
 import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET_MS, REVIEW_DELAY_MS, SLEEP_MS, TOO_MANY, TOP_PX, typingMs, withDeckStatus, withLine, withOlder, type Line } from '@/new-words/chat';
 import { showReviewDot, useReviewDot } from '@/review/dot';
@@ -27,7 +29,8 @@ import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Kai's lines that still wait behind a typing bubble, and what comes after the last one.
 // keepOptions: a line the app adds by itself (making a deck failed) leaves the options as they are.
-type Coming = { lines: Line[]; options: string[]; action: 'review' | null; keepOptions?: boolean };
+// changeId: the turn started a plan change; after the last line the chat waits for it.
+type Coming = { lines: Line[]; options: KaiChoice[]; action: 'review' | null; keepOptions?: boolean; changeId?: string };
 const NONE: Coming = { lines: [], options: [], action: null };
 const KEEP_PLACE = { minIndexForVisible: 0 };
 let localId = 0;
@@ -36,6 +39,8 @@ const local = (from: Line['from'], text: string, tapped = false): Line => ({ id:
 
 // The Kai chat (V2: Figma K1). It opens full screen from the round Kai button on the Decks tab and closes with the X.
 // The chat itself is the V1 New words chat (Figma N1, N1b, N8): one ongoing chat, Kai's lines come from the server.
+// V2 (stream H): it opens with four options (K1), every option shows in one language only, and Kai can change the
+// plan (K5): the chat waits for the change, then Kai says what changed with a card and "Show my plan".
 export default function KaiChatScreen() {
   const t = useT();
   const router = useRouter();
@@ -45,7 +50,13 @@ export default function KaiChatScreen() {
   const [attempt, setAttempt] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
   const [coming, setComing] = useState<Coming>(NONE);
-  const [options, setOptions] = useState<string[]>([]);
+  const [options, setOptions] = useState<KaiChoice[]>([]);
+  // The four things the chat offers (K1). They show when the chat opens and Kai's newest line has no options of its own.
+  const [menu, setMenu] = useState<KaiChoice[]>([]);
+  const [menuOn, setMenuOn] = useState(true);
+  // A plan change that is running on the server: Kai works, nothing can be sent.
+  const [changing, setChanging] = useState<string | null>(null);
+  const toldChanges = useRef(new Set<string>());
   const [busy, setBusy] = useState(false); // waiting for the server
   const [greeting, setGreeting] = useState(false);
   const [failed, setFailed] = useState<string | null>(null); // the text of a turn that did not go through
@@ -97,8 +108,8 @@ export default function KaiChatScreen() {
   // Queues Kai's lines of a finished turn. False when there is nothing to show.
   const take = useCallback((result: KaiTurnResult) => {
     if (!result.ok || result.turn.messages.length === 0) return false;
-    const { messages, options: next, action } = result.turn;
-    setComing({ lines: messages, options: next, action });
+    const { messages, options: next, choices, action } = result.turn;
+    setComing({ lines: messages, options: asChoices(choices, next), action, changeId: messages.find((m) => m.planChange?.state === 'working')?.planChange?.id });
     return true;
   }, []);
 
@@ -157,7 +168,10 @@ export default function KaiChatScreen() {
   const open = useCallback(async () => {
     if (!quiet.current) return;
     quiet.current = false;
-    // First a deck that was left half way: still being made, or made while the learner was away.
+    // First a plan change that was left half way: still running, or over while the learner was away.
+    const change = pendingChange(shown.current, toldChanges.current);
+    if (change) return setChanging(change);
+    // Then a deck that was left half way: still being made, or made while the learner was away.
     const pending = pendingDeck(shown.current, told.current);
     if (pending?.status === 'generating') return void makeDeck(pending);
     if (pending && (await sayReady(pending.id, false))) return;
@@ -182,7 +196,8 @@ export default function KaiChatScreen() {
         if (!live) return;
         setLines(chat.messages);
         setHasMore(chat.hasMore === true);
-        setOptions(chat.options);
+        setOptions(asChoices(chat.choices, chat.options));
+        setMenu(chat.menu ?? []);
         startTranslation(chat.translationOn, chat.nativeLanguage);
         setLoad('ready');
       } catch {
@@ -240,7 +255,8 @@ export default function KaiChatScreen() {
       setComing((c) => ({ ...c, lines: rest }));
       if (rest.length === 0) {
         if (!coming.keepOptions) setOptions(coming.options);
-        if (coming.action !== 'review') quiet.current = true;
+        if (coming.changeId) setChanging(coming.changeId); // the turn is not over: Kai is changing the plan
+        else if (coming.action !== 'review') quiet.current = true;
       }
     }, typingMs(next.text));
     return () => clearTimeout(timer);
@@ -258,12 +274,54 @@ export default function KaiChatScreen() {
     return () => clearTimeout(timer);
   }, [leaving, router]);
 
-  const typing = busy || coming.lines.length > 0;
+  // Kai is changing the plan: ask the server how it is doing, then let Kai say what changed (once per change).
+  useEffect(() => {
+    if (!changing) return;
+    let live = true;
+    let misses = 0;
+    const started = Date.now();
+    const finish = async () => {
+      toldChanges.current.add(changing);
+      setBusy(true);
+      const result = await api.planChanged(changing);
+      if (!live) return;
+      setBusy(false);
+      setChanging(null);
+      if (!take(result)) return void (quiet.current = true);
+      if (result.ok && result.turn.messages.some((m) => m.planChanged?.state === 'done')) setCelebrate((n) => n + 1);
+      else fail();
+    };
+    const look = async () => {
+      let state: Awaited<ReturnType<typeof api.fetchPlanChange>> | null = null;
+      try {
+        state = await api.fetchPlanChange(changing);
+        misses = 0;
+      } catch {
+        misses++;
+      }
+      if (!live) return;
+      if (state === 'done' || state === 'failed') return void finish();
+      // Too long, or the server cannot be reached: the wait ends quietly. Kai speaks when the chat opens next.
+      if (misses >= CHANGE_MISSES || Date.now() - started > CHANGE_WAIT_MS) {
+        setChanging(null);
+        quiet.current = true;
+        return;
+      }
+      timer = setTimeout(() => void look(), CHANGE_POLL_MS);
+    };
+    let timer = setTimeout(() => void look(), 0);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [changing, take, fail]);
+
+  const typing = busy || coming.lines.length > 0 || changing !== null;
   // A new line at the bottom scrolls the chat down. Older messages joining at the top do not.
   const newest = lines.at(-1)?.id;
   useEffect(() => {
-    scrollChatToEnd(scroll, !typing && !making && options.length > 0);
-  }, [newest, typing, options, failed, making]);
+    scrollChatToEnd(scroll, !typing && !making && (options.length > 0 || (menuOn && menu.length > 0)));
+  }, [newest, typing, options, failed, making, menuOn, menu]);
 
   // The learner's turn and nothing happens: Kai waits after 20 seconds and sleeps after 2 minutes.
   // `moment` changes with anything that happens, and a rest only counts for the moment it started in.
@@ -319,6 +377,7 @@ export default function KaiChatScreen() {
     const mine = local('user', text, tapped);
     setLines((all) => [...all, mine]);
     setOptions([]);
+    setMenuOn(false);
     setFailed(null);
     setGreeting(false);
     setCelebrate(0);
@@ -363,9 +422,17 @@ export default function KaiChatScreen() {
 
   // Back to the Decks tab. A chat opened by a link has nothing behind it.
   const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/decks'));
+  // The options on screen: Kai's own, or the four of the menu. One line each, by the translation switch.
+  const offered = options.length ? options : menuOn ? menu : [];
+  function pick(label: string) {
+    const choice = offered.find((c) => optionLabel(c, translation.on) === label);
+    // "Show my plan": the chat closes and the Decks tab, which reads the plan again, shows.
+    if (choice?.action === 'show_plan') return close();
+    void send(label, true);
+  }
   const header = (
     <KaiHeader
-      pose={newWordsKaiState({ failed: oops, making: making !== null, waiting: busy, typing: coming.lines.length > 0, composerText, rest, celebrate: celebrate > 0, greeting })}
+      pose={newWordsKaiState({ failed: oops, making: making !== null, waiting: busy || changing !== null, typing: coming.lines.length > 0, composerText, rest, celebrate: celebrate > 0, greeting })}
       playKey={celebrate}
       progress={making ? madeWords / making.wordCount : undefined}
       icon="close"
@@ -442,7 +509,9 @@ export default function KaiChatScreen() {
             ) : (
               <ChatBubble from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
             )}
-            {l.word ? <WordCard word={l.word} onAdd={() => addWord(l.id)} /> : null}
+            {l.planChanged?.state === 'done' ? <PlanChangeCard card={l.planChanged} /> : null}
+            {/* The button names the deck as the Decks tab does: "Random words · December". */}
+            {l.word ? <WordCard word={l.word.addToLabel ? { ...l.word, addTo: l.word.addToLabel } : l.word} onAdd={() => addWord(l.id)} /> : null}
             {l.decks?.length ? (
               <DeckIdeas decks={l.decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
             ) : null}
@@ -450,7 +519,7 @@ export default function KaiChatScreen() {
         ))}
         {typing ? <TypingBubble /> : null}
         {failed ? <LoadError message={t('newWords.answerFailed')} onRetry={() => void send(failed)} /> : null}
-        <ReplyOptions options={typing || making ? [] : options} onPick={(o) => void send(o, true)} />
+        <ReplyOptions options={typing || making ? [] : offered.map((c) => optionLabel(c, translation.on))} onPick={pick} />
         </ScrollView>
         {loadingOlder ? (
           // Over the chat, not in it: the messages do not move while the page loads.
@@ -462,7 +531,7 @@ export default function KaiChatScreen() {
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
-        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('chat.composer.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
+        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.composer.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>
   );
