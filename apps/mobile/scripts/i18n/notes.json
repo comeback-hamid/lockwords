@@ -98,6 +98,9 @@
     "review.check.meaning": "Label over a quick check: the learner picks the right meaning of a word.",
     "review.check.tapOn": "Hint after an answer: tap anywhere to go to the next card.",
     "review.check.goOn": "Screen reader name: go to the next card.",
-    "review.tutorial.waits": "Small line in the tutorial: Kai waits until the learner does the gesture."
+    "review.tutorial.waits": "Small line in the tutorial: Kai waits until the learner does the gesture.",
+    "kai.planChange": "A small card in the chat with Kai, the tutor. It lists what Kai changed in the learner's plan of decks. {titles} is a list of deck names in the language being learned; keep it at the end.",
+    "kai.planChange.title": "The card's small heading, in capital letters where the language has them.",
+    "kai.composer.placeholder": "Gray hint in the text box of the chat with Kai. Kai is a name: keep it."
   }
 }

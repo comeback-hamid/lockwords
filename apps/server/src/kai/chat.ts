@@ -1,13 +1,21 @@
+import { z } from 'zod';
+
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import type { Profile } from '../onboarding/profile.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
+import type { PlanChanges } from './plan-change.js';
+import { afterChangeChoices, MENU, toCard, toChoices, type Choice, type PlanChangedCard, type PlanEvent } from './abilities/plan.js';
 import { deckNote, NO_DECK_FACTS, plannedDeck, readyEvent, withPlanSize, type ChatDeck, type DeckEvent, type DeckFacts, type DeckIdea } from './abilities/decks.js';
 
 // One turn of the New words chat: check the limits, tell Kai what it knows, save what it said.
 
-export type KaiMessage = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; options: string[]; opening: boolean; createdAt: Date; word?: KaiMessageWord; decks?: ChatDeck[] }; // word: a word card, decks: the deck cards under this line
+export type KaiMessage = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; options: string[]; opening: boolean; createdAt: Date; word?: KaiMessageWord; decks?: ChatDeck[];
+  choices?: Choice[]; // the options with their text in the learner's language; left out = `options` as they are
+  planChange?: { id: string; state: 'working' | 'done' | 'failed'; told: boolean }; // this line started a plan change; told = Kai already said how it ended
+  planChanged?: PlanChangedCard; // this line says a plan change ended: the "What changed" card
+}; // word: a word card, decks: the deck cards under this line
 export type KaiFacts = {
   name: string | null;
   translationOn: boolean | null; // null = the learner never chose
@@ -19,6 +27,9 @@ export type KaiTurnToSave = { user: string | null; kai: { text: string; translat
   decks?: { ideas: DeckIdea[]; cefr: string }; // saved as proposed decks and linked to Kai's last line
   picturesDeckId?: string; // this turn tells the learner that this deck's pictures are done (or failed); saved once per deck
   readyDeckId?: string; // this turn tells the learner that this deck is ready; saved once per deck (a second one saves nothing)
+  choices?: Choice[]; // the options of Kai's last line, with translations
+  planChange?: { request: string }; // this turn starts a plan change: the row is made and linked to Kai's last line
+  planChangedId?: string; // this turn tells the learner how this plan change ended; saved once per change, on Kai's first line
 };
 export type KaiStore = {
   messages(userId: string, limit: number): Promise<KaiMessage[]>; // the newest `limit`, oldest first
@@ -30,6 +41,8 @@ export type KaiStore = {
   setTranslation(userId: string, on: boolean): Promise<boolean>; // false = no profile
   saidReady?(userId: string, deckId: string): Promise<boolean>; // Kai already told the learner this deck is ready
   saidPictures?(userId: string, deckId: string): Promise<boolean>; // Kai already told the learner this deck's pictures are done
+  saidChanged?(userId: string, changeId: string): Promise<boolean>; // Kai already told the learner how this plan change ended
+  menu?(userId: string): Promise<Choice[] | null>; // the four options of Kai's newest opening, as Kai wrote them
   // All of it or nothing. One turn at a time per user. An opening is not saved when another one was saved in the last 12 hours
   // (two requests at once): the answer then has no messages.
   addTurn(userId: string, turn: KaiTurnToSave, now: Date): Promise<{ userMessage: KaiMessage | null; messages: KaiMessage[] }>;
@@ -50,22 +63,24 @@ export function nextNotes(existing: readonly string[], incoming: readonly string
   return { add, drop: Math.max(0, existing.length + add.length - MAX_NOTES) };
 }
 
-// The learner's own choice wins. With none: on for A1 and A2, off from B1. No CEFR yet: follow the level from onboarding.
+// The learner's own choice wins. With none: on for A0 and A1, off from A2 (V2, docs/product.md 7.6).
+// No CEFR yet: on for Brand new and Beginner.
 export function defaultTranslationOn(saved: boolean | null, cefr: string | null, level: Profile['level']): boolean {
   if (saved !== null) return saved;
-  if (cefr) return /^A[12]/.test(cefr);
-  return level === 'brand_new' || level === 'beginner' || level === 'some_basics';
+  if (level === 'brand_new') return true;
+  if (cefr) return /^A[01]/.test(cefr);
+  return level === 'beginner';
 }
 
 // The profile keeps a code ("es") for a listed language and the typed name for any other. Kai is told the name.
 const languageName = (saved: string) => listedLanguage(saved)?.name ?? saved;
 
 export type TurnResult =
-  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; action: 'review' | null }
-  | { ok: false; error: 'no_profile' | 'too_many_messages' | 'kai_unavailable' | 'not_found' | 'deck_not_ready' };
+  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null }
+  | { ok: false; error: 'no_profile' | 'too_many_messages' | 'kai_unavailable' | 'not_found' | 'deck_not_ready' | 'change_not_ready' };
 
-type Deps = { kai: KaiStore; profiles: ProfilesStore; kaiChat: KaiChat; decks?: DecksStore; plans?: PlanStore };
-const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options: [], action: null };
+type Deps = { kai: KaiStore; profiles: ProfilesStore; kaiChat: KaiChat; decks?: DecksStore; plans?: PlanStore; planChanges?: PlanChanges };
+const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options: [], choices: [], action: null };
 
 // The model's answer, checked. A wrong shape is asked for once more; a thrown call is not.
 // Both tries share one limit of 20 seconds, so a turn never takes longer than that.
@@ -79,15 +94,27 @@ async function ask(kaiChat: KaiChat, ctx: KaiContext): Promise<KaiAnswer | null>
 }
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
-export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent, now: Date): Promise<TurnResult> {
+export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date): Promise<TurnResult> {
   const profile = await deps.profiles.get(userId);
   if (!profile) return { ok: false, error: 'no_profile' };
   const opening = input === null;
-  const event = typeof input === 'object' && input !== null ? input : null;
+  const anyEvent = typeof input === 'object' && input !== null ? input : null;
+  const event = anyEvent && anyEvent.event !== 'plan_changed' ? anyEvent : null; // a deck event
   const text = typeof input === 'string' ? input : null;
   const ready = event ? await readyEvent(deps, userId, event.deckId, event.event) : null;
   if (ready === 'said') return NOTHING;
   if (typeof ready === 'string') return { ok: false, error: ready };
+  // "The plan change ended": the change must be the caller's and over, and Kai speaks about it once.
+  let changed: PlanChangedCard | null = null;
+  let changedId: string | undefined;
+  if (anyEvent?.event === 'plan_changed') {
+    const change = z.uuid().safeParse(anyEvent.changeId).success ? await deps.planChanges?.get(userId, anyEvent.changeId) : null;
+    if (!change) return { ok: false, error: 'not_found' };
+    if (change.state === 'working') return { ok: false, error: 'change_not_ready' };
+    if (await deps.kai.saidChanged?.(userId, change.id)) return NOTHING;
+    changed = toCard(change.state, change.summary);
+    changedId = change.id;
+  }
 
   if (opening) {
     const last = await deps.kai.lastOpeningAt(userId);
@@ -96,7 +123,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     return { ok: false, error: 'too_many_messages' };
   }
 
-  const [history, notes, facts, plan] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now), text !== null && deps.plans ? deps.plans.get(userId) : null]);
+  const [history, notes, facts, plan, planFacts] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null]);
   const planDeck = text !== null && plan ? plannedDeck(text, plan.items) : null;
   const ctx: KaiContext = {
     name: facts.name,
@@ -116,6 +143,8 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     decks: facts.decks ?? NO_DECK_FACTS,
     ...(planDeck ? { planDeck } : {}),
     ...(ready ? { event: { deckReady: ready } } : {}),
+    ...(changed ? { event: { planChanged: changed } } : {}),
+    plan: planFacts,
   };
 
   let answer: KaiAnswer | null;
@@ -126,24 +155,39 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   }
   if (!answer) return { ok: false, error: 'kai_unavailable' };
 
-  // Deck ideas come only after the learner said yes (never with the first hello) and never with "your deck is ready".
-  const ideas = ctx.firstVisit || event ? undefined : withPlanSize(answer.decks, ctx.planDeck);
+  const quiet = event !== null || changed !== null; // Kai speaks about something that happened: no deck ideas, no word card, no Review
+  // Deck ideas never come with the hello, and never with "your deck is ready" or "I changed your plan".
+  const ideas = opening || quiet ? undefined : withPlanSize(answer.decks, ctx.planDeck);
+  // The options: the opening has its four, the end of a change its two, every other line what Kai gave.
+  const choices = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
+  const options = choices.map((c) => c.text);
+  // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time.
+  const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working ? answer.planChange : undefined;
   const saved = await deps.kai.addTurn(
     userId,
-    { user: text, kai: answer.lines, options: answer.options, opening, notes: nextNotes(notes, answer.remember), word: event ? null : answer.word, ...(ideas ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}), ...(event ? (event.event === 'deck_pictures' ? { picturesDeckId: event.deckId } : { readyDeckId: event.deckId }) : {}) },
+    {
+      user: text, kai: answer.lines, options, choices, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word,
+      ...(ideas && !request ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}),
+      ...(event ? (event.event === 'deck_pictures' ? { picturesDeckId: event.deckId } : { readyDeckId: event.deckId }) : {}),
+      ...(request ? { planChange: { request } } : {}),
+      ...(changedId ? { planChangedId: changedId } : {}),
+    },
     now,
   );
-  if ((opening || event) && saved.messages.length === 0) return NOTHING; // another request opened, or said "ready", first
-  return { ok: true, ...saved, options: answer.options, action: event ? null : answer.action };
+  if ((opening || quiet) && saved.messages.length === 0) return NOTHING; // another request opened, or said it, first
+  const started = saved.messages.find((m) => m.planChange)?.planChange?.id;
+  if (started) await deps.planChanges?.start(started).catch(() => {});
+  return { ok: true, ...saved, options, choices, action: quiet || request ? null : answer.action };
 }
 
 // The newest 50 messages, or with `before` (a message id) the 50 just before that one. Null: `before` is not a message of this user.
 // One more than a page is read, so the answer can say if older messages are left.
 export async function readChat(deps: Pick<Deps, 'kai' | 'profiles'>, userId: string, now: Date, before?: string) {
-  const [found, facts, profile] = await Promise.all([
+  const [found, facts, profile, menu] = await Promise.all([
     before === undefined ? deps.kai.messages(userId, SHOWN_MESSAGES + 1) : (deps.kai.older?.(userId, before, SHOWN_MESSAGES + 1) ?? null),
     deps.kai.facts(userId, now),
     deps.profiles.get(userId),
+    before === undefined ? (deps.kai.menu?.(userId) ?? null) : null,
   ]);
   if (!found) return null;
   const messages = found.slice(-SHOWN_MESSAGES);
@@ -152,6 +196,9 @@ export async function readChat(deps: Pick<Deps, 'kai' | 'profiles'>, userId: str
     messages,
     hasMore: found.length > SHOWN_MESSAGES,
     options: before === undefined && last?.from === 'kai' ? last.options : [], // the options belong to the newest line only
+    choices: before === undefined && last?.from === 'kai' ? (last.choices ?? last.options.map((text) => ({ text, translation: null, action: null }))) : [],
+    // What the chat offers when Kai's newest line has no options (Figma K1): as Kai last wrote them, or in English.
+    menu: before === undefined ? (menu ?? MENU.map((text) => ({ text, translation: null, action: null }))) : [],
     translationOn: defaultTranslationOn(facts.translationOn, profile?.cefr ?? null, profile?.level ?? 'beginner'),
     nativeLanguage: profile?.nativeLanguage ?? null, // the translation button shows its code ("EN")
   };

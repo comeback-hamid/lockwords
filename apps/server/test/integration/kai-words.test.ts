@@ -72,7 +72,7 @@ test('how do I say: the word is saved with the last Kai line, with addTo and add
   const { me } = await learner();
   now = new Date(now.getTime() + 1000);
   const turn = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { text: 'How do I say "to go" for food?' }));
-  expect(turn.messages.at(-1)!.word).toEqual({ word: 'para llevar', translation: 'to go (takeaway)', example: 'Un café **para llevar**, por favor.', exampleTranslation: 'A coffee to go, please.', addTo: 'Random Words 1', added: false, already: false });
+  expect(turn.messages.at(-1)!.word).toEqual({ word: 'para llevar', translation: 'to go (takeaway)', example: 'Un café **para llevar**, por favor.', exampleTranslation: 'A coffee to go, please.', addTo: 'Random Words 1', addToLabel: expect.stringMatching(/^Random words · \w+/), added: false, already: false });
   expect('word' in turn.userMessage!).toBe(false);
   const chat = await json<{ messages: Message[] }>(me('/v1/kai/chat'));
   expect(chat.messages.at(-1)).toEqual(turn.messages.at(-1));
@@ -105,7 +105,7 @@ test('first word: "Random Words 1" is made with that one card; adding the same m
   const res = await add(message.id);
   expect(res.status).toBe(200);
   const first = (await res.json()) as Added;
-  expect(first).toEqual({ deckId: expect.any(String), deckTitle: 'Random Words 1', count: 1, already: false });
+  expect(first).toEqual({ deckId: expect.any(String), deckTitle: 'Random Words 1', deckLabel: expect.stringMatching(/^Random words · \w+/), count: 1, already: false });
   expect(await randomDecks(sub)).toEqual([{ id: first.deckId, title: 'Random Words 1', kind: 'random', status: 'ready', cefr: 'A2', n: 1 }]);
 
   // Read it like any deck: kind, title, the real number of words, a normal new card with a plain example.
@@ -140,7 +140,7 @@ test('already known: a word the user has in another deck (capital letters ignore
   const known = topic.cards[0]!.word;
   const message = await ask(known.toUpperCase());
   const result = await json<Added>(add(message.id));
-  expect(result).toEqual({ deckId: made.id, deckTitle: topic.title, count: 10, already: true });
+  expect(result).toEqual({ deckId: made.id, deckTitle: topic.title, deckLabel: topic.title, count: 10, already: true });
   expect(await randomDecks(sub)).toEqual([]);
   const chat = await json<{ messages: Message[] }>(me('/v1/kai/chat'));
   expect(chat.messages.at(-1)!.word).toMatchObject({ added: false, already: true });

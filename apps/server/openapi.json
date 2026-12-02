@@ -1742,6 +1742,18 @@
               "type": "string"
             }
           },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiChoice"
+            }
+          },
+          "menu": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiChoice"
+            }
+          },
           "translationOn": {
             "type": "boolean"
           },
@@ -1795,6 +1807,67 @@
             "items": {
               "$ref": "#/components/schemas/KaiChatDeck"
             }
+          },
+          "planChange": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "working",
+                  "done",
+                  "failed"
+                ]
+              },
+              "told": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "state",
+              "told"
+            ]
+          },
+          "planChanged": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "done",
+                  "failed"
+                ]
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "harder": {
+                "type": "integer"
+              },
+              "changed": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "state",
+              "added",
+              "harder",
+              "changed",
+              "removed"
+            ]
           }
         },
         "required": [
@@ -1821,6 +1894,9 @@
             "type": "string"
           },
           "addTo": {
+            "type": "string"
+          },
+          "addToLabel": {
             "type": "string"
           },
           "added": {
@@ -1887,6 +1963,35 @@
           "current"
         ]
       },
+      "KaiChoice": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "show_plan",
+              null
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "translation",
+          "action"
+        ]
+      },
       "KaiNotFound": {
         "type": "object",
         "properties": {
@@ -1924,6 +2029,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiChoice"
             }
           },
           "action": {
@@ -2000,6 +2111,20 @@
           "error"
         ]
       },
+      "KaiChangeNotReady": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "change_not_ready"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "KaiTooManyMessages": {
         "type": "object",
         "properties": {
@@ -2032,15 +2157,41 @@
             "type": "string",
             "enum": [
               "deck_ready",
-              "deck_pictures"
+              "deck_pictures",
+              "plan_changed"
             ]
           },
           "deckId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "changeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         }
+      },
+      "KaiPlanChange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "working",
+              "done",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ]
       },
       "KaiTranslation": {
         "type": "object",
@@ -2060,6 +2211,9 @@
             "type": "string"
           },
           "deckTitle": {
+            "type": "string"
+          },
+          "deckLabel": {
             "type": "string"
           },
           "count": {
@@ -4538,7 +4692,7 @@
             }
           },
           "404": {
-            "description": "The event names a deck that is not the caller’s",
+            "description": "The event names a deck or a plan change that is not the caller’s",
             "content": {
               "application/json": {
                 "schema": {
@@ -4548,7 +4702,7 @@
             }
           },
           "409": {
-            "description": "The user has no profile yet; or the event names a deck that is not ready",
+            "description": "The user has no profile yet; or the event names a deck that is not ready, or a plan change that is still running",
             "content": {
               "application/json": {
                 "schema": {
@@ -4558,6 +4712,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/KaiDeckNotReady"
+                    },
+                    {
+                      "$ref": "#/components/schemas/KaiChangeNotReady"
                     }
                   ]
                 }
@@ -4580,6 +4737,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KaiUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/plan-changes/{id}": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How the plan change is doing. The app asks every 2 seconds, then sends the `plan_changed` event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiPlanChange"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such plan change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNotFound"
                 }
               }
             }

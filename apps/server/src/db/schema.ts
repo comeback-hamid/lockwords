@@ -186,7 +186,11 @@ export const kaiMessages = pgTable(
     picturesDeckId: uuid('pictures_deck_id'), // set on Kai's "the pictures are ready" line, so Kai says it once per deck
     readyDeckId: uuid('ready_deck_id'), // set on Kai's "your deck is ready" line, so Kai says it once per deck
     // A word card on Kai's last line of a turn, and what adding it gave (src/decks/random-words.ts).
-    word: jsonb('word').$type<{ word: string; translation: string; example: string; exampleTranslation: string; result?: { deckId: string; deckTitle: string; count: number; already: boolean } }>(),
+    word: jsonb('word').$type<{ word: string; translation: string; example: string; exampleTranslation: string; result?: { deckId: string; deckTitle: string; deckLabel?: string; count: number; already: boolean } }>(),
+    // V2 (stream H). choices: the tap options with their text in the learner's own language and what a tap does; null = `options` only.
+    choices: jsonb('choices').$type<{ text: string; translation: string | null; action: 'show_plan' | null }[]>(),
+    planChangeId: uuid('plan_change_id'), // set on Kai's "I am changing your plan" line: the change it started
+    planChangedId: uuid('plan_changed_id'), // set on Kai's "I changed your plan" line (it shows the card), so Kai says it once per change
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('kai_messages_user_time').on(t.userId, t.createdAt)],
@@ -241,6 +245,23 @@ export const plans = pgTable('plans', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// V2 (stream H): a plan change the learner asked Kai for (src/kai/plan-change.ts). One runs at a time per learner.
+export const planChanges = pgTable(
+  'plan_changes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    request: text('request').notNull(), // what the learner wants, in Kai's words
+    state: text('state').notNull().default('working'), // 'working' | 'done' | 'failed'
+    summary: jsonb('summary').$type<{ added: string[]; harder: string[]; changed: string[]; removed: string[] }>(), // deck titles, when done
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('plan_changes_user_time').on(t.userId, t.createdAt)],
+);
 
 // V2: quick checks, two per prepared card (src/llm/quick-checks.ts). The round and the answers are stream B2.
 export const quickChecks = pgTable(

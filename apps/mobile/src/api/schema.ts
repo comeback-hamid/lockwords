@@ -2071,7 +2071,7 @@ export interface paths {
                         "application/json": components["schemas"]["Unauthorized"];
                     };
                 };
-                /** @description The event names a deck that is not the caller’s */
+                /** @description The event names a deck or a plan change that is not the caller’s */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2080,13 +2080,13 @@ export interface paths {
                         "application/json": components["schemas"]["KaiDeckNotFound"];
                     };
                 };
-                /** @description The user has no profile yet; or the event names a deck that is not ready */
+                /** @description The user has no profile yet; or the event names a deck that is not ready, or a plan change that is still running */
                 409: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["KaiNoProfile"] | components["schemas"]["KaiDeckNotReady"];
+                        "application/json": components["schemas"]["KaiNoProfile"] | components["schemas"]["KaiDeckNotReady"] | components["schemas"]["KaiChangeNotReady"];
                     };
                 };
                 /** @description More than 200 messages in 24 hours */
@@ -2109,6 +2109,61 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/plan-changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How the plan change is doing. The app asks every 2 seconds, then sends the `plan_changed` event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiPlanChange"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such plan change */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNotFound"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3171,6 +3226,8 @@ export interface components {
         KaiChat: {
             messages: components["schemas"]["KaiMessage"][];
             options: string[];
+            choices?: components["schemas"]["KaiChoice"][];
+            menu?: components["schemas"]["KaiChoice"][];
             translationOn: boolean;
             nativeLanguage: string | null;
             hasMore?: boolean;
@@ -3184,6 +3241,20 @@ export interface components {
             createdAt: string;
             word?: components["schemas"]["KaiWord"];
             decks?: components["schemas"]["KaiChatDeck"][];
+            planChange?: {
+                id: string;
+                /** @enum {string} */
+                state: "working" | "done" | "failed";
+                told: boolean;
+            };
+            planChanged?: {
+                /** @enum {string} */
+                state: "done" | "failed";
+                added: string[];
+                harder: number;
+                changed: number;
+                removed: string[];
+            };
         };
         KaiWord: {
             word: string;
@@ -3191,6 +3262,7 @@ export interface components {
             example: string;
             exampleTranslation: string;
             addTo: string;
+            addToLabel?: string;
             added: boolean;
             already: boolean;
         };
@@ -3205,6 +3277,12 @@ export interface components {
             status: "proposed" | "generating" | "ready";
             current: boolean;
         };
+        KaiChoice: {
+            text: string;
+            translation: string | null;
+            /** @enum {string|null} */
+            action: "show_plan" | null;
+        };
         KaiNotFound: {
             /** @enum {string} */
             error: "not_found";
@@ -3213,6 +3291,7 @@ export interface components {
             userMessage: components["schemas"]["KaiMessage"] | null;
             messages: components["schemas"]["KaiMessage"][];
             options: string[];
+            choices?: components["schemas"]["KaiChoice"][];
             /** @enum {string|null} */
             action: "review" | null;
         };
@@ -3232,6 +3311,10 @@ export interface components {
             /** @enum {string} */
             error: "deck_not_ready";
         };
+        KaiChangeNotReady: {
+            /** @enum {string} */
+            error: "change_not_ready";
+        };
         KaiTooManyMessages: {
             /** @enum {string} */
             error: "too_many_messages";
@@ -3241,8 +3324,14 @@ export interface components {
             /** @enum {boolean} */
             open?: true;
             /** @enum {string} */
-            event?: "deck_ready" | "deck_pictures";
+            event?: "deck_ready" | "deck_pictures" | "plan_changed";
             deckId?: string;
+            changeId?: string;
+        };
+        KaiPlanChange: {
+            id: string;
+            /** @enum {string} */
+            state: "working" | "done" | "failed";
         };
         KaiTranslation: {
             translationOn: boolean;
@@ -3250,6 +3339,7 @@ export interface components {
         KaiAddedWord: {
             deckId: string;
             deckTitle: string;
+            deckLabel?: string;
             count: number;
             already: boolean;
         };

@@ -5,6 +5,7 @@ import type { AuthUser } from '../auth.js';
 import type { RandomWordsStore } from '../decks/random-words.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
 import { kaiTurn, readChat, type KaiMessage, type KaiStore } from '../kai/chat.js';
+import type { PlanChanges } from '../kai/plan-change.js';
 import type { KaiChat } from '../llm/kai-chat.js';
 import type { VoiceJobs } from '../voice/jobs.js';
 import { UnauthorizedSchema } from './me.js';
@@ -19,17 +20,21 @@ const TooMany = error('too_many_messages', 'KaiTooManyMessages');
 const Unavailable = error('kai_unavailable', 'KaiUnavailable');
 const DeckNotFound = error('not_found', 'KaiDeckNotFound');
 const NotReady = error('deck_not_ready', 'KaiDeckNotReady');
+const ChangeNotReady = error('change_not_ready', 'KaiChangeNotReady');
 const unauthorized = { 401: json(UnauthorizedSchema, 'No valid login token') };
 const security = [{ bearer: [] }];
 
 // A word card on a Kai message: the word, the Random Words deck that takes it now (or took it), and what happened to it.
 const WordSchema = z
-  .object({ word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), addTo: z.string(), added: z.boolean(), already: z.boolean() })
+  .object({ word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), addTo: z.string(), addToLabel: z.string().optional(), added: z.boolean(), already: z.boolean() })
   .openapi('KaiWord');
 // A deck card under a Kai line. `status` is the deck's status now; `current` is true only for the newest line that has decks.
 const ChatDeckSchema = z
   .object({ id: z.string(), title: z.string(), titleTranslation: z.string().nullable(), reason: z.string(), cefr: z.string(), wordCount: z.number().int(), status: z.enum(['proposed', 'generating', 'ready']), current: z.boolean() })
   .openapi('KaiChatDeck');
+// A tap option: its text in the learned language, in the learner's own language (null = none), and what a tap does besides sending it.
+const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable() }).openapi('KaiChoice');
+const ChangeState = z.enum(['working', 'done', 'failed']);
 const MessageSchema = z
   .object({
     id: z.string(),
@@ -39,15 +44,20 @@ const MessageSchema = z
     createdAt: z.string(),
     word: WordSchema.optional(), // left out when the line has no word card
     decks: z.array(ChatDeckSchema).optional(), // left out when the line has no deck cards (most lines)
+    planChange: z.object({ id: z.string(), state: ChangeState, told: z.boolean() }).optional(), // this line started a plan change
+    planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()) }).optional(), // the "What changed" card
   })
   .openapi('KaiMessage');
 const NotFound = error('not_found', 'KaiNotFound');
 const NoWord = error('no_word', 'KaiNoWord');
-const AddedWordSchema = z.object({ deckId: z.string(), deckTitle: z.string(), count: z.number().int(), already: z.boolean() }).openapi('KaiAddedWord');
+const AddedWordSchema = z.object({ deckId: z.string(), deckTitle: z.string(), deckLabel: z.string().optional(), count: z.number().int(), already: z.boolean() }).openapi('KaiAddedWord');
 const ChatSchema = z
   .object({
     messages: z.array(MessageSchema),
     options: z.array(z.string()),
+    // Always sent. Optional in the shape, so app code and tests written before V2 still fit.
+    choices: z.array(ChoiceSchema).optional(), // the same options, with translations
+    menu: z.array(ChoiceSchema).optional(), // what the chat offers when there are no options: change my plan, own deck, add a word, a question
     translationOn: z.boolean(),
     nativeLanguage: z.string().nullable(),
     hasMore: z.boolean().optional(), // true when older messages are left; left out when there are none
@@ -55,14 +65,15 @@ const ChatSchema = z
   .openapi('KaiChat');
 // userMessage is a union, not `.nullable()`: on a named schema that makes a type the app cannot use.
 const TurnSchema = z
-  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), action: z.enum(['review']).nullable() })
+  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable() })
   .openapi('KaiTurn');
-// Exactly one of: the learner's text, `open` for Kai's opening, or an event with its deck: "deck_ready" (the words are made)
-// or "deck_pictures" (the deck's picture run ended).
+// Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
+// "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
 const TurnBody = z
-  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures']).optional(), deckId: z.string().min(1).max(64).optional() })
+  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional() })
   .refine((b) => [b.text, b.open, b.event].filter((v) => v !== undefined).length === 1, 'send one of text, open or event')
-  .refine((b) => (b.event === undefined) === (b.deckId === undefined), 'deckId comes with event')
+  .refine((b) => (b.event === 'plan_changed') === (b.changeId !== undefined), 'changeId comes with plan_changed')
+  .refine((b) => (b.event === 'deck_ready' || b.event === 'deck_pictures') === (b.deckId !== undefined), 'deckId comes with a deck event')
   .openapi('KaiTurnRequest');
 
 // `before` is a message id: the answer is the page just before that message.
@@ -85,8 +96,8 @@ const postTurn = createRoute({
   responses: {
     200: json(TurnSchema, "Kai's new lines"),
     400: json(BadRequest, 'The request is not valid'),
-    404: json(DeckNotFound, 'The event names a deck that is not the caller’s'),
-    409: json(z.union([NoProfile, NotReady]), 'The user has no profile yet; or the event names a deck that is not ready'),
+    404: json(DeckNotFound, 'The event names a deck or a plan change that is not the caller’s'),
+    409: json(z.union([NoProfile, NotReady, ChangeNotReady]), 'The user has no profile yet; or the event names a deck that is not ready, or a plan change that is still running'),
     429: json(TooMany, 'More than 200 messages in 24 hours'),
     502: json(Unavailable, 'The AI call failed; nothing was saved'),
     ...unauthorized,
@@ -117,9 +128,21 @@ const postAddWord = createRoute({
   },
 });
 
-const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}) });
+const getChange = createRoute({
+  method: 'get',
+  path: '/kai/plan-changes/{id}',
+  security,
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: json(z.object({ id: z.string(), state: ChangeState }).openapi('KaiPlanChange'), 'How the plan change is doing. The app asks every 2 seconds, then sends the `plan_changed` event'),
+    404: json(NotFound, 'No such plan change'),
+    ...unauthorized,
+  },
+});
 
-type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs };
+const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}) });
+
+type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges };
 
 export function kaiChatRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -127,7 +150,7 @@ export function kaiChatRoutes(deps: Deps) {
     if (!dep) throw new Error(`${key} is not set`);
     return dep as NonNullable<Deps[K]>;
   };
-  const all = () => ({ kai: need('kai'), profiles: need('profiles'), kaiChat: need('kaiChat'), decks: deps.decks, plans: deps.plans });
+  const all = () => ({ kai: need('kai'), profiles: need('profiles'), kaiChat: need('kaiChat'), decks: deps.decks, plans: deps.plans, planChanges: deps.planChanges });
   const now = () => (deps.kaiNow ? deps.kaiNow() : new Date());
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
@@ -143,15 +166,22 @@ export function kaiChatRoutes(deps: Deps) {
     })
     .openapi(postTurn, async (c) => {
       const body = c.req.valid('json');
-      const input = body.event && body.deckId ? { event: body.event, deckId: body.deckId } : (body.text ?? null);
+      const input =
+        body.event === 'plan_changed' ? { event: body.event, changeId: body.changeId ?? '' } : body.event && body.deckId ? { event: body.event, deckId: body.deckId } : (body.text ?? null);
       const result = await kaiTurn(all(), c.get('user').id, input, now());
       if (!result.ok) {
         if (result.error === 'not_found') return c.json({ error: result.error }, 404);
-        if (result.error === 'no_profile' || result.error === 'deck_not_ready') return c.json({ error: result.error }, 409);
+        if (result.error === 'no_profile' || result.error === 'deck_not_ready' || result.error === 'change_not_ready') return c.json({ error: result.error }, 409);
         if (result.error === 'too_many_messages') return c.json({ error: result.error }, 429);
         return c.json({ error: result.error }, 502);
       }
-      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, action: result.action }, 200);
+      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action }, 200);
+    })
+    .openapi(getChange, async (c) => {
+      const { id } = c.req.valid('param');
+      const change = z.uuid().safeParse(id).success ? await deps.planChanges?.get(c.get('user').id, id) : null;
+      if (!change) return c.json({ error: 'not_found' as const }, 404);
+      return c.json({ id: change.id, state: change.state }, 200);
     })
     .openapi(putTranslation, async (c) => {
       const { on } = c.req.valid('json');
