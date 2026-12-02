@@ -13,6 +13,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useBlockBack } from '@/platform/back';
+import { rightAnswerMs } from '@/review/check-timing';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
@@ -30,8 +31,6 @@ import { card as cardTokens, colors, layout, lift, radius, space, type } from '@
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
-// A right quick-check answer shows for this long, then the next item comes by itself.
-const RIGHT_MS = process.env.NODE_ENV === 'test' ? 50 : 900;
 
 // `picked`: a quick check's answer, kept with the copy that leaves so its marks stay while it flies off.
 type Leaving = { key: string; item: RoundItem; flipped: boolean; picked: number | null; sentOff: Direction | null };
@@ -227,7 +226,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     sendCheck(it, choice);
     // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.
-    if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), RIGHT_MS));
+    if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), rightAnswerMs()));
   };
   // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
   // swiped in this round, as in the first round, where the checks are extra items). A skip is not a step for Undo.
