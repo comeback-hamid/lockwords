@@ -1,0 +1,63 @@
+// The order rules of a learner's plan. Pure functions over the learner's decks (src/db/plan.ts reads them).
+export type PlanCard = { stage: number; known: boolean; reviewed: boolean };
+export type PlanRow = {
+  id: string;
+  title: string;
+  titleTranslation: string | null;
+  kind: 'plan' | 'own' | 'random';
+  state: 'skeleton' | 'preparing' | 'ready';
+  position: number | null;
+  createdAt: Date;
+  pictureId: string | null;
+  cards: PlanCard[];
+};
+
+export const isStarted = (d: PlanRow) => d.cards.some((c) => c.reviewed);
+// Every word was met at least once (or marked Too easy): the learner is done with this deck's new words.
+export const isFinished = (d: PlanRow) => d.cards.length > 0 && d.cards.every((c) => c.stage > 0 || c.known);
+
+const byAge = (a: PlanRow, b: PlanRow) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id);
+// The plan's own order: decks with a place, then decks that have none yet.
+export const placed = (rows: PlanRow[]) =>
+  rows.filter((d) => d.kind !== 'random').sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity) || byAge(a, b));
+// What the Decks tab shows: single-word decks first, then the plan.
+export const listed = (rows: PlanRow[]) => [...rows.filter((d) => d.kind === 'random').sort(byAge), ...placed(rows)];
+
+// The deck the learner's new words come from now: the first one in the plan that still has a new word.
+export const deckInUse = (rows: PlanRow[]) => placed(rows).find((d) => !isFinished(d)) ?? null;
+
+// Only the deck in use and the next two are kept ready (docs/product.md 7.2). These are the ones still to prepare.
+export const KEPT_READY = 2;
+export function toPrepare(rows: PlanRow[]): PlanRow[] {
+  const open = placed(rows).filter((d) => !isFinished(d));
+  return open.slice(0, 1 + KEPT_READY).filter((d) => d.kind === 'plan' && d.state === 'skeleton');
+}
+
+// Where a new own deck goes: right after the deck in use (first when there is none).
+export function placeAfterInUse(rows: PlanRow[], ownIds: string[]): string[] {
+  const order = placed(rows).filter((d) => d.position != null && !ownIds.includes(d.id)).map((d) => d.id);
+  const inUse = deckInUse(rows.filter((d) => !ownIds.includes(d.id)));
+  const at = inUse ? order.indexOf(inUse.id) + 1 : 0;
+  return [...order.slice(0, at), ...ownIds, ...order.slice(at)];
+}
+
+// A new order from the learner. A started deck keeps its place; every deck of the plan is named once.
+export function checkOrder(rows: PlanRow[], deckIds: string[]): 'ok' | 'bad_order' | 'deck_started' {
+  const now = placed(rows);
+  if (deckIds.length !== now.length || new Set(deckIds).size !== deckIds.length || !now.every((d) => deckIds.includes(d.id))) return 'bad_order';
+  return now.every((d, at) => !isStarted(d) || deckIds[at] === d.id) ? 'ok' : 'deck_started';
+}
+
+// "Random words · December", then "Random words · December 2": named by the month the deck was started in.
+export function randomTitles(rows: PlanRow[]): Map<string, string> {
+  const perMonth = new Map<string, number>();
+  const out = new Map<string, string>();
+  for (const d of rows.filter((r) => r.kind === 'random').sort(byAge)) {
+    const month = d.createdAt.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    const stamp = `${d.createdAt.getUTCFullYear()}-${month}`;
+    const n = (perMonth.get(stamp) ?? 0) + 1;
+    perMonth.set(stamp, n);
+    out.set(d.id, `Random words · ${month}${n > 1 ? ` ${n}` : ''}`);
+  }
+  return out;
+}

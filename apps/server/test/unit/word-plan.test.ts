@@ -49,7 +49,7 @@ beforeEach(async () => {
   const plans: PlanStore = { get: async () => kept, save: async (_userId, items) => void (kept = { items, createdAt: now }) };
   const app = createApp({ keys: t.keys, issuer: ISSUER, users, profiles, progress, plans, deckPlanner: { plan }, reviewNow: () => now });
   const headers = { Authorization: `Bearer ${await t.token()}` };
-  call = async () => (await (await app.request('/v1/plan', { headers })).json()) as { goal: string; items: PlanItem[] };
+  call = async () => (await (await app.request('/v1/word-plan', { headers })).json()) as { goal: string; items: PlanItem[] };
 });
 
 test('first call makes and keeps three ideas; the second call makes no AI call', async () => {

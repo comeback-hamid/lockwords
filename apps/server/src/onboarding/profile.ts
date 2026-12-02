@@ -1,7 +1,10 @@
 import { z } from '@hono/zod-openapi';
 
 export const LEVELS = ['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced'] as const;
-export const GOALS = ['travel', 'work', 'move_abroad', 'family_friends', 'brain', 'school', 'other'] as const;
+export const GOALS = ['travel', 'work', 'move_abroad', 'family_friends', 'brain', 'school', 'exam', 'other'] as const; // 'exam' is V2
+export const EXAMS = ['ielts', 'toefl', 'gre', 'cambridge', 'other'] as const;
+export const WORDS_PER_DAY = [5, 10, 15] as const;
+export const DEFAULT_WORDS_PER_DAY = 10;
 export const INTERESTS = [
   'food', 'travel', 'work', 'business', 'tech', 'science', 'music', 'movies', 'books', 'sports',
   'health', 'nature', 'animals', 'art', 'news', 'family', 'friends_dating', 'shopping', 'money', 'culture',
@@ -36,9 +39,12 @@ export const ProfileSchema = z
     goalOther: z.string().trim().max(80).nullable(),
     interests: z
       .array(z.enum(INTERESTS))
-      .min(1)
-      .max(MAX_INTERESTS)
+      .max(MAX_INTERESTS) // V2 does not ask for interests: an empty list is fine (docs/v2/contract.md 1)
       .refine((list) => new Set(list).size === list.length, 'interests must be different'),
+    // V2 (docs/v2/contract.md 1). All optional, so the V1 app's body still fits.
+    exam: z.enum(EXAMS).nullable().optional(), // kept only with goal = 'exam'
+    wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15)]).optional(), // none = 10
+    appLanguage: z.enum(['native', 'target']).nullable().optional(), // null = follow the level
   })
   .openapi('Profile');
 

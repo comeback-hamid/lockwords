@@ -27,6 +27,12 @@ import { fixtureSheetMaker, openaiSheetMaker } from './llm/deck-pictures.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
+import { createLearnerPlanStore } from './db/plan.js';
+import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
+import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
+import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
+import { createQueuedPlanJobs } from './plan/jobs.js';
+import { readTemplates } from './plan/template.js';
 
 const env = loadEnv();
 const { db } = createDb(env.DATABASE_URL);
@@ -45,7 +51,21 @@ const boss = new PgBoss(env.DATABASE_URL);
 boss.on('error', (e) => console.error('pg-boss', e.message));
 await boss.start();
 
+// V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
+const learnerPlan = createLearnerPlanStore(db);
+const planJobs = await createQueuedPlanJobs(boss, {
+  plan: learnerPlan,
+  templates: readTemplates(),
+  tailor: env.ANTHROPIC_API_KEY ? claudePlanTailor(env.ANTHROPIC_API_KEY) : fixturePlanTailor,
+  contentMaker: env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker,
+  checkMaker: env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker,
+  pictures,
+  sheetMaker,
+});
+
 const app = createApp({
+  learnerPlan,
+  planJobs,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),
   issuer: env.SUPABASE_JWT_ISSUER,
   users: createUsersStore(db),

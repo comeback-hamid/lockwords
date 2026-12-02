@@ -10,7 +10,7 @@ export const PlanSchema = z.object({ items: z.array(PlanItemSchema).min(1).max(6
 export type PlanItem = z.infer<typeof PlanItemSchema>;
 export type DeckPlanner = { plan(input: PlanInput): Promise<{ items: PlanItem[] }> };
 
-const GOAL: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', other: 'other' };
+const GOAL: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', exam: 'passing an exam', other: 'other' };
 // The goal in words, as the plan's heading shows it: the learner's own text for "other".
 export const goalWords = (p: Pick<Profile, 'goal' | 'goalOther'>) => (p.goal === 'other' && p.goalOther ? p.goalOther : GOAL[p.goal]);
 

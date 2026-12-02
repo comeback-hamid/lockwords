@@ -41,9 +41,11 @@ const getDecks = createRoute({ method: 'get', path: '/decks', security, response
 const PACE_DAYS_MS = 6 * 86_400_000; // today and the 6 days before it
 const PLAN_FRESH_MS = 7 * 86_400_000; // a plan older than this is made again
 
+// V1: three deck ideas. It was GET /v1/plan; V2 gives that path to the learner's plan (src/plan/routes.ts).
+// The app does not call it; Kai's chat still reads the kept ideas (src/kai/abilities/decks.ts).
 const getPlan = createRoute({
   method: 'get',
-  path: '/plan',
+  path: '/word-plan',
   security,
   responses: { 200: json(z.object({ goal: z.string(), items: z.array(PlanItemSchema) }).openapi('WordPlan'), "The learner's next deck ideas (empty when there is no plan)"), ...unauthorized },
 });

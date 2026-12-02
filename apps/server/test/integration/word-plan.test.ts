@@ -17,7 +17,7 @@ const { db, pool } = createDb(env.DATABASE_URL);
 const plan = vi.fn<DeckPlanner['plan']>((i) => fixtureDeckPlanner.plan(i));
 const userId = crypto.randomUUID();
 let call: (path: string, method?: string, body?: unknown) => Promise<Response>;
-const topics = async () => ((await (await call('/v1/plan')).json()) as { goal: string; items: { topic: string }[] }).items.map((i) => i.topic);
+const topics = async () => ((await (await call('/v1/word-plan')).json()) as { goal: string; items: { topic: string }[] }).items.map((i) => i.topic);
 
 beforeAll(async () => {
   const t = await makeTestKeys();

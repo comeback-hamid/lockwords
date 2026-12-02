@@ -6,6 +6,8 @@ import type { AuthUser } from '../auth.js';
 import { ideasFor } from '../decks/ideas.js';
 import { inlineDeckJobs, type DeckJobs } from '../decks/jobs.js';
 import { CardSchema, type DeckMaker } from '../llm/make-deck.js';
+import type { LearnerPlanStore } from '../db/plan.js';
+import { randomTitles } from '../plan/order.js';
 import { UnauthorizedSchema } from './me.js';
 import { imageUrl, publicOrigin } from './pictures.js';
 
@@ -35,13 +37,26 @@ export const DeckSchema = z
     // failed (the run ended and some cards have none; the deck works without them). Always set by the server.
     picturesStatus: z.enum(['none', 'making', 'ready', 'failed']).optional(),
     picturesReady: z.number().int().optional(), // how many cards have their picture
+    // V2: skeleton = the words only (no card opens), preparing, ready = every word has its card. Always set by the server.
+    state: z.enum(['skeleton', 'preparing', 'ready']).optional(),
     // imageUrl: the address of the card's picture (a WebP). Left out when the card has none (yet), like `meaning`.
-    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), hard: z.boolean().optional(), known: z.boolean().optional() }).openapi('Card')),
+    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
   })
   .openapi('Deck');
 export type Deck = z.infer<typeof DeckSchema>;
 
-const ChatSchema = z.object({ name: z.string().trim().min(1).max(40), chatLanguage: z.enum(['native', 'target']) }).openapi('ProfileChat');
+// The answers from the onboarding chat. V1 sends name and chatLanguage; V2 sends name and the free-text answers (docs/v2/contract.md 1).
+const answer = z.string().trim().max(300);
+const ChatSchema = z
+  .object({
+    name: z.string().trim().min(1).max(40).optional(),
+    chatLanguage: z.enum(['native', 'target']).optional(),
+    occupation: answer.optional(),
+    targetDate: z.iso.date().nullable().optional(),
+    targetNote: answer.nullable().optional(),
+    firstWords: answer.nullable().optional(),
+  })
+  .openapi('ProfileChat');
 // Not z.uuid(): a malformed id is simply "not found" (see the spec, "Decks are private").
 const idParam = z.object({ id: z.string() });
 const isUuid = (id: string) => z.uuid().safeParse(id).success;
@@ -91,7 +106,7 @@ const deleteCard = createRoute({
   responses: { 204: { description: 'The card is removed' }, 404: json(NotFound, 'No such card'), ...unauthorized },
 });
 
-type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number };
+type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number; learnerPlan?: LearnerPlanStore };
 
 const POLL_MS = 300;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -131,9 +146,9 @@ export function deckRoutes(deps: Deps) {
       return c.json({ ideas: ideasFor(profile?.goal ?? 'travel') }, 200);
     })
     .openapi(putChat, async (c) => {
-      const { name, chatLanguage } = c.req.valid('json');
-      const saved = await need('profiles').setChat(c.get('user').id, name, chatLanguage);
-      return saved ? c.json({ name, chatLanguage }, 200) : c.json({ error: 'no_profile' as const }, 409);
+      const answers = c.req.valid('json');
+      const saved = await need('profiles').setChat(c.get('user').id, answers);
+      return saved ? c.json(answers, 200) : c.json({ error: 'no_profile' as const }, 409);
     })
     .openapi(postDeck, async (c) => {
       const userId = c.get('user').id;
@@ -167,8 +182,12 @@ export function deckRoutes(deps: Deps) {
     })
     .openapi(getDeck, async (c) => {
       const { id } = c.req.valid('param');
-      const deck = isUuid(id) ? await need('decks').get(c.get('user').id, id) : null;
-      return deck ? c.json(out(deck, c), 200) : c.json({ error: 'not_found' as const }, 404);
+      const userId = c.get('user').id;
+      const deck = isUuid(id) ? await need('decks').get(userId, id) : null;
+      if (!deck) return c.json({ error: 'not_found' as const }, 404);
+      // V2: a single-word deck shows its month name, as in the plan ("Random words · December").
+      const title = deck.kind === 'random' && deps.learnerPlan ? randomTitles(await deps.learnerPlan.decks(userId)).get(id) : undefined;
+      return c.json(out(title ? { ...deck, title } : deck, c), 200);
     })
     .openapi(deleteDeck, async (c) => {
       const { id } = c.req.valid('param');

@@ -1,0 +1,69 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+import { z } from 'zod';
+
+import { LEVEL_CODE } from '../decks/band.js';
+import type { Profile } from '../onboarding/profile.js';
+
+// A plan skeleton: deck names and word lists only (docs/v2/contract.md 2). Templates are files made by stream A.
+export const ITEM_KINDS = ['word', 'phrase', 'phrasal_verb', 'collocation', 'idiom'] as const;
+export const BANDS = ['easy', 'at_level', 'stretch'] as const;
+const itemText = z.string().trim().min(1).max(60); // a card's word is at most 60 characters
+// A kind or band we do not know is read as the plain one: a template with a new label still loads.
+export const ItemSchema = z.object({ text: itemText, kind: z.enum(ITEM_KINDS).catch('word'), band: z.enum(BANDS).catch('at_level') });
+export const SpareSchema = z.object({ text: itemText, kind: z.enum(ITEM_KINDS).catch('word') });
+export const SkeletonDeckSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  titleTranslation: z.string().trim().min(1).max(240).nullish(),
+  situation: z.string().trim().max(300).nullish(),
+  items: z.array(ItemSchema),
+  spares: z.array(SpareSchema).nullish(),
+});
+export const TemplateSchema = z.object({ id: z.string(), learning: z.string(), from: z.string(), to: z.string(), focus: z.string().nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
+export type SkeletonItem = z.infer<typeof ItemSchema>;
+export type SkeletonDeck = { title: string; titleTranslation?: string | null; situation?: string | null; items: SkeletonItem[]; spares?: z.infer<typeof SpareSchema>[] | null };
+export type Template = z.infer<typeof TemplateSchema>;
+
+export const LEVEL_CODES = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as const;
+export type LevelCode = (typeof LEVEL_CODES)[number];
+type Levelled = Pick<Profile, 'level' | 'cefr'>;
+
+// Where the learner is now. "Brand new" took no word test; for everyone else the test's level wins over the self-rating.
+export function levelCode(p: Levelled): LevelCode {
+  if (p.level === 'brand_new') return 'a0';
+  const tested = p.cefr?.trim().toLowerCase();
+  if (tested && (LEVEL_CODES as readonly string[]).includes(tested)) return tested as LevelCode;
+  return LEVEL_CODE[p.level] as LevelCode;
+}
+// The journey: one level up. A C2 learner gets the top journey.
+export function journey(from: LevelCode): { from: LevelCode; to: LevelCode } {
+  const at = Math.min(LEVEL_CODES.indexOf(from), LEVEL_CODES.length - 2);
+  return { from: LEVEL_CODES[at]!, to: LEVEL_CODES[at + 1]! };
+}
+
+// Templates exist only for learners of English in this version (docs/product.md 7.1).
+export const learnsEnglish = (learningLanguage: string) => ['en', 'english'].includes(learningLanguage.trim().toLowerCase());
+
+// The template ids to try, best first: the goal's own template for the level, then the everyday one.
+export function templateIds(p: Levelled & { learningLanguage: string; goal: string; exam?: string | null }): string[] {
+  if (!learnsEnglish(p.learningLanguage)) return [];
+  const { from, to } = journey(levelCode(p));
+  const base = `en-${from}-${to}`;
+  const focus = p.goal === 'work' ? 'work' : p.goal === 'exam' && p.exam === 'ielts' ? 'ielts' : null;
+  return focus ? [`${base}-${focus}`, base] : [base];
+}
+
+export const TEMPLATE_DIR = new URL('../../templates/', import.meta.url).pathname;
+export type TemplateReader = (ids: string[]) => Template | null;
+// The first of these templates that is on disk and has the right shape. null = none (the model then makes the skeleton).
+export const readTemplates =
+  (dir: string = TEMPLATE_DIR): TemplateReader =>
+  (ids) => {
+    for (const id of ids) {
+      const file = `${dir.replace(/\/$/, '')}/${id}.json`;
+      if (!existsSync(file)) continue;
+      const parsed = TemplateSchema.safeParse(JSON.parse(readFileSync(file, 'utf8')));
+      if (parsed.success) return parsed.data;
+    }
+    return null;
+  };

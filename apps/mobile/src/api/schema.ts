@@ -726,7 +726,55 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The back of the card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardBack"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such card */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+                /** @description The deck of this word is not prepared yet */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardNotReady"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete: {
@@ -1417,7 +1465,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/plan": {
+    "/v1/word-plan": {
         parameters: {
             query?: never;
             header?: never;
@@ -1951,6 +1999,279 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The learner's plan */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Plan"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No plan yet */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoPlan"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The plan is being made (or is already there): poll GET /v1/plan/status */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanStatus"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description Save the profile first */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoProfile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plan/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How far the plan is */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanStatus"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No plan was asked for yet */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoPlan"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plan/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlanOrder"];
+                };
+            };
+            responses: {
+                /** @description The plan in the new order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Plan"];
+                    };
+                };
+                /** @description The list must name every plan and own deck once (single-word decks are not in it) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No plan yet */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoPlan"];
+                    };
+                };
+                /** @description A deck that is started cannot move */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeckStarted"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plan/decks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The plan without that deck */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Plan"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such deck */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1974,9 +2295,14 @@ export interface components {
             knownWords: number | null;
             cefr: string | null;
             /** @enum {string} */
-            goal: "travel" | "work" | "move_abroad" | "family_friends" | "brain" | "school" | "other";
+            goal: "travel" | "work" | "move_abroad" | "family_friends" | "brain" | "school" | "exam" | "other";
             goalOther: string | null;
             interests: ("food" | "travel" | "work" | "business" | "tech" | "science" | "music" | "movies" | "books" | "sports" | "health" | "nature" | "animals" | "art" | "news" | "family" | "friends_dating" | "shopping" | "money" | "culture")[];
+            /** @enum {string|null} */
+            exam?: "ielts" | "toefl" | "gre" | "cambridge" | "other" | null;
+            wordsPerDay?: 5 | 10 | 15;
+            /** @enum {string|null} */
+            appLanguage?: "native" | "target" | null;
         };
         BadRequest: {
             /** @enum {string} */
@@ -2035,9 +2361,14 @@ export interface components {
             ideas: string[];
         };
         ProfileChat: {
-            name: string;
+            name?: string;
             /** @enum {string} */
-            chatLanguage: "native" | "target";
+            chatLanguage?: "native" | "target";
+            occupation?: string;
+            /** Format: date */
+            targetDate?: string | null;
+            targetNote?: string | null;
+            firstWords?: string | null;
         };
         NoProfile: {
             /** @enum {string} */
@@ -2058,6 +2389,8 @@ export interface components {
             /** @enum {string} */
             picturesStatus?: "none" | "making" | "ready" | "failed";
             picturesReady?: number;
+            /** @enum {string} */
+            state?: "skeleton" | "preparing" | "ready";
             cards: components["schemas"]["Card"][];
         };
         Card: {
@@ -2072,6 +2405,7 @@ export interface components {
             stage: number;
             hard?: boolean;
             known?: boolean;
+            cardReady?: boolean;
         };
         NotFound: {
             /** @enum {string} */
@@ -2368,6 +2702,63 @@ export interface components {
         KaiNoWord: {
             /** @enum {string} */
             error: "no_word";
+        };
+        PlanStatus: {
+            /** @enum {string} */
+            state: "making" | "ready" | "failed";
+            steps: {
+                /** @enum {string} */
+                key: "pick" | "tailor" | "check" | "first_deck" | "pictures";
+                done: boolean;
+            }[];
+        };
+        NoPlan: {
+            /** @enum {string} */
+            error: "no_plan";
+        };
+        Plan: {
+            goalWords: number;
+            learnedWords: number;
+            sentence: string;
+            deckCount: number;
+            wordsPerDay: number;
+            decks: components["schemas"]["PlanDeck"][];
+        };
+        PlanDeck: {
+            id: string;
+            position: number;
+            title: string;
+            titleTranslation: string | null;
+            /** @enum {string} */
+            kind: "plan" | "own" | "random";
+            wordCount: number;
+            /** @enum {string} */
+            state: "skeleton" | "preparing" | "ready";
+            pictureUrl?: string;
+            stages: number[];
+            started: boolean;
+        };
+        DeckStarted: {
+            /** @enum {string} */
+            error: "deck_started";
+        };
+        PlanOrder: {
+            deckIds: string[];
+        };
+        CardBack: {
+            id: string;
+            word: string;
+            translation: string;
+            meaning?: string;
+            example: string;
+            exampleTranslation: string;
+            pictureUrl?: string;
+            voiceUrl?: string;
+            stage: number;
+        };
+        CardNotReady: {
+            /** @enum {string} */
+            error: "card_not_ready";
         };
     };
     responses: never;

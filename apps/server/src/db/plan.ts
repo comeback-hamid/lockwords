@@ -1,0 +1,183 @@
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+
+import type { NewCheck } from '../llm/quick-checks.js';
+import type { CardContent } from '../plan/card-content.js';
+import type { Learner } from '../plan/learner.js';
+import { placeAfterInUse, type PlanRow } from '../plan/order.js';
+import type { SkeletonDeck } from '../plan/template.js';
+import type { createDb } from './client.js';
+import { picturePath } from './pictures.js';
+import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './schema.js';
+
+// The learner's plan in the database (V2, src/plan/). The plan row holds the making status and the sentence;
+// its decks are rows of `decks` with a `position`, their words rows of `cards`.
+export const PLAN_STEPS = ['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const;
+export type PlanStep = (typeof PLAN_STEPS)[number];
+export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; templateId: string | null };
+export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; stage: number };
+
+export type LearnerPlanStore = {
+  learner(userId: string): Promise<Learner | null>; // null = no profile yet
+  status(userId: string): Promise<PlanStatus | null>;
+  // Starts (or starts again after a failure, or after a try that died: "making" with no step for 15 minutes).
+  // false = a plan is being made or is ready: nothing to do.
+  begin(userId: string): Promise<boolean>;
+  step(userId: string, step: PlanStep): Promise<void>;
+  end(userId: string, state: 'ready' | 'failed'): Promise<void>;
+  // Saves the checked skeleton as the learner's decks, in order. Returns the deck ids.
+  saveSkeleton(userId: string, plan: { templateId: string | null; sentence: string; cefr: string; decks: SkeletonDeck[] }): Promise<string[]>;
+  // Every deck the Decks tab shows, with what the order rules need. Own decks with no place yet get one first.
+  decks(userId: string): Promise<PlanRow[]>;
+  reorder(userId: string, deckIds: string[]): Promise<void>;
+  learnedWords(userId: string): Promise<number>;
+  // Preparation (src/plan/prepare.ts). `claim`: skeleton → preparing, true only for the one caller that moved it.
+  claim(deckId: string): Promise<boolean>;
+  release(deckId: string): Promise<void>; // preparing → skeleton (a failed try)
+  words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
+  saveWords(deckId: string, content: (CardContent & { cardId: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean): Promise<void>;
+  finish(deckId: string): Promise<void>; // preparing → ready
+  card(userId: string, id: string): Promise<PlanCardBack | 'not_ready' | null>;
+};
+
+type Db = ReturnType<typeof createDb>['db'];
+
+export function createLearnerPlanStore(db: Db): LearnerPlanStore {
+  const live = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt));
+
+  async function rows(userId: string): Promise<(PlanRow & { status: string })[]> {
+    const [deckRows, cardRows] = await Promise.all([
+      db.select().from(decks).where(live(userId)),
+      db
+        .select({ deckId: cards.deckId, stage: cards.stage, known: cards.known, reviewed: sql<boolean>`${cards.lastReviewedAt} is not null`, pictureId: cards.pictureId })
+        .from(cards)
+        .innerJoin(decks, eq(cards.deckId, decks.id))
+        .where(and(live(userId), isNull(cards.removedAt)))
+        .orderBy(asc(cards.position)),
+    ]);
+    return deckRows
+      // A deck idea Kai showed that was never made is not a deck yet.
+      .filter((d) => d.planState || d.status !== 'proposed')
+      .map((d) => {
+        const mine = cardRows.filter((c) => c.deckId === d.id);
+        return {
+          id: d.id,
+          title: d.title,
+          titleTranslation: d.titleTranslation,
+          kind: d.kind === 'random' ? ('random' as const) : d.planState ? ('plan' as const) : ('own' as const),
+          state: (d.planState ?? (d.status === 'ready' ? 'ready' : 'preparing')) as PlanRow['state'],
+          status: d.status,
+          position: d.position,
+          createdAt: d.createdAt,
+          pictureId: mine.find((c) => c.pictureId)?.pictureId ?? null,
+          cards: mine.map((c) => ({ stage: c.stage, known: c.known, reviewed: c.reviewed || c.stage > 0 || c.known })),
+        };
+      });
+  }
+  // One statement after another: a transaction has one connection.
+  const setOrder = async (tx: Pick<Db, 'update'>, userId: string, deckIds: string[]) => {
+    for (const [position, id] of deckIds.entries()) await tx.update(decks).set({ position }).where(and(eq(decks.id, id), eq(decks.userId, userId)));
+  };
+
+  return {
+    async learner(userId) {
+      const [p] = await db.select().from(profiles).where(eq(profiles.userId, userId));
+      if (!p) return null;
+      return {
+        learningLanguage: p.learningLanguage, nativeLanguage: p.nativeLanguage, level: p.level as Learner['level'], knownWords: p.knownWords, cefr: p.cefr,
+        goal: p.goal as Learner['goal'], goalOther: p.goalOther, exam: p.exam, wordsPerDay: p.wordsPerDay, name: p.name,
+        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords,
+      };
+    },
+    async status(userId) {
+      const [row] = await db.select().from(plans).where(eq(plans.userId, userId));
+      return row ? { state: row.state as PlanStatus['state'], steps: row.steps as PlanStep[], sentence: row.sentence, templateId: row.templateId } : null;
+    },
+    async begin(userId) {
+      // One statement decides, so two taps make one plan.
+      const started = await db
+        .insert(plans)
+        .values({ userId, state: 'making' })
+        .onConflictDoUpdate({ target: plans.userId, set: { state: 'making', steps: [], updatedAt: new Date() }, setWhere: sql`${plans.state} = 'failed' or (${plans.state} = 'making' and ${plans.updatedAt} < now() - interval '15 minutes')` })
+        .returning({ userId: plans.userId });
+      return started.length > 0;
+    },
+    async step(userId, step) {
+      await db.update(plans).set({ steps: sql`array_append(array_remove(${plans.steps}, ${step}), ${step})`, updatedAt: new Date() }).where(eq(plans.userId, userId));
+    },
+    async end(userId, state) {
+      await db.update(plans).set({ state, updatedAt: new Date() }).where(eq(plans.userId, userId));
+    },
+    async saveSkeleton(userId, plan) {
+      return db.transaction(async (tx) => {
+        await tx.update(plans).set({ templateId: plan.templateId, sentence: plan.sentence, updatedAt: new Date() }).where(eq(plans.userId, userId));
+        const ids: string[] = [];
+        for (const [position, d] of plan.decks.entries()) {
+          const [row] = await tx
+            .insert(decks)
+            .values({ userId, topic: d.title, title: d.title, titleTranslation: d.titleTranslation ?? null, reason: d.situation ?? '', cefr: plan.cefr, status: 'proposed', wordCount: d.items.length, planState: 'skeleton', position, situation: d.situation ?? null, spares: d.spares ?? [] })
+            .returning({ id: decks.id });
+          await tx.insert(cards).values(d.items.map((item, at) => ({ deckId: row!.id, position: at, word: item.text, translation: '', example: '', exampleTranslation: '', kind: item.kind, band: item.band })));
+          ids.push(row!.id);
+        }
+        return ids;
+      });
+    },
+    async decks(userId) {
+      let all = await rows(userId);
+      const unplaced = all.filter((d) => d.kind === 'own' && d.position == null).map((d) => d.id);
+      if (unplaced.length && all.some((d) => d.kind === 'plan')) {
+        await db.transaction((tx) => setOrder(tx, userId, placeAfterInUse(all, unplaced)));
+        all = await rows(userId);
+      }
+      return all;
+    },
+    async reorder(userId, deckIds) {
+      await db.transaction((tx) => setOrder(tx, userId, deckIds));
+    },
+    async learnedWords(userId) {
+      // Swiped Got it or Hard at least once (V1 names: easy, hard), not taken back. A "Too easy" word does not count.
+      const [row] = await db
+        .select({ n: sql<number>`count(distinct ${reviewEvents.cardId})::int` })
+        .from(reviewEvents)
+        .innerJoin(cards, eq(reviewEvents.cardId, cards.id))
+        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, ['easy', 'got_it', 'hard']), eq(cards.known, false)));
+      return row?.n ?? 0;
+    },
+    async claim(deckId) {
+      const moved = await db.update(decks).set({ planState: 'preparing' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'skeleton'), isNull(decks.removedAt))).returning({ id: decks.id });
+      return moved.length > 0;
+    },
+    async release(deckId) {
+      await db.update(decks).set({ planState: 'skeleton' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'preparing')));
+    },
+    async words(userId, deckId) {
+      const [deck] = await db.select({ title: decks.title, situation: decks.situation }).from(decks).where(and(live(userId), eq(decks.id, deckId)));
+      if (!deck) return null;
+      const list = await db.select({ id: cards.id, word: cards.word, kind: cards.kind }).from(cards).where(and(eq(cards.deckId, deckId), isNull(cards.removedAt))).orderBy(asc(cards.position));
+      return { ...deck, cards: list };
+    },
+    async saveWords(deckId, content, checks, pictures) {
+      // A deck's cards and quick checks land together or not at all. A second run replaces the checks, never doubles them.
+      await db.transaction(async (tx) => {
+        for (const { cardId, ...c } of content)
+          await tx.update(cards).set({ translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
+        const ids = content.map((c) => c.cardId);
+        if (ids.length) await tx.delete(quickChecks).where(inArray(quickChecks.cardId, ids));
+        if (checks.length) await tx.insert(quickChecks).values(checks);
+        if (pictures) await tx.update(decks).set({ picturesStatus: 'making' }).where(eq(decks.id, deckId));
+      });
+    },
+    async finish(deckId) {
+      // Ready for V1 readers too (the round reads status).
+      await db.update(decks).set({ planState: 'ready', status: 'ready' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'preparing')));
+    },
+    async card(userId, id) {
+      const [row] = await db.select({ card: cards }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id)).where(and(live(userId), isNull(cards.removedAt), eq(cards.id, id)));
+      if (!row) return null;
+      const c = row.card;
+      if (!c.translation) return 'not_ready';
+      const path = picturePath(c.pictureId);
+      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), stage: c.stage };
+    },
+  };
+}

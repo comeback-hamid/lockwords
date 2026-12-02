@@ -1,5 +1,5 @@
 import type { ProfilesStore } from '../app.js';
-import { readInterests, type Profile } from '../onboarding/profile.js';
+import { DEFAULT_WORDS_PER_DAY, readInterests, type Profile } from '../onboarding/profile.js';
 import type { createDb } from './client.js';
 import { eq } from 'drizzle-orm';
 
@@ -8,7 +8,8 @@ import { profiles } from './schema.js';
 export function createProfilesStore(db: ReturnType<typeof createDb>['db']): ProfilesStore {
   return {
     async upsert(userId, p) {
-      const values = { ...p, updatedAt: new Date() };
+      // A new save replaces the old answers. The chat's answers (name, occupation, …) are other columns and stay.
+      const values = { ...p, exam: p.goal === 'exam' ? (p.exam ?? null) : null, wordsPerDay: p.wordsPerDay ?? DEFAULT_WORDS_PER_DAY, appLanguage: p.appLanguage ?? null, updatedAt: new Date() };
       const [row] = await db
         .insert(profiles)
         .values({ userId, ...values })
@@ -20,8 +21,9 @@ export function createProfilesStore(db: ReturnType<typeof createDb>['db']): Prof
       const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
       return row ? toProfile(row) : null;
     },
-    async setChat(userId, name, chatLanguage) {
-      const rows = await db.update(profiles).set({ name, chatLanguage }).where(eq(profiles.userId, userId)).returning({ id: profiles.userId });
+    async setChat(userId, answers) {
+      // Only what was sent is changed: a field left out keeps its value.
+      const rows = await db.update(profiles).set({ ...answers, updatedAt: new Date() }).where(eq(profiles.userId, userId)).returning({ id: profiles.userId });
       return rows.length > 0;
     },
   };
@@ -37,4 +39,7 @@ const toProfile = (r: typeof profiles.$inferSelect) =>
     goal: r.goal,
     goalOther: r.goalOther,
     interests: readInterests(r.interests),
+    exam: r.exam,
+    wordsPerDay: r.wordsPerDay,
+    appLanguage: r.appLanguage,
   }) as Profile;
