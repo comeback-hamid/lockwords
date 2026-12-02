@@ -1,0 +1,22 @@
+# A round of 5 new words, each swiped Got it, up to Review home "All cards done".
+appId: com.dailydoses.lockwords
+---
+- extendedWaitUntil:
+    visible: "5 words left"
+    timeout: 20000
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "4 words left" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "3 words left" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "2 words left" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "1 word left" }
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000

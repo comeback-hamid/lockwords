@@ -10,7 +10,7 @@ tags:
 - startRecording: word-test-zero
 - runFlow: ../subflows/to-level.yaml
 - tapOn: "Brand new"
-- tapOn: "Continue"
-- assertVisible: "Why are you learning?"
-- assertNotVisible: "BASIC WORDS"
+- tapOn: "Continue|Continuar"
+- assertVisible: "Why are you learning\\?|¿Por qué estás aprendiendo\\?"
+- assertNotVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - stopRecording

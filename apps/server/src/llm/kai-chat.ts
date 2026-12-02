@@ -161,6 +161,9 @@ export const fixtureKaiChat: KaiChat = {
     const text = c.userText ?? '';
     const card = words.fixtureWordAnswer(text);
     if (card) return card;
+    // The opening's last two options (fixtureMenu): Kai asks for the word or the question.
+    if (/^(añadir una palabra|add a word)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! ✏️ ¿Qué **palabra**? Pregúntame: «¿Cómo se dice…?»', translation: 'Sure! Which word? Ask me: “How do I say…?”' }] };
+    if (/^(hacer una pregunta|ask a question)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! 🙂 ¿Cuál es tu **pregunta**?', translation: 'Sure! What is your question?' }] };
     if (wantsPractice.test(text)) return { lines: [{ text: '¡Perfecto! Te llevo a **Review**… 🚀', translation: 'Great! Taking you to Review…' }], action: 'review' };
     return {
       lines: [{ text: '¡Qué interesante! 🙂 Cuéntame **más**.', translation: 'How interesting! Tell me more.' }],

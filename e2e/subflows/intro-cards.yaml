@@ -1,0 +1,23 @@
+# O0a to O0d: the four intro cards of a fresh install, then O1 "What do you want to learn?".
+# Used with runFlow after launchApp with clearState.
+appId: com.dailydoses.lockwords
+---
+- extendedWaitUntil:
+    visible: "I.m Kai,.*"
+    timeout: 15000
+- runFlow:
+    file: intro-next.yaml
+    env:
+      NEXT: "Learn a word every time you unlock."
+- runFlow:
+    file: intro-next.yaml
+    env:
+      NEXT: "A plan for your next 1,000 words.*"
+- runFlow:
+    file: intro-next.yaml
+    env:
+      NEXT: "Review by swiping."
+- tapOn: "Get started"
+- extendedWaitUntil:
+    visible: "What do you want to learn?"
+    timeout: 10000

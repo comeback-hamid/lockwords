@@ -8,11 +8,8 @@ tags:
     clearState: true
     clearKeychain: true
 - startRecording: onboarding-languages
-# O0 Hello: Kai says welcome
-- extendedWaitUntil:
-    visible: "I.m Kai, welcome to Lockwords"
-    timeout: 15000
-- tapOn: "Start"
+# O0a to O0d: the four intro cards
+- runFlow: ../subflows/intro-cards.yaml
 # O1: the long list scrolls down to Korean and Other
 - extendedWaitUntil:
     visible: "What do you want to learn?"
@@ -49,7 +46,5 @@ tags:
 - assertNotVisible: "You're learning Spanish. Pick the language you already speak."
 - tapOn: "Continue"
 # The choice reaches the next screens: O3 uses the language name
-- assertVisible: "Learn a word every time you unlock."
-- tapOn: "Get started"
 - assertVisible: "Your Spanish level"
 - stopRecording

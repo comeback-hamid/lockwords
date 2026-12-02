@@ -39,7 +39,7 @@ status=0
 # On Android the flows are copied and each twin takes the place of `name.yaml`, so a `runFlow: name.yaml` finds it too.
 # A flow with only an Android file (no `name.yaml`) runs on Android only.
 src="$run/e2e"
-mkdir -p "$src" && cp -R e2e/flows e2e/subflows "$src"/
+mkdir -p "$src" && cp -R e2e/flows e2e/subflows e2e/scripts "$src"/
 for twin in "$src"/flows/*.android.yaml "$src"/subflows/*.android.yaml; do
   [[ -e "$twin" ]] || continue
   if [[ "$platform" == android ]]; then mv "$twin" "${twin%.android.yaml}.yaml"; else rm "$twin"; fi
@@ -66,6 +66,12 @@ if [[ -n "${LOCKWORDS_METRO:-}" && "$platform" == ios ]]; then
   find "$src/flows" "$src/subflows" -name '*.yaml' -exec perl -0pi -e \
     's/^- launchApp:?\n/- launchApp:\n    arguments:\n      RCT_jsLocation: "$ENV{LOCKWORDS_METRO}"\n/mg' {} +
 fi
+# The local server's address: LOCKWORDS_API, or the one the app uses (apps/mobile/.env.local), or the default local port.
+# Flows get it as ${LOCKWORDS_API} (the next-day flow moves the server's review clock with `POST /dev/clock`).
+api=${LOCKWORDS_API:-$(sed -n 's/^EXPO_PUBLIC_API_URL=//p' apps/mobile/.env.local 2>/dev/null | head -1)}
+api=${api:-http://localhost:8787}
+# A run that was cut off can leave the review clock moved: put it back first (only the local stack has the route).
+curl -fsS -m 10 -X POST -H 'Content-Type: application/json' -d '{"days":0}' "$api/dev/clock" >/dev/null 2>&1 || true
 # Every flow except the ones parked in e2e/quarantine.txt.
 # Flows in e2e/slow-pictures.txt check the "drawing the pictures" wait, so they need slow stand-in pictures. Every other
 # flow wants the pictures at once. They run last, in a second pass, with the local server's wait set for them only.
@@ -84,17 +90,14 @@ for f in "$src"/flows/*.yaml; do
   flows+=("$f")
 done
 if [[ ${#flows[@]} -gt 0 ]]; then
-  maestro ${MAESTRO_DEVICE:+--device "$MAESTRO_DEVICE"} test "${flows[@]}" ${areas:+--include-tags="$areas"} --test-output-dir "$run" || status=$?
+  maestro ${MAESTRO_DEVICE:+--device "$MAESTRO_DEVICE"} test -e LOCKWORDS_API="$api" "${flows[@]}" ${areas:+--include-tags="$areas"} --test-output-dir "$run" || status=$?
 fi
 if [[ ${#slow[@]} -gt 0 ]]; then
-  # The server's address: LOCKWORDS_API, or the one the app uses (apps/mobile/.env.local), or the default local port.
-  api=${LOCKWORDS_API:-$(sed -n 's/^EXPO_PUBLIC_API_URL=//p' apps/mobile/.env.local 2>/dev/null | head -1)}
-  api=${api:-http://localhost:8787}
   wait_ms() { curl -fsS -m 10 -X POST -H 'Content-Type: application/json' -d "{\"ms\":$1}" "$api/dev/fixture-picture-ms" >/dev/null; }
   # Android: Maestro needs about 3 seconds per step there, so the flow gets a longer wait to look at.
   slow_ms=30000; [[ "$platform" == android ]] && slow_ms=75000
   if wait_ms "${LOCKWORDS_SLOW_PICTURE_MS:-$slow_ms}"; then
-    maestro ${MAESTRO_DEVICE:+--device "$MAESTRO_DEVICE"} test "${slow[@]}" --test-output-dir "$run/slow" || status=$?
+    maestro ${MAESTRO_DEVICE:+--device "$MAESTRO_DEVICE"} test -e LOCKWORDS_API="$api" "${slow[@]}" --test-output-dir "$run/slow" || status=$?
     wait_ms 0 || echo "could not put the stand-in picture wait back to 0 on $api" >&2
   else
     echo "The server at $api has no stand-in picture wait to set (it runs with a real image key, or it is not the local stack)." >&2

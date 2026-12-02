@@ -1,9 +1,9 @@
-# Leave a word test page: "See all words ↓" first when some words are below the screen, then Continue.
+# Leave a word test page: "See all words ↓|Ver todas las palabras ↓" first when some words are below the screen, then Continue.
 appId: com.dailydoses.lockwords
 ---
 - runFlow:
     when:
-      visible: "See all words ↓"
+      visible: "See all words ↓|Ver todas las palabras ↓"
     commands:
-      - tapOn: "See all words ↓"
-- tapOn: "Continue"
+      - tapOn: "See all words ↓|Ver todas las palabras ↓"
+- tapOn: "Continue|Continuar"

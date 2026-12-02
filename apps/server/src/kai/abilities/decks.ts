@@ -176,7 +176,7 @@ const IDEAS: DeckIdea[] = [
 ];
 const wantsIdeas = /quiero ver|sugerencia|suggest|show me|otras ideas|palabras nuevas|new words/i;
 const wantsAnother = /otro mazo|another deck/i;
-const ownIdea = /propia idea|own idea/i;
+const ownIdea = /propia idea|own idea|propio mazo|own deck/i;
 const ownDeck = /(?:mazo|deck)\s+(?:sobre|para|de|about|for|on)\s+(.+)/i;
 
 // The deck parts of the stand-in's answers, or null when the turn is not about decks.

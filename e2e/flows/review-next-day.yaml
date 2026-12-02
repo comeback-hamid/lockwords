@@ -1,0 +1,65 @@
+# The next days (docs/product.md 7.5, contract 5): the local server's review clock is moved forward with
+# `POST /dev/clock` (local stack only; ${LOCKWORDS_API} comes from scripts/e2e.sh). Day 2: the Hard words come back
+# first, then today's new words. Day 4: Got it words are due and some come as quick checks; any swipe skips a check
+# and its word comes back as a normal card. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: review-next-day
+- runFlow: ../subflows/finish-onboarding.yaml
+# Day 2. Due: my word 9 (Hard). The wrong quick check of the first round changes no level (contract 5, B2).
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "1" }
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "10 new words \\+ 1 to review"
+    timeout: 20000
+- assertVisible: "From “For you: Words for my interview”"
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "11 words left"
+    timeout: 15000
+- assertVisible: "my word 9"
+- tapOn: "Got it"
+# Then today's new words
+- extendedWaitUntil:
+    visible: "my word 11"
+    timeout: 10000
+# Day 4: the words swiped Got it on day 1 are due (back in 3 days). Some of them come as quick checks.
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "3" }
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".* to review"
+    timeout: 20000
+- tapOn: "Start"
+- repeat:
+    times: 6
+    while:
+      notVisible: "QUICK CHECK"
+    commands:
+      - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: "QUICK CHECK"
+- assertVisible: "Skip"
+# Any swipe skips the check: nothing changes and its word comes back as a normal card
+- swipe:
+    start: "50%, 45%"
+    end: "95%, 45%"
+- extendedWaitUntil:
+    visible: "TAP TO FLIP"
+    timeout: 10000
+- assertNotVisible: "QUICK CHECK"
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "0" }
+- stopRecording

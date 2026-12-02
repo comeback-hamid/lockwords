@@ -1,0 +1,91 @@
+# V2 end-to-end test report (iOS)
+
+Kept by the End-to-end tests session. Written 2026-12-02 (night of the full tests). Short version for Hamid first, the details after.
+
+## In short
+- **Every one of the 21 iOS flows passed on the simulator** (passes 2 to 4, on `v2` up to #119). One full pass of all 21 in a row, on the final `v2`, comes after this PR is merged; this file is updated then.
+- The Maestro suite now tests **V2**: 21 iOS flows, one area tag each (`onboarding`, `review`, `decks`, `profile`, `kai`, `widget`, `platform`).
+- 23 V1 flow files were removed because their screens are gone (New words tab, Progress tab, interests, chat language, trial, paywall). Each one is listed below with the V2 flow that checks the new rule.
+- The flows run against a local server with the **stand-in AI** (no real model, no cost, the same answers every run).
+
+## How it was run
+- Simulator "LW New words 2" (iPhone 17, iOS 26.5), the dev build, my own Metro (8095), server (8795) and database (`lockwords_dev_v2e2e`).
+- Server started with `env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`: every model call is the stand-in.
+- `npm run e2e` (the runner in `scripts/e2e.sh`), passes 2 to 4 on `v2` merged up to #119 (`b080cc8`). The final full pass is filled in after the merge.
+- Videos: Maestro's own recordings, in `e2e/videos/<flow>.mp4` on the Mac (not committed).
+
+## Every flow
+
+| Flow | Area | What it checks | Result |
+|---|---|---|---|
+| `first-run` | onboarding | Intro cards → languages → level → word test → goal → words a day → Kai's chat → making the plan → plan box → plan pop-up → first round (5 tutorial steps, meaning check right, gap check wrong) → Review home; a restart stays in the app | passed |
+| `onboarding-exam` | onboarding | "Pass an exam" → "Which exam?" (5 choices) → 15 words a day → Kai's date question → plan box says "Ready for your IELTS on 14 March." and 15 a day | passed |
+| `onboarding-brand-new` | onboarding | Persian speaker, Brand new: no word test; goal, words a day, chat buttons, plan box and tutorial in Persian; translation switch on | passed |
+| `onboarding-languages` | onboarding | The language lists, a typed language, "Did you mean", the learned language blocked as own language | passed |
+| `word-test-zero` | onboarding | Brand new skips the word test | passed |
+| `word-test-beginner` | onboarding | Beginner: basic and intermediate pages only | passed |
+| `word-test-guesser` | onboarding | Made-up words → "Were you guessing?" → an honest retry | passed |
+| `word-test-advanced` | onboarding | All four pages → about 4,500 words, C1 (app text in Spanish from A2 up) | passed |
+| `review-round` | review | Learn 5 more → flip, sound button, Got it, Hard, Undo, Too easy (the deck keeps 20 words: a spare took the place), Make a sentence, the one new word Too easy left, All cards done | passed |
+| `review-next-day` | review | Day 2 (server clock +1): "10 new words + 1 to review", the Hard word first, then new words. Day 4: Got it words are due, a quick check comes, a swipe skips it and the word comes back as a card | passed |
+| `use-it-rules` | review | Make a sentence: a weak sentence, a good one (word moves up), a follow-up question, Next card | passed |
+| `card-meaning` | review | A C1 learner of Spanish: the plan made without a template; the card back shows the meaning, not the translation | passed |
+| `decks` | decks | Band, strip, rows; a prepared deck's page and one card (back side, X); remove a word; a skeleton deck (no card); Edit: drag a row, swipe a deck away, the order kept after a restart | passed |
+| `decks-next-deck` | decks | After the first deck's 20 words, the next deck gives the new words by itself | passed |
+| `v1-learner` | decks | An old V1 learner (no plan): "Make my plan", the old deck kept right after the deck in use with its 10 learned words | passed |
+| `kai-chat` | kai | Kai button → four options; translation switch; own deck (Generate); add a word → "Random words · <month>" first on Decks; a question | passed |
+| `kai-plan-change` | kai | Change my plan → Harder → "What changed" card → "Show my plan" opens Decks | passed |
+| `profile` | profile | Name, languages, level, words a day (→ 15, kept after a restart), app language switch (Spanish and back), translations switch, widget how-to, log in page, Your memory numbers | passed |
+| `lock-widgets` | widget | Widget card → how-to page; the card closes; the address a widget tap opens starts Review on the hard word as a look card (flip, Next) | passed |
+| `guest-login` | platform | The same guest after a restart, on every tab and in the Kai chat | passed |
+| `app-launch` | platform | A fresh install opens on the intro cards; a restart before the end opens them again | passed |
+
+## What the flows found, and what was fixed
+- **App bug, fixed (PR of this branch):** after the app language switch in Profile, the tab buttons showed Spanish but VoiceOver still said "Decks, Review, Profile" in English (the native tab keeps the first name it gets). Now each tab gets its name every time (`src/app/(tabs)/_layout.tsx`), with a failing Jest test first (`__tests__/tabs-v2.test.tsx`). Found by `profile`.
+- **Dev build:** a yellow React Native warning banner ("Open debugger to view warnings", from an animation listener) sat over the intro's Next button and took taps. That one harmless warning is now hidden in dev builds (`src/app/_layout.tsx`, `LogBox.ignoreLogs`). Release builds never show the banner.
+- **Stand-in Kai** (local runs only): it had no answer for its own opening options "Make my own deck", "Add a word" and "Ask a question" (it said "Tell me more"). Now each gets its own short answer, with a unit test (`test/unit/kai-decks.test.ts`). With the real model these always worked.
+- **Two local-only server routes for the flows** (never in production, not in `openapi.json`, unit and database tests): `POST /dev/clock` moves the review clock forward by whole days (the next-day flow); `POST /dev/v1-learner` turns a learner into a V1 learner with no plan (the V1-learner flow).
+- Flow fixes (not product bugs): quick-check options come in a random order (tap by text); from A2 up the app text is in the language being learned, so the Spanish-learner flows name buttons in both languages; the band shows the plan's real word count (1,150 for the stand-in plan); the widget how-to page shows a sample word, not the learner's list.
+
+## Decided (nobody was asked tonight)
+- The first round's wrong quick check does not make its word a Hard word: contract 5 (B2) says an answer to the two first-round checks never changes a level. The flows follow the contract.
+- "Too easy" does not use up one of today's new words (contract 5). After a round of 5 with one Too easy, Review home says "1 new word". The flows follow it (this is open decision D in `join-findings.md`).
+- The stand-in Kai behind the Kai button speaks Spanish for every learner (it was written for Spanish learners). Kept: the flows read its Spanish lines; the real model speaks the learned language.
+- A V1 learner is made for the flow by `POST /dev/v1-learner` on a V2 learner (plan removed, the started deck kept as a V1 deck, the other plan decks removed). Join tested the real V1 database path once (`join-findings.md` 1); the flow tests the screens.
+
+## Open (not fixed tonight)
+- **Intro "Next" sometimes does not take a synthetic tap** (simulator, about 1 tap in 3 in some runs; the screen keeps moving with Kai). A tap by hand also missed once. The flow taps again when the next card did not come (`e2e/subflows/intro-next.yaml`). Not found in code; worth a look on a real iPhone.
+- Round counter: "12 words left" in the first round (it counts the 2 quick checks; the picture says 10). Known, `join-findings.md` D7.
+- The Profile goal box has no "Change" button (`docs/product.md` 7.2 says "with Change"). For the design check.
+- Profile "Your goal" shows the stand-in's answer "A job interview" (the date answer), not a sentence. Known, `join-findings.md` E5.
+
+## Quarantined
+None. `e2e/quarantine.txt` is empty.
+
+## Checks on the final `v2`
+On this branch (`v2` up to #119 merged in), 2026-12-02:
+- Jest (app): 94 suites, **745 passed**.
+- Server unit tests: 58 files, **453 passed**. Server database tests: the new `dev-v1-learner` file, 2 passed (the full database run is with the final pass).
+- Typecheck: app and server clean. Lint: `npm run lint` (app) clean, server `eslint src test` clean.
+- `openspec validate --all --strict`: 31 passed, 0 failed.
+- `npm run audit`: no high or critical advisories (picomatch skipped by rule).
+
+## Tests replaced (V1 flows removed; the README's V2 rule)
+- `kai-character`, `welcome-kai-animations`: O0 Hello and O2 Welcome are gone; V2 opens on 4 intro cards (product.md 7.1 step 1) → `app-launch`, `first-run` (subflows `intro-cards`).
+- `kai-chat-live`, `onboarding-kai-language`: the V1 onboarding chat script and the chat-language question are gone; V2 Kai asks 2 to 4 questions, translation switch on for A0/A1 (7.1 step 7, 7.6) → `first-run`, `onboarding-exam`, `onboarding-brand-new`.
+- `onboarding-goal-interests`: no interests page; the goal has "Pass an exam" → "Which exam?" (7.1 step 5) → `onboarding-exam`.
+- `onboarding`: duplicate of `guest-login` with the V1 path; the V2 onboarding is `first-run`.
+- `new-words-decks`, `new-words-kai-chat`, `new-words-polish`, `new-words-single-words` (+ Android twin), `chat-translate-keyboard` (+ twin), `deck-pictures` (+ twin): the New words tab and deck ideas as the way in are gone; Kai's chat opens from the Kai button: own deck, add a word, a question, the translation switch, plan changes (7.2 Decks, Kai button) → `kai-chat`, `kai-plan-change`.
+- `progress-home`, `progress-decks` (+ twin): the Progress tab is gone; Decks tab and deck pages, Profile with "Your memory" (7.2) → `decks`, `profile`.
+- `remove-words-and-decks`: words are removed on the deck page (swipe left), decks in Edit (swipe left) → `decks`.
+- `review-round-screens`, `review-rules`, `word-card` (+ twin): Easy / Hard / I know it and "a whole deck at once" are gone; Got it / Hard / Too easy with a spare word, new words per day, Learn 5 more, Undo under the bar, quick checks, Make a sentence (7.2 Review, 7.5) → `first-run`, `review-round`, `review-next-day`, `decks-next-deck`.
+
+## Not tested
+- A real iPhone (only the simulator).
+- Real AI answers: the flows use the stand-in. The plan, Kai's questions, the plan change, quick checks and word sounds were not made by a real model. (Join walked them once with the real models: `docs/v2/join-findings.md`.)
+- The word sound files: the stand-in server makes no sound (no OpenAI key), so the app used the phone's own voice. The sound button was tapped, not listened to.
+- Android and the web (V2 is iOS only for now; the Android twin `home-widget.android.yaml` was not run).
+- The real lock screen and home screen widgets (iOS does not let a test add a widget). The app side is tested: the widget card, the how-to page, and the address a widget tap opens.
+- Log in buttons and Delete account (not built yet).
+- Right-to-left mirroring for Persian (tech debt by design). Right-aligned Persian text was checked on a screenshot, not by a step.
+- Voice typing in the chats (needs a microphone).

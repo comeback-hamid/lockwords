@@ -1,0 +1,64 @@
+# The word test as a learner of English at A2 (docs/vocab-engine.md): all 20 real basic words, 10 intermediate words,
+# then "I don't know any of these" on the advanced page → ≈ 2,100, "About level A2". Ends on the estimate.
+appId: com.dailydoses.lockwords
+---
+- extendedWaitUntil:
+    visible: "BASIC WORDS"
+    timeout: 15000
+- tapOn: "friend"
+- tapOn: "beautiful"
+- tapOn: "hungry"
+- tapOn: "night"
+- tapOn: "money"
+- tapOn: "wait"
+- tapOn: "city"
+- tapOn: "rich"
+- tapOn: "house"
+- tapOn: "door"
+- tapOn: "busy"
+- tapOn: "buy"
+- tapOn: "water"
+- tapOn: "book"
+- tapOn: "love"
+- tapOn: "song"
+- tapOn: "car"
+- tapOn: "open"
+- tapOn: "room"
+- tapOn: "time"
+- assertVisible: "20 SELECTED"
+- runFlow: next-page.yaml
+- extendedWaitUntil:
+    visible: "INTERMEDIATE WORDS"
+    timeout: 15000
+- tapOn: "tender"
+- tapOn: "exam"
+- tapOn: "vacation"
+- tapOn: "tooth"
+- tapOn: "bath"
+- tapOn: "farm"
+- tapOn: "bright"
+- tapOn: "arrive"
+- tapOn: "sugar"
+- tapOn: "river"
+- assertVisible: "10 SELECTED"
+- runFlow: next-page.yaml
+- extendedWaitUntil:
+    visible: "ADVANCED WORDS"
+    timeout: 15000
+# The page can still be sliding in: tap again if the first tap was not taken.
+- tapOn: "I don.t know any of these"
+- runFlow:
+    when:
+      notVisible: "YOU ALREADY KNOW"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - runFlow:
+          when:
+            visible: "ADVANCED WORDS"
+          commands:
+            - tapOn: "I don.t know any of these"
+- extendedWaitUntil:
+    visible: "YOU ALREADY KNOW"
+    timeout: 15000
+- assertVisible: "About level A2"
