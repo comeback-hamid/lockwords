@@ -19,7 +19,8 @@ export const KaiWordSchema = z.object({
 });
 export type KaiWord = z.infer<typeof KaiWordSchema>;
 // What a chat message shows: the word, the deck that would take it now (or took it), and what happened to it.
-export type KaiMessageWord = KaiWord & { addTo: string; added: boolean; already: boolean };
+// addTo: the deck's saved title ("Random Words 1"). addToLabel: the name the V2 app shows ("Random words · December").
+export type KaiMessageWord = KaiWord & { addTo: string; addToLabel?: string; added: boolean; already: boolean };
 
 // A card's example is plain text.
 export const cardExample = (example: string) => example.replaceAll('**', '');

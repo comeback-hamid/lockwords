@@ -108,7 +108,7 @@ test('a kept word is saved at once and gets its own picture a moment later, in t
   const started = Date.now();
   const added = await keep('para llevar');
   expect(Date.now() - started).toBeLessThan(1500); // the add did not wait for the picture
-  expect(added).toEqual({ deckId: expect.any(String), deckTitle: 'Random Words 1', count: 1, already: false });
+  expect(added).toEqual({ deckId: expect.any(String), deckTitle: 'Random Words 1', deckLabel: expect.stringMatching(/^Random words · \w+/), count: 1, already: false });
   const before = await read(added.deckId);
   expect(before.cards.map((c) => c.word)).toEqual(['para llevar']);
   expect(before.cards[0]!.imageUrl ?? null).toBeNull();
@@ -214,7 +214,7 @@ test('a removed word frees its place: with decks 1 and 2 full, the next word goe
   await fill(two.deckId, 1, 29);
   expect(await titles()).toEqual(['Random Words 1: 30', 'Random Words 2: 30']);
   expect((await me(`/v1/cards/${(await read(one.deckId)).cards[3]!.id}`, 'DELETE')).status).toBe(204);
-  expect(await keep('nueva')).toEqual({ deckId: one.deckId, deckTitle: 'Random Words 1', count: 30, already: false });
+  expect(await keep('nueva')).toEqual({ deckId: one.deckId, deckTitle: 'Random Words 1', deckLabel: expect.stringMatching(/^Random words · \w+/), count: 30, already: false });
   expect((await read(one.deckId)).cards.at(-1)!.word).toBe('nueva');
   // Both full again: the next one starts deck 3.
   expect(await keep('otra nueva')).toMatchObject({ deckTitle: 'Random Words 3', count: 1 });

@@ -36,6 +36,9 @@ import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-check
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
 import { createQueuedPlanJobs } from './plan/jobs.js';
+import { createPlanChangeStore } from './db/plan-changes.js';
+import { createPlanChanges, createQueuedPlanChangeJobs } from './kai/plan-change.js';
+import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
 import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
 
@@ -74,6 +77,10 @@ const planJobs = await createQueuedPlanJobs(boss, {
   voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
 });
 
+// V2, stream H: Kai changes the plan in a background job (one strong model call).
+const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? claudePlanChanger(env.ANTHROPIC_API_KEY) : fixturePlanChanger, planJobs };
+const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChangeJobs(boss, planChangeDeps));
+
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
 const cards = createCardsStore(db);
 const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
@@ -81,6 +88,7 @@ const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, 
 
 const app = createApp({
   learnerPlan,
+  planChanges,
   profileView: createProfileViewStore(db),
   planJobs,
   spareJobs,

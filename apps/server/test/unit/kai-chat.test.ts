@@ -27,14 +27,16 @@ const ctx = (over: Partial<KaiContext> = {}): KaiContext => ({
 });
 
 // ---- The answer shape ----
-test('answer shape: 1 to 3 lines with text and translation, at most 3 options, defaults', () => {
+// V2 (stream H): the opening has four options, so the shape takes up to 4.
+test('answer shape: 1 to 3 lines with text and translation, at most 4 options, defaults', () => {
   const ok = KaiAnswerSchema.parse({ lines: [line('¡Hola!')] });
   expect(ok).toEqual({ lines: [line('¡Hola!')], options: [], remember: [], action: null });
   expect(KaiAnswerSchema.safeParse({ lines: [] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [1, 2, 3, 4, 5].map((n) => line(`l${n}`)) }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a'.repeat(300))] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [{ text: 'no translation' }] }).success).toBe(false);
-  expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4'] }).success).toBe(false);
+  expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4', '5'] }).success).toBe(false);
+  expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4'] }).success).toBe(true);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['x'.repeat(31)] }).success).toBe(false);
 });
 
@@ -98,12 +100,16 @@ test('notes: a new note is added, a saved one is skipped, only the newest 50 are
   expect(nextNotes(full, [])).toEqual({ add: [], drop: 0 });
 });
 
-test('translation default: on for A1 and A2, off for B1 and above; a saved choice wins', () => {
-  expect(['A1', 'A2', 'A2+', 'B1', 'B2', 'C1', 'C2'].map((cefr) => defaultTranslationOn(null, cefr, 'intermediate'))).toEqual([true, true, true, false, false, false, false]);
+// V2 (docs/product.md 7.6): the switch starts on for A0 and A1.
+test('translation default: on for A0 and A1, off for A2 and above; a saved choice wins', () => {
+  expect(['A0', 'A1', 'A2', 'A2+', 'B1', 'B2', 'C1', 'C2'].map((cefr) => defaultTranslationOn(null, cefr, 'intermediate'))).toEqual([true, true, false, false, false, false, false, false]);
   expect(defaultTranslationOn(false, 'A1', 'beginner')).toBe(false);
   expect(defaultTranslationOn(true, 'C1', 'advanced')).toBe(true);
   // No CEFR yet: follow the level picked in onboarding.
   expect(defaultTranslationOn(null, null, 'brand_new')).toBe(true);
+  expect(defaultTranslationOn(null, null, 'beginner')).toBe(true);
+  expect(defaultTranslationOn(null, null, 'some_basics')).toBe(false);
+  expect(defaultTranslationOn(null, 'B1', 'brand_new')).toBe(true);
   expect(defaultTranslationOn(null, null, 'advanced')).toBe(false);
 });
 
@@ -176,8 +182,10 @@ type Chat = { messages: { id: string; from: string; text: string; translation: s
 type Turn = { userMessage: { from: string; text: string } | null; messages: { from: string; text: string; translation: string | null }[]; options: string[]; action: string | null };
 
 test('read: an empty chat has no messages and no options; the default follows the level', async () => {
-  expect(await json<Chat>(alice('/v1/kai/chat'))).toEqual({ messages: [], options: [], translationOn: true, nativeLanguage: 'English' });
+  expect(await json<Chat>(alice('/v1/kai/chat'))).toEqual({ messages: [], options: [], choices: [], menu: ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'].map((text) => ({ text, translation: null, action: null })), translationOn: false, nativeLanguage: 'English' }); // alice is A2: off since V2 (on for A0 and A1)
   expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(false);
+  profilesByUser[ids.b] = { ...profile, cefr: 'A1' };
+  expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(true);
 });
 
 test('a turn saves the user message and 1 to 3 Kai lines; reading shows them in order; chats are private', async () => {
@@ -223,7 +231,7 @@ test('opening: first visit, then nothing for 12 hours, then a new one that is no
 
   now = new Date(now.getTime() + 60 * 60 * 1000);
   const again = await json<Turn>(alice('/v1/kai/chat/turns', 'POST', { open: true }));
-  expect(again).toEqual({ userMessage: null, messages: [], options: [], action: null });
+  expect(again).toEqual({ userMessage: null, messages: [], options: [], choices: [], action: null });
   expect(rows).toHaveLength(first.messages.length);
   expect(seen).toHaveLength(1);
 
@@ -309,7 +317,7 @@ test('an opening another request saved first comes back empty', async () => {
   const real = store.addTurn;
   store.addTurn = async () => ({ userMessage: null, messages: [] });
   try {
-    expect(await json<Turn>(alice('/v1/kai/chat/turns', 'POST', { open: true }))).toEqual({ userMessage: null, messages: [], options: [], action: null });
+    expect(await json<Turn>(alice('/v1/kai/chat/turns', 'POST', { open: true }))).toEqual({ userMessage: null, messages: [], options: [], choices: [], action: null });
   } finally {
     store.addTurn = real;
   }

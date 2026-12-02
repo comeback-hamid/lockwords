@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import type { KaiContext } from '../../llm/kai-chat.js';
 import { decksAbility } from './decks.js';
+import { planAbility } from './plan.js';
 
 // What Kai can do in the New words chat beyond talking. Each ability lives in its own file and adds one line to each
 // list here, so two sessions working at the same time do not edit the same lines (docs/parallel-work.md).
@@ -18,10 +19,12 @@ export type Ability = {
 
 export const abilities: readonly Ability[] = [
   decksAbility,
+  planAbility,
 ];
 
 // The answer fields of every ability, with their types (spread one per line).
 export const abilityAnswer = {
   ...decksAbility.answer,
+  ...planAbility.answer,
 };
 export * as words from './words.js';
