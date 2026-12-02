@@ -63,6 +63,12 @@ describe('swipes', () => {
     expect(screen.queryByText('WON’T SHOW AGAIN', hidden)).toBeNull();
   });
 
+  test('the days on GOT IT come from the V2 field gotItBackInDays when the server sends it', async () => {
+    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [5, 3, 7, 14, 30, 30] } as never);
+    await render(<RoundScreen />);
+    await waitFor(() => expect(screen.getByText('BACK IN 5 DAYS', hidden)).toBeTruthy());
+  });
+
   test('the card back says "Make a sentence", not "Use it"', async () => {
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByTestId('review-card'));
@@ -148,15 +154,29 @@ describe('quick checks', () => {
     expect(mockApi.answerCheck).toHaveBeenCalledTimes(1);
   });
 
-  test('a skip: sent with no choice, the check leaves', async () => {
-    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+  test('a skip: sent with no choice; the word takes its place as a normal card; Undo is not offered for it', async () => {
+    setRound([{ ...asCheck(gap), card: card(9, 'follow up') }, asCard(card(2, 'the bill'))]);
     mockApi.answerCheck.mockResolvedValue({ stage: 2 });
     await render(<RoundScreen />);
     expect(screen.getByText('SKIP', hidden)).toBeTruthy();
     expect(screen.getByText('NOTHING CHANGES', hidden)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
-    await next('the bill');
+    await waitFor(() => expect(screen.getByTestId('card-front')).toBeOnTheScreen());
+    expect(screen.getByLabelText('follow up')).toBeOnTheScreen();
+    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Got it' })).toBeOnTheScreen();
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', null));
+  });
+
+  test('a skipped check whose word was already swiped in this round (the first round) just leaves', async () => {
+    setRound([asCard(card(9, 'follow up')), { ...asCheck(gap), card: card(9, 'follow up') }, asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    await next('FILL THE GAP');
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await next('the bill');
+    expect(screen.getByText('1 word left')).toBeOnTheScreen();
   });
 
   test('Undo takes back a quick-check answer: the same check again, nothing marked', async () => {
@@ -178,10 +198,11 @@ describe('quick checks', () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     mockApi.answerCheck.mockRejectedValue(new Error('down'));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
     await next('Could not save. Try again.');
     expect(screen.getByText('2 words left')).toBeOnTheScreen();
     expect(screen.getByText('FILL THE GAP')).toBeOnTheScreen();
+    expect(screen.queryByTestId('check-right-0')).toBeNull(); // it can be answered again
   });
 
   test('the round ends after a last item that is a check', async () => {

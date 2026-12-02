@@ -12,13 +12,13 @@ import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useBlockBack } from '@/platform/back';
-import { isTutorial, takeTutorial } from '@/review/first-round';
+import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, type CardRole } from '@/review/flashcard';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
-import { advance, cameBack, getRound, leftForUseIt, putBack, swiped, undone, useRound } from '@/review/round-store';
+import { advance, cameBack, getRound, leftForUseIt, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
 import { loadReviewRules, useEasyDays } from '@/review/rules';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { streakToShow } from '@/review/streak';
@@ -71,7 +71,10 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   // The answer on the quick check that is on screen (by item, so the next check starts clean).
   const [picked, setPicked] = useState<{ id: string; choice: number } | null>(null);
   // The tutorial's step (0 = no tutorial). `practiceGone`: the practice card flew off in step 4 and waits for Undo.
-  const [step, setStep] = useState<TutorialStep | 0>(() => (!inTab && isTutorial() ? 1 : 0));
+  const asked = useTutorialRoute();
+  // The tutorial is taught on a word card, in the full-screen round only.
+  const [withTutorial] = useState(() => !inTab && (asked || isTutorial()) && getRound().items[0]?.kind === 'card');
+  const [step, setStep] = useState<TutorialStep | 0>(withTutorial ? 1 : 0);
   const [practice, setPractice] = useState(0);
   const [practiceGone, setPracticeGone] = useState(false);
   // The streak card (A7) shows once, after half of the items this round started with.
@@ -80,6 +83,8 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   const streakAsked = useRef(false);
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
+  // Quick checks whose answer could not be saved: their "next item" timer must not move the round on.
+  const notSavedChecks = useRef(new Set<string>());
   const live = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // How far the top card is dragged (0..1), shared with the card under it.
@@ -98,11 +103,12 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   useEffect(() => {
     if (inTab) return;
     let on = true;
-    void isIntroDone().then((seen) => on && setCanClose(seen));
+    // The first round (the one with the tutorial) has no Close button.
+    void isIntroDone().then((seen) => on && setCanClose(seen && !withTutorial));
     return () => {
       on = false;
     };
-  }, [inTab]);
+  }, [inTab, withTutorial]);
 
   // Past the last card (by a swipe here or by "Next card" in Use it), and every swipe saved: leave the round.
   // `pending` alone is not enough: on a swipe the card's place changes at once and `pending` goes up a moment later,
@@ -141,6 +147,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       const now = getRound();
       const current = now.items[now.index];
       if (!current || itemId(current) !== itemId(it)) putBack(it);
+      if (it.kind === 'check') notSavedChecks.current.add(it.check.id);
       setPicked(null);
       setFailed(true);
       setCanUndo(false);
@@ -213,14 +220,26 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   );
   const pick = (it: RoundItem & { kind: 'check' }, choice: number) => {
     if (picked?.id === it.check.id) return;
+    notSavedChecks.current.delete(it.check.id);
     setPicked({ id: it.check.id, choice });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     sendCheck(it, choice);
     // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.
-    if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && checkLeaves(it, choice, 'got_it'), RIGHT_MS));
+    if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), RIGHT_MS));
   };
+  // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
+  // swiped in this round, as in the first round, where the checks are extra items). A skip is not a step for Undo.
   const skip = (it: RoundItem & { kind: 'check' }, byButton: boolean) => {
-    if (checkLeaves(it, null, byButton ? 'too_easy' : null)) sendCheck(it, null);
+    const round = getRound();
+    const current = round.items[round.index];
+    if (!current || itemId(current) !== itemId(it)) return;
+    leave(`${era}:${practice}:${round.index}:${itemId(it)}`, it, false, null, byButton ? 'too_easy' : null);
+    const word = it.card;
+    const swipedHere = round.items.some((x, i) => i < round.index && x.kind === 'card' && x.card.id === it.check.cardId);
+    if (word && !swipedHere) replaceCurrent({ kind: 'card', card: word });
+    else swiped();
+    setCanUndo(false);
+    sendCheck(it, null);
   };
 
   // The tutorial's last step: Undo brings the practice card back, on its front. Nothing was sent, so nothing is asked.
@@ -277,7 +296,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       {/* iOS swipe-back would steal the Easy swipe (right). */}
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
       <View style={styles.top}>
-        {canClose && !step ? (
+        {canClose ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} style={styles.close}>
             <Icon name="close" color={colors.muted} />
           </Pressable>

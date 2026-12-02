@@ -12,7 +12,8 @@ export type QuickCheck = {
   answer: number;
   optionsIn: 'native' | 'target';
 };
-export type RoundItem = { kind: 'card'; card: ReviewCard } | { kind: 'check'; check: QuickCheck };
+// A check item carries its word's card too: after a skip that card is shown as a normal card.
+export type RoundItem = { kind: 'card'; card: ReviewCard } | { kind: 'check'; check: QuickCheck; card?: ReviewCard };
 export type Round = { items: RoundItem[]; canLearnMore: boolean };
 export type ReviewHome = { newCount: number; dueCount: number; fromDeckTitle?: string | null; widgetCardOpen: boolean };
 export type CheckResult = { correct?: boolean | null; stage: number };

@@ -39,7 +39,7 @@ A card SHALL be answered by a swipe or by the hint row under it: right = Got it,
 - **THEN** its card is the next card again and the screen says "Could not save. Try again."
 
 ### Requirement: Undo
-Right after a card swipe, a quick-check answer or a quick-check skip, an Undo button SHALL show under the progress bar on the right. It takes back that one step: the server is asked first, then the item is the current one again. A check that comes back has no answer.
+Right after a card swipe or a quick-check answer, an Undo button SHALL show under the progress bar on the right. It takes back that one step: the server is asked first, then the item is the current one again. A check that comes back has no answer.
 
 #### Scenario: Undo
 - **WHEN** the learner swipes a card and taps Undo
@@ -98,7 +98,7 @@ A round SHALL be a list of items; an item is a card or a quick check. Fill the g
 
 #### Scenario: Skip
 - **WHEN** the learner swipes a check in any direction
-- **THEN** the stamp says SKIP, the check leaves and a skip (no choice) is sent
+- **THEN** the stamp says SKIP, the check leaves, a skip (no choice) is sent, and the word shows as a normal card (no Undo for a skip)
 
 ### Requirement: Widget setup card
 While the server says the widget card is open, Review home SHALL show a green card on top: "Put your hard words on your lock screen", "It takes 1 minute.", a button "Set up the widget" that opens the widget how-to screen, and an X. The X hides the card at once and tells the server, so it stays closed.

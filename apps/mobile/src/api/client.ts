@@ -1,5 +1,6 @@
 import createClient from 'openapi-fetch';
 
+import { sample } from '@/review/sample';
 import type { CheckResult, ReviewHome, Round } from '@/review/types';
 
 import type { components, paths } from './schema';
@@ -33,6 +34,10 @@ export type KaiAddedWord = components['schemas']['KaiAddedWord'];
 export type ChatDeck = components['schemas']['KaiChatDeck'];
 // A Kai turn can fail in two ways the screen treats differently, so it does not throw.
 export type KaiTurnResult = { ok: true; turn: KaiTurn } | { ok: false; error: 'too_many_messages' | 'failed' };
+
+// A dev build started with EXPO_PUBLIC_REVIEW_SAMPLE=1 shows the V2 review screens on sample data (src/review/sample.ts),
+// for a server that does not have stream B2's routes yet. Never in a release build. TODO(B2): remove with the sample.
+const reviewSample = __DEV__ && process.env.EXPO_PUBLIC_REVIEW_SAMPLE === '1';
 
 type Options = { baseUrl: string; getToken(): Promise<string | null>; fetch?: typeof fetch; deckPollMs?: number };
 
@@ -157,23 +162,28 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // V2 review (docs/v2/contract.md, section 5). TODO(B2): typed calls once the routes are in the OpenAPI file.
     // Today's round as a list of items: word cards and quick checks.
     async fetchRoundItems(): Promise<Round> {
+      if (reviewSample) return sample.round();
       const round = unwrap(await client.GET('/v1/review', {})) as { cards?: ReviewCard[]; items?: Round['items']; canLearnMore?: boolean };
       return { items: round.items ?? (round.cards ?? []).map((card) => ({ kind: 'card' as const, card })), canLearnMore: round.canLearnMore ?? false };
     },
     // What waits today: two numbers, the deck the new words come from, and whether the widget card shows.
     async fetchReviewHome(): Promise<ReviewHome> {
+      if (reviewSample) return sample.home();
       return unwrap(await loose.GET('/v1/review/home')) as ReviewHome;
     },
     // A quick-check answer. `choice` null = skipped.
     async answerCheck(id: string, choice: number | null): Promise<CheckResult> {
+      if (reviewSample) return sample.answer(id, choice);
       return unwrap(await loose.POST(`/v1/checks/${encodeURIComponent(id)}/answer`, { body: { choice } })) as CheckResult;
     },
     // "Learn 5 more words": a round with more new words.
     async learnMore(count: number): Promise<Round> {
+      if (reviewSample) return sample.more(count);
       return unwrap(await loose.POST('/v1/review/more', { body: { count } })) as Round;
     },
     // The widget setup card on Review home stays closed.
     async closeWidgetCard(): Promise<void> {
+      if (reviewSample) return sample.closeWidgetCard();
       const { response } = await loose.POST('/v1/widget-card/close');
       if (!response.ok) throw new Error('request failed');
     },
@@ -200,10 +210,12 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // Takes back the last swipe of today. Throws when there is none.
     async undoSwipe(): Promise<ReviewCard> {
+      if (reviewSample) return sample.undo();
       // After a quick-check answer was taken back there may be no card in the answer.
       return (unwrap(await client.POST('/v1/review/undo')) as { card: ReviewCard }).card;
     },
     async swipeCard(id: string, direction: Direction): Promise<SwipeResult> {
+      if (reviewSample) return sample.swipe(id, direction);
       return unwrap(await client.POST('/v1/cards/{id}/swipe', { params: { path: { id } }, body: { direction: direction as never } }));
     },
     async fetchHardWords(): Promise<HardWord[]> {

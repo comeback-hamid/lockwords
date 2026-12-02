@@ -79,7 +79,7 @@ export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; botto
   return (
     <View testID="tutorial-panel" pointerEvents="none" style={[styles.panel, { paddingBottom: bottomInset + space[16] }]}>
       <View style={styles.panelHead}>
-        <Kai state="idle" size={48} />
+        <Kai state="idle" size={72} />
         <Text style={[type.label, styles.stepLabel]}>{t('review.tutorial.step', { n: step, total: TUTORIAL_STEPS })}</Text>
       </View>
       <Typed text={title} shown={titleShown} style={[type.title, styles.white]} />
@@ -139,9 +139,9 @@ const styles = StyleSheet.create({
   clear: { color: 'transparent' },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
   hintPlace: { position: 'absolute', width: HINT, height: HINT },
-  hintLeft: { left: -space[8], top: '30%' },
-  hintRight: { right: -space[8], top: '30%' },
-  hintTop: { alignSelf: 'center', top: space[24] },
+  hintLeft: { left: space[16] + SLIDE, top: '36%' },
+  hintRight: { right: space[16] + SLIDE, top: '36%' },
+  hintTop: { alignSelf: 'center', top: space[24] + SLIDE },
   hintMiddle: { alignSelf: 'center', top: '40%' },
   hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.button, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   dot: { width: space[16] + space[4], height: space[16] + space[4], borderRadius: radius.pill, backgroundColor: colors.button },

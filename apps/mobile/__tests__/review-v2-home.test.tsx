@@ -134,6 +134,12 @@ describe('all done (A9)', () => {
     expect(screen.queryByText('KNOW IT')).toBeNull();
   });
 
+  test('the V2 names of the counts (gotIt, tooEasy) win over the V1 names', async () => {
+    mockApi.fetchSummary.mockResolvedValue(summary({ words: 9, minutes: 4, easy: 0, known: 0, hard: 1, gotIt: 6, tooEasy: 2 } as never));
+    await render(<ReviewScreen />);
+    await waitFor(() => expect(screen.getByLabelText('6 got it, 1 hard, 2 too easy')).toBeOnTheScreen());
+  });
+
   test('"Learn 5 more words" asks the server for five and opens the round with them', async () => {
     mockApi.learnMore.mockResolvedValue(round(5));
     await render(<ReviewScreen />);

@@ -1,3 +1,5 @@
+import * as Router from 'expo-router';
+
 import { api } from '@/auth/boot';
 import { setRound } from '@/review/round-store';
 
@@ -20,6 +22,13 @@ export async function startFirstRound(): Promise<boolean> {
 
 // Is the round that opens now the one with the tutorial? (Read while the screen is drawn; `takeTutorial` clears it.)
 export const isTutorial = () => tutorial;
+
+// The other way to ask for the tutorial: the route `/review/round?tutorial=1` (onboarding opens it like this).
+// The round inside the Review tab is not a route of its own, and some tests give the router no parameters.
+export function useTutorialRoute(): boolean {
+  const read = (Router as { useLocalSearchParams?: () => { tutorial?: string | string[] } }).useLocalSearchParams;
+  return (read ? read().tutorial : undefined) === '1';
+}
 
 export function takeTutorial(): boolean {
   const was = tutorial;

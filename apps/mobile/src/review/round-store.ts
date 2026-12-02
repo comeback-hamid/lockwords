@@ -27,6 +27,12 @@ export const setRound = (list: readonly (ReviewCard | RoundItem)[]) => set(make(
 export const advance = () => set(make(round.items, round.index + 1));
 // After a swipe or a quick-check answer: on to the next item, at once. The save runs in the background (src/review/saver.ts).
 export const swiped = () => set(make(round.items, round.index + 1));
+// A quick check was skipped: its word takes its place as a normal card, at once.
+export function replaceCurrent(item: RoundItem) {
+  const items = [...round.items];
+  items[round.index] = item;
+  set(make(items, round.index));
+}
 // The server sends this card back once more today (a first Hard): a copy goes to the end of the round.
 // `added` is set only when the copy belongs to the last swipe, so Undo takes out the right one.
 export function cameBack(card: ReviewCard) {

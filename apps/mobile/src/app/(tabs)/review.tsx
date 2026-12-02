@@ -154,6 +154,10 @@ export default function ReviewScreen() {
 
   const n = round?.items.length ?? 0;
   const today = summary?.today;
+  // The V2 server names the counts gotIt and tooEasy; easy and known are the V1 names it still sends for a while.
+  const counts = today as (typeof today & { gotIt?: number; tooEasy?: number }) | undefined;
+  const gotIt = counts?.gotIt ?? counts?.easy ?? 0;
+  const tooEasy = counts?.tooEasy ?? counts?.known ?? 0;
   const newCount = home?.newCount ?? 0;
   const dueCount = home?.dueCount ?? 0;
   // One headline, two numbers: "10 new words + 4 to review". A part that is zero is left out.
@@ -232,11 +236,10 @@ export default function ReviewScreen() {
                   {t('review.done.summary', { words: t('common.words', { count: today.words }), minutes: t('common.minutes', { count: today.minutes }) })}
                 </Text>
                 <LevelChain stages={today.stages} />
-                {/* The server still names the counts the V1 way: easy = Got it, known = Too easy. */}
-                <View style={styles.counts} accessible accessibilityLabel={t('review.done.counts', { gotIt: today.easy, hard: today.hard, tooEasy: today.known })}>
-                  <Count n={today.easy} label={t('review.stamp.gotIt')} color={colors.greenText} />
+                <View style={styles.counts} accessible accessibilityLabel={t('review.done.counts', { gotIt, hard: today.hard, tooEasy })}>
+                  <Count n={gotIt} label={t('review.stamp.gotIt')} color={colors.greenText} />
                   <Count n={today.hard} label={t('review.stamp.hard')} color={colors.hard} />
-                  <Count n={today.known} label={t('review.stamp.tooEasy')} color={colors.greenText} />
+                  <Count n={tooEasy} label={t('review.stamp.tooEasy')} color={colors.greenText} />
                 </View>
               </>
             ) : null}

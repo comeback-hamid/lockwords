@@ -12,7 +12,8 @@ import { allowedMove } from '@/review/swipe';
 
 // The first-round tutorial (Figma O12a to O12e, docs/v2/behavior.md "First review tutorial").
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
-jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => mockRouter }));
+let mockParams: { tutorial?: string } = {};
+jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
 jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), answerCheck: jest.fn(), fetchReviewRules: jest.fn(), fetchRoundItems: jest.fn() } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => false), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
@@ -26,6 +27,7 @@ const hidden = { includeHiddenElements: true };
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockParams = {};
   resetSaves();
   takeTutorial(); // forget a flag left by another test
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
@@ -102,6 +104,15 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(getRound().index).toBe(0);
   expect(mockApi.swipeCard).not.toHaveBeenCalled();
   expect(mockApi.undoSwipe).not.toHaveBeenCalled();
+});
+
+test('the route parameter tutorial=1 starts the tutorial too (onboarding opens the round like this)', async () => {
+  takeTutorial();
+  setRound(two);
+  mockParams = { tutorial: '1' };
+  await render(<RoundScreen />);
+  expect(screen.getByText('STEP 1 OF 5')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
 });
 
 test('a step takes only its own move', () => {

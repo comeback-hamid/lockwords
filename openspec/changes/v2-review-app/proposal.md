@@ -4,7 +4,7 @@ V2 changes Review (`docs/product.md` 7.2 "V2 changes", `docs/v2/behavior.md`, Fi
 ## What Changes
 - **Swipes:** → Got it · ← Hard · ↑ Too easy, with the new hint row and stamps. The app sends `got_it`, `hard`, `too_easy`. The server decides every level.
 - **"Use it" is shown as "Make a sentence".** Nothing else about it changes.
-- **Undo** is a button under the progress bar, on the right. It also takes back a quick-check answer or skip.
+- **Undo** is a button under the progress bar, on the right. It also takes back a quick-check answer.
 - **Quick checks:** a round is a list of items, each a card or a check (fill the gap, pick the meaning). Right: green, then on. Wrong: red and green, a tap goes on. Any swipe skips it (stamp SKIP). Kai says nothing.
 - **Review home:** Kai, one headline with two numbers, the deck the new words come from, Start, one small line. A green widget setup card on top while the server says it is open.
 - **All done:** counts say Got it / Hard / Too easy; "Learn 5 more words" starts five more.
