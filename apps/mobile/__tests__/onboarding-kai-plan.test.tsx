@@ -219,6 +219,16 @@ describe('Making your plan → Your plan is ready', () => {
     expect(startFirstRound).toHaveBeenCalledTimes(1);
   });
 
+  // Code review 2026-12-02 (docs/v2/code-review.md, A6): the answers live only in memory. An app killed after the plan
+  // was made but before Practice started onboarding again, and a new level there kept the old plan. Onboarding now
+  // counts as finished as soon as the plan is ready; the Review tab starts the first round's tutorial by itself.
+  test('onboarding counts as finished as soon as the plan is ready, before Practice is tapped', async () => {
+    await toThePlan();
+    await waitFor(() => expect(button('Let’s practice your first deck')).toBeOnTheScreen());
+    expect(markOnboardingFinished).toHaveBeenCalled();
+    expect(mockRouter.replace).not.toHaveBeenCalled(); // the chat stays open: the learner still sees the plan
+  });
+
   test('the round cannot be loaded: Review home opens instead, never a dead end', async () => {
     jest.mocked(startFirstRound).mockResolvedValueOnce(false);
     await toThePlan();

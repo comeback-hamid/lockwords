@@ -14,7 +14,10 @@ export type NewCheck = { type: 'gap' | 'meaning'; prompt: string; options: strin
 export type QuickCheckMaker = { checks(learner: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): Promise<RawCheck[]> };
 
 export const GAP = '______';
-const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+// What the model sent, as text: anything that is not text is empty (code review I2: a wrong type used to throw).
+const text = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
+const MAX_OPTION = 120; // a longer option is left out, never cut
+const same = (a: unknown, b: unknown) => text(a).toLocaleLowerCase() === text(b).toLocaleLowerCase();
 
 // The right option goes to a random place; `answer` says where.
 function shuffled(right: string, wrong: string[], rng: () => number): { options: string[]; answer: number } {
@@ -26,18 +29,19 @@ function shuffled(right: string, wrong: string[], rng: () => number): { options:
 // `others`: the right options of the deck's other cards, to fill a missing wrong option of "meaning".
 export function buildChecks(card: { word: string; translation: string; meaning?: string | null }, raw: RawCheck | undefined, optionsIn: 'native' | 'target', others: string[], rng: () => number = Math.random): NewCheck[] {
   const out: NewCheck[] = [];
-  const sentence = raw?.gap_sentence?.trim().replace(/_{2,}/g, GAP) ?? '';
-  const fits = raw?.gap_answer?.trim() || card.word, wrong = raw?.gap_wrong?.trim() ?? '';
-  if (sentence.split(GAP).length === 2 && wrong && !same(wrong, fits) && !same(wrong, card.word))
+  const sentence = text(raw?.gap_sentence).replace(/_{2,}/g, GAP);
+  const fits = text(raw?.gap_answer) || card.word, wrong = text(raw?.gap_wrong);
+  if (sentence.split(GAP).length === 2 && wrong && wrong.length <= MAX_OPTION && fits.length <= MAX_OPTION && !same(wrong, fits) && !same(wrong, card.word))
     out.push({ type: 'gap', prompt: sentence.slice(0, 240), ...shuffled(fits, [wrong], rng), optionsIn: 'target' });
 
   // From B2 the options are meanings in the learned language. A card with no meaning keeps the learner's own language.
   const inTarget = optionsIn === 'target' && !!card.meaning;
   const right = inTarget ? card.meaning! : card.translation;
   const wrongs: string[] = [];
-  for (const w of [...(inTarget || optionsIn === 'native' ? (raw?.meaning_wrong ?? []) : []), ...(inTarget ? [] : others)]) {
-    const text = w?.trim();
-    if (text && !same(text, right) && !wrongs.some((x) => same(x, text))) wrongs.push(text);
+  const fromModel = Array.isArray(raw?.meaning_wrong) ? raw.meaning_wrong : [];
+  for (const w of [...(inTarget || optionsIn === 'native' ? fromModel : []), ...(inTarget ? [] : others)]) {
+    const option = text(w);
+    if (option && option.length <= MAX_OPTION && !same(option, right) && !wrongs.some((x) => same(x, option))) wrongs.push(option);
   }
   if (wrongs.length >= 2) out.push({ type: 'meaning', prompt: card.word, ...shuffled(right, wrongs.slice(0, 2), rng), optionsIn: inTarget ? 'target' : 'native' });
   return out;
@@ -77,5 +81,5 @@ export const fixtureQuickCheckMaker: QuickCheckMaker = {
 
 // Which raw check belongs to which word: by the word, or by the place when the count is right.
 export function checkFor(raw: RawCheck[], words: { word: string }[], at: number): RawCheck | undefined {
-  return raw.find((r) => r?.word && same(r.word, words[at]!.word)) ?? (raw.length === words.length ? raw[at] : undefined);
+  return raw.find((r) => text(r?.word) && same(r.word, words[at]!.word)) ?? (raw.length === words.length ? raw[at] : undefined);
 }

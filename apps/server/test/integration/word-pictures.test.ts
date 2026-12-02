@@ -92,7 +92,8 @@ async function learner() {
 }
 // Waits until the deck's card `word` has a picture.
 async function pictured(read: (id: string) => Promise<Deck>, deckId: string, word: string) {
-  for (let i = 0; i < 100; i++) {
+  // Up to 30 s: the queue's job is slow on a busy Mac (100 tries of 100 ms were not always enough).
+  for (const end = Date.now() + 30_000; Date.now() < end; ) {
     const card = (await read(deckId)).cards.find((c) => c.word === word);
     if (card?.imageUrl) return card;
     await new Promise((r) => setTimeout(r, 100));
@@ -103,16 +104,20 @@ async function pictured(read: (id: string) => Promise<Deck>, deckId: string, wor
 // ---- Pictures ----
 
 test('a kept word is saved at once and gets its own picture a moment later, in the deck and in Review', async () => {
-  sheetMaker = fixtureSheetMaker(1500); // a slow image model
+  // A slow image model: it draws nothing until the test lets it. The add answers while the picture is still held, so
+  // it did not wait for it (a fixed 1500 ms check failed on a busy Mac, where the add alone took longer).
+  let release: () => void = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  const drawer = fixtureSheetMaker();
+  sheetMaker = { sheet: async (items, grid) => (await held, drawer.sheet(items, grid)) };
   const { me, keep, read } = await learner();
-  const started = Date.now();
   const added = await keep('para llevar');
-  expect(Date.now() - started).toBeLessThan(1500); // the add did not wait for the picture
   expect(added).toEqual({ deckId: expect.any(String), deckTitle: 'Random Words 1', deckLabel: expect.stringMatching(/^Random words · \w+/), count: 1, already: false });
   const before = await read(added.deckId);
   expect(before.cards.map((c) => c.word)).toEqual(['para llevar']);
   expect(before.cards[0]!.imageUrl ?? null).toBeNull();
 
+  release();
   const card = await pictured(read, added.deckId, 'para llevar');
   expect(card.imageUrl).toMatch(/\/pictures\/[0-9a-f-]{36}$/);
   const res = await me(new URL(card.imageUrl!).pathname);

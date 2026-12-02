@@ -98,7 +98,8 @@ const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_bas
 const tick = () => (now = new Date(now.getTime() + 1000));
 // GET /v1/plan starts the preparing and does not wait for it: wait until it is done.
 async function until(ok: () => Promise<boolean> | boolean) {
-  for (let i = 0; i < 100 && !(await ok()); i++) await new Promise((r) => setTimeout(r, 20));
+  const end = Date.now() + 15_000; // long: a busy Mac is slow, and a fast run never waits
+  while (!(await ok()) && Date.now() < end) await new Promise((r) => setTimeout(r, 20));
 }
 const stateOf = async (deckId: string) => (await db.execute(sql`select plan_state from decks where id = ${deckId}`)).rows[0]!.plan_state;
 
@@ -269,4 +270,99 @@ test(`Kai changes a plan at most ${MAX_PLAN_CHANGES_PER_DAY} times a day`, async
   now = new Date(now.getTime() + 14 * 60 * 60_000 + 1000);
   const later = await say('make it harder');
   expect(later.messages.some((m) => m.planChange)).toBe(true);
+});
+
+test('the same swipe sent twice at the same moment is saved once; the second gets 409', async () => {
+  const a = await learner();
+  const card = (await json<Round>(a.me('/v1/review'))).items.find((i) => i.kind === 'card')!.card;
+  tick();
+  const [one, two] = await Promise.all([a.me(`/v1/cards/${card.id}/swipe`, 'POST', { direction: 'got_it' }), a.me(`/v1/cards/${card.id}/swipe`, 'POST', { direction: 'got_it' })]);
+  expect([one.status, two.status].sort()).toEqual([200, 409]);
+  expect((await db.execute(sql`select count(*)::int as n from review_events where card_id = ${card.id} and undone_at is null`)).rows[0]).toEqual({ n: 1 });
+});
+
+test('two new words at once when one is left today: only one is saved', async () => {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub);
+  await me('/v1/profile', 'PUT', { ...profile, wordsPerDay: 5 });
+  await me('/v1/plan', 'POST');
+  const items = (await json<Round>(me('/v1/review'))).items.filter((i) => i.kind === 'card');
+  for (const i of items.slice(0, 4)) expect((await (tick(), me(`/v1/cards/${i.card.id}/swipe`, 'POST', { direction: 'got_it' }))).status).toBe(200);
+  // Two words not in today's round (the 6th and 7th of the first deck), both new, at the same moment.
+  const [first] = (await json<Plan>(me('/v1/plan'))).decks;
+  const deck = (await json<{ cards: Card[] }>(me(`/v1/decks/${first!.id}`))).cards.filter((c) => c.stage === 0 && !items.slice(0, 4).some((i) => i.card.id === c.id));
+  tick();
+  const res = await Promise.all(deck.slice(0, 2).map((c) => me(`/v1/cards/${c.id}/swipe`, 'POST', { direction: 'got_it' })));
+  expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+});
+
+test('two Undo taps at once take back two rows, never one row twice (the spare word goes back once)', async () => {
+  const a = await learner();
+  const [x, y] = (await json<Round>(a.me('/v1/review'))).items.filter((i) => i.kind === 'card').map((i) => i.card);
+  const spares = async () => ((await db.execute(sql`select spares from decks where id = ${x!.deckId}`)).rows[0]!.spares as unknown[]).length;
+  expect((await a.swipe(x!.id, 'got_it')).status).toBe(200);
+  expect((await a.swipe(y!.id, 'too_easy')).status).toBe(200);
+  await spareJobs.idle!();
+  const before = await spares();
+  const [u1, u2] = await Promise.all([a.me('/v1/review/undo', 'POST'), a.me('/v1/review/undo', 'POST')]);
+  // After an undo there is nothing more to take back: one is 200, the other 409.
+  expect([u1.status, u2.status].sort()).toEqual([200, 409]);
+  expect(await spares()).toBe(before + 1);
+  expect((await db.execute(sql`select count(*)::int as n from review_events where card_id = ${y!.id} and undone_at is not null`)).rows[0]).toEqual({ n: 1 });
+});
+
+test('first round: Undo after a quick check that moved nothing takes back the answer, not the swipe before it', async () => {
+  const a = await learner();
+  const items = (await json<Round>(a.me('/v1/review'))).items;
+  const at = items.findIndex((i) => i.kind === 'check');
+  const check = items[at]!;
+  for (const i of items.slice(0, at)) expect((await a.swipe(i.card.id, 'got_it')).status).toBe(200);
+  expect(items.slice(0, at).some((i) => i.card.id === check.card.id)).toBe(true); // its card was swiped just before
+  tick();
+  expect((await a.me(`/v1/checks/${check.check!.id}/answer`, 'POST', { choice: 0 })).status).toBe(200);
+  const stageNow = (await db.execute(sql`select stage from cards where id = ${check.card.id}`)).rows[0];
+  tick();
+  const undone = await json<{ card: { id: string; stage: number }; check?: { id: string } }>(a.me('/v1/review/undo', 'POST'));
+  expect(undone).toMatchObject({ card: { id: check.card.id }, check: { id: check.check!.id } });
+  expect((await db.execute(sql`select stage from cards where id = ${check.card.id}`)).rows[0]).toEqual(stageNow); // the swipe is kept
+  // The next Undo takes back the swipe before it.
+  const last = items.slice(0, at).at(-1)!.card;
+  expect(await json(a.me('/v1/review/undo', 'POST'))).toMatchObject({ card: { id: last.id, stage: 0 } });
+});
+
+test('a skipped check, then a swipe of the same word: Undo takes back the swipe', async () => {
+  const a = await learner();
+  const items = (await json<Round>(a.me('/v1/review'))).items;
+  const check = items.find((i) => i.kind === 'check')!;
+  tick();
+  expect((await a.me(`/v1/checks/${check.check!.id}/answer`, 'POST', { choice: null })).status).toBe(200);
+  const before = (await db.execute(sql`select stage from cards where id = ${check.card.id}`)).rows[0]!.stage as number;
+  expect(before).toBe(0); // the first round's checks are of its new words
+  expect((await a.swipe(check.card.id, 'got_it')).status).toBe(200);
+  expect(await json(a.me('/v1/review/undo', 'POST'))).toMatchObject({ card: { id: check.card.id, stage: 0 } });
+});
+
+test('Undo of the only swipe of a deck: the deck is not "started" any more and can move', async () => {
+  const a = await learner();
+  const first = (await a.deckCards(0))[0]!;
+  expect((await a.swipe(first.id, 'got_it')).status).toBe(200);
+  expect((await json<{ decks: { started: boolean }[] }>(a.me('/v1/plan'))).decks[0]!.started).toBe(true);
+  expect((await a.me('/v1/review/undo', 'POST')).status).toBe(200);
+  expect((await db.execute(sql`select last_reviewed_at from cards where id = ${first.id}`)).rows[0]).toEqual({ last_reviewed_at: null });
+  expect((await json<{ decks: { started: boolean }[] }>(a.me('/v1/plan'))).decks[0]!.started).toBe(false);
+  const ids = a.decks.map((d) => d.id);
+  expect((await a.me('/v1/plan/order', 'PUT', { deckIds: [ids[1], ids[0], ...ids.slice(2)] })).status).toBe(200);
+});
+
+test('learned words: a removed word does not count; a word moved by a good sentence does', async () => {
+  const a = await learner();
+  const [x, y] = (await json<Round>(a.me('/v1/review'))).items.filter((i) => i.kind === 'card').map((i) => i.card);
+  expect((await a.swipe(x!.id, 'got_it')).status).toBe(200);
+  expect((await a.swipe(y!.id, 'got_it')).status).toBe(200);
+  expect((await json<{ learnedWords: number }>(a.me('/v1/plan'))).learnedWords).toBe(2);
+  expect((await a.me(`/v1/cards/${x!.id}`, 'DELETE')).status).toBe(204);
+  expect((await json<{ learnedWords: number }>(a.me('/v1/plan'))).learnedWords).toBe(1);
+  // A new word moved by Use it (no Got it row): it was met, so it counts.
+  await db.execute(sql`update cards set stage = 2 where id = (select id from cards where deck_id = ${x!.deckId} and stage = 0 and removed_at is null order by position limit 1)`);
+  expect((await json<{ learnedWords: number }>(a.me('/v1/plan'))).learnedWords).toBe(2);
 });

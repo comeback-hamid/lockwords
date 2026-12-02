@@ -1,4 +1,5 @@
 import createClient from 'openapi-fetch';
+import { Refused } from './refused';
 
 import type { CheckResult, ReviewHome, Round } from '@/review/types';
 
@@ -176,7 +177,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // A quick-check answer. `choice` null = skipped.
     async answerCheck(id: string, choice: number | null): Promise<CheckResult> {
-      return unwrap(await client.POST('/v1/checks/{id}/answer', { params: { path: { id } }, body: { choice } }));
+      const { data, response } = await client.POST('/v1/checks/{id}/answer', { params: { path: { id } }, body: { choice } });
+      if (data === undefined) throw new Refused(response.status); // the saver needs the status (src/review/saver.ts)
+      return data;
     },
     // "Learn 5 more words": a round with more new words.
     async learnMore(count: 5): Promise<Round> {
@@ -208,7 +211,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return unwrap(await client.POST('/v1/review/undo')).card;
     },
     async swipeCard(id: string, direction: Direction): Promise<SwipeResult> {
-      return unwrap(await client.POST('/v1/cards/{id}/swipe', { params: { path: { id } }, body: { direction } }));
+      const { data, response } = await client.POST('/v1/cards/{id}/swipe', { params: { path: { id } }, body: { direction } });
+      if (data === undefined) throw new Refused(response.status); // the saver needs the status (src/review/saver.ts)
+      return data;
     },
     async fetchHardWords(): Promise<HardWord[]> {
       return unwrap(await client.GET('/v1/hard-words')).words;

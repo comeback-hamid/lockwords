@@ -1,4 +1,5 @@
 import type { Direction, SwipeResult } from '@/api/client';
+import { Refused } from '@/api/refused';
 import { api } from '@/auth/boot';
 import type { CheckResult } from '@/review/types';
 
@@ -11,12 +12,19 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let queue: Promise<unknown> = Promise.resolve();
 
-function save<T>(send: () => Promise<T>): Promise<T | null> {
-  const job = queue.then(async () => {
+// The server's "no" is final, so it is never sent again: 409 = this swipe or answer is already there (a slow first send
+// that timed out here, then arrived), 404 = the word or check is gone. Both count as 'saved': nothing is left to do,
+// and giving the card back would only be refused again (a round that never ends). Any other 4xx is "not saved".
+const DONE = [404, 409];
+type Saved<T> = T | 'saved' | null;
+
+function save<T>(send: () => Promise<T>): Promise<Saved<T>> {
+  const job = queue.then(async (): Promise<Saved<T>> => {
     for (let attempt = 1; attempt <= TRIES; attempt += 1) {
       try {
         return await Promise.race([send(), wait(TIMEOUT_MS).then(() => Promise.reject(new Error('timeout')))]);
-      } catch {
+      } catch (error) {
+        if (error instanceof Refused && error.status < 500) return DONE.includes(error.status) ? 'saved' : null;
         if (attempt < TRIES) await wait(RETRY_MS * attempt);
       }
     }
@@ -26,9 +34,9 @@ function save<T>(send: () => Promise<T>): Promise<T | null> {
   return job;
 }
 
-export const saveSwipe = (cardId: string, direction: Direction): Promise<SwipeResult | null> => save(() => api.swipeCard(cardId, direction));
+export const saveSwipe = (cardId: string, direction: Direction): Promise<Saved<SwipeResult>> => save(() => api.swipeCard(cardId, direction));
 // `choice` null = the check was skipped.
-export const saveCheck = (checkId: string, choice: number | null): Promise<CheckResult | null> => save(() => api.answerCheck(checkId, choice));
+export const saveCheck = (checkId: string, choice: number | null): Promise<Saved<CheckResult>> => save(() => api.answerCheck(checkId, choice));
 
 // Resolves when every swipe and answer made so far is saved (or given up on).
 export const savesDone = (): Promise<unknown> => queue;
