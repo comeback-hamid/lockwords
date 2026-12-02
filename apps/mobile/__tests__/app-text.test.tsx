@@ -32,6 +32,13 @@ describe('Text', () => {
     expect(style.fontFamily).toMatch(/^Vazirmatn/);
   });
 
+  it('draws a small Persian label in Vazirmatn with no letter spacing (joined letters stay joined)', async () => {
+    await render(<Text style={type.label}>تنظیمات</Text>);
+    const style = styleOf('تنظیمات');
+    expect(style.fontFamily).toBe('Vazirmatn_500Medium');
+    expect(style.letterSpacing).toBe(0);
+  });
+
   it('keeps centered text centered', async () => {
     addLanguage('fa', { 'common.continue': 'ادامه' });
     await act(async () => setLanguage('fa'));

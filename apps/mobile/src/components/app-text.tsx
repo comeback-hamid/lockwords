@@ -3,13 +3,22 @@ import { Text as NativeText, StyleSheet, type TextStyle } from 'react-native';
 
 import { isRtl } from '@/components/chat/direction';
 import { isRightToLeft, useLanguage } from '@/i18n';
-import { fontFor } from '@/theme/script-font';
+import { fontFor, scriptOf } from '@/theme/script-font';
 
 // The Text every screen uses (import { Text } from '@/components/app-text', never from 'react-native').
 // It does two things for the app's own texts, which can be in 20 languages (src/i18n):
 // - the font of the text's script (src/theme/script-font.ts): Mona Sans has Latin letters only;
 // - when the app is in Persian, Arabic, Urdu or Hebrew: text with no alignment of its own is right-aligned.
 //   Centered text stays centered. Layouts are not mirrored in this version (docs/tech-debt.md).
+// The small labels are in a mono font that has no Arabic letters, and their letter spacing pulls joined letters
+// apart. A label in the Arabic script is drawn in Vazirmatn with no extra spacing.
+const LABEL_FONTS: Record<string, string> = { JetBrainsMono_500Medium: 'Vazirmatn_500Medium', JetBrainsMono_700Bold: 'Vazirmatn_600SemiBold' };
+function labelFont(text: string, style: ComponentProps<typeof NativeText>['style']): TextStyle | null {
+  if (scriptOf(text) !== 'arabic') return null;
+  const family = LABEL_FONTS[StyleSheet.flatten(style)?.fontFamily ?? ''];
+  return family ? { fontFamily: family, letterSpacing: 0 } : null;
+}
+
 const RIGHT: TextStyle = { textAlign: 'right' };
 const RIGHT_TO_LEFT: TextStyle = { textAlign: 'right', writingDirection: 'rtl' };
 
@@ -22,7 +31,7 @@ export function Text({ style, children, ...rest }: ComponentProps<typeof NativeT
   // An English text in a Persian app (a name, a text with no translation) moves to the right but is still read left to right.
   const side = own === undefined || own === 'auto' ? (isRtl(text) ? RIGHT_TO_LEFT : RIGHT) : null;
   return (
-    <NativeText {...rest} style={[style, fontFor(text, style), side]}>
+    <NativeText {...rest} style={[style, fontFor(text, style) ?? labelFont(text, style), side]}>
       {children}
     </NativeText>
   );

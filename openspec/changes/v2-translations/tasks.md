@@ -9,7 +9,7 @@
 - [x] 2.2 `src/i18n/app-language.ts`: the choice, kept on the phone, applied in onboarding and from the profile.
 - [x] 2.3 Profile → App language applies at once.
 - [x] 2.4 `src/components/app-text.tsx`: right-aligned text and the script's font; screens import `Text` from it; a lint rule keeps it so.
-- [ ] 2.5 One look on the simulator: Spanish beginner, Persian beginner, the Profile switch.
+- [x] 2.5 One look on the simulator: Spanish beginner, Persian beginner, the Profile switch.
 
 ## 3. Docs
 - [x] 3.1 `apps/mobile/CLAUDE.md`, `docs/roadmap.md`, `docs/tech-debt.md` (full right-to-left layout).
