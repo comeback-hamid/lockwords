@@ -3,7 +3,8 @@
 Kept by the End-to-end tests session. Written 2026-12-02 (night of the full tests). Short version for Hamid first, the details after.
 
 ## In short
-- **Every one of the 21 iOS flows passed on the simulator** (passes 2 to 4, on `v2` up to #119). One full pass of all 21 in a row, on the final `v2`, comes after this PR is merged; this file is updated then.
+- **One full pass on the final `v2` (`83a6389`, after #122 and #123): 21 of 21 iOS flows green.** 20 passed in the pass itself; `app-launch` failed at the first screen after 19 seconds because my Metro had just restarted and was still building the app, and passed when run again right after.
+- **Two bugs found and fixed:** a server deadlock that made "Make my plan" fail for old V1 learners (#123), and the tab names VoiceOver reads staying English after the app language switch (#122).
 - The Maestro suite now tests **V2**: 21 iOS flows, one area tag each (`onboarding`, `review`, `decks`, `profile`, `kai`, `widget`, `platform`).
 - 23 V1 flow files were removed because their screens are gone (New words tab, Progress tab, interests, chat language, trial, paywall). Each one is listed below with the V2 flow that checks the new rule.
 - The flows run against a local server with the **stand-in AI** (no real model, no cost, the same answers every run).
@@ -11,8 +12,8 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 ## How it was run
 - Simulator "LW New words 2" (iPhone 17, iOS 26.5), the dev build, my own Metro (8095), server (8795) and database (`lockwords_dev_v2e2e`).
 - Server started with `env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`: every model call is the stand-in.
-- `npm run e2e` (the runner in `scripts/e2e.sh`), passes 2 to 4 on `v2` merged up to #119 (`b080cc8`). The final full pass is filled in after the merge.
-- Videos: Maestro's own recordings, in `e2e/videos/<flow>.mp4` on the Mac (not committed).
+- `npm run e2e` (the runner in `scripts/e2e.sh`), the final full pass on `v2` at `83a6389` (#123), 2026-12-02 15:34 to 16:40 (Mountain time), about 63 minutes for 21 flows.
+- Videos: Maestro's own recordings of the final pass, 20 files, copied to `~/research/lockscreen-words/v2-e2e-videos-2026-12-02/` on Hamid's Mac (not committed). `app-launch` records no video.
 
 ## Every flow
 
@@ -41,7 +42,8 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 | `app-launch` | platform | A fresh install opens on the intro cards; a restart before the end opens them again | passed |
 
 ## What the flows found, and what was fixed
-- **App bug, fixed (PR of this branch):** after the app language switch in Profile, the tab buttons showed Spanish but VoiceOver still said "Decks, Review, Profile" in English (the native tab keeps the first name it gets). Now each tab gets its name every time (`src/app/(tabs)/_layout.tsx`), with a failing Jest test first (`__tests__/tabs-v2.test.tsx`). Found by `profile`.
+- **Server bug, fixed (#123):** an old V1 learner (own decks, no plan) who taps "Make my plan" could get "Could not make your plan. Try again." Reading the plan gives the own deck its place while the plan's texts job saves the deck names; the two wrote the same rows in a different order and Postgres stopped one ("deadlock detected"). Both now take the learner's lock first. Found by `v1-learner` in the full pass; failing database test first (`plan.test.ts`), then the flow passed twice with the fix.
+- **App bug, fixed (#122):** after the app language switch in Profile, the tab buttons showed Spanish but VoiceOver still said "Decks, Review, Profile" in English (the native tab keeps the first name it gets). Now each tab gets its name every time (`src/app/(tabs)/_layout.tsx`), with a failing Jest test first (`__tests__/tabs-v2.test.tsx`). Found by `profile`.
 - **Dev build:** a yellow React Native warning banner ("Open debugger to view warnings", from an animation listener) sat over the intro's Next button and took taps. That one harmless warning is now hidden in dev builds (`src/app/_layout.tsx`, `LogBox.ignoreLogs`). Release builds never show the banner.
 - **Stand-in Kai** (local runs only): it had no answer for its own opening options "Make my own deck", "Add a word" and "Ask a question" (it said "Tell me more"). Now each gets its own short answer, with a unit test (`test/unit/kai-decks.test.ts`). With the real model these always worked.
 - **Two local-only server routes for the flows** (never in production, not in `openapi.json`, unit and database tests): `POST /dev/clock` moves the review clock forward by whole days (the next-day flow); `POST /dev/v1-learner` turns a learner into a V1 learner with no plan (the V1-learner flow).
@@ -59,13 +61,24 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 - The Profile goal box has no "Change" button (`docs/product.md` 7.2 says "with Change"). For the design check.
 - Profile "Your goal" shows the stand-in's answer "A job interview" (the date answer), not a sentence. Known, `join-findings.md` E5.
 
+## How the passes went
+| Pass | Code | Green | What failed |
+|---|---|---|---|
+| 1 | `v2` up to #105 | 5 of 18 | Quick-check options in random order (the flow tapped by place); Spanish app text from A2 up |
+| 2 | `v2` up to #119 | 11 of 21 | The plan's real word count (1,150), translation lines, the tab names bug, contract rules the flows had wrong |
+| 3 | same | 7 of 10 | Flow text (plan box labels, the stand-in Spanish plan, the Skip button's name) |
+| 4 | same | 3 of 3 | — |
+| Full, #122 code | same + #122 | 20 of 21 | `v1-learner`: the server deadlock (#123) |
+| **Final** | **`v2` at `83a6389`** | **21 of 21** | `app-launch` passed on a warm re-run (cold Metro the first time) |
+
 ## Quarantined
 None. `e2e/quarantine.txt` is empty.
 
 ## Checks on the final `v2`
-On this branch (`v2` up to #119 merged in), 2026-12-02:
+On the final `v2` (`83a6389`), 2026-12-02:
 - Jest (app): 94 suites, **745 passed**.
-- Server unit tests: 58 files, **453 passed**. Server database tests: the new `dev-v1-learner` file, 2 passed (the full database run is with the final pass).
+- Server unit tests: 58 files, **453 passed**.
+- Server database tests: 34 files, **159 passed**. The first run (while the Maestro pass ran) had 2 timing failures: the new deadlock test hit Vitest's 5-second limit, and "a plan made before this rule gets its translations" gave the background job only 2 seconds. The second run passed 159 of 159, and `plan.test.ts` alone passed every time it was run alone. By the lead's rule for tonight (a test that fails only under load is noted, not changed), the two tests are left as they are.
 - Typecheck: app and server clean. Lint: `npm run lint` (app) clean, server `eslint src test` clean.
 - `openspec validate --all --strict`: 31 passed, 0 failed.
 - `npm run audit`: no high or critical advisories (picomatch skipped by rule).
