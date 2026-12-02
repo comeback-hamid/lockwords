@@ -6,6 +6,7 @@ import { placed } from './order.js';
 import { finishDeck, prepareWords, type PrepareDeps } from './prepare.js';
 import { fillTexts } from './texts.js';
 import { journey, levelCode, templateIds, type SkeletonDeck, type TemplateReader } from './template.js';
+import { logFailure } from '../log.js';
 
 // Making a learner's plan (docs/product.md 7.1 step 8): pick the template, tailor it, check it, save it, prepare the
 // first deck. Each step is reported as it is done (GET /v1/plan/status). The next two decks follow in the background.
@@ -34,7 +35,8 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
             decks = checkSkeleton(tailored.decks, from, { strictFirst: tailored.personal });
             sentence = tailored.sentence;
             sentenceNative = tailored.sentenceNative;
-          } catch {
+          } catch (error) {
+            logFailure('tailor-plan', userId, error); // the template is used as it is
             decks = null;
           }
         }
@@ -73,7 +75,8 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
     await texts;
     await plan.end(userId, 'ready');
     return true;
-  } catch {
+  } catch (error) {
+    logFailure('make-plan', userId, error);
     await plan.end(userId, 'failed').catch(() => {});
     return false;
   }
