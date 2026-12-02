@@ -771,6 +771,9 @@
           "deckTopic": {
             "type": "string"
           },
+          "deckTitleTranslation": {
+            "type": "string"
+          },
           "word": {
             "type": "string"
           },

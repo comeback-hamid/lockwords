@@ -84,7 +84,7 @@ export type PicturesStore = {
   finish(deckId: string, status: 'ready' | 'failed'): Promise<void>; // ready = every card has its picture
   read(id: string): Promise<Buffer | null>;
 };
-export type ReviewCard = { id: string; deckId: string; deckTopic: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses
+export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 export type CardsStore = {

@@ -53,15 +53,16 @@ export type ReviewStore = {
 // Cards joined to their deck. Every query also filters decks.user_id, so a user only reaches their own cards.
 export const cardRows = (db: Pick<Db, 'select'>) =>
   db
-    .select({ card: cards, deckTopic: decks.topic, deckCreatedAt: decks.createdAt })
+    .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, deckCreatedAt: decks.createdAt })
     .from(cards)
     .innerJoin(decks, eq(cards.deckId, decks.id));
 // The user's cards that are not removed (alone or with their deck). Every read starts from this.
 export const kept = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt));
-export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; lastKind?: string | null }): RoundCard => ({
+export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; deckTitleTranslation?: string | null; lastKind?: string | null }): RoundCard => ({
   id: r.card.id,
   deckId: r.card.deckId,
   deckTopic: r.deckTopic,
+  ...(r.deckTitleTranslation?.trim() ? { deckTitleTranslation: r.deckTitleTranslation } : {}), // the deck's name in the learner's own language, when it has one
   word: r.card.word,
   translation: r.card.translation,
   example: r.card.example,
@@ -127,7 +128,7 @@ export function createReviewStore(db: Db): ReviewStore {
     const lastKind = sql<string | null>`(select e.kind from review_events e where e.card_id = ${cards.id} and e.undone_at is null order by e.created_at desc limit 1)`;
     const [dueRows, freshRows, deckRows, waiting, kept_, events] = await Promise.all([
       db
-        .select({ card: cards, deckTopic: decks.topic, lastKind })
+        .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
         .where(and(live, gt(cards.stage, 0), today ? lt(cards.dueAt, today.end) : lte(cards.dueAt, now)))
@@ -304,7 +305,7 @@ export function createReviewStore(db: Db): ReviewStore {
     },
     async check(userId, checkId) {
       const [row] = await db
-        .select({ check: quickChecks, card: cards, deckTopic: decks.topic })
+        .select({ check: quickChecks, card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation })
         .from(quickChecks)
         .innerJoin(cards, eq(quickChecks.cardId, cards.id))
         .innerJoin(decks, eq(cards.deckId, decks.id))
