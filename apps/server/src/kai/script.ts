@@ -27,7 +27,7 @@ const LINES = {
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };
 export const SCRIPT_KEYS = Object.keys(ENGLISH_SCRIPT);
 
-const marks = (text: string) => [(text.match(/\{[a-z]+\}/g) ?? []).sort().join(), (text.match(/\*\*/g) ?? []).length].join('|');
+export const marks = (text: string) => [(text.match(/\{[a-z]+\}/g) ?? []).sort().join(), (text.match(/\*\*/g) ?? []).length].join('|');
 
 // A translated script is good when it has every key, every text is short and not empty, and each line kept its
 // place holders and bold marks.
