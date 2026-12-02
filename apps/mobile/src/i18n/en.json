@@ -189,6 +189,7 @@
   "newWords.older": "Loading older messages…",
   "newWords.olderSpoken": "Loading older messages",
 
+  "kai.composer.placeholder": "Ask Kai anything…",
   "kai.planChange.title": "WHAT CHANGED",
   "kai.planChange.added_one": "1 new deck: {titles}",
   "kai.planChange.added_other": "{count} new decks: {titles}",

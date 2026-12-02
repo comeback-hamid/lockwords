@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { applyChange, changePrompt, fixturePlanChanger, type ChangeDeck, type ChangeInput } from '../../src/llm/change-plan.js';
+import { applyChange, changePrompt, claudePlanChanger, editPrompt, fixturePlanChanger, newDecksPrompt, type ChangeDeck, type ChangeInput } from '../../src/llm/change-plan.js';
 import { afterChangeChoices, MENU, toChoices } from '../../src/kai/abilities/plan.js';
 import { buildKaiPrompt, KaiAnswerSchema, type KaiContext } from '../../src/llm/kai-chat.js';
 import { checkSkeleton } from '../../src/plan/check.js';
@@ -132,4 +132,39 @@ test('options: a translation only when there is one for each; the opening always
   expect(toChoices(['only one'], undefined, MENU).map((c) => c.text)).toEqual([...MENU]);
   expect(afterChangeChoices(['Otra cosa', 'Ver mi plan'], ['Change something else', 'Show my plan']).map((c) => c.action)).toEqual([null, 'show_plan']);
   expect(afterChangeChoices([], undefined).map((c) => c.text)).toEqual(['Change something else', 'Show my plan']);
+});
+
+// ---- The real changer: one strong call says what changes, the fast model writes the words in parallel ----
+test('the real changer: one strong call, then the words in smaller calls; a word call that fails loses only its decks', async () => {
+  const many = Array.from({ length: 8 }, (_, i) => deck(i + 1));
+  const input: ChangeInput = { learner, from: 'b1', to: 'b2', request: 'harder, and add cooking', decks: many, fixed: ['Your job interview'] };
+  const sent: { model: string; prompt: string }[] = [];
+  const answer = (body: unknown) => new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(body) }] }), { status: 200 });
+  const fake: typeof fetch = async (_url, init) => {
+    const body = JSON.parse(String(init!.body)) as { model: string; messages: { content: string }[] };
+    const prompt = body.messages[0]!.content;
+    sent.push({ model: body.model, prompt });
+    if (sent.length === 1) return answer({ remove: [3], edit: [{ decks: [1, 2, 3, 4, 5, 6, 7, 8], harder: true, instruction: 'Swap easy words for harder ones.' }], add: [{ after: 0, title: 'Cooking at home', titleTranslation: 'Cocinar en casa', situation: 'When you cook.' }] });
+    if (prompt.includes('new decks')) return answer({ decks: [{ items: Array.from({ length: 22 }, (_, i) => ({ text: `cook ${i}`, kind: 'word', band: 'at_level' })), spares: Array.from({ length: 5 }, (_, i) => ({ text: `chef ${i}`, kind: 'word' })) }] });
+    if (prompt.includes('Deck 8')) return new Response('down', { status: 500 }); // the second group of decks fails
+    const count = (prompt.match(/What to do:/g) ?? []).length;
+    return answer({ decks: Array.from({ length: count }, (_, i) => ({ drop: [`word ${[1, 2, 4, 5, 6, 7][i]}-1`], add: [{ text: `tough ${i}`, kind: 'word', band: 'stretch' }], spares: [] })) });
+  };
+  const raw = await claudePlanChanger('key', fake).change(input);
+  expect(sent[0]!.model).toBe('claude-fable-5-2');
+  expect(sent.slice(1).map((s) => s.model)).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5']);
+  expect(sent[1]!.prompt + sent[2]!.prompt + sent[3]!.prompt).toContain('Swap easy words for harder ones.');
+  const r = applyChange({ decks: many, from: 'b1', taken: [] }, raw);
+  // Deck 3 is removed, so it is not edited; decks 1, 2, 4, 5, 6, 7 are one group (6 per call); deck 8 was alone in the failed call.
+  expect(r.summary).toEqual({ added: ['Cooking at home'], harder: ['Deck 1', 'Deck 2', 'Deck 4', 'Deck 5', 'Deck 6', 'Deck 7'], changed: [], removed: ['Deck 3'] });
+  expect(r.decks.at(-1)).toEqual({ kind: 'keep', id: 'd8' });
+  expect(r.adds[0]).toMatchObject({ after: null, deck: { title: 'Cooking at home', titleTranslation: 'Cocinar en casa' } });
+});
+
+test('the word prompts: the decks with their words and what to do; a new deck is told the words the plan already has', () => {
+  const input: ChangeInput = { learner, from: 'b1', to: 'b2', request: 'More phrasal verbs', decks, fixed: [] };
+  const edit = editPrompt(input, [{ deck: decks[1]!, harder: false, instruction: 'Add phrasal verbs.' }]);
+  for (const part of ['1. Travel problems', 'word 2-1 [easy]', 'What to do: Add phrasal verbs.', 'More phrasal verbs', 'B1']) expect(edit).toContain(part);
+  const fresh = newDecksPrompt(input, [{ title: 'Cooking at home', situation: 'When you cook.' }]);
+  for (const part of ['- Cooking at home (When you cook.)', 'word 4-20', 'exactly 5 "spares"', '30 items']) expect(fresh).toContain(part);
 });

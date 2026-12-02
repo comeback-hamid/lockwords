@@ -104,13 +104,13 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `PUT /v1/plan/order` `{ "deckIds": ["…"] }` → `Plan`. Only decks that are not started can move. `deckIds` names **every `plan` and `own` deck once**, in the new order, and **no `random` deck** (they always come first). Anything else → `400 { "error": "bad_request" }`. A started deck that would change its place → `409 { "error": "deck_started" }`.
 - `DELETE /v1/plan/decks/{id}` → `Plan`. `404 { "error": "not_found" }` for an unknown deck. Any deck of the list can be removed.
 - After both, the server prepares what is now among the next two decks.
-- Kai's plan changes (stream H) use the chat routes; they only touch `skeleton` decks.
+- Kai's plan changes (stream H) use the chat routes: see section 10. They only touch decks that are not started.
 
 ## 4. A deck page
 `GET /v1/decks/{id}` → V1 `Deck` plus `state` and, per word, `cardReady: boolean`.
 - `state = ready`: tapping a word opens its card. `GET /v1/cards/{id}` → the card back: `id`, `word`, `translation`, `meaning?`, `example`, `exampleTranslation`, `pictureUrl?`, `voiceUrl?`, `stage`. `pictureUrl` is a full address (in the V1 `Deck` the same picture is `imageUrl` on each card).
 - `state = skeleton` or `preparing`: words only (`word`; `translation` and `example` are empty strings). No card opens: `GET /v1/cards/{id}` → `409 { "error": "card_not_ready" }`.
-- A single-word deck's `title` is its month name here too ("Random words · December"). Kai's chat still says "Random Words 1" until stream H changes the chat.
+- A single-word deck's `title` is its month name here too ("Random words · December"). In Kai's chat the month name is `addToLabel` and `deckLabel` (section 10).
 - The V1 route `GET /v1/plan` (three deck ideas) moved to `GET /v1/word-plan`. The app never called it.
 - `DELETE /v1/cards/{id}` works in both states.
 - The app's word card (D3b) is drawn from the card in `GET /v1/decks/{id}` (it has every field of the card back), so it opens with no wait.
@@ -206,3 +206,34 @@ The chat uses the existing turn routes. New in a Kai message:
 
 ## 9. App text (F1, F2)
 No route. The texts are files in the app: `apps/mobile/src/i18n/en.json` and one file per language. Keys are stable; English is the source.
+
+## 10. The Kai chat behind the Kai button (stream H)
+The chat keeps its V1 routes (`GET /v1/kai/chat`, `POST /v1/kai/chat/turns`, `PUT /v1/kai/chat/translation`, `POST /v1/kai/chat/messages/{id}/add-word`). **Built by stream H.** New:
+
+**Options with translations.** `GET /v1/kai/chat` and a turn carry `choices`, the same options as `options` with more in them:
+```json
+{ "text": "Show my plan", "translation": "Ver mi plan", "action": "show_plan" }
+```
+- `translation` is the option in the learner's own language (null when Kai gave none). With the translation switch on the app shows only `translation`; with it off only `text`. The tapped text is what the app sends.
+- `action` is null or `show_plan`. On `show_plan` the app sends nothing: it closes the chat and shows the Decks tab.
+- `GET /v1/kai/chat` also has `menu`: the four options of the chat (Change my plan, Make my own deck, Add a word, Ask a question), as Kai wrote them in its last opening, or in English. The app shows them when the chat opens and `choices` is empty.
+- `options` (texts only) stays for older app versions. `translationOn` starts `true` for A0 and A1 (Brand new and Beginner when there is no level yet), `false` from A2.
+
+**The opening.** `{ "open": true }` gives Kai's short lines (hello, what Kai can do, "What do you need?") and the four options as `choices`. At most once in 12 hours, as in V1.
+
+**A plan change.**
+1. The learner says what they want. Kai's line comes back with `planChange: { "id": "uuid", "state": "working", "told": false }` on the message. The server changes the plan in a background job (about half a minute with the real models).
+2. The app asks `GET /v1/kai/plan-changes/{id}` → `{ "id", "state": "working | done | failed" }` every 2 seconds. `404` for an unknown change. A change that never ended reads `failed` after 10 minutes.
+3. When it is not `working` any more the app sends the turn `{ "event": "plan_changed", "changeId": "uuid" }`. Kai says how it ended, once (a second event brings no messages). `409 { "error": "change_not_ready" }` while it is still `working`, `404` for an unknown change.
+4. Kai's first line of that turn has `planChanged`:
+```json
+{ "state": "done | failed", "added": ["Cooking at home"], "harder": 8, "changed": 0, "removed": ["Travel problems"] }
+```
+   `added` and `removed` are deck titles; `harder` and `changed` are numbers of decks. With `done` the app draws the "What changed" card under that line, and the turn's `choices` are "Change something else" and "Show my plan" (`action: show_plan`). With `failed` there is no card: the plan is as it was.
+- Only plan decks that are not started (no word swiped) and are not being prepared right now can change. A changed deck is a **new deck** (a new `id`) in the old one's place, in state `skeleton`; the server prepares it again when it is among the deck in use and the next two. Own decks, single-word decks and started decks never change.
+- One change at a time per learner; while one runs, a new request starts nothing. No limit on how many changes.
+- After reading the chat again (a restart): a message whose `planChange.told` is false is a change Kai has not spoken about yet. The app goes on from step 2.
+
+**A single word.** A word card has `addToLabel` and the answer of `add-word` has `deckLabel`: the deck's name as the Decks tab shows it ("Random words · December"). `addTo` and `deckTitle` are the saved title ("Random Words 1") for older app versions.
+
+**An own deck** is made as in V1 (`POST /v1/decks/{id}/generate`). It gets its place right after the deck in use the next time the plan is read.

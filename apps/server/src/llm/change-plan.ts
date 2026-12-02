@@ -2,15 +2,16 @@ import { z } from 'zod';
 
 import { checkSkeleton, deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
-import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
+import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ItemSchema, SkeletonDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
 
 // AI task: change a learner's plan when they ask Kai for it (docs/product.md 7.2, stream H). One strong model call
 // gets the decks that can still change (not started) and the learner's request, and says what to do: decks to remove,
-// decks to edit (words out, words in) and decks to add. The model never sends the whole plan back. The code applies the
-// answer (`applyChange`) and checks every deck it touched with the plan's own check (src/plan/check.ts).
+// decks to edit and decks to add. The words of the edited and the new decks are then written by the fast model, a few
+// decks per call, at the same time. The model never sends the whole plan back. The code applies the answer
+// (`applyChange`) and checks every deck it touched with the plan's own check (src/plan/check.ts).
 
 type Spare = z.infer<typeof SpareSchema>;
 // A deck that can change, as the model is shown it (numbered from 1, in plan order).
@@ -109,14 +110,19 @@ export function applyChange({ decks, from, taken }: { decks: ChangeDeck[]; from:
 export const CHANGE_SYSTEM =
   'You plan vocabulary for one learner of a language-learning app. The learner has a plan: a list of decks with their words. They asked their tutor to change it. You say exactly what to change, and you change only what the request needs. You are careful: every word you add is real, common and correctly spelled, and fits the learner’s level.';
 
+const marked = (d: ChangeDeck) => d.items.map((item) => `${item.text}${item.band === 'easy' ? ' [easy]' : item.band === 'stretch' ? ' [stretch]' : ''}`).join('; ');
+const itemRules = (from: LevelCode, language: string) =>
+  `Items are in ${language}: practical language (useful words, phrases, phrasal verbs, collocations and expressions people really say), not rare words${from === 'a0' ? '; no idioms' : ''}. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}) and "band" (${BANDS.join(', ')}).`;
+
+// Step 1, the strong model: what changes. It names decks; it writes no words (those come in step 2, in smaller calls
+// at the same time, so no answer is very long: one answer with the words of 40 decks took minutes and was cut off).
 export function changePrompt({ learner, from, to, request, decks, fixed }: ChangeInput): string {
   const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
-  const size = deckSize(from);
-  const shown = decks.map((d, i) => `${i + 1}. ${d.title}${d.situation ? ` (${d.situation})` : ''}: ${d.items.map((item) => `${item.text}${item.band === 'easy' ? ' [easy]' : item.band === 'stretch' ? ' [stretch]' : ''}`).join('; ')}`).join('\n');
+  const shown = decks.map((d, i) => `${i + 1}. ${d.title}${d.situation ? ` (${d.situation})` : ''}: ${marked(d)}`).join('\n');
   return `The learner:
 ${learnerLines(learner, from, to)}
 
-Decks they already started or made themselves. These cannot change, and their words must not be used again:
+Decks they already started or made themselves. These cannot change:
 ${fixed.length ? fixed.map((t) => `- ${t}`).join('\n') : '- none'}
 
 The decks that can change, ${decks.length} in plan order (each with its words; [easy] and [stretch] mark the easiest and hardest ones):
@@ -124,30 +130,114 @@ ${shown}
 
 The learner asked: "${request}"
 
-Say what to change:
+Say what to change. You name the decks; another step writes the words.
 - "remove": the numbers of decks to take out of the plan. Only when the request asks for it (for example "no travel decks"). Never more than half of the decks.
-- "edit": decks whose words change. For each: "deck" (its number), "drop" (words to take out, written exactly as shown, without the marks), "add" (new items) and "harder" (true only when the request is to make the plan harder). Keep the deck about the same size: add about as many as you drop. Do not send a deck that stays as it is.
-  - Harder: in every deck drop the [easy] items (5 to 8 per deck) and add the same number of harder, still useful items for the same situation: one step up, never rare or bookish words.
-  - Easier: the other way round: drop the [stretch] items and add easier, very common ones. Leave "harder" false.
-  - More of one kind (for example phrasal verbs): drop the least useful single words and add items of that kind that fit the deck’s situation.
-  - "spares": only when you make a deck harder or easier: 5 new spare items, harder than the deck’s new items. Else leave it out.
-- "add": new decks, when the request asks for a topic or a kind of language the plan does not have. For each: "after" (the number of the deck it comes after; 0 = first, so the learner gets it soon) and "deck". A new deck has ${size.min} to ${size.max} items in ${language}: practical language (useful words, phrases, phrasal verbs, collocations and expressions people really say), not rare words${from === 'a0' ? '; no idioms' : ''}. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}) and "band" (${BANDS.join(', ')}: about a quarter easy, half at_level, a quarter stretch, easiest first). It also has exactly 5 "spares": harder items for the same situation, not among its items. "title": 2 to 5 words in ${language}. "titleTranslation": the title in ${native}. "situation": one line in English, when the learner needs these words. Add 1 to 4 decks unless the learner names a number.
-- Every item stays at the learner’s level (${from.toUpperCase()} now, on the way to ${to.toUpperCase()}), also when they ask for harder words: harder means one step, not a jump.
-- Never use a word that is already in another deck of the plan.
+- "edit": groups of decks whose words change. For each group: "decks" (their numbers), "harder" (true only when the request is to make the plan harder) and "instruction": one or two plain sentences for the word writer about what to change in each of these decks (for example "Replace the least useful single words with common phrasal verbs that fit the deck's situation."). A request about the whole plan (harder, easier, more of one kind of language) names every deck that is not removed. Do not name a deck that stays as it is.
+- "add": new decks, when the request asks for a topic or a kind of language the plan does not have. For each: "after" (the number of the deck it comes after; 0 = first, so the learner gets it soon), "title" (2 to 5 words in ${language}), "titleTranslation" (the title in ${native}) and "situation" (one line in English: when the learner needs these words). Add 1 to 4 decks unless the learner names a number.
+- The learner is at ${from.toUpperCase()}, on the way to ${to.toUpperCase()}. Harder means one step, not a jump.
 - Send empty lists for what does not change.`;
+}
+
+// Step 2, the fast model: the words of a few decks.
+export function editPrompt(input: ChangeInput, group: { deck: ChangeDeck; harder: boolean; instruction: string }[]): string {
+  const { learner, from, to } = input;
+  const language = languageName(learner.learningLanguage);
+  return `The learner:
+${learnerLines(learner, from, to)}
+
+They asked their tutor to change their plan: "${input.request}"
+
+Change these ${group.length} decks, in this order. For each deck send "drop" (words to take out, written exactly as shown, without the marks), "add" (new items) and "spares".
+${group.map((g, i) => `${i + 1}. ${g.deck.title}${g.deck.situation ? ` (${g.deck.situation})` : ''}\n   Words: ${marked(g.deck)}\n   What to do: ${g.instruction}`).join('\n')}
+
+Rules:
+- Keep each deck about the same size: add as many items as you drop. Change 5 to 8 items per deck unless the instruction needs more.
+- Harder: drop the [easy] items and add harder, still useful items for the same situation: one step up, never rare or bookish words. Easier: drop the [stretch] items and add easier, very common ones.
+- ${itemRules(from, language)} Mark new items by how hard they are for this learner.
+- "spares": when the deck gets harder or easier, 5 new spare items for the same situation, a little harder than the deck's new items. Else an empty list.
+- Every item stays at the learner’s level (${from.toUpperCase()} now, on the way to ${to.toUpperCase()}).
+- Never add a word that is already in one of these decks.`;
+}
+
+export function newDecksPrompt(input: ChangeInput, outline: { title: string; situation: string }[]): string {
+  const { learner, from, to } = input;
+  const language = languageName(learner.learningLanguage);
+  const size = deckSize(from);
+  return `The learner:
+${learnerLines(learner, from, to)}
+
+They asked their tutor to change their plan: "${input.request}"
+
+Their plan already has these decks: ${[...input.fixed, ...input.decks.map((d) => d.title)].join('; ')}.
+Words the plan already teaches. Never use one of them again: ${input.decks.flatMap((d) => d.items.map((item) => item.text)).join('; ')}.
+
+Write the words of these ${outline.length} new decks, in this order:
+${outline.map((d) => `- ${d.title} (${d.situation})`).join('\n')}
+
+Each deck has ${size.max} items (never fewer than ${size.min}). ${itemRules(from, language)} About a quarter easy, half at_level, a quarter stretch, easiest first. Each deck also has exactly 5 "spares": harder items for the same situation, not among its items. Do not use a word that clearly belongs to another deck of the plan.`;
 }
 
 const ITEM = obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS }, band: { type: 'string', enum: BANDS } });
 const SPARE = obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } });
-const CHANGE_SCHEMA = obj({
+const OUTLINE_SCHEMA = obj({
   remove: list({ type: 'integer' }),
-  edit: list(obj({ deck: { type: 'integer' }, harder: { type: 'boolean' }, drop: list(str), add: list(ITEM), spares: list(SPARE) })),
-  add: list(obj({ after: { type: 'integer' }, deck: obj({ title: str, titleTranslation: str, situation: str, items: list(ITEM), spares: list(SPARE) }) })),
+  edit: list(obj({ decks: list({ type: 'integer' }), harder: { type: 'boolean' }, instruction: str })),
+  add: list(obj({ after: { type: 'integer' }, title: str, titleTranslation: str, situation: str })),
 });
+const EDIT_SCHEMA = obj({ decks: list(obj({ drop: list(str), add: list(ITEM), spares: list(SPARE) })) });
+const NEW_SCHEMA = obj({ decks: list(obj({ items: list(ITEM), spares: list(SPARE) })) });
+const OutlineSchema = z.object({
+  remove: z.array(z.number().int()).nullish(),
+  edit: z.array(z.object({ decks: z.array(z.number().int()), harder: z.boolean().nullish(), instruction: z.string().trim().min(1).max(600) })).nullish(),
+  add: z.array(z.object({ after: z.number().int(), title: z.string().trim().min(1).max(120), titleTranslation: z.string().nullish(), situation: z.string().nullish() })).nullish(),
+});
+const EditWordsSchema = z.object({ decks: z.array(z.object({ drop: z.array(z.string()).nullish(), add: z.array(z.unknown()).nullish(), spares: z.array(z.unknown()).nullish() })) });
+const NewWordsSchema = z.object({ decks: z.array(z.object({ items: z.array(z.unknown()), spares: z.array(z.unknown()).nullish() })) });
 
+export const EDITS_PER_CALL = 6;
+export const MAX_NEW_DECKS = 6;
+
+// One strong call for what changes, then the words in parallel with the fast model. A word call that fails loses only
+// its own decks: they stay as they are. The answer has the shape `applyChange` reads.
 export function claudePlanChanger(apiKey: string, fetchFn: Fetch = fetch): PlanChanger {
+  const ask = (model: string, prompt: string, schema: object, maxTokens: number, timeoutMs: number) => askJson({ apiKey, fetchFn, model, system: CHANGE_SYSTEM, prompt, schema, maxTokens, timeoutMs, effort: 'low' });
   return {
-    change: (input) => askJson({ apiKey, fetchFn, model: STRONG_MODEL, system: CHANGE_SYSTEM, prompt: changePrompt(input), schema: CHANGE_SCHEMA, maxTokens: 20_000, timeoutMs: 240_000, effort: 'low' }),
+    async change(input) {
+      const outline = OutlineSchema.parse(await ask(STRONG_MODEL, changePrompt(input), OUTLINE_SCHEMA, 4000, 120_000));
+      const remove = outline.remove ?? [];
+      // One instruction per deck (the first group that names it wins).
+      const perDeck = new Map<number, { deck: ChangeDeck; harder: boolean; instruction: string }>();
+      for (const e of outline.edit ?? []) for (const n of e.decks) if (input.decks[n - 1] && !remove.includes(n) && !perDeck.has(n)) perDeck.set(n, { deck: input.decks[n - 1]!, harder: !!e.harder, instruction: e.instruction });
+      const numbers = [...perDeck.keys()].sort((a, b) => a - b);
+      const groups: number[][] = [];
+      for (let at = 0; at < numbers.length; at += EDITS_PER_CALL) groups.push(numbers.slice(at, at + EDITS_PER_CALL));
+      const news = (outline.add ?? []).slice(0, MAX_NEW_DECKS).map((d) => ({ ...d, situation: d.situation?.trim() || '' }));
+
+      const [edits, added] = await Promise.all([
+        Promise.all(
+          groups.map(async (group) => {
+            try {
+              const { decks } = EditWordsSchema.parse(await ask(FAST_MODEL, editPrompt(input, group.map((n) => perDeck.get(n)!)), EDIT_SCHEMA, 8000, 150_000));
+              if (decks.length !== group.length) return [];
+              return group.map((n, i) => ({ deck: n, harder: perDeck.get(n)!.harder, drop: decks[i]!.drop ?? [], add: decks[i]!.add ?? [], spares: decks[i]!.spares ?? [] }));
+            } catch {
+              return [];
+            }
+          }),
+        ),
+        (async () => {
+          if (news.length === 0) return [];
+          try {
+            const { decks } = NewWordsSchema.parse(await ask(FAST_MODEL, newDecksPrompt(input, news), NEW_SCHEMA, 12_000, 150_000));
+            if (decks.length !== news.length) return [];
+            return news.map((d, i) => ({ after: d.after, deck: { title: d.title, titleTranslation: d.titleTranslation ?? null, situation: d.situation || null, items: decks[i]!.items, spares: decks[i]!.spares ?? [] } }));
+          } catch {
+            return [];
+          }
+        })(),
+      ]);
+      return { remove, edit: edits.flat(), add: added };
+    },
   };
 }
 
