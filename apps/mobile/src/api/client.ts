@@ -28,6 +28,11 @@ export type KaiTurn = components['schemas']['KaiTurn'];
 export type KaiWord = components['schemas']['KaiWord'];
 export type KaiAddedWord = components['schemas']['KaiAddedWord'];
 export type ChatDeck = components['schemas']['KaiChatDeck'];
+export type Plan = components['schemas']['Plan'];
+export type PlanDeck = components['schemas']['PlanDeck'];
+export type PlanStatus = components['schemas']['PlanStatus'];
+export type KaiOnboardingReply = components['schemas']['KaiOnboardingReply'];
+export type KaiOnboardingTurn = components['schemas']['KaiOnboardingRequest']['turns'][number];
 // A Kai turn can fail in two ways the screen treats differently, so it does not throw.
 export type KaiTurnResult = { ok: true; turn: KaiTurn } | { ok: false; error: 'too_many_messages' | 'failed' };
 
@@ -204,6 +209,25 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     async saveProfile(profile: Profile): Promise<Profile> {
       return unwrap(await client.PUT('/v1/profile', { body: profile }));
+    },
+    // V2 onboarding: one turn of Kai's questions. The app sends the questions and answers so far; Kai sends the
+    // next question, or says it is done and gives the answers it read.
+    async kaiOnboarding(turns: KaiOnboardingTurn[]): Promise<KaiOnboardingReply> {
+      return unwrap(await client.POST('/v1/kai/onboarding', { body: { turns } }));
+    },
+    // V2 onboarding: ask for the learner's plan (after the chat answers are saved), then watch it being made.
+    async makePlan(): Promise<PlanStatus> {
+      return unwrap(await client.POST('/v1/plan'));
+    },
+    async fetchPlanStatus(): Promise<PlanStatus> {
+      return unwrap(await client.GET('/v1/plan/status'));
+    },
+    // V2: the learner's plan. null = no plan was asked for yet.
+    async fetchPlan(): Promise<Plan | null> {
+      const { data, response } = await client.GET('/v1/plan');
+      if (data) return data;
+      if (response.status === 404) return null;
+      throw new Error('request failed');
     },
     async fetchMe(): Promise<Me> {
       const { data, error } = await client.GET('/v1/me');

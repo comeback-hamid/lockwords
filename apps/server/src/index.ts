@@ -33,6 +33,8 @@ import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
+import { fixtureOnboardingKai } from './kai/onboarding.js';
+import { claudeOnboardingKai } from './kai/onboarding-claude.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
 import { createQueuedPlanJobs } from './plan/jobs.js';
 import { readTemplates } from './plan/template.js';
@@ -104,6 +106,7 @@ const app = createApp({
   // No key = a typed language gets no word test (the listed 13 always have one).
   wordPackMaker: env.ANTHROPIC_API_KEY ? claudeWordPackMaker(env.ANTHROPIC_API_KEY) : fixtureWordPackMaker,
   kaiReplier: env.ANTHROPIC_API_KEY ? claudeKaiReplier(env.ANTHROPIC_API_KEY) : fixtureKaiReplier,
+  onboardingKai: env.ANTHROPIC_API_KEY ? claudeOnboardingKai(env.ANTHROPIC_API_KEY) : fixtureOnboardingKai,
 });
 // Local test runs only: never in production, never with a real image key.
 if (standInPictures) app.route('/', devPictureRoutes(fixtureDelay));

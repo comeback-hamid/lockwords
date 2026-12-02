@@ -3,11 +3,9 @@ import { Alert, Keyboard } from 'react-native';
 
 import { api } from '@/auth/boot';
 import GoalScreen from '@/app/onboarding/goal';
-import InterestsScreen from '@/app/onboarding/interests';
 import LearningScreen from '@/app/onboarding/learning';
 import LevelScreen from '@/app/onboarding/level';
 import SpeaksScreen from '@/app/onboarding/speaks';
-import WelcomeScreen from '@/app/onboarding/welcome';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
 
@@ -62,14 +60,14 @@ describe('O1 I’m learning', () => {
   });
 });
 
-test('O1c I speak lists the 13 languages and Other, and goes to Welcome', async () => {
+test('O1c I speak lists the 13 languages and Other, and goes to the level (the lock screen page is an intro card now)', async () => {
   await render(<SpeaksScreen />);
   expect(screen.getByRole('header', { name: 'What language do you speak?' })).toBeOnTheScreen();
   expect(screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual([...THIRTEEN, 'Other']);
   await fireEvent.press(screen.getByRole('radio', { name: 'Persian' }));
   await fireEvent.press(continueButton());
   expect(getAnswers().speaks).toEqual({ code: 'fa', name: 'Persian' });
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/welcome');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/level');
 });
 
 const THIRTEEN = ['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Arabic', 'Persian', 'Turkish', 'Japanese', 'Chinese', 'Korean'];
@@ -209,14 +207,6 @@ describe('O1c blocks the language being learned', () => {
   });
 });
 
-test('O2 Welcome', async () => {
-  await render(<WelcomeScreen />);
-  expect(screen.getByText('Your words,\non your lock screen.')).toBeOnTheScreen();
-  expect(screen.getByText('Learn a word every time you unlock.')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Get started' }));
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/level');
-});
-
 describe('O3 Level', () => {
   beforeEach(() => setAnswers({ learning: spanish }));
 
@@ -246,47 +236,14 @@ describe('O3 Level', () => {
 
 // O4–O7 (word test and estimate) are tested in word-test-screens.test.tsx (vocab engine, 2026-11-17).
 
-test('O8 Goal: seven goals; pick one and continue', async () => {
+test('O8 Goal: eight goals with Pass an exam; pick one and continue', async () => {
   await render(<GoalScreen />);
   expect(screen.getByRole('header', { name: 'Why are you learning?' })).toBeOnTheScreen();
   expect(screen.getByText('7/10')).toBeOnTheScreen();
-  for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'School', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
+  for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'School', 'Pass an exam', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   expect(isOff(continueButton())).toBe(true);
   await fireEvent.press(screen.getByRole('radio', { name: 'Travel' }));
   await fireEvent.press(continueButton());
   expect(getAnswers().goal).toBe('travel');
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/interests');
-});
-
-describe('O9 Interests', () => {
-  beforeEach(() => setAnswers({ learning: spanish, speaks: { code: 'en', name: 'English' }, level: 'brand_new', goal: 'travel' }));
-
-  test('20 tiles; select and count; save; then the Kai chat', async () => {
-    mockApi.saveProfile.mockImplementation(async (p) => p);
-    await render(<InterestsScreen />);
-    expect(screen.getByRole('header', { name: 'What are you into?' })).toBeOnTheScreen();
-    expect(screen.getByText('8/10')).toBeOnTheScreen();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(20);
-    expect(isOff(continueButton())).toBe(true);
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Food' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Music' }));
-    expect(screen.getByText('2 SELECTED')).toBeOnTheScreen();
-    await fireEvent.press(continueButton());
-    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai'));
-    expect(mockApi.saveProfile).toHaveBeenCalledWith({
-      learningLanguage: 'es', nativeLanguage: 'en', level: 'brand_new', knownWords: null, cefr: null, goal: 'travel', goalOther: null, interests: ['food', 'music'],
-    });
-    expect(markOnboardingFinished).not.toHaveBeenCalled(); // onboarding ends after the first deck (Kai chat)
-  });
-
-  test('save fails: stays here with a message, and Continue tries again', async () => {
-    mockApi.saveProfile.mockRejectedValueOnce(new Error('offline')).mockImplementation(async (p) => p);
-    await render(<InterestsScreen />);
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'News' }));
-    await fireEvent.press(continueButton());
-    await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
-    expect(mockRouter.push).not.toHaveBeenCalled();
-    await fireEvent.press(continueButton());
-    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai'));
-  });
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/words-a-day');
 });

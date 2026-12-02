@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import GoalScreen from '@/app/onboarding/goal';
-import InterestsScreen from '@/app/onboarding/interests';
 import { getAnswers, resetAnswers } from '@/onboarding/store';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
@@ -31,7 +30,7 @@ describe('O8 Goal · Other (Figma O8b)', () => {
     expect(isOff(continueButton())).toBe(false);
     await fireEvent.press(continueButton());
     expect(getAnswers()).toMatchObject({ goal: 'other', goalOther: 'For my grandmother' });
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/interests');
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/words-a-day');
   });
 
   test('leaving Other hides the box', async () => {
@@ -40,50 +39,5 @@ describe('O8 Goal · Other (Figma O8b)', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Work' }));
     expect(screen.queryByText('YOUR REASON')).toBeNull();
     expect(isOff(continueButton())).toBe(false);
-  });
-});
-
-describe('O9 Interests: 20 to choose, 1 to 5 picked (Figma O9b)', () => {
-  const five = ['Food', 'Travel', 'Music', 'Movies', 'Books'];
-
-  test('20 tiles, none of the dropped ones', async () => {
-    await render(<InterestsScreen />);
-    expect(screen.getAllByRole('checkbox')).toHaveLength(20);
-    for (const gone of ['Cooking', 'Fitness', 'Fashion', 'Gaming']) expect(screen.queryByRole('checkbox', { name: gone })).toBeNull();
-  });
-
-  test('picked tiles show as picked; others stay free under 5', async () => {
-    await render(<InterestsScreen />);
-    await fireEvent.press(tile('Food'));
-    await fireEvent.press(tile('Music'));
-    expect(isPicked('Food')).toBe(true);
-    expect(isPicked('Music')).toBe(true);
-    expect(isPicked('Travel')).toBe(false);
-    expect(isDisabled('Travel')).toBe(false);
-    expect(screen.getByText('2 SELECTED')).toBeOnTheScreen();
-  });
-
-  test('the fifth pick locks the rest; a sixth tap does nothing', async () => {
-    await render(<InterestsScreen />);
-    for (const name of five) await fireEvent.press(tile(name));
-    expect(screen.getByText('5 OF 5 PICKED')).toBeOnTheScreen();
-    expect(isDisabled('Work')).toBe(true);
-    expect(isDisabled('Culture')).toBe(true);
-    expect(isDisabled('Food')).toBe(false);
-    await fireEvent.press(tile('Work'));
-    expect(isPicked('Work')).toBe(false);
-    expect(screen.getByText('5 OF 5 PICKED')).toBeOnTheScreen();
-    expect(isOff(continueButton())).toBe(false);
-  });
-
-  test('unpicking one frees the rest', async () => {
-    await render(<InterestsScreen />);
-    for (const name of five) await fireEvent.press(tile(name));
-    await fireEvent.press(tile('Books'));
-    expect(screen.getByText('4 SELECTED')).toBeOnTheScreen();
-    expect(isDisabled('Work')).toBe(false);
-    await fireEvent.press(tile('Work'));
-    expect(isPicked('Work')).toBe(true);
-    expect(screen.getByText('5 OF 5 PICKED')).toBeOnTheScreen();
   });
 });

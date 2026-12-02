@@ -3,13 +3,15 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Deck } from '@/api/client';
+import type { KaiOnboardingTurn, Plan, PlanStatus } from '@/api/client';
 import { api } from '@/auth/boot';
+import { ButtonPrimary } from '@/components/button';
 import { ChatBubble, TypingBubble } from '@/components/chat/chat-bubble';
 import { Composer } from '@/components/chat/composer';
 import { avoidKeyboard, chatMessagesGrow, chatScrollProps, scrollChatToEnd, useScrollToEndOnKeyboard } from '@/components/chat/keyboard';
-import { DeckCard, useTimedCount } from '@/components/chat/deck-card';
 import { KaiHeader } from '@/components/chat/kai-header';
+import { PlanBox } from '@/components/chat/plan-box';
+import { PlanSteps } from '@/components/chat/plan-steps';
 import { ReplyOptions } from '@/components/chat/reply-options';
 import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
@@ -17,18 +19,23 @@ import { useKaiTyping } from '@/components/chat/use-kai-typing';
 import { useTranslation } from '@/components/chat/use-translation';
 import { useT } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
-import { BACK_KEY, chatLanguageOptions, EXPLAIN_KEYS, isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
+import { isStarter } from '@/onboarding/flow';
+import { startFirstRound } from '@/onboarding/first-round';
+import { chatBody, nextBuiltIn, optionLabel, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
+import { isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
+import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
 import { colors, layout, space } from '@/theme/theme';
 
-type Message = { from: 'kai'; text: string; translation?: string } | { from: 'user'; text: string; tapped?: boolean } | { from: 'deck' };
-const kai = (...lines: (string | ScriptLine)[]): Message[] => lines.map((line) => ({ from: 'kai', ...(typeof line === 'string' ? { text: line } : line) }));
+type Message = { from: 'kai'; text: string; translation?: string } | { from: 'user'; text: string; tapped?: boolean } | { from: 'steps' } | { from: 'plan' };
+const kai = (...lines: ScriptLine[]): Message[] => lines.map((line) => ({ from: 'kai', ...line }));
 const me = (text: string, tapped = false): Message => ({ from: 'user', text, tapped });
 const typedText = (m: Message) => (m.from === 'kai' ? m.text : null);
 const OOPS_MS = 1200; // the spec's `oops` hold
-const DONE_SHOWN_MS = 500; // the picture bar at 100 % before the card becomes the ready card
+const EMPTY_STEPS: PlanStatus['steps'] = (['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const).map((key) => ({ key, done: false }));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Kai's lines in another language come from the server. A failed call means English.
+// Kai's fixed lines in another language come from the server. A failed call means English.
 const loadScript = (native: string, learning: string): Promise<ScriptMaps | null> =>
   Promise.resolve()
     .then(() => api.fetchKaiScript(native, learning))
@@ -36,16 +43,17 @@ const loadScript = (native: string, learning: string): Promise<ScriptMaps | null
 // The same, but never longer than the wait: then English.
 const loadScriptInTime = (native: string, learning: string) => Promise.race([loadScript(native, learning), new Promise<null>((resolve) => setTimeout(() => resolve(null), SCRIPT_WAIT_MS))]);
 
-// O10–O10f. Kai speaks the learner's own language from the first line, so a learner who does not speak English
-// waits here (Kai and the typing dots) until the lines are loaded, 8 seconds at most.
+// O10 to O11. Kai speaks the language being learned, with the learner's own language under each line when the
+// translation switch is on. A chat that needs another language than English waits here (Kai and the typing dots)
+// until Kai's fixed lines are loaded, 8 seconds at most.
 export default function KaiScreen() {
   const { learning, speaks } = getAnswers();
-  const wait = !!speaks && !isEnglish(speaks);
+  const wait = !!speaks && !!learning && !(isEnglish(speaks) && isEnglish(learning));
   const [maps, setMaps] = useState<ScriptMaps | null | undefined>(wait ? undefined : null); // undefined = still loading
   useEffect(() => {
     if (!wait) return;
     let live = true;
-    void loadScriptInTime(speaks.name, learning?.name ?? '').then((m) => live && setMaps(m));
+    void loadScriptInTime(speaks.name, learning.name).then((m) => live && setMaps(m));
     return () => {
       live = false;
     };
@@ -63,38 +71,43 @@ export default function KaiScreen() {
   return <KaiChat loaded={maps} />;
 }
 
-// Meet Kai, pick a topic, get the first deck. The user can tap an option or type anything:
-// typed text goes to Kai's reply on the server, which says if it answers the step or gives Kai's own lines.
+// Meet Kai (the name), answer Kai's 2 to 4 questions, watch the plan being made, see it, start the first round.
+// The learner can tap an option or type anything. From "Making your plan" on there is no text box.
 function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { learning, speaks } = getAnswers();
+  const { learning, speaks, level } = getAnswers();
   const [step, setStep] = useState<Step>('name');
-  // Kai's lines in the chat's language. It changes once, when the chat language is picked (read in handlers only).
-  const script = useRef(makeScript(loaded, null));
-  const chatLanguage = useRef<'native' | 'target' | null>(null);
-  // The same translation switch as the New words chat, from Kai's first line: the app knows the learner's language here.
-  const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null);
-  const S = () => script.current;
+  const [script] = useState(() => makeScript(loaded));
+  // The switch starts on for Brand new and Beginner (A0, A1), off for everyone else.
+  const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, isStarter(level));
   // Kai types every bubble (dots first, one after another); options wait for the last one.
-  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => kai(makeScript(loaded, null).line('hi'), makeScript(loaded, null).line('askName', { language: learning?.name ?? '' })));
-  const [options, setOptions] = useState<string[]>([]);
-  const [deck, setDeck] = useState<Deck | null>(null);
+  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => kai(script.line('hi'), script.line('askName', { language: learning?.name ?? '' })));
+  const [options, setOptions] = useState<Option[]>([]);
   const [waiting, setWaiting] = useState(false); // waiting for the server
   const [composerText, setComposerText] = useState(false);
   const [opened, setOpened] = useState(true);
   const [failed, setFailed] = useState(0); // counts failures; each one plays `oops`
   const [quiet, setQuiet] = useState(false);
+  const [steps, setSteps] = useState(EMPTY_STEPS);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [starting, setStarting] = useState(false);
   const name = useRef('');
-  const topic = useRef('');
-  const [drawTime, setDrawTime] = useState<{ startedAt?: number; done: boolean }>({ done: false }); // when the pictures began (times the card's bar)
+  const turns = useRef<KaiOnboardingTurn[]>([]);
+  const answers = useRef<Answers>({}); // what Kai has read so far
+  const builtIn = useRef<BuiltIn[]>([]); // Kai's own questions, asked when the server could not
+  const pending = useRef<BuiltIn | null>(null); // the built-in question on screen now
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useScrollToEndOnKeyboard(scroll);
-
-  const languageOptions = learning && speaks ? chatLanguageOptions(speaks, learning) : [];
-  const made = useTimedCount(step === 'generating', deck?.wordCount ?? 10);
-  const total = deck?.wordCount ?? 10;
 
   // `oops` holds for a moment after a failure, then the chat goes on.
   const [oops, setOops] = useState(false);
@@ -109,181 +122,169 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   }, [failed]);
 
   // The user's turn and nothing happens for 20 s: Kai waits. Any change starts the clock again.
-  const usersTurn = !busy && !waiting && step !== 'generating';
+  const canType = step === 'name' || step === 'questions';
+  const usersTurn = canType && !busy && !waiting;
   useEffect(() => {
     const reset = setTimeout(() => setQuiet(false), 0);
     if (!usersTurn || composerText) return () => clearTimeout(reset);
-    const t = setTimeout(() => setQuiet(true), QUIET_MS);
+    const timer = setTimeout(() => setQuiet(true), QUIET_MS);
     return () => {
       clearTimeout(reset);
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [usersTurn, composerText, messages.length, step]);
 
   const pose = kaiStateFor({ step, opened, typing, waiting, composerText, quiet, failed: oops });
 
-  async function propose(nextTopic: string) {
-    topic.current = nextTopic;
+  // Kai's next question, from the server. When the server cannot answer, Kai asks its own built-in questions,
+  // so the chat never stops.
+  async function ask() {
     setOptions([]);
     setWaiting(true);
     try {
-      const proposed = await api.proposeDeck(nextTopic);
-      setDeck(proposed);
-      setStep('proposed');
-      say(...kai(S().line('goodChoice')), { from: 'deck' }, ...kai(S().line('tapGenerate')));
+      const reply = await api.kaiOnboarding(turns.current);
+      if (!live.current) return;
+      answers.current = { ...answers.current, ...reply.answers };
+      say(...kai(...reply.lines));
+      if (reply.done) return void makePlan();
+      turns.current = [...turns.current, { from: 'kai', text: reply.lines.map((l) => l.text).join(' ') }];
+      setOptions(reply.options ?? []);
     } catch {
-      setFailed((n) => n + 1);
-      say(...kai(S().line('proposeFailed')));
-      setOptions([S().label('replyTryAgain')]);
+      if (!live.current) return;
+      const question = nextBuiltIn(turns.current, builtIn.current);
+      if (!question) return void makePlan();
+      builtIn.current = [...builtIn.current, question];
+      pending.current = question;
+      const line = script.line(question);
+      turns.current = [...turns.current, { from: 'kai', text: line.text }];
+      say(...kai(line));
     } finally {
-      setWaiting(false);
+      if (live.current) setWaiting(false);
     }
   }
 
-  async function generate() {
-    if (!deck) return;
-    setStep('generating');
-    say(...kai(S().line('picking')));
+  // The answers are saved with the profile, then the server makes the plan. The box shows its steps as they finish.
+  async function makePlan() {
+    setStep('making');
+    setOptions([]);
+    setSteps(EMPTY_STEPS);
+    say(...kai(script.line('makingPlan')), { from: 'steps' });
     try {
-      const made = await api.generateDeck(deck.id);
-      setDeck(made);
-      // The pictures are drawn after the words. The deck is made already; the learner can chat with Kai while they wait.
-      const drawn = made.picturesStatus === 'making' ? await drawPictures(made) : null;
+      // The plan is made from what is saved: an answer that could not be saved only makes it less personal.
+      await Promise.resolve()
+        .then(() => api.saveChat(chatBody(name.current, answers.current)))
+        .catch(() => {});
+      let status = await api.makePlan();
+      const until = Date.now() + PLAN_WAIT_MS;
+      let misses = 0;
+      while (live.current && status.state === 'making' && Date.now() < until) {
+        setSteps(status.steps);
+        await sleep(PLAN_POLL_MS);
+        try {
+          status = await api.fetchPlanStatus();
+          misses = 0;
+        } catch (e) {
+          if (++misses >= PLAN_MISSES) throw e;
+        }
+      }
+      if (!live.current) return;
+      if (status.state !== 'ready') throw new Error('the plan was not made');
+      setSteps(status.steps);
+      const made = await api.fetchPlan();
+      if (!live.current) return;
+      if (!made) throw new Error('no plan');
+      setPlan(made);
       setStep('ready');
-      // After the wait the first card is far up the chat: the deck card shows again, ready to open, then Kai's lines about it.
-      if (drawn === null) say(...kai(S().line('ready'), S().line('practice')));
-      else say({ from: 'deck' }, ...kai(S().line(drawn ? 'picturesReady' : 'picturesFailed'), S().line('practice')));
-      setOptions([S().label('replyPractice'), S().label('replyWordsFirst')]);
+      say(...kai(name.current ? script.line('planReady', { name: name.current }) : script.line('planReadyNoName')), { from: 'plan' });
     } catch {
+      if (!live.current) return;
+      // Never a dead end: a kind line and "Try again", which asks the server again (it keeps what it already made).
       setFailed((n) => n + 1);
-      setStep('proposed');
-      say(...kai(S().line('generateFailed')));
+      setStep('failed');
+      say(...kai(script.line('planFailed')));
     }
   }
 
-  // Kai says it is drawing and invites the learner to use the wait; each new count is a short line. True = every card
-  // has its picture. A failed run, or a wait that breaks, is false: the deck is ready without pictures.
-  async function drawPictures(made: Deck): Promise<boolean> {
-    setStep('drawing');
-    setOptions([]);
-    say(...kai(S().line('wordsReady'), S().line('whileDrawing')));
-    const total = made.wordCount;
-    setDrawTime({ startedAt: Date.now(), done: false });
-    try {
-      const done = await api.waitForPictures(made.id, (ready) => {
-        setDeck((d) => (d ? { ...d, picturesReady: ready } : d));
-        if (ready > 0 && ready < total) say(...kai(S().line('picturesProgress', { ready: String(ready), total: String(total) })));
-      });
-      // The bar is seen at 100 % for a moment, then the card becomes the ready card.
-      setDrawTime((t) => ({ ...t, done: true }));
-      setDeck({ ...done, picturesReady: total });
-      await new Promise((resolve) => setTimeout(resolve, DONE_SHOWN_MS));
-      return done.picturesStatus === 'ready';
-    } catch {
-      return false;
-    }
-  }
-
-  async function finish(to: '/(tabs)/review' | `/deck/${string}`) {
+  // "Let's practice your first deck": onboarding is over. The first round opens full screen with its tutorial;
+  // if it cannot be loaded, Review home opens and loads it again.
+  async function practice() {
+    if (starting) return;
+    setStarting(true);
+    setSheet(false);
     await markOnboardingFinished();
-    router.replace(to);
+    const ok = await startFirstRound();
+    router.replace(ok ? '/review/round?tutorial=1' : '/(tabs)/review');
   }
 
-  // The chat language is picked: from here Kai's lines follow it. An English speaker who picks the learned language
-  // has no script yet: it is loaded now (4 seconds at most, then English).
-  async function chooseLanguage(chat: 'native' | 'target') {
-    setStep('topic');
-    setOptions([]);
-    let maps = loaded;
-    // No lines yet (the first load was too slow or failed): try once more now. Without them Kai's lines would be
-    // English with no translation under them, whatever the translation switch says.
-    if (!maps && speaks && learning && (!isEnglish(speaks) || (chat === 'target' && !isEnglish(learning)))) {
-      setWaiting(true);
-      maps = await loadScriptInTime(speaks.name, learning.name);
-      setWaiting(false);
-    }
-    script.current = makeScript(maps, chat);
-    chatLanguage.current = chat;
-    say(...kai(...EXPLAIN_KEYS.map((key) => S().line(key))));
-    // A topic can be typed, so the chat goes on even if the ideas fail.
-    api.fetchDeckIdeas().then(
-      (ideas) => setOptions(ideas.map((idea) => S().label(`idea:${idea}`))),
-      () => {},
-    );
+  function gotName(value: string) {
+    name.current = value.trim().slice(0, 40);
+    setStep('questions');
+    say(...kai(script.line('niceToMeet', { name: name.current })));
+    // Kai's questions use the name, so it is saved first. The chat goes on even if this fails.
+    void Promise.resolve()
+      .then(() => api.saveChat({ name: name.current }))
+      .catch(() => {})
+      .then(() => live.current && ask());
   }
 
-  // The answer to the current step, from a tap (an option label) or from Kai's reply (a name, native/target, …).
-  function answer(value: string) {
-    if (step === 'name') {
-      name.current = value.slice(0, 40);
-      say(...kai(S().line('niceToMeet', { name: name.current }), S().line('whichLanguage')));
-      setStep('language');
-      setOptions(languageOptions.map((o) => o.label));
-    } else if (step === 'language') {
-      const picked = languageOptions.find((o) => o.label === value || o.value === value) ?? languageOptions[0];
-      void chooseLanguage(picked?.value ?? 'native');
-      // The chat goes on even if this fails: the name is nice to have.
-      if (picked) api.saveChat({ name: name.current, chatLanguage: picked.value }).catch(() => {});
-    } else if (step === 'topic') {
-      void propose(value === S().label('replyTryAgain') ? topic.current : value);
-    } else if (step === 'ready' && deck) {
-      const wordsFirst = value === S().label('replyWordsFirst') || value === 'wordsFirst';
-      void finish(wordsFirst ? `/deck/${deck.id}` : '/(tabs)/review');
-    }
+  // An answer to one of Kai's questions, tapped or typed.
+  function answerQuestion(text: string) {
+    // The question was a built-in one: no model reads its answer, so it is kept here.
+    if (pending.current) answers.current = withBuiltInAnswer(answers.current, pending.current, text);
+    pending.current = null;
+    turns.current = [...turns.current, { from: 'user', text: text.slice(0, 300) }];
+    void ask();
   }
 
   // A tapped option is the answer: it rises into the chat as the user's bubble.
-  function pick(option: string) {
+  function pick(label: string) {
     setOpened(false);
-    say(me(option, true));
-    answer(option);
+    say(me(label, true));
+    answerQuestion(label);
   }
 
-  // Typed text: Kai reads it first. Off the script, Kai answers and asks the step's question again.
+  // Typed text. For the name Kai reads it first (a question gets Kai's answer, then the question again).
   async function typed(text: string) {
     setOpened(false);
     setComposerText(false);
     say(me(text));
-    const shown = options;
-    setOptions([]);
+    if (step !== 'name') return answerQuestion(text);
     setWaiting(true);
     try {
-      // Kai answers in the chat's language. In the learned language its lines come with translations.
-      const reply = chatLanguage.current === 'target' ? await api.kaiReply(step, text, shown, 'target') : await api.kaiReply(step, text, shown);
-      if (reply.onScript) answer(reply.answer);
-      else {
-        say(...kai(...reply.lines.map((line, i) => ({ text: line, translation: reply.translations?.[i] })), S().line(BACK_KEY[step])));
-        setOptions(shown);
-      }
+      const reply = await api.kaiReply('name', text, [], 'target');
+      if (reply.onScript) gotName(reply.answer);
+      else say(...kai(...reply.lines.map((line, i) => ({ text: line, translation: reply.translations?.[i] })), script.line('backName')));
     } catch {
-      // Kai cannot answer: the typed text is the answer, as before. Nothing to answer while the deck is proposed or made.
-      if (step === 'proposed' || step === 'generating' || step === 'drawing') setOptions(shown);
-      else answer(text);
+      gotName(text); // Kai cannot read it: the typed text is the name
     } finally {
       setWaiting(false);
     }
   }
 
+  const labels = options.map((o) => optionLabel(o, translation.on));
+  const optionsShown = canType && !busy && !waiting && labels.length > 0;
   useEffect(() => {
-    scrollChatToEnd(scroll, !busy && !waiting && options.length > 0);
-  }, [messages, options, typing, busy, waiting]);
+    scrollChatToEnd(scroll, optionsShown);
+  }, [messages, optionsShown, typing, busy, waiting, steps]);
 
-  const lastDeck = messages.findLastIndex((m) => m.from === 'deck');
+  const lastSteps = messages.findLastIndex((m) => m.from === 'steps');
+  const done = steps.filter((s) => s.done).length;
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={avoidKeyboard()}>
       <KaiHeader
         pose={pose}
-        progress={step === 'generating' ? made / total : step === 'drawing' ? (deck?.picturesReady ?? 0) / total : step === 'ready' ? 1 : undefined}
+        back={canType}
+        progress={step === 'making' ? done / steps.length : step === 'ready' ? 1 : undefined}
         right={translation.code ? <TranslationToggle code={translation.code} on={translation.on} onToggle={translation.toggle} /> : undefined}
       />
       <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={[styles.messages, chatMessagesGrow]} {...chatScrollProps}>
         {messages.map((m, i) =>
-          m.from === 'deck' ? (
-            // The card is said twice (where it was offered, and again under "the pictures are ready"): only the newest one shows.
-            deck && i === lastDeck ? (
-              <DeckCard key={i} deck={deck} state={step === 'generating' ? 'generating' : step === 'drawing' ? 'drawing' : deck.status} count={made} pictures={{ ready: deck.picturesReady ?? 0, total, startedAt: drawTime.startedAt, done: drawTime.done }} showTranslation={translation.on} hideGenerate={busy} onGenerate={() => void generate()} onOpen={() => void finish(`/deck/${deck.id}`)} />
-            ) : null
+          m.from === 'steps' ? (
+            // After "Try again" the box is said again: only the newest one shows.
+            i === lastSteps ? <PlanSteps key={i} steps={steps} /> : null
+          ) : m.from === 'plan' ? (
+            plan ? <PlanBox key={i} plan={plan} showTranslation={translation.on} onShowPlan={() => setSheet(true)} /> : null
           ) : m.from === 'user' && m.tapped ? (
             <RiseIn key={i}>
               <ChatBubble from="user" text={m.text} />
@@ -293,11 +294,22 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
           ),
         )}
         {typing ? <TypingBubble /> : null}
-        <ReplyOptions options={busy || waiting ? [] : options} onPick={pick} />
+        <ReplyOptions options={optionsShown ? labels : []} onPick={pick} />
       </ScrollView>
-      <View style={{ paddingBottom: Math.max(insets.bottom, space[12]) }}>
-        <Composer placeholder={step === 'topic' ? t('onboarding.kai.topicPlaceholder') : t('chat.composer.placeholder')} onSend={(text) => void typed(text)} onTextChange={(text) => setComposerText(text.trim() !== '')} />
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
+        {canType ? (
+          <Composer placeholder={t('onboarding.kai.answerPlaceholder')} maxLength={200} onSend={(text) => void typed(text)} onTextChange={(text) => setComposerText(text.trim() !== '')} />
+        ) : step === 'ready' && !busy ? (
+          <View style={styles.button}>
+            <ButtonPrimary label={t('onboarding.plan.practice')} disabled={starting} onPress={() => void practice()} />
+          </View>
+        ) : step === 'failed' && !busy ? (
+          <View style={styles.button}>
+            <ButtonPrimary label={t('common.tryAgain')} onPress={() => void makePlan()} />
+          </View>
+        ) : null}
       </View>
+      {plan ? <PlanSheet plan={plan} visible={sheet} onClose={() => setSheet(false)} onPractice={() => void practice()} /> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -306,4 +318,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   scroll: { flex: 1 },
   messages: { paddingHorizontal: layout.sideMargin, paddingVertical: space[16], gap: space[8] },
+  footer: {},
+  button: { paddingHorizontal: layout.sideMargin, paddingTop: space[8] },
 });
