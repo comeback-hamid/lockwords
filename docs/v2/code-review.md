@@ -78,4 +78,4 @@ None after PR 2. Open medium ones: A6 (onboarding answers only in memory), I1 (o
 ## Could not check
 - The real models and the real pg-boss queue under load (tests use stand-ins and the inline runner; the queue paths were read, not run).
 - The app on a device (no simulator in this session).
-- Two Jest tests in `__tests__/review-v2-round.test.tsx` ("a right answer …", "Undo takes back a quick-check answer …") fail in a full run under load and pass alone, on the old code too: a 50 ms timer. Not changed here.
+- Two Jest tests in `__tests__/review-v2-round.test.tsx` ("a right answer …", "Undo takes back a quick-check answer …") fail in a full run under load and pass alone, on the old code too: a 50 ms timer. Not changed here. Other tests the lead saw fail at random on the busy Mac (2026-12-02): `test/unit/kai-script.test.ts` (two calls at once make one AI call), `kai-plan-change.test.ts` (waits 5 s for background work), `review-v2.test.ts` (a deck still `preparing`). The new `v2-safety.test.ts` waits up to 15 s for background work for the same reason.

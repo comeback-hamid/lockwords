@@ -98,7 +98,8 @@ const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_bas
 const tick = () => (now = new Date(now.getTime() + 1000));
 // GET /v1/plan starts the preparing and does not wait for it: wait until it is done.
 async function until(ok: () => Promise<boolean> | boolean) {
-  for (let i = 0; i < 100 && !(await ok()); i++) await new Promise((r) => setTimeout(r, 20));
+  const end = Date.now() + 15_000; // long: a busy Mac is slow, and a fast run never waits
+  while (!(await ok()) && Date.now() < end) await new Promise((r) => setTimeout(r, 20));
 }
 const stateOf = async (deckId: string) => (await db.execute(sql`select plan_state from decks where id = ${deckId}`)).rows[0]!.plan_state;
 
