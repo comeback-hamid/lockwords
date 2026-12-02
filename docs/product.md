@@ -239,6 +239,10 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **App text** (buttons, labels, questions, the intro cards, the tutorial): in the learner's own language for **A0 and A1** (Brand new, Beginner), in the learned language for everyone else. A switch in Profile ("App language") lets anyone change it.
 - The texts are translated **once**, ahead of time, into about 20 languages with the strongest model, and kept in the app. A language outside the list is translated on first need and kept.
 - **Kai chats** stay in the learned language. The translation switch is in every Kai chat; it starts **on for A0 and A1**. With it on, each Kai line shows the learner's language under it, and each tap option is shown **only** in the learner's language (one line).
+- **The plan is in the app's language too** (decided at the V2 join, 2026-12-02, after a Persian beginner saw "Ready for Istanbul in March 2027." and every deck name in English):
+  - **The sentence on the plan band** is in the app language of the learner: their own language when the app is in it, the learned language otherwise. It changes at once with the "App language" switch.
+  - **Every deck of the plan has its name in the learner's own language as well.** While the app is in the learner's own language, the deck rows, the plan box and the plan pop-up of onboarding, the deck page, the word card pop-up and the "From …" line on Review home show that name. Otherwise they show the name in the learned language. A deck with no translated name yet shows the name it has.
+  - Both are made when the plan is made (one extra cheap model call at most). A plan made before this rule, and a deck that came without a translated name, get theirs the next time the plan is read. Single-word decks ("Random words · December") keep their own name.
 - Persian and Arabic: text is right-aligned in this version. Full mirroring of the layout is tech debt.
 
 ### 7.7 Templates and the content engine (V2, server only)

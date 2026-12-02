@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { PlanDeck } from '@/api/client';
 import { useT } from '@/i18n';
 import { colors, layout, lift, space } from '@/theme/theme';
+import { shownTitle } from '@/i18n/app-language';
 
 import { canMove, moveRange } from './order';
 import { DECK_ROW_HEIGHT, DeckPicture, DeckTexts, useDeckLine } from './plan-view';
@@ -171,8 +172,8 @@ function EditRow({ deck, index, range, drag, open, hint, onOpen, onClose, onGrab
   return (
     <Animated.View style={[styles.lifted, style]}>
       <SwipeRow
-        label={`${deck.title}, ${line(deck)}`}
-        deleteLabel={t('deck.row.delete', { word: deck.title })}
+        label={`${shownTitle(deck)}, ${line(deck)}`}
+        deleteLabel={t('deck.row.delete', { word: shownTitle(deck) })}
         open={open}
         hint={hint}
         onOpen={onOpen}

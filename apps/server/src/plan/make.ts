@@ -4,6 +4,7 @@ import { checkSkeleton } from './check.js';
 import { fallbackSentence } from './learner.js';
 import { placed } from './order.js';
 import { finishDeck, prepareWords, type PrepareDeps } from './prepare.js';
+import { fillTexts } from './texts.js';
 import { journey, levelCode, templateIds, type SkeletonDeck, type TemplateReader } from './template.js';
 
 // Making a learner's plan (docs/product.md 7.1 step 8): pick the template, tailor it, check it, save it, prepare the
@@ -24,7 +25,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       const template = deps.templates(templateIds(learner));
       await plan.step(userId, 'pick');
 
-      let decks: SkeletonDeck[] | null = null, sentence: string | null = null;
+      let decks: SkeletonDeck[] | null = null, sentence: string | null = null, sentenceNative: string | null = null;
       if (template) {
         // One strong call, one more try. A wrong or failed answer never costs the learner their plan: the template is good as it is.
         for (let attempt = 0; attempt < 2 && !decks; attempt++) {
@@ -32,6 +33,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
             const tailored = applyTailoring(template, await deps.tailor.tailor({ learner, from, to, template }));
             decks = checkSkeleton(tailored.decks, from, { strictFirst: tailored.personal });
             sentence = tailored.sentence;
+            sentenceNative = tailored.sentenceNative;
           } catch {
             decks = null;
           }
@@ -42,16 +44,19 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
         // No template for this language: the model makes the skeleton.
         const run = async () => {
           const answer = SkeletonAnswerSchema.parse(await deps.tailor.skeleton({ learner, from, to }));
-          return { decks: checkSkeleton(answer.decks, from), sentence: answer.sentence ?? null };
+          return { decks: checkSkeleton(answer.decks, from), sentence: answer.sentence ?? null, sentenceNative: (answer.sentence && answer.sentenceTranslation) || null };
         };
-        ({ decks, sentence } = await run().catch(run));
+        ({ decks, sentence, sentenceNative } = await run().catch(run));
         await plan.step(userId, 'tailor');
       }
       await plan.step(userId, 'check');
-      [first] = await plan.saveSkeleton(userId, { templateId: template?.id ?? null, sentence: sentence ?? fallbackSentence(learner, to), cefr: from.toUpperCase(), decks });
+      [first] = await plan.saveSkeleton(userId, { templateId: template?.id ?? null, sentence: sentence ?? fallbackSentence(learner, to), sentenceNative, cefr: from.toUpperCase(), decks });
     }
 
     if (!first) throw new Error('no first deck');
+    // The sentence and the deck names in the learner's own language, while the first deck is prepared. The plan never
+    // waits long for them and never fails for them: what is missing is made the next time the plan is read.
+    const texts = fillTexts(deps, userId).catch(() => false);
     // The first deck is prepared here, not in its own job, so the steps can say how far it is. Nobody else prepares a
     // deck while the plan is being made, so a deck left "preparing" by a try that died is ours to finish.
     const state = (await plan.decks(userId)).find((d) => d.id === first)?.state;
@@ -65,6 +70,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       await finishDeck(deps, first);
     } else await plan.step(userId, 'first_deck');
     await plan.step(userId, 'pictures');
+    await texts;
     await plan.end(userId, 'ready');
     return true;
   } catch {
