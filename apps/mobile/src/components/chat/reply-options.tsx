@@ -1,12 +1,14 @@
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LangText } from '@/components/lang-text';
+import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Figma Reply option pills: stacked on the right. They are the last item of the chat's message list (render them
 // inside the list, after the last line): they scroll with the chat and are never glued on top of the keyboard.
 // In a short chat they sit at the bottom of the list, just above the composer (marginTop: auto).
 export function ReplyOptions({ options, onPick }: { options: string[]; onPick(option: string): void }) {
+  const t = useT();
   if (options.length === 0) return null;
   return (
     <View testID="reply-options" style={styles.group}>
@@ -18,7 +20,7 @@ export function ReplyOptions({ options, onPick }: { options: string[]; onPick(op
           <LangText style={[type.calloutMedium, styles.label]}>{option}</LangText>
         </Pressable>
       ))}
-      <Text style={[type.caption, styles.hint]}>Tap an option, or type your own</Text>
+      <Text style={[type.caption, styles.hint]}>{t('chat.options.hint')}</Text>
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { LockPhone } from '@/components/lock-phone';
 import { QuestionScreen } from '@/components/question-screen';
+import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
 import { sampleWord } from '@/onboarding/sample-word';
@@ -14,10 +15,11 @@ import { colors, levelColors, space, type } from '@/theme/theme';
 export default function WelcomeScreen() {
   const router = useRouter();
   const [waves, wave] = useWaves();
+  const t = useT();
   const { learning, speaks } = useAnswers();
   const sample = sampleWord(learning, speaks);
   return (
-    <QuestionScreen button={{ label: 'Get started', onPress: () => router.push('/onboarding/level') }}>
+    <QuestionScreen button={{ label: t('onboarding.welcome.start'), onPress: () => router.push('/onboarding/level') }}>
       <View style={styles.logo}>
         <View style={styles.logoMark}>
           <View style={styles.logoBack} />
@@ -32,8 +34,8 @@ export default function WelcomeScreen() {
         </View>
       </View>
       <View style={styles.copy}>
-        <Text style={[type.title, styles.ink, styles.center]}>{'Your words,\non your lock screen.'}</Text>
-        <Text style={[type.body, styles.muted, styles.center]}>Learn a word every time you unlock.</Text>
+        <Text style={[type.title, styles.ink, styles.center]}>{t('onboarding.welcome.title')}</Text>
+        <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.welcome.line')}</Text>
       </View>
     </QuestionScreen>
   );

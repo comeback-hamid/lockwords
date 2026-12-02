@@ -17,6 +17,7 @@ import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
 import { WordCard } from '@/components/chat/word-card';
 import { LoadError } from '@/components/load-state';
+import { useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
 import { useDeckPictures } from '@/new-words/pictures';
 import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET_MS, REVIEW_DELAY_MS, SLEEP_MS, TOO_MANY, TOP_PX, typingMs, withDeckStatus, withLine, withOlder, type Line } from '@/new-words/chat';
@@ -34,6 +35,7 @@ const local = (from: Line['from'], text: string, tapped = false): Line => ({ id:
 
 // New words (Figma N1, N1b, N8): one ongoing chat with Kai. Kai's lines come from the server (an agent with memory).
 export default function NewWordsScreen() {
+  const t = useT();
   const router = useRouter();
   const me = useMe();
   const reviewDot = useReviewDot();
@@ -368,6 +370,7 @@ export default function NewWordsScreen() {
   );
 
   // Dev builds only: lets the Maestro flows check that the guest user survives a restart (as on the other tabs).
+  const devDotLine = reviewDot ? 'review dot on' : 'review dot off';
   const devId =
     __DEV__ && me ? (
       <>
@@ -376,7 +379,7 @@ export default function NewWordsScreen() {
         </Text>
         {/* The Review tab's red dot is a native badge with no text, which Maestro cannot see. This line says the same thing. */}
         <Text testID="dev-review-dot" style={[type.caption, styles.dev]}>
-          {reviewDot ? 'review dot on' : 'review dot off'}
+          {devDotLine}
         </Text>
       </>
     ) : null;
@@ -387,11 +390,11 @@ export default function NewWordsScreen() {
         {header}
         {devId}
         {load === 'loading' ? (
-          <View accessible accessibilityLabel="Loading the chat" style={styles.center} />
+          <View accessible accessibilityLabel={t('newWords.loading')} style={styles.center} />
         ) : (
           <View style={styles.center}>
             <LoadError
-              message="Kai can’t load the chat."
+              message={t('newWords.loadFailed')}
               onRetry={() => {
                 setLoad('loading');
                 setAttempt((a) => a + 1);
@@ -441,20 +444,20 @@ export default function NewWordsScreen() {
           </Fragment>
         ))}
         {typing ? <TypingBubble /> : null}
-        {failed ? <LoadError message="Kai can’t answer right now." onRetry={() => void send(failed)} /> : null}
+        {failed ? <LoadError message={t('newWords.answerFailed')} onRetry={() => void send(failed)} /> : null}
         <ReplyOptions options={typing || making ? [] : options} onPick={(o) => void send(o, true)} />
         </ScrollView>
         {loadingOlder ? (
           // Over the chat, not in it: the messages do not move while the page loads.
           <View pointerEvents="none" style={styles.older}>
-            <Text accessibilityLabel="Loading older messages" style={[type.caption, styles.olderText]}>
-              Loading older messages…
+            <Text accessibilityLabel={t('newWords.olderSpoken')} style={[type.caption, styles.olderText]}>
+              {t('newWords.older')}
             </Text>
           </View>
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
-        <Composer key={draft.key} defaultValue={draft.text} placeholder="Type a message…" onSend={(t) => void send(t)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
+        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('chat.composer.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>
   );

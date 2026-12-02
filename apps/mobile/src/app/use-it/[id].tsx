@@ -13,6 +13,7 @@ import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
 import { useKaiTyping } from '@/components/chat/use-kai-typing';
 import { LangText } from '@/components/lang-text';
+import { useT } from '@/i18n';
 import { LINES, type KaiPose } from '@/onboarding/kai-script';
 import { advance, findCard } from '@/review/round-store';
 import { colors, layout, levelColor, levelColors, radius, space, type } from '@/theme/theme';
@@ -67,6 +68,7 @@ export default function UseItScreen() {
 }
 
 function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findCard>>; script: UseItScript }) {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   // One of Kai's fixed lines, with the word put in. A key the server did not send is the English line.
@@ -157,7 +159,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
       <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={[styles.messages, chatMessagesGrow]} {...chatScrollProps}>
         {messages.map((m, i) =>
           m.from === 'word' ? (
-            <View key={i} accessible accessibilityLabel={`Kai: ${card.word}, ${card.translation}`} style={styles.word}>
+            <View key={i} accessible accessibilityLabel={t('useIt.wordSpoken', { word: card.word, meaning: card.translation })} style={styles.word}>
               <View style={[styles.square, { backgroundColor: levelColor(card.stage) }]} />
               <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
               <LangText style={[type.callout, styles.muted]}>{card.translation}</LangText>
@@ -165,7 +167,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
           ) : m.from === 'movedUp' ? (
             <View key={i} style={styles.movedUp}>
               <View style={[styles.square, { backgroundColor: levelColors[3] }]} />
-              <Text style={[type.labelTag, styles.green]}>{`${card.word.toUpperCase()} MOVED UP A LEVEL`}</Text>
+              <Text style={[type.labelTag, styles.green]}>{t('useIt.movedUp', { word: card.word.toUpperCase() })}</Text>
             </View>
           ) : (
             <ChatBubble key={i} from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
@@ -176,7 +178,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
       </ScrollView>
       {cheer ? <ThumbsUp key={cheer} /> : null}
       <View style={{ paddingBottom: Math.max(insets.bottom, space[12]) }}>
-        <Composer placeholder={goodSentence !== null ? 'Ask Kai about this word…' : 'Type a message…'} onSend={reply} maxLength={300} onTextChange={(t) => setComposerText(t.trim() !== '')} />
+        <Composer placeholder={goodSentence !== null ? t('useIt.ask') : t('chat.composer.placeholder')} onSend={reply} maxLength={300} onTextChange={(text) => setComposerText(text.trim() !== '')} />
       </View>
     </KeyboardAvoidingView>
   );

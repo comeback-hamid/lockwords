@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import type { Deck } from '@/api/client';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
+import { useT } from '@/i18n';
 import { colors, levelColor, levelColors, opacity, radius, space, type } from '@/theme/theme';
 
 import { directionStyle, isRtl } from './direction';
@@ -63,16 +64,17 @@ export function useTimedCount(active: boolean, total: number) {
 // A card that can be opened has the open column on its right (Figma "Deck card / Open column"): a narrow grey strip,
 // as high as the card, with a small arrow in the middle. It is the one deck card: chat, onboarding and Progress use it.
 export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hideGenerate = false, showTranslation = false, inWordList = false, flat = false, listed = false }: Props) {
+  const t = useT();
   // One level square per word. An idea has no cards yet: every word is new.
   const squares = deck.cards?.length ? deck.cards : Array.from({ length: deck.wordCount }, (_, i) => ({ id: String(i), stage: 0 }));
   const body = (
     <>
       <View style={styles.row}>
-        <Text style={[type.labelTag, styles.muted]}>{`${deck.cefr} · ${deck.wordCount} WORDS`}</Text>
-        {state === 'ready' && !listed ? <Text style={[type.labelTag, styles.green]}>JUST NOW</Text> : null}
+        <Text style={[type.labelTag, styles.muted]}>{t('deck.card.meta', { level: deck.cefr, n: deck.wordCount })}</Text>
+        {state === 'ready' && !listed ? <Text style={[type.labelTag, styles.green]}>{t('deck.card.justNow')}</Text> : null}
       </View>
       <View>
-        <LangText style={[type.bodyStrong, styles.title, isRtl(deck.title) && styles.titleRtl, directionStyle(deck.title)]}>{`“${deck.title}”`}</LangText>
+        <LangText style={[type.bodyStrong, styles.title, isRtl(deck.title) && styles.titleRtl, directionStyle(deck.title)]}>{t('deck.card.quoted', { title: deck.title })}</LangText>
         {showTranslation && deck.titleTranslation ? (
           <LangText testID="deck-title-translation" style={[type.caption, styles.muted, styles.translation, directionStyle(deck.titleTranslation)]}>
             {deck.titleTranslation}
@@ -86,7 +88,7 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
           <LangText style={[type.caption, styles.muted, directionStyle(deck.reason)]}>{deck.reason}</LangText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Generate"
+            accessibilityLabel={t('deck.card.generate')}
             onPress={onGenerate}
             disabled={hideGenerate}
             accessibilityElementsHidden={hideGenerate}
@@ -94,7 +96,7 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
             style={[styles.generate, hideGenerate && styles.hidden]}
           >
             <Icon name="generate" color={colors.text} />
-            <Text style={[type.calloutMedium, styles.ink]}>Generate</Text>
+            <Text style={[type.calloutMedium, styles.ink]}>{t('deck.card.generate')}</Text>
           </Pressable>
         </View>
       ) : state === 'generating' ? (
@@ -108,13 +110,13 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
               <View key={card.id} testID="level-square" style={[styles.square, { backgroundColor: levelColor(card.stage) }]} />
             ))}
           </View>
-          <Text style={[type.labelTag, styles.muted]}>{`${deck.wordCount} WORDS · ${inWordList ? 'IN YOUR WORD LIST' : 'ADDED TO YOUR DECKS'}`}</Text>
+          <Text style={[type.labelTag, styles.muted]}>{inWordList ? t('deck.card.inWordList', { n: deck.wordCount }) : t('deck.card.added', { n: deck.wordCount })}</Text>
         </View>
       )}
     </>
   );
   return state === 'ready' ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={listed ? `Open deck, ${deck.title}` : 'Open deck'} onPress={onOpen} style={[styles.card, styles.openCard, flat && styles.flat]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={listed ? t('deck.card.openNamed', { title: deck.title }) : t('deck.card.open')} onPress={onOpen} style={[styles.card, styles.openCard, flat && styles.flat]}>
       <View style={styles.openBody}>{body}</View>
       <View testID="deck-open-column" style={styles.openColumn}>
         <Icon name="next" color={colors.muted} />
@@ -126,8 +128,10 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
 }
 
 function Making({ total, count }: { total: number; count?: number }) {
+  const t = useT();
   const own = useTimedCount(count === undefined, total);
-  return <Progress label="Making your deck…" n={count ?? own} total={total} unit="WORDS" />;
+  const n = count ?? own;
+  return <Progress label={t('deck.card.making')} count={t('deck.card.wordsMade', { n, total })} n={n} total={total} />;
 }
 
 // The pictures being drawn: the timed bar (see `pictureProgress`) and a count that follows it. The bar moves on the UI
@@ -135,6 +139,7 @@ function Making({ total, count }: { total: number; count?: number }) {
 const COUNT_TICK_MS = 500;
 const DONE_MS = 250;
 function PictureProgress({ pictures }: { pictures: PictureCount }) {
+  const t = useT();
   const { ready, total, startedAt, done } = pictures;
   const [now, setNow] = useState(() => Date.now());
   const [scale] = useState(() => new Animated.Value(pictureProgress(Date.now(), pictures)));
@@ -163,8 +168,8 @@ function PictureProgress({ pictures }: { pictures: PictureCount }) {
   return (
     <View style={styles.readyRows}>
       <View style={styles.row}>
-        <Text style={[type.calloutMedium, styles.ink]}>Drawing the pictures…</Text>
-        <Text style={[type.labelTag, styles.muted]}>{`${n} / ${total} PICTURES`}</Text>
+        <Text style={[type.calloutMedium, styles.ink]}>{t('deck.card.drawing')}</Text>
+        <Text style={[type.labelTag, styles.muted]}>{t('deck.card.picturesMade', { n, total })}</Text>
       </View>
       <View style={styles.track}>
         <Animated.View testID="picture-progress-fill" style={[styles.fill, styles.fillTimed, { transform: [{ scaleX: scale }] }]} />
@@ -173,13 +178,13 @@ function PictureProgress({ pictures }: { pictures: PictureCount }) {
   );
 }
 
-// A label, "n / total UNIT" and a bar: the words being made.
-function Progress({ label, n, total, unit }: { label: string; n: number; total: number; unit: string }) {
+// A label, the count as a text ("n / total WORDS") and a bar: the words being made.
+function Progress({ label, count, n, total }: { label: string; count: string; n: number; total: number }) {
   return (
     <View style={styles.readyRows}>
       <View style={styles.row}>
         <Text style={[type.calloutMedium, styles.ink]}>{label}</Text>
-        <Text style={[type.labelTag, styles.muted]}>{`${n} / ${total} ${unit}`}</Text>
+        <Text style={[type.labelTag, styles.muted]}>{count}</Text>
       </View>
       <View style={styles.track}>
         <View style={[styles.fill, { width: `${total ? (n / total) * 100 : 0}%` }]} />

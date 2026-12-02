@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, ty
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { avoidKeyboard } from '@/components/chat/keyboard';
+import { useT } from '@/i18n';
 import { TOTAL_STEPS } from '@/onboarding/flow';
 import { colors, layout, space, type } from '@/theme/theme';
 
@@ -24,6 +25,7 @@ type Props = {
 
 // The frame of every onboarding question: Figma Top bar + Content + Footer.
 export function QuestionScreen({ step, back = true, title, children, button, link, message, scroll }: Props) {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
@@ -31,7 +33,7 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
       <View style={styles.topBar}>
         <View style={styles.back}>
           {back ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} style={styles.back}>
               <Icon name="back" size={24} color={colors.text} />
             </Pressable>
           ) : null}
@@ -41,7 +43,7 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
             <View style={styles.progress}>
               <View style={[styles.fill, { width: `${(step / TOTAL_STEPS) * 100}%` }]} />
             </View>
-            <Text style={[type.label, styles.counter]}>{`${step}/${TOTAL_STEPS}`}</Text>
+            <Text style={[type.label, styles.counter]}>{t('onboarding.step', { step, total: TOTAL_STEPS })}</Text>
           </>
         ) : null}
       </View>

@@ -9,6 +9,7 @@ import type { Direction, ReviewCard } from '@/api/client';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
+import { useT } from '@/i18n';
 import { sayWord, warmUpSpeech } from '@/review/speak';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout } from '@/review/word-size';
@@ -46,6 +47,7 @@ type Props = {
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
 export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays, sentOff = null, lead, canSwipe = true, onFlip, onSwipe, onUseIt }: Props) {
+  const t = useT();
   const top = role === 'top';
   const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe });
   // A tap, unless the finger dragged the card on its way.
@@ -114,11 +116,11 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
                   <View style={styles.frontWord}>
                     <Word card={card} />
                   </View>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Say the word" onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerFront, pressed && styles.speakerPressed]}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerFront, pressed && styles.speakerPressed]}>
                     <Icon name="speaker" color={colors.text2} />
                   </Pressable>
                   <View style={styles.frontRest} />
-                  <Text style={[type.label, styles.muted]}>TAP TO FLIP</Text>
+                  <Text style={[type.label, styles.muted]}>{t('review.card.tapToFlip')}</Text>
                 </View>
               </Face>
 
@@ -145,13 +147,13 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
                   <View style={styles.grow} />
                   {/* The server says when Use it is offered (from level 3, and on the first day). */}
                   {card.canUseIt ? (
-                    <Pressable accessibilityRole="button" accessibilityLabel="Use it" onPress={tap(onUseIt)} style={styles.useIt}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.useIt')} onPress={tap(onUseIt)} style={styles.useIt}>
                       <Icon name="mic" color={colors.white} />
-                      <Text style={[type.button, styles.white]}>Use it</Text>
+                      <Text style={[type.button, styles.white]}>{t('review.card.useIt')}</Text>
                     </Pressable>
                   ) : null}
                   {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
-                  <Pressable accessibilityRole="button" accessibilityLabel="Say the word" onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (fit.size + tokens.wordLineGap - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (fit.size + tokens.wordLineGap - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
                     <Icon name="speaker" color={colors.text2} />
                   </Pressable>
                 </View>
@@ -162,9 +164,9 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
           {/* The swipe labels (Figma: Stamp). They are a picture of the drag: opacity follows the finger. */}
           {role === 'under' ? null : (
           <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-            <Stamp testID="stamp-easy" style={labelStyles.easy} title="EASY" note={easyDays === null ? null : `BACK IN ${easyDays} ${easyDays === 1 ? 'DAY' : 'DAYS'}`} color={colors.easy} />
-            <Stamp testID="stamp-hard" style={labelStyles.hard} title="HARD" note="GOES TO YOUR LOCK SCREEN" color={colors.hard} />
-            <Stamp testID="stamp-known" style={labelStyles.known} title="KNOW IT" note="WON’T SHOW AGAIN" color={colors.know} filled />
+            <Stamp testID="stamp-easy" style={labelStyles.easy} title={t('review.stamp.easy')} note={easyDays === null ? null : t('review.stamp.easyNote', { count: easyDays })} color={colors.easy} />
+            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t('review.stamp.hardNote')} color={colors.hard} />
+            <Stamp testID="stamp-known" style={labelStyles.known} title={t('review.stamp.known')} note={t('review.stamp.knownNote')} color={colors.know} filled />
           </View>
           )}
         </Animated.View>

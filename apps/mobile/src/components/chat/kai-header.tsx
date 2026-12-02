@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { useT } from '@/i18n';
 import { Kai, type KaiState } from '@/kai/kai';
 import { colors, layout, lift, space } from '@/theme/theme';
 
@@ -15,12 +16,13 @@ const KAI_WIDTH = 150;
 // talking / listening: Kai speaks or listens right now (see `Kai`); they show over a resting pose only.
 // progress (0 to 1) feeds Kai's `making` state while a deck is made. A new playKey plays the same state again.
 export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon = 'back', onBack, right, progress, playKey }: { pose?: KaiState; talking?: boolean; listening?: boolean; back?: boolean; icon?: 'back' | 'close'; onBack?: () => void; right?: ReactNode; progress?: number; playKey?: number }) {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top, height: layout.kaiHeaderHeight - 54 + insets.top }]}>
       {back ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={icon === 'close' ? 'Close' : 'Back'} onPress={() => (onBack ? onBack() : router.back())} style={[styles.back, { top: insets.top }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={icon === 'close' ? t('common.close') : t('common.back')} onPress={() => (onBack ? onBack() : router.back())} style={[styles.back, { top: insets.top }]}>
           <Icon name={icon} size={24} color={colors.text} />
         </Pressable>
       ) : null}

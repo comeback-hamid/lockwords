@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { colors, layout, space, type } from '@/theme/theme';
 
 // The quiet loading line and the error + "Try again" block that screens show while they wait for the server.
@@ -8,11 +9,12 @@ export function Loading({ label }: { label: string }) {
 }
 
 export function LoadError({ message, onRetry }: { message: string; onRetry(): void }) {
+  const t = useT();
   return (
     <View style={styles.error}>
       <Text style={[type.callout, styles.muted]}>{message}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={onRetry} style={styles.retry}>
-        <Text style={[type.calloutMedium, styles.retryLabel]}>Try again</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.tryAgain')} onPress={onRetry} style={styles.retry}>
+        <Text style={[type.calloutMedium, styles.retryLabel]}>{t('common.tryAgain')}</Text>
       </Pressable>
     </View>
   );

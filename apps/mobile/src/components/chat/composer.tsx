@@ -3,6 +3,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { useT } from '@/i18n';
 import { micRefused } from '@/platform/dialog';
 import { sendOnEnter } from '@/platform/enter-key';
 import { useGrowingTextBox } from '@/platform/grow-text-box';
@@ -31,6 +32,7 @@ const INPUT_MAX = MAX_LINES * LINE + space[12];
 // The typed text is aligned by its own script (Persian to the right).
 type Props = { placeholder: string; onSend(text: string): void; maxLength?: number; mic?: boolean; defaultValue?: string; canSend?: boolean; onTextChange?(text: string): void };
 export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defaultValue = '', canSend = true, onTextChange }: Props) {
+  const t = useT();
   const [text, setTextState] = useState(defaultValue);
   const [voice, setVoice] = useState<'off' | 'recording' | 'writing'>('off');
   const [note, setNote] = useState<string | null>(null);
@@ -56,13 +58,13 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
       if (granted) setVoice('recording');
       else setNote(micRefused());
     } catch {
-      setNote('The microphone does not work here.');
+      setNote(t('chat.voice.noMic'));
     }
   }
   async function write(uri: string | null) {
     if (!uri) {
       setVoice('off');
-      return setNote('That did not record. Try again.');
+      return setNote(t('chat.voice.notRecorded'));
     }
     setVoice('writing');
     try {
@@ -82,15 +84,15 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
         {voice === 'recording' ? (
           <VoiceRecorder onCancel={() => setVoice('off')} onStop={(uri) => void write(uri)} />
         ) : voice === 'writing' ? (
-          <View style={styles.writing} accessibilityLabel="Writing what you said">
+          <View style={styles.writing} accessibilityLabel={t('chat.voice.writingSpoken')}>
             <ActivityIndicator color={colors.button} />
-            <Text style={[type.callout, styles.muted]}>Writing what you said…</Text>
+            <Text style={[type.callout, styles.muted]}>{t('chat.voice.writing')}</Text>
           </View>
         ) : (
           <>
             <TextInput
               ref={input}
-              accessibilityLabel="Message"
+              accessibilityLabel={t('chat.composer.message')}
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => {
@@ -109,11 +111,11 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               selectionColor={colors.button}
             />
             {ready ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Send" accessibilityState={{ disabled: !canSend }} onPress={send} style={[styles.round, styles.send, !canSend && styles.waiting]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('chat.composer.send')} accessibilityState={{ disabled: !canSend }} onPress={send} style={[styles.round, styles.send, !canSend && styles.waiting]}>
                 <Icon name="send" color={colors.white} />
               </Pressable>
             ) : !mic ? null : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Voice message" onPress={() => void startVoice()} style={styles.round}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('chat.composer.voice')} onPress={() => void startVoice()} style={styles.round}>
                 <Icon name="mic" color={colors.text2} />
               </Pressable>
             )}
