@@ -35,7 +35,7 @@
           "band": "easy"
         },
         {
-          "text": "good to see you",
+          "text": "What's new with you?",
           "kind": "phrase",
           "band": "easy"
         },
@@ -153,7 +153,7 @@
           "kind": "idiom"
         },
         {
-          "text": "in a nutshell",
+          "text": "get wind of something",
           "kind": "idiom"
         }
       ]
@@ -183,7 +183,7 @@
           "band": "easy"
         },
         {
-          "text": "Are you free tonight?",
+          "text": "Are you around this weekend?",
           "kind": "phrase",
           "band": "easy"
         },
@@ -228,7 +228,7 @@
           "band": "at_level"
         },
         {
-          "text": "fix a time",
+          "text": "settle on a time",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -273,6 +273,11 @@
           "band": "at_level"
         },
         {
+          "text": "stick to the plan",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
           "text": "reschedule",
           "kind": "word",
           "band": "stretch"
@@ -285,11 +290,6 @@
         {
           "text": "at short notice",
           "kind": "phrase",
-          "band": "stretch"
-        },
-        {
-          "text": "stick to the plan",
-          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -386,7 +386,7 @@
           "band": "at_level"
         },
         {
-          "text": "takeaway",
+          "text": "gluten-free",
           "kind": "word",
           "band": "at_level"
         },
@@ -421,7 +421,7 @@
           "band": "at_level"
         },
         {
-          "text": "table for two",
+          "text": "Does this contain nuts?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -441,7 +441,7 @@
           "band": "at_level"
         },
         {
-          "text": "Could we have the bill, please?",
+          "text": "Is service included?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -451,8 +451,8 @@
           "band": "at_level"
         },
         {
-          "text": "cutlery",
-          "kind": "word",
+          "text": "house wine",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -495,7 +495,7 @@
           "kind": "idiom"
         },
         {
-          "text": "doggy bag",
+          "text": "corkage",
           "kind": "word"
         },
         {
@@ -599,12 +599,12 @@
           "band": "at_level"
         },
         {
-          "text": "Where can I find the eggs?",
+          "text": "Which aisle is it in?",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "Do you need a bag?",
+          "text": "Is this on offer?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -747,6 +747,11 @@
           "band": "at_level"
         },
         {
+          "text": "tablespoon",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
           "text": "heat the oil",
           "kind": "collocation",
           "band": "at_level"
@@ -767,12 +772,12 @@
           "band": "at_level"
         },
         {
-          "text": "How long does it take to cook?",
-          "kind": "phrase",
+          "text": "preheat the oven",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "It's really easy to make",
+          "text": "How long does it take to cook?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -793,11 +798,6 @@
         },
         {
           "text": "whisk",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "tablespoon",
           "kind": "word",
           "band": "stretch"
         },
@@ -911,7 +911,7 @@
         },
         {
           "text": "fed up",
-          "kind": "phrase",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -930,7 +930,7 @@
           "band": "at_level"
         },
         {
-          "text": "It made my day",
+          "text": "make someone's day",
           "kind": "idiom",
           "band": "at_level"
         },
@@ -1141,8 +1141,8 @@
           "kind": "phrasal_verb"
         },
         {
-          "text": "break the ice",
-          "kind": "idiom"
+          "text": "unsettled",
+          "kind": "word"
         }
       ]
     },
@@ -1497,7 +1497,7 @@
           "band": "easy"
         },
         {
-          "text": "I don't feel well",
+          "text": "I've been feeling unwell since",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1660,7 +1660,7 @@
           "band": "easy"
         },
         {
-          "text": "twice a day",
+          "text": "every four hours",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1878,7 +1878,7 @@
           "band": "at_level"
         },
         {
-          "text": "It stopped working after a week",
+          "text": "It stopped working",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -2179,7 +2179,7 @@
           "band": "at_level"
         },
         {
-          "text": "I'm in charge of a small team",
+          "text": "be in charge of",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -2239,8 +2239,8 @@
           "band": "stretch"
         },
         {
-          "text": "be made redundant",
-          "kind": "collocation",
+          "text": "lay someone off",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -2939,6 +2939,11 @@
           "band": "at_level"
         },
         {
+          "text": "mop",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
           "text": "put something away",
           "kind": "phrasal_verb",
           "band": "at_level"
@@ -2964,19 +2969,14 @@
           "band": "at_level"
         },
         {
-          "text": "Can you hang the washing out?",
-          "kind": "phrase",
+          "text": "hang the laundry out to dry",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "This place needs a good clean",
+          "text": "clean up after yourself",
           "kind": "phrase",
           "band": "at_level"
-        },
-        {
-          "text": "mop",
-          "kind": "word",
-          "band": "stretch"
         },
         {
           "text": "scrub",
@@ -3010,7 +3010,7 @@
           "kind": "word"
         },
         {
-          "text": "bleach",
+          "text": "limescale",
           "kind": "word"
         },
         {
@@ -3032,8 +3032,8 @@
       "situation": "When you look for a flat, speak to a landlord or agent and understand a rental agreement.",
       "items": [
         {
-          "text": "rent",
-          "kind": "word",
+          "text": "rent out",
+          "kind": "phrasal_verb",
           "band": "easy"
         },
         {
@@ -3062,8 +3062,8 @@
           "band": "easy"
         },
         {
-          "text": "per month",
-          "kind": "phrase",
+          "text": "split the rent",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -3102,7 +3102,7 @@
           "band": "at_level"
         },
         {
-          "text": "view a flat",
+          "text": "arrange a viewing",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3240,7 +3240,7 @@
           "band": "at_level"
         },
         {
-          "text": "power cut",
+          "text": "power outage",
           "kind": "word",
           "band": "at_level"
         },
@@ -3260,7 +3260,7 @@
           "band": "at_level"
         },
         {
-          "text": "When can you come round?",
+          "text": "When can you come and take a look?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -3403,7 +3403,7 @@
           "band": "at_level"
         },
         {
-          "text": "What do you say?",
+          "text": "do as you're told",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -3598,8 +3598,8 @@
       ],
       "spares": [
         {
-          "text": "betray",
-          "kind": "word"
+          "text": "fair-weather friend",
+          "kind": "idiom"
         },
         {
           "text": "confide in someone",
@@ -3689,7 +3689,7 @@
           "band": "at_level"
         },
         {
-          "text": "We've been together for two years",
+          "text": "We've been together for ages",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -3970,8 +3970,8 @@
           "band": "easy"
         },
         {
-          "text": "We haven't decided where to go yet",
-          "kind": "phrase",
+          "text": "compare prices",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -4045,7 +4045,7 @@
           "band": "at_level"
         },
         {
-          "text": "package holiday",
+          "text": "package tour",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -4376,7 +4376,7 @@
           "band": "stretch"
         },
         {
-          "text": "cycle lane",
+          "text": "bike lane",
           "kind": "word",
           "band": "stretch"
         },
@@ -4459,7 +4459,7 @@
           "band": "easy"
         },
         {
-          "text": "What time does it close?",
+          "text": "Is photography allowed inside?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -4567,7 +4567,7 @@
       "spares": [
         {
           "text": "tourist trap",
-          "kind": "idiom"
+          "kind": "word"
         },
         {
           "text": "quaint",
@@ -4662,7 +4662,7 @@
           "band": "at_level"
         },
         {
-          "text": "give someone a lift",
+          "text": "give someone a ride",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -4702,8 +4702,8 @@
           "band": "stretch"
         },
         {
-          "text": "overtake",
-          "kind": "word",
+          "text": "change lanes",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -4785,12 +4785,12 @@
           "band": "easy"
         },
         {
-          "text": "I didn't sleep well",
-          "kind": "phrase",
+          "text": "have a rough night",
+          "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "It's bad for you",
+          "text": "do you good",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4855,8 +4855,8 @@
           "band": "at_level"
         },
         {
-          "text": "I'm trying to eat less sugar",
-          "kind": "phrase",
+          "text": "cut out sugar",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5043,7 +5043,7 @@
           "band": "stretch"
         },
         {
-          "text": "overhead locker",
+          "text": "overhead compartment",
           "kind": "word",
           "band": "stretch"
         },
@@ -5284,9 +5284,9 @@
           "band": "easy"
         },
         {
-          "text": "book a room",
+          "text": "late check-out",
           "kind": "collocation",
-          "band": "easy"
+          "band": "at_level"
         },
         {
           "text": "Is breakfast included?",
@@ -5299,7 +5299,7 @@
           "band": "at_level"
         },
         {
-          "text": "I have a booking under the name Lee",
+          "text": "I have a booking under the name of",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5394,7 +5394,7 @@
           "kind": "collocation"
         },
         {
-          "text": "bed linen",
+          "text": "turndown service",
           "kind": "collocation"
         },
         {
@@ -5447,7 +5447,7 @@
           "band": "at_level"
         },
         {
-          "text": "I do yoga twice a week",
+          "text": "How many sets do you do?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5561,7 +5561,7 @@
           "kind": "idiom"
         },
         {
-          "text": "no pain, no gain",
+          "text": "hit a plateau",
           "kind": "idiom"
         },
         {
@@ -5590,7 +5590,7 @@
           "band": "easy"
         },
         {
-          "text": "Are you all right?",
+          "text": "Can you move your arm?",
           "kind": "phrase",
           "band": "easy"
         },
@@ -5680,7 +5680,7 @@
           "band": "at_level"
         },
         {
-          "text": "stay calm and don't move",
+          "text": "Try not to move",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5773,9 +5773,9 @@
           "band": "easy"
         },
         {
-          "text": "What do you get up to at weekends?",
+          "text": "What do you get up to on weekends?",
           "kind": "phrase",
-          "band": "easy"
+          "band": "at_level"
         },
         {
           "text": "take up",
@@ -5931,14 +5931,14 @@
           "band": "easy"
         },
         {
-          "text": "congratulations!",
+          "text": "thanks for inviting me",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "thanks for inviting me",
+          "text": "many happy returns",
           "kind": "phrase",
-          "band": "easy"
+          "band": "at_level"
         },
         {
           "text": "anniversary",
@@ -6069,8 +6069,8 @@
           "kind": "word"
         },
         {
-          "text": "paint the town red",
-          "kind": "idiom"
+          "text": "guest of honour",
+          "kind": "collocation"
         }
       ]
     },
@@ -6570,7 +6570,7 @@
         },
         {
           "text": "echo chamber",
-          "kind": "idiom"
+          "kind": "word"
         },
         {
           "text": "doomscrolling",
@@ -6771,7 +6771,7 @@
           "band": "easy"
         },
         {
-          "text": "fill in a form",
+          "text": "fill out a form",
           "kind": "collocation",
           "band": "easy"
         },
@@ -6781,7 +6781,7 @@
           "band": "at_level"
         },
         {
-          "text": "postcode",
+          "text": "postal code",
           "kind": "word",
           "band": "at_level"
         },
@@ -6866,7 +6866,7 @@
           "band": "stretch"
         },
         {
-          "text": "in block capitals",
+          "text": "in capital letters",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -6882,7 +6882,7 @@
         },
         {
           "text": "residence permit",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         }
       ],
@@ -6934,14 +6934,14 @@
           "band": "easy"
         },
         {
-          "text": "I can't wait",
+          "text": "It's time for a change",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "It's time for a change",
-          "kind": "phrase",
-          "band": "easy"
+          "text": "have second thoughts",
+          "kind": "collocation",
+          "band": "at_level"
         },
         {
           "text": "regret",
@@ -6989,11 +6989,6 @@
           "band": "at_level"
         },
         {
-          "text": "One day I'd like to travel more",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
           "text": "get used to something",
           "kind": "phrase",
           "band": "at_level"
@@ -7022,6 +7017,11 @@
           "text": "determined",
           "kind": "word",
           "band": "at_level"
+        },
+        {
+          "text": "I've set my sights on",
+          "kind": "phrase",
+          "band": "stretch"
         },
         {
           "text": "pursue",
@@ -7084,8 +7084,8 @@
       "gpt-6.2-astra"
     ],
     "score": 84,
-    "rounds": 3,
+    "rounds": 1,
     "passed": false,
-    "notes": "This is a solid template: 44 real everyday situations, correct deck sizes and spares, no true duplicates, nothing offensive and nothing above B2 outside the spares. The three must fixes are the automatic check on deck 36's easy share and two clear kind mislabels ('shopping list', 'stressed out'). The should fixes cover elementary items sitting in the at_level band, one-off example sentences that are not fixed phrases, a few spares no harder than the stretch items, stray American forms in a Brit… | claude-fable-5-2 (90): A strong template that needs only small fixes; I found no must-level problems. It has 44 decks, each within 20–30 items with exactly 5 spares, the bands run in order, the situations are real everyday ones, and it starts with an immediately usable deck. I found no true duplicates, nothing offensive, no misspellings and no item above B2 outside the spares. The weaknesses are minor: a few items that are too easy (cream, rent, social media), a few band or kind mislabels (gig,… | gpt-6.2-astra (78): Structurally sound: 44 situation decks, all within 20–30 core items, all with five spares, and a useful first deck. No clear repeated headword across decks and spares, and no offensive content. Synonyms such as postpone/put off and related items such as allergy/allergic are not forbidden duplicates. The main publication problem is the middle band: repeated sets of beginner questions, labels and freely composed example sentences leave less genuinely new material than the band… | 1 repair of code-check problems after the last judging. | After the last judging its 4 \"must\" fixes were made; the result was not judged again."
+    "notes": "This is a strong, practical template: 44 real situations, natural items, no duplicates and nothing offensive. The only hard rule break is the 10-word phrase in deck 37; the one plainly wrong kind is \"be laid off\" in deck 14. I rejected the second examiner's \"must\" claims on three grounds: the rules' own example capitalises a sentence phrase, learner dictionaries list \"rely on\", \"apply for\" and \"confide in\" as phrasal verbs, and words such as \"towel\", \"beard\" and \"friendship\" are allowed as easy… | claude-fable-5-2 (89): A strong, practical template: 44 decks of real situations, natural items, sensible spares, no offensive content and no true duplicates. One rule is broken: the 10-word phrase in deck 37 exceeds the 8-word limit. The remaining points are small fixes. Several easy or at_level items are already known at B1 (look forward to, schedule, How was your weekend?, Can you hear me?, according to), and a few band labels are off (rent out, have a rough night, gig). The spelling is Brit… | gpt-6.2-astra (78): Structurally complete: 44 short, situated decks, all within 20–30 core items and all with five spares. Deck 1 is immediately usable. There is no offensive material, no clear verbatim item/spare duplication, and no persuasive case that large numbers of core words exceed B2. The main problem is the opposite: beginner labels and transparent routines repeatedly occupy slots meant for new learning, particularly in shopping, appearance, housework, travel and accommodation. The dig… | After the last judging its 3 \"must\" fixes were made; the result was not judged again."
   }
 }

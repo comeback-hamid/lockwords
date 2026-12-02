@@ -460,7 +460,7 @@
         },
         {
           "text": "fed up",
-          "kind": "phrase",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -805,6 +805,11 @@
           "band": "at_level"
         },
         {
+          "text": "stir in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
           "text": "season to taste",
           "kind": "phrase",
           "band": "at_level"
@@ -861,17 +866,12 @@
         },
         {
           "text": "batch cooking",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
           "text": "knead the dough",
           "kind": "collocation",
-          "band": "stretch"
-        },
-        {
-          "text": "rustle up",
-          "kind": "phrasal_verb",
           "band": "stretch"
         }
       ],
@@ -919,7 +919,7 @@
         },
         {
           "text": "use-by date",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -958,7 +958,7 @@
           "band": "at_level"
         },
         {
-          "text": "own-brand",
+          "text": "store brand",
           "kind": "word",
           "band": "at_level"
         },
@@ -979,7 +979,7 @@
         },
         {
           "text": "loyalty card",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -988,8 +988,8 @@
           "band": "at_level"
         },
         {
-          "text": "ready meal",
-          "kind": "collocation",
+          "text": "convenience food",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -1014,12 +1014,12 @@
         },
         {
           "text": "shelf life",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
           "text": "impulse buy",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -1219,13 +1219,18 @@
           "band": "easy"
         },
         {
-          "text": "prescription",
-          "kind": "word",
+          "text": "book an appointment",
+          "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "painkiller",
-          "kind": "word",
+          "text": "pick up a prescription",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take a painkiller",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -1234,13 +1239,8 @@
           "band": "easy"
         },
         {
-          "text": "blood test",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "check-up",
-          "kind": "word",
+          "text": "have a blood test",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -1367,7 +1367,7 @@
       "situation": "When you talk about chores, tidying up and keeping the home in order.",
       "items": [
         {
-          "text": "hang out the washing",
+          "text": "hang the laundry out to dry",
           "kind": "collocation",
           "band": "easy"
         },
@@ -1377,7 +1377,7 @@
           "band": "easy"
         },
         {
-          "text": "do a load of washing",
+          "text": "do a load of laundry",
           "kind": "collocation",
           "band": "easy"
         },
@@ -1525,7 +1525,7 @@
           "band": "easy"
         },
         {
-          "text": "power cut",
+          "text": "power outage",
           "kind": "word",
           "band": "easy"
         },
@@ -1585,8 +1585,13 @@
           "band": "at_level"
         },
         {
-          "text": "spare part",
+          "text": "get a quote",
           "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "spare part",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -1618,11 +1623,6 @@
           "text": "beyond repair",
           "kind": "phrase",
           "band": "at_level"
-        },
-        {
-          "text": "call-out charge",
-          "kind": "collocation",
-          "band": "stretch"
         },
         {
           "text": "on its last legs",
@@ -1738,7 +1738,7 @@
           "band": "at_level"
         },
         {
-          "text": "go flat-hunting",
+          "text": "go house-hunting",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -1748,8 +1748,8 @@
           "band": "at_level"
         },
         {
-          "text": "tenancy agreement",
-          "kind": "collocation",
+          "text": "notice period",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -1763,7 +1763,7 @@
           "band": "at_level"
         },
         {
-          "text": "removal van",
+          "text": "pack up your belongings",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -2024,12 +2024,12 @@
           "band": "easy"
         },
         {
-          "text": "current account",
+          "text": "mortgage",
           "kind": "word",
-          "band": "at_level"
+          "band": "easy"
         },
         {
-          "text": "mortgage",
+          "text": "current account",
           "kind": "word",
           "band": "at_level"
         },
@@ -2089,8 +2089,8 @@
           "band": "at_level"
         },
         {
-          "text": "standing order",
-          "kind": "word",
+          "text": "recurring payment",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -2267,7 +2267,7 @@
           "band": "stretch"
         },
         {
-          "text": "try something on for size",
+          "text": "fit like a glove",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -2350,8 +2350,8 @@
           "band": "at_level"
         },
         {
-          "text": "compensation",
-          "kind": "word",
+          "text": "claim compensation",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -2366,7 +2366,7 @@
         },
         {
           "text": "store credit",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -2632,7 +2632,7 @@
         },
         {
           "text": "streaming service",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -2662,7 +2662,7 @@
         },
         {
           "text": "screen time",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -2697,7 +2697,7 @@
         },
         {
           "text": "identity theft",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -2727,7 +2727,7 @@
         },
         {
           "text": "data breach",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -2737,7 +2737,7 @@
         },
         {
           "text": "digital detox",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -2805,7 +2805,7 @@
         },
         {
           "text": "error message",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -2885,7 +2885,7 @@
         },
         {
           "text": "factory reset",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -2928,12 +2928,12 @@
           "kind": "word"
         },
         {
-          "text": "latency",
+          "text": "sluggish",
           "kind": "word"
         },
         {
-          "text": "backward-compatible",
-          "kind": "word"
+          "text": "on its way out",
+          "kind": "idiom"
         }
       ]
     },
@@ -2963,7 +2963,7 @@
         },
         {
           "text": "season ticket",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3027,6 +3027,16 @@
           "band": "at_level"
         },
         {
+          "text": "detour",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "shuttle bus",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
           "text": "standing room only",
           "kind": "phrase",
           "band": "stretch"
@@ -3034,16 +3044,6 @@
         {
           "text": "packed like sardines",
           "kind": "idiom",
-          "band": "stretch"
-        },
-        {
-          "text": "diversion",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "replacement bus service",
-          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -3064,7 +3064,7 @@
         },
         {
           "text": "fare dodger",
-          "kind": "collocation"
+          "kind": "word"
         },
         {
           "text": "grind to a halt",
@@ -3101,7 +3101,7 @@
         },
         {
           "text": "speed limit",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3130,7 +3130,7 @@
           "band": "at_level"
         },
         {
-          "text": "give way",
+          "text": "have right of way",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3150,8 +3150,13 @@
           "band": "at_level"
         },
         {
-          "text": "flat battery",
+          "text": "dead battery",
           "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hazard lights",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -3180,13 +3185,8 @@
           "band": "stretch"
         },
         {
-          "text": "write off a car",
-          "kind": "collocation",
-          "band": "stretch"
-        },
-        {
           "text": "blind spot",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -3195,8 +3195,8 @@
           "band": "stretch"
         },
         {
-          "text": "breakdown cover",
-          "kind": "collocation",
+          "text": "roadside assistance",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -3215,12 +3215,12 @@
           "kind": "collocation"
         },
         {
-          "text": "cut someone up",
-          "kind": "phrasal_verb"
+          "text": "pile-up",
+          "kind": "word"
         },
         {
-          "text": "wheel clamp",
-          "kind": "collocation"
+          "text": "impound",
+          "kind": "word"
         },
         {
           "text": "hairpin bend",
@@ -3239,12 +3239,12 @@
         },
         {
           "text": "travel insurance",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
-          "text": "package holiday",
-          "kind": "collocation",
+          "text": "package deal",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3313,6 +3313,11 @@
           "band": "at_level"
         },
         {
+          "text": "stop off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
           "text": "bucket list",
           "kind": "idiom",
           "band": "at_level"
@@ -3343,11 +3348,6 @@
           "band": "stretch"
         },
         {
-          "text": "break the journey",
-          "kind": "collocation",
-          "band": "stretch"
-        },
-        {
           "text": "blow the budget",
           "kind": "collocation",
           "band": "stretch"
@@ -3364,7 +3364,7 @@
         },
         {
           "text": "shoulder season",
-          "kind": "collocation"
+          "kind": "word"
         },
         {
           "text": "gallivant",
@@ -3535,7 +3535,7 @@
         },
         {
           "text": "front desk",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3575,7 +3575,7 @@
         },
         {
           "text": "half board",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -3595,7 +3595,7 @@
         },
         {
           "text": "wake-up call",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -4013,7 +4013,7 @@
           "band": "at_level"
         },
         {
-          "text": "spoilt",
+          "text": "spoiled",
           "kind": "word",
           "band": "at_level"
         },
@@ -4033,7 +4033,7 @@
           "band": "at_level"
         },
         {
-          "text": "answer back",
+          "text": "talk back",
           "kind": "phrasal_verb",
           "band": "at_level"
         },
@@ -4088,8 +4088,8 @@
           "band": "stretch"
         },
         {
-          "text": "wrap someone in cotton wool",
-          "kind": "idiom",
+          "text": "helicopter parent",
+          "kind": "word",
           "band": "stretch"
         }
       ],
@@ -4566,7 +4566,7 @@
       "items": [
         {
           "text": "stressed out",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -4620,8 +4620,8 @@
           "band": "at_level"
         },
         {
-          "text": "rushed off your feet",
-          "kind": "idiom",
+          "text": "swamped",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -4898,7 +4898,7 @@
         {
           "text": "balanced diet",
           "kind": "collocation",
-          "band": "at_level"
+          "band": "easy"
         },
         {
           "text": "stamina",
@@ -5034,7 +5034,7 @@
           "band": "easy"
         },
         {
-          "text": "give something a go",
+          "text": "give something a try",
           "kind": "phrase",
           "band": "easy"
         },
@@ -5114,8 +5114,8 @@
           "band": "stretch"
         },
         {
-          "text": "potter about",
-          "kind": "phrasal_verb",
+          "text": "lose yourself in something",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -5183,7 +5183,7 @@
         },
         {
           "text": "plot twist",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -5268,12 +5268,12 @@
         },
         {
           "text": "plot hole",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
           "text": "cult classic",
-          "kind": "collocation",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -5370,7 +5370,7 @@
           "band": "at_level"
         },
         {
-          "text": "many happy returns",
+          "text": "here's to the happy couple",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5435,7 +5435,7 @@
           "band": "stretch"
         },
         {
-          "text": "push the boat out",
+          "text": "pull out all the stops",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -5514,17 +5514,17 @@
         },
         {
           "text": "happy hour",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
           "text": "pub crawl",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
           "text": "designated driver",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -5809,8 +5809,13 @@
           "band": "easy"
         },
         {
-          "text": "the way I see it",
-          "kind": "phrase",
+          "text": "biased",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "debatable",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -5829,17 +5834,7 @@
           "band": "at_level"
         },
         {
-          "text": "I'd go along with that",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
           "text": "I wouldn't go that far",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "on balance",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5851,6 +5846,11 @@
         {
           "text": "touchy subject",
           "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "concede",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -5967,8 +5967,8 @@
           "band": "easy"
         },
         {
-          "text": "hesitant",
-          "kind": "word",
+          "text": "I hate to ask, but",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -6137,7 +6137,7 @@
         {
           "text": "accept an apology",
           "kind": "collocation",
-          "band": "at_level"
+          "band": "easy"
         },
         {
           "text": "own up to something",
@@ -6220,7 +6220,7 @@
           "band": "stretch"
         },
         {
-          "text": "crossed wires",
+          "text": "get your wires crossed",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -6487,7 +6487,7 @@
         },
         {
           "text": "turning point",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -6542,7 +6542,7 @@
         },
         {
           "text": "gut feeling",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -6640,12 +6640,17 @@
         },
         {
           "text": "expiry date",
-          "kind": "collocation",
+          "kind": "word",
           "band": "easy"
         },
         {
           "text": "turn down",
           "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "birth certificate",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -6660,12 +6665,7 @@
         },
         {
           "text": "residence permit",
-          "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "birth certificate",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -6685,12 +6685,12 @@
         },
         {
           "text": "tax return",
-          "kind": "collocation",
+          "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "chase up",
-          "kind": "phrasal_verb",
+          "text": "follow up on an application",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -6699,12 +6699,12 @@
           "band": "at_level"
         },
         {
-          "text": "small print",
-          "kind": "collocation",
+          "text": "fine print",
+          "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "appeal against a decision",
+          "text": "appeal a decision",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -6716,7 +6716,7 @@
         {
           "text": "bureaucracy",
           "kind": "word",
-          "band": "stretch"
+          "band": "at_level"
         },
         {
           "text": "backlog",
@@ -6778,9 +6778,9 @@
       "claude-fable-5-2",
       "gpt-6.2-astra"
     ],
-    "score": 83,
-    "rounds": 3,
+    "score": 84,
+    "rounds": 1,
     "passed": false,
-    "notes": "This is a strong, natural template: 44 real everyday situations, item counts within range, exactly 5 spares per deck, no offensive content and no true cross-deck duplicates. Five must-fixes were accepted: the in-deck near-duplicate in deck 13, two spares that are not harder than their decks (17 and 23), the B1 travel basic \"book in advance\" in deck 22, and the non-dictionary form \"running low on\" in deck 7. A number of B1-level easy items, debatable band labels and weak spares were accepted as… | claude-fable-5-2 (89): A strong, natural template: 44 well-chosen everyday situations, item counts within range, exactly 5 spares each, no offensive content and no cross-deck duplicates. The must-fix problems are few: one in-deck near-duplicate (deck 13), two spares that are not harder than their decks (decks 17 and 23), and one item that breaks the explicit travel-basics rule (deck 22). Beyond those, several easy-band items are B1 and surely known, a few band labels and kinds are off, and some… | gpt-6.2-astra (77): Structurally complete: 44 decks, all within the 20–30 core-item range, five spares each, and an immediately usable first situation. No clear repeated head item requiring deletion, and no offensive content. Similar meanings are not automatically duplicates: for example, 'cut back on' and 'cut down on' are distinct expressions, and 'catch up on sleep' is not social 'catch up'. The biggest defect is progression: many decks start again at B1, then assign familiar expressions to… | After the last judging its 5 \"must\" fixes were made; the result was not judged again."
+    "notes": "This is a strong template: 44 natural everyday situations, correct item and spare counts, real and well-spelled items, and no exact duplicates or offensive content. I accepted two must fixes: the cluster of bare basic medical nouns in deck 9 (both examiners) and the mislabelled, literal 'try something on for size' in deck 15. The should fixes cover more than two single-variety (mostly British) items in several decks, a few over-easy quick wins, spares no harder than the stretch items, missing s… | claude-fable-5-2 (90): A strong, publishable-quality template: 44 well-chosen everyday situations, item counts and spare counts all within the rules, natural and correctly spelled items, mostly honest kinds and sensible band ordering. I found no must-level errors, no offensive content and no exact duplicates. The remaining problems are all should-level: (1) two near-duplicates of a phrasal verb ('catch up' / 'catch up on sleep', 'turn down' / 'turn down the heat'); (2) a consistent British lean… | gpt-6.2-astra (78): All 44 decks have a situation line, 20–30 main entries and exactly five spares. The first deck is immediately usable. I find no clear repeated head item across decks and no offensive content. Related entries are not automatically duplicates: catching up with a friend and catching up on sleep, for example, teach different uses. The principal revision is level calibration, not wholesale replacement of situations: retain essential everyday concepts, but teach what an advanced l… | After the last judging its 2 \"must\" fixes were made; the result was not judged again."
   }
 }

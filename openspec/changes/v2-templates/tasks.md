@@ -11,6 +11,11 @@
 ## 3. Rollout
 - [ ] 3.1 Quick check (unit tests, typecheck, lint, `openspec validate`), PR into `v2`, merge when CI is green.
 
+## 4. Follow-up: the six that did not pass (second PR)
+- [x] 4.1 Tests first: fewer rounds, judge only, a fixed deck under the wrong number, the C1 level text.
+- [x] 4.2 Rule texts made clearer once: a C1 level text of its own; what a `word` and a `collocation` are; a debatable kind or band is `should`, never `must`; at most 2 items per deck used only in British or only in American English.
+- [x] 4.3 One more round on five templates, two on `en-c1-c2`. Before and after scores are in the PR.
+
 ## Notes
-- Not done: 6 of the 9 templates did not pass the judges' bar after 3 rounds (scores 78 to 86, bar: 85 and no "must" fix). Their last "must" fixes were made, but not judged again. More rounds cost about $3.50 each per template; Hamid decides after he has read them. `en-c1-c2` (78) is the weakest: one judge finds many of its items too easy for C1.
+- Not done: 4 of the 9 templates still do not pass the judges' bar (no "must" fix and a mean of 85): `en-a2-b1` 85, `en-b1-b2` 84, `en-b2-c1` 84, `en-c1-c2` 75. Their last "must" fixes were made but not judged again. On `en-c1-c2` the two judges disagree about the level itself (88 and 62) after the rule was made clearer once; more rounds will not settle that. Hamid reads it and decides.
 - Not done: a code check of frequency ranks. The repo has no full frequency list (only the word-test pages), so the ranks of `docs/vocab-engine.md` 2.2 are in the prompts and the judges check them.

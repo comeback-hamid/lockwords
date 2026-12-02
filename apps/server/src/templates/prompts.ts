@@ -14,6 +14,11 @@ const FOCUS: Record<Journey['focus'], string> = {
   ielts: 'Focus: IELTS. The words that raise an IELTS band from 5–5.5 to 6.5–7: the common topics of Speaking parts 1–3 and Writing task 2 (education, work, technology, environment, health, cities, media, crime, culture, travel, family, money), the language of Writing task 1 (trends, graphs, comparisons, processes, maps), linking and opinion language, academic collocations, and natural spoken phrases for the speaking test. Topic vocabulary a candidate can really use in an answer, not rare words.',
 };
 
+// The engine's top band is written for a B2 learner ("B2–C1"). Given to a C1 learner it let B2 items in (the first
+// en-c1-c2 run: "call off", "split the bill", "over the moon"), so C1 has its own text, one step above band 4.
+const C1_TEXT =
+  'Advanced (C1). Nothing a B2 learner already knows: no basic or intermediate words, and none of the phrasal verbs, collocations and idioms that upper-intermediate course books teach (never items like "call off", "split the bill", "over the moon", "break the ice", "make small talk", "get on someone\'s nerves", "aisle", "upset stomach"). Mostly precise collocations, less common phrasal verbs, register-sensitive expressions and idioms that educated native speakers really use, plus precise low-frequency words: about 7 advanced single words, 10 collocations and 7 idiomatic or very useful phrases. Easy items: solid C1 items they may half know. At-level items: C1–C2 expressions and precise words that are most likely new to them. Stretch items: C2 items an educated native speaker really uses. Still no rare, bookish, dated or purely local words.';
+
 // V2 rule 3 (docs/product.md) asks for practical language at every level. The engine's texts for A1 and A2 were written
 // for a deck of 10 single words, so at these two levels we say how many short phrases a template deck gets.
 const LOW_LEVEL_PHRASES: Partial<Record<Level, string>> = {
@@ -36,18 +41,17 @@ export function writerRules(j: Journey): string {
     '',
     'The word rules:',
     '- Practical language first: phrases, phrasal verbs, collocations and useful expressions that people really say and write, not rare words. Ask of every item: will this learner hear it or need it within a year? If not, leave it out.',
-    `- What goes in a deck at this learner's level (the vocabulary engine's rule, frequency ranks are of ${j.learning} lemmas): ${bandText(band, size.aim)}`,
+    `- What goes in a deck at this learner's level (the vocabulary engine's rule, frequency ranks are of ${j.learning} lemmas): ${j.from === 'c1' ? C1_TEXT : bandText(band, size.aim)}`,
     ...(band >= 1 ? [`- ${mixText(size.aim)} Mark each item with its band: easy, at_level or stretch.`] : ['- Mark each item with a band all the same: easy for the first, easiest quarter, at_level for the middle half, stretch for the last quarter.']),
     ...(LOW_LEVEL_PHRASES[j.from] ? [`- ${LOW_LEVEL_PHRASES[j.from]}`] : []),
     '- How to read the frequency ranks: they say what kind of word belongs at this level; they are not a hard limit for each single item. Where a situation\'s first, most useful words are less frequent than the ranks say (numbers, weekdays, months, food, the body, clothes, and the words of the focus), take the most useful ones for the situation. No frequency list is given to you: go by your knowledge of the language.',
     ...(j.from === 'a0' ? ['- No idioms, no phrasal verbs, no collocations: only single words (kind "word") and tiny fixed phrases (kind "phrase"). At most 3 phrases in a deck.'] : []),
-    ...(j.from === 'c1' ? ['- This learner is already C1. Easy items: solid C1 collocations and expressions. At-level items: C1–C2 expressions, precise verbs and natural idiomatic language. Stretch items: C2 items an educated native speaker really uses. Still no rare, bookish or old-fashioned words.'] : []),
     `- Nothing above ${up(j.to)}, except the spares. A stretch item is the top of ${up(j.to)}, not beyond it.`,
     `- Spares: ${SPARES} harder items for the same situation. They replace a word the learner calls "too easy", so each is a step above the deck's stretch items, and still useful.`,
     '- No item twice in the whole template, in any deck, as an item or as a spare. Not the same item with another article, another case or "to" in front. Not two forms of one word ("decide", "decision" in the same template is fine; "decide", "to decide" is not).',
-    '- kind: "word" = one word (or a fixed compound of two, like "credit card"); "phrasal_verb" = verb + particle ("follow up"); "collocation" = words that go together ("meet a deadline"); "phrase" = a fixed useful expression or sentence stem ("Could you say that again?"); "idiom" = a meaning you cannot guess from the words ("a piece of cake"). Pick the kind honestly.',
+    '- kind: "word" = one word, or a two-word compound that names one thing ("credit card", "service charge", "shelf life", "stressed out"); "phrasal_verb" = verb + particle ("follow up"); "collocation" = a pair or group where each word keeps its meaning and they are used together ("meet a deadline", "heavy traffic"); "phrase" = a fixed useful expression or sentence stem ("Could you say that again?"); "idiom" = a meaning you cannot guess from the words ("a piece of cake"). Pick the kind honestly.',
     '- How an item is written: dictionary form, lower case unless the word needs a capital, no article and no "to" in front of single words and verbs, no ending full stop. A question phrase keeps its question mark. Never write "sb" or "sth"; write "someone" or "something" where the phrase needs it. At most 8 words.',
-    '- One standard spelling. Prefer items used in both British and American English; where they differ, pick the more international one.',
+    '- One standard spelling. Prefer items used in both British and American English; where they differ, pick the more international one. At most 2 items in a deck may be used in only one of the two.',
     '- Nothing offensive, sexual, vulgar or hateful. No slurs, no swearing. Alcohol, illness, money trouble and other adult daily life are fine when the situation needs them.',
     '- Every item is real, correctly spelled, and natural in the deck it is in.',
   ];
@@ -94,7 +98,7 @@ export function judgeRules(j: Journey): string {
     '5. Offensive content: anything vulgar, sexual, hateful or unfit for a general app.',
     '',
     'Score each deck from 1 to 5 on level_fit, usefulness and correctness (5 = nothing to fix, 4 = small things, 3 = several items must change, 2 or 1 = rewrite the deck).',
-    'List every concrete issue with its deck number, the item, what is wrong and what should replace it. severity "must" = it would teach something wrong, be clearly off level, be a duplicate or be offensive. severity "should" = it would make the deck better. Do not list matters of taste.',
+    'List every concrete issue with its deck number, the item, what is wrong and what should replace it. severity "must" = it would teach something wrong, be clearly off level, be a duplicate or be offensive. severity "should" = it would make the deck better. Do not list matters of taste. A kind or a band label that can be argued both ways is "should", never "must".',
     'About frequency: you have no frequency list, and the rules say the ranks are a guide to the kind of word, not a limit for each item. Do not report an item only because its rank may be outside a range. Report it when a learner at this level surely knows it, when it is clearly above the target level, or when it is rare in real life.',
     'Give one score from 0 to 100 for the whole template: 95+ = publish as it is, 85–94 = good, small fixes only, 70–84 = many items must change, under 70 = large parts must be rewritten.',
   ].join('\n');
@@ -123,7 +127,7 @@ export const chiefPrompt = (j: Journey, t: Pick<Template, 'decks'>, problems: Pr
     ...reports.map((r) => `\n--- ${reportText(r.name, r.report)}`),
     '\nDecide what to fix. For each deck that needs a change, write one fix per change: the deck number, severity ("must" or "should") and exactly what to do (which item to replace, with what kind of item, or what to rename, relabel or move). Rules for your decision:',
     '- Accept an examiner\'s issue only if it is right by the rules. Drop issues that are wrong, a matter of taste, or that contradict the rules. When the two examiners disagree, you decide.',
-    '- "must": a mistake, a real duplicate, an item clearly too easy or above the target level, an offensive item, a wrong kind. "should": a better item exists, a band label is debatable.',
+    '- "must": a mistake, a real duplicate, an item clearly too easy or above the target level, an offensive item, a kind that is plainly wrong. "should": a better item exists, a band or kind label is debatable.',
     '- Every automatic check problem is a "must" fix; say how to fix it.',
     '- Merge two examiners\' notes about the same item into one fix. Keep each fix to one or two sentences.',
     'Then write notes: three or four sentences for the record on the quality of this template and what was decided.',
