@@ -76,7 +76,7 @@ export default function DeckScreen() {
                 {shownTitle(deck)}
               </LangText>
               <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
-              <LevelChain start stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
+              <LevelChain start oneLine stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
             </View>
             {problem ? (
               <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>
@@ -87,7 +87,7 @@ export default function DeckScreen() {
               <Text style={[type.callout, styles.muted]}>{t('deck.page.empty')}</Text>
             ) : (
               <View style={styles.list}>
-                <Text style={[type.caption, styles.muted]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
+                <Text style={[type.caption, styles.muted, styles.hint]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
                 <View style={styles.box}>
                   {cards.map((card, i) => (
                     <SwipeRow
@@ -128,7 +128,9 @@ const styles = StyleSheet.create({
   danger: { color: colors.hard },
   content: { paddingHorizontal: layout.sideMargin, paddingTop: space[16], gap: space[24] },
   head: { gap: space[8] },
-  meta: { paddingTop: space[16] },
+  // The lines of the page stay on the title's edge when the app is in Persian or Arabic (the page is not mirrored).
+  meta: { paddingTop: space[16], textAlign: 'left' },
+  hint: { textAlign: 'left' },
   list: { gap: space[12] },
   ink: { color: colors.text },
   muted: { color: colors.muted },

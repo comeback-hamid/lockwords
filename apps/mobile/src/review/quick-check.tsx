@@ -71,7 +71,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
                   {check.prompt !== check.word ? (
                     <LangText style={[type.callout, styles.text2, directionStyle(check.prompt)]}>{check.prompt}</LangText>
                   ) : (
-                    <Text style={[type.callout, styles.text2]}>{t('review.check.meaningQuestion')}</Text>
+                    <Text style={[type.callout, styles.text2, styles.question]}>{t('review.check.meaningQuestion')}</Text>
                   )}
                 </>
               ) : (
@@ -134,6 +134,8 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   tag: { height: space[24], justifyContent: 'center', paddingHorizontal: space[8] + 2, borderRadius: radius.pill, backgroundColor: colors.button },
   grow: { flex: 1 },
+  question: { textAlign: 'left' }, // under the word, on the word's side
+
   options: { padding: space[16], gap: space[12] },
   option: { minHeight: OPTION_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], paddingVertical: space[12], borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   optionPressed: { backgroundColor: colors.chip },

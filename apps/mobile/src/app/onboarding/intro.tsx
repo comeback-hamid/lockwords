@@ -78,7 +78,7 @@ export default function IntroScreen() {
           <View key={deck.title} style={[styles.deckRow, i > 0 && styles.rowLine]}>
             <Image testID="intro-deck-picture" source={DECK_PICTURES[i]} style={styles.deckPicture} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
             <View style={styles.deckText}>
-              <Text style={[type.calloutMedium, styles.ink]}>{deck.title}</Text>
+              <Text style={[type.calloutMedium, styles.ink, styles.deckTitle]}>{deck.title}</Text>
               <LevelChain stages={[...deck.stages]} start />
             </View>
           </View>
@@ -157,6 +157,7 @@ const styles = StyleSheet.create({
   rowLine: { borderTopWidth: 1, borderTopColor: colors.divider },
   deckPicture: { width: DECK_ROW, height: DECK_ROW, backgroundColor: colors.canvas },
   deckText: { flex: 1, gap: space[8] },
+  deckTitle: { textAlign: 'left' }, // next to its picture, over its squares, in every app language
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.line },
   dotOn: { width: 16, backgroundColor: colors.button },

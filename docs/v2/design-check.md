@@ -35,12 +35,12 @@ Each screen was put next to its picture in `~/research/lockscreen-words/v2-desig
 | ID | Screen | Result | What differed | Now |
 |---|---|---|---|---|
 | D1 | The plan | Same | Rows go edge to edge, the square picture is flush left. | See "Deliberate, everywhere" for decks with no picture and for the tab bar. |
-| D2 | Edit mode | Same | Handles on the right, a started deck has none, a row slides left to show Delete. | |
-| D3 | A prepared deck | Same | | |
+| D2 | Edit mode | Same | Handles on the right, a started deck has none, a row slides left to show Delete. On a fresh install one row slides left and back by itself, once. | |
+| D3 | A prepared deck | Fixed | With 27 words one square fell onto a second line. | The squares stay on one line and get narrower. |
 | D3b | A tapped word: one card, back side only | Same | | |
 | D4 | A deck that is not prepared | Fixed | A deck that is being prepared right now said the same line as a far deck. | It says "Kai is making the cards of this deck now. Come back in a minute." |
 | K1 | Kai chat from the Kai button | Fixed | Big Kai and a tall header; the X had no circle. | Small Kai, short header, X in a gray circle (round 4). |
-| K5 | Change my plan | Not walked yet | | |
+| K5 | Change my plan | Same | Kai's short lines, the "What changed" card, "Change something else" and "Show my plan". | |
 | K2 to K4 | Own deck, single word, a normal day | Same (V1 look, unchanged) | | |
 
 ## Review
@@ -52,7 +52,7 @@ Each screen was put next to its picture in `~/research/lockscreen-words/v2-desig
 | A5 to A5c | Swipes: Hard, Got it, Too easy | Same | Checked by the tests; a held swipe could not be photographed. | |
 | PR1 to PR1c | Fill the gap, right, wrong | Same | The round said "12 words left" for 10 words and 2 checks. | A check is not a word: "10 words left". |
 | PR2 | Pick the meaning | Fixed | "What does it mean?" was missing under the word. | It is there. |
-| PR2b | Pick the meaning in the learned language (B2 and up) | Not walked yet | | |
+| PR2b | Pick the meaning in the learned language (B2 and up) | Same as PR2 (not walked) | Neither learner is B2. It is the same card as PR2; only the options' language differs, and the server picks it. Checked by the tests. | |
 | PR3 | A swipe skips a check (SKIP) | Same | Checked by the tests. | |
 | A9 | All cards done, "Learn 5 more words" | Fixed / Deliberate | With the widget card on top, Kai touched the card. The picture's line says "and learned 10 new words". | Kai is smaller with the card. The line stays general: the app is not told how many of today's words were new. |
 
@@ -74,6 +74,17 @@ Each screen was put next to its picture in `~/research/lockscreen-words/v2-desig
 | Nothing to review | Kai, "Nothing to review today", "Your new words come from your plan, on the Decks tab." (it named the V1 chat before). |
 | A deck or a word with no picture | A quiet gray square with a small icon. |
 
+## The app in Persian (Sara)
+The whole fresh walk was done in Persian: intro cards, questions, Kai's lines with Persian under them, tap options in Persian, the plan box, the tutorial, quick checks, the tabs.
+
+| Where | What differed | Now |
+|---|---|---|
+| Goal, words a day, level | The label sat on the right, far from its icon. | The label stays next to its icon. |
+| Intro card 3 | The English deck names moved to the right and ran under Kai. | They stay next to their pictures. |
+| "Making your plan" | Each step's text was far from its dot. | Next to its dot. |
+| Profile settings, deck rows, deck page | The name sat against its value; the small lines were on the other edge than the title. | On the left edge, like the title and the squares. |
+| Quick check | "What does it mean?" was on the other side than the word. | Under the word. |
+
 ## Deliberate, everywhere
 - **Tab bar.** The app uses the iPhone's own tab bar (iOS 26: a floating glass bar). The pictures show a flat bar.
 - **A new word's square is the lightest green**, not gray as in the pictures. This is Hamid's rule of 2026-11-25 (one color per word, everywhere).
@@ -94,4 +105,5 @@ Each screen was put next to its picture in `~/research/lockscreen-words/v2-desig
 - `review-screens`: the "nothing to review" line (rule changed: words come from the plan).
 
 ## For the lead (server, not changed here)
+- After **"Change my plan"** the decks that were made again lose their pictures until the server has prepared them again (Maya's decks 2 and 3 showed the gray square right after the change).
 - A fresh plan's **first deck got no pictures** (`pictures_status = failed`, 0 of 27), while decks 2 and 3 were fine. Nothing draws a failed deck again, so the plan box and the whole first round had no pictures. Drawing it again by hand worked on the second try.
