@@ -2,34 +2,45 @@ import { Text } from "@/components/app-text";
 import { useT } from '@/i18n';
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { ReviewCard, ReviewSummary } from "@/api/client";
+import type { ReviewSummary } from "@/api/client";
 import RoundScreen from "@/app/review/round";
 import { api } from "@/auth/boot";
 import { useMe } from "@/auth/me-store";
 import { ButtonPrimary } from "@/components/button";
+import { Icon } from "@/components/icon";
+import { LangText } from "@/components/lang-text";
 import { LevelChain } from "@/components/level-chain";
 import { LoadError, Loading } from "@/components/load-state";
 import { Kai } from "@/kai/kai";
 import { isIntroDone } from "@/review/intro";
 import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
-import { colors, layout, space, type } from "@/theme/theme";
+import type { ReviewHome, Round, RoundItem } from "@/review/types";
+import { colors, layout, radius, space, type } from "@/theme/theme";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 168;
+const MORE_WORDS = 5 as const; // "Learn 5 more words"
 
-// Review tab: the start of today's round (A2), the round itself (A3–A7, the tab bar stays), or the done screen (A9).
+// Review tab (V2): Review home (Figma R1, R1b: what waits today, as two numbers), the round itself (A3–A7 and the
+// quick checks, the tab bar stays), or the done screen (A9). The server says every number; nothing is counted here.
 export default function ReviewScreen() {
   const t = useT();
   const router = useRouter();
   const me = useMe();
+  const insets = useSafeAreaInsets();
   const [state, setState] = useState<{
-    cards: ReviewCard[] | null;
+    round: Round | null;
+    home: ReviewHome | null;
     summary: ReviewSummary | null;
     failed: boolean;
-  }>({ cards: null, summary: null, failed: false });
+  }>({ round: null, home: null, summary: null, failed: false });
+  // The widget setup card was closed here (the server is told; until its answer is read again, this hides it).
+  const [cardClosed, setCardClosed] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
   // Whether the round is on screen lives in the round store, so every copy of this screen agrees (see there).
   const inRound = useOpenInTab();
   const setInRound = setOpenInTab;
@@ -49,10 +60,10 @@ export default function ReviewScreen() {
     const mine = ++loads.current;
     const taps = tapped.opened();
     const stillMine = () => mine === loads.current && taps === tapped.opened();
-    Promise.all([api.fetchRound(), summary])
+    Promise.all([api.fetchRoundItems(), api.fetchReviewHome(), summary])
       .then(
-        ([cards, s]) => stillMine() && setState({ cards, summary: s, failed: false }),
-        () => stillMine() && setState({ cards: null, summary: null, failed: true }),
+        ([round, home, s]) => stillMine() && setState({ round, home, summary: s, failed: false }),
+        () => stillMine() && setState({ round: null, home: null, summary: null, failed: true }),
       )
       .then(() => stillMine() && setInRound(false));
   }, [setInRound]);
@@ -67,7 +78,7 @@ export default function ReviewScreen() {
   // With a round already open, the word is put on top of it.
   const openOn = useCallback(
     (first: string) => {
-      const { cards: inStore, index } = getRound();
+      const { items: inStore, index } = getRound();
       const open = roundOpen.current && index < inStore.length;
       tapped.startOpening();
       // Before the first round is finished (the onboarding practice) a tap changes nothing: that round has its own
@@ -105,9 +116,9 @@ export default function ReviewScreen() {
   const onFocus = useCallback(() => {
     const fromUseIt = backFromUseIt();
     if (tapped.isOpening()) return; // the tapped word loads the round itself
-    const { cards: inStore, index } = getRound();
+    const { items: inStore, index } = getRound();
     if (roundOpen.current && index < inStore.length) {
-      if (!fromUseIt) void Promise.resolve().then(() => api.fetchRound()).then(addToRound, () => {});
+      if (!fromUseIt) void Promise.resolve().then(() => api.fetchRoundItems()).then((round) => addToRound(round.items), () => {});
       return;
     }
     if (fromUseIt) return;
@@ -117,98 +128,124 @@ export default function ReviewScreen() {
   const widgetUrl = useWidgetUrl();
   useFocusEffect(onFocus);
 
-  async function start(cards: ReviewCard[]) {
-    setRound(cards);
+  async function start(items: RoundItem[]) {
+    setRound(items);
     // The very first round is the onboarding practice (Figma O12): full screen, no tab bar.
     if (await isIntroDone()) setInRound(true);
     else router.push("/review/round");
   }
+  // "Learn 5 more words" (A9): the server adds five new words and the round opens with them.
+  async function learnMore() {
+    setMoreFailed(false);
+    try {
+      const more = await api.learnMore(MORE_WORDS);
+      setRound(more.items);
+      setInRound(true);
+    } catch {
+      setMoreFailed(true);
+    }
+  }
+  function closeWidgetCard() {
+    setCardClosed(true);
+    void Promise.resolve().then(() => api.closeWidgetCard()).catch(() => {}); // not saved: the card shows again next time
+  }
 
-  const { cards, summary, failed } = state;
+  const { round, home, summary, failed } = state;
   if (inRound) return <RoundScreen inTab onDone={onRoundDone} />;
 
-  const n = cards?.length ?? 0;
+  const n = round?.items.length ?? 0;
   const today = summary?.today;
-  const minutes = Math.max(1, Math.round(n / 4));
+  const newCount = home?.newCount ?? 0;
+  const dueCount = home?.dueCount ?? 0;
+  // One headline, two numbers: "10 new words + 4 to review". A part that is zero is left out.
+  const newWords = t('review.home.new', { count: newCount });
+  const toReview = t('review.home.toReview', { count: newCount || dueCount ? dueCount : n });
+  const headline = newCount && dueCount ? t('review.home.newAndReview', { newWords, toReview }) : newCount ? newWords : toReview;
+  const widgetCard = !!home?.widgetCardOpen && !cardClosed;
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top + space[8] }]}>
+      {widgetCard ? (
+        // Figma R1b: on top until the widget is set up or the card is closed (the server remembers both).
+        <View testID="widget-card" style={styles.widgetCard}>
+          <View style={styles.widgetHead}>
+            <View style={styles.widgetIcon}>
+              <Icon name="lock" color={colors.text2} />
+            </View>
+            <View style={styles.widgetText}>
+              <Text style={[type.bodyStrong, styles.ink]}>{t('review.widgetCard.title')}</Text>
+              <Text style={[type.callout, styles.text2]}>{t('review.widgetCard.line')}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={closeWidgetCard} hitSlop={12} style={styles.widgetClose}>
+              <Icon name="close" color={colors.muted} />
+            </Pressable>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.widgetCard.button')} onPress={() => router.push('/widget-how-to')} style={({ pressed }) => [styles.widgetButton, pressed && styles.widgetButtonPressed]}>
+            <Text style={[type.calloutMedium, styles.white]}>{t('review.widgetCard.button')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <View style={styles.middle}>
         {failed ? (
           <LoadError
             message={t('review.home.loadFailed')}
             onRetry={() => {
-              setState({ cards: null, summary: null, failed: false });
+              setState({ round: null, home: null, summary: null, failed: false });
               load();
             }}
           />
-        ) : !cards ? (
+        ) : !round ? (
           <Loading label={t('review.home.loading')} />
         ) : n ? (
           <>
             {/* Kai goes through flashcards (the `reviewing` state of the character spec). */}
             <Kai state="reviewing" size={KAI_SIZE} />
-            <Text
-              accessibilityRole="header"
-              style={[type.title, styles.ink, styles.center, styles.afterKai]}
-            >
-              {t('review.home.due', { count: n })}
+            <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
+              {headline}
             </Text>
-            {/* Only the time, with the "about" sign (Hamid, 2026-11-25). */}
-            <Text
-              accessibilityLabel={t('review.home.aboutMinutes', { count: minutes })}
-              style={[type.body, styles.muted, styles.center]}
-            >{t('review.home.minutes', { n: minutes })}</Text>
+            {/* The deck today's new words come from. */}
+            {newCount && home?.fromDeckTitle ? (
+              <LangText style={[type.body, styles.muted, styles.center]}>{t('review.home.from', { deck: home.fromDeckTitle })}</LangText>
+            ) : null}
             {/* The button sits with the text, not at the bottom of the screen. */}
             <View style={styles.start}>
-              <ButtonPrimary label={t('review.home.start')} onPress={() => void start(cards)} />
+              <ButtonPrimary label={t('review.home.start')} onPress={() => void start(round.items)} />
             </View>
+            <Text style={[type.caption, styles.muted, styles.center]}>{t('review.home.nextDeck')}</Text>
           </>
         ) : summary && !today?.words ? (
           <>
             <Kai state="idle" size={KAI_SIZE} />
-            <Text
-              accessibilityRole="header"
-              style={[type.title, styles.ink, styles.center, styles.afterKai]}
-            >
+            <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.home.nothing')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>
-              {t('review.home.nothingLine')}
-            </Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('review.home.nothingLine')}</Text>
           </>
         ) : (
           <>
             <Kai state="allDone" size={KAI_SIZE} />
-            <Text
-              accessibilityRole="header"
-              style={[type.title, styles.ink, styles.center, styles.afterKai]}
-            >
+            <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.done.title')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>
-              {t('review.done.line')}
-            </Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('review.done.line')}</Text>
             {today?.words ? (
               <>
-                <Text
-                  style={[type.callout, styles.muted, styles.center]}
-                >{t('review.done.summary', { words: t('common.words', { count: today.words }), minutes: t('common.minutes', { count: today.minutes }) })}</Text>
+                <Text style={[type.callout, styles.muted, styles.center]}>
+                  {t('review.done.summary', { words: t('common.words', { count: today.words }), minutes: t('common.minutes', { count: today.minutes }) })}
+                </Text>
                 <LevelChain stages={today.stages} />
-                <View
-                  style={styles.counts}
-                  accessible
-                  accessibilityLabel={t('review.done.counts', { easy: today.easy, hard: today.hard, known: today.known })}
-                >
-                  <Count n={today.easy} label={t('review.stamp.easy')} color={colors.greenText} />
+                <View style={styles.counts} accessible accessibilityLabel={t('review.done.counts', { gotIt: today.gotIt, hard: today.hard, tooEasy: today.tooEasy })}>
+                  <Count n={today.gotIt} label={t('review.stamp.gotIt')} color={colors.greenText} />
                   <Count n={today.hard} label={t('review.stamp.hard')} color={colors.hard} />
-                  <Count
-                    n={today.known}
-                    label={t('review.stamp.known')}
-                    color={colors.greenText}
-                  />
+                  <Count n={today.tooEasy} label={t('review.stamp.tooEasy')} color={colors.greenText} />
                 </View>
               </>
             ) : null}
+            {round.canLearnMore ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('review.done.more')} onPress={() => void learnMore()} style={({ pressed }) => [styles.more, pressed && styles.morePressed]}>
+                <Text style={[type.button, styles.ink]}>{t('review.done.more')}</Text>
+              </Pressable>
+            ) : null}
+            {moreFailed ? <Text style={[type.caption, styles.failed, styles.center]}>{t('review.home.loadFailed')}</Text> : null}
           </>
         )}
         {__DEV__ && widgetUrl ? (
@@ -262,7 +299,19 @@ const styles = StyleSheet.create({
   start: { alignSelf: "stretch", marginTop: space[24] },
   counts: { flexDirection: "row", gap: space[24], marginTop: space[4] },
   count: { flexDirection: "row", alignItems: "baseline", gap: space[8] },
+  widgetCard: { gap: space[12], padding: space[16], borderRadius: radius.card, backgroundColor: colors.greenBg },
+  widgetHead: { flexDirection: "row", alignItems: "flex-start", gap: space[12] },
+  widgetIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
+  widgetText: { flex: 1, gap: space[4] },
+  widgetClose: { width: space[24], height: space[24], alignItems: "center", justifyContent: "center" },
+  widgetButton: { height: layout.minTapTarget, alignItems: "center", justifyContent: "center", borderRadius: radius.control, backgroundColor: colors.button },
+  widgetButtonPressed: { backgroundColor: colors.buttonPressed },
+  more: { alignSelf: "stretch", height: 52, marginTop: space[16], alignItems: "center", justifyContent: "center", borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  morePressed: { backgroundColor: colors.chip },
   ink: { color: colors.text },
+  text2: { color: colors.text2 },
+  white: { color: colors.white },
+  failed: { color: colors.hard },
   muted: { color: colors.muted },
   center: { textAlign: "center" },
   dev: { color: colors.subtle },

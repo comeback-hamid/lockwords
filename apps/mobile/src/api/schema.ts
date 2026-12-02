@@ -2696,6 +2696,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kai/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KaiOnboardingRequest"];
+                };
+            };
+            responses: {
+                /** @description Kai's next question (lines, sometimes tap options), or done with the answers Kai read */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiOnboardingReply"];
+                    };
+                };
+                /** @description The turns are not valid */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description Save the profile first */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoProfile"];
+                    };
+                };
+                /** @description The AI call failed; the app asks its own built-in question */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiUnavailable"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3270,6 +3345,28 @@ export interface components {
         AppLanguage: {
             /** @enum {string} */
             appLanguage: "native" | "target";
+        };
+        KaiOnboardingReply: {
+            done: boolean;
+            lines: components["schemas"]["KaiOnboardingLine"][];
+            options?: components["schemas"]["KaiOnboardingLine"][];
+            answers: {
+                occupation?: string;
+                targetDate?: string;
+                targetNote?: string;
+                firstWords?: string;
+            };
+        };
+        KaiOnboardingLine: {
+            text: string;
+            translation?: string;
+        };
+        KaiOnboardingRequest: {
+            turns: {
+                /** @enum {string} */
+                from: "kai" | "user";
+                text: string;
+            }[];
         };
     };
     responses: never;

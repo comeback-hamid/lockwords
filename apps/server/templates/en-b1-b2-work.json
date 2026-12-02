@@ -1,0 +1,7231 @@
+{
+  "id": "en-b1-b2-work",
+  "learning": "English",
+  "from": "b1",
+  "to": "b2",
+  "focus": "work",
+  "decks": [
+    {
+      "title": "Writing everyday work emails",
+      "situation": "When you write or answer routine emails to colleagues and need natural openings, requests and closings.",
+      "items": [
+        {
+          "text": "attach",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "reply",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "forward",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "subject line",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "Thanks for your email",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Hope you're well",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "attachment",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "inbox",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "draft",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "signature",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "regarding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "contact details",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "send a reminder",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "Please find attached",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Just a quick note to say",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me know if you have any questions",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Thanks in advance",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Kind regards",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry for the late reply",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "recipient",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mailing list",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "copy someone in",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "prompt reply",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "as discussed",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "for your information",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "Please confirm receipt",
+          "kind": "phrase"
+        },
+        {
+          "text": "gentle reminder",
+          "kind": "collocation"
+        },
+        {
+          "text": "correspondence",
+          "kind": "word"
+        },
+        {
+          "text": "loop someone in",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "Please disregard my previous email",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Quick messages on chat",
+      "situation": "When you send short, informal messages to teammates on Slack, Teams or similar tools.",
+      "items": [
+        {
+          "text": "channel",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "group chat",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "quick question",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "emoji",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "Got it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Sounds good",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "No worries",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "notification",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tag",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "status",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thread",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "direct message",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "share a file",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "Will do",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm on it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Give me a sec",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Never mind",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Can we have a quick call?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "typo",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "ping",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pin a message",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "drop someone a message",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "Just checking in",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "keep someone posted",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "give someone a heads-up",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "touch base",
+          "kind": "idiom"
+        },
+        {
+          "text": "circle back",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "nudge",
+          "kind": "word"
+        },
+        {
+          "text": "radio silence",
+          "kind": "idiom"
+        },
+        {
+          "text": "Shout if you need anything",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Talking in meetings",
+      "situation": "When you want to join a discussion, add a point or react to what others say in a meeting.",
+      "items": [
+        {
+          "text": "mention",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "comment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "topic",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "make a point",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take notes",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Can I add something?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "suggestion",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "relevant",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "attend",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "contribute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "interrupt",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "remark",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "share an idea",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "talk something through",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "bring up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "point out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "speak up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "That's a good point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry to interrupt, but",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "From my point of view",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "As I said earlier",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "input",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "perspective",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "raise a concern",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "go off topic",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "Going back to what you said",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "elaborate",
+          "kind": "word"
+        },
+        {
+          "text": "chime in",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "digress",
+          "kind": "word"
+        },
+        {
+          "text": "play devil's advocate",
+          "kind": "idiom"
+        },
+        {
+          "text": "If I could just come in here",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Giving a status update",
+      "situation": "When your manager or team asks how your work is going and what you have done so far.",
+      "items": [
+        {
+          "text": "update",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "task",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "so far",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "on schedule",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "make progress",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "currently",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "remaining",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ongoing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "summary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "finalise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "next step",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "progress report",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "close to completion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get something done",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in progress",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "as planned",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "halfway through",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on track",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm still waiting for",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Here's where we are",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pending",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "overview",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wrap up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "follow up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "bring someone up to date",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "up and running",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "in the pipeline",
+          "kind": "idiom"
+        },
+        {
+          "text": "make headway",
+          "kind": "collocation"
+        },
+        {
+          "text": "tie up loose ends",
+          "kind": "idiom"
+        },
+        {
+          "text": "rundown",
+          "kind": "word"
+        },
+        {
+          "text": "put the finishing touches to something",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Deadlines and time pressure",
+      "situation": "When you talk about due dates, being late, running out of time or needing more of it.",
+      "items": [
+        {
+          "text": "deadline",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "urgent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "delay",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "due",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "on time",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "as soon as possible",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "by the end of the day",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "extend",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rush",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "due date",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tight deadline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "meet a deadline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "miss a deadline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "run out of time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take longer than expected",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "speed up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "at the last minute",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "behind schedule",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "ahead of schedule",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I need a bit more time",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Could we push the deadline back?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "overdue",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "extension",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "time-consuming",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "time frame",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fall behind",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "pressed for time",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "against the clock",
+          "kind": "idiom"
+        },
+        {
+          "text": "cut it fine",
+          "kind": "idiom"
+        },
+        {
+          "text": "crunch time",
+          "kind": "idiom"
+        },
+        {
+          "text": "turnaround time",
+          "kind": "word"
+        },
+        {
+          "text": "down to the wire",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Asking for help",
+      "situation": "When you are stuck and need a colleague to explain, support you or take a look at something.",
+      "items": [
+        {
+          "text": "stuck",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tip",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "ask someone's advice",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be unsure about something",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "explain in more detail",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Could you take a look at this?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "confused",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "struggle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "assist",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "appreciate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hint",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "step by step",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "figure out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "help out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Do you have a minute?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm having trouble with",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry to bother you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Would you mind helping me?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Where am I going wrong?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "give someone a hand",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "guidance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "assistance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "second opinion",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "walk someone through something",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "I owe you one",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "point someone in the right direction",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "pick someone's brain",
+          "kind": "idiom"
+        },
+        {
+          "text": "at a loss",
+          "kind": "idiom"
+        },
+        {
+          "text": "out of my depth",
+          "kind": "idiom"
+        },
+        {
+          "text": "bail someone out",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "I'd be grateful for any pointers",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Small talk with colleagues",
+      "situation": "When you chat in the kitchen, before a meeting or at lunch about weekends, plans and everyday life.",
+      "items": [
+        {
+          "text": "traffic jam",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "have a chat",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "day out",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "lunch break",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "take it easy",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "How was your weekend?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "commute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "exhausted",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "weather forecast",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rush hour",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "long weekend",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "grab a coffee",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "eat out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "catch up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get together",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "stay in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "by the way",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Any plans for the weekend?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What have you been up to?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Same as usual",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "That sounds fun",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "gossip",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hectic",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "Can't complain",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "It's been ages",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Speaking of which",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "time flies",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "binge-watch",
+          "kind": "word"
+        },
+        {
+          "text": "unwind",
+          "kind": "word"
+        },
+        {
+          "text": "banter",
+          "kind": "word"
+        },
+        {
+          "text": "the daily grind",
+          "kind": "idiom"
+        },
+        {
+          "text": "How's life treating you?",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Making and taking calls",
+      "situation": "When you phone someone at work, answer a call, take a message or deal with a bad line.",
+      "items": [
+        {
+          "text": "conference call",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "answer the phone",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "leave a message",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "call back",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "Could I speak to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Who's calling, please?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "dial",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "caller",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "voicemail",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "signal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "missed call",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "wrong number",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take a message",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bad line",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "return a call",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hang up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "hold the line",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on another call",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm calling about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Is this a good time?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Thanks for calling",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry, I can't hear you very well",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "landline",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "put someone on hold",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "put someone through",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "get cut off",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "You're breaking up",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "Bear with me a moment",
+          "kind": "phrase"
+        },
+        {
+          "text": "get hold of someone",
+          "kind": "idiom"
+        },
+        {
+          "text": "play phone tag",
+          "kind": "idiom"
+        },
+        {
+          "text": "go dead",
+          "kind": "collocation"
+        },
+        {
+          "text": "I'm afraid she's tied up at the moment",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Scheduling and rescheduling",
+      "situation": "When you set up a meeting, check who is free, move an appointment or cancel it politely.",
+      "items": [
+        {
+          "text": "schedule",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "appointment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "calendar",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "cancel",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "arrange",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "Are you free tomorrow?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "postpone",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "confirm",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "convenient",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "invitation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reschedule",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "time slot",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set up a meeting",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "book a room",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set a date",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fully booked",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "put off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Does Tuesday work for you?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What time suits you?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm afraid I can't make it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "availability",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "decline",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "clash",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bring forward",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "call off",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "at short notice",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Something has come up",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "pencil in",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "double-booked",
+          "kind": "word"
+        },
+        {
+          "text": "tentative",
+          "kind": "word"
+        },
+        {
+          "text": "take a rain check",
+          "kind": "idiom"
+        },
+        {
+          "text": "play it by ear",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Checking you understood",
+      "situation": "When you did not catch something, need it explained again or want to confirm what was agreed.",
+      "items": [
+        {
+          "text": "Could you say that again?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Could you give me an example?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "in other words",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Does that make sense?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I see what you mean",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Let me check I've got this right",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "clarify",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unclear",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "specific",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "vague",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "misunderstanding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "double-check",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "confirm the details",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "go over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry, I didn't catch that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Just to be clear",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What does that stand for?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me read that back to you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Correct me if I'm wrong",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "rephrase",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "precisely",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "clear up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "spell out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "I'm not sure I follow",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "If I understand correctly",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Could you put that in writing?",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "on the same page",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "ambiguous",
+          "kind": "word"
+        },
+        {
+          "text": "get the gist",
+          "kind": "idiom"
+        },
+        {
+          "text": "at cross purposes",
+          "kind": "idiom"
+        },
+        {
+          "text": "get the wrong end of the stick",
+          "kind": "idiom"
+        },
+        {
+          "text": "Could you run that by me again?",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Starting a new job",
+      "situation": "When you are in your first weeks, meeting the team, getting set up and learning how things work.",
+      "items": [
+        {
+          "text": "colleague",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "reception",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "team leader",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "welcome pack",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "join the team",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "I'm new here",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "supervisor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mentor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "induction",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "handbook",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "procedure",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ID badge",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dress code",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "line manager",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get to know someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "settle in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "show someone around",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Who should I speak to about this?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Could you show me how to do this?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "workstation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "onboarding",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "shadow a colleague",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "get the hang of something",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "get up to speed",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "learn the ropes",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "familiarise yourself with something",
+          "kind": "collocation"
+        },
+        {
+          "text": "hit the ground running",
+          "kind": "idiom"
+        },
+        {
+          "text": "steep learning curve",
+          "kind": "collocation"
+        },
+        {
+          "text": "throw someone in at the deep end",
+          "kind": "idiom"
+        },
+        {
+          "text": "know the ins and outs",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Describing your job",
+      "situation": "When you explain your role, your responsibilities and what you do every day to someone new.",
+      "items": [
+        {
+          "text": "current role",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "duty",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "client",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "full-time",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "part-time",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "be responsible for",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "I work as a",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "responsibility",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supervise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "day-to-day",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "job title",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "head office",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "work shifts",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "deal with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be in charge of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "report to someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work closely with someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "My job involves",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm based in",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "On a typical day",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What do you do for a living?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "administrative",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "coordinate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "oversee",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hands-on",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "in-house",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "behind the scenes",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "liaise",
+          "kind": "word"
+        },
+        {
+          "text": "remit",
+          "kind": "word"
+        },
+        {
+          "text": "customer-facing",
+          "kind": "word"
+        },
+        {
+          "text": "wear many hats",
+          "kind": "idiom"
+        },
+        {
+          "text": "be accountable for",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Planning and priorities",
+      "situation": "When you organise your tasks, decide what comes first and plan the week or the next project.",
+      "items": [
+        {
+          "text": "priority",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "checklist",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "to-do list",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "in advance",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "get organised",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "realistic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "estimate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "target",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "prioritise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "timeline",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "long-term",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "short-term",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "top priority",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set a goal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "action plan",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "draw up a plan",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stick to the plan",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "plan ahead",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Let's deal with this first",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "That can wait until next week",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "First things first",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "allocate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "workflow",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "set aside time",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "break something down",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "map out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "see the big picture",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "contingency plan",
+          "kind": "word"
+        },
+        {
+          "text": "streamline",
+          "kind": "word"
+        },
+        {
+          "text": "roadmap",
+          "kind": "word"
+        },
+        {
+          "text": "put something on the back burner",
+          "kind": "idiom"
+        },
+        {
+          "text": "low-hanging fruit",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Reporting a problem",
+      "situation": "When something has gone wrong and you need to tell others clearly what happened and how serious it is.",
+      "items": [
+        {
+          "text": "damage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "affect",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "fault",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "go wrong",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "There's a problem with",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "failure",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "impact",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "minor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "severe",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unexpected",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "incident",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "occur",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "faulty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "run into a problem",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "report an issue",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make things worse",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "go missing",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "out of order",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've just noticed that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I thought you should know",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "How serious is it?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "shortage",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "setback",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "complication",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "defect",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "flag an issue",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "get out of hand",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "bottleneck",
+          "kind": "word"
+        },
+        {
+          "text": "knock-on effect",
+          "kind": "collocation"
+        },
+        {
+          "text": "root cause",
+          "kind": "word"
+        },
+        {
+          "text": "escalate",
+          "kind": "word"
+        },
+        {
+          "text": "teething problems",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Suggesting solutions",
+      "situation": "When you propose a way to fix a problem, compare options and recommend what to do next.",
+      "items": [
+        {
+          "text": "find a solution",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "best option",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "fix",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "try out",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "Why don't we try",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "alternative",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "recommend",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "effective",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "resolve",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "brainstorm",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quick fix",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take a different approach",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "come up with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "sort out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "find a way forward",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pros and cons",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the long run",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "One option would be to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Have we thought about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It might be worth trying",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "tackle",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "feasible",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "workaround",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "rule out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "weigh up the options",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "trial and error",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "think outside the box",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "viable",
+          "kind": "word"
+        },
+        {
+          "text": "trade-off",
+          "kind": "word"
+        },
+        {
+          "text": "stopgap",
+          "kind": "word"
+        },
+        {
+          "text": "go back to the drawing board",
+          "kind": "idiom"
+        },
+        {
+          "text": "nip something in the bud",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Helping customers",
+      "situation": "When you serve a customer in person, by phone or in writing and want to sound polite and helpful.",
+      "items": [
+        {
+          "text": "request",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "greet",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "customer service",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "What can I do for you?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "One moment, please",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Take a seat",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "satisfied",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "queue",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "enquiry",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "opening hours",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "regular customer",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "serve a customer",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "meet someone's needs",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "look into",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get back to someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me check that for you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Sorry to keep you waiting",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Would you like me to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Is there anything else I can help with?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "My pleasure",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Thank you for your patience",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "attentive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "customer satisfaction",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "handle an enquiry",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "on behalf of",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "word of mouth",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "go the extra mile",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "courteous",
+          "kind": "word"
+        },
+        {
+          "text": "rapport",
+          "kind": "word"
+        },
+        {
+          "text": "accommodate",
+          "kind": "word"
+        },
+        {
+          "text": "after-sales service",
+          "kind": "word"
+        },
+        {
+          "text": "bend over backwards",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Handling complaints",
+      "situation": "When a customer is unhappy and you need to apologise, calm things down and put it right.",
+      "items": [
+        {
+          "text": "complaint",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "upset",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "disappointed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "unhappy customer",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "calm down",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "I'm very sorry about that",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "rude",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "frustrated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unacceptable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "inconvenience",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "compensation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "make a complaint",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "handle a complaint",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "poor service",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take something seriously",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "raise your voice",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I completely understand",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What exactly happened?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me see what I can do",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "We apologise for the inconvenience",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll make sure it doesn't happen again",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "dissatisfied",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sympathise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "lose your temper",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "put something right",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "make up for",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "Thank you for bringing this to our attention",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "placate",
+          "kind": "word"
+        },
+        {
+          "text": "irate",
+          "kind": "word"
+        },
+        {
+          "text": "goodwill gesture",
+          "kind": "collocation"
+        },
+        {
+          "text": "defuse the situation",
+          "kind": "collocation"
+        },
+        {
+          "text": "kick up a fuss",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Agreeing and disagreeing politely",
+      "situation": "When you share your opinion at work and want to support or challenge an idea without being rude.",
+      "items": [
+        {
+          "text": "disagree",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "I suppose so",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I totally agree",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I'm not so sure about that",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "That's true, but",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "reasonable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "convinced",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "valid",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "to be honest",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "That makes sense",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Fair enough",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I see your point, but",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I take your point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "You may be right, but",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm afraid I disagree",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "strongly disagree",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be in favour of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have doubts about something",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "see things differently",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "back someone up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "up to a point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "objection",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "go along with",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "have reservations about something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "I couldn't agree more",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "With all due respect",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "agree to disagree",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "concede",
+          "kind": "word"
+        },
+        {
+          "text": "I beg to differ",
+          "kind": "phrase"
+        },
+        {
+          "text": "see eye to eye",
+          "kind": "idiom"
+        },
+        {
+          "text": "sit on the fence",
+          "kind": "idiom"
+        },
+        {
+          "text": "I'm inclined to agree",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Delegating and sharing tasks",
+      "situation": "When you ask someone to do something, hand over work or decide who takes care of what.",
+      "items": [
+        {
+          "text": "split the tasks",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "volunteer",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "share the work",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take care of something",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Could you do me a favour?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Leave it to me",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "assign",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "delegate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rely on someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take turns",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "team effort",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take responsibility for something",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "look after",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "take over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "take on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "hand over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "count on someone",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "It's up to you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Who's doing what?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Would you be able to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Can I leave this with you?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "step in",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "take the lead",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "trust someone with something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "Could you take this off my hands?",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "in safe hands",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "pull your weight",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "entrust",
+          "kind": "word"
+        },
+        {
+          "text": "offload",
+          "kind": "word"
+        },
+        {
+          "text": "pitch in",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "pass the buck",
+          "kind": "idiom"
+        },
+        {
+          "text": "take ownership of something",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Tech problems at work",
+      "situation": "When your computer, account, connection or software is not working and you need to explain it to IT.",
+      "items": [
+        {
+          "text": "username",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "software",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "device",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "install",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "log in",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "It's not working properly",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "crash",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "restart",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "upgrade",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bug",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "error message",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "internet connection",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "IT support",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "reset a password",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "lose connection",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "shut down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "back up your files",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "The system is down",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "My screen has frozen",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I can't get into my account",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Try turning it off and on again",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "compatible",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "reboot",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "glitch",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "raise a ticket",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "act up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "I don't have permission to open this",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "malfunction",
+          "kind": "word"
+        },
+        {
+          "text": "outage",
+          "kind": "word"
+        },
+        {
+          "text": "troubleshoot",
+          "kind": "word"
+        },
+        {
+          "text": "two-factor authentication",
+          "kind": "collocation"
+        },
+        {
+          "text": "corrupted file",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Online meetings and video calls",
+      "situation": "When you join or host a remote meeting and deal with screens, sound, links and remote teamwork.",
+      "items": [
+        {
+          "text": "meeting link",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "remote",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "host",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "headphones",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "video call",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "join a meeting",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "microphone",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "webcam",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "participant",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "virtual",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "time zone",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unmute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "share your screen",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work from home",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "turn on your camera",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "record a meeting",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "background noise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "Can everyone hear me?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "You're on mute",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Can you see my screen?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll put the link in the chat",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "lag",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "breakout room",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dial in",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "drop off",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "Sorry, my connection is unstable",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "bandwidth",
+          "kind": "word"
+        },
+        {
+          "text": "asynchronous",
+          "kind": "word"
+        },
+        {
+          "text": "connectivity issues",
+          "kind": "collocation"
+        },
+        {
+          "text": "hop on a call",
+          "kind": "collocation"
+        },
+        {
+          "text": "Let's take this offline",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Job interviews: the basics",
+      "situation": "When you answer common interview questions about your background, experience and why you want the job.",
+      "items": [
+        {
+          "text": "job interview",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "career",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "background",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "employer",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "candidate",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "work experience",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "Tell me about yourself",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "When could you start?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "qualification",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "graduate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "interviewer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "motivated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "suitable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "enthusiastic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "gain experience",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "current position",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "career goal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "career change",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "make a good impression",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "Why do you want to work here?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I have a degree in",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm looking for a new challenge",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Do you have any questions for us?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "notice period",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "eager to learn",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "relevant experience",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "salary expectations",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "Where do you see yourself in five years?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "transferable skills",
+          "kind": "collocation"
+        },
+        {
+          "text": "career aspirations",
+          "kind": "collocation"
+        },
+        {
+          "text": "panel interview",
+          "kind": "word"
+        },
+        {
+          "text": "think on your feet",
+          "kind": "idiom"
+        },
+        {
+          "text": "What sets you apart from other candidates?",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Strengths and achievements",
+      "situation": "When you describe your skills, your results and what you are good at, in an interview or a review.",
+      "items": [
+        {
+          "text": "strength",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "weakness",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "achieve",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "proud",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "confident",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "team player",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "achievement",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reliable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "flexible",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "efficient",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ambitious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hard-working",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quick learner",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "communication skills",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "attention to detail",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work well under pressure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take the initiative",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "One of my strengths is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm proud of the fact that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I managed to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "accomplish",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "adaptable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "proactive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "track record",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "exceed expectations",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "play a key role in something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "I pride myself on",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "resourceful",
+          "kind": "word"
+        },
+        {
+          "text": "conscientious",
+          "kind": "word"
+        },
+        {
+          "text": "meticulous",
+          "kind": "word"
+        },
+        {
+          "text": "rise to the challenge",
+          "kind": "idiom"
+        },
+        {
+          "text": "have a knack for something",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Applying for a job",
+      "situation": "When you read job adverts, write a CV and cover letter and go through the hiring process.",
+      "items": [
+        {
+          "text": "application",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "CV",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "requirement",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "job posting",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "apply for a job",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "vacancy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "applicant",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "recruit",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "permanent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "temporary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reference",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cover letter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "job description",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "application form",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "closing date",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "job offer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "accept an offer",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fill in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "turn down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "I am writing to apply for",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I am available for interview",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Have you heard back yet?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "shortlist",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hiring manager",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "entry-level",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "recruitment agency",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hiring process",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "Thank you for considering my application",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "headhunt",
+          "kind": "word"
+        },
+        {
+          "text": "tailor your CV",
+          "kind": "collocation"
+        },
+        {
+          "text": "speculative application",
+          "kind": "collocation"
+        },
+        {
+          "text": "assessment centre",
+          "kind": "word"
+        },
+        {
+          "text": "get your foot in the door",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Numbers, figures and trends",
+      "situation": "When you talk about results, percentages, increases and decreases, or explain a chart.",
+      "items": [
+        {
+          "text": "percentage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "average",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "chart",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "graph",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "decrease",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pie chart",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "growth",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "trend",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "peak",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "significant",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "slightly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "roughly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "approximately",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quarter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sales figures",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sharp rise",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "remain stable",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "shoot up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "on average",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in total",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "compared to last year",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "The figures show that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "As you can see from the chart",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "fluctuate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dramatically",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "steadily",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "level off",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "upward trend",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "year on year",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "plummet",
+          "kind": "word"
+        },
+        {
+          "text": "soar",
+          "kind": "word"
+        },
+        {
+          "text": "plateau",
+          "kind": "word"
+        },
+        {
+          "text": "bottom out",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "ballpark figure",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Budgets and costs",
+      "situation": "When you discuss what something costs, what the team can spend and how to save money.",
+      "items": [
+        {
+          "text": "budget",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "afford",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "expense",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "spending",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "save money",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "What's the total cost?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "funding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "revenue",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "invest",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "annual",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "affordable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "approve",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cut costs",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cover the cost",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make a profit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "over budget",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "travel expenses",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "price increase",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "value for money",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It's not worth the money",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "We need to keep costs down",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "overspend",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cost-effective",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "running costs",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "claim expenses",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "stay within budget",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "break even",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "Is there any room in the budget?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "overheads",
+          "kind": "word"
+        },
+        {
+          "text": "cash flow",
+          "kind": "word"
+        },
+        {
+          "text": "profit margin",
+          "kind": "collocation"
+        },
+        {
+          "text": "tighten your belt",
+          "kind": "idiom"
+        },
+        {
+          "text": "on a shoestring",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Invoices, orders and payments",
+      "situation": "When you deal with orders, deliveries, bills, refunds and late payments with customers or suppliers.",
+      "items": [
+        {
+          "text": "delivery",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "payment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "receipt",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "refund",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "order number",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "place an order",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "invoice",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supplier",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "purchase",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fee",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "deposit",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quantity",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bank transfer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in stock",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "out of stock",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pay an invoice",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "track an order",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "late payment",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "free of charge",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Your order is on its way",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "When can we expect delivery?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "We haven't received the payment yet",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "shipment",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "transaction",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dispatch",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "outstanding balance",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "payment terms",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "issue a refund",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "remittance",
+          "kind": "word"
+        },
+        {
+          "text": "consignment",
+          "kind": "word"
+        },
+        {
+          "text": "credit note",
+          "kind": "word"
+        },
+        {
+          "text": "chase up a payment",
+          "kind": "collocation"
+        },
+        {
+          "text": "in arrears",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Receiving feedback",
+      "situation": "When someone comments on your work and you want to respond well, ask questions and learn from it.",
+      "items": [
+        {
+          "text": "feedback",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "improvement",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "positive feedback",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "honest opinion",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Thanks for the feedback",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "criticism",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reaction",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "respond",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "aware",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "expectation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "open-minded",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "work on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "ask for feedback",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take criticism",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "room for improvement",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take something personally",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "That's good to know",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What could I do better?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I hadn't thought of that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll keep that in mind",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "constructive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "defensive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "reflect on something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "act on feedback",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "take something on board",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "I appreciate your honesty",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Could you be more specific?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "receptive",
+          "kind": "word"
+        },
+        {
+          "text": "thick-skinned",
+          "kind": "word"
+        },
+        {
+          "text": "blind spot",
+          "kind": "idiom"
+        },
+        {
+          "text": "take something to heart",
+          "kind": "idiom"
+        },
+        {
+          "text": "take it on the chin",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Giving feedback",
+      "situation": "When you praise a colleague's work or need to point out what should improve, kindly and clearly.",
+      "items": [
+        {
+          "text": "praise",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "encourage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "make an effort",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "do a great job",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Well done",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Can I give you some feedback?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "impressive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "criticise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "compliment",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "thorough",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "accurate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "consistent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "disappointing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "give feedback",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "high standard",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "recognise someone's contribution",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "spot on",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "Keep up the good work",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I really liked the way you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "One thing you could improve is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Next time, try to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It would be better if",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "tactful",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "blunt",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "well deserved",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "give someone credit for something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "on the right track",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "Don't take this the wrong way",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "commend",
+          "kind": "word"
+        },
+        {
+          "text": "nitpick",
+          "kind": "word"
+        },
+        {
+          "text": "sugar-coat",
+          "kind": "word"
+        },
+        {
+          "text": "a pat on the back",
+          "kind": "idiom"
+        },
+        {
+          "text": "Hats off to you",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Starting a presentation",
+      "situation": "When you open a talk, introduce yourself and your topic and guide the audience through your slides.",
+      "items": [
+        {
+          "text": "presentation",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "slide",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "audience",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "speaker",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "give a presentation",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "introduce the topic",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "outline",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "aim",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "briefly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "handout",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "projector",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bullet point",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "main point",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "public speaking",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "make eye contact",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "focus on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "move on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Thank you all for coming",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me introduce myself",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Today I'm going to talk about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd like to start by",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "If you look at this slide",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "visual aid",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "run through",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "key message",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "My talk is divided into three parts",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "I'll take questions at the end",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "This brings me to my next point",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "segue",
+          "kind": "word"
+        },
+        {
+          "text": "stage fright",
+          "kind": "word"
+        },
+        {
+          "text": "rhetorical question",
+          "kind": "collocation"
+        },
+        {
+          "text": "set the scene",
+          "kind": "idiom"
+        },
+        {
+          "text": "without further ado",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Questions and closing a talk",
+      "situation": "When you sum up a presentation, answer audience questions and handle the ones you cannot answer.",
+      "items": [
+        {
+          "text": "Any questions?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "in conclusion",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Thank you for listening",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "That's a good question",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "summarise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "conclude",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "highlight",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "emphasise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "recap",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "clarification",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sum up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "raise a question",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "tricky question",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "follow-up question",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "final thoughts",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "last but not least",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Does that answer your question?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm glad you asked that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm not sure, but I can find out",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "We have time for one more question",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "takeaway",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "closing remarks",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "open the floor to questions",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "in a nutshell",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "off the top of my head",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "That's outside the scope of this talk",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "reiterate",
+          "kind": "word"
+        },
+        {
+          "text": "field questions",
+          "kind": "collocation"
+        },
+        {
+          "text": "put someone on the spot",
+          "kind": "idiom"
+        },
+        {
+          "text": "food for thought",
+          "kind": "idiom"
+        },
+        {
+          "text": "That's beyond my area of expertise",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Leading a meeting",
+      "situation": "When you run a meeting yourself: open it, follow the agenda, keep time and agree on actions.",
+      "items": [
+        {
+          "text": "agenda",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "vote",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hold a meeting",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "start on time",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Shall we get started?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "chair a meeting",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "objective",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "attendee",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "kick off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "run a meeting",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "action point",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stick to the agenda",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "reach a decision",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take the minutes",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "Let's get down to business",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "The next item on the agenda is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Does everyone agree?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let's come back to that later",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Who would like to start?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Over to you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "consensus",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "facilitate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "run over",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "get sidetracked",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "show of hands",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "any other business",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "go round the table",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Let's leave it there for today",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "adjourn",
+          "kind": "word"
+        },
+        {
+          "text": "unanimous",
+          "kind": "word"
+        },
+        {
+          "text": "convene",
+          "kind": "word"
+        },
+        {
+          "text": "have the floor",
+          "kind": "idiom"
+        },
+        {
+          "text": "Let's park that for now",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Formal emails and requests",
+      "situation": "When you write to a client, a senior manager or another company and need a more formal, careful tone.",
+      "items": [
+        {
+          "text": "formal",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "inform",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "response",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "senior manager",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "further information",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Dear Sir or Madam",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Yours sincerely",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "kindly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "notify",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "acknowledge",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "regret",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supporting documents",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "submit a request",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "written confirmation",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "upon request",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Yours faithfully",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I am writing to enquire about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "With reference to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I would be grateful if you could",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I would appreciate it if you could",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I look forward to hearing from you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Please do not hesitate to contact me",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "authorise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "seek approval",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "grant permission",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "in due course",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "at your earliest convenience",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "Further to our conversation",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "subject to approval",
+          "kind": "phrase"
+        },
+        {
+          "text": "as per",
+          "kind": "phrase"
+        },
+        {
+          "text": "a matter of urgency",
+          "kind": "phrase"
+        },
+        {
+          "text": "in accordance with",
+          "kind": "phrase"
+        },
+        {
+          "text": "I would welcome clarification on this point",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Workload and stress",
+      "situation": "When you have too much to do, need to say no or want to talk about pressure and balance.",
+      "items": [
+        {
+          "text": "stressful",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "anxious",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "slow down",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "take a break",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "work late",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "busy period",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "workload",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overtime",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overwhelmed",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "demanding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wellbeing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "capacity",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stressed out",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cope with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "switch off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "keep up with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "work long hours",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work-life balance",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mental health",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "under a lot of pressure",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've got too much on at the moment",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm afraid I can't fit that in",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It's all getting a bit much",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "burnout",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "recharge",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "set boundaries",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "snowed under",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "have a lot on your plate",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "stretched to the limit",
+          "kind": "idiom"
+        },
+        {
+          "text": "spread yourself too thin",
+          "kind": "idiom"
+        },
+        {
+          "text": "burn the candle at both ends",
+          "kind": "idiom"
+        },
+        {
+          "text": "at the end of my tether",
+          "kind": "idiom"
+        },
+        {
+          "text": "take its toll",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Time off and absence",
+      "situation": "When you ask for holiday, call in sick, arrange cover or write an out-of-office message.",
+      "items": [
+        {
+          "text": "absent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "half day",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "day off",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "public holiday",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "take time off",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "off sick",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Get well soon",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "absence",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "recover",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "annual leave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sick leave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "call in sick",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sick note",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unpaid leave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "maternity leave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "arrange cover",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm not feeling well today",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd like to take Friday off",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll be away until Monday",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I am currently out of the office",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "For urgent matters, please contact",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "entitlement",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "parental leave",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "stand in for someone",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "come down with",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "under the weather",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "I will have limited access to email",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "sabbatical",
+          "kind": "word"
+        },
+        {
+          "text": "compassionate leave",
+          "kind": "word"
+        },
+        {
+          "text": "leave of absence",
+          "kind": "collocation"
+        },
+        {
+          "text": "time off in lieu",
+          "kind": "phrase"
+        },
+        {
+          "text": "carry over",
+          "kind": "phrasal_verb"
+        }
+      ]
+    },
+    {
+      "title": "Pay, contracts and benefits",
+      "situation": "When you talk about salary, working hours, your contract and what the company offers its staff.",
+      "items": [
+        {
+          "text": "salary",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "wage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bonus",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pension",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "working hours",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "starting salary",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "income",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "payslip",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "benefits",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "allowance",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "commission",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pay rise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pay cut",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sign a contract",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "health insurance",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "flexible hours",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "When is payday?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Is that before or after tax?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "How many days of holiday do I get?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What does the package include?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It says in my contract that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "perk",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "incentive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "payroll",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "deduction",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "take-home pay",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "probation period",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fixed-term contract",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "remuneration",
+          "kind": "word"
+        },
+        {
+          "text": "pro rata",
+          "kind": "phrase"
+        },
+        {
+          "text": "fringe benefits",
+          "kind": "word"
+        },
+        {
+          "text": "salary bracket",
+          "kind": "word"
+        },
+        {
+          "text": "redundancy pay",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Mistakes and apologies",
+      "situation": "When you have made an error at work and need to admit it, apologise and explain how you will fix it.",
+      "items": [
+        {
+          "text": "error",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "blame",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "admit",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "apologise",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "make a mistake",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Sorry, my mistake",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I completely forgot",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "accidentally",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "careless",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "confusion",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overlook",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mix up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "mess up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "human error",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "learn from your mistakes",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I didn't mean to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I sent it to the wrong person",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I should have been more careful",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll fix it straight away",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "oversight",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "unintentional",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "slip-up",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "own up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "sincere apology",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "drop the ball",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "It slipped my mind",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "blunder",
+          "kind": "word"
+        },
+        {
+          "text": "rectify",
+          "kind": "word"
+        },
+        {
+          "text": "inadvertently",
+          "kind": "word"
+        },
+        {
+          "text": "make amends",
+          "kind": "collocation"
+        },
+        {
+          "text": "hold your hands up",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Working on a project",
+      "situation": "When you take part in a project with stages, milestones, risks and a team that depends on each other.",
+      "items": [
+        {
+          "text": "early stage",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "phase",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "launch",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "resources",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "depend on",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "team member",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "project manager",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "milestone",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "scope",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "outcome",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "implement",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "collaborate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "monitor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "carry out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "work towards",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "common goal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "assess the risks",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "Where are we with this?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Who is responsible for this part?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Everything is going according to plan",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "We can't start until this is finished",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "stakeholder",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "specification",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sign off",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "trial run",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "pilot project",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "go live",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "What's holding us up?",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "deliverable",
+          "kind": "word"
+        },
+        {
+          "text": "dependency",
+          "kind": "word"
+        },
+        {
+          "text": "cross-functional",
+          "kind": "word"
+        },
+        {
+          "text": "scope creep",
+          "kind": "word"
+        },
+        {
+          "text": "move the goalposts",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Negotiating a deal",
+      "situation": "When you discuss prices, terms and conditions with a client or supplier and try to reach agreement.",
+      "items": [
+        {
+          "text": "discount",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "demand",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "make an offer",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "lower the price",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "We have a deal",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "negotiate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bargain",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "compromise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "proposal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "quote",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "settle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "guarantee",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reach an agreement",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "close a deal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "terms and conditions",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in return",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "What did you have in mind?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Would you be willing to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "That's more than we expected",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Is that your best offer?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll need to check with my manager",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "negotiable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "clause",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "counter-offer",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "win-win",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bulk order",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "back down",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "meet someone halfway",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "haggle",
+          "kind": "word"
+        },
+        {
+          "text": "leverage",
+          "kind": "word"
+        },
+        {
+          "text": "concession",
+          "kind": "word"
+        },
+        {
+          "text": "deal-breaker",
+          "kind": "word"
+        },
+        {
+          "text": "sticking point",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Persuading and making a case",
+      "situation": "When you want to convince your manager or team to accept your idea, plan or request.",
+      "items": [
+        {
+          "text": "persuade",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "strong argument",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "clear evidence",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "advantage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "key benefit",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Let me explain why",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "justify",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "propose",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "drawback",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "worthwhile",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "persuasive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "put forward",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "talk someone into something",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "change someone's mind",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "facts and figures",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "gain support",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take something into account",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "It would make sense to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "The main reason is that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "The way I see it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I strongly believe that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It would save us a lot of time",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "outweigh",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "selling point",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "make a case for something",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "get the go-ahead",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "win someone over",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "Just hear me out",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "compelling",
+          "kind": "word"
+        },
+        {
+          "text": "rationale",
+          "kind": "word"
+        },
+        {
+          "text": "sway",
+          "kind": "word"
+        },
+        {
+          "text": "buy-in",
+          "kind": "word"
+        },
+        {
+          "text": "bring someone round",
+          "kind": "phrasal_verb"
+        }
+      ]
+    },
+    {
+      "title": "Disagreements and difficult conversations",
+      "situation": "When there is tension with a colleague and you need to raise a sensitive issue calmly and solve it.",
+      "items": [
+        {
+          "text": "disagreement",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "conflict",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "annoyed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "have an argument",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "stay calm",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Can we talk in private?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "tension",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "awkward",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sensitive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "offend",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "confront",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "hurt someone's feelings",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take sides",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "resolve a conflict",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "find common ground",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "talk things over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fall out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "I understand how you feel",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "There's something I'd like to talk about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "That wasn't my intention",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "How can we move forward?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "hostile",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "overreact",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "resentment",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "address the issue",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "No hard feelings",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "clear the air",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "get on someone's nerves",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "mediate",
+          "kind": "word"
+        },
+        {
+          "text": "passive-aggressive",
+          "kind": "word"
+        },
+        {
+          "text": "hold a grudge",
+          "kind": "collocation"
+        },
+        {
+          "text": "bury the hatchet",
+          "kind": "idiom"
+        },
+        {
+          "text": "walk on eggshells",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Reviews and career growth",
+      "situation": "When you have a performance review, set goals, ask for training or talk about promotion.",
+      "items": [
+        {
+          "text": "promotion",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "performance",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "certificate",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "workshop",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "training course",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "get promoted",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "How am I doing?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "potential",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "leadership",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "evaluate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "appraisal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "expertise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "performance review",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "career path",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "identify a skills gap",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "personal development",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "move up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "Over the past year",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "My goal for next year is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd like more responsibility",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Is there a budget for training?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "progression",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "competence",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "self-assessment",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "career prospects",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "broaden your experience",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "reach your full potential",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "stepping stone",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "upskill",
+          "kind": "word"
+        },
+        {
+          "text": "secondment",
+          "kind": "word"
+        },
+        {
+          "text": "fast-track",
+          "kind": "word"
+        },
+        {
+          "text": "glass ceiling",
+          "kind": "idiom"
+        },
+        {
+          "text": "climb the career ladder",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Change at work",
+      "situation": "When the company reorganises, introduces new rules or systems, or people join, move and leave.",
+      "items": [
+        {
+          "text": "replace",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "announce",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "retire",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "adapt",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "from now on",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "get used to something",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "Have you heard the news?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "resign",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "merge",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "transition",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "relocate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "uncertainty",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "step down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "job security",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "introduce a new system",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "bring in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "lay off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "What does this mean for us?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm sorry to see you go",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "All the best for the future",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "restructure",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "successor",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "make someone redundant",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "hand in your notice",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "come into effect",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "roll out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "phase out",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "business as usual",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "overhaul",
+          "kind": "word"
+        },
+        {
+          "text": "downsize",
+          "kind": "word"
+        },
+        {
+          "text": "shake-up",
+          "kind": "word"
+        },
+        {
+          "text": "staff turnover",
+          "kind": "collocation"
+        },
+        {
+          "text": "with immediate effect",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Networking and work events",
+      "situation": "When you meet new people at conferences, training days or work socials and want to stay in touch.",
+      "items": [
+        {
+          "text": "conference",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "connect",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "business card",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "social event",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "keep in touch",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "Have we met before?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "venue",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "seminar",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "socialise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "networking",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "make contacts",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make small talk",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "meet in person",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have something in common",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sign up for",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "What brings you here?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've heard a lot about you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Let me introduce you to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "It was great talking to you",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "Are you on LinkedIn?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "mingle",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "acquaintance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "refreshments",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "team-building",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bump into",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "What line of work are you in?",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "break the ice",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "put a face to a name",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "like-minded",
+          "kind": "word"
+        },
+        {
+          "text": "elevator pitch",
+          "kind": "word"
+        },
+        {
+          "text": "strike up a conversation",
+          "kind": "collocation"
+        },
+        {
+          "text": "work the room",
+          "kind": "idiom"
+        },
+        {
+          "text": "rub shoulders with someone",
+          "kind": "idiom"
+        }
+      ]
+    }
+  ],
+  "judged": {
+    "by": [
+      "claude-fable-5-2",
+      "gpt-6.2-astra"
+    ],
+    "score": 85,
+    "rounds": 3,
+    "passed": false,
+    "notes": "This is a strong template: 44 relevant work situations in a sensible order, natural and current language, correct deck sizes, no real duplicates, no spelling errors and nothing offensive. The accepted fixes are almost all small: a handful of words too basic to teach, some easy formulas labelled at_level, a few items that sit outside their situation or are region-specific, one idiom above B2 in a main list and two or three spares that are not harder than their deck. I rejected the demand to lowe… | claude-fable-5-2 (89): A strong template that needs only small fixes. It has 44 well-chosen work situations, ordered sensibly from everyday emails to networking, with natural and current language and an honest choice of kinds. I found no exact duplicates, no spelling mistakes and nothing offensive. The problems are all minor: some easy-band words a B1 learner surely knows (calendar, headphones, proud, comment, topic, absolutely, definitely); a number of wrong band labels (easy phrases marked at… | gpt-6.2-astra (81): The structure passes: 44 relevant situations, 20–30 main entries and five spares per deck, a usable first deck and sensible separation of related needs such as giving versus receiving feedback. I found no clear repeated whole item across decks and no offensive content. Related derivatives, a headword reused inside a useful longer chunk, and distinct synonyms are not automatically duplicates. The main publication issue is calibration, not topic choice: too many elementary lab… | After the last judging its 1 \"must\" fix was made; the result was not judged again."
+  }
+}

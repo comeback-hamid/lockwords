@@ -2498,6 +2498,95 @@
         "required": [
           "appLanguage"
         ]
+      },
+      "KaiOnboardingReply": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiOnboardingLine"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiOnboardingLine"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "properties": {
+              "occupation": {
+                "type": "string"
+              },
+              "targetDate": {
+                "type": "string"
+              },
+              "targetNote": {
+                "type": "string"
+              },
+              "firstWords": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "done",
+          "lines",
+          "answers"
+        ]
+      },
+      "KaiOnboardingLine": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "KaiOnboardingRequest": {
+        "type": "object",
+        "properties": {
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "kai",
+                    "user"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "from",
+                "text"
+              ]
+            },
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "turns"
+        ]
       }
     },
     "parameters": {}
@@ -5017,6 +5106,77 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NoProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/onboarding": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaiOnboardingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kai's next question (lines, sometimes tap options), or done with the answers Kai read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiOnboardingReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The turns are not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Save the profile first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The AI call failed; the app asks its own built-in question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiUnavailable"
                 }
               }
             }

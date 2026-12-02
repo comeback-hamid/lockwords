@@ -1,0 +1,37 @@
+import * as Router from 'expo-router';
+
+import { api } from '@/auth/boot';
+import { setRound } from '@/review/round-store';
+
+// The very first round (the onboarding practice, Figma O12a to O12e) opens with the tutorial.
+// Onboarding calls `startFirstRound()` and then opens `/review/round`. The round screen takes the flag once.
+let tutorial = false;
+
+// Loads the round into the round store. False = it could not be loaded (show a retry).
+export async function startFirstRound(): Promise<boolean> {
+  try {
+    const round = await api.fetchRoundItems();
+    setRound(round.items);
+    tutorial = round.items[0]?.kind === 'card'; // the tutorial is taught on a word card
+    return true;
+  } catch {
+    tutorial = false;
+    return false;
+  }
+}
+
+// Is the round that opens now the one with the tutorial? (Read while the screen is drawn; `takeTutorial` clears it.)
+export const isTutorial = () => tutorial;
+
+// The other way to ask for the tutorial: the route `/review/round?tutorial=1` (onboarding opens it like this).
+// The round inside the Review tab is not a route of its own, and some tests give the router no parameters.
+export function useTutorialRoute(): boolean {
+  const read = (Router as { useLocalSearchParams?: () => { tutorial?: string | string[] } }).useLocalSearchParams;
+  return (read ? read().tutorial : undefined) === '1';
+}
+
+export function takeTutorial(): boolean {
+  const was = tutorial;
+  tutorial = false;
+  return was;
+}

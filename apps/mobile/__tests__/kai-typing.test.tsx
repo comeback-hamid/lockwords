@@ -13,7 +13,7 @@ import { setRound } from '@/review/round-store';
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
-jest.mock('@/auth/boot', () => ({ api: { saveChat: jest.fn(), fetchDeckIdeas: jest.fn(), proposeDeck: jest.fn(), generateDeck: jest.fn(), fetchDeck: jest.fn(), useIt: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { saveChat: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), fetchDeckIdeas: jest.fn(), proposeDeck: jest.fn(), generateDeck: jest.fn(), fetchDeck: jest.fn(), useIt: jest.fn() } }));
 jest.mock('@/onboarding/finished', () => ({ markOnboardingFinished: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -37,8 +37,8 @@ beforeEach(() => {
   setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'en', name: 'English' } });
   jest.clearAllMocks();
   mockApi.saveChat.mockImplementation(async (c) => c);
-  mockApi.fetchDeckIdeas.mockResolvedValue(['Ordering food']);
-  mockApi.proposeDeck.mockResolvedValue(proposed);
+  mockApi.kaiReply.mockRejectedValue(new Error('no kai')); // the typed text is the name
+  mockApi.kaiOnboarding.mockResolvedValue({ done: false, lines: [{ text: 'Got it! ✏️' }, { text: 'You learn Spanish for **work**.' }, { text: 'What do you want to learn **first**?' }], options: [{ text: 'Meetings' }, { text: 'Small talk' }], answers: {} });
 });
 afterEach(() => {
   setTypingForTests(false);
@@ -67,16 +67,14 @@ test('several bubbles in a row: each one gets its own dots, one after another', 
   expect(kaiLines()).toHaveLength(2);
   expect(dots()).toHaveLength(0);
   await send('Maya');
-  await wait(5000);
-  await fireEvent.press(screen.getByRole('button', { name: 'English' }));
-  // "Here's what I do" and the lines after it come in one at a time
+  // "Nice to meet you" and Kai's three lines come in one at a time
   const seen: number[] = [];
   for (let i = 0; i < 6; i++) {
     expect(dots().length).toBeLessThanOrEqual(1);
     seen.push(kaiLines().length);
     await wait(1200);
   }
-  expect(new Set(seen).size).toBeGreaterThanOrEqual(5); // a new bubble every step, not all at once
+  expect(new Set(seen).size).toBeGreaterThanOrEqual(4); // a new bubble every step, not all at once
 });
 
 test('reply options wait for Kai’s last bubble', async () => {
@@ -84,11 +82,11 @@ test('reply options wait for Kai’s last bubble', async () => {
   await wait(5000);
   await send('Maya');
   expect(screen.getByLabelText('You: Maya')).toBeOnTheScreen(); // the user's bubble shows at once
-  expect(screen.queryByRole('button', { name: 'English' })).toBeNull();
-  await wait(1200);
-  expect(screen.queryByRole('button', { name: 'English' })).toBeNull(); // one of two lines shown
-  await wait(1200);
-  expect(screen.getByRole('button', { name: 'English' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Meetings' })).toBeNull();
+  await wait(2400);
+  expect(screen.queryByRole('button', { name: 'Meetings' })).toBeNull(); // Kai's lines are still coming
+  await wait(5000);
+  expect(screen.getByRole('button', { name: 'Meetings' })).toBeOnTheScreen();
 });
 
 test('Use it chat: each of Kai’s lines comes after its own dots', async () => {
@@ -113,20 +111,4 @@ test('Use it chat: each of Kai’s lines comes after its own dots', async () => 
   await wait(1200);
   expect(screen.getByLabelText('Kai: 👍 You used propina well.')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Next card' })).toBeOnTheScreen();
-});
-
-test('the deck card’s Generate waits for Kai’s last bubble, so the chat does not move under the tap', async () => {
-  await render(<KaiScreen />);
-  await wait(5000);
-  await send('Maya');
-  await wait(5000);
-  await fireEvent.press(screen.getByRole('button', { name: 'English' }));
-  await wait(10000);
-  await fireEvent.press(screen.getByRole('button', { name: 'Ordering food' }));
-  await wait(typingMs('Good choice! Here’s your first deck 👇') + 100);
-  expect(screen.getByText('“Order food”')).toBeOnTheScreen(); // the card is in the chat
-  expect(screen.queryByRole('button', { name: 'Generate' })).toBeNull(); // Kai is still typing the next line
-  await wait(1200);
-  expect(screen.getByLabelText('Kai: Tap Generate and I will make it for you ✨')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Generate' })).toBeOnTheScreen();
 });

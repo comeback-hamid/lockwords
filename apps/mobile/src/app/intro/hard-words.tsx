@@ -10,13 +10,16 @@ import { ButtonPrimary } from '@/components/button';
 import { LoadError } from '@/components/load-state';
 import { LockPhone } from '@/components/lock-phone';
 import { useLoad } from '@/components/use-load';
+import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { getRound } from '@/review/round-store';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 import { widgetHowTo } from '@/widgets/how-to';
 
-// O14: after the first round, show where hard words go.
+// The widget how-to page: where hard words go and how to add the widget. Review home's widget card and Profile open it.
+// (V1 showed it once after the first round, before the trial and paywall screens. V2 has neither.)
 export default function HardWordsScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const load = useCallback(() => api.fetchHardWords(), []);
@@ -30,16 +33,16 @@ export default function HardWordsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.head}>
           <Text accessibilityRole="header" style={[type.title, styles.ink, styles.title]}>
-            Hard words go to your lock screen
+            {t('widgetHowTo.title')}
           </Text>
           <Kai size={84} />
         </View>
         <LockPhone word={shown.word} translation={shown.translation} highlight />
         <Text style={[type.callout, styles.muted, styles.how]}>{widgetHowTo()}</Text>
-        {failed ? <LoadError message="Could not load your hard words." onRetry={retry} /> : null}
+        {failed ? <LoadError message={t('widgetHowTo.loadFailed')} onRetry={retry} /> : null}
         {words.length ? (
           <View style={styles.group}>
-            <Text style={[type.label, styles.muted]}>{`YOUR HARD WORDS · ${words.length}`}</Text>
+            <Text style={[type.label, styles.muted]}>{t('widgetHowTo.yourWords', { n: words.length })}</Text>
             <View style={styles.box}>
               {words.slice(0, 5).map((w, i, list) => (
                 <View key={w.word} style={[styles.row, i < list.length - 1 && styles.divider]}>
@@ -51,7 +54,7 @@ export default function HardWordsScreen() {
           </View>
         ) : null}
       </ScrollView>
-      <ButtonPrimary label="Continue" onPress={() => router.push('/intro/trial')} />
+      <ButtonPrimary label={t('common.continue')} onPress={() => router.back()} />
     </View>
   );
 }
