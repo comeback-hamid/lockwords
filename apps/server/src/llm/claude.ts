@@ -11,6 +11,7 @@ import { planPrompt, PlanSchema, type DeckPlanner } from './plan-decks.js';
 import type { ScriptTranslator } from './translate-script.js';
 import { UseItSchema, type UseItJudge } from './use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
+import { marks } from '../kai/script.js';
 
 const MODEL = 'claude-sonnet-5-5';
 const TIMEOUT_MS = 30_000;
@@ -130,13 +131,25 @@ const ScriptAnswer = zod.object({ lines: zod.record(zod.string(), zod.string()) 
 export function claudeScriptTranslator(apiKey: string, fetchFn: Fetch = fetch): ScriptTranslator {
   const ask = asker(apiKey, fetchFn);
   return {
-    translate: async (language, english) =>
-      (
-        await ask(
-          `Translate these short lines of a friendly language-learning app into ${language}. They are said by Kai, a small friendly character, to a learner. Keep them short, warm and natural, as a native speaker would write them.\nRules: keep every key exactly as it is. Keep every emoji. Keep {name} and {language} exactly as written (they are filled in later). Keep the ** marks around the same words (bold). Keys that start with "idea:" are short topic names for a word list.\n${JSON.stringify(english)}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`,
-          ScriptAnswer,
-        )
-      ).lines,
+    translate: async (language, english) => {
+      const first = (await ask(`Translate these short lines of a friendly language-learning app into ${language}. They are said by Kai, a small friendly character, to a learner. Keep them short, warm and natural, as a native speaker would write them.\nRules: keep every key exactly as it is. Keep every emoji. Keep {name} and {language} exactly as written (they are filled in later). Keep the ** marks around the same words (bold). Keys that start with "idea:" are short topic names for a word list.\n${JSON.stringify(english)}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`, ScriptAnswer)).lines;
+      // The model sometimes drops the ** marks or a place holder of a line (seen with Persian, 2026-12-02). The route
+      // refuses a script with one such line, so those lines are asked for once more, alone. A failed second call
+      // keeps the first answer.
+      const lost = Object.keys(english).filter((key) => typeof first[key] === 'string' && marks(first[key]) !== marks(english[key]!));
+      if (lost.length === 0) return first;
+      try {
+        const again = (
+          await ask(
+            `Translate these short lines into ${language} again. Your last translation lost marks. Each line MUST keep exactly the same {name} / {language} place holders and exactly the same number of ** marks as the English line: put ** ** around the translated word or words that carry the same meaning as the bold English words. Keep every emoji and every key.\n${JSON.stringify(Object.fromEntries(lost.map((key) => [key, english[key]])))}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`,
+            ScriptAnswer,
+          )
+        ).lines;
+        return { ...first, ...Object.fromEntries(lost.filter((key) => typeof again[key] === 'string' && marks(again[key]) === marks(english[key]!)).map((key) => [key, again[key]!])) };
+      } catch {
+        return first;
+      }
+    },
   };
 }
 
