@@ -10,7 +10,7 @@ import { ChatBubble, TypingBubble } from '@/components/chat/chat-bubble';
 import { Composer } from '@/components/chat/composer';
 import { avoidKeyboard, chatMessagesGrow, chatScrollProps, scrollChatToEnd, useScrollToEndOnKeyboard } from '@/components/chat/keyboard';
 import { KaiHeader } from '@/components/chat/kai-header';
-import { PlanBox } from '@/components/chat/plan-box';
+import { firstDeck, PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
 import { ReplyOptions } from '@/components/chat/reply-options';
 import { RiseIn } from '@/components/chat/rise-in';
@@ -33,6 +33,8 @@ const me = (text: string, tapped = false): Message => ({ from: 'user', text, tap
 const typedText = (m: Message) => (m.from === 'kai' ? m.text : null);
 const OOPS_MS = 1200; // the spec's `oops` hold
 const EMPTY_STEPS: PlanStatus['steps'] = (['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const).map((key) => ({ key, done: false }));
+const PICTURE_POLL_MS = 3000;
+const PICTURE_TRIES = 20; // one minute, then the box keeps the quiet empty square
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Kai's fixed lines in another language come from the server. A failed call means English.
@@ -204,6 +206,22 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       say(...kai(script.line('planFailed')));
     }
   }
+
+  // The first deck's picture can come a little after the plan (its drawing is one more call on the server). The plan
+  // is read again every few seconds until the picture is there, so the box does not stay on the empty square.
+  const pictureMissing = step === 'ready' && !!plan && !firstDeck(plan)?.pictureUrl;
+  useEffect(() => {
+    if (!pictureMissing) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (++tries > PICTURE_TRIES) return clearInterval(timer);
+      api.fetchPlan().then(
+        (next) => live.current && next && firstDeck(next)?.pictureUrl && setPlan(next),
+        () => {},
+      );
+    }, PICTURE_POLL_MS);
+    return () => clearInterval(timer);
+  }, [pictureMissing]);
 
   // "Let's practice your first deck": onboarding is over. The first round opens full screen with its tutorial;
   // if it cannot be loaded, Review home opens and loads it again.

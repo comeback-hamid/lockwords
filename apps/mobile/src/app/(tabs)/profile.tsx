@@ -88,7 +88,7 @@ export default function ProfileScreen() {
   if (!profile)
     return (
       <View style={[styles.root, styles.center, { paddingTop: insets.top, paddingBottom: layout.tabBarClearance }]}>
-        {failed ? <LoadError message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Loading label={t('profile.loading')} />}
+        {failed ? <LoadError withKai message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Loading label={t('profile.loading')} />}
       </View>
     );
 
@@ -267,7 +267,8 @@ const styles = StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface, overflow: 'hidden' },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[16] },
-  rowLabel: { flex: 1 },
+  // The row is not mirrored for Persian or Arabic: the name stays on the left edge, its value on the right.
+  rowLabel: { flex: 1, textAlign: 'left' },
   pressed: { backgroundColor: colors.canvas },
   choices: { flexDirection: 'row', gap: space[8], paddingHorizontal: space[16], paddingBottom: space[12] },
   choice: { flex: 1, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: colors.chip },

@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: space[12], marginBottom: space[8] },
   stepLabel: { color: colors.subtle },
   white: { color: colors.white },
-  line: { color: colors.divider, fontFamily: type.body.fontFamily },
+  line: { color: colors.divider }, // Figma O12: the line is as strong as the title, one size smaller
   waits: { color: colors.subtle, marginTop: space[8] },
   clear: { color: 'transparent' },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },

@@ -223,6 +223,7 @@ describe('Profile texts', () => {
   test('the goal: what they told Kai, else their own reason, else the goal they picked', () => {
     expect(goalLine({ goal: 'work', goalOther: null, targetNote: ' Talk in meetings ' }, t)).toBe('Talk in meetings');
     expect(goalLine({ goal: 'other', goalOther: 'For my wife', targetNote: null }, t)).toBe('For my wife');
+    expect(goalLine({ goal: 'work', goalOther: null, targetNote: 'ready for a job interview' }, t)).toBe('Ready for a job interview');
     expect(goalLine({ goal: 'travel', goalOther: null, targetNote: '' }, t)).toBe('Travel');
     expect(goalLine({ goal: 'exam', goalOther: null, targetNote: null }, t)).toBe('Pass an exam');
     expect(goalLine({ goal: 'something new', goalOther: null, targetNote: null }, t)).toBe('Learn more words');

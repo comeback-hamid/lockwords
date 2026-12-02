@@ -94,7 +94,7 @@ export default function WordTestScreen() {
           : undefined
       }>
       {failed ? (
-        <LoadError message={t('onboarding.wordTest.loadFailed')} onRetry={retry} />
+        <LoadError withKai message={t('onboarding.wordTest.loadFailed')} onRetry={retry} />
       ) : !wordTest ? (
         <Loading label={t('onboarding.wordTest.loading')} />
       ) : (

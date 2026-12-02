@@ -65,7 +65,7 @@ export default function DeckScreen() {
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[24] }]}>
         {failed ? (
-          <LoadError message={t('deck.page.loadFailed')} onRetry={retry} />
+          <LoadError withKai message={t('deck.page.loadFailed')} onRetry={retry} />
         ) : !deck ? (
           <Loading label={t('deck.page.loading')} />
         ) : (
@@ -86,7 +86,7 @@ export default function DeckScreen() {
               <Text style={[type.callout, styles.muted]}>{t('deck.page.empty')}</Text>
             ) : (
               <View style={styles.list}>
-                <Text style={[type.caption, styles.muted]}>{prepared ? t('deck.page.tapHint') : t('deck.page.notPrepared')}</Text>
+                <Text style={[type.caption, styles.muted]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
                 <View style={styles.box}>
                   {cards.map((card, i) => (
                     <SwipeRow

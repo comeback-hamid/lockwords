@@ -183,6 +183,8 @@ describe('right-to-left text', () => {
   test('a text is right-to-left when most of its letters are', () => {
     expect([isRtl(FA), isRtl('مرحبا'), isRtl('שלום'), isRtl('این کلمه یعنی tip')]).toEqual([true, true, true, true]);
     expect([isRtl(EN), isRtl('¡Hola!'), isRtl('こんにちは'), isRtl(''), isRtl('👋 123'), isRtl('The word سلام means hello')]).toEqual([false, false, false, false, false, false]);
+    // A name in the other script does not turn a short line around: the first word decides a tie.
+    expect([isRtl('Hi سارا! 😊'), isRtl('سلام Maya')]).toEqual([false, true]);
     expect(directionStyle(FA)).toEqual(RTL);
     expect(directionStyle(EN)).toEqual(LTR);
   });

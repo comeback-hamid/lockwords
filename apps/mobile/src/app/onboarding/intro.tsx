@@ -131,7 +131,7 @@ const DECK_PICTURES = [require('../../../assets/intro/deck-work.png'), require('
 const DECK_ROW = 72;
 
 // Whole points per Kai unit (the spec's view box is 28 wide) keep the pixels crisp.
-const HELLO_KAI = 252;
+const HELLO_KAI = 308; // Figma O0a: Kai is about 200 wide
 const SMALL_KAI = 112;
 
 const styles = StyleSheet.create({

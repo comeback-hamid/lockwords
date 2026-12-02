@@ -113,6 +113,13 @@ describe('quick checks', () => {
     expect(screen.getAllByRole('button').filter((b) => ['fecha límite', 'reunión', 'sueldo'].includes(b.props.accessibilityLabel))).toHaveLength(3);
   });
 
+  test('pick the meaning: the server sends the word as the prompt, so the app asks "What does it mean?" itself', async () => {
+    setRound([asCheck({ ...meaning, prompt: 'deadline' }), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    expect(screen.getAllByText('deadline')).toHaveLength(1);
+    expect(screen.getByText('What does it mean?')).toBeOnTheScreen();
+  });
+
   test('a right answer: marked right, sent to the server, and the next item comes by itself', async () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);

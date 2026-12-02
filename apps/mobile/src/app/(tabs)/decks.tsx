@@ -125,13 +125,13 @@ export default function DecksScreen() {
     return (
       <View style={[styles.root, styles.center, { paddingTop: insets.top, paddingBottom: layout.tabBarClearance }]}>
         {failed ? (
-          <LoadError message={t('decks.loadFailed')} onRetry={() => (setFailed(false), void load())} />
+          <LoadError withKai message={t('decks.loadFailed')} onRetry={() => (setFailed(false), void load())} />
         ) : plan === undefined ? (
           <Loading label={t('decks.loading')} />
         ) : (
           <View style={styles.empty}>
             <View style={styles.center}>
-              <Kai state={making === 'yes' ? 'making' : 'idle'} size={150} />
+              <Kai state={making === 'yes' ? 'making' : making === 'failed' ? 'oops' : 'idle'} size={150} />
             </View>
             <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.centerText]}>
               {making === 'yes' ? t('decks.empty.making') : t('decks.empty.title')}

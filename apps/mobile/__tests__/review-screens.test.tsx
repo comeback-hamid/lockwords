@@ -105,7 +105,7 @@ test('nothing due and nothing swiped today', async () => {
   mockApi.fetchRound.mockResolvedValue([]);
   await render(<ReviewScreen />);
   await waitFor(() => expect(screen.getByRole('header', { name: 'Nothing to review today' })).toBeOnTheScreen());
-  expect(screen.getByText('New words from Kai show up here.')).toBeOnTheScreen();
+  expect(screen.getByText('Your new words come from your plan, on the Decks tab.')).toBeOnTheScreen(); // V2: words come from the plan, not from a chat with Kai
 });
 
 test('error: message and Try again', async () => {
