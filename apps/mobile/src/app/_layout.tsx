@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 
 import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
@@ -19,6 +19,9 @@ import { startWidgetSync } from '@/widgets/sync';
 import { firstFromUrl, tapped } from '@/widgets/tapped';
 
 SplashScreen.preventAutoHideAsync();
+// A harmless React Native notice in the dev build (an animation with a listener runs on the native side). Its yellow
+// banner sat over the intro's Next button and took the first tap of every test run (found 2026-12-02).
+LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered']);
 installPageStyle(); // the browser only
 
 export default function RootLayout() {

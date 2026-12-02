@@ -1,6 +1,6 @@
 # e2e (Maestro)
 
-Each flow has exactly **one** area tag: `onboarding`, `new-words`, `review`, `my-words` (the Progress tab), `widget` (`speak` later) (and `platform` for app-wide checks).
+Each flow has exactly **one** area tag (V2, 2026-12-02): `onboarding`, `review`, `decks` (the Decks tab and deck pages), `profile`, `kai` (the chat behind the Kai button), `widget` (and `platform` for app-wide checks). The V1 tags `new-words` and `my-words` are gone with their tabs.
 When to run flows: after Hamid's first yes (`AGENTS.md`, "How every change goes"). Only the change's own flow may run before it.
 A feature flow records a video. After the full tests it is video 2 for Hamid:
 ```yaml
@@ -10,13 +10,19 @@ A feature flow records a video. After the full tests it is video 2 for Hamid:
 ```
 Flows that call the server need the local stack: `npm run dev:up`. Pick a simulator with `MAESTRO_DEVICE=<udid>`.
 Parallel sessions run their own Metro: `LOCKWORDS_METRO=localhost:<port> npm run e2e` makes every `launchApp` load the app's code from that port (default 8081).
-Run: `npm run e2e` (all) or `npm run e2e -- --areas review,my-words`. A few flows again after a fix: `npm run e2e -- --flows word-card,first-run` (file names without `.yaml`). `LOCKWORDS_E2E_KEEP=<folder>` keeps Maestro's screenshots of failed steps and its logs in that folder. Needs the dev build installed on a booted iOS simulator (`cd apps/mobile && npm run ios`).
+Run: `npm run e2e` (all) or `npm run e2e -- --areas review,decks`. A few flows again after a fix: `npm run e2e -- --flows word-card,first-run` (file names without `.yaml`). `LOCKWORDS_E2E_KEEP=<folder>` keeps Maestro's screenshots of failed steps and its logs in that folder. Needs the dev build installed on a booted iOS simulator (`cd apps/mobile && npm run ios`).
 Videos (`e2e/videos/*.mp4`) are not committed; link them in the PR.
+
+## V2 flows (2026-12-02)
+- **Shared steps:** `subflows/finish-onboarding.yaml` = `to-plan.yaml` (intro cards → English, speaks Spanish → Intermediate → word test ≈ 2,100, A2 → Work → 10 words a day → Kai's chat → the plan box) + `first-round.yaml` (the tutorial, 10 words, the two quick checks, Review home "All cards done"). The stand-in deck's words are "my word 1" to "my word 20".
+- **The stand-in AI** (server with no keys) answers the same every run: the onboarding Kai asks 3 questions in English; the Kai chat behind the Kai button speaks **Spanish** (it was written for Spanish learners: `src/kai/abilities/plan.ts`, `src/llm/kai-chat.ts`); plans for English come from the templates, tailored by the stand-in.
+- **Local-only server routes for flows** (mounted only with no image key and not in production, never in `openapi.json`): `POST /dev/clock {"days": n}` moves the review clock n days forward (`review-next-day`; the runner sets it back to 0 before a run); `POST /dev/v1-learner {"userId"}` turns a learner into a V1 learner with no plan (`v1-learner`). Flows call them with `runScript` (`e2e/scripts/`); the runner passes the server's address as `${LOCKWORDS_API}`.
+- **The intro's Next button** sometimes does not take a synthetic tap on the simulator (Kai keeps the screen moving). `subflows/intro-next.yaml` taps once more when the next card did not come.
 
 ## A full pass: what the server and the simulator need (found on 2026-11-23)
 - **No real AI.** Start the local server without `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` in its environment (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY ...`). The shell exports them, and with the image key every deck in a flow calls the real image model.
-- **Slow pictures for the flows that need them.** A flow that checks the "drawing the pictures" wait is listed in `e2e/slow-pictures.txt` (today: `deck-pictures`). `npm run e2e` runs those flows last, in a second pass: it sets the local server's stand-in picture wait to 30 seconds (`POST /dev/fixture-picture-ms`, local stack only), runs them, and puts the wait back to 0. Every other flow gets its pictures at once. The server's address is read from `apps/mobile/.env.local` (or `LOCKWORDS_API`). A server with a real image key has no such route: the runner says so and fails.
-- **`chat-translate-keyboard` needs the on-screen keyboard.** It reads the keyboard's "Emoji" key. A simulator with "Connect Hardware Keyboard" on shows no keyboard and the flow fails after 30 seconds. Simulator "LW New words 2" is set up right.
+- **Slow pictures for the flows that need them.** A flow that checks the "drawing the pictures" wait is listed in `e2e/slow-pictures.txt` (V2: none today; `deck-pictures` was a V1 New words flow). `npm run e2e` runs those flows last, in a second pass: it sets the local server's stand-in picture wait to 30 seconds (`POST /dev/fixture-picture-ms`, local stack only), runs them, and puts the wait back to 0. Every other flow gets its pictures at once. The server's address is read from `apps/mobile/.env.local` (or `LOCKWORDS_API`). A server with a real image key has no such route: the runner says so and fails.
+- **`chat-translate-keyboard` needs the on-screen keyboard.** It reads the keyboard's "Emoji" key. A simulator with "Connect Hardware Keyboard" on shows no keyboard and the flow fails after 30 seconds. Simulator "LW New words 2" is set up right. (V2 has no such flow today.)
 - **A long run is started detached** (`nohup ... &`). A run tied to the desktop app is cut when the app restarts, in the middle of a recording.
 
 A flow that is on main but no longer fits the product is parked in `e2e/quarantine.txt` (with the reason) until Hamid decides. `npm run e2e` skips parked flows.

@@ -1,24 +1,51 @@
-# An advanced learner (top deck band) sees the meaning in Spanish on the card back, not the translation (Figma O12c).
-# Needs the local stack: `npm run dev:up`. Dev build.
+# An advanced learner (B2 and up) sees the meaning in the language they learn on the card back, not the translation
+# (docs/product.md 7.2, Figma O12c). A learner of Spanish (C1): no template for Spanish, so the plan is made by the
+# model (here the stand-in: decks "Mazo 1…", words "palabra 1 1…"), behind the same screens. From A2 up the app's
+# own text is in the language they learn (7.6), so the steps name the buttons in English or Spanish. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
-  - onboarding
+  - review
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 - startRecording: card-meaning-by-level
 - runFlow: ../subflows/advanced-to-goal.yaml
-- runFlow: ../subflows/goal-to-first-deck.yaml
+- tapOn: "Travel|Viajar"
+- tapOn: "Continue|Continuar"
+- tapOn: "10 words|10 palabras"
+- tapOn: "Continue|Continuar"
 - extendedWaitUntil:
-    visible: "10 cards due today"
-    timeout: 20000
-- tapOn: "Let’s start"
-- assertVisible: "la cuenta"
+    visible: ".*name.*"
+    timeout: 30000
+- tapOn: "Message.*|Mensaje.*"
+- inputText: "Lena"
+- tapOn: "Send|Enviar"
+- extendedWaitUntil:
+    visible: ".*What do you .*do.*"
+    timeout: 30000
+- tapOn: "Message.*|Mensaje.*"
+- inputText: "I am a teacher"
+- tapOn: "Send|Enviar"
+- extendedWaitUntil:
+    visible: "No date"
+    timeout: 30000
+- tapOn: "No date"
+- extendedWaitUntil:
+    visible: "Eating out"
+    timeout: 30000
+- tapOn: "Eating out"
+- extendedWaitUntil:
+    visible: "Let.s practice your first deck|Vamos a practicar tu primer mazo"
+    timeout: 120000
+- tapOn: "Let.s practice your first deck|Vamos a practicar tu primer mazo"
+- extendedWaitUntil:
+    visible: "Tap the card|Toca la tarjeta"
+    timeout: 30000
+- assertVisible: "palabra 1 1"
 - tapOn:
-    id: "review-card"
-- assertVisible: "El papel que dice cuánto debes pagar."
-- assertNotVisible: "the bill"
-# The example keeps its translation
-- assertVisible: "Can you bring us the bill, please?"
+    id: "card-front"
+# The back: the meaning (stand-in: one fixed line), not the translation "≈ palabra 1 1"
+- assertVisible: "Something people often say or use."
+- assertNotVisible: "≈ palabra 1 1"
 - stopRecording

@@ -1,17 +1,10 @@
-# A fresh install up to O3 Level (Spanish, speaks English).
+# A fresh install up to O3 Level (Spanish, speaks English): the four intro cards, then the two language questions.
 appId: com.dailydoses.lockwords
 ---
-# O0 Hello: Kai says welcome
-- extendedWaitUntil:
-    visible: "I.m Kai, welcome to Lockwords"
-    timeout: 15000
-- tapOn: "Start"
-- assertVisible: "What do you want to learn?"
+- runFlow: intro-cards.yaml
 - tapOn: "Spanish"
 - tapOn: "Continue"
 - assertVisible: "What language do you speak?"
 - tapOn: "English"
 - tapOn: "Continue"
-- assertVisible: "Learn a word every time you unlock."
-- tapOn: "Get started"
 - assertVisible: "Your Spanish level"

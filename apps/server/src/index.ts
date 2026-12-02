@@ -24,6 +24,8 @@ import { fixtureLanguageChecker } from './llm/check-language.js';
 import { claudeDeckMaker, claudeDeckPlanner, claudeKaiChat, claudeKaiReplier, claudeLanguageChecker, claudeScriptTranslator, claudeUseItJudge, claudeWordAsker } from './llm/claude.js';
 import { fixtureDeckMaker, fixtureDeckPlanner, fixtureKaiReplier, fixtureScriptTranslator, fixtureUseItJudge, fixtureWordAsker } from './llm/fixture.js';
 import { fixtureSheetMaker, openaiSheetMaker } from './llm/deck-pictures.js';
+import { devClock, devClockRoutes } from './routes/dev-clock.js';
+import { devV1LearnerRoutes } from './routes/dev-v1-learner.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
 import { createQueuedVoiceJobs } from './voice/jobs.js';
@@ -90,7 +92,10 @@ const cards = createCardsStore(db);
 const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
 
+// Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
+const clock = devClock();
 const app = createApp({
+  reviewNow: standInPictures ? clock.now : undefined,
   learnerPlan,
   planChanges,
   profileView: createProfileViewStore(db),
@@ -130,7 +135,11 @@ const app = createApp({
   onboardingKai: env.ANTHROPIC_API_KEY ? claudeOnboardingKai(env.ANTHROPIC_API_KEY) : fixtureOnboardingKai,
 });
 // Local test runs only: never in production, never with a real image key.
-if (standInPictures) app.route('/', devPictureRoutes(fixtureDelay));
+if (standInPictures) {
+  app.route('/', devPictureRoutes(fixtureDelay));
+  app.route('/', devClockRoutes(clock));
+  app.route('/', devV1LearnerRoutes(db));
+}
 serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`server on http://localhost:${info.port}`);
 });

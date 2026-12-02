@@ -49,3 +49,14 @@ test('a learner who has not finished onboarding is sent to its first screen', as
   expect(mockRedirect).toHaveBeenCalledWith('/onboarding/intro'); // V2: the intro cards are the first screen
   expect(screen.queryByTestId('tabs')).toBeNull();
 });
+
+test('the name a screen reader says for each tab follows the app language (found by the e2e profile flow)', async () => {
+  const { setLanguage } = jest.requireActual<typeof import('@/i18n')>('@/i18n');
+  const { act } = jest.requireActual<typeof import('@testing-library/react-native')>('@testing-library/react-native');
+  await render(<TabsLayout />);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Decks', 'Review', 'Profile']);
+  await act(async () => setLanguage('es'));
+  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Mazos', 'Repaso', 'Perfil']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Mazos', 'Repaso', 'Perfil']);
+  await act(async () => setLanguage('en'));
+});

@@ -24,15 +24,17 @@ export default function TabsLayout() {
   }, [onReview, dot]);
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
+  // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
+  // app language changes (the visible label does change). Giving it each time keeps the two the same (2026-12-02).
   return (
     // Icon/24 glyphs as pictures (assets/tabs), muted when idle and green when selected.
     // Android (Material tab bar): the pill behind the chosen icon is our light green, not the system's purple.
     <NativeTabs backgroundColor={colors.surface} labelStyle={{ selected: { color: colors.text } }} iconColor={{ default: colors.muted, selected: colors.button }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
-      <NativeTabs.Trigger name="decks">
+      <NativeTabs.Trigger name="decks" accessibilityLabel={t('tabs.decks')}>
         <NativeTabs.Trigger.Label>{t('tabs.decks')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/decks.png')} renderingMode="template" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="review">
+      <NativeTabs.Trigger name="review" accessibilityLabel={t('tabs.review')}>
         <NativeTabs.Trigger.Label>{t('tabs.review')}</NativeTabs.Trigger.Label>
         {/* The red dot is part of the icon picture (assets/tabs/review-dot*.png, a small dot on the muted icon):
             the system badge is bigger and its size cannot be changed (Hamid, 2026-11-24). It shows only while the
@@ -43,7 +45,7 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/review.png')} renderingMode="template" />
         )}
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
+      <NativeTabs.Trigger name="profile" accessibilityLabel={t('tabs.profile')}>
         <NativeTabs.Trigger.Label>{t('tabs.profile')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/profile.png')} renderingMode="template" />
       </NativeTabs.Trigger>

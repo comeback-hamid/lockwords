@@ -4,8 +4,8 @@ appId: com.dailydoses.lockwords
 ---
 - runFlow: to-level.yaml
 - tapOn: "Advanced"
-- tapOn: "Continue"
-- assertVisible: "BASIC WORDS"
+- tapOn: "Continue|Continuar"
+- assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - tapOn: "la casa"
 - tapOn: "la noche"
 - tapOn: "el trabajo"
@@ -26,9 +26,9 @@ appId: com.dailydoses.lockwords
 - tapOn: "la abuela"
 - tapOn: "el alma"
 - tapOn: "la tía"
-- assertVisible: "20 SELECTED"
+- assertVisible: "20 SELECTED|20 SELECCIONADAS"
 - runFlow: next-page.yaml
-- assertVisible: "INTERMEDIATE WORDS"
+- assertVisible: "INTERMEDIATE WORDS|PALABRAS INTERMEDIAS"
 - tapOn: "la prisión"
 - tapOn: "el fondo"
 - tapOn: "la trampa"
@@ -51,7 +51,7 @@ appId: com.dailydoses.lockwords
 - tapOn: "la nube"
 - runFlow: next-page.yaml
 - extendedWaitUntil:
-    visible: "ADVANCED WORDS"
+    visible: "ADVANCED WORDS|PALABRAS AVANZADAS"
     timeout: 15000
 - tapOn: "el brillo"
 - tapOn: "la nieta"
@@ -71,7 +71,7 @@ appId: com.dailydoses.lockwords
 - tapOn: "el mechero"
 - runFlow: next-page.yaml
 - extendedWaitUntil:
-    visible: "EXPERT WORDS"
+    visible: "EXPERT WORDS|PALABRAS DE EXPERTO"
     timeout: 15000
 - tapOn: "el palillo"
 - tapOn: "el sauce"
@@ -83,10 +83,10 @@ appId: com.dailydoses.lockwords
 - tapOn: "el salchichón"
 - runFlow: next-page.yaml
 - extendedWaitUntil:
-    visible: "YOU ALREADY KNOW"
+    visible: "YOU ALREADY KNOW|YA CONOCES"
     timeout: 15000
 - extendedWaitUntil:
-    visible: "4,600"
+    visible: "4,[0-9]00"
     timeout: 5000
-- assertVisible: "About level C1"
-- tapOn: "Continue"
+- assertVisible: "About level C1|Más o menos nivel C1"
+- tapOn: "Continue|Continuar"

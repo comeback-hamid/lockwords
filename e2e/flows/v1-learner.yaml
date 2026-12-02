@@ -1,0 +1,46 @@
+# An old V1 learner opens V2 (docs/v2/join-findings.md 1): they have no plan, the Decks tab shows "Make my plan";
+# one tap makes it, and their old deck is kept, right after the deck in use, with its progress. The learner is made
+# with the V2 onboarding and then turned into a V1 learner by `POST /dev/v1-learner` (local stack only).
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: v1-learner
+- runFlow: ../subflows/finish-onboarding.yaml
+- extendedWaitUntil:
+    visible:
+      id: "dev-user-id"
+    timeout: 20000
+- copyTextFrom:
+    id: "dev-user-id"
+- runScript:
+    file: ../scripts/v1-learner.js
+    env: { USER_ID: "${maestro.copiedText}" }
+- stopApp
+- launchApp
+- tapOn: "Decks"
+- extendedWaitUntil:
+    visible: "Make my plan"
+    timeout: 20000
+- assertVisible: "Kai makes a plan of decks for you. It takes about a minute."
+- tapOn: "Make my plan"
+- extendedWaitUntil:
+    visible: "YOUR DECKS · .*"
+    timeout: 120000
+- assertVisible: "Your next [0-9,]+ words"
+# The old deck, with its 10 learned words, right after the deck in use
+- tapOn: "Edit"
+- assertVisible:
+    text: "For you: Words for my interview, 20 words · 10 learning"
+    below: "For you: Words for my interview, .* · all new"
+- tapOn: "Done"
+# Its words still count in Review: the new plan's words come as today's new words
+- tapOn: "Review"
+- extendedWaitUntil:
+    visible: "All cards done|.*new word.*"
+    timeout: 20000
+- stopRecording
