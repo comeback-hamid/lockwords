@@ -1,7 +1,8 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Plan } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { PlanView } from '@/decks';

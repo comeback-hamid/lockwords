@@ -188,7 +188,7 @@ test('Random Words: a full deck that lost a word has room again, and the new car
   const message = await ask('treinta');
   expect(message.word!.addTo).toBe('Random Words 1');
   const added = await add(message.id);
-  expect(added).toEqual({ deckId: first.deckId, deckTitle: 'Random Words 1', count: 30, already: false });
+  expect(added).toEqual({ deckId: first.deckId, deckTitle: 'Random Words 1', deckLabel: expect.stringMatching(/^Random words · \w+/), count: 30, already: false });
   const after = await read(first.deckId);
   expect(after.cards).toHaveLength(30);
   expect(after.cards.at(-1)!.word).toBe('treinta');

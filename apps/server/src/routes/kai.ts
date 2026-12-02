@@ -67,9 +67,20 @@ export function kaiRoutes(deps: Deps) {
   });
   // The script in one language: English is built in; another language is read from the kept copy, or translated
   // once and kept. Anything that goes wrong gives the English script (and keeps nothing).
-  async function scriptIn(name: string): Promise<Record<string, string>> {
-    if (isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return ENGLISH_SCRIPT;
+  // A translation takes about 10 seconds. Two calls for the same language at the same time (the app asks early, then
+  // the chat asks) share one translation.
+  const making = new Map<string, Promise<Record<string, string>>>();
+  function scriptIn(name: string): Promise<Record<string, string>> {
+    if (isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return Promise.resolve(ENGLISH_SCRIPT);
     const key = name.trim().toLowerCase();
+    const running = making.get(key);
+    if (running) return running;
+    const made = makeScriptIn(name, key).finally(() => making.delete(key));
+    making.set(key, made);
+    return made;
+  }
+  async function makeScriptIn(name: string, key: string): Promise<Record<string, string>> {
+    if (!deps.kaiScripts || !deps.scriptTranslator) return ENGLISH_SCRIPT;
     try {
       const kept = await deps.kaiScripts.get(key);
       if (kept && goodScript(kept)) return kept;

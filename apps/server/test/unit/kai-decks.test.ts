@@ -89,11 +89,14 @@ test('prompt carries the offer rules and the size rule on every turn', () => {
   }
 });
 
-test('prompt on the first visit: ask before showing the decks', () => {
-  const p = buildKaiPrompt(ctx({ opening: true, firstVisit: true, userText: null }));
-  expect(p.user).toContain('3 decks ready');
-  expect(p.user).toContain('Do not send "decks"');
-  expect(buildKaiPrompt(ctx({ opening: true, userText: null })).user).not.toContain('3 decks ready');
+// V2 (Figma K1): the opening says what Kai can do and gives four options; it does not offer three decks any more.
+test('prompt on an opening: what Kai can do and the four options, no deck offer', () => {
+  for (const firstVisit of [true, false]) {
+    const p = buildKaiPrompt(ctx({ opening: true, firstVisit, userText: null }));
+    expect(p.user).not.toContain('3 decks ready');
+    expect(p.user).toContain('change their plan');
+    expect(p.user).toContain('"Change my plan", "Make my own deck", "Add a word", "Ask a question"');
+  }
 });
 
 test('prompt for the ready event names the deck and asks for the two options', () => {
@@ -122,14 +125,15 @@ test('decks of a message: in the order they were offered, with the status now an
 });
 
 // ---- The stand-in Kai ----
-test('fixture: first visit asks before showing; yes gives 3 ideas; an own idea gives 1; ready gives the two options', async () => {
+test('fixture: the opening has the four options and no decks; asking gives 3 ideas; an own idea gives 1; ready gives the two options', async () => {
   const answer = async (over: Partial<KaiContext>) => KaiAnswerSchema.parse(await fixtureKaiChat.answer(ctx(over)));
   const first = await answer({ opening: true, firstVisit: true, userText: null });
   expect(first.decks).toBeUndefined();
-  expect(first.lines.at(-1)!.translation).toContain('3 decks');
-  expect(first.options[0]).toBe('Sí, quiero verlos');
+  expect(first.lines.at(-1)!.translation).toBe('What do you need?');
+  expect(first.options).toHaveLength(4);
+  expect(first.optionTranslations).toEqual(['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question']);
 
-  const yes = await answer({ userText: first.options[0]! });
+  const yes = await answer({ userText: 'Sí, quiero verlos' });
   expect(yes.decks).toHaveLength(3);
   expect(new Set(yes.decks!.map((d) => d.topic)).size).toBe(3);
   for (const d of yes.decks!) expect(d.wordCount).toBeGreaterThanOrEqual(10);
@@ -368,7 +372,7 @@ test('deck is ready: Kai is told which deck, speaks once, and a second event add
   const before = rows.length;
   const again = await alice('/v1/kai/chat/turns', 'POST', { event: 'deck_ready', deckId });
   expect(again.status).toBe(200);
-  expect(await again.json()).toEqual({ userMessage: null, messages: [], options: [], action: null });
+  expect(await again.json()).toEqual({ userMessage: null, messages: [], options: [], choices: [], action: null });
   expect(rows).toHaveLength(before);
   expect(seen).toHaveLength(1);
 });

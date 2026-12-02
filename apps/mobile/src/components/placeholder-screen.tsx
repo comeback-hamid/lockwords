@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useMe } from '@/auth/me-store';
+import { Text } from '@/components/app-text';
 import { colors, layout, space, type } from '@/theme/theme';
 
 // Temporary screen body until each tab gets its feature change.

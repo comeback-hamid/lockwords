@@ -1,0 +1,79 @@
+import { act, render, screen } from '@testing-library/react-native';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+
+import { Text } from '@/components/app-text';
+import { addLanguage, setLanguage, useT } from '@/i18n';
+import { type } from '@/theme/theme';
+
+afterEach(async () => {
+  await act(async () => setLanguage('en'));
+});
+
+const styleOf = (text: string): TextStyle => StyleSheet.flatten(screen.getByText(text).props.style as StyleProp<TextStyle>) ?? {};
+const Title = ({ center }: { center?: boolean }) => <Text style={[type.title, center && { textAlign: 'center' }]}>{useT()('common.continue')}</Text>;
+
+describe('Text', () => {
+  it('leaves English as it is', async () => {
+    await render(<Title />);
+    const style = styleOf('Continue');
+    expect(style.textAlign).toBeUndefined();
+    expect(style.fontFamily).toBe(StyleSheet.flatten(type.title)?.fontFamily);
+  });
+
+  it('right-aligns Persian and draws it in Vazirmatn', async () => {
+    addLanguage('fa', { 'common.continue': 'ادامه' });
+    await render(<Title />);
+    await act(async () => setLanguage('fa'));
+    const style = styleOf('ادامه');
+    expect(style.textAlign).toBe('right');
+    expect(style.writingDirection).toBe('rtl');
+    expect(style.fontFamily).toMatch(/^Vazirmatn/);
+  });
+
+  it('draws a small Persian label in Vazirmatn with no letter spacing (joined letters stay joined)', async () => {
+    await render(<Text style={type.label}>تنظیمات</Text>);
+    const style = styleOf('تنظیمات');
+    expect(style.fontFamily).toBe('Vazirmatn_500Medium');
+    expect(style.letterSpacing).toBe(0);
+  });
+
+  it('keeps centered text centered', async () => {
+    addLanguage('fa', { 'common.continue': 'ادامه' });
+    await act(async () => setLanguage('fa'));
+    await render(<Title center />);
+    expect(styleOf('ادامه').textAlign).toBe('center');
+  });
+
+  it('right-aligns an English text in a Persian app without turning its direction', async () => {
+    addLanguage('fa', {});
+    await act(async () => setLanguage('fa'));
+    await render(<Text>Lockwords.</Text>);
+    const style = styleOf('Lockwords.');
+    expect(style.textAlign).toBe('right');
+    expect(style.writingDirection).toBeUndefined();
+  });
+
+  it("draws Russian in the phone's font, left-aligned", async () => {
+    addLanguage('ru', { 'common.continue': 'Далее' });
+    await act(async () => setLanguage('ru'));
+    await render(<Title />);
+    const style = styleOf('Далее');
+    expect(style.textAlign).toBeUndefined();
+    expect(style.fontFamily).not.toBe(StyleSheet.flatten(type.title)?.fontFamily);
+  });
+});
+
+describe('screens', () => {
+  // These draw text by their own rules, or cannot import app code.
+  const SKIP = [/components\/app-text\.tsx$/, /components\/lang-text\.tsx$/, /\.web\.tsx$/, /src\/platform\//, /src\/widgets\//];
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : /\.tsx$/.test(f.name) ? [join(dir, f.name)] : []));
+
+  it('take Text from @/components/app-text, so every app text is right-aligned in Persian', () => {
+    const wrong = files(join(__dirname, '../src'))
+      .filter((file) => !SKIP.some((skip) => skip.test(file)))
+      .filter((file) => /import \{[^}]*\bText\b[^}]*\} from ['"]react-native['"]/.test(readFileSync(file, 'utf8')));
+    expect(wrong.map((file) => file.split('/src/')[1])).toEqual([]);
+  });
+});

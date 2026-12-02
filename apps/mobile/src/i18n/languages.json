@@ -1,0 +1,22 @@
+[
+  { "code": "fa", "name": "Persian", "native": "فارسی", "plural": ["one", "other"], "rtl": true },
+  { "code": "ar", "name": "Arabic", "native": "العربية", "plural": ["zero", "one", "two", "few", "many", "other"], "rtl": true },
+  { "code": "tr", "name": "Turkish", "native": "Türkçe", "plural": ["one", "other"] },
+  { "code": "es", "name": "Spanish", "native": "Español", "plural": ["one", "other"] },
+  { "code": "pt", "name": "Portuguese (Brazil)", "native": "Português", "plural": ["one", "other"] },
+  { "code": "fr", "name": "French", "native": "Français", "plural": ["one", "other"] },
+  { "code": "de", "name": "German", "native": "Deutsch", "plural": ["one", "other"] },
+  { "code": "it", "name": "Italian", "native": "Italiano", "plural": ["one", "other"] },
+  { "code": "ru", "name": "Russian", "native": "Русский", "plural": ["one", "few", "many", "other"] },
+  { "code": "uk", "name": "Ukrainian", "native": "Українська", "plural": ["one", "few", "many", "other"] },
+  { "code": "pl", "name": "Polish", "native": "Polski", "plural": ["one", "few", "many", "other"] },
+  { "code": "hi", "name": "Hindi", "native": "हिन्दी", "plural": ["one", "other"] },
+  { "code": "ur", "name": "Urdu", "native": "اردو", "plural": ["one", "other"], "rtl": true },
+  { "code": "bn", "name": "Bengali", "native": "বাংলা", "plural": ["one", "other"] },
+  { "code": "id", "name": "Indonesian", "native": "Bahasa Indonesia", "plural": ["other"] },
+  { "code": "vi", "name": "Vietnamese", "native": "Tiếng Việt", "plural": ["other"] },
+  { "code": "th", "name": "Thai", "native": "ไทย", "plural": ["other"] },
+  { "code": "zh", "name": "Chinese (Simplified)", "native": "简体中文", "plural": ["other"] },
+  { "code": "ja", "name": "Japanese", "native": "日本語", "plural": ["other"] },
+  { "code": "ko", "name": "Korean", "native": "한국어", "plural": ["other"] }
+]

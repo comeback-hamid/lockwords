@@ -1,9 +1,10 @@
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
+import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
@@ -65,7 +66,10 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
               {check.type === 'meaning' && check.word ? (
                 <>
                   <LangText style={[type.wordXL, styles.ink, directionStyle(check.word)]}>{check.word}</LangText>
-                  <LangText style={[type.callout, styles.text2, directionStyle(check.prompt)]}>{check.prompt}</LangText>
+                  {/* The server sends the word as the prompt of a "pick the meaning" check: never show it twice. */}
+                  {check.prompt !== check.word ? (
+                    <LangText style={[type.callout, styles.text2, directionStyle(check.prompt)]}>{check.prompt}</LangText>
+                  ) : null}
                 </>
               ) : (
                 <LangText style={[type.title, styles.ink, directionStyle(sentence)]}>{sentence}</LangText>

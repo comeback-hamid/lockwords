@@ -9,10 +9,11 @@ export const deckSize = (from: LevelCode) => (from === 'a0' || from === 'a1' ? {
 const key = (text: string) => text.trim().toLocaleLowerCase();
 
 // `strictFirst`: the first deck was written by the model for this learner, so it must be whole: the right size and 5 spares.
-export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false } = {}): SkeletonDeck[] {
+// `taken`: words the learner already has in decks that are not checked here (stream H: a plan change checks only the decks it touches).
+export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false, taken = [] as readonly string[] } = {}): SkeletonDeck[] {
   const size = deckSize(from);
   const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
-  const seen = new Set<string>();
+  const seen = new Set<string>(taken.map(key));
   // Words first, for the whole plan: a word is learned once, in the first deck that has it.
   const withItems = decks.map((deck) => ({
     deck,

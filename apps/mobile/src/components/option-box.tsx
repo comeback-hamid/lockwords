@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { colors, levelColors, radius, space, type } from '@/theme/theme';
 
 type Option<T extends string> = { value: T; label: string; description?: string; leading: ReactNode | ((selected: boolean) => ReactNode) };

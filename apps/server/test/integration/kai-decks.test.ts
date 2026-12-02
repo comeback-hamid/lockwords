@@ -176,7 +176,8 @@ test('the whole path with the stand-in Kai: ask first, yes, generate, ready even
   expect(seen[0]!.decks).toEqual({ newWordsLeft: 0, topics: [], offered: [] });
 
   tick();
-  const yes = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { text: opening.options[0] }));
+  expect(opening.options).toHaveLength(4); // V2: the opening gives the four options, not "want to see 3 decks?"
+  const yes = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { text: 'Sí, quiero verlos' }));
   const cards = yes.messages.at(-1)!.decks!;
   expect(cards).toHaveLength(3);
   expect(await deckCount(sub)).toBe(3);
@@ -203,7 +204,7 @@ test('the whole path with the stand-in Kai: ask first, yes, generate, ready even
 
   const before = Number((await db.execute(sql`select count(*) as n from kai_messages where user_id = ${sub}`)).rows[0]?.n);
   tick();
-  expect(await json<Turn>(me('/v1/kai/chat/turns', 'POST', { event: 'deck_ready', deckId: deck.id }))).toEqual({ userMessage: null, messages: [], options: [], action: null });
+  expect(await json<Turn>(me('/v1/kai/chat/turns', 'POST', { event: 'deck_ready', deckId: deck.id }))).toEqual({ userMessage: null, messages: [], options: [], choices: [], action: null });
   expect(Number((await db.execute(sql`select count(*) as n from kai_messages where user_id = ${sub}`)).rows[0]?.n)).toBe(before);
   expect(seen).toHaveLength(1);
 

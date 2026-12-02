@@ -1,5 +1,6 @@
-import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
+import { type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { fontFor } from '@/theme/script-font';
 
 // The one place that reads **word** in Kai's and the server's text: the marked word is bold and the stars never show.

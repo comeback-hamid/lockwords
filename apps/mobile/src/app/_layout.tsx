@@ -6,10 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { bootSession } from '@/auth/boot';
+import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
-import { loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
+import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { installPageStyle } from '@/platform/page-style';
+import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
 import { loadSpeechLanguage } from '@/review/speech-language';
 import { fonts } from '@/theme/fonts';
@@ -24,6 +25,7 @@ export default function RootLayout() {
   // On a font error we still open the app (system font) instead of a stuck splash screen.
   // Web is server-rendered: waiting here would break hydration, and the browser swaps fonts in by itself.
   const onboardingKnown = useOnboardingFinished() !== null;
+  useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
   const ready = (Platform.OS === 'web' || loaded || error !== null) && onboardingKnown;
 
   useEffect(() => {
@@ -34,9 +36,11 @@ export default function RootLayout() {
     // Order matters: clear a deleted install's keychain first, then read the onboarding flag, then sign in.
     clearOnFreshInstall()
       .catch(() => {})
+      .then(loadAppLanguage) // the language the app was in last time, before the first screen is drawn
       .then(loadOnboardingFinished)
       .then(loadSpeechLanguage)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
+      .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
       .then(() => (stopWidgetSync = startWidgetSync())); // the widget gets its hard words when the app opens or comes back
     let stopWidgetSync = () => {};
     return () => stopWidgetSync();

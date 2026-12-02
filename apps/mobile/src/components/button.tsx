@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/app-text';
 import { colors, layout, radius, type } from '@/theme/theme';
 
 type Props = { label: string; onPress(): void; disabled?: boolean };

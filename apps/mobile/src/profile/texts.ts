@@ -28,8 +28,5 @@ export function goalLine(p: Pick<ProfileView, 'goal' | 'goalOther' | 'targetNote
 // "B1" from the word test, or the level the learner picked.
 export const levelName = (p: Pick<ProfileView, 'cefr' | 'level'>, t: (key: TextKey) => string): string => p.cefr ?? t(LEVELS[p.level] ?? 'onboarding.level.beginner');
 
-// The language the app's own texts are in. Not chosen = by level: the learner's own language for Brand new and
-// Beginner (A0, A1), the learned language for everyone else (docs/product.md 7.6).
-export function appLanguageOf(p: Pick<ProfileView, 'appLanguage' | 'level'>): 'native' | 'target' {
-  return p.appLanguage ?? (p.level === 'brand_new' || p.level === 'beginner' ? 'native' : 'target');
-}
+// 'native' or 'target': the profile's choice, or by level when nothing is chosen. The rule lives in src/i18n/app-language.ts.
+export { whichAppLanguage as appLanguageOf } from '@/i18n/app-language';
