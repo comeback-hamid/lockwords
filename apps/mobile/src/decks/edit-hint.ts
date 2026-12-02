@@ -15,6 +15,8 @@ export async function takeEditHint(): Promise<boolean> {
   return true;
 }
 
-export function resetEditHintForTests() {
+// Delete account (the key is removed by the caller), and tests: read the flag again next time.
+export function forgetEditHint() {
   shown = null;
 }
+export const resetEditHintForTests = forgetEditHint;

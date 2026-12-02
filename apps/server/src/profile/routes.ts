@@ -3,6 +3,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AuthUser } from '../auth.js';
 import { languageName } from '../llm/make-deck.js';
 import { UnauthorizedSchema } from '../routes/me.js';
+import type { AccountStore } from './account.js';
 import { memoryOf } from './memory.js';
 import type { ProfileViewStore } from './store.js';
 
@@ -46,7 +47,10 @@ const changed = { 200: json(ProfileViewSchema, 'The profile after the change'), 
 const putWordsPerDay = createRoute({ method: 'put', path: '/profile/words-per-day', security, request: body(WordsPerDaySchema), responses: changed });
 const putAppLanguage = createRoute({ method: 'put', path: '/profile/app-language', security, request: body(AppLanguageSchema), responses: changed });
 
-type Deps = { profileView?: ProfileViewStore };
+// Delete account: everything of the caller goes (account.ts). 204 also when there was nothing to remove.
+const deleteMe = createRoute({ method: 'delete', path: '/me', security, responses: { 204: { description: 'Everything of this learner is removed' }, ...unauthorized } });
+
+type Deps = { profileView?: ProfileViewStore; account?: AccountStore };
 
 export function profileRoutes(deps: Deps) {
   const store = () => {
@@ -75,5 +79,10 @@ export function profileRoutes(deps: Deps) {
     .openapi(putAppLanguage, async (c) => {
       const profile = await store().change(c.get('user').id, c.req.valid('json'));
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
+    })
+    .openapi(deleteMe, async (c) => {
+      if (!deps.account) throw new Error('account is not set');
+      await deps.account.remove(c.get('user').id);
+      return c.body(null, 204);
     });
 }

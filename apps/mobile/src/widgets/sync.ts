@@ -33,6 +33,16 @@ export async function syncWidget(now = new Date()): Promise<void> {
   }
 }
 
+// Delete account: the widget forgets the learner's words now (it shows "No hard words"), and their pictures are deleted.
+export async function clearWidget(now = new Date()): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  const kai = await kaiPictures.kaiFiles().catch(() => NO_KAI);
+  const color = await Promise.resolve().then(() => kaiPictures.kaiColorFiles()).catch(() => undefined);
+  await savePictures([]).catch(() => ({}));
+  widget.updateTimeline(toTimeline({ slots: [], endsAt: null }, now, kai, { color, pictures: {} }));
+  setShownUrl(null);
+}
+
 // Dev builds only: where a tap on the widget would go right now. The Maestro flow reads it, because it cannot tap a
 // widget on the lock screen.
 let shownUrl: string | null = null;

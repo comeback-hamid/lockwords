@@ -1,0 +1,37 @@
+import { api } from '@/auth/boot';
+import { ensureGuest } from '@/auth/guest';
+import { setMe } from '@/auth/me-store';
+import { SECURE_KEYS, sessionStorage } from '@/auth/session-storage';
+import { startSession } from '@/auth/start-session';
+import { supabase } from '@/auth/supabase';
+import { forgetEditHint } from '@/decks/edit-hint';
+import { applyAppLanguage } from '@/i18n/app-language';
+import { forgetOnboardingFinished } from '@/onboarding/finished';
+import { resetAnswers } from '@/onboarding/store';
+import { clearReviewDot } from '@/review/dot';
+import { setRound } from '@/review/round-store';
+import { saveSpeechLanguage } from '@/review/speech-language';
+import { clearWidget } from '@/widgets/sync';
+
+// "Delete account" (docs/product.md 8). The server removes everything of this learner first: if that fails this throws
+// and the phone keeps all it has. Then the phone forgets the learner (the session, every saved setting, the widget's
+// words) and signs in as a new guest. The caller opens the first intro card.
+export async function deleteAccount(): Promise<void> {
+  await api.deleteMe();
+  const quiet = (work: Promise<unknown>) => work.catch(() => {});
+  await quiet(clearWidget());
+  await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only; the server's rows are gone already
+  // What is kept in memory, so the app is new without a restart.
+  setMe(null);
+  setRound([]);
+  resetAnswers();
+  forgetEditHint();
+  applyAppLanguage({}); // English, as on a fresh install
+  await clearReviewDot();
+  await saveSpeechLanguage(null);
+  // Last, so nothing above writes a key again.
+  for (const key of SECURE_KEYS) await quiet(sessionStorage.removeItem(key));
+  forgetOnboardingFinished();
+  // A new guest. With no network the app still opens; the sign-in is tried again at the next start.
+  setMe(await startSession({ clearOnFreshInstall: async () => {}, ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe }));
+}
