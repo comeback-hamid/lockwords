@@ -9,7 +9,7 @@ import { UnauthorizedSchema } from '../routes/me.js';
 import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl as voiceAddress } from '../voice/routes.js';
 import type { PlanJobs } from './jobs.js';
-import { checkOrder, isStarted, listed, randomTitles } from './order.js';
+import { checkOrder, goalWords, isStarted, listed, randomTitles } from './order.js';
 
 // The learner's plan (docs/v2/contract.md 3 and 4): make it, watch it being made, read it, change its order,
 // remove a deck, and the back of one card.
@@ -75,7 +75,6 @@ const getCard = createRoute({
   responses: { 200: json(CardBackSchema, 'The back of the card'), 404: json(NotFound, 'No such card'), 409: json(error('card_not_ready', 'CardNotReady'), 'The deck of this word is not prepared yet'), ...unauthorized },
 });
 
-export const GOAL_WORDS = 1000; // "Your next 1,000 words"
 const statusOut = (s: PlanStatus) => ({ state: s.state, steps: PLAN_STEPS.map((key) => ({ key, done: s.steps.includes(key) })) });
 
 type Deps = { learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; decks?: DecksStore };
@@ -99,7 +98,8 @@ export function planRoutes(deps: Deps) {
       const pictureUrl = imageUrl(origin, picturePath(d.pictureId));
       return { id: d.id, position, title: names.get(d.id) ?? d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind, wordCount: words.length, state: d.state, ...(pictureUrl ? { pictureUrl } : {}), stages: words.map((card) => card.stage), started: isStarted(d) };
     });
-    return { goalWords: GOAL_WORDS, learnedWords, sentence: status.sentence, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
+    const planWords = decks.reduce((n, d) => n + d.wordCount, 0);
+    return { goalWords: goalWords(planWords, learnedWords), learnedWords, sentence: status.sentence, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
   }
 
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({

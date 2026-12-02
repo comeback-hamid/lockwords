@@ -71,7 +71,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 `GET /v1/plan` → `Plan` (`404 { "error": "no_plan" }` before the first `POST /v1/plan`; while the plan is being made `decks` can be empty)
 ```json
 {
-  "goalWords": 1000,
+  "goalWords": 550,
   "learnedWords": 360,
   "sentence": "Ready for your interview on 20 January.",
   "deckCount": 40,
@@ -95,7 +95,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 }
 ```
 - `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
-- `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is always 1000.
+- `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is the number on the band ("Your next 550 words"): the words of every deck in the list (the sum of `wordCount`: no spares, no "Too easy" words), **to the nearest 50**. It follows the plan when decks are added or removed. It is never under `learnedWords`, a plan under 25 words sends its real count, and while the plan is being made (no decks yet) it is 1000. The app puts this number in the band's title and count.
 - `started` is true once one word of the deck was swiped.
 - `state = ready` means every card has its meaning, picture and quick checks. Only the deck in use and the **next two decks** after it are kept ready. The rest are `skeleton`. `preparing` = a job is making the cards now (about a minute). A deck whose picture or quick-check call failed is still `ready`: some cards then have no picture or no check.
 - **The deck in use** is the first deck in the plan's order that still has a new word (stage 0).

@@ -61,3 +61,14 @@ export function randomTitles(rows: PlanRow[]): Map<string, string> {
   }
   return out;
 }
+
+// The number on the band ("Your next 550 words"): the words of every deck in the list (no spares, no "Too easy" words), to
+// the nearest 50. It follows the plan when decks come and go. Never under what is learned, so the bar can be full and never
+// says "574 of 550". With no deck yet (the plan is being made) it is the 1,000 of the promise.
+export const GOAL_STEP = 50;
+export const GOAL_DEFAULT = 1000;
+export function goalWords(planWords: number, learnedWords: number): number {
+  if (planWords <= 0) return GOAL_DEFAULT;
+  const rounded = Math.round(planWords / GOAL_STEP) * GOAL_STEP || planWords;
+  return Math.max(rounded, learnedWords);
+}
