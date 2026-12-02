@@ -29,7 +29,7 @@ Reorder, remove a deck and "Learn 5 more" prepare at most the plan's own decks, 
 |---|---|---|---|
 | J1 | **A deck could stay "preparing" for ever** when its job died (server stopped after pg-boss gave up, or the job expired). Nothing took it again, and Kai could not change it. | serious | Fixed: a deck "preparing" for 15 minutes is taken again (`beingPrepared`, `claim`). |
 | J2 | A failed picture or sound never blocks a deck: `drawDeckPictures` never throws; sounds are started and never waited for. | — | Checked, fine. |
-| J3 | Background failures are swallowed with no log line (`make.ts`, `prepare.ts`, `spare.ts`, `plan-change.ts`). Failures on the live server are invisible. | minor | Open. |
+| J3 | Background failures are swallowed with no log line (`make.ts`, `prepare.ts`, `spare.ts`, `plan-change.ts`). Failures on the live server are invisible. | minor | Fixed: one `console.error` line per failed job (`src/log.ts`): what failed, the id, the error message cut to 300 characters. Never a prompt or profile text. |
 
 ## 4. Rules (review)
 Checked and fine: stages and dates per swipe, the V1 names `easy` and `known`, the 04:00 day in the `X-Time-Zone` zone (bad or missing = UTC), new words per day across days and decks, Too easy (not counted, spare in, none left), quick checks (1 in 5, only after Got it, type by stage), a V1 learner's decks and cards under V2.
