@@ -8,6 +8,7 @@ import { optionsIn } from '../plan/learner.js';
 import { levelCode } from '../plan/template.js';
 import type { VoiceJobs } from '../voice/jobs.js';
 import type { ReviewStore } from './store.js';
+import { logFailure } from '../log.js';
 
 // The spare word that took the place of a "Too easy" word gets its card, like the other words of its deck: the
 // content from the one place that makes it (plan/card-content.ts), two quick checks, then its own small picture and
@@ -48,7 +49,8 @@ export async function prepareSpare(deps: SpareDeps, userId: string, cardId: stri
     await deps.wordPictures?.start(todo.deckId, cardId).catch(() => {});
     await deps.voices?.start({ cardId }).catch(() => {});
     return true;
-  } catch {
+  } catch (error) {
+    logFailure('prepare-spare', cardId, error);
     return false;
   }
 }

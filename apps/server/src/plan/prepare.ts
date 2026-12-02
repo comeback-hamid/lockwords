@@ -8,6 +8,7 @@ import { checkContent, meaningFor, type CardContentMaker } from './card-content.
 import type { VoiceJobs } from '../voice/jobs.js';
 import { optionsIn } from './learner.js';
 import { levelCode } from './template.js';
+import { logFailure } from '../log.js';
 
 // Turning a skeleton deck into a ready one: every word gets its card content and two quick checks (two model calls,
 // at the same time), then the deck's pictures (one image call). A failed try saves nothing.
@@ -38,7 +39,8 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     await deps.plan.saveWords(deckId, content.map((c, at) => ({ ...c, cardId: deck.cards[at]!.id })), checks, !!(deps.pictures && deps.sheetMaker));
     void deps.voices?.start({ deckId }).catch(() => {});
     return true;
-  } catch {
+  } catch (error) {
+    logFailure('prepare-deck', deckId, error);
     return false;
   }
 }

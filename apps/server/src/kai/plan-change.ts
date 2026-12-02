@@ -7,6 +7,7 @@ import type { PlanJobs } from '../plan/jobs.js';
 import { goalWords, isStarted, listed, placed, type PlanRow } from '../plan/order.js';
 import { journey, levelCode } from '../plan/template.js';
 import { MAX_PLAN_CHANGES_PER_DAY, type PlanFacts } from './abilities/plan.js';
+import { logFailure } from '../log.js';
 
 // Kai changes the learner's plan (stream H, docs/product.md 7.2). The chat turn makes the `plan_changes` row and
 // starts this job; the job makes one strong model call, applies and checks the answer, and saves it. The row's
@@ -32,18 +33,22 @@ export async function runPlanChange(deps: PlanChangeDeps, changeId: string): Pro
     const fixed = rows.filter((d) => !ids.includes(d.id)).map((d) => d.title);
     // One strong call, one more try. A wrong or failed answer saves nothing.
     let result: ChangeResult | null = null;
+    let lastError: unknown;
     for (let attempt = 0; attempt < 2 && !result; attempt++) {
       try {
         result = applyChange({ decks, from, taken }, await deps.changer.change({ learner, from, to, request: change.request, decks, fixed }));
-      } catch {
+      } catch (error) {
         result = null;
+        lastError = error;
       }
     }
-    if (!result || !(await deps.changes.save(change, result))) throw new Error('no change');
+    if (!result) throw lastError ?? new Error('no change');
+    if (!(await deps.changes.save(change, result))) throw new Error('a deck it changes was started meanwhile');
     // What is now among the deck in use and the next two is prepared (again).
     await deps.planJobs?.keepPrepared(userId).catch(() => {});
     return true;
-  } catch {
+  } catch (error) {
+    logFailure('change-plan', changeId, error);
     await deps.changes.fail(changeId).catch(() => {});
     return false;
   }
