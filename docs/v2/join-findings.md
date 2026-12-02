@@ -80,7 +80,7 @@ A Release build for a real iPhone compiles from this branch (no signing, no uplo
 |---|---|---|
 | A | **V2 server with the old TestFlight app: 10 new words a day and no "Learn 5 more" button** (section 2). | (1) Keep V1 testers on the V1 server until they have the V2 app. (2) The server gives the old app the V1 round (no daily limit) when the request has no V2 mark; the V2 app sends a header. (3) Accept it. |
 | B | **`GET /v1/kai/script` lost the V1 keys**: a V1 tester who does not speak English gets Kai's onboarding lines in English. | Put the V1 keys back next to the V2 ones (about 25 lines; every kept script is translated again once), or accept it with option A1. |
-| C | **A brand-new learner's plan says "1,000 words" but holds about 550** (`en-a0-a1` has small decks; the contract says `goalWords` is always 1000). The band then reads "10 of 1,000 words" and can never be full. | Send the real number for this template, or change the words on the band for A0. |
+| C | **A brand-new learner's plan says "1,000 words" but holds about 550** (`en-a0-a1` has small decks; the contract says `goalWords` is always 1000). The band then reads "10 of 1,000 words" and can never be full. | **Fixed (`fix/v2-goal-words`):** `goalWords` is the plan's real size, to the nearest 50, and follows the plan. The band says "Your next 550 words". |
 | D | After the first round with one "Too easy" swipe, Review home says "1 new word" and Start, not "All cards done" (Too easy does not use up a new word; by the contract). | Leave it, or end the day at the first round's end. |
 
 ### Open: inside one stream's area

@@ -127,8 +127,9 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 - The red dot on the Review tab (new words wait there) is a small dot on the icon.
 
 **Decks (Figma page "Decks"):** the learner's plan.
-- **Top band (green):** "Your next 1,000 words", the count ("360 of 1,000 words"), a progress bar, and **one sentence for this learner** from their goal ("Ready for your interview on 20 January.", "You can reach A2.", "You will talk with your family much more easily.").
-- **A word counts** toward the 1,000 once it was swiped Got it or Hard. "Too easy" words do not count. We do not wait for mastery: the bar moves from day one.
+- **Top band (green):** "Your next 1,000 words" (the number is the plan's size, see the next line), the count ("360 of 1,000 words"), a progress bar, and **one sentence for this learner** from their goal ("Ready for your interview on 20 January.", "You can reach A2.", "You will talk with your family much more easily.").
+- **The number on the band is the plan's real size** (decided at the V2 join, 2026-12-02): the words of all decks in the list, without spare words, rounded to the nearest 50. A brand-new learner's plan (small decks) says "Your next 550 words" and "10 of 550 words". The number follows the plan when decks are added or removed, so the bar can always be full.
+- **A word counts** toward that number once it was swiped Got it or Hard. "Too easy" words do not count. We do not wait for mastery: the bar moves from day one.
 - **A gray strip** under the band: "Your decks · 40" and **Edit**.
 - **Deck rows**, edge to edge: a square picture flush to the left, the deck name, "20 words · 12 learning", and a chain of green squares, one per word, light to dark. No ticks, no locks.
 - **Order:** "Random words · <month>" decks first (single words the learner added; 30 words each, then "<month> 2"), then the plan in order. An own deck goes right after the deck in use. The plan can be longer or shorter than 1,000 words.

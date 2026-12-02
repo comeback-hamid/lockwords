@@ -5,7 +5,7 @@ import { expect, test } from 'vitest';
 
 import { checkSkeleton } from '../../src/plan/check.js';
 import { fallbackSentence, optionsIn } from '../../src/plan/learner.js';
-import { checkOrder, deckInUse, listed, placeAfterInUse, randomTitles, toPrepare, type PlanRow } from '../../src/plan/order.js';
+import { checkOrder, deckInUse, goalWords, listed, placeAfterInUse, randomTitles, toPrepare, type PlanRow } from '../../src/plan/order.js';
 import { journey, levelCode, readTemplates, templateIds, type SkeletonDeck } from '../../src/plan/template.js';
 import { makeTemplate } from '../fixtures/plan.js';
 
@@ -116,4 +116,15 @@ test('the sentence without the model, and the language of quick-check options', 
   expect(fallbackSentence({ goal: 'work', exam: null, targetDate: '2027-01-20' }, 'b2')).toBe('Ready by 20 January.');
   expect(fallbackSentence({ goal: 'travel', exam: null, targetDate: 'soon' }, 'a2')).toBe('You can reach A2.');
   expect([optionsIn('a0'), optionsIn('b1'), optionsIn('b2'), optionsIn('c1')]).toEqual(['native', 'native', 'target', 'target']);
+});
+
+test('the goal of the band: the words of the plan, to the nearest 50, never under what is learned', () => {
+  expect(goalWords(547, 10)).toBe(550); // en-a0-a1: "Your next 550 words"
+  expect(goalWords(1012, 0)).toBe(1000);
+  expect(goalWords(975, 0)).toBe(1000);
+  expect(goalWords(574, 500)).toBe(550);
+  expect(goalWords(574, 560)).toBe(560); // rounded down, but never under what is learned
+  expect(goalWords(574, 574)).toBe(574); // every word learned: the bar is full, never "574 of 550"
+  expect(goalWords(20, 0)).toBe(20); // a tiny plan is not rounded down to nothing
+  expect(goalWords(0, 0)).toBe(1000); // the plan is still being made
 });
