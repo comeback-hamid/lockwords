@@ -24,7 +24,8 @@ test('a hard word stays hard until it reaches stage 3; known clears it', () => {
 
 test('a card can be swiped only when it is in today’s round', () => {
   expect(canSwipe(card(), none, dayEnd)).toBe(true); // new
-  expect(canSwipe(card(), { ...none, newStartedToday: 500 }, dayEnd)).toBe(true); // no daily limit of new words (Hamid, 2026-11-24)
+  expect(canSwipe(card(), { ...none, newStartedToday: 10, newLimit: 10 }, dayEnd)).toBe(false); // today's new words are used up (V2: 5, 10 or 15 a day)
+  expect(canSwipe(card(), { ...none, newStartedToday: 9, newLimit: 10 }, dayEnd)).toBe(true);
   expect(canSwipe(card({ stage: 2, dueAt: new Date('2026-11-21T03:00:00Z') }), none, dayEnd)).toBe(true); // due before the day ends
   expect(canSwipe(card({ stage: 2, dueAt: days(5) }), none, dayEnd)).toBe(false); // not due
   expect(canSwipe(card({ stage: 2, dueAt: days(-1), known: true }), none, dayEnd)).toBe(false); // known

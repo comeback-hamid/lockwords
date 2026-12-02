@@ -137,11 +137,11 @@ test('make the plan: the template for the level, a personal first deck, the firs
   // The spare words wait with the deck.
   expect((await db.execute(sql`select jsonb_array_length(spares) as n, situation from decks where id = ${p.decks[4]!.id}`)).rows).toEqual([{ n: 5, situation: 'When you need the words of deck 4.' }]);
 
-  // Another learner sees none of it. The V1 round only has words of ready decks.
+  // Another learner sees none of it. The round has today's new words (5 a day here) of the first deck, not every ready word.
   const stranger = await signIn(crypto.randomUUID());
   expect((await stranger('/v1/plan')).status).toBe(404);
   expect((await stranger(`/v1/cards/${ready.cards[0]!.id}`)).status).toBe(404);
-  expect((await json<{ cards: unknown[] }>(me('/v1/review'))).cards).toHaveLength(60);
+  expect((await json<{ cards: { word: string }[] }>(me('/v1/review'))).cards.map((c) => c.word)).toEqual(['my word 1', 'my word 2', 'my word 3', 'my word 4', 'my word 5']);
 });
 
 test('a learner who asked for nothing gets the template as it is; work at B2 gets the work template', async () => {
@@ -178,7 +178,7 @@ test('change the order: a deck moved up is prepared; a started deck cannot move;
   // Too easy does not count as learned; an undone swipe does not either.
   await me(`/v1/cards/${first.cards[1]!.id}/swipe`, 'POST', { direction: 'known' });
   expect((await json<Plan>(me('/v1/plan'))).learnedWords).toBe(1);
-  expect((await json<Plan>(me('/v1/plan'))).decks[0]!.wordCount).toBe(19); // the Too easy word left the deck's count
+  expect((await json<Plan>(me('/v1/plan'))).decks[0]!.wordCount).toBe(20); // the Too easy word left the deck's count, and a spare word took its place (V2, stream B2)
 });
 
 test('remove a deck: it leaves the plan and the next one is prepared; a finished deck moves the window on', async () => {
