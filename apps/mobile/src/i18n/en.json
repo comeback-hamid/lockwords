@@ -19,6 +19,14 @@
   "tabs.review": "Review",
   "tabs.progress": "Progress",
 
+  "decks.band.title": "Your next {goal} words",
+  "decks.band.count": "{learned} OF {goal} WORDS",
+  "decks.strip.title": "YOUR DECKS · {count}",
+  "decks.strip.edit": "Edit",
+  "decks.row.learning": "{words} · {learning} learning",
+  "decks.row.allNew": "{words} · all new",
+  "decks.row.own": "{words} · your own words",
+
   "word.say": "Say the word",
 
   "lockPhone.date": "Friday, October 31",
