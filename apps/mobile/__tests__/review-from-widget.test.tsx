@@ -29,13 +29,16 @@ const settle = () => act(async () => void (await new Promise((r) => setTimeout(r
 beforeEach(() => {
   jest.clearAllMocks();
   // V2: the tab reads the round as items and Review home's two numbers. Here both follow the cards of `fetchRound`.
-  mockApi.fetchRoundItems.mockImplementation(async () => ({ items: (await mockApi.fetchRound()).map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false }));
+  mockApi.fetchRoundItems.mockImplementation(async () => {
+    const cards = await mockApi.fetchRound();
+    return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards };
+  });
   mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 0, widgetCardOpen: false });
   setRound([]);
   setOpenInTab(false);
   tapped.take();
   jest.mocked(isIntroDone).mockResolvedValue(true);
-  mockApi.fetchSummary.mockResolvedValue({ day: '2026-11-25', name: null, streakDays: 0, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, stages: [] } });
+  mockApi.fetchSummary.mockResolvedValue({ day: '2026-11-25', name: null, streakDays: 0, today: { words: 0, minutes: 0, gotIt: 0, tooEasy: 0, easy: 0, hard: 0, known: 0, stages: [] } });
   mockApi.fetchRound.mockImplementation(async (_deckId?: string, first?: string) => (first === 'c9' ? [card(9, 'la cuenta', { lookOnly: true }), ...usual] : first === 'c2' ? [usual[1]!, usual[0]!] : usual));
 });
 

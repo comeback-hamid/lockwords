@@ -12,9 +12,7 @@ export function loadReviewRules(): Promise<void> {
   if (easyDays) return Promise.resolve();
   loading ??= (async () => {
     try {
-      // V2 name first; `easyBackInDays` is the V1 name the server still sends for a while.
-      const rules = (await api.fetchReviewRules()) as { gotItBackInDays?: number[]; easyBackInDays?: number[] };
-      easyDays = rules.gotItBackInDays ?? rules.easyBackInDays ?? null;
+      easyDays = (await api.fetchReviewRules()).gotItBackInDays;
       listeners.forEach((l) => l());
     } catch {
       // Tried again the next time a round opens.

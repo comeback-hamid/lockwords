@@ -42,12 +42,14 @@ beforeEach(() => {
 });
 afterAll(() => pool.end());
 
-test('no daily limit of new words: every new word is in the round at once (Hamid, 2026-11-24)', async () => {
+test('new words per day (V2, 2026-12-02): 10 a day with no profile; the rest come on the next days', async () => {
   await userWith(30);
   const first = await round();
-  expect(first.map((c) => c.word)).toEqual(Array.from({ length: 30 }, (_, i) => `w${i}`));
+  expect(first.map((c) => c.word)).toEqual(Array.from({ length: 10 }, (_, i) => `w${i}`));
   for (const c of first) expect((await swipe(c.id, 'easy')).status).toBe(200);
-  expect(await round()).toEqual([]); // all swiped today
+  expect(await round()).toEqual([]); // today's new words are done
+  now = new Date('2026-11-21T10:00:00Z');
+  expect((await round()).map((c) => c.word)).toEqual(Array.from({ length: 10 }, (_, i) => `w${10 + i}`));
 });
 
 test('a card is due for its whole review day, and the day starts at 04:00', async () => {
@@ -95,7 +97,7 @@ test('a double send and a swipe on a card that is not due change nothing; every 
   expect(await row(a!.id)).toMatchObject({ stage: 2 });
   expect(await events()).toBe(1);
   const event = (await db.execute(sql`select kind, review_day::text as day, before, after from review_events where user_id = ${userId}`)).rows[0]!;
-  expect(event).toMatchObject({ kind: 'easy', day: '2026-11-20', before: { stage: 0, known: false, hard: false, dueAt: null }, after: { stage: 2, known: false, hard: false } });
+  expect(event).toMatchObject({ kind: 'got_it', day: '2026-11-20', before: { stage: 0, known: false, hard: false, dueAt: null }, after: { stage: 2, known: false, hard: false } });
   now = new Date('2026-11-21T10:00:00Z'); // due in 3 days: not yet
   expect((await swipe(a!.id, 'known')).status).toBe(409);
   expect(await row(a!.id)).toMatchObject({ known: false });

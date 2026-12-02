@@ -14,8 +14,7 @@
 
 ## 3. Check and docs
 - [x] 3.1 Jest, typecheck, lint; one look on the simulator.
-- [x] 3.2 The app calls B2's real routes (`docs/v2/contract.md` 5, as changed by B2). Sample data is only used with `EXPO_PUBLIC_REVIEW_SAMPLE=1` in a dev build.
-- Not done: typed calls from the server's OpenAPI file (`npm run api:gen`), because B2's PR #98 was not in `v2` yet. The new routes are called by path, with the shapes in `src/review/types.ts`.
+- [x] 3.2 The app calls B2's real routes, typed from the OpenAPI file (`npm run api:gen` after #98). No sample data is left.
 - Not done: closing the widget card by itself when the widget is set up. The app cannot see today whether the widget is on the lock screen.
 - Not done: the line "SKIPPED · IT COMES BACK AS A NORMAL CARD" under a skipped check (Figma PR3). The word's card shows at once instead.
 - [x] 3.3 `docs/roadmap.md`, `apps/mobile/CLAUDE.md`.

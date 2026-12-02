@@ -23,7 +23,7 @@ import { loadReviewRules, useEasyDays } from '@/review/rules';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { streakToShow } from '@/review/streak';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
-import { itemId, type RoundItem } from '@/review/types';
+import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { useSwipe } from '@/review/use-swipe';
 import { card as cardTokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
 
@@ -207,7 +207,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   );
   // The server hears the answer (or the skip) in the background, in order with the swipes.
   const sendCheck = useCallback(
-    (it: RoundItem & { kind: 'check' }, choice: number | null) => {
+    (it: CheckItem, choice: number | null) => {
       setFailed(false);
       setPending((n) => n + 1);
       void saveCheck(it.check.id, choice).then((result) => {
@@ -218,7 +218,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     },
     [notSaved],
   );
-  const pick = (it: RoundItem & { kind: 'check' }, choice: number) => {
+  const pick = (it: CheckItem, choice: number) => {
     if (picked?.id === it.check.id) return;
     notSavedChecks.current.delete(it.check.id);
     setPicked({ id: it.check.id, choice });
@@ -229,14 +229,13 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   };
   // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
   // swiped in this round, as in the first round, where the checks are extra items). A skip is not a step for Undo.
-  const skip = (it: RoundItem & { kind: 'check' }, byButton: boolean) => {
+  const skip = (it: CheckItem, byButton: boolean) => {
     const round = getRound();
     const current = round.items[round.index];
     if (!current || itemId(current) !== itemId(it)) return;
     leave(`${era}:${practice}:${round.index}:${itemId(it)}`, it, false, null, byButton ? 'too_easy' : null);
-    const word = it.card;
     const swipedHere = round.items.some((x, i) => i < round.index && x.kind === 'card' && x.card.id === it.check.cardId);
-    if (word && !swipedHere) replaceCurrent({ kind: 'card', card: word });
+    if (!swipedHere) replaceCurrent({ kind: 'card', card: it.card });
     else swiped();
     setCanUndo(false);
     sendCheck(it, null);
@@ -355,8 +354,8 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
               picked={s.picked}
               sentOff={s.sentOff}
               lead={lead}
-              onPick={(choice) => pick(s.item as RoundItem & { kind: 'check' }, choice)}
-              onSkip={() => skip(s.item as RoundItem & { kind: 'check' }, false)}
+              onPick={(choice) => pick(s.item as CheckItem, choice)}
+              onSkip={() => skip(s.item as CheckItem, false)}
               onGoOn={() => void checkLeaves(s.item, s.picked, 'got_it')}
             />
           ),
@@ -372,7 +371,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         {onStreak || step || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
-            <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as RoundItem & { kind: 'check' }, true)} style={styles.checkLine}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
               <Text style={[type.label, styles.muted]}>{t('review.check.skipHint')}</Text>
             </Pressable>
           ) : picked.choice === check.answer ? (

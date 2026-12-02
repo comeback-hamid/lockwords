@@ -16,7 +16,10 @@ import type { ScriptTranslator } from './llm/translate-script.js';
 import type { WordAsker } from './llm/ask-word.js';
 import type { Profile } from './onboarding/profile.js';
 import type { ReviewDay } from './review/day.js';
-import type { CardState, Direction, Today } from './review/srs.js';
+import type { CardState, Today } from './review/srs.js';
+import { reviewPlanRoutes } from './review/routes.js';
+import type { SpareJobs } from './review/spare.js';
+import type { ReviewStore } from './review/store.js';
 import type { TodayEvent } from './review/summary.js';
 import { deckRoutes, type Deck } from './routes/decks.js';
 import { pictureRoutes } from './routes/pictures.js';
@@ -80,13 +83,21 @@ export type ReviewCard = { id: string; deckId: string; deckTopic: string; word: 
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 export type CardsStore = {
-  round(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<(ReviewCard & CardState)[]>; // today = due by review day and the daily new-word limit
+  round(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<(ReviewCard & CardState)[]>; // today = due by review day and the daily number of new words
+  // V2 review (src/review/store.ts): the round with its quick checks, spare words, check answers, the review day, the widget card.
+  day?: ReviewStore['day'];
+  takeSpare?: ReviewStore['takeSpare'];
+  check?: ReviewStore['check'];
+  markChecked?: ReviewStore['markChecked'];
+  addNew?: ReviewStore['addNew'];
+  widgetCardOpen?: ReviewStore['widgetCardOpen'];
+  closeWidgetCard?: ReviewStore['closeWidgetCard'];
   // What the learner did with this card today, for the "is it in today's round" check. Stores without history leave both out.
   today?(userId: string, cardId: string, day: string): Promise<Today>;
   // Saves the card and its history row together.
-  saveSwipe?(userId: string, cardId: string, event: { kind: Direction | 'use_it'; day: string; at: Date; before: CardState; after: CardState }): Promise<void>;
+  saveSwipe?: ReviewStore['saveSwipe'];
   // Takes back the learner's newest swipe of that review day. null = nothing to take back (none today, or the newest was already undone).
-  undoLast?(userId: string, day: string): Promise<(ReviewCard & CardState) | null>;
+  undoLast?: ReviewStore['undoLast'];
   // What the summary is made of: the learner's name, the review days that have a swipe (newest first), and that day's swipes (oldest first).
   // Has the learner any history before this review day? false = this is their first day (Use it shows on every card).
   reviewedBefore?(userId: string, day: string): Promise<boolean>;
@@ -101,7 +112,7 @@ export type CardsStore = {
   remove?(userId: string, id: string): Promise<boolean>; // false = no such card for this user (or already removed)
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs };
+export type AppDeps = AuthSettings & { users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs };
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {
@@ -127,6 +138,7 @@ export function createApp(deps?: AppDeps) {
   app.route('/v1', languageRoutes(deps?.languageChecker));
   app.route('/v1', deckRoutes(deps ?? {}));
   app.route('/v1', reviewRoutes(deps ?? {}));
+  app.route('/v1', reviewPlanRoutes(deps ?? {}));
   app.route('/v1', transcribeRoutes(deps?.transcriber, deps?.cards ? (userId) => deps.cards!.languages(userId) : undefined));
   app.route('/v1', progressRoutes(deps ?? {}));
   app.route('/v1', widgetRoutes(deps ?? {}));

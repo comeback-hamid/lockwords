@@ -34,7 +34,10 @@ const kaiSays = (text: string) => screen.getByLabelText(`Kai: ${text}`);
 beforeEach(() => {
   jest.clearAllMocks();
   // V2: the tab reads the round as items and Review home's two numbers. Here both follow the cards of `fetchRound`.
-  mockApi.fetchRoundItems.mockImplementation(async () => ({ items: (await mockApi.fetchRound()).map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false }));
+  mockApi.fetchRoundItems.mockImplementation(async () => {
+    const cards = await mockApi.fetchRound();
+    return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards };
+  });
   mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 0, widgetCardOpen: false });
   mockParams = {};
   setRound([]);

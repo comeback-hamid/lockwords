@@ -4,7 +4,7 @@ import { createApp, type CardsStore, type ReviewCard, type UsersStore } from '..
 import { claudeUseItJudge } from '../../src/llm/claude.js';
 import { fixtureUseItJudge } from '../../src/llm/fixture.js';
 import type { UseItJudge } from '../../src/llm/use-it.js';
-import { applySwipe, pickRound } from '../../src/review/srs.js';
+import { applySwipe } from '../../src/review/srs.js';
 import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
 
 const now = new Date('2026-11-16T10:00:00Z');
@@ -32,24 +32,7 @@ test('I know it: known, not hard, no due date', () => {
   expect(applySwipe({ ...fresh, stage: 2, hard: true, dueAt: days(1) }, 'known', now)).toEqual({ stage: 2, known: true, hard: false, dueAt: null, backInDays: null });
 });
 
-test('round: due cards first (oldest due first), then every new card in order (no daily limit); known and not-yet-due cards are left out', () => {
-  const card = (id: string, over: Partial<typeof fresh> & { deckCreatedAt?: Date; position?: number }) => ({ id, ...fresh, deckCreatedAt: now, position: 0, ...over });
-  const cards = [
-    card('new-b', { deckCreatedAt: days(-1), position: 1 }),
-    card('new-a', { deckCreatedAt: days(-1), position: 0 }),
-    card('new-old-deck', { deckCreatedAt: days(-5) }),
-    card('due-late', { stage: 2, dueAt: days(-1) }),
-    card('due-early', { stage: 1, dueAt: days(-3) }),
-    card('later', { stage: 1, dueAt: days(2) }),
-    card('known', { known: true }),
-    ...Array.from({ length: 30 }, (_, i) => card(`bulk-${String(i).padStart(2, '0')}`, { deckCreatedAt: days(0), position: i })),
-  ];
-  const ids = pickRound(cards, now).map((c) => c.id);
-  expect(ids.slice(0, 5)).toEqual(['due-early', 'due-late', 'new-old-deck', 'new-a', 'new-b']);
-  expect(ids).toHaveLength(2 + 3 + 30);
-  expect(ids).not.toContain('later');
-  expect(ids).not.toContain('known');
-});
+// The round's order and the daily number of new words (V2): test/unit/review-v2-round.test.ts.
 
 // Routes
 type Row = ReviewCard & { userId: string; known: boolean; hard: boolean; dueAt: Date | null };

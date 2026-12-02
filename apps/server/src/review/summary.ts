@@ -18,22 +18,25 @@ export function streakDays(daysWithReviews: string[], today: string): number {
   return streak;
 }
 
-export type TodayEvent = { cardId: string; kind: 'easy' | 'hard' | 'known' | 'use_it'; at: Date; stage: number }; // stage = after the event
-export type TodayNumbers = { words: number; minutes: number; easy: number; hard: number; known: number; stages: number[] };
+// The kinds of a history row. V2: got_it, hard, too_easy, a good sentence (use_it) and quick-check answers.
+// `easy` and `known` are the V1 names of got_it and too_easy, in rows written before V2.
+export type EventKind = 'got_it' | 'hard' | 'too_easy' | 'use_it' | 'check_right' | 'check_wrong' | 'easy' | 'known';
+export type TodayEvent = { cardId: string; kind: EventKind; at: Date; stage: number }; // stage = after the event
+// `easy` and `known` are the V1 names of gotIt and tooEasy: the same numbers, until the app's V2 screens are merged.
+export type TodayNumbers = { words: number; minutes: number; gotIt: number; hard: number; tooEasy: number; easy: number; known: number; stages: number[] };
 
-// `events` are today's swipes that were not undone, oldest first.
+const GOT_IT: EventKind[] = ['got_it', 'easy', 'use_it', 'check_right']; // a good sentence and a right answer count like Got it
+const HARD: EventKind[] = ['hard', 'check_wrong']; // a wrong answer is the same as Hard
+const TOO_EASY: EventKind[] = ['too_easy', 'known'];
+
+// `events` are today's swipes and answers that were not undone, oldest first.
 export function todayNumbers(events: TodayEvent[]): TodayNumbers {
   const last = new Map<string, TodayEvent>(); // insertion order = the order the words were first seen
   for (const e of events) last.set(e.cardId, e);
   const finals = [...last.values()];
   let ms = 0;
   for (let i = 1; i < events.length; i++) ms += Math.min(events[i]!.at.getTime() - events[i - 1]!.at.getTime(), MAX_GAP_MS);
-  return {
-    words: finals.length,
-    minutes: events.length ? Math.max(1, Math.ceil(ms / 60_000)) : 0,
-    easy: finals.filter((e) => e.kind === 'easy' || e.kind === 'use_it').length, // a good sentence counts like Easy
-    hard: finals.filter((e) => e.kind === 'hard').length,
-    known: finals.filter((e) => e.kind === 'known').length,
-    stages: finals.map((e) => e.stage),
-  };
+  const count = (kinds: EventKind[]) => finals.filter((e) => kinds.includes(e.kind)).length;
+  const gotIt = count(GOT_IT), tooEasy = count(TOO_EASY);
+  return { words: finals.length, minutes: events.length ? Math.max(1, Math.ceil(ms / 60_000)) : 0, gotIt, hard: count(HARD), tooEasy, easy: gotIt, known: tooEasy, stages: finals.map((e) => e.stage) };
 }

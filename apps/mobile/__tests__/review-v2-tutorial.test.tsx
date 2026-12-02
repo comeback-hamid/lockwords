@@ -31,9 +31,9 @@ beforeEach(async () => {
   resetSaves();
   takeTutorial(); // forget a flag left by another test
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false });
-  mockApi.fetchRoundItems.mockResolvedValue({ items: two.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false });
+  mockApi.fetchRoundItems.mockResolvedValue({ items: two.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards: two });
   expect(await startFirstRound()).toBe(true);
 });
 

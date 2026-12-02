@@ -11,7 +11,7 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@/auth/boot', () => ({ api: { fetchSummary: jest.fn() } }));
 
 const mockApi = jest.mocked(api);
-const summary = (day: string, streakDays: number) => ({ day, name: null, streakDays, today: { words: 1, minutes: 1, easy: 1, hard: 0, known: 0, stages: [2] } });
+const summary = (day: string, streakDays: number) => ({ day, name: null, streakDays, today: { words: 1, minutes: 1, gotIt: 1, tooEasy: 0, easy: 1, hard: 0, known: 0, stages: [2] } });
 
 beforeEach(() => mockStore.clear());
 

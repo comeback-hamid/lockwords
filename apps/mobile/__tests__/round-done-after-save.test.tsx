@@ -26,7 +26,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetReviewRules();
   resetSaves();
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   setRound([one]);
 });
 

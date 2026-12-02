@@ -839,7 +839,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Today's cards */
+                /** @description Today's round */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -933,7 +933,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        direction: "easy" | "hard" | "known";
+                        direction: "got_it" | "hard" | "too_easy" | "easy" | "known";
                     };
                 };
             };
@@ -1009,7 +1009,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The card as it was before the swipe */
+                /** @description The card as it was before the swipe or the answer; `check` when a quick-check answer was taken back */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1104,7 +1104,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Days until an Easy card comes back, by stage */
+                /** @description Days until a Got it card comes back, by stage */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1345,6 +1345,217 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AskFailed"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/review/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description What waits in Review today */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewHome"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/review/more": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MoreWords"];
+                };
+            };
+            responses: {
+                /** @description Today's round with 5 more new words */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Round"];
+                    };
+                };
+                /** @description The count must be 5 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/checks/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckChoice"];
+                };
+            };
+            responses: {
+                /** @description Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CheckAnswer"];
+                    };
+                };
+                /** @description No such option */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such check */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/widget-card/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The widget setup card on Review home stays closed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
                     };
                 };
             };
@@ -2421,7 +2632,19 @@ export interface components {
             error: "deck_generating";
         };
         Round: {
+            items: components["schemas"]["RoundItem"][];
+            canLearnMore: boolean;
             cards: components["schemas"]["ReviewCard"][];
+        };
+        RoundItem: {
+            /** @enum {string} */
+            kind: "card";
+            card: components["schemas"]["ReviewCard"];
+        } | {
+            /** @enum {string} */
+            kind: "check";
+            check: components["schemas"]["QuickCheck"];
+            card: components["schemas"]["ReviewCard"];
         };
         ReviewCard: {
             id: string;
@@ -2438,6 +2661,18 @@ export interface components {
             voiceUrl?: string | null;
             lookOnly?: boolean;
         };
+        QuickCheck: {
+            id: string;
+            cardId: string;
+            /** @enum {string} */
+            type: "gap" | "meaning";
+            prompt: string;
+            word?: string;
+            options: string[];
+            answer: number;
+            /** @enum {string} */
+            optionsIn: "native" | "target";
+        };
         HardWords: {
             words: {
                 word: string;
@@ -2451,6 +2686,11 @@ export interface components {
             hard: boolean;
             backInDays: number | null;
             again: boolean;
+            replacement?: {
+                id: string;
+                deckId: string;
+                word: string;
+            };
         };
         NotDue: {
             /** @enum {string} */
@@ -2458,6 +2698,7 @@ export interface components {
         };
         Undone: {
             card: components["schemas"]["ReviewCard"];
+            check?: components["schemas"]["QuickCheck"];
         };
         NothingToUndo: {
             /** @enum {string} */
@@ -2470,13 +2711,16 @@ export interface components {
             today: {
                 words: number;
                 minutes: number;
-                easy: number;
+                gotIt: number;
                 hard: number;
+                tooEasy: number;
+                easy: number;
                 known: number;
                 stages: number[];
             };
         };
         ReviewRules: {
+            gotItBackInDays: number[];
             easyBackInDays: number[];
         };
         UseItResult: {
@@ -2504,6 +2748,26 @@ export interface components {
         AskFailed: {
             /** @enum {string} */
             error: "ask_failed";
+        };
+        ReviewHome: {
+            newCount: number;
+            dueCount: number;
+            fromDeckTitle?: string;
+            widgetCardOpen: boolean;
+        };
+        MoreWords: {
+            /**
+             * @default 5
+             * @enum {number}
+             */
+            count: 5;
+        };
+        CheckAnswer: {
+            correct?: boolean;
+            stage: number;
+        };
+        CheckChoice: {
+            choice: number | null;
         };
         Transcript: {
             text: string;

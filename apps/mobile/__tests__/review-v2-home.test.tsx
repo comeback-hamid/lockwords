@@ -13,7 +13,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), fetchSummary: jest.fn(), learnMore: jest.fn(), closeWidgetCard: jest.fn(), swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchReviewRules: jest.fn(async () => ({ easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), fetchSummary: jest.fn(), learnMore: jest.fn(), closeWidgetCard: jest.fn(), swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
@@ -21,9 +21,12 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 const mockApi = jest.mocked(api);
 const card = (i: number): ReviewCard => ({ id: `c${i}`, deckId: 'd1', deckTopic: 'Your job interview', word: `w${i}`, translation: 't', example: 'e', exampleTranslation: 'et', stage: 0, canUseIt: true });
-const round = (n: number, canLearnMore = false): Round => ({ items: Array.from({ length: n }, (_, i) => ({ kind: 'card' as const, card: card(i) })), canLearnMore });
+const round = (n: number, canLearnMore = false): Round => {
+  const cards = Array.from({ length: n }, (_, i) => card(i));
+  return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore, cards };
+};
 const home = (over: Partial<ReviewHome> = {}): ReviewHome => ({ newCount: 10, dueCount: 4, fromDeckTitle: 'Your job interview', widgetCardOpen: false, ...over });
-const summary = (today: Partial<ReviewSummary['today']> = {}): ReviewSummary => ({ day: '2026-12-02', name: 'Maya', streakDays: 1, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, stages: [], ...today } });
+const summary = (today: Partial<ReviewSummary['today']> = {}): ReviewSummary => ({ day: '2026-12-02', name: 'Maya', streakDays: 1, today: { words: 0, minutes: 0, gotIt: 0, tooEasy: 0, easy: 0, hard: 0, known: 0, stages: [], ...today } });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -57,7 +60,7 @@ test('only new words, only reviews, and one new word', async () => {
   await waitFor(() => expect(screen.getByRole('header', { name: '10 new words' })).toBeOnTheScreen());
   await first.unmount();
 
-  mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, fromDeckTitle: null }));
+  mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 4, widgetCardOpen: false });
   const second = await render(<ReviewScreen />);
   await waitFor(() => expect(screen.getByRole('header', { name: '4 to review' })).toBeOnTheScreen());
   expect(screen.queryByText(/^From/)).toBeNull();
@@ -120,7 +123,7 @@ describe('all done (A9)', () => {
   beforeEach(() => {
     mockApi.fetchRoundItems.mockResolvedValue(round(0, true));
     mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0 }));
-    mockApi.fetchSummary.mockResolvedValue(summary({ words: 20, minutes: 9, easy: 12, hard: 5, known: 3, stages: [2, 2, 1] }));
+    mockApi.fetchSummary.mockResolvedValue(summary({ words: 20, minutes: 9, gotIt: 12, tooEasy: 3, easy: 12, hard: 5, known: 3, stages: [2, 2, 1] }));
   });
 
   test('the counts say Got it, Hard, Too easy', async () => {
@@ -134,8 +137,8 @@ describe('all done (A9)', () => {
     expect(screen.queryByText('KNOW IT')).toBeNull();
   });
 
-  test('the V2 names of the counts (gotIt, tooEasy) win over the V1 names', async () => {
-    mockApi.fetchSummary.mockResolvedValue(summary({ words: 9, minutes: 4, easy: 0, known: 0, hard: 1, gotIt: 6, tooEasy: 2 } as never));
+  test('the counts are the server’s gotIt and tooEasy, not the V1 names', async () => {
+    mockApi.fetchSummary.mockResolvedValue(summary({ words: 9, minutes: 4, easy: 0, known: 0, hard: 1, gotIt: 6, tooEasy: 2 }));
     await render(<ReviewScreen />);
     await waitFor(() => expect(screen.getByLabelText('6 got it, 1 hard, 2 too easy')).toBeOnTheScreen());
   });

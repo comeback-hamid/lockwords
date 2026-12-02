@@ -88,6 +88,6 @@ test('undo gives the card back with its Use it flag; ask never changes the card'
   expect(await (await call('/v1/review/undo', 'POST')).json()).toMatchObject({ card: { id: a!.id, canUseIt: true } });
   const res = await call(`/v1/cards/${a!.id}/ask`, 'POST', { question: 'Why?' });
   expect(res.status).toBe(200);
-  expect(await eventsOf(a!.id)).toEqual(['known']); // the undone swipe row stays (marked undone); ask adds none
+  expect(await eventsOf(a!.id)).toEqual(['too_easy']); // V2: the V1 name `known` is saved as too_easy // the undone swipe row stays (marked undone); ask adds none
   expect((await db.execute(sql`select stage, known from cards where id = ${a!.id}`)).rows[0]).toEqual({ stage: 0, known: false });
 });

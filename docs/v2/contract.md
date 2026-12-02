@@ -115,17 +115,26 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `DELETE /v1/cards/{id}` works in both states.
 
 ## 5. Review
+**Built by B2** (`apps/server/src/review/`). The lines marked **(B2)** are details the first text left open or changed.
+
 `GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "fromDeckTitle?": "Your job interview", "widgetCardOpen": true }`
+- `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits.
+- **(B2)** The server does not know whether the widget is set up. `widgetCardOpen` is true until `POST /v1/widget-card/close`. The app calls close when the learner closes the card **or** when it sees the widget is set up.
 
 `GET /v1/review` → `Round`
 ```json
-{ "items": [ RoundItem ], "canLearnMore": false }
+{ "items": [ RoundItem ], "canLearnMore": false, "cards": [ ReviewCard ] }
 ```
 `RoundItem` is one of:
 ```json
 { "kind": "card", "card": ReviewCard }
-{ "kind": "check", "check": QuickCheck }
+{ "kind": "check", "check": QuickCheck, "card": ReviewCard }
 ```
+- **(B2)** A check item also carries its word's `card`: after a skip the app shows that card as a normal card (the server gives it as a card too the next time the round is read).
+- **(B2)** `cards` is the V1 field (the card of every item, each once). It stays until stream D is merged, then it goes.
+- `canLearnMore`: a prepared new word waits beyond today's number. Show "Learn 5 more words" after the round when it is true.
+- `?deckId=` and `?first=` work as in V1. The card asked for with `first` always comes as a card, never as a check.
+
 `QuickCheck`
 ```json
 {
@@ -138,17 +147,30 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "optionsIn": "native | target"
 }
 ```
-- `gap`: 2 options, no picture, the word is not shown. `meaning`: 3 options; in the learner's language up to B1, in the learned language from B2.
-- A round holds the words due today, then today's new words (`wordsPerDay`). At most 1 quick check in every 5 items, only for a word the learner marked Got it the last time. The onboarding round has exactly 2.
+- `gap`: 2 options, no picture, the word is not shown (`word` is left out; `prompt` is the sentence). `meaning`: 3 options, `prompt` and `word` are the word; options in the learner's language up to B1, in the learned language from B2.
+- A round holds the words due today (oldest due first), then today's new words.
+- **New words per day:** the learner's `wordsPerDay` plus what "5 more" added today, less the new words already started today. They are taken in plan order: single-word decks first, then the plan's decks. When a deck has no new word left, the next deck goes on by itself. **(B2)** A plan deck that is still being prepared stops the list there for that minute. A new word beyond today's number cannot be swiped (`409 not_due`).
+- **Quick checks:** at most 1 in every 5 items (a check needs 4 other items before it), in place of its card, only for a due word whose last review was a Got it swipe, never twice a day for one word. **(B2)** Type by level: pick the meaning at stage 1 and 2, fill the gap from stage 3; a word that has only one of the two gets that one.
+- **The first round** (the learner never reviewed before): exactly 2 checks, as **extra** items: a `meaning` check right after the 3rd card about the 2nd word, and a `gap` check after the 7th card (or the last one, with 5 words a day) about the word before it. **(B2)** An answer to these two never changes a level: their word was swiped a moment ago, and a word moves once a day.
 
-`POST /v1/cards/{id}/swipe` `{ "direction": "hard | got_it | too_easy" }` → `SwipeResult`
-- `too_easy`: the word leaves the deck. `SwipeResult.replacement?` is the spare word that took its place (a `ReviewCard`, new, shown later in the plan order, not in this round).
-- V1 names `easy` and `known` are accepted until the app streams are merged.
+`POST /v1/cards/{id}/swipe` `{ "direction": "hard | got_it | too_easy" }` → `SwipeResult` (`id`, `stage`, `known`, `hard`, `backInDays`, `again`, `replacement?`)
+- `got_it`: up one stage; a brand-new card goes to stage 2. `hard`: stage 1, back tomorrow, on the lock screen.
+- `too_easy`: the word leaves the deck (`known: true`). It is not learned, not counted, and can be restored (`POST /v1/cards/{id}/restore`). It does not use up one of today's new words.
+- **(B2)** `replacement?` is `{ "id", "deckId", "word" }`, **not a full `ReviewCard`**: the spare word's card (meaning, example, picture, quick checks, sound) is made in the background, in a few seconds. It is a new card at the end of its deck and comes into a later round when its turn comes. Left out when the deck has no spare left (or is not a plan deck).
+- V1 names `easy` and `known` are accepted until the app streams are merged. They are saved as `got_it` and `too_easy`.
 
 `POST /v1/checks/{id}/answer` `{ "choice": 0 }` or `{ "choice": null }` (null = skipped) → `{ "correct?": true, "stage": 3 }`
-- Right: the word goes up one stage. Wrong: the same as Hard. Skipped: nothing changes, and the word comes back as a normal card.
+- Right: the word goes up one stage. Wrong: the same as Hard. Skipped: nothing changes, there is no `correct`, and the word comes back as a normal card.
+- `stage` is the word's stage after the answer. A choice that is not an option → `400`. An unknown check → `404`.
+- **(B2)** A word that is not due, or was already swiped today, keeps its stage whatever the answer (`correct` is still sent).
 
-`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. `POST /v1/review/undo` stays as in V1 and also takes back a quick-check answer.
+`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. Only 5 is taken. When no prepared new word waits, the round comes back unchanged.
+
+`POST /v1/review/undo` → `{ "card": ReviewCard, "check?": QuickCheck }`. As in V1, and it also takes back a quick-check answer: then `check` is that check, to show again. Undoing a Too easy swipe also takes its spare word out of the deck again. A skipped check is not an action: undo then takes back the swipe before it.
+
+`GET /v1/review/summary` → `today` has `words`, `minutes`, `gotIt`, `hard`, `tooEasy`, `stages`. A right answer and a good sentence count as Got it, a wrong answer as Hard. **(B2)** `easy` and `known` (the V1 names, same numbers) stay until stream D is merged.
+
+`GET /v1/review/rules` → `{ "gotItBackInDays": [3, 3, 7, 14, 30, 30] }` by the card's stage now (0 to 5), for the stamp "GOT IT · BACK IN 3 DAYS". `easyBackInDays` is the V1 name.
 
 `POST /v1/widget-card/close` → 204. The widget setup card on Review home stays closed.
 

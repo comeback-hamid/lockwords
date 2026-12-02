@@ -1,22 +1,15 @@
-import type { ReviewCard } from '@/api/client';
+import type { components } from '@/api/schema';
 
-// The V2 review shapes of docs/v2/contract.md, section 5.
-// TODO(B2): these come from the server's OpenAPI file once stream B2's routes are in `v2` (`npm run api:gen`).
-export type QuickCheck = {
-  id: string;
-  cardId: string;
-  type: 'gap' | 'meaning';
-  prompt: string;
-  word?: string | null;
-  options: string[];
-  answer: number;
-  optionsIn: 'native' | 'target';
-};
-// A check item carries its word's card too: after a skip that card is shown as a normal card.
-export type RoundItem = { kind: 'card'; card: ReviewCard } | { kind: 'check'; check: QuickCheck; card?: ReviewCard };
-export type Round = { items: RoundItem[]; canLearnMore: boolean };
-export type ReviewHome = { newCount: number; dueCount: number; fromDeckTitle?: string | null; widgetCardOpen: boolean };
-export type CheckResult = { correct?: boolean | null; stage: number };
+// The V2 review shapes (docs/v2/contract.md, section 5), from the server's OpenAPI file.
+type ReviewCard = components['schemas']['ReviewCard'];
+export type QuickCheck = components['schemas']['QuickCheck'];
+// A round's item: a word card, or a quick check. A check carries its word's card too: after a skip that card is
+// shown as a normal card.
+export type RoundItem = components['schemas']['RoundItem'];
+export type CheckItem = Extract<RoundItem, { kind: 'check' }>;
+export type Round = components['schemas']['Round'];
+export type ReviewHome = components['schemas']['ReviewHome'];
+export type CheckResult = components['schemas']['CheckAnswer'];
 
 // One name per item of a round: a card and a check of the same word are two items.
 export const itemId = (item: RoundItem) => (item.kind === 'card' ? item.card.id : `check:${item.check.id}`);

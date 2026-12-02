@@ -22,7 +22,8 @@ const card = (i: number, word: string): ReviewCard => ({ id: `c${i}`, deckId: 'd
 const asCard = (c: ReviewCard): RoundItem => ({ kind: 'card', card: c });
 const gap: QuickCheck = { id: 'q1', cardId: 'c9', type: 'gap', prompt: 'I will ______ with the client after the meeting.', options: ['follow up', 'give up'], answer: 0, optionsIn: 'target' };
 const meaning: QuickCheck = { id: 'q2', cardId: 'c8', type: 'meaning', prompt: 'What does it mean?', word: 'deadline', options: ['fecha límite', 'reunión', 'sueldo'], answer: 0, optionsIn: 'native' };
-const asCheck = (check: QuickCheck): RoundItem => ({ kind: 'check', check });
+// A check item carries its word's card (for a skip).
+const asCheck = (check: QuickCheck, word = 'follow up'): RoundItem => ({ kind: 'check', check, card: card(9, word) });
 const saved = (over: object = {}) => ({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false, ...over });
 const hidden = { includeHiddenElements: true };
 const next = (text: string) => waitFor(() => expect(screen.getByText(text)).toBeOnTheScreen(), { timeout: 3000 });
@@ -31,7 +32,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetReviewRules();
   resetSaves();
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue(saved());
   mockApi.answerCheck.mockResolvedValue({ correct: true, stage: 3 });
 });
@@ -63,8 +64,8 @@ describe('swipes', () => {
     expect(screen.queryByText('WON’T SHOW AGAIN', hidden)).toBeNull();
   });
 
-  test('the days on GOT IT come from the V2 field gotItBackInDays when the server sends it', async () => {
-    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [5, 3, 7, 14, 30, 30] } as never);
+  test('the days on GOT IT come from the server’s gotItBackInDays', async () => {
+    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [5, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
     await render(<RoundScreen />);
     await waitFor(() => expect(screen.getByText('BACK IN 5 DAYS', hidden)).toBeTruthy());
   });
@@ -155,7 +156,7 @@ describe('quick checks', () => {
   });
 
   test('a skip: sent with no choice; the word takes its place as a normal card; Undo is not offered for it', async () => {
-    setRound([{ ...asCheck(gap), card: card(9, 'follow up') }, asCard(card(2, 'the bill'))]);
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     mockApi.answerCheck.mockResolvedValue({ stage: 2 });
     await render(<RoundScreen />);
     expect(screen.getByText('SKIP', hidden)).toBeTruthy();
@@ -170,7 +171,7 @@ describe('quick checks', () => {
   });
 
   test('a skipped check whose word was already swiped in this round (the first round) just leaves', async () => {
-    setRound([asCard(card(9, 'follow up')), { ...asCheck(gap), card: card(9, 'follow up') }, asCard(card(2, 'the bill'))]);
+    setRound([asCard(card(9, 'follow up')), asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await next('FILL THE GAP');

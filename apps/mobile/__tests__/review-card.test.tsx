@@ -31,7 +31,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetReviewRules();
   resetSaves();
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue(saved());
   setRound(three);
 });
@@ -162,7 +162,7 @@ describe('swipe', () => {
   });
 
   test('the days on the EASY label follow the card’s level; one day is singular', async () => {
-    mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [1, 3, 7, 14, 30, 30] });
+    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [1, 3, 7, 14, 30, 30], easyBackInDays: [1, 3, 7, 14, 30, 30] });
     setRound([card(1, 'la propina', { stage: 0 }), card(2, 'la cuenta', { stage: 3 })]);
     await render(<RoundScreen />);
     await waitFor(() => expect(screen.getByText('BACK IN 1 DAY', hidden)).toBeTruthy());
