@@ -320,7 +320,7 @@ test('a plan made before this rule gets its translations the next time it is rea
   texts = fixturePlanTexts;
   await db.execute(sql`update plans set texts_tried_at = null where user_id = ${sub}`); // a minute later
   let p = await json<Plan>(me('/v1/plan')); // reading starts the missing work, the answer does not wait
-  for (let i = 0; i < 40 && p.decks.some((d) => !d.titleTranslation); i++) {
+  for (let i = 0; i < 200 && p.decks.some((d) => !d.titleTranslation); i++) { // up to 10 s: the job is slow on a busy machine
     await new Promise((r) => setTimeout(r, 50));
     p = await json<Plan>(me('/v1/plan'));
   }
@@ -350,4 +350,4 @@ test('placing an own deck while deck names are saved never deadlocks (a V1 learn
     const results = await Promise.allSettled([plan.decks(sub), plan.saveTexts(sub, { sentenceNative: null, titles }), plan.decks(sub)]);
     expect(results.filter((r) => r.status === 'rejected').map((r) => String((r as PromiseRejectedResult).reason?.cause ?? (r as PromiseRejectedResult).reason))).toEqual([]);
   }
-});
+}, 60_000); // six plans in a row: slow on a busy machine (it hit the 5 s default once during a Maestro pass)
