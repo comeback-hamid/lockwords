@@ -6,7 +6,7 @@ Hamid decides **what** to build and what **done** means. Agents build, test and 
 ## Read first
 1. `docs/product.md`: what is decided (wins over every other doc except Figma).
 2. `docs/screens.md`: every Figma screen with a link. **Figma wins** over all docs.
-3. `docs/dev-guide.html`: the full way we build (stack, loop, tests, ship).
+3. `docs/short-guide.md`: the one-page rules. `docs/dev-guide.html` is the long background; the status of each of its promises is in `docs/roadmap.md`, "Dev guide status".
 4. `docs/roadmap.md`: what we build next.
 5. `docs/vocab-engine.md`: **the rule for every word we show.** How the word test picks words, how it scores what a learner knows, and how a deck picks words for a level. Read it before touching the word test, the estimate, or deck making. Never invent another method.
 6. `docs/parallel-work.md`: **how many sessions work at once.** Read it before you start, every session.
@@ -55,7 +55,7 @@ This is the only testing and approval rule. Hamid gets it on his phone first. Fu
 - **Figma and `docs/product.md` are the single source of truth** (Hamid, 2026-11-25). When Hamid changes a rule, the same PR changes `docs/product.md` (and the spec). When he changes a look, the same work changes the Figma file. Decide yourself which it is, and say in the PR what you changed. A pure bug fix (the code did not match them) needs no change there.
 - Keep `docs/roadmap.md` true, in every session: the PR that finishes, starts or drops work also updates its status rows, "Where we are", "Merged so far" and the "Last updated" line. Read it at the start of a session; if it is behind `git log`, fix it first.
 - Fix what you can now. `docs/tech-debt.md` is only for work blocked on Hamid (an account, a key, a design, a decision), and says which.
-- A skipped part is written in `tasks.md` as "Not done: <what>, <why>". No silent gaps.
+- A skipped part is written in `tasks.md` as "Not done: <what>, <why>". No silent gaps. Every delivery message ends with `Skipped:` (3 lines at most), and it also names planned features left out, starting with video 1. Until evals and tracing exist, an AI change says "Skipped: evals, tracing".
 - Better idea than this file or the dev guide? Tell Hamid what and why, then wait for his OK. Never change the plan quietly.
 - Skip every `picomatch` security warning (Hamid, 2026-11-17). The security check is `npm run audit`, which skips it; never run plain `npm audit` as a gate, and never "fix" it with `npm audit fix --force`. Any other high or critical warning still blocks.
 - Add a line to this file only when an agent makes the same mistake twice.
