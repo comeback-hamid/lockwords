@@ -157,6 +157,7 @@ export function reviewRoutes(deps: Deps) {
       // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
       // A spare word whose card was never made is tried again. The round waits for neither.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
+      void deps.planJobs?.openDeck(userId).catch(() => {}); // a round starts: pictures that failed are drawn again (src/plan/pictures.ts)
       void deps.spareJobs?.retry(userId).catch(() => {});
       return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
     })

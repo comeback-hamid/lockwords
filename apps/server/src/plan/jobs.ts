@@ -3,6 +3,7 @@ import type { PgBoss } from 'pg-boss';
 import { makePlan, type MakeDeps } from './make.js';
 import { beingPrepared, toPrepare } from './order.js';
 import { prepareDeck } from './prepare.js';
+import { retryDeckPictures, retryPictures } from './pictures.js';
 import { fillTexts } from './texts.js';
 
 // The plan's background work. Slow AI work is never a web request (apps/server/CLAUDE.md):
@@ -11,7 +12,9 @@ import { fillTexts } from './texts.js';
 //   often: a deck is claimed (skeleton → preparing) before any work, so two calls never prepare one deck twice.
 //   It also fills in the plan's texts in the learner's own language when some are missing (src/plan/texts.ts).
 export type PlanDeps = MakeDeps;
-export type PlanJobs = { start(userId: string): Promise<void>; keepPrepared(userId: string): Promise<void> };
+//   It also draws again the pictures of a deck whose picture sheet failed, when its wait is over (src/plan/pictures.ts).
+// - `openDeck`: the learner opens a deck or starts a round. The same picture retry, with the longer life of "open".
+export type PlanJobs = { start(userId: string): Promise<void>; keepPrepared(userId: string): Promise<void>; openDeck(userId: string, deckId?: string): Promise<void> };
 
 async function claimNext(deps: PlanDeps, userId: string): Promise<string[]> {
   const status = await deps.plan.status(userId);
@@ -27,22 +30,31 @@ export function inlinePlanJobs(deps: PlanDeps): PlanJobs {
   const keepPrepared = async (userId: string) => {
     for (const deckId of await claimNext(deps, userId)) await prepareDeck(deps, userId, deckId);
     await fillTexts(deps, userId).catch(() => false);
+    await retryPictures(deps, userId, 'auto');
   };
   return {
     async start(userId) {
       if (await makePlan(deps, userId)) await keepPrepared(userId);
     },
     keepPrepared,
+    openDeck: (userId, deckId) => retryPictures(deps, userId, 'open', deckId),
   };
 }
 
 const MAKE = 'make-plan';
 const PREPARE = 'prepare-deck';
+const PICTURES = 'deck-pictures-again';
 // Each worker takes one job at a time. A plan takes about a minute and a deck about as long, so a few learners can be served at once.
 const WORKERS = 4;
 
 // The real queue (pg-boss, in our Postgres).
-export async function createQueuedPlanJobs(boss: PgBoss, deps: PlanDeps): Promise<PlanJobs> {
+export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promise<PlanJobs> {
+  // Pictures that failed: the next try is a delayed job, so it comes by itself even when the learner is away.
+  // A job that is lost costs nothing: the next look at the plan does the same.
+  const deps: PlanDeps = {
+    ...given,
+    picturesLater: (deckId, afterMs) => void boss.send(PICTURES, { deckId }, { startAfter: Math.ceil(afterMs / 1000), retryLimit: 0, expireInSeconds: 300 }).catch(() => {}),
+  };
   const keepPrepared = async (userId: string) => {
     for (const deckId of await claimNext(deps, userId)) {
       // A job that cannot be queued must not leave the deck "preparing" for ever.
@@ -50,9 +62,15 @@ export async function createQueuedPlanJobs(boss: PgBoss, deps: PlanDeps): Promis
     }
     // One short call, and nobody waits for it: it needs no job of its own. A try that is lost is made on the next look.
     void fillTexts(deps, userId).catch(() => false);
+    // Nobody waits for the pictures either. A deck is claimed before any drawing, so two looks draw one sheet.
+    void retryPictures(deps, userId, 'auto');
   };
   await boss.createQueue(MAKE);
   await boss.createQueue(PREPARE);
+  await boss.createQueue(PICTURES);
+  await boss.work<{ deckId: string }>(PICTURES, { pollingIntervalSeconds: 2 }, async ([job]) => {
+    if (job) await retryDeckPictures(deps, job.data.deckId, 'auto').catch(() => false);
+  });
   for (let i = 0; i < WORKERS; i++) {
     await boss.work<{ userId: string }>(MAKE, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
       if (job && (await makePlan(deps, job.data.userId))) await keepPrepared(job.data.userId);
@@ -68,5 +86,6 @@ export async function createQueuedPlanJobs(boss: PgBoss, deps: PlanDeps): Promis
       await boss.send(MAKE, { userId }, { retryLimit: 1, expireInSeconds: 900 });
     },
     keepPrepared,
+    openDeck: async (userId, deckId) => void retryPictures(deps, userId, 'open', deckId),
   };
 }

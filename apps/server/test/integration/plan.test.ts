@@ -14,7 +14,7 @@ import { createLearnerPlanStore } from '../../src/db/plan.js';
 import { createProfilesStore } from '../../src/db/profiles.js';
 import { createUsersStore } from '../../src/db/users.js';
 import { loadEnv } from '../../src/env.js';
-import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureSheetMaker, type SheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
 import { fixturePlanTexts, type PlanTexts } from '../../src/llm/plan-texts.js';
 import { fixturePlanTailor, type PlanTailor } from '../../src/llm/tailor-plan.js';
@@ -35,10 +35,13 @@ writeFileSync(`${dir}/en-b2-c1-work.json`, JSON.stringify(makeTemplate('en-b2-c1
 let tailor: PlanTailor = fixturePlanTailor;
 let contentMaker: CardContentMaker = fixtureContentMaker;
 let texts: PlanTexts = fixturePlanTexts;
+const goodSheets = fixtureSheetMaker();
+let sheetMaker: SheetMaker = goodSheets;
+const later: { deckId: string; afterMs: number }[] = []; // the next picture tries the jobs were asked to plan
 const plan = createLearnerPlanStore(db);
 const pictures = createPicturesStore(db);
 const deps: PlanDeps = {
-  plan, pictures, sheetMaker: fixtureSheetMaker(), templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker,
+  plan, pictures, sheetMaker: { sheet: (...a) => sheetMaker.sheet(...a) }, picturesLater: (deckId, afterMs) => void later.push({ deckId, afterMs }), templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker,
   tailor: { tailor: (i) => tailor.tailor(i), skeleton: (i) => tailor.skeleton(i) },
   contentMaker: { content: (...a) => contentMaker.content(...a) },
   texts: { translate: (i) => texts.translate(i) },
@@ -350,4 +353,80 @@ test('placing an own deck while deck names are saved never deadlocks (a V1 learn
     const results = await Promise.allSettled([plan.decks(sub), plan.saveTexts(sub, { sentenceNative: null, titles }), plan.decks(sub)]);
     expect(results.filter((r) => r.status === 'rejected').map((r) => String((r as PromiseRejectedResult).reason?.cause ?? (r as PromiseRejectedResult).reason))).toEqual([]);
   }
+});
+
+// docs/product.md 7.7 "Limits": the pictures of a deck that failed are drawn again by themselves.
+test('the picture sheet of the first deck fails: the plan is ready all the same, and the pictures are drawn again later, with growing waits and an end', async () => {
+  let calls = 0;
+  sheetMaker = { sheet: async () => (calls++, Promise.reject(new Error('image model answered 429'))) };
+  const { sub, me } = await learner({}, null);
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  const first = (await json<Plan>(me('/v1/plan'))).decks[0]!;
+  expect(first).toMatchObject({ state: 'ready' }); // a deck never waits for its pictures
+  expect(first).not.toHaveProperty('pictureUrl');
+  const row = async () => (await db.execute(sql`select pictures_status, pictures_tries, (select count(*)::int from cards c where c.deck_id = d.id and c.picture_id is not null) as drawn from decks d where id = ${first.id}`)).rows[0];
+  expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 1, drawn: 0 });
+  expect(later.filter((l) => l.deckId === first.id)).toEqual([{ deckId: first.id, afterMs: 60_000 }]); // the next try is planned for a minute later
+  const settle = async (want: number) => {
+    for (let i = 0; i < 60 && calls < want; i++) await new Promise((r) => setTimeout(r, 25));
+    await new Promise((r) => setTimeout(r, 150)); // let the run close
+  };
+  const ago = (minutes: number, tries?: number) => db.execute(sql`update decks set pictures_tried_at = now() - make_interval(mins => ${minutes}), pictures_tries = coalesce(${tries ?? null}, pictures_tries) where user_id = ${sub} and pictures_status = 'failed'`);
+
+  // Looking at the plan right away draws nothing: the first wait is a minute.
+  const before = calls;
+  await me('/v1/plan');
+  await settle(before);
+  expect(calls).toBe(before);
+
+  // A minute later the model still fails: one more run for each failed deck (two calls: a fast failure is tried twice), the next wait is 5 minutes.
+  await ago(2);
+  await me('/v1/plan');
+  await settle(before + 6);
+  expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 2, drawn: 0 });
+  expect(later.filter((l) => l.deckId === first.id).at(-1)).toEqual({ deckId: first.id, afterMs: 5 * 60_000 });
+  await ago(2); // only 2 of the 5 minutes
+  const mid = calls;
+  await me('/v1/plan');
+  await settle(mid);
+  expect(calls).toBe(mid);
+
+  // After 4 runs it is no longer tried by itself: only when the learner opens the deck, at most once an hour.
+  await ago(120, 4);
+  await me('/v1/plan');
+  await me('/v1/review/home');
+  await settle(mid);
+  expect(calls).toBe(mid);
+  expect((await me(`/v1/decks/${first.id}`)).status).toBe(200);
+  await settle(mid + 2);
+  expect(calls).toBe(mid + 2);
+  expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 5, drawn: 0 });
+  await me(`/v1/decks/${first.id}`); // again within the hour: nothing
+  await settle(mid + 2);
+  expect(calls).toBe(mid + 2);
+
+  // The model works again: the next open draws every picture, and the deck page has them.
+  sheetMaker = goodSheets;
+  await ago(61);
+  await me(`/v1/decks/${first.id}`);
+  for (let i = 0; i < 80 && (await row())!.pictures_status !== 'ready'; i++) await new Promise((r) => setTimeout(r, 50));
+  expect(await row()).toEqual({ pictures_status: 'ready', pictures_tries: 6, drawn: 20 });
+  expect((await json<Plan>(me('/v1/plan'))).decks[0]!.pictureUrl).toMatch(/\/pictures\//);
+
+  // 8 runs and still nothing: it stops for good.
+  sheetMaker = { sheet: async () => (calls++, Promise.reject(new Error('down'))) };
+  await db.execute(sql`update decks set pictures_status = 'failed', pictures_tries = 8, pictures_tried_at = now() - interval '1 day' where id = ${first.id}`);
+  const end = calls;
+  await me(`/v1/decks/${first.id}`);
+  await me('/v1/plan');
+  await settle(end);
+  expect(calls).toBe(end);
+
+  // A run that died (the server stopped while drawing) left "making": after 15 minutes it is taken again.
+  sheetMaker = goodSheets;
+  await db.execute(sql`update cards set picture_id = null where deck_id = ${first.id}`);
+  await db.execute(sql`update decks set pictures_status = 'making', pictures_tries = 1, pictures_tried_at = now() - interval '20 minutes' where id = ${first.id}`);
+  await me('/v1/plan');
+  for (let i = 0; i < 80 && (await row())!.pictures_status !== 'ready'; i++) await new Promise((r) => setTimeout(r, 50));
+  expect(await row()).toEqual({ pictures_status: 'ready', pictures_tries: 2, drawn: 20 });
 });

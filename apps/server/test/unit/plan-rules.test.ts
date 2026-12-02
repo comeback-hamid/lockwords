@@ -6,6 +6,7 @@ import { expect, test } from 'vitest';
 import { checkSkeleton } from '../../src/plan/check.js';
 import { fallbackSentence, optionsIn } from '../../src/plan/learner.js';
 import { checkOrder, deckInUse, goalWords, listed, placeAfterInUse, randomTitles, toPrepare, type PlanRow } from '../../src/plan/order.js';
+import { PICTURE_TRIES, picturesWait } from '../../src/plan/pictures.js';
 import { journey, levelCode, readTemplates, templateIds, type SkeletonDeck } from '../../src/plan/template.js';
 import { makeTemplate } from '../fixtures/plan.js';
 
@@ -127,4 +128,16 @@ test('the goal of the band: the words of the plan, to the nearest 50, never unde
   expect(goalWords(574, 574)).toBe(574); // every word learned: the bar is full, never "574 of 550"
   expect(goalWords(20, 0)).toBe(20); // a tiny plan is not rounded down to nothing
   expect(goalWords(0, 0)).toBe(1000); // the plan is still being made
+});
+
+// docs/product.md 7.7 "Limits": a deck whose pictures failed is drawn again, a few times, never in a loop.
+test('pictures that failed: tried again after 1, 5 and 30 minutes by itself, then once an hour only when the learner opens the deck, 8 runs at most', () => {
+  const min = 60_000;
+  expect([1, 2, 3].map((runs) => picturesWait(runs, 'auto'))).toEqual([1 * min, 5 * min, 30 * min]);
+  expect(picturesWait(4, 'auto')).toBeNull(); // by itself: over
+  expect([1, 2, 3].map((runs) => picturesWait(runs, 'open'))).toEqual([1 * min, 5 * min, 30 * min]);
+  expect([4, 5, 6, 7].map((runs) => picturesWait(runs, 'open'))).toEqual(Array(4).fill(60 * min));
+  expect(picturesWait(PICTURE_TRIES, 'open')).toBeNull();
+  expect(PICTURE_TRIES).toBe(8);
+  expect(picturesWait(0, 'auto')).toBe(0); // a deck from before this rule: never counted, so due now
 });

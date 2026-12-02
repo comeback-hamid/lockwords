@@ -4,6 +4,7 @@ import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
 import type { Learner } from '../plan/learner.js';
 import { placeAfterInUse, type PlanRow } from '../plan/order.js';
+import { PICTURE_TRIES, picturesWait, STALE_PICTURES_MS, type PictureTrigger } from '../plan/pictures.js';
 import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
 import { voicePath } from '../voice/store.js';
@@ -45,6 +46,12 @@ export type LearnerPlanStore = {
   words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
   saveWords(deckId: string, content: (CardContent & { cardId: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean): Promise<void>;
   finish(deckId: string): Promise<void>; // preparing → ready
+  // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
+  // for too long). `claimPictures`: failed → making, true only for the one caller that moved it and only when the
+  // wait after the last run is over. `picturesState`: how the last run ended.
+  failedPictures(userId: string): Promise<string[]>;
+  claimPictures(deckId: string, by: PictureTrigger): Promise<boolean>;
+  picturesState(deckId: string): Promise<{ status: string; tries: number } | null>;
   card(userId: string, id: string): Promise<PlanCardBack | 'not_ready' | null>;
 };
 
@@ -202,8 +209,36 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
         const ids = content.map((c) => c.cardId);
         if (ids.length) await tx.delete(quickChecks).where(inArray(quickChecks.cardId, ids));
         if (checks.length) await tx.insert(quickChecks).values(checks);
-        if (pictures) await tx.update(decks).set({ picturesStatus: 'making' }).where(eq(decks.id, deckId));
+        if (pictures) await tx.update(decks).set({ picturesStatus: 'making', picturesTries: 1, picturesTriedAt: clock() }).where(eq(decks.id, deckId));
       });
+    },
+    async failedPictures(userId) {
+      const stale = new Date(clock().getTime() - STALE_PICTURES_MS);
+      const rows = await db
+        .select({ id: decks.id })
+        .from(decks)
+        .where(and(live(userId), sql`${decks.kind} <> 'random'`, lt(decks.picturesTries, PICTURE_TRIES), or(eq(decks.picturesStatus, 'failed'), and(eq(decks.picturesStatus, 'making'), lt(decks.picturesTriedAt, stale)))));
+      return rows.map((r) => r.id);
+    },
+    async claimPictures(deckId, by) {
+      const now = clock();
+      const [d] = await db.select({ status: decks.picturesStatus, tries: decks.picturesTries, triedAt: decks.picturesTriedAt }).from(decks).where(and(eq(decks.id, deckId), isNull(decks.removedAt)));
+      if (!d) return false;
+      const since = d.triedAt ? now.getTime() - d.triedAt.getTime() : Infinity;
+      // A run that died is taken after STALE_PICTURES_MS; a failed one after its wait (longer each time, and an end).
+      const wait = d.status === 'making' ? (d.tries < PICTURE_TRIES && d.triedAt ? STALE_PICTURES_MS : null) : d.status === 'failed' ? picturesWait(d.tries, by) : null;
+      if (wait == null || since < wait) return false;
+      // Only the caller who still sees the same run moves it, so two looks at once draw one sheet.
+      const moved = await db
+        .update(decks)
+        .set({ picturesStatus: 'making', picturesTries: d.tries + 1, picturesTriedAt: now })
+        .where(and(eq(decks.id, deckId), eq(decks.picturesStatus, d.status), eq(decks.picturesTries, d.tries)))
+        .returning({ id: decks.id });
+      return moved.length > 0;
+    },
+    async picturesState(deckId) {
+      const [d] = await db.select({ status: decks.picturesStatus, tries: decks.picturesTries }).from(decks).where(eq(decks.id, deckId));
+      return d ?? null;
     },
     async finish(deckId) {
       // Ready for V1 readers too (the round reads status).
