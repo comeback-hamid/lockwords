@@ -19,6 +19,20 @@ export const SkeletonDeckSchema = z.object({
   items: z.array(ItemSchema),
   spares: z.array(SpareSchema).nullish(),
 });
+// A deck in a model's answer (tailoring, a plan for a language with no template, a plan change). Forgiving: one bad
+// word (too long, empty, not text) is left out and a side text that is too long is dropped, so one slip never costs the
+// learner the whole answer (code review 2026-12-02, I1). The deck's checks (plan/check.ts) still judge what is left.
+// Template files use the strict SkeletonDeckSchema above.
+const kept = <T extends z.ZodType>(schema: T) => z.array(z.unknown()).transform((all) => all.flatMap((x) => { const r = schema.safeParse(x); return r.success ? [r.data as z.output<T>] : []; }));
+export const ModelDeckSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  titleTranslation: z.string().trim().min(1).max(240).nullish().catch(null),
+  situation: z.string().trim().max(300).nullish().catch(null),
+  items: kept(ItemSchema),
+  spares: kept(SpareSchema).nullish().catch(null),
+});
+export const modelItems = () => kept(ItemSchema);
+export const modelSpares = () => kept(SpareSchema);
 export const TemplateSchema = z.object({ id: z.string(), learning: z.string(), from: z.string(), to: z.string(), focus: z.string().nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
 export type SkeletonItem = z.infer<typeof ItemSchema>;
 export type SkeletonDeck = { title: string; titleTranslation?: string | null; situation?: string | null; items: SkeletonItem[]; spares?: z.infer<typeof SpareSchema>[] | null };
