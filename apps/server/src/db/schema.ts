@@ -1,4 +1,4 @@
-import { boolean, customType, date, index, integer, jsonb, pgTable, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
@@ -7,6 +7,7 @@ const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 export const users = pgTable('users', {
   id: uuid('id').primaryKey(), // = Supabase user id (token "sub")
   isGuest: boolean('is_guest').notNull(),
+  widgetCardClosedAt: timestamp('widget_card_closed_at', { withTimezone: true }), // V2: set = the widget setup card on Review home stays closed
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -84,6 +85,7 @@ export const cards = pgTable('cards', {
   // V2 plan: a skeleton card has only its word (translation and example are ''), until its deck is prepared.
   kind: text('kind'), // 'word' | 'phrase' | 'phrasal_verb' | 'collocation' | 'idiom'
   band: text('band'), // 'easy' | 'at_level' | 'stretch'
+  replacesCardId: uuid('replaces_card_id'), // V2: this card is a spare word that took the place of that "Too easy" card (src/review/store.ts)
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -217,7 +219,7 @@ export const reviewEvents = pgTable(
     cardId: uuid('card_id')
       .notNull()
       .references(() => cards.id),
-    kind: text('kind').notNull(), // 'easy' | 'hard' | 'known' | 'use_it'
+    kind: text('kind').notNull(), // V2: 'got_it' | 'hard' | 'too_easy' | 'use_it' | 'check_right' | 'check_wrong'; rows before V2: 'easy' | 'known'
     reviewDay: date('review_day').notNull(), // the learner's review day (starts 04:00 on their clock), "YYYY-MM-DD"
     before: jsonb('before').$type<ReviewEventState>().notNull(),
     after: jsonb('after').$type<ReviewEventState>().notNull(),
@@ -256,4 +258,19 @@ export const quickChecks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('quick_checks_card').on(t.cardId)],
+);
+
+// V2 review (src/review/): what belongs to one learner's review day. extraNew: new words added with "Learn 5 more".
+// checked: the words whose quick check was answered or skipped that day (they come back as normal cards).
+export const reviewDays = pgTable(
+  'review_days',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    reviewDay: date('review_day').notNull(),
+    extraNew: integer('extra_new').notNull().default(0),
+    checked: jsonb('checked').$type<string[]>().notNull().default([]),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );

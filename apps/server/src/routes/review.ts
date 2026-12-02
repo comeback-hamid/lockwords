@@ -1,16 +1,15 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import type { Context } from 'hono';
-import { imageUrl, publicOrigin } from './pictures.js';
-import { voiceUrl } from '../voice/routes.js';
 
-import type { CardsStore, ReviewCard, WidgetStore } from '../app.js';
+import type { CardsStore, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
-import { applySwipe, canSwipe, canUseIt } from '../review/srs.js';
+import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, roundOut, RoundSchema } from '../review/shapes.js';
+import type { SpareJobs } from '../review/spare.js';
+import { applySwipe, canSwipe, direction as swipeDirection } from '../review/srs.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
@@ -25,20 +24,27 @@ const NothingToUndo = error('nothing_to_undo', 'NothingToUndo');
 const unauthorized = { 401: json(UnauthorizedSchema, 'No valid login token') };
 const security = [{ bearer: [] }];
 const idParam = z.object({ id: z.string() });
-const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
-export const ReviewCardSchema = z
-  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
-  .openapi('ReviewCard');
+export { ReviewCardSchema };
 const SwipeResultSchema = z
-  .object({ id: z.string(), stage: z.number().int(), known: z.boolean(), hard: z.boolean(), backInDays: z.number().int().nullable(), again: z.boolean() })
+  .object({
+    id: z.string(),
+    stage: z.number().int(),
+    known: z.boolean(), // true after Too easy: the word left its deck
+    hard: z.boolean(),
+    backInDays: z.number().int().nullable(),
+    again: z.boolean(),
+    // Too easy only: the spare word that took the place, as a new card at the end of the deck. Its card is being made
+    // in the background; it comes into a later round when it is ready. Left out when the deck has no spare word.
+    replacement: z.object({ id: z.string(), deckId: z.string(), word: z.string() }).optional(),
+  })
   .openapi('SwipeResult');
 const UseItResultSchema = z
   .object({ good: z.boolean(), lines: z.array(z.string()), translations: z.array(z.string()).optional(), followUp: z.string().nullable(), movedUp: z.boolean(), stage: z.number().int() })
   .openapi('UseItResult');
 const AskFailed = error('ask_failed', 'AskFailed');
 
-const getReview = createRoute({ method: 'get', path: '/review', security, request: { query: z.object({ deckId: z.string().optional(), first: z.string().optional() }) }, responses: { 200: json(z.object({ cards: z.array(ReviewCardSchema) }).openapi('Round'), "Today's cards"), ...unauthorized } });
+const getReview = createRoute({ method: 'get', path: '/review', security, request: { query: z.object({ deckId: z.string().optional(), first: z.string().optional() }) }, responses: { 200: json(RoundSchema, "Today's round"), ...unauthorized } });
 const getHardWords = createRoute({
   method: 'get',
   path: '/hard-words',
@@ -49,7 +55,7 @@ const postSwipe = createRoute({
   method: 'post',
   path: '/cards/{id}/swipe',
   security,
-  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ direction: z.enum(['easy', 'hard', 'known']) }) } } } },
+  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ direction: z.enum(['got_it', 'hard', 'too_easy', 'easy', 'known']) }) } } } },
   responses: {
     200: json(SwipeResultSchema, 'The card after the swipe'),
     400: json(BadRequest, 'The request is not valid'),
@@ -62,21 +68,22 @@ const postUndo = createRoute({
   method: 'post',
   path: '/review/undo',
   security,
-  responses: { 200: json(z.object({ card: ReviewCardSchema }).openapi('Undone'), 'The card as it was before the swipe'), 409: json(NothingToUndo, 'No swipe to take back'), ...unauthorized },
+  responses: { 200: json(z.object({ card: ReviewCardSchema, check: QuickCheckSchema.optional() }).openapi('Undone'), 'The card as it was before the swipe or the answer; `check` when a quick-check answer was taken back'), 409: json(NothingToUndo, 'No swipe to take back'), ...unauthorized },
 });
 const SummarySchema = z
   .object({
     day: z.string(), // today's review day, so the app can remember "streak card shown today"
     name: z.string().nullable(),
     streakDays: z.number().int(),
-    today: z.object({ words: z.number().int(), minutes: z.number().int(), easy: z.number().int(), hard: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()) }),
+    // gotIt, hard, tooEasy: each word counts once, by its last swipe or answer today. easy and known are the V1 names of gotIt and tooEasy.
+    today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()) }),
   })
   .openapi('ReviewSummary');
 const getSummary = createRoute({ method: 'get', path: '/review/summary', security, responses: { 200: json(SummarySchema, 'The streak and what was done today'), ...unauthorized } });
-// The Easy label on a card says "BACK IN N DAYS" while the finger still moves, before the swipe is saved.
+// The Got it label on a card says "BACK IN N DAYS" while the finger still moves, before the swipe is saved.
 // The app reads the numbers here; it never works them out itself.
-const RulesSchema = z.object({ easyBackInDays: z.array(z.number().int()) }).openapi('ReviewRules'); // by the card's stage now: 0 (new) … 5
-const getRules = createRoute({ method: 'get', path: '/review/rules', security, responses: { 200: json(RulesSchema, 'Days until an Easy card comes back, by stage'), ...unauthorized } });
+const RulesSchema = z.object({ gotItBackInDays: z.array(z.number().int()), easyBackInDays: z.array(z.number().int()) }).openapi('ReviewRules'); // by the card's stage now: 0 (new) … 5. easyBackInDays: the V1 name, the same numbers
+const getRules = createRoute({ method: 'get', path: '/review/rules', security, responses: { 200: json(RulesSchema, 'Days until a Got it card comes back, by stage'), ...unauthorized } });
 const postUseIt = createRoute({
   method: 'post',
   path: '/cards/{id}/use-it',
@@ -121,7 +128,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { planJobs?: PlanJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -140,35 +147,24 @@ export function reviewRoutes(deps: Deps) {
   };
   // One translation per line, or none at all (the app shows a translation under its own line).
   const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
-  const forApp = (card: ReviewCard, c: Context) => {
-    // imageUrl is sent only for a card that has a picture (like `meaning`).
-    // voiceUrl (the word's sound, an MP3 address) the same way: without it the app uses the phone's own voice.
-    const { imageUrl: path, voiceUrl: voice, ...rest } = card;
-    return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
-  };
   return app
     .openapi(getReview, async (c) => {
       const now = clock();
+      const userId = c.get('user').id;
       const today = reviewDay(now, c.req.header('X-Time-Zone'));
       const { deckId, first } = c.req.valid('query');
-      if (deckId !== undefined && !isUuid(deckId)) return c.json({ cards: [] }, 200); // not a deck id: no such deck, an empty round
-      const round = await need('cards').round(c.get('user').id, now, today, deckId);
-      // Only what the app needs: due dates and flags stay on the server.
-      const cards = round.map((r) => forApp(r, c));
-      // `first`: the word tapped on the widget is the first card. Due today = a normal card, moved to the front.
-      // Not due today (a hard word swiped today comes back tomorrow) = a look card: a swipe on it is still refused.
-      if (first === undefined || !isUuid(first)) return c.json({ cards }, 200);
-      const at = cards.findIndex((r) => r.id === first);
-      if (at >= 0) return c.json({ cards: [cards[at]!, ...cards.slice(0, at), ...cards.slice(at + 1)] }, 200);
-      const card = await need('cards').get(c.get('user').id, first);
-      if (!card || card.known) return c.json({ cards }, 200);
-      return c.json({ cards: [{ ...forApp(card, c), lookOnly: true }, ...cards] }, 200);
+      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
+      // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
+      // A spare word whose card was never made is tried again. The round waits for neither.
+      void deps.planJobs?.keepPrepared(userId).catch(() => {});
+      void deps.spareJobs?.retry(userId).catch(() => {});
+      return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
     })
     .openapi(getHardWords, async (c) => c.json({ words: await need('cards').hardWords(c.get('user').id) }, 200))
     .openapi(postSwipe, async (c) => {
       const userId = c.get('user').id;
       const { id } = c.req.valid('param');
-      const { direction } = c.req.valid('json');
+      const direction = swipeDirection(c.req.valid('json').direction); // the V1 names easy and known are taken too
       const store = need('cards');
       const card = isUuid(id) ? await store.get(userId, id) : null;
       if (!card) return c.json({ error: 'not_found' as const }, 404);
@@ -187,19 +183,24 @@ export function reviewRoutes(deps: Deps) {
         return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200);
       }
       const today = await store.today(userId, id, day);
-      if (!canSwipe(card, today, end)) return c.json({ error: 'not_due' as const }, 409);
+      if (!canSwipe(card, today, end, direction)) return c.json({ error: 'not_due' as const }, 409); // also: today's new words are used up
       const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
       await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next });
       await afterHard();
+      // Too easy: one of the deck's spare words takes the place. Its card is made in the background.
+      const replacement = direction === 'too_easy' && store.takeSpare ? await store.takeSpare(userId, id) : null;
+      if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
-      return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
+      return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {
       const store = need('cards');
       const { day } = reviewDay(clock(), c.req.header('X-Time-Zone'));
       const card = store.undoLast ? await store.undoLast(c.get('user').id, day) : null;
-      return card ? c.json({ card: forApp(card, c) }, 200) : c.json({ error: 'nothing_to_undo' as const }, 409);
+      if (!card) return c.json({ error: 'nothing_to_undo' as const }, 409);
+      const { check, ...rest } = card;
+      return c.json({ card: cardOut(c, rest), ...(check ? { check: checkOut(check, card) } : {}) }, 200);
     })
     .openapi(getSummary, async (c) => {
       const store = need('cards');
@@ -209,8 +210,8 @@ export function reviewRoutes(deps: Deps) {
     })
     .openapi(getRules, (c) => {
       const now = clock();
-      const easyBackInDays = [0, 1, 2, 3, 4, 5].map((stage) => applySwipe({ stage, known: false, hard: false, dueAt: null }, 'easy', now).backInDays ?? 0);
-      return c.json({ easyBackInDays }, 200);
+      const gotItBackInDays = [0, 1, 2, 3, 4, 5].map((stage) => applySwipe({ stage, known: false, hard: false, dueAt: null }, 'got_it', now).backInDays ?? 0);
+      return c.json({ gotItBackInDays, easyBackInDays: gotItBackInDays }, 200);
     })
     .openapi(postUseIt, async (c) => {
       const userId = c.get('user').id;
@@ -223,9 +224,9 @@ export function reviewRoutes(deps: Deps) {
         const result = UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence: c.req.valid('json').sentence, ...languages }));
         const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);
-        // A good sentence counts like an Easy swipe.
+        // A good sentence counts like a Got it swipe.
         const now = clock();
-        const next = applySwipe(card, 'easy', now);
+        const next = applySwipe(card, 'got_it', now);
         const after = { stage: next.stage, known: next.known, hard: next.hard, dueAt: next.dueAt };
         // A store with no history (some tests): the old rule, a level for every good sentence under the top stage.
         if (!store.today || !store.saveSwipe) {

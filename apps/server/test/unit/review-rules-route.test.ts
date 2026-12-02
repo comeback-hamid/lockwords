@@ -15,10 +15,10 @@ beforeAll(async () => {
   t = await makeTestKeys();
 });
 
-test('GET /v1/review/rules: days until an Easy card comes back, by the stage it has now (0 = new … 5)', async () => {
+test('GET /v1/review/rules: days until a Got it card comes back, by the stage it has now (0 = new … 5); the V1 name carries the same numbers', async () => {
   const res = await app().request('/v1/review/rules', { headers: { Authorization: `Bearer ${await t.token({ sub: crypto.randomUUID() })}` } });
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  expect(await res.json()).toEqual({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
 });
 
 test('the table is the swipe rule itself, not a copy of it', async () => {

@@ -693,6 +693,15 @@
       "Round": {
         "type": "object",
         "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundItem"
+            }
+          },
+          "canLearnMore": {
+            "type": "boolean"
+          },
           "cards": {
             "type": "array",
             "items": {
@@ -701,7 +710,53 @@
           }
         },
         "required": [
+          "items",
+          "canLearnMore",
           "cards"
+        ]
+      },
+      "RoundItem": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "card"
+                ]
+              },
+              "card": {
+                "$ref": "#/components/schemas/ReviewCard"
+              }
+            },
+            "required": [
+              "kind",
+              "card"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "check"
+                ]
+              },
+              "check": {
+                "$ref": "#/components/schemas/QuickCheck"
+              },
+              "card": {
+                "$ref": "#/components/schemas/ReviewCard"
+              }
+            },
+            "required": [
+              "kind",
+              "check",
+              "card"
+            ]
+          }
         ]
       },
       "ReviewCard": {
@@ -765,6 +820,55 @@
           "canUseIt"
         ]
       },
+      "QuickCheck": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cardId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "gap",
+              "meaning"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "type": "integer"
+          },
+          "optionsIn": {
+            "type": "string",
+            "enum": [
+              "native",
+              "target"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "cardId",
+          "type",
+          "prompt",
+          "options",
+          "answer",
+          "optionsIn"
+        ]
+      },
       "HardWords": {
         "type": "object",
         "properties": {
@@ -814,6 +918,25 @@
           },
           "again": {
             "type": "boolean"
+          },
+          "replacement": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "deckId": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "deckId",
+              "word"
+            ]
           }
         },
         "required": [
@@ -844,6 +967,9 @@
         "properties": {
           "card": {
             "$ref": "#/components/schemas/ReviewCard"
+          },
+          "check": {
+            "$ref": "#/components/schemas/QuickCheck"
           }
         },
         "required": [
@@ -888,10 +1014,16 @@
               "minutes": {
                 "type": "integer"
               },
-              "easy": {
+              "gotIt": {
                 "type": "integer"
               },
               "hard": {
+                "type": "integer"
+              },
+              "tooEasy": {
+                "type": "integer"
+              },
+              "easy": {
                 "type": "integer"
               },
               "known": {
@@ -907,8 +1039,10 @@
             "required": [
               "words",
               "minutes",
-              "easy",
+              "gotIt",
               "hard",
+              "tooEasy",
+              "easy",
               "known",
               "stages"
             ]
@@ -924,6 +1058,12 @@
       "ReviewRules": {
         "type": "object",
         "properties": {
+          "gotItBackInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
           "easyBackInDays": {
             "type": "array",
             "items": {
@@ -932,6 +1072,7 @@
           }
         },
         "required": [
+          "gotItBackInDays",
           "easyBackInDays"
         ]
       },
@@ -1042,6 +1183,69 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "ReviewHome": {
+        "type": "object",
+        "properties": {
+          "newCount": {
+            "type": "integer"
+          },
+          "dueCount": {
+            "type": "integer"
+          },
+          "fromDeckTitle": {
+            "type": "string"
+          },
+          "widgetCardOpen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "newCount",
+          "dueCount",
+          "widgetCardOpen"
+        ]
+      },
+      "MoreWords": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "enum": [
+              5
+            ],
+            "default": 5
+          }
+        }
+      },
+      "CheckAnswer": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "stage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage"
+        ]
+      },
+      "CheckChoice": {
+        "type": "object",
+        "properties": {
+          "choice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "choice"
         ]
       },
       "Transcript": {
@@ -2947,7 +3151,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Today's cards",
+            "description": "Today's round",
             "content": {
               "application/json": {
                 "schema": {
@@ -3027,8 +3231,10 @@
                   "direction": {
                     "type": "string",
                     "enum": [
-                      "easy",
+                      "got_it",
                       "hard",
+                      "too_easy",
+                      "easy",
                       "known"
                     ]
                   }
@@ -3103,7 +3309,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The card as it was before the swipe",
+            "description": "The card as it was before the swipe or the answer; `check` when a quick-check answer was taken back",
             "content": {
               "application/json": {
                 "schema": {
@@ -3175,7 +3381,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Days until an Easy card comes back, by stage",
+            "description": "Days until a Got it card comes back, by stage",
             "content": {
               "application/json": {
                 "schema": {
@@ -3437,6 +3643,183 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AskFailed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/review/home": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What waits in Review today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewHome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/review/more": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoreWords"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Today's round with 5 more new words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The count must be 5",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/checks/{id}/answer": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No such option",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/widget-card/close": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The widget setup card on Review home stays closed"
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
                 }
               }
             }
