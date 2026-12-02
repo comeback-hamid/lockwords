@@ -48,7 +48,7 @@ export const decks = pgTable('decks', {
   reason: text('reason').notNull(),
   cefr: text('cefr').notNull(),
   status: text('status').notNull().default('proposed'), // 'proposed' | 'generating' | 'ready'
-  titleTranslation: text('title_translation'), // the title in the native language; only decks Kai offers in the New words chat
+  titleTranslation: text('title_translation'), // the title in the native language: decks Kai offers, and every deck of a V2 plan (src/plan/texts.ts)
   wordCount: integer('word_count').notNull().default(10), // how many cards the deck gets: 10 in onboarding, 10 to 30 from the chat
   kind: text('kind').notNull().default('topic'), // 'topic' | 'random' ("Random Words N": single words from the chat)
   removedAt: timestamp('removed_at', { withTimezone: true }), // set = the learner removed the deck. A mark, not a delete: chat messages point at decks.
@@ -242,6 +242,8 @@ export const plans = pgTable('plans', {
   steps: text('steps').array().notNull().default([]), // the steps that are done: 'pick' | 'tailor' | 'check' | 'first_deck' | 'pictures'
   templateId: text('template_id'), // null = the skeleton was made by the model (no template for that language)
   sentence: text('sentence').notNull().default(''), // one sentence for this learner, on the plan band
+  sentenceNative: text('sentence_native'), // the same sentence in the learner's own language (src/plan/texts.ts); null = not made yet
+  textsTriedAt: timestamp('texts_tried_at', { withTimezone: true }), // the last try to translate the plan's texts: one try a minute at most
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

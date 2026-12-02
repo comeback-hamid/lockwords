@@ -94,6 +94,8 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "started": true
 }
 ```
+- **`sentence` is in the app language of the learner** (`docs/product.md` 7.6): their own language when the app is in it (`appLanguage = native`, or null with level Brand new or Beginner), the learned language otherwise. The server keeps both and picks; the app just shows it. Until the own-language one exists (a few seconds for an old plan), the learned-language one is sent.
+- **`titleTranslation` is the deck's name in the learner's own language. Every `plan` and `own` deck has one**; `random` decks have null. It is null only for a short time: an old plan, or a deck that came without one, gets it in the background after the next `GET /v1/plan` (one try a minute at most), and when the two languages are the same it stays null. **The app shows `titleTranslation` while the app is in the learner's own language and `title` otherwise** (one helper, `shownTitle()` in `apps/mobile/src/i18n/app-language.ts`), and `title` whenever `titleTranslation` is null.
 - `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
 - `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is the number on the band ("Your next 550 words"): the words of every deck in the list (the sum of `wordCount`: no spares, no "Too easy" words), **to the nearest 50**. It follows the plan when decks are added or removed. It is never under `learnedWords`, a plan under 25 words sends its real count, and while the plan is being made (no decks yet) it is 1000. The app puts this number in the band's title and count.
 - `started` is true once one word of the deck was swiped.
@@ -110,6 +112,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 
 ## 4. A deck page
 `GET /v1/decks/{id}` → V1 `Deck` plus `state` and, per word, `cardReady: boolean`.
+- The deck's `titleTranslation` (already in the V1 `Deck`) is its name in the learner's own language; the app shows it as the page title while the app is in that language (section 3).
 - `state = ready`: tapping a word opens its card. `GET /v1/cards/{id}` → the card back: `id`, `word`, `translation`, `meaning?`, `example`, `exampleTranslation`, `pictureUrl?`, `voiceUrl?`, `stage`. `pictureUrl` is a full address (in the V1 `Deck` the same picture is `imageUrl` on each card).
 - `state = skeleton` or `preparing`: words only (`word`; `translation` and `example` are empty strings). No card opens: `GET /v1/cards/{id}` → `409 { "error": "card_not_ready" }`.
 - A single-word deck's `title` is its month name here too ("Random words · December"). In Kai's chat the month name is `addToLabel` and `deckLabel` (section 10).
@@ -120,8 +123,8 @@ The app shows the steps in the "Making your plan" box and polls every second.
 ## 5. Review
 **Built by B2** (`apps/server/src/review/`). The lines marked **(B2)** are details the first text left open or changed.
 
-`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "fromDeckTitle?": "Your job interview", "widgetCardOpen": true }`
-- `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits.
+`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
+- `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits. `fromDeckTitleTranslation` is that deck's name in the learner's own language, left out when the deck has none; the app picks between the two like for every deck name (section 3).
 - **(B2)** The server does not know whether the widget is set up. `widgetCardOpen` is true until `POST /v1/widget-card/close`. The app calls close when the learner closes the card **or** when it sees the widget is set up.
 
 `GET /v1/review` → `Round`

@@ -13,6 +13,7 @@ import languages from './languages.json';
 // - English until the own language and the level are both known (the first onboarding pages).
 
 const KEY = 'lockwords.appLanguage'; // listed in SECURE_KEYS, so a fresh install clears it
+const OWN_KEY = 'lockwords.appLanguageOwn'; // '1' = the app is in the learner's own language (also in SECURE_KEYS)
 const BEGINNER = ['brand_new', 'beginner'];
 
 type Learner = { nativeLanguage?: string | null; learningLanguage?: string | null; level?: string | null; appLanguage?: 'native' | 'target' | null };
@@ -44,13 +45,27 @@ export function appLanguageFor(p: Learner): string {
 // Switches the app to this learner's language now, and keeps it for the next start.
 export function applyAppLanguage(p: Learner) {
   const code = appLanguageFor(p);
-  if (code !== getLanguage()) setLanguage(code);
+  const isOwn = !!p.nativeLanguage && !!p.level && whichAppLanguage(p) === 'native';
+  const changed = code !== getLanguage() || isOwn !== own;
+  own = isOwn;
+  if (changed) setLanguage(code); // also draws every screen again when only the deck names change
   void KeyStore.setItemAsync(KEY, code).catch(() => {});
+  void KeyStore.setItemAsync(OWN_KEY, isOwn ? '1' : '0').catch(() => {});
 }
+
+// Is the app in the learner's own language? Decided by the learner (their choice or their level), not by the files we
+// have: a learner whose own language has no app texts sees English buttons, and still reads deck names in their language.
+let own = false;
+export const appIsOwnLanguage = () => own;
+
+// The name of a deck on the screen (docs/product.md 7.6): its translation while the app is in the learner's own
+// language, its name in the learned language otherwise, and whenever the deck has no translation yet.
+export const shownTitle = (deck: { title: string; titleTranslation?: string | null }): string => (own && deck.titleTranslation?.trim() ? deck.titleTranslation : deck.title);
 
 // Read once at app start (root layout), before the first screen is drawn.
 export async function loadAppLanguage() {
-  const code = await KeyStore.getItemAsync(KEY).catch(() => null);
+  const [code, isOwn] = await Promise.all([KeyStore.getItemAsync(KEY).catch(() => null), KeyStore.getItemAsync(OWN_KEY).catch(() => null)]);
+  own = isOwn === '1';
   setLanguage(code && hasLanguage(code) ? code : 'en');
 }
 

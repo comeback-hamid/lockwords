@@ -16,6 +16,7 @@ import { createUsersStore } from '../../src/db/users.js';
 import { loadEnv } from '../../src/env.js';
 import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
+import { fixturePlanTexts, type PlanTexts } from '../../src/llm/plan-texts.js';
 import { fixturePlanTailor, type PlanTailor } from '../../src/llm/tailor-plan.js';
 import { fixtureContentMaker, type CardContentMaker } from '../../src/plan/card-content.js';
 import { createQueuedPlanJobs, inlinePlanJobs, type PlanDeps } from '../../src/plan/jobs.js';
@@ -33,12 +34,14 @@ writeFileSync(`${dir}/en-b2-c1-work.json`, JSON.stringify(makeTemplate('en-b2-c1
 // The makers are read on every call, so a test can swap them.
 let tailor: PlanTailor = fixturePlanTailor;
 let contentMaker: CardContentMaker = fixtureContentMaker;
+let texts: PlanTexts = fixturePlanTexts;
 const plan = createLearnerPlanStore(db);
 const pictures = createPicturesStore(db);
 const deps: PlanDeps = {
   plan, pictures, sheetMaker: fixtureSheetMaker(), templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker,
   tailor: { tailor: (i) => tailor.tailor(i), skeleton: (i) => tailor.skeleton(i) },
   contentMaker: { content: (...a) => contentMaker.content(...a) },
+  texts: { translate: (i) => texts.translate(i) },
 };
 type Call = (path: string, method?: string, body?: unknown) => Promise<Response>;
 let signIn: (sub: string, queued?: boolean) => Promise<Call>;
@@ -281,3 +284,53 @@ test('the real queue: the answer comes at once, the steps move, and the next two
   await until(async () => states(await json<Plan>(me('/v1/plan'))).slice(0, 4).join() === 'ready,ready,ready,skeleton');
   expect((await json<Plan>(me('/v1/plan'))).deckCount).toBe(7);
 }, 60_000);
+
+// docs/product.md 7.6: a learner whose app is in their own language reads the plan in it.
+test('the plan in the learner\'s own language: the sentence follows the app language, every deck has its name translated', async () => {
+  const { me } = await learner({ level: 'beginner' }); // a beginner: the app is in their own language (Spanish)
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  const p = await json<Plan>(me('/v1/plan'));
+  expect(p.sentence).toBe('[es] You can reach B1.');
+  expect(p.decks.map((d) => d.titleTranslation)).toEqual(p.decks.map((d) => `[es] ${d.title}`));
+  expect(await json(me('/v1/review/home'))).toMatchObject({ fromDeckTitle: 'For you: ordering coffee', fromDeckTitleTranslation: '[es] For you: ordering coffee' });
+  expect(await json(me(`/v1/decks/${p.decks[0]!.id}`))).toMatchObject({ title: 'For you: ordering coffee', titleTranslation: '[es] For you: ordering coffee' });
+
+  // They switch the app to the learned language (Profile): the sentence is in it; the names keep their translation.
+  expect((await me('/v1/profile', 'PUT', { ...profile, level: 'beginner', appLanguage: 'target' })).status).toBe(200);
+  const target = await json<Plan>(me('/v1/plan'));
+  expect(target.sentence).toBe('You can reach B1.');
+  expect(target.decks[1]!.titleTranslation).toBe('[es] Deck 1');
+
+  // Above beginner the app follows the learned language, but the names are translated all the same.
+  const other = await learner();
+  await other.me('/v1/plan', 'POST');
+  const q = await json<Plan>(other.me('/v1/plan'));
+  expect(q.sentence).toBe('You can reach B1.');
+  expect(q.decks.every((d) => d.titleTranslation === `[es] ${d.title}`)).toBe(true);
+});
+
+test('a plan made before this rule gets its translations the next time it is read; a failed call costs nothing', async () => {
+  texts = { translate: async () => Promise.reject(new Error('model down')) };
+  const { sub, me } = await learner({ level: 'beginner' });
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE }); // the plan is ready all the same
+  const before = await json<Plan>(me('/v1/plan'));
+  expect(before.sentence).toBe('You can reach B1.');
+  expect(before.decks.every((d) => d.titleTranslation === null)).toBe(true);
+
+  texts = fixturePlanTexts;
+  await db.execute(sql`update plans set texts_tried_at = null where user_id = ${sub}`); // a minute later
+  let p = await json<Plan>(me('/v1/plan')); // reading starts the missing work, the answer does not wait
+  for (let i = 0; i < 40 && p.decks.some((d) => !d.titleTranslation); i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    p = await json<Plan>(me('/v1/plan'));
+  }
+  expect(p.sentence).toBe('[es] You can reach B1.');
+  expect(p.decks.map((d) => d.titleTranslation)).toEqual(p.decks.map((d) => `[es] ${d.title}`));
+
+  // Same two languages: nothing to translate, no call.
+  texts = { translate: async () => Promise.reject(new Error('must not be called')) };
+  const same = await learner({ nativeLanguage: 'en', level: 'beginner' });
+  await same.me('/v1/plan', 'POST');
+  expect((await json<Plan>(same.me('/v1/plan'))).sentence).toBe('You can reach B1.');
+  texts = fixturePlanTexts;
+});

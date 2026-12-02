@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { Text } from '@/components/app-text';
 import { getLanguage, setLanguage, useT } from '@/i18n';
-import { appLanguageFor, applyAppLanguage, languageCode, loadAppLanguage, ownName, syncAppLanguage, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
+import { appLanguageFor, appIsOwnLanguage, applyAppLanguage, shownTitle, languageCode, loadAppLanguage, ownName, syncAppLanguage, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
 const mockStore = new Map<string, string>();
@@ -116,5 +116,48 @@ describe('onboarding', () => {
     await act(async () => setLanguage('es'));
     await render(<Page />);
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
+  });
+});
+
+// docs/product.md 7.6: a learner whose app is in their own language reads the deck names in it too.
+describe('the name of a deck', () => {
+  const deck = { title: 'At the airport', titleTranslation: 'En el aeropuerto' };
+
+  it("is the translated name while the app is in the learner's own language, and the learned-language name otherwise", async () => {
+    expect(shownTitle(deck)).toBe('At the airport'); // nothing known yet
+    await act(async () => applyAppLanguage(maya));
+    expect(appIsOwnLanguage()).toBe(true);
+    expect(shownTitle(deck)).toBe('En el aeropuerto');
+    expect(shownTitle({ title: 'At the airport', titleTranslation: null })).toBe('At the airport'); // no translation yet
+    expect(shownTitle({ title: 'At the airport', titleTranslation: '  ' })).toBe('At the airport');
+    await act(async () => applyAppLanguage({ ...maya, appLanguage: 'target' }));
+    expect(shownTitle(deck)).toBe('At the airport');
+    await act(async () => applyAppLanguage({}));
+  });
+
+  it("holds for an own language the app has no texts for: the app is in English, the deck names are theirs", async () => {
+    await act(async () => applyAppLanguage({ ...maya, nativeLanguage: 'Klingon' }));
+    expect(getLanguage()).toBe('en');
+    expect(shownTitle(deck)).toBe('En el aeropuerto');
+    await act(async () => applyAppLanguage({}));
+  });
+
+  it('is kept for the next start, and screens draw again when it changes', async () => {
+    function Row() {
+      useT();
+      return <Text>{shownTitle(deck)}</Text>;
+    }
+    await act(async () => applyAppLanguage({ ...maya, nativeLanguage: 'Klingon' }));
+    await act(async () => applyAppLanguage({}));
+    expect(appIsOwnLanguage()).toBe(false);
+    mockStore.set('lockwords.appLanguageOwn', '1');
+    await act(async () => loadAppLanguage());
+    expect(appIsOwnLanguage()).toBe(true);
+    await render(<Row />);
+    expect(screen.getByText('En el aeropuerto')).toBeOnTheScreen();
+    await act(async () => applyAppLanguage({ ...maya, nativeLanguage: 'Klingon', appLanguage: 'target' })); // the app stays English, the names change
+    expect(screen.getByText('At the airport')).toBeOnTheScreen();
+    expect(mockStore.get('lockwords.appLanguageOwn')).toBe('0');
+    await act(async () => applyAppLanguage({}));
   });
 });

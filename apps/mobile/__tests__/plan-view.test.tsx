@@ -1,7 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Plan, PlanDeck } from '@/api/client';
 import { PlanView } from '@/decks';
+import { applyAppLanguage } from '@/i18n/app-language';
+
+jest.mock('@/platform/key-store', () => ({ getItemAsync: jest.fn(async () => null), setItemAsync: jest.fn(async () => {}), deleteItemAsync: jest.fn(async () => {}) }));
 
 const deck = (over: Partial<PlanDeck> = {}): PlanDeck => ({ id: 'd1', position: 0, title: 'Your job interview', titleTranslation: null, kind: 'plan', wordCount: 20, state: 'ready', stages: [...Array(12).fill(2), ...Array(8).fill(0)], started: true, ...over });
 const plan = (over: Partial<Plan> = {}): Plan => ({
@@ -66,4 +69,18 @@ describe('PlanView (Figma D1: band, strip, rows)', () => {
     expect(screen.getByText('YOUR DECKS · 0')).toBeOnTheScreen();
     expect(screen.queryByTestId('level-square')).toBeNull();
   });
+});
+
+// docs/product.md 7.6: a beginner's app is in their own language, and so are the names of their decks.
+test("deck names are in the learner's own language while the app is, and change at once with the app language", async () => {
+  const p = plan({ decks: [deck({ titleTranslation: 'Tu entrevista de trabajo' }), deck({ id: 'd2', position: 1, title: 'Travel problems', titleTranslation: null })] });
+  // Klingon has no app texts, so the buttons stay English and only the names change.
+  await act(async () => applyAppLanguage({ nativeLanguage: 'Klingon', learningLanguage: 'en', level: 'beginner', appLanguage: null }));
+  await render(<PlanView plan={p} />);
+  expect(screen.getByText('Tu entrevista de trabajo')).toBeOnTheScreen();
+  expect(screen.queryByText('Your job interview')).toBeNull();
+  expect(screen.getByText('Travel problems')).toBeOnTheScreen(); // no translation yet: the name as it is
+  await act(async () => applyAppLanguage({ nativeLanguage: 'Klingon', learningLanguage: 'en', level: 'beginner', appLanguage: 'target' }));
+  expect(screen.getByText('Your job interview')).toBeOnTheScreen();
+  await act(async () => applyAppLanguage({}));
 });

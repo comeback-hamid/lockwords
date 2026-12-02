@@ -2,6 +2,7 @@ import type { PicturesStore } from '../app.js';
 import type { LearnerPlanStore } from '../db/plan.js';
 import { drawDeckPictures } from '../decks/pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
+import type { PlanTexts } from '../llm/plan-texts.js';
 import { buildChecks, checkFor, type NewCheck, type QuickCheckMaker } from '../llm/quick-checks.js';
 import { checkContent, meaningFor, type CardContentMaker } from './card-content.js';
 import type { VoiceJobs } from '../voice/jobs.js';
@@ -10,8 +11,9 @@ import { levelCode } from './template.js';
 
 // Turning a skeleton deck into a ready one: every word gets its card content and two quick checks (two model calls,
 // at the same time), then the deck's pictures (one image call). A failed try saves nothing.
+// `texts`: the plan's sentence and deck names in the learner's own language (src/plan/texts.ts).
 // `voices`: the word sounds (stream G, src/voice/jobs.ts). Started when a deck's cards are saved; a deck never waits for them.
-export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'> };
+export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'>; texts?: PlanTexts };
 
 const twice = async <T>(run: () => Promise<T>): Promise<T> => run().catch(() => run());
 

@@ -33,6 +33,7 @@ import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
 import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
+import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { fixtureOnboardingKai } from './kai/onboarding.js';
 import { claudeOnboardingKai } from './kai/onboarding-claude.js';
@@ -72,6 +73,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   templates: readTemplates(),
   tailor: env.ANTHROPIC_API_KEY ? claudePlanTailor(env.ANTHROPIC_API_KEY) : fixturePlanTailor,
+  texts: env.ANTHROPIC_API_KEY ? claudePlanTexts(env.ANTHROPIC_API_KEY) : fixturePlanTexts,
   contentMaker,
   checkMaker,
   pictures,

@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 
+import { checkTexts, claudePlanTexts, fixturePlanTexts, textsPrompt } from '../../src/llm/plan-texts.js';
 import { applyTailoring, claudePlanTailor, fixturePlanTailor, tailorPrompt } from '../../src/llm/tailor-plan.js';
 import { buildChecks, checksPrompt, claudeQuickCheckMaker, fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
 import { checkContent, claudeContentMaker, contentPrompt, fixtureContentMaker, type RawContent } from '../../src/plan/card-content.js';
-import type { Learner } from '../../src/plan/learner.js';
+import { appIsNative, type Learner } from '../../src/plan/learner.js';
 import { makeTemplate } from '../fixtures/plan.js';
 
 // V2 plan: the three AI tasks (tailor the plan, a card's content, quick checks). No real model here: the checks, the prompts and the stand-ins.
@@ -117,4 +118,36 @@ test('the quick-check prompt and the two makers', async () => {
   const fixture = await fixtureQuickCheckMaker.checks(learner, [{ word: 'follow up' }], 'native');
   expect(buildChecks(card, fixture[0], 'native', [], first)).toHaveLength(2);
   expect(await claudeQuickCheckMaker('k', fakeFetch(JSON.stringify({ checks: [rawCheck] }))).checks(learner, [{ word: 'follow up' }], 'native')).toEqual([rawCheck]);
+});
+
+// The plan in the learner's own language (docs/product.md 7.6): the sentence and every deck name.
+test('the app language of a learner: their choice wins, else their own language for brand new and beginner', () => {
+  expect(appIsNative({ level: 'brand_new', appLanguage: null })).toBe(true);
+  expect(appIsNative({ level: 'beginner' })).toBe(true);
+  expect(appIsNative({ level: 'some_basics', appLanguage: null })).toBe(false);
+  expect(appIsNative({ level: 'advanced', appLanguage: 'native' })).toBe(true);
+  expect(appIsNative({ level: 'brand_new', appLanguage: 'target' })).toBe(false);
+});
+
+test('tailoring also carries the sentence in the learner\'s own language', () => {
+  expect(applyTailoring(template, { sentence: 'You can reach B2.', sentenceTranslation: 'Puedes llegar a B2.' }).sentenceNative).toBe('Puedes llegar a B2.');
+  expect(applyTailoring(template, { sentence: 'You can reach B2.' }).sentenceNative).toBeNull();
+  expect(tailorPrompt({ learner, from: 'b1', to: 'b2', template })).toContain('"sentenceTranslation": the same sentence in Spanish');
+});
+
+test('plan texts: one cheap call translates the sentence and all deck names; a wrong count is refused', async () => {
+  const input = { learningLanguage: 'en', nativeLanguage: 'fa', sentence: 'Ready for Istanbul in March 2027.', titles: ['At the airport', 'Ordering food'] };
+  expect(checkTexts(input, { sentence: ' آماده برای استانبول. ', titles: ['در فرودگاه', ' سفارش غذا '] })).toEqual({ sentence: 'آماده برای استانبول.', titles: ['در فرودگاه', 'سفارش غذا'] });
+  expect(checkTexts({ ...input, sentence: null }, { sentence: 'x', titles: ['a', ''] })).toEqual({ sentence: null, titles: ['a', null] }); // no sentence asked: none kept; an empty name is none
+  expect(() => checkTexts(input, { sentence: 'x', titles: ['only one'] })).toThrow();
+  const prompt = textsPrompt(input);
+  expect(prompt).toContain('Persian');
+  expect(prompt).toContain('1. At the airport\n2. Ordering food');
+  expect(prompt).toContain('Ready for Istanbul in March 2027.');
+
+  const seen: { body?: string }[] = [];
+  const raw = await claudePlanTexts('k', fakeFetch('{"sentence": "s", "titles": ["a", "b"]}', seen)).translate(input);
+  expect(checkTexts(input, raw)).toEqual({ sentence: 's', titles: ['a', 'b'] });
+  expect(JSON.parse(seen[0]!.body!).model).toBe('claude-sonnet-5-5');
+  expect(checkTexts(input, await fixturePlanTexts.translate(input))).toEqual({ sentence: '[fa] Ready for Istanbul in March 2027.', titles: ['[fa] At the airport', '[fa] Ordering food'] });
 });

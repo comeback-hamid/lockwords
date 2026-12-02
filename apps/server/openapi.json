@@ -1197,6 +1197,9 @@
           "fromDeckTitle": {
             "type": "string"
           },
+          "fromDeckTitleTranslation": {
+            "type": "string"
+          },
           "widgetCardOpen": {
             "type": "boolean"
           }

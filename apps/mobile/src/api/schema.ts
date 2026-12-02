@@ -3096,6 +3096,7 @@ export interface components {
             newCount: number;
             dueCount: number;
             fromDeckTitle?: string;
+            fromDeckTitleTranslation?: string;
             widgetCardOpen: boolean;
         };
         MoreWords: {
