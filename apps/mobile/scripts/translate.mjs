@@ -74,7 +74,8 @@ How to translate:
 - Use the same word for the same thing everywhere: "word", "deck", "Review", "plan", "lock screen", "Got it", "Hard", "Too easy". For phone terms (lock screen, widget, Settings, Done) use the words iOS itself uses in that language.
 - A text with "count": give one text for each key in "answer_keys". The key ends in the plural form it is for (zero, one, two, few, many, other), by the Unicode plural rules of the language. Use {count} for the number in every form; only the forms "zero", "one" and "two" may spell the number as a word.
 - "shown" says where the text is shown. Read it: it tells you what a short text means.
-- Languages with numerals of their own (Persian, Arabic, Urdu, Hindi, Bengali, Thai): keep {slots} as they are; the app fills in Western digits.
+- Numbers: always write Western digits (0-9), also in Persian, Arabic, Urdu, Hindi, Bengali and Thai. The app fills the {slots} with Western digits, and one screen must not mix two kinds.
+- When a text names a button of the app (for example "Tap Undo"), use the exact translation of that button.
 
 Answer with one text for every key you were given, and nothing else.`;
 
@@ -156,7 +157,7 @@ async function ask(user, attempt = 1) {
 // ---- one language -------------------------------------------------------------------------------------------------
 
 // A few fixed texts sent along with every request, so the same thing gets the same word in every run.
-const GLOSSARY = ['tabs.decks', 'tabs.review', 'tabs.profile', 'review.action.gotIt', 'review.action.hard', 'review.action.tooEasy', 'common.words_other', 'common.continue', 'review.card.useIt'];
+const GLOSSARY = ['tabs.decks', 'tabs.review', 'tabs.profile', 'review.action.gotIt', 'review.action.hard', 'review.action.tooEasy', 'common.words_other', 'common.continue', 'review.card.useIt', 'review.round.undo'];
 
 async function translate(language, redo) {
   const { code, plural } = language;

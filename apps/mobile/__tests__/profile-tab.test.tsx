@@ -8,7 +8,8 @@ import { api } from '@/auth/boot';
 import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { levelColors } from '@/theme/theme';
-import { t } from '@/i18n';
+import { getLanguage, setLanguage, t } from '@/i18n';
+import es from '@/i18n/locales/es.json';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 let mockMe = { id: 'u1', isGuest: true, createdAt: '' };
@@ -33,6 +34,10 @@ const shown = async (profile: ProfileView = maya) => {
   await act(async () => {});
 };
 const row = (name: RegExp) => screen.getByLabelText(name);
+
+afterEach(async () => {
+  await act(async () => setLanguage('en'));
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -102,14 +107,32 @@ describe('Profile (Figma P1)', () => {
     expect(row(/^Words a day, 10$/)).toBeOnTheScreen();
   });
 
-  test('App language: the learned language for B1, the learner’s own for a beginner; a pick is saved', async () => {
-    await shown({ ...maya, level: 'beginner', cefr: 'A1' });
-    expect(row(/^App language, Spanish$/)).toBeOnTheScreen();
-    mockApi.saveAppLanguage.mockResolvedValue({ ...maya, appLanguage: 'target' });
-    await fireEvent.press(row(/^App language, Spanish$/));
+  // V2 stream F2: the translations are in the app, so a beginner's Profile is in their own language and a pick
+  // changes the page at once. (Before F2 this test said the page stays in English and the pick is only saved.)
+  test('App language: a beginner’s page is in their own language; a pick is saved and changes the page at once', async () => {
+    mockApi.fetchProfile.mockResolvedValue({ ...maya, level: 'beginner', cefr: 'A1' });
+    await render(<ProfileScreen />);
+    await waitFor(() => expect(screen.getByRole('header', { name: es['tabs.profile'] })).toBeOnTheScreen());
+    expect(getLanguage()).toBe('es');
+    const spanishRow = new RegExp(`^${es['profile.settings.appLanguage']}, Español$`);
+    expect(row(spanishRow)).toBeOnTheScreen();
+    mockApi.saveAppLanguage.mockResolvedValue({ ...maya, level: 'beginner', cefr: 'A1', appLanguage: 'target' });
+    await fireEvent.press(row(spanishRow));
     await fireEvent.press(screen.getByRole('button', { name: 'English' }));
     expect(mockApi.saveAppLanguage).toHaveBeenCalledWith('target');
     await waitFor(() => expect(row(/^App language, English$/)).toBeOnTheScreen());
+    expect(screen.getByRole('header', { name: 'Profile' })).toBeOnTheScreen();
+    expect(getLanguage()).toBe('en');
+  });
+
+  test('App language: a save that fails puts the page back in the language it was in', async () => {
+    await shown();
+    mockApi.saveAppLanguage.mockRejectedValue(new Error('down'));
+    await fireEvent.press(row(/^App language, English$/));
+    await fireEvent.press(screen.getByRole('button', { name: 'Español' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Could not save. Try again.'));
+    expect(row(/^App language, English$/)).toBeOnTheScreen();
+    expect(getLanguage()).toBe('en');
   });
 
   test('Lock screen widget opens the how-to page', async () => {
