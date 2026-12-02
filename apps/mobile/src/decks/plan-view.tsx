@@ -1,0 +1,176 @@
+import { Image } from 'expo-image';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import type { Plan, PlanDeck } from '@/api/client';
+import { Icon } from '@/components/icon';
+import { LangText } from '@/components/lang-text';
+import { useT } from '@/i18n';
+import { colors, layout, levelColor, radius, space, type } from '@/theme/theme';
+
+export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"; the picture is a square of the same size
+const SQUARE = 8;
+
+// "1,000": the same grouping in every phone language, as in Figma.
+const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+// The green band on top of the plan (Figma "Plan header · green band"): what the plan is, how far the learner is,
+// and the one sentence the server wrote for this learner. `topInset` = the status bar, when the band is the top of a screen.
+export function PlanBand({ plan, topInset = 0 }: { plan: Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'>; topInset?: number }) {
+  const t = useT();
+  const share = plan.goalWords > 0 ? Math.max(0, Math.min(1, plan.learnedWords / plan.goalWords)) : 0;
+  return (
+    <View style={[styles.band, { paddingTop: topInset + space[8] }]}>
+      <View style={styles.bandTitle}>
+        <Text accessibilityRole="header" style={[type.bodyStrong, styles.ink]}>
+          {t('decks.band.title', { goal: count(plan.goalWords) })}
+        </Text>
+        <Text style={[type.label, styles.green]}>{t('decks.band.count', { learned: count(plan.learnedWords), goal: count(plan.goalWords) })}</Text>
+      </View>
+      <View testID="plan-bar" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: plan.goalWords, now: plan.learnedWords }} style={styles.bar}>
+        <View testID="plan-bar-fill" style={[styles.barFill, { width: `${Math.round(share * 100)}%` }]} />
+      </View>
+      {plan.sentence ? (
+        <LangText testID="plan-sentence" style={[type.calloutMedium, styles.green]}>
+          {plan.sentence}
+        </LangText>
+      ) : null}
+    </View>
+  );
+}
+
+// The gray strip between the band and the list (Figma "Strip · your decks + Edit"): a small label and one text button.
+export function PlanStrip({ label, action, onAction }: { label: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={styles.strip}>
+      <Text style={[type.label, styles.muted, styles.stripLabel]} numberOfLines={1}>
+        {label}
+      </Text>
+      {action && onAction ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} hitSlop={space[12]} style={styles.stripAction}>
+          <Text style={[type.calloutMedium, styles.green]}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+// "20 words · 12 learning", "20 words · all new", "12 words · your own words".
+export function useDeckLine() {
+  const t = useT();
+  return (deck: PlanDeck) => {
+    const words = t('common.words', { count: deck.wordCount });
+    if (deck.kind === 'random') return t('decks.row.own', { words });
+    const learning = deck.stages.filter((stage) => stage > 0).length;
+    return learning > 0 ? t('decks.row.learning', { words, learning }) : t('decks.row.allNew', { words });
+  };
+}
+
+// The deck's square picture, flush to the row's left edge. Single-word decks have our own drawing; a deck with no
+// picture yet (a skeleton) shows the deck icon.
+export function DeckPicture({ deck }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'> }) {
+  if (deck.kind === 'random') return <Image source={require('../../assets/decks/random-words.png')} style={styles.picture} contentFit="cover" />;
+  if (deck.pictureUrl) return <Image source={{ uri: deck.pictureUrl }} style={styles.picture} contentFit="cover" transition={150} />;
+  return (
+    <View testID="deck-picture-empty" style={[styles.picture, styles.pictureEmpty]}>
+      <Icon name="deck" size={24} color={colors.subtle} />
+    </View>
+  );
+}
+
+// The name, the line under it and the chain of level squares: one per word, darkest first.
+export function DeckTexts({ deck }: { deck: PlanDeck }) {
+  const line = useDeckLine();
+  return (
+    <View style={styles.texts}>
+      <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={1}>
+        {deck.title}
+      </LangText>
+      <Text style={[type.caption, styles.muted]} numberOfLines={1}>
+        {line(deck)}
+      </Text>
+      <View style={styles.chain}>
+        {[...deck.stages]
+          .sort((a, b) => b - a)
+          .map((stage, i) => (
+            <View key={i} testID="level-square" style={[styles.square, { backgroundColor: levelColor(stage) }]} />
+          ))}
+      </View>
+    </View>
+  );
+}
+
+// One deck of the plan (Figma "Deck row · edge to edge"). `trailing` replaces the arrow (the drag handle in edit mode).
+export function DeckRow({ deck, onPress, trailing }: { deck: PlanDeck; onPress?: () => void; trailing?: ReactNode }) {
+  const t = useT();
+  const line = useDeckLine();
+  const body = (
+    <>
+      <DeckPicture deck={deck} />
+      <DeckTexts deck={deck} />
+    </>
+  );
+  if (!onPress)
+    return (
+      <View accessible={!trailing} accessibilityLabel={`${deck.title}, ${line(deck)}`} style={styles.row}>
+        {body}
+        {trailing}
+      </View>
+    );
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('deck.card.openNamed', { title: deck.title })} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      {body}
+      <View style={styles.arrow}>
+        <Icon name="next" size={16} color={colors.muted} />
+      </View>
+    </Pressable>
+  );
+}
+
+type Props = {
+  plan: Plan;
+  topInset?: number; // the status bar, when the band is the top of the screen
+  bottomSpace?: number; // room under the last row (a floating tab bar, a button)
+  onOpenDeck?: (deck: PlanDeck) => void; // left out: the rows open nothing (the onboarding pop-up)
+  onEdit?: () => void; // left out: no Edit in the strip
+};
+
+// The learner's plan as a picture of data (Figma D1): band, strip, rows. It knows nothing about navigation or the
+// server: the Decks tab and the onboarding pop-up both give it a `Plan`.
+export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEdit }: Props) {
+  const t = useT();
+  return (
+    <View style={styles.root}>
+      <PlanBand plan={plan} topInset={topInset} />
+      <PlanStrip label={t('decks.strip.title', { count: plan.decks.length })} action={onEdit ? t('decks.strip.edit') : undefined} onAction={onEdit} />
+      <ScrollView testID="plan-rows" style={styles.list} contentContainerStyle={{ paddingBottom: bottomSpace }}>
+        {plan.decks.map((deck) => (
+          <DeckRow key={deck.id} deck={deck} onPress={onOpenDeck ? () => onOpenDeck(deck) : undefined} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.surface },
+  ink: { color: colors.text },
+  muted: { color: colors.muted },
+  green: { color: colors.greenText },
+  band: { backgroundColor: colors.greenBg, paddingHorizontal: layout.sideMargin, paddingBottom: space[12] + 2, gap: space[8] },
+  bandTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[8] },
+  bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
+  barFill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.button },
+  strip: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12], paddingHorizontal: layout.sideMargin, backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  stripLabel: { flexShrink: 1 },
+  stripAction: { height: 44, justifyContent: 'center' },
+  list: { flex: 1 },
+  row: { height: DECK_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  rowPressed: { backgroundColor: colors.canvas },
+  picture: { width: DECK_ROW_HEIGHT, height: DECK_ROW_HEIGHT - 1, backgroundColor: colors.canvas },
+  pictureEmpty: { alignItems: 'center', justifyContent: 'center' },
+  texts: { flex: 1, paddingLeft: space[12] + 2, paddingRight: space[12], gap: 2 },
+  chain: { flexDirection: 'row', gap: 3, paddingTop: space[4], height: SQUARE + space[4], overflow: 'hidden' },
+  square: { width: SQUARE, height: SQUARE, borderRadius: 2, flexShrink: 1 },
+  arrow: { width: 16 + layout.sideMargin, alignItems: 'flex-start' },
+});

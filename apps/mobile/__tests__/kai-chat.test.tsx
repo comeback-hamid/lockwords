@@ -225,12 +225,12 @@ describe('Deck page', () => {
     await render(<DeckScreen />);
     expect(screen.getByText('Loading words…')).toBeOnTheScreen();
     await act(async () => answer(ready));
-    await waitFor(() => expect(screen.getByRole('header', { name: 'Ordering food' })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole('header', { name: ready.title })).toBeOnTheScreen()); // V2: the deck's own name
     expect(mockApi.fetchDeck).toHaveBeenCalledWith('d1');
     expect(screen.getByText('palabra 0')).toBeOnTheScreen();
     expect(screen.getByText('word 9')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
-    expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)');
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' })); // V2: a back arrow, to where the learner came from
+    expect(mockRouter.back).toHaveBeenCalled();
   });
 
   test('error shows Try again', async () => {

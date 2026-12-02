@@ -19,9 +19,6 @@ const noTypedText = {
     // V1 screens that V2 removes or builds again. Their streams write the new ones with t().
     'src/app/onboarding/interests.tsx',
     'src/app/intro/**',
-    'src/app/(tabs)/progress.tsx',
-    'src/components/time-tab.tsx',
-    'src/components/goal-grid.tsx',
     'src/components/placeholder-screen.tsx',
     // The widget runs in its own small runtime and cannot import the app's code.
     'src/widgets/**',

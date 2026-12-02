@@ -115,6 +115,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - A single-word deck's `title` is its month name here too ("Random words · December"). Kai's chat still says "Random Words 1" until stream H changes the chat.
 - The V1 route `GET /v1/plan` (three deck ideas) moved to `GET /v1/word-plan`. The app never called it.
 - `DELETE /v1/cards/{id}` works in both states.
+- The app's word card (D3b) is drawn from the card in `GET /v1/decks/{id}` (it has every field of the card back), so it opens with no wait.
 
 ## 5. Review
 **Built by B2** (`apps/server/src/review/`). The lines marked **(B2)** are details the first text left open or changed.
@@ -181,7 +182,18 @@ The app shows the steps in the "Making your plan" box and polls every second.
 ```json
 { "byStage": [40, 62, 48, 41, 29, 140], "new": 40, "learning": 180, "mastered": 140, "gapsInDays": [1, 3, 7, 14, 30] }
 ```
-`byStage[0]` is new, `byStage[5]` is mastered. The rest of Profile comes from `GET /v1/me` and the profile.
+`byStage[0]` is new, `byStage[5]` is mastered. It counts the words of prepared decks only (no removed words, no "Too easy" words, no skeleton decks). `gapsInDays` are the days a word waits at stage 1 to 5; the diagram labels its four arcs with the first four.
+
+`GET /v1/profile` → the learner as the Profile tab shows them (`404 { "error": "no_profile" }` before onboarding):
+```json
+{ "learningLanguage": "en", "nativeLanguage": "es", "learningName": "English", "nativeName": "Spanish",
+  "level": "intermediate", "cefr": "B1", "goal": "work", "goalOther": null, "exam": null,
+  "wordsPerDay": 10, "appLanguage": null,
+  "name": "Maya", "occupation": "designer", "targetDate": "2027-01-20", "targetNote": "Be ready for my interview" }
+```
+- `PUT /v1/profile/words-per-day` `{ "wordsPerDay": 5 | 10 | 15 }` and `PUT /v1/profile/app-language` `{ "appLanguage": "native" | "target" }` → the same shape. Each changes one value and keeps every other answer. Anything else → `400 { "error": "bad_request" }`.
+- "Translations in chat" is the chat's own switch: `PUT /v1/kai/chat/translation` (V1).
+- **Built by stream C** (`apps/server/src/profile/`). Is the learner a guest: `GET /v1/me`.
 
 ## 7. Word voice (stream G)
 A card carries `voiceUrl?`: the full address of the word's sound, a small MP3 (`GET /voices/<id>`, no login, kept by the phone for a year). It is in `ReviewCard` (the round), in each card of `GET /v1/decks/{id}` and belongs in `GET /v1/cards/{id}`. It is left out until the file exists. The file is made once on the server and kept, one per language and text. With no file, or a file that does not load, the app falls back to the phone's own voice, as in V1.

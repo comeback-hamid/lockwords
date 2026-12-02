@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, StyleSheet } from 'react-native';
 
 import type { KaiChat, KaiMessage, KaiTurn, KaiWord } from '@/api/client';
-import NewWordsScreen from '@/app/(tabs)/index';
+import NewWordsScreen from '@/app/kai';
 import { api } from '@/auth/boot';
 import { ChatBubble } from '@/components/chat/chat-bubble';
 import { Composer } from '@/components/chat/composer';
