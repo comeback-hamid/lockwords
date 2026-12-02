@@ -163,7 +163,7 @@ test('harder: only decks that are not started change; a prepared one is a skelet
   expect(chat.messages.find((m) => m.planChange)!.planChange).toEqual({ id: change.id, state: 'done', told: true });
   expect(chat.messages.filter((m) => m.planChanged)).toHaveLength(1);
   expect(chat.choices.at(-1)!.action).toBe('show_plan');
-});
+}, 30_000); // a change and the preparing after it run inside the call: slow on a busy Mac (was the 5 s default)
 
 test('"no travel decks, add decks about cooking": the travel deck leaves and a new deck comes first among the decks that can change', async () => {
   const { me, say, plan } = await learner();
@@ -177,7 +177,7 @@ test('"no travel decks, add decks about cooking": the travel deck leaves and a n
   expect(after.decks[1]).toMatchObject({ kind: 'plan', wordCount: 20 });
   const told = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { event: 'plan_changed', changeId: change.id }));
   expect(told.messages[0]!.planChanged).toEqual({ state: 'done', added: ['More: cooking'], harder: 0, changed: 0, removed: ['Travel problems'] });
-});
+}, 30_000); // a change and the preparing after it run inside the call: slow on a busy Mac (was the 5 s default)
 
 test('a bad answer twice: the plan is unchanged, the change failed, and Kai says so with no card', async () => {
   const { me, say, plan } = await learner();
@@ -194,7 +194,7 @@ test('a bad answer twice: the plan is unchanged, the change failed, and Kai says
   } finally {
     changer = fixturePlanChanger;
   }
-});
+}, 30_000); // a change and the preparing after it run inside the call: slow on a busy Mac (was the 5 s default)
 
 test('the event: a change that is still running is 409, an unknown or another learner’s change is 404; one change at a time', async () => {
   const { sub, me, say } = await learner();

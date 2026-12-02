@@ -104,7 +104,9 @@ test('two calls for the same language at the same time make one AI call', async 
   let done: (lines: Record<string, string>) => void = () => {};
   translate.mockImplementationOnce(() => new Promise((resolve) => (done = resolve)));
   const both = Promise.all([call('native=Persian&learning=en'), call('native=persian&learning=en')]);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  // Wait until the one AI call has really started (a fixed 20 ms was too short on a busy Mac: `done` was not set yet).
+  await vi.waitFor(() => expect(translate).toHaveBeenCalledTimes(1), { timeout: 15_000 });
+  await new Promise((resolve) => setTimeout(resolve, 20)); // the second request reaches the same wait
   done(persian());
   const [a, b] = await both;
   expect(((await a.json()) as { native: Record<string, string> }).native.hi).toBe('فا Hi! I’m Kai 👋');
