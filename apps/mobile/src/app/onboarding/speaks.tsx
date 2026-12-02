@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { useT } from '@/i18n';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers, type LanguageChoice } from '@/onboarding/store';
 
@@ -8,14 +9,15 @@ const same = (a: LanguageChoice, b: LanguageChoice) => (a.code && b.code ? a.cod
 
 // O1c I speak. The language being learned is blocked.
 export default function SpeaksScreen() {
+  const t = useT();
   const router = useRouter();
   const learning = getAnswers().learning;
   return (
     <LanguageScreen
-      title="What language do you speak?"
+      title={t('onboarding.speaks.title')}
       back
       initial={getAnswers().speaks}
-      blocked={(choice) => (learning && same(choice, learning) ? `You're learning ${learning.name}. Pick the language you already speak.` : null)}
+      blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: learning.name }) : null)}
       onContinue={(speaks) => {
         setAnswers({ speaks });
         router.push('/onboarding/welcome');

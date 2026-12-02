@@ -7,6 +7,7 @@ import { api } from '@/auth/boot';
 import { LoadError, Loading } from '@/components/load-state';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLoad } from '@/components/use-load';
+import { useT } from '@/i18n';
 import { languageValue, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers, useAnswers } from '@/onboarding/store';
 import { isPage, PAGE_TITLE, PAGES } from '@/onboarding/word-test-pages';
@@ -14,6 +15,7 @@ import { colors, levelColors, radius, space, type } from '@/theme/theme';
 
 // O4–O6 Word test, one screen per page (?page=A..D), following docs/vocab-engine.md.
 export default function WordTestScreen() {
+  const t = useT();
   const router = useRouter();
   const param = useLocalSearchParams<{ page?: string }>().page;
   const page: TestPage = isPage(param) ? param : 'A';
@@ -63,8 +65,8 @@ export default function WordTestScreen() {
   return (
     <QuestionScreen
       step={stepFor('word-test', PAGES.indexOf(page))}
-      title="Tap the words you know"
-      message={nextFailed ? 'Could not load the next page. Try again.' : undefined}
+      title={t('onboarding.wordTest.title')}
+      message={nextFailed ? t('onboarding.wordTest.nextFailed') : undefined}
       scroll={{
         ref: scrollRef,
         onLayout: (e) => setSize((s) => ({ ...s, view: e.nativeEvent.layout.height })),
@@ -76,13 +78,13 @@ export default function WordTestScreen() {
       }}
       button={
         wordTest && !allSeen
-          ? { label: 'See all words ↓', onPress: () => scrollRef.current?.scrollToEnd() }
-          : { label: 'Continue', disabled: !wordTest || busy, onPress: () => void next() }
+          ? { label: t('onboarding.wordTest.seeAll'), onPress: () => scrollRef.current?.scrollToEnd() }
+          : { label: t('common.continue'), disabled: !wordTest || busy, onPress: () => void next() }
       }
       link={
         wordTest
           ? {
-              label: 'I don’t know any of these',
+              label: t('onboarding.wordTest.none'),
               onPress: () => {
                 setSelected([]);
                 void next({ ...getAnswers().known, [page]: [] });
@@ -91,17 +93,17 @@ export default function WordTestScreen() {
           : undefined
       }>
       {failed ? (
-        <LoadError message="Could not load the words." onRetry={retry} />
+        <LoadError message={t('onboarding.wordTest.loadFailed')} onRetry={retry} />
       ) : !wordTest ? (
-        <Loading label="Loading words…" />
+        <Loading label={t('onboarding.wordTest.loading')} />
       ) : (
         <View style={styles.group}>
           <Text style={[type.body, styles.muted]}>
-            {wordTest.madeUp ? 'Only tap words you know the meaning of. Some are made up.' : 'Only tap words you know the meaning of.'}
+            {wordTest.madeUp ? t('onboarding.wordTest.hintMadeUp') : t('onboarding.wordTest.hint')}
           </Text>
           <View style={styles.meta}>
-            <Text style={[type.label, styles.muted]}>{PAGE_TITLE[page]}</Text>
-            <Text style={[type.label, styles.count]}>{`${selected.length} SELECTED`}</Text>
+            <Text style={[type.label, styles.muted]}>{t(PAGE_TITLE[page])}</Text>
+            <Text style={[type.label, styles.count]}>{t('onboarding.wordTest.selected', { n: selected.length })}</Text>
           </View>
           <View style={styles.chips}>
             {items.map(({ w, rd }) => {

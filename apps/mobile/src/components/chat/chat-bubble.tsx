@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { colors, radius, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
@@ -11,11 +12,12 @@ import { KaiText, plainText } from './kai-text';
 // The text and the translation are each aligned by their own script (Persian to the right, English to the left).
 type Props = { from: 'kai' | 'user'; text: string; translation?: string | null; showTranslation?: boolean };
 export function ChatBubble({ from, text, translation, showTranslation = false }: Props) {
+  const t = useT();
   const plain = plainText(text);
   // A line Kai already says in the learner's own language comes with the same text as its translation: shown once.
   const translated = from === 'kai' && showTranslation && translation && plainText(translation).trim() !== plain.trim() ? translation : null;
   return (
-    <View accessible accessibilityLabel={`${from === 'kai' ? 'Kai' : 'You'}: ${plain}`} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
+    <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
       <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
       {translated ? (
         <>
@@ -32,6 +34,7 @@ const DOT_MS = 300; // up, then down
 const DOT_STAGGER_MS = 150;
 
 export function TypingBubble() {
+  const t = useT();
   const [lift] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
   useEffect(() => {
     let loops: Animated.CompositeAnimation[] = [];
@@ -59,7 +62,7 @@ export function TypingBubble() {
     };
   }, [lift]);
   return (
-    <View accessible accessibilityLabel="Kai is typing" style={[styles.bubble, styles.kai, styles.dots]}>
+    <View accessible accessibilityLabel={t('chat.typing')} style={[styles.bubble, styles.kai, styles.dots]}>
       {lift.map((v, i) => (
         <Animated.View
           key={i}

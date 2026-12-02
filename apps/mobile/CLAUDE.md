@@ -52,6 +52,18 @@ The same app runs on Android (since 2026-11-25). Package `com.dailydoses.lockwor
 - **A release build:** `npm run android:release` from the repo root (`docs/android-release.md`). `plugins/with-android-release-signing.js` signs it with the upload key when the key's Gradle properties are set; the key is never in git.
 - **Maestro on Android:** `npm run e2e -- --platform android` (see `e2e/README.md`, "Android").
 
+## How to add a text (V2, 2026-12-02)
+Every text the app itself shows or reads aloud lives in `src/i18n/en.json`. Never type a text into a screen: `npm run lint` fails on it.
+1. Add a key to `src/i18n/en.json`. Keys are grouped by area, then the screen or part, then the text: `onboarding.goal.title`, `review.round.undo`, `common.continue`. Look for an existing key first (`common.*` has Continue, Back, Close, Try again, Delete).
+2. In a component: `const t = useT();` (from `@/i18n`), then `t('review.round.undo')`. Outside a component (a helper, a pop-up): `import { t } from '@/i18n'`. A list kept outside a component holds keys (type `TextKey`), and the component calls `t()` on them.
+3. A value in the text: `"Your {language} level"` and `t('onboarding.level.title', { language })`. Never glue words together in code: word order differs by language.
+4. A count: two keys, `"review.home.due_one": "{count} card due today"` and `"review.home.due_other": "{count} cards due today"`, read as `t('review.home.due', { count: n })`.
+5. A screen reader name (`accessibilityLabel`) is a text too.
+- Not app text: Kai's lines, words, meanings, deck names and anything else from the server. A word in any language still uses `LangText` and `directionStyle`.
+- The app's language is one value in `src/i18n/index.ts` (`getLanguage`, `setLanguage`), English for now. Another language is one more JSON file with the same keys, given to `addLanguage(code, table)`; a missing key falls back to English. `isRightToLeft()` is for right-aligned text only; layouts are not mirrored.
+- The lint rule's skip list in `eslint.config.js` names the V1 screens that V2 removes. When you build a screen again, take it off the list.
+- `__tests__/i18n.test.tsx` fails on a key that no code uses: delete the key with the code.
+
 ## Layers
 - `src/app/`: screens only (Expo Router). `(tabs)/`: New words · Review · Progress (v1, decided 2026-11-16). Progress = the My words page as a tab. Speak comes after v1.
 - `src/components/`: shared UI. Copy Figma component names (Chat bubble, Reply option, Composer, Kai header, Level square…).

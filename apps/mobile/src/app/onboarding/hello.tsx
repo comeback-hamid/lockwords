@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { FadeIn } from '@/components/fade-in';
 import { QuestionScreen } from '@/components/question-screen';
+import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
 import { colors, space, type } from '@/theme/theme';
@@ -11,14 +12,15 @@ import { colors, space, type } from '@/theme/theme';
 export default function HelloScreen() {
   const router = useRouter();
   const [waves, wave] = useWaves();
+  const t = useT();
   return (
-    <QuestionScreen back={false} button={{ label: 'Start', onPress: () => router.push('/onboarding/learning') }}>
+    <QuestionScreen back={false} button={{ label: t('onboarding.hello.start'), onPress: () => router.push('/onboarding/learning') }}>
       <View style={styles.kai}>
         <Kai state="greeting" playKey={waves} size={KAI_WIDTH} onPress={wave} />
       </View>
       <FadeIn delay={250}>
-        <Text accessibilityRole="header" accessibilityLabel="I’m Kai, welcome to Lockwords" style={[type.title, styles.title]}>
-          {'I’m Kai,\nwelcome to Lockwords'}
+        <Text accessibilityRole="header" accessibilityLabel={t('onboarding.hello.titleSpoken')} style={[type.title, styles.title]}>
+          {t('onboarding.hello.title')}
         </Text>
       </FadeIn>
     </QuestionScreen>

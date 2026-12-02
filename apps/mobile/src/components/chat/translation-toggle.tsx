@@ -1,14 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Figma "Translation toggle" (New words, top right next to Kai): the learner's language code and a switch.
 // On: every Kai message and deck title shows a translation. Off: none do.
 export function TranslationToggle({ code, on, onToggle }: { code: string; on: boolean; onToggle(): void }) {
+  const t = useT();
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityLabel={`Translation, ${on ? 'on' : 'off'}`}
+      accessibilityLabel={on ? t('chat.translation.on') : t('chat.translation.off')}
       accessibilityState={{ checked: on }}
       onPress={onToggle}
       hitSlop={(layout.minTapTarget - 36) / 2}

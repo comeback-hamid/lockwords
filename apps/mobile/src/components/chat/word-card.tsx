@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import type { KaiWord } from '@/api/client';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
+import { useT } from '@/i18n';
 import { sayWord, warmUpSpeech } from '@/review/speak';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
@@ -25,6 +26,7 @@ function markedExample(example: string, word: string): string {
 }
 
 export function WordCard({ word, onAdd }: Props) {
+  const t = useT();
   const [state, setState] = useState<State>(word.added ? 'added' : word.already ? 'already' : 'idle');
   const [failed, setFailed] = useState(false);
   // The voice is loaded when the card shows, so the first tap on the speaker does not start late.
@@ -33,7 +35,7 @@ export function WordCard({ word, onAdd }: Props) {
   // The server's other texts never show stars either.
   const [shownWord, meaning, exampleMeaning] = [word.word, word.translation, word.exampleTranslation].map(plainText) as [string, string, string];
   const done = state === 'added' || state === 'already';
-  const label = state === 'added' ? 'Added' : state === 'already' ? 'Already in your words' : `Add to ${word.addTo}`;
+  const label = state === 'added' ? t('chat.word.added') : state === 'already' ? t('chat.word.already') : t('chat.word.addTo', { deck: word.addTo });
 
   async function add() {
     setState('busy');
@@ -50,7 +52,7 @@ export function WordCard({ word, onAdd }: Props) {
     <View style={styles.card}>
       <View testID="word-row" style={[styles.wordRow, isRtl(word.word) && styles.wordRowRtl]}>
         <LangText style={[type.headline, styles.word, directionStyle(shownWord)]}>{shownWord}</LangText>
-        <Pressable accessibilityRole="button" accessibilityLabel="Say the word" onPress={() => sayWord(word.word)} hitSlop={space[4]} style={({ pressed }) => [styles.speaker, pressed && styles.speakerPressed]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={() => sayWord(word.word)} hitSlop={space[4]} style={({ pressed }) => [styles.speaker, pressed && styles.speakerPressed]}>
           <Icon name="speaker" color={colors.text2} />
         </Pressable>
       </View>
@@ -79,7 +81,7 @@ export function WordCard({ word, onAdd }: Props) {
           <Text style={[type.calloutMedium, done ? styles.green : styles.white]}>{label}</Text>
         </Pressable>
       </View>
-      {failed ? <Text style={[type.caption, styles.failed]}>Couldn’t add it. Try again.</Text> : null}
+      {failed ? <Text style={[type.caption, styles.failed]}>{t('chat.word.failed')}</Text> : null}
     </View>
   );
 }

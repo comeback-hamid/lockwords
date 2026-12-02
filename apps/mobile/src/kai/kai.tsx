@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { KaiCanvas } from './kai-canvas';
 import type { KaiState } from './states';
 
@@ -24,17 +25,18 @@ type Props = {
 
 // Live Kai, drawn with Skia from src/kai/character-spec.json. Use this everywhere Kai shows in the app.
 export function Kai({ state = 'idle', talking = false, listening = false, playKey = 0, progress, size = 150, onPress }: Props) {
+  const t = useT();
   const still = useReduceMotion();
   const canvas = <KaiCanvas state={liveState(state, talking, listening)} playKey={playKey} progress={progress} still={still} width={size} />;
   if (onPress) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel="Kai" onPress={onPress}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.kai')} onPress={onPress}>
         {canvas}
       </Pressable>
     );
   }
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Kai">
+    <View accessible accessibilityRole="image" accessibilityLabel={t('common.kai')}>
       {canvas}
     </View>
   );
