@@ -36,10 +36,10 @@ export default function TabsLayout() {
           <WebTabBar state={state} dot={dot && !onReview} onOpen={navigateToTab} side={side} />
         </View>
       )}>
-      <Tabs.Screen name="index" options={{ title: 'New words' }} />
+      <Tabs.Screen name="decks" options={{ title: 'Decks' }} />
       {/* The word card keeps a card's shape: Review gets the narrower column. */}
       <Tabs.Screen name="review" options={{ title: 'Review', sceneStyle: [styles.scene, { paddingHorizontal: Math.max(0, (room - contentWidth(width, true)) / 2) }] }} />
-      <Tabs.Screen name="progress" options={{ title: 'Progress' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );
 }

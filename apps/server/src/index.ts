@@ -31,6 +31,7 @@ import { openaiSpeechMaker } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
+import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
@@ -72,6 +73,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
 
 const app = createApp({
   learnerPlan,
+  profileView: createProfileViewStore(db),
   planJobs,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),
   issuer: env.SUPABASE_JWT_ISSUER,

@@ -2120,6 +2120,180 @@
         "required": [
           "error"
         ]
+      },
+      "Memory": {
+        "type": "object",
+        "properties": {
+          "byStage": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "new": {
+            "type": "integer"
+          },
+          "learning": {
+            "type": "integer"
+          },
+          "mastered": {
+            "type": "integer"
+          },
+          "gapsInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "byStage",
+          "new",
+          "learning",
+          "mastered",
+          "gapsInDays"
+        ]
+      },
+      "ProfileView": {
+        "type": "object",
+        "properties": {
+          "learningLanguage": {
+            "type": "string"
+          },
+          "nativeLanguage": {
+            "type": "string"
+          },
+          "learningName": {
+            "type": "string"
+          },
+          "nativeName": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "cefr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goal": {
+            "type": "string"
+          },
+          "goalOther": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exam": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wordsPerDay": {
+            "type": "integer"
+          },
+          "appLanguage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "native",
+              "target",
+              null
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occupation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "learningLanguage",
+          "nativeLanguage",
+          "learningName",
+          "nativeName",
+          "level",
+          "cefr",
+          "goal",
+          "goalOther",
+          "exam",
+          "wordsPerDay",
+          "appLanguage",
+          "name",
+          "occupation",
+          "targetDate",
+          "targetNote"
+        ]
+      },
+      "WordsPerDay": {
+        "type": "object",
+        "properties": {
+          "wordsPerDay": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  5
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  10
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  15
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "wordsPerDay"
+        ]
+      },
+      "AppLanguage": {
+        "type": "object",
+        "properties": {
+          "appLanguage": {
+            "type": "string",
+            "enum": [
+              "native",
+              "target"
+            ]
+          }
+        },
+        "required": [
+          "appLanguage"
+        ]
       }
     },
     "parameters": {}
@@ -2200,6 +2374,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner, as the Profile tab shows them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
                 }
               }
             }
@@ -4268,6 +4481,159 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/memory": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many words sit at each step of spaced repetition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Memory"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profile/words-per-day": {
+      "put": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordsPerDay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one of the allowed values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profile/app-language": {
+      "put": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppLanguage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one of the allowed values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
                 }
               }
             }

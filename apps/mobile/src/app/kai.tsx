@@ -33,8 +33,9 @@ let localId = 0;
 const LOCAL = 'local-'; // a line the app made itself; the server does not know its id
 const local = (from: Line['from'], text: string, tapped = false): Line => ({ id: `${LOCAL}${localId++}`, from, text, translation: null, tapped });
 
-// New words (Figma N1, N1b, N8): one ongoing chat with Kai. Kai's lines come from the server (an agent with memory).
-export default function NewWordsScreen() {
+// The Kai chat (V2: Figma K1). It opens full screen from the round Kai button on the Decks tab and closes with the X.
+// The chat itself is the V1 New words chat (Figma N1, N1b, N8): one ongoing chat, Kai's lines come from the server.
+export default function KaiChatScreen() {
   const t = useT();
   const router = useRouter();
   const me = useMe();
@@ -359,12 +360,15 @@ export default function NewWordsScreen() {
     translation.toggle();
   }
 
+  // Back to the Decks tab. A chat opened by a link has nothing behind it.
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/decks'));
   const header = (
     <KaiHeader
       pose={newWordsKaiState({ failed: oops, making: making !== null, waiting: busy, typing: coming.lines.length > 0, composerText, rest, celebrate: celebrate > 0, greeting })}
       playKey={celebrate}
       progress={making ? madeWords / making.wordCount : undefined}
-      back={false}
+      icon="close"
+      onBack={close}
       right={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}
     />
   );
@@ -470,7 +474,7 @@ const styles = StyleSheet.create({
   messages: { paddingHorizontal: layout.sideMargin, paddingVertical: space[16], gap: space[8] },
   older: { position: 'absolute', top: space[8], left: 0, right: 0, alignItems: 'center' },
   olderText: { color: colors.muted, backgroundColor: colors.canvas, paddingHorizontal: space[12], paddingVertical: space[4], borderRadius: radius.pill, overflow: 'hidden' },
-  composer: { paddingBottom: layout.tabBarClearance },
+  composer: { paddingBottom: space[24] },
   composerTyping: { paddingBottom: space[12] },
   dev: { color: colors.subtle, textAlign: 'center', paddingTop: space[4] },
 });

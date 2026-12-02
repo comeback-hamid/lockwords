@@ -6,9 +6,9 @@ import { colors, levelColors, radius, space, type } from '@/theme/theme';
 import { WEB } from './web-layout';
 
 const TABS = {
-  index: { label: 'New words', icon: require('../../assets/tabs/new-words.png') },
+  decks: { label: 'Decks', icon: require('../../assets/tabs/decks.png') },
   review: { label: 'Review', icon: require('../../assets/tabs/review.png') },
-  progress: { label: 'Progress', icon: require('../../assets/tabs/progress.png') },
+  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png') },
 } as const;
 export type TabName = keyof typeof TABS;
 
