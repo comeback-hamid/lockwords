@@ -8,11 +8,15 @@ import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
 import { colors } from '@/theme/theme';
 
+// V2 (Figma Tab bar): Decks on the left, Review in the middle, Profile on the right. The app opens on Review:
+// the start address (src/app/index.tsx) sends the learner there. The app opens on Review:
+// the start address (src/app/index.tsx) sends the learner there.
 export default function TabsLayout() {
   const t = useT();
   // The tabs are the start route. Until onboarding is finished they send the user to O1.
   const finished = useOnboardingFinished();
-  // The red dot on Review: a deck was just made (New words). It goes away when the learner opens the Review tab.
+  // The red dot on Review: new words wait there (a deck or a word was just made in the Kai chat). It goes away when
+  // the learner opens the Review tab.
   const dot = useReviewDot();
   const onReview = usePathname() === '/review';
   useEffect(() => {
@@ -21,12 +25,12 @@ export default function TabsLayout() {
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   return (
-    // Figma Tab bar: Icon/24 glyphs exported from Figma (assets/tabs), muted when idle and green when selected.
+    // Icon/24 glyphs as pictures (assets/tabs), muted when idle and green when selected.
     // Android (Material tab bar): the pill behind the chosen icon is our light green, not the system's purple.
     <NativeTabs backgroundColor={colors.surface} labelStyle={{ selected: { color: colors.text } }} iconColor={{ default: colors.muted, selected: colors.button }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('tabs.newWords')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/new-words.png')} renderingMode="template" />
+      <NativeTabs.Trigger name="decks">
+        <NativeTabs.Trigger.Label>{t('tabs.decks')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/decks.png')} renderingMode="template" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="review">
         <NativeTabs.Trigger.Label>{t('tabs.review')}</NativeTabs.Trigger.Label>
@@ -39,9 +43,9 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/review.png')} renderingMode="template" />
         )}
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="progress">
-        <NativeTabs.Trigger.Label>{t('tabs.progress')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/progress.png')} renderingMode="template" />
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Label>{t('tabs.profile')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/profile.png')} renderingMode="template" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
