@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { makeTemplate, type Chief, type Fix, type Judge, type Work, type Writer } from '../../src/templates/agent.js';
+import { makeTemplate, polishTemplate, type Chief, type Fix, type Judge, type Work, type Writer } from '../../src/templates/agent.js';
 import { checkTemplate } from '../../src/templates/checks.js';
 import { goodTemplate } from '../../src/templates/fixture.js';
 import { judgeRules, writerRules } from '../../src/templates/prompts.js';
@@ -70,9 +70,10 @@ test('three rounds are not enough: it stops, is judged once more, and says not p
   let judged = 0;
   const counting: Judge = { name: 'a', judge: async () => (judged++, { score: 90, summary: '', decks: [], issues: [] }) };
   const r = await makeTemplate(journey, { writer, judges: [counting, judge('b', 90)], chief: chiefWith([must, must, must, must]) });
-  expect(asked).toHaveLength(3);
+  expect(asked).toHaveLength(4); // 3 rounds, and the "must" fix of the last judging is made too
   expect(judged).toBe(4);
   expect(r.template.judged).toMatchObject({ rounds: 3, passed: false });
+  expect(r.template.judged.notes).toContain('After the last judging its 1 "must" fix was made; the result was not judged again.');
 });
 
 test('a code problem is a "must" fix: the writer gets the duplicate, and the fixed deck is checked again', async () => {
@@ -98,7 +99,7 @@ test('code problems that survive the rounds are repaired, or handed back as prob
   const r = await makeTemplate(journey, { writer: stubborn.writer, judges: [judge('a', 95), judge('b', 95)], chief: chiefWith([]) });
   expect(r.problems.map((p) => p.rule)).toEqual(['duplicate']);
   expect(r.template.judged.passed).toBe(false);
-  expect(stubborn.asked).toHaveLength(6); // 3 rounds + 3 repair tries
+  expect(stubborn.asked).toHaveLength(7); // 3 rounds, the last judging's fix, 3 repair tries
 });
 
 test('a writer that hands back a deck nobody asked for is ignored for that deck', async () => {
@@ -166,4 +167,17 @@ test('save points: a stopped run goes on where it was, and every batch and fix i
   expect(stored!.decks).toHaveLength(40);
   expect(stored!.decks[1]!.situation).toBe('fixed');
   expect(r.template.judged.passed).toBe(true);
+});
+
+test('polish: the "must" fixes that the last judging of a finished file left are made, the "should" ones are not', async () => {
+  const before = goodTemplate(journey);
+  const { writer, asked } = fakeWriter(before.decks, (_, d) => ({ ...d, situation: 'fixed' }));
+  const last = { round: 4, score: 84, pass: false, problems: [], reports: [], notes: '', fixes: [{ deck: 2, severity: 'must' as const, what: 'x' }, { deck: 7, severity: 'should' as const, what: 'y' }] };
+  const r = await polishTemplate(journey, before, last, { writer });
+  expect(asked).toEqual([[2]]);
+  expect(r.problems).toEqual([]);
+  expect(r.template.decks[2]!.situation).toBe('fixed');
+  expect(before.decks[2]!.situation).not.toBe('fixed');
+  expect(r.template.judged).toMatchObject({ score: before.judged.score, passed: before.judged.passed });
+  expect(r.template.judged.notes).toContain('its 1 "must" fix was made');
 });

@@ -1,0 +1,7411 @@
+{
+  "id": "en-b1-b2-ielts",
+  "learning": "English",
+  "from": "b1",
+  "to": "b2",
+  "focus": "ielts",
+  "decks": [
+    {
+      "title": "Giving your opinion",
+      "situation": "When the examiner asks what you think in Speaking Part 3, or you state your view in a Writing Task 2 essay.",
+      "items": [
+        {
+          "text": "in my opinion",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "personally",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "would rather",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "attitude",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "point of view",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "I would say that",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "it seems to me that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "as far as I'm concerned",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the way I see it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "if you ask me",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "convinced",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "viewpoint",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "perspective",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "crucial",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "controversial",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "firmly believe",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "express an opinion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "personal preference",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have strong views on",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "outlook",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "debatable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "a matter of opinion",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "hold the view that",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "it goes without saying",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "I'm inclined to think that",
+          "kind": "phrase"
+        },
+        {
+          "text": "from where I stand",
+          "kind": "phrase"
+        },
+        {
+          "text": "standpoint",
+          "kind": "word"
+        },
+        {
+          "text": "conviction",
+          "kind": "word"
+        },
+        {
+          "text": "be of the opinion that",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Buying time to think",
+      "situation": "When you need a natural phrase to fill a pause, start an answer or correct yourself in the speaking test.",
+      "items": [
+        {
+          "text": "to be honest",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "let me think",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "that's a good question",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I suppose",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "basically",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "could you repeat the question, please?",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "let me see",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it's hard to say",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it really depends on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "what I mean is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "how can I put it?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "sort of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've never really thought about it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "now that I think about it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "what I'm trying to say is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "sorry, let me start again",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "sorry, I didn't quite catch that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "frankly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tricky",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "come to mind",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "or rather",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "rephrase",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "gather my thoughts",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "bear with me",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "off the top of my head",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "lose my train of thought",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "on the tip of my tongue",
+          "kind": "idiom"
+        },
+        {
+          "text": "spring to mind",
+          "kind": "collocation"
+        },
+        {
+          "text": "for want of a better word",
+          "kind": "phrase"
+        },
+        {
+          "text": "so to speak",
+          "kind": "phrase"
+        },
+        {
+          "text": "come to think of it",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Home and hometown",
+      "situation": "When you answer Speaking Part 1 questions about where you live and where you come from.",
+      "items": [
+        {
+          "text": "hometown",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "neighbourhood",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "countryside",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "peaceful",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "crowded",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "grow up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "suburb",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lively",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "spacious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "convenient",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "scenery",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "historic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "residential area",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "block of flats",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "rent a flat",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "settle down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "within walking distance",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "born and raised",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it's best known for",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "feel at home",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "landmark",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "picturesque",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "inhabitant",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "on the outskirts of",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "sense of community",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "detached house",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "bustling",
+          "kind": "word"
+        },
+        {
+          "text": "run-down",
+          "kind": "word"
+        },
+        {
+          "text": "sprawling",
+          "kind": "word"
+        },
+        {
+          "text": "hustle and bustle",
+          "kind": "idiom"
+        },
+        {
+          "text": "quaint",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Daily routine and free time",
+      "situation": "When you talk about your typical day, habits and what you do to relax in Speaking Part 1.",
+      "items": [
+        {
+          "text": "routine",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "habit",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "schedule",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "typical",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "regularly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "spare time",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "occasionally",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rarely",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "leisure",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "exhausted",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "household chores",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stay up late",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hang out with friends",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "chill out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "catch up on sleep",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get into the habit of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set aside time for",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "once in a while",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on a daily basis",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "whenever I get the chance",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "hectic",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "unwind",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pastime",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "run errands",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "every now and then",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "night owl",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "recharge my batteries",
+          "kind": "idiom"
+        },
+        {
+          "text": "burn the candle at both ends",
+          "kind": "idiom"
+        },
+        {
+          "text": "creature of habit",
+          "kind": "idiom"
+        },
+        {
+          "text": "procrastinate",
+          "kind": "word"
+        },
+        {
+          "text": "downtime",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Adding and contrasting ideas",
+      "situation": "When you join sentences and paragraphs with linking words in essays and longer spoken answers.",
+      "items": [
+        {
+          "text": "in addition",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "on the other hand",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "despite",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "besides",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "as well as",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "even though",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "moreover",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "furthermore",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "whereas",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nevertheless",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "similarly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unlike",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in contrast",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in spite of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on the contrary",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "what is more",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "not only ... but also",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "apart from",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on top of that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "key difference",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "likewise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "nonetheless",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "alternatively",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "even so",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "having said that",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "sharp contrast",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "the same is true of",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "conversely",
+          "kind": "word"
+        },
+        {
+          "text": "albeit",
+          "kind": "word"
+        },
+        {
+          "text": "be that as it may",
+          "kind": "phrase"
+        },
+        {
+          "text": "by the same token",
+          "kind": "idiom"
+        },
+        {
+          "text": "in stark contrast to",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "School and studying",
+      "situation": "When you talk or write about school life, subjects, exams and how people learn.",
+      "items": [
+        {
+          "text": "primary school",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "secondary school",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pupil",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "tutor",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pass an exam",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "pay attention",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "revise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "timetable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "assignment",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "discipline",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "concentrate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "compulsory",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "academic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "motivate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take notes",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get good grades",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make progress",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "hand in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fall behind",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "keep up with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "learn by heart",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "curriculum",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "literacy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bullying",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "boarding school",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "core subject",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "extracurricular activities",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "syllabus",
+          "kind": "word"
+        },
+        {
+          "text": "rote learning",
+          "kind": "collocation"
+        },
+        {
+          "text": "numeracy",
+          "kind": "word"
+        },
+        {
+          "text": "cram for an exam",
+          "kind": "collocation"
+        },
+        {
+          "text": "mixed-ability class",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Jobs and working life",
+      "situation": "When you describe your job, working conditions and what makes work satisfying or stressful.",
+      "items": [
+        {
+          "text": "salary",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "colleague",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "employer",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "job interview",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "full-time job",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "profession",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "workload",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "promotion",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overtime",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "self-employed",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rewarding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "demanding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "shift work",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "job satisfaction",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work-life balance",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "working conditions",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work long hours",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "meet a deadline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "earn a living",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work under pressure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be in charge of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "repetitive",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "resign",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "job security",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "flexible working hours",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "nine-to-five job",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "be made redundant",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "burnout",
+          "kind": "word"
+        },
+        {
+          "text": "monotonous",
+          "kind": "word"
+        },
+        {
+          "text": "dead-end job",
+          "kind": "idiom"
+        },
+        {
+          "text": "perk",
+          "kind": "word"
+        },
+        {
+          "text": "climb the career ladder",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Describing rises and falls",
+      "situation": "When you report how numbers go up, go down or stay the same in a Writing Task 1 line graph.",
+      "items": [
+        {
+          "text": "decrease",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "decline",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "trend",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "slightly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "gradually",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "rapidly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "steadily",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sharply",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dramatically",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "significantly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stabilise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "double",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overall",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "remain stable",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "reach a peak",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sharp rise",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "steady increase",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "upward trend",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "downward trend",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "level off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "over the period",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "dip",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "halve",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "plateau",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fluctuate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "soar",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "fall to a low of",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "the figure stood at",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "plummet",
+          "kind": "word"
+        },
+        {
+          "text": "surge",
+          "kind": "word"
+        },
+        {
+          "text": "plunge",
+          "kind": "word"
+        },
+        {
+          "text": "marginally",
+          "kind": "word"
+        },
+        {
+          "text": "bottom out",
+          "kind": "phrasal_verb"
+        }
+      ]
+    },
+    {
+      "title": "Family and upbringing",
+      "situation": "When you talk about your relatives, how you were brought up and the role of parents.",
+      "items": [
+        {
+          "text": "relative",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "childhood",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "strict",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bring up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "look after",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "only child",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "sibling",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in-laws",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "upbringing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "household",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "supportive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "parenting",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "extended family",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "single parent",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "raise children",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "set a good example",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "spend quality time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "strong bond",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take after",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "tell off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm very close to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "spouse",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "breadwinner",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "overprotective",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "nuclear family",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "close-knit family",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "run in the family",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "sibling rivalry",
+          "kind": "collocation"
+        },
+        {
+          "text": "instil values in",
+          "kind": "collocation"
+        },
+        {
+          "text": "foster",
+          "kind": "word"
+        },
+        {
+          "text": "nurture",
+          "kind": "word"
+        },
+        {
+          "text": "black sheep of the family",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Agreeing and disagreeing",
+      "situation": "When you respond to a view in Speaking Part 3 or say how far you agree in an essay.",
+      "items": [
+        {
+          "text": "fair enough",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "absolutely",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "reasonable",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "I see what you mean",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "I totally agree",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "partly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "entirely",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "I couldn't agree more",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "that's a fair point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I take your point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to some extent",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "up to a point",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "not necessarily",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm afraid I disagree",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "that's not always the case",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on the whole",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in favour of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "strongly disagree",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "support the idea that",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "convincing argument",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "approve of",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "objection",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "valid point",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "be opposed to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "go along with",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "there is some truth in",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "have mixed feelings about",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "see eye to eye",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "I beg to differ",
+          "kind": "phrase"
+        },
+        {
+          "text": "wholeheartedly",
+          "kind": "word"
+        },
+        {
+          "text": "have reservations about",
+          "kind": "collocation"
+        },
+        {
+          "text": "counterargument",
+          "kind": "word"
+        },
+        {
+          "text": "take issue with",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Technology in everyday life",
+      "situation": "When you discuss devices, apps and how technology changes the way people live and work.",
+      "items": [
+        {
+          "text": "device",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "digital",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "software",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "electronic",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "invention",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "make life easier",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "gadget",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "innovation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "automatic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "user-friendly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "up to date",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "out of date",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "break down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "rely on technology",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the latest technology",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "save time and effort",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "artificial intelligence",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "thanks to technology",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I can't imagine life without",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it has changed the way we",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "breakthrough",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "automation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "technological advance",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "labour-saving device",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "at the touch of a button",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "in the digital age",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "state-of-the-art",
+          "kind": "word"
+        },
+        {
+          "text": "cutting-edge",
+          "kind": "word"
+        },
+        {
+          "text": "obsolete",
+          "kind": "word"
+        },
+        {
+          "text": "tech-savvy",
+          "kind": "word"
+        },
+        {
+          "text": "overly reliant on",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Health and fitness",
+      "situation": "When you talk or write about staying healthy, exercise, illness and health care.",
+      "items": [
+        {
+          "text": "illness",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "injury",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "treatment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "recover",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "keep fit",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "lose weight",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "mental health",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "symptom",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "infection",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "surgery",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "obesity",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "health care",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "healthy lifestyle",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get regular exercise",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "put on weight",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "lack of sleep",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "give up smoking",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "suffer from",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "work out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "cut down on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get over an illness",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in good shape",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "reduce the risk of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "wellbeing",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "life expectancy",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "immune system",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "physically active",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "prevention is better than cure",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "sedentary lifestyle",
+          "kind": "collocation"
+        },
+        {
+          "text": "chronic",
+          "kind": "word"
+        },
+        {
+          "text": "under the weather",
+          "kind": "idiom"
+        },
+        {
+          "text": "epidemic",
+          "kind": "word"
+        },
+        {
+          "text": "health-conscious",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Describing a person",
+      "situation": "When a Speaking Part 2 card asks you to describe someone you know, admire or have met.",
+      "items": [
+        {
+          "text": "admire",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "talented",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "generous",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "appearance",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "good-looking",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "sense of humour",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "slim",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "middle-aged",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "well-dressed",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "inspire",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "dedicated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "role model",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "look up to",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get to know someone",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "make a good impression",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have a big influence on",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be a good listener",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in her early thirties",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "he's the kind of person who",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the person I'd like to describe is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "what I admire most about her is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I've known him for ages",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "acquaintance",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "humble",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "charming",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "down-to-earth",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "think highly of",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "have a heart of gold",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "charismatic",
+          "kind": "word"
+        },
+        {
+          "text": "selfless",
+          "kind": "word"
+        },
+        {
+          "text": "be the life and soul of the party",
+          "kind": "idiom"
+        },
+        {
+          "text": "go out of your way to help",
+          "kind": "phrase"
+        },
+        {
+          "text": "bear a strong resemblance to",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Causes and effects",
+      "situation": "When you explain why something happens and what it leads to in essays and Part 3 answers.",
+      "items": [
+        {
+          "text": "as a result",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "therefore",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "due to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "factor",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "affect",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "consequence",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "lead to",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "outcome",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "consequently",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "result in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "contribute to",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "bring about",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "main cause of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have a negative effect on",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have a positive impact on",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "play a role in",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "long-term effect",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "for this reason",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "this is because",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "this can be explained by",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "one reason for this is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "owing to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "thus",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "hence",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "trigger",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "stem from",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "root cause",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "contributing factor",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "give rise to",
+          "kind": "phrase"
+        },
+        {
+          "text": "knock-on effect",
+          "kind": "collocation"
+        },
+        {
+          "text": "underlying cause",
+          "kind": "collocation"
+        },
+        {
+          "text": "far-reaching consequences",
+          "kind": "collocation"
+        },
+        {
+          "text": "be attributed to",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Environmental problems",
+      "situation": "When you discuss pollution, waste, wildlife and protecting nature in speaking or writing.",
+      "items": [
+        {
+          "text": "pollution",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "household waste",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "recycle",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "wildlife",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "protect the environment",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "throw away",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "litter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "threaten",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "habitat",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "harmful",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "toxic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "disposable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "plastic waste",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "natural resources",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "endangered species",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "environmentally friendly",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cut down trees",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "raise awareness",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "run out of",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "die out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "it's everyone's responsibility to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "something must be done about",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "conservation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "ecosystem",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sustainable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "deforestation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "landfill",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pose a threat to",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "do my bit for the environment",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "biodiversity",
+          "kind": "word"
+        },
+        {
+          "text": "contaminate",
+          "kind": "word"
+        },
+        {
+          "text": "irreversible damage",
+          "kind": "collocation"
+        },
+        {
+          "text": "on the brink of extinction",
+          "kind": "phrase"
+        },
+        {
+          "text": "poaching",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "City life and housing",
+      "situation": "When you compare living in cities and the countryside or write about urban problems and housing.",
+      "items": [
+        {
+          "text": "urban",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "rural",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "facilities",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "city centre",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "peace and quiet",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "resident",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "accommodation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "landlord",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overcrowding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "homelessness",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "inner city",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pace of life",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "quality of life",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "job opportunities",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "green space",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "noise pollution",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "property prices",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "high-rise building",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "housing shortage",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "move out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "there's always something to do",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "there's a lot going on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the middle of nowhere",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "tenant",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mortgage",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "infrastructure",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "affordable housing",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "densely populated",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "local amenities",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "urban sprawl",
+          "kind": "collocation"
+        },
+        {
+          "text": "gentrification",
+          "kind": "word"
+        },
+        {
+          "text": "cosmopolitan",
+          "kind": "word"
+        },
+        {
+          "text": "commuter belt",
+          "kind": "collocation"
+        },
+        {
+          "text": "urbanisation",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Comparing numbers and amounts",
+      "situation": "When you compare figures in a Writing Task 1 bar chart or table and say which is higher or lower.",
+      "items": [
+        {
+          "text": "on average",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "figure",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bar chart",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "compared with",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "twice as many as",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "the amount spent on",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "approximately",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "roughly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "considerably",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "category",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "just over",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "just under",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "followed by",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "a combined total of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "as opposed to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "three times as high as",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "by far the highest",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in terms of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the table compares",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "almost equal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "well above average",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the gap between",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "noticeable difference",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "exceed",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "triple",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "substantially",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "comparable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "respectively",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "outnumber",
+          "kind": "word",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "surpass",
+          "kind": "word"
+        },
+        {
+          "text": "lag behind",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "disparity",
+          "kind": "word"
+        },
+        {
+          "text": "a fourfold increase",
+          "kind": "collocation"
+        },
+        {
+          "text": "outstrip",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Travel and tourism",
+      "situation": "When you describe a trip or holiday and discuss the good and bad effects of tourism.",
+      "items": [
+        {
+          "text": "destination",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "abroad",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "souvenir",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "go sightseeing",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "try the local food",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "check in",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "resort",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "remote",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stunning",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "backpacking",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "travel light",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "book in advance",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "tourist attraction",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "package holiday",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "high season",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "budget airline",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "local culture",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get away",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "set off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "it was well worth the trip",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd love to go back one day",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "itinerary",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "exotic",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mass tourism",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "breathtaking view",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "boost the local economy",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "once-in-a-lifetime experience",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "off the beaten track",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "travel broadens the mind",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "unspoilt",
+          "kind": "word"
+        },
+        {
+          "text": "tourist trap",
+          "kind": "collocation"
+        },
+        {
+          "text": "eco-tourism",
+          "kind": "word"
+        },
+        {
+          "text": "stopover",
+          "kind": "word"
+        },
+        {
+          "text": "live out of a suitcase",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Describing a past experience",
+      "situation": "When a Speaking Part 2 card asks you to describe an event or a time something happened to you.",
+      "items": [
+        {
+          "text": "childhood memory",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "occasion",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "eventually",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "afterwards",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "at first",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "in the end",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "at the time",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "memorable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unforgettable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "unexpected",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "incident",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "take place",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "learn a lesson",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "turn out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "end up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "come across",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "at the last minute",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "all of a sudden",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to my surprise",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "things didn't go as planned",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'll never forget",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "looking back",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it was the first time I had ever",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "recall",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "remember vividly",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "bump into",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "if I remember correctly",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "it feels like only yesterday",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "stick in my mind",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "in hindsight",
+          "kind": "phrase"
+        },
+        {
+          "text": "out of the blue",
+          "kind": "idiom"
+        },
+        {
+          "text": "reminisce",
+          "kind": "word"
+        },
+        {
+          "text": "a blessing in disguise",
+          "kind": "idiom"
+        },
+        {
+          "text": "nostalgic",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Money and spending",
+      "situation": "When you talk about saving, spending, the cost of living and attitudes to money.",
+      "items": [
+        {
+          "text": "afford",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "income",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "budget",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "debt",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pay the bills",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "save up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "savings",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "loan",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "expense",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wealthy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "invest",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "interest rate",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cost of living",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "standard of living",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "borrow money",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get into debt",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pocket money",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pay off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "good value for money",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on a tight budget",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be short of money",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "money can't buy happiness",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "cost a fortune",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "inflation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "materialistic",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "overspend",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "financially independent",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "make ends meet",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "live within your means",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "disposable income",
+          "kind": "collocation"
+        },
+        {
+          "text": "frugal",
+          "kind": "word"
+        },
+        {
+          "text": "extravagant",
+          "kind": "word"
+        },
+        {
+          "text": "splash out on",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "affluent",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Food and eating habits",
+      "situation": "When you talk about diet, cooking, eating out and how eating habits are changing.",
+      "items": [
+        {
+          "text": "go on a diet",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "recipe",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "ingredient",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "snack between meals",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "eat out",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "takeaway",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "junk food",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "convenience food",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "vegetarian",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "flavour",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "portion",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cuisine",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nutritious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "eating habits",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "balanced diet",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "skip meals",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "home-cooked meal",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "processed food",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm not much of a cook",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "grab a bite to eat",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "appetite",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "nutrient",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "ready meal",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "organic food",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "fussy eater",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "staple food",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "in moderation",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "have a sweet tooth",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "culinary",
+          "kind": "word"
+        },
+        {
+          "text": "malnutrition",
+          "kind": "word"
+        },
+        {
+          "text": "mouth-watering",
+          "kind": "word"
+        },
+        {
+          "text": "preservative",
+          "kind": "word"
+        },
+        {
+          "text": "genetically modified",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Advantages and disadvantages",
+      "situation": "When you weigh the good and bad sides of something in a Writing Task 2 essay or Part 3 answer.",
+      "items": [
+        {
+          "text": "have an advantage over",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "main disadvantage",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "positive aspect",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "negative side",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "be worth it",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "to sum up",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "drawback",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "downside",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "upside",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "limitation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "beneficial",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "worthwhile",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pros and cons",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on the plus side",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "bring many benefits",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "potential risk",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take into account",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "weigh up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "at a disadvantage",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "one obvious advantage is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "another point to consider is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "there are two sides to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "all things considered",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "outweigh",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "merit",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "on balance",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "come at a price",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "at the expense of",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "do more harm than good",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "shortcoming",
+          "kind": "word"
+        },
+        {
+          "text": "trade-off",
+          "kind": "word"
+        },
+        {
+          "text": "detrimental",
+          "kind": "word"
+        },
+        {
+          "text": "pitfall",
+          "kind": "word"
+        },
+        {
+          "text": "a double-edged sword",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Internet and social media",
+      "situation": "When you discuss online life, social networks, privacy and time spent on screens.",
+      "items": [
+        {
+          "text": "search engine",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "streaming",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "upload",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "profile",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "social media",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "log in",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "share photos",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "privacy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "browse",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "follower",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "notification",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "distraction",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "face-to-face",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "post a comment",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "screen time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "personal information",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "online community",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "addicted to",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stay connected",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I spend far too much time on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "scam",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "influencer",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cyberbullying",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "go viral",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "privacy settings",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "identity theft",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "at your fingertips",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be glued to the screen",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "digital footprint",
+          "kind": "collocation"
+        },
+        {
+          "text": "anonymity",
+          "kind": "word"
+        },
+        {
+          "text": "phishing",
+          "kind": "word"
+        },
+        {
+          "text": "echo chamber",
+          "kind": "idiom"
+        },
+        {
+          "text": "digital detox",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Percentages and proportions",
+      "situation": "When you describe shares, fractions and the overall picture of a Writing Task 1 pie chart or table.",
+      "items": [
+        {
+          "text": "percentage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "quarter",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pie chart",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "a third of",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "the total number of",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "the chart shows",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "represent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "account for",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "make up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "three quarters of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "slightly more than half",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "one in five",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "nearly half of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "a significant number of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "evenly split",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the vast majority of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "a small minority of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "a large proportion of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the largest share of",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "as can be seen from the chart",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it is clear from the chart that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "ratio",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "segment",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "equivalent",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "constitute",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "comprise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "remainder",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "a tiny fraction of",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "the overwhelming majority of",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "the bulk of",
+          "kind": "phrase"
+        },
+        {
+          "text": "the lion's share",
+          "kind": "idiom"
+        },
+        {
+          "text": "negligible",
+          "kind": "word"
+        },
+        {
+          "text": "predominantly",
+          "kind": "word"
+        },
+        {
+          "text": "per capita",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "Friends and relationships",
+      "situation": "When you talk about friendship, getting on with people and how people keep in touch.",
+      "items": [
+        {
+          "text": "friendship",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "lonely",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "flatmate",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "close friend",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "make friends easily",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "keep in touch",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "loyal",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "reliable",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "socialise",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get on well with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "fall out with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "break up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "catch up with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "count on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "have a lot in common",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "share the same interests",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "lose touch",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have an argument",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "circle of friends",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "childhood friend",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "be there for someone",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "we've known each other since",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "trustworthy",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "mutual friend",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "lifelong friend",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "long-distance relationship",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "drift apart",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "hit it off",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "we go back a long way",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "confide in",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "through thick and thin",
+          "kind": "idiom"
+        },
+        {
+          "text": "a shoulder to cry on",
+          "kind": "idiom"
+        },
+        {
+          "text": "fair-weather friend",
+          "kind": "idiom"
+        },
+        {
+          "text": "like-minded",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Feelings and personality",
+      "situation": "When you say how something made you feel or describe what kind of person someone is.",
+      "items": [
+        {
+          "text": "confident",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "disappointed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "embarrassed",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "keep calm",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "feel sorry for",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "full of energy",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "anxious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "relieved",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "delighted",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "frustrated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "optimistic",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ambitious",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "outgoing",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "easy-going",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sensitive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "stubborn",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in a good mood",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "cheer someone up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "lose my temper",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "feel under pressure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "come as a relief",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "get on my nerves",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "it made me feel",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "thrilled",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "open-minded",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "overwhelmed",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "self-conscious",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "burst into tears",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "over the moon",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "be in two minds about",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "resilient",
+          "kind": "word"
+        },
+        {
+          "text": "conscientious",
+          "kind": "word"
+        },
+        {
+          "text": "apprehensive",
+          "kind": "word"
+        },
+        {
+          "text": "temperamental",
+          "kind": "word"
+        },
+        {
+          "text": "self-assured",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Giving examples and explaining",
+      "situation": "When you support a point with an example or make your meaning clearer in speaking and writing.",
+      "items": [
+        {
+          "text": "for instance",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "such as",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "specifically",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "in fact",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "obviously",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "evidence",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "let me give you an example",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in other words",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in particular",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "illustrate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "demonstrate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "explanation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "typical example",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "one example of this is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "from my own experience",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "this shows that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to put it simply",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to put it another way",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "by this I mean",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the case of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to be more specific",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "for one thing",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "clarify",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "namely",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "back up",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        },
+        {
+          "text": "concrete example",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "more precisely",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "that is to say",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "a case in point",
+          "kind": "idiom"
+        },
+        {
+          "text": "exemplify",
+          "kind": "word"
+        },
+        {
+          "text": "elaborate on",
+          "kind": "collocation"
+        },
+        {
+          "text": "shed light on",
+          "kind": "idiom"
+        },
+        {
+          "text": "a prime example of",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Transport and traffic",
+      "situation": "When you discuss commuting, public transport, traffic jams and how to improve city travel.",
+      "items": [
+        {
+          "text": "means of transport",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "passenger",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "vehicle",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "public transport",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "traffic jam",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "rush hour",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "it takes me about an hour",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "commute",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fare",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "delay",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "pedestrian",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "get around",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "pick someone up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "drop someone off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "driving licence",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "heavy traffic",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get stuck in traffic",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "give someone a lift",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cycle lane",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "speed limit",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "road safety",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "run on time",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "congestion",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "transport links",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "exhaust fumes",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "car sharing",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "rail network",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "cut journey times",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "the roads are packed",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "gridlock",
+          "kind": "word"
+        },
+        {
+          "text": "bumper to bumper",
+          "kind": "idiom"
+        },
+        {
+          "text": "congestion charge",
+          "kind": "collocation"
+        },
+        {
+          "text": "road rage",
+          "kind": "collocation"
+        },
+        {
+          "text": "bottleneck",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Describing maps and places",
+      "situation": "When you describe where things are and how an area has changed in a Writing Task 1 map.",
+      "items": [
+        {
+          "text": "directly opposite",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "entrance",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "located",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "replace",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "car park",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "in the centre of",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "situated",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "footpath",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "roundabout",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "expand",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "construct",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "widen",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "surrounded by",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "to the north of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the north-east corner",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "across the road from",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on the site of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "knock down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be converted into",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "housing estate",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "industrial area",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "remain unchanged",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "demolish",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "relocate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "layout",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "modernise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "farmland",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "make way for",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "undergo major changes",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "the most noticeable change is",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "adjacent to",
+          "kind": "collocation"
+        },
+        {
+          "text": "pedestrianise",
+          "kind": "word"
+        },
+        {
+          "text": "redevelop",
+          "kind": "word"
+        },
+        {
+          "text": "erect",
+          "kind": "word"
+        },
+        {
+          "text": "in the vicinity of",
+          "kind": "phrase"
+        }
+      ]
+    },
+    {
+      "title": "News and the media",
+      "situation": "When you discuss newspapers, television, how people get the news and whether to trust it.",
+      "items": [
+        {
+          "text": "headline",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "journalist",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "reporter",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "publish",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "audience",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "celebrity",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "broadcast",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "documentary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "gossip",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "viewer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "accurate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "exaggerate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "front page",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "follow the news",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "breaking news",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "fake news",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "current affairs",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "stay informed",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "source of information",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I read somewhere that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "you can't believe everything you read",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "biased",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "tabloid",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "misleading",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "objective",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "media coverage",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "influence public opinion",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "freedom of the press",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "invasion of privacy",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "censorship",
+          "kind": "word"
+        },
+        {
+          "text": "sensationalism",
+          "kind": "word"
+        },
+        {
+          "text": "misinformation",
+          "kind": "word"
+        },
+        {
+          "text": "impartial",
+          "kind": "word"
+        },
+        {
+          "text": "clickbait",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Problems and solutions",
+      "situation": "When you write a problem and solution essay or suggest how to deal with an issue in Part 3.",
+      "items": [
+        {
+          "text": "prevent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "encourage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "deal with",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "solve a problem",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "serious problem",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "the main problem is that",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "tackle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "urgent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "priority",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "overcome",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cope with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "sort out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "come up with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "take action",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "effective solution",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "address the issue",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "a possible solution is to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "one way to solve this would be to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the long run",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "resolve",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "obstacle",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "minimise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "implement",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "worsen",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "steps should be taken to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "as a last resort",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "alleviate",
+          "kind": "word"
+        },
+        {
+          "text": "mitigate",
+          "kind": "word"
+        },
+        {
+          "text": "exacerbate",
+          "kind": "word"
+        },
+        {
+          "text": "quick fix",
+          "kind": "collocation"
+        },
+        {
+          "text": "nip something in the bud",
+          "kind": "idiom"
+        }
+      ]
+    },
+    {
+      "title": "Sport and hobbies",
+      "situation": "When you talk about sports, games, leisure interests and why people take them up.",
+      "items": [
+        {
+          "text": "join a club",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "athlete",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "coach",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "competition",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "team sport",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "take part in",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "take up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "competitive",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "opponent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tournament",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "spectator",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "amateur",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "teamwork",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "warm up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "outdoor activities",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "break a record",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "sense of achievement",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "I'm really into",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be keen on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "have a go at",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "stamina",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "recreational",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "extreme sport",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "get hooked on",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "let off steam",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "couch potato",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "sportsmanship",
+          "kind": "word"
+        },
+        {
+          "text": "strenuous",
+          "kind": "word"
+        },
+        {
+          "text": "adrenaline rush",
+          "kind": "collocation"
+        },
+        {
+          "text": "avid",
+          "kind": "word"
+        },
+        {
+          "text": "underdog",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Describing a process",
+      "situation": "When you explain the stages of how something is made or works in a Writing Task 1 diagram.",
+      "items": [
+        {
+          "text": "stage",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "liquid",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "heat up",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "pour",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "container",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "the first step is to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "meanwhile",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "melt",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "filter",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "crush",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "assemble",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "manufacture",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "raw material",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "finished product",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "production line",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "turn into",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "consist of",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be transported to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the process begins with",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "once this has been done",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the final stage",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "following this",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "subsequently",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "evaporate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "dissolve",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "extract",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "grind",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "prior to",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "thereafter",
+          "kind": "word"
+        },
+        {
+          "text": "condense",
+          "kind": "word"
+        },
+        {
+          "text": "by-product",
+          "kind": "word"
+        },
+        {
+          "text": "solidify",
+          "kind": "word"
+        },
+        {
+          "text": "ferment",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "University and career plans",
+      "situation": "When you discuss higher education, qualifications, skills and your plans for a future career.",
+      "items": [
+        {
+          "text": "graduate",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "lecture",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "campus",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "qualification",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "work experience",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "apply for a job",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "I'm planning to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "scholarship",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "internship",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "undergraduate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "gap year",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bachelor's degree",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "master's degree",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tuition fees",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "higher education",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "gain experience",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "job market",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "drop out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "specialise in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "what I'd really like to do is",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in five years' time",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "set up a business",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "vocational",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "postgraduate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "apprenticeship",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "expertise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "career prospects",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "pursue a career in",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "dissertation",
+          "kind": "word"
+        },
+        {
+          "text": "transferable skills",
+          "kind": "collocation"
+        },
+        {
+          "text": "employability",
+          "kind": "word"
+        },
+        {
+          "text": "tertiary education",
+          "kind": "collocation"
+        },
+        {
+          "text": "hands-on experience",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Culture and traditions",
+      "situation": "When you talk about festivals, customs, national identity and keeping traditions alive.",
+      "items": [
+        {
+          "text": "tradition",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "annual event",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "ceremony",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "custom",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "belief",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "national holiday",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "heritage",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ritual",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ancestor",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "costume",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "multicultural",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "diversity",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "folk music",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "way of life",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "cultural identity",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "mark the occasion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pass down",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "date back to",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "dress up",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "get together",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "it brings people together",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it's considered rude to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "superstition",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "worship",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "symbolise",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "deep-rooted",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "culture shock",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "keep a tradition alive",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "from generation to generation",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "commemorate",
+          "kind": "word"
+        },
+        {
+          "text": "folklore",
+          "kind": "word"
+        },
+        {
+          "text": "indigenous",
+          "kind": "word"
+        },
+        {
+          "text": "rite of passage",
+          "kind": "idiom"
+        },
+        {
+          "text": "time-honoured",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Shopping and advertising",
+      "situation": "When you discuss shopping habits, brands, online shopping and the influence of advertising.",
+      "items": [
+        {
+          "text": "brand",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "discount",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bargain",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "advertisement",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "shopping centre",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "special offer",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "try on",
+          "kind": "phrasal_verb",
+          "band": "easy"
+        },
+        {
+          "text": "consumer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "purchase",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "commercial",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "refund",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "persuade",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "luxury",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "second-hand",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "window shopping",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "shop around",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "customer service",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "online shopping",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "a waste of money",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I can't resist",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I usually go for",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "catch someone's eye",
+          "kind": "idiom",
+          "band": "at_level"
+        },
+        {
+          "text": "slogan",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "consumerism",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "brand loyalty",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "target audience",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "buy on impulse",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "word of mouth",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "celebrity endorsement",
+          "kind": "collocation"
+        },
+        {
+          "text": "retail therapy",
+          "kind": "idiom"
+        },
+        {
+          "text": "gimmick",
+          "kind": "word"
+        },
+        {
+          "text": "product placement",
+          "kind": "collocation"
+        },
+        {
+          "text": "subliminal advertising",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Crime and punishment",
+      "situation": "When you write or talk about why people commit crimes, prison and how to make society safer.",
+      "items": [
+        {
+          "text": "criminal",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "theft",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "victim",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "arrest",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "punishment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "illegal",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "commit a crime",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "break the law",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "offence",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "robbery",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "burglary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fraud",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "vandalism",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "innocent",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "crime rate",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pay a fine",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "prison sentence",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "community service",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "death penalty",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "turn to crime",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "get away with",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "break into",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "be found guilty of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "offender",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "reoffend",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "law-abiding",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "petty crime",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "act as a deterrent",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "the punishment should fit the crime",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "rehabilitate",
+          "kind": "word"
+        },
+        {
+          "text": "lenient",
+          "kind": "word"
+        },
+        {
+          "text": "non-custodial sentence",
+          "kind": "collocation"
+        },
+        {
+          "text": "juvenile delinquency",
+          "kind": "collocation"
+        },
+        {
+          "text": "white-collar crime",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Films, books and art",
+      "situation": "When you describe a film, book or piece of music you like and discuss the value of the arts.",
+      "items": [
+        {
+          "text": "novel",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bestseller",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "comedy",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "gallery",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "exhibition",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "classical music",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "plot",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fiction",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "genre",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "sequel",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "lyrics",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "imagination",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "entertaining",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "soundtrack",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "main character",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "special effects",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "work of art",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "come out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "it's set in",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it tells the story of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "based on a true story",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I'd highly recommend it",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "masterpiece",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "gripping",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "thought-provoking",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "contemporary art",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "deeply moving",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "I couldn't put it down",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "protagonist",
+          "kind": "word"
+        },
+        {
+          "text": "page-turner",
+          "kind": "word"
+        },
+        {
+          "text": "critically acclaimed",
+          "kind": "collocation"
+        },
+        {
+          "text": "captivating",
+          "kind": "word"
+        },
+        {
+          "text": "cinematography",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Climate and energy",
+      "situation": "When you discuss global warming, energy sources and what governments and individuals should do.",
+      "items": [
+        {
+          "text": "fuel",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "flood",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "hurricane",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "climate change",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "global warming",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "save energy",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "drought",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "heatwave",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "atmosphere",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "solar panel",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "power station",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fossil fuels",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "renewable energy",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "nuclear power",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "natural disaster",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "extreme weather",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "rising sea levels",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "generate electricity",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "switch to",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "the planet is getting warmer",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it's not too late to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "carbon emissions",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "energy-efficient",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "greenhouse gases",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "carbon footprint",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "at an alarming rate",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "reduce our dependence on",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "go green",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "carbon-neutral",
+          "kind": "word"
+        },
+        {
+          "text": "phase out",
+          "kind": "phrasal_verb"
+        },
+        {
+          "text": "deplete",
+          "kind": "word"
+        },
+        {
+          "text": "net zero",
+          "kind": "collocation"
+        },
+        {
+          "text": "polar ice caps",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Speculating about the future",
+      "situation": "When the examiner asks how things might change and you need to predict or say how likely it is.",
+      "items": [
+        {
+          "text": "predict",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "possibly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "possibility",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "disappear",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "be likely to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "in the near future",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "become more common",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "forecast",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "potential",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "uncertain",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "highly unlikely",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "take over",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "sooner or later",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "may well",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "be expected to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in the coming years",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "there's a good chance that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I wouldn't be surprised if",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I can't see that happening",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "there's no doubt that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "I doubt whether",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "inevitable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "foresee",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "scenario",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "likelihood",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be bound to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "in the foreseeable future",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "only time will tell",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "envisage",
+          "kind": "word"
+        },
+        {
+          "text": "in all probability",
+          "kind": "phrase"
+        },
+        {
+          "text": "it remains to be seen",
+          "kind": "phrase"
+        },
+        {
+          "text": "speculate",
+          "kind": "word"
+        },
+        {
+          "text": "a distinct possibility",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Government and society",
+      "situation": "When you write about what governments should pay for, laws, public services and social issues.",
+      "items": [
+        {
+          "text": "citizen",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "general public",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "poverty",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "charity",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "ban",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "unemployment",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "taxpayer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "welfare",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "funding",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "democracy",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "inequality",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "regulation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "public services",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "raise taxes",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pass a law",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "government spending",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "human rights",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "equal opportunities",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "have the right to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "people on low incomes",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it is the government's duty to",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "public money should be spent on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "legislation",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "allocate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "tax revenue",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "social security",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "enforce the law",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "impose a ban on",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "in the public interest",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "accountability",
+          "kind": "word"
+        },
+        {
+          "text": "bureaucracy",
+          "kind": "word"
+        },
+        {
+          "text": "austerity",
+          "kind": "word"
+        },
+        {
+          "text": "privatise",
+          "kind": "word"
+        },
+        {
+          "text": "welfare state",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Children and older generations",
+      "situation": "When you discuss childhood, teenagers, the generation gap and caring for elderly people.",
+      "items": [
+        {
+          "text": "in your teens",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "elderly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "retire",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "behave",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "youth",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "independent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "pension",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "retirement",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mature",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "rebel",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "adulthood",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "well-behaved",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "generation gap",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "the younger generation",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "peer pressure",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "care home",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "care for an elderly relative",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "life experience",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "grow out of",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "respect your elders",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "when I was their age",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in my grandparents' day",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "adolescence",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "vulnerable",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "wisdom",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "social isolation",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "ageing population",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "be a burden on",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "set in their ways",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "formative years",
+          "kind": "collocation"
+        },
+        {
+          "text": "come of age",
+          "kind": "idiom"
+        },
+        {
+          "text": "frail",
+          "kind": "word"
+        },
+        {
+          "text": "intergenerational",
+          "kind": "word"
+        },
+        {
+          "text": "dementia",
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "title": "Careful academic writing",
+      "situation": "When you want essay claims to sound balanced and formal, not too strong or too personal.",
+      "items": [
+        {
+          "text": "typically",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "mainly",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "claim",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "according to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "tend to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "relatively",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "largely",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "assume",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "indicate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in most cases",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "in some respects",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "as a general rule",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "generally speaking",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "to a large extent",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "a growing number of",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "widely accepted",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "draw a conclusion",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "some people argue that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "it is widely believed that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "research suggests that",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "arguably",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "somewhat",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "primarily",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "assumption",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "with regard to",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "under certain circumstances",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "it could be argued that",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "it is worth noting that",
+          "kind": "phrase",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "plausible",
+          "kind": "word"
+        },
+        {
+          "text": "it is reasonable to assume that",
+          "kind": "phrase"
+        },
+        {
+          "text": "it would appear that",
+          "kind": "phrase"
+        },
+        {
+          "text": "by and large",
+          "kind": "idiom"
+        },
+        {
+          "text": "a sweeping generalisation",
+          "kind": "collocation"
+        }
+      ]
+    },
+    {
+      "title": "Globalisation and the wider world",
+      "situation": "When you discuss international trade, migration, learning languages and a more connected world.",
+      "items": [
+        {
+          "text": "export",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "import",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "border",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "overseas",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "fluent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "worldwide",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "second language",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "immigration",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "refugee",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bilingual",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "globalisation",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "mother tongue",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "native speaker",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "language barrier",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "developing countries",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "economic growth",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "international trade",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "multinational company",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "pick up a language",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "in search of a better life",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "the world is getting smaller",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "migration",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "integrate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "interconnected",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "cheap labour",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "cultural exchange",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "global village",
+          "kind": "idiom",
+          "band": "stretch"
+        },
+        {
+          "text": "broaden your horizons",
+          "kind": "idiom",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "assimilate",
+          "kind": "word"
+        },
+        {
+          "text": "outsource",
+          "kind": "word"
+        },
+        {
+          "text": "lingua franca",
+          "kind": "word"
+        },
+        {
+          "text": "trade barrier",
+          "kind": "collocation"
+        },
+        {
+          "text": "brain drain",
+          "kind": "idiom"
+        }
+      ]
+    }
+  ],
+  "judged": {
+    "by": [
+      "claude-fable-5-2",
+      "gpt-6.2-astra"
+    ],
+    "score": 86,
+    "rounds": 3,
+    "passed": true,
+    "notes": "This is a strong template with no must-fix problems: all 44 decks are within the size limits, I found no duplicates, and IELTS coverage is complete. The accepted fixes are mostly band relabels and reorders, plus two kind retags and a few swaps for items that are too easy, above B2, UK-specific or poorly fitted to their deck. I rejected the second examiner's claim that the Deck 4 title is six words (it is five) and the mass retagging of noun compounds and verb + preposition items, because both l… | claude-fable-5-2 (91): A strong, publishable-quality template with small fixes only. I found no duplicates across the 44 decks, no offensive content and no spelling errors in the main items. Every deck has 20–30 items and exactly 5 spares, the IELTS focus is fully covered (topics, Task 1, linking, speaking phrases), and British spelling is used consistently. The weaknesses are minor: about a dozen band labels or orderings where the first 'easy' item is really at level, or an 'at_level' item is… | gpt-6.2-astra (81): All 44 decks meet the deck-count, core-count and five-spare requirements. Deck 4, not deck 44, exceeds the title-length limit. The coverage is strong: the plan includes all four specified Task 1 needs, natural spoken repair, common Part 2 topics and productive Task 2 collocations. The main editorial work is to correct the kind labels and redistribute difficulty: a fixed term such as immune system is not the same learning item as strengthen the immune system, and a familiar e…"
+  }
+}

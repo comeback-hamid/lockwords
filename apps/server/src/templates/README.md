@@ -21,10 +21,13 @@ The files live in `apps/server/templates/<id>.json`. They are made **once**, by 
 3. **Judge.** Two judges read the whole template at the same time: a second Claude call with a strict examiner's prompt, and the strongest OpenAI text model. Each scores every deck (level fit, usefulness, correctness), lists issues (also duplicates across decks and offensive content) and gives one score from 0 to 100.
 4. **Decide.** A chief judge call gets the code problems and both reports and writes the list of fixes, each `must` or `should`. It drops judge notes that are wrong.
 5. **Pass?** Yes when the code checks find nothing, no fix is `must`, and the mean of the two scores is 85 or more.
-6. **Fix.** If not, the writer rewrites only the decks that have fixes. Back to 2. Three rounds at most; after the third fix the template is judged once more so the file tells the truth.
-7. If code problems are still there, the writer gets up to 3 more tries on those alone. A template that still fails is saved as `<id>.draft.json`, never under its real name.
+6. **Fix.** If not, the writer rewrites only the decks that have fixes. Back to 2. Three rounds at most.
+7. **After the third fix** the template is judged once more, so the file tells the truth. The `must` fixes of that last judging are still made (once, with no new judging), and `judged.notes` says so. `passed` stays `false`: nobody judged the result.
+8. **The code checks must pass at the end.** If problems are left, the writer gets up to 3 more tries on those alone. A template that still fails is saved as `<id>.draft.json`, never under its real name.
 
-The file keeps the result in `judged`: the two judge models, the mean score, the rounds, `passed`, and short notes (the chief judge's and each judge's summary).
+The file keeps the result in `judged`: the two judge models, the mean score, the rounds, `passed`, and short notes (the chief judge's and each judge's summary). Every judging in full (both reports, every fix) is in `apps/server/templates/judging/<id>.json`: read it to see why a template got its score.
+
+**Save points.** A run keeps its work in `apps/server/templates/work/<id>.json` (not in git) after the outline, after every 10 decks and after every fix. If a run stops (no credits, a provider is down, the Mac sleeps), run the same command again: it goes on from there.
 
 **What code cannot check:** the frequency rank of a word (the repo has no full frequency list, only the word-test pages), whether an item is above the target level, usefulness, mistakes, offence. Those are the judges' work. The level rules of `docs/vocab-engine.md` 2.2 go into the writer's and the judges' prompts word for word (`writerRules`).
 
@@ -32,13 +35,17 @@ The file keeps the result in `judged`: the two judge models, the mean score, the
 From `apps/server`, with the keys in the environment (they are in `~/.config/lockwords/secrets.env`; never print or commit them):
 ```bash
 set -a; . ~/.config/lockwords/secrets.env; set +a
-npx tsx scripts/templates-make.ts en-b1-b2-work        # one of the nine (add --again to write over a file)
+npx tsx scripts/templates-make.ts en-b1-b2-work        # one of the nine
 npx tsx scripts/templates-make.ts all                  # every one of the nine that has no file yet
 npx tsx scripts/templates-make.ts es-a1-a2 Spanish     # a new journey: <code>-<from>-<to>[-work|-ielts] and the language's name
+#   --again        start from zero and write over the file
+#   --continue     judge and fix the file that is there again (up to 3 more rounds; nothing is written from zero)
+#   --polish       only make the "must" fixes the last judging left (no judging, Claude only)
+#   --write-only   write the decks and stop before the judges (Claude only)
 npx tsx scripts/templates-check.ts                     # the code checks on every file, no AI
 npx tsx scripts/templates-review.ts ~/research/lockscreen-words/v2-templates   # for Hamid: all-templates.md, one page and one CSV per template
 ```
-One template takes about COST_TIME and costs about COST_DOLLARS (see "Cost" below). The script prints the cost at the end.
+One template of about 1,100 items takes about 45 to 60 minutes and costs about $12 to $16 (see "Cost" below). The script prints the cost at the end. Several templates can run at the same time (four did).
 
 For a journey that should stay (not a one-off):
 1. Add it to `JOURNEYS` in `shape.ts`. A new focus also needs its text in `FOCUS` in `prompts.ts` and its name in `FOCUSES`.
@@ -52,4 +59,21 @@ For a journey that should stay (not a one-off):
 - The models → `CLAUDE_MODEL`, `OPENAI_MODEL` and `PRICE` in `models.ts`. Read the names from the providers' own lists, not from memory.
 
 ## Cost
-COST_TABLE
+Measured on 2026-12-02 (Claude `claude-fable-5-2` and OpenAI `gpt-6.2-astra`, both $8 per million tokens in and $40 out):
+
+| Step | Cost for a template of about 1,100 items |
+|---|---|
+| Outline and decks (5 writer calls, deck writing at effort "medium") | about $3.50 |
+| One round: two judges, the chief judge, the fixes | about $3 to $3.50 |
+| A full run with 3 rounds and the last judging | about $12 to $16 |
+| `--polish` | $0.10 to $0.65 |
+| `en-a0-a1` (about 540 items), full run | about $8 |
+
+Almost all of it is Claude: thinking tokens count as output. OpenAI's share is about $1.50 per template.
+
+The first run of all nine cost about $170. About $40 of that was lost: the OpenAI account ran out of credits in the middle and the script had no save points yet. It has them now.
+
+What the first run taught us:
+- The two judges do not score alike. OpenAI's judge scored about 8 to 10 points lower than Claude's on every template. Read both summaries in `judged.notes`.
+- Three rounds raise the score a little and remove the clear mistakes, but each round the judges also find new small things, so "no must fix left" is rare after 3 rounds. 3 of 9 passed.
+- A rule the judges can read in two ways costs a whole run. The first `en-a0-a1` run failed only because one judge read "the 500 most frequent words" as a limit for every single word. One sentence in `writerRules` fixed it. So: when a judge's score looks wrong, read its summary in `templates/judging/<id>.json` before running again.

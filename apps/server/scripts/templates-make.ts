@@ -9,12 +9,13 @@
 //   npx tsx scripts/templates-make.ts es-a1-a2 Spanish       a new journey: <code>-<from>-<to>[-work|-ielts] and the language's name
 //   add --again to start from zero and write over a file that is already there
 //   add --continue to judge and fix the file that is there again (nothing is written from zero; much cheaper)
+//   add --polish to make the "must" fixes that the last judging of a finished file left (no new judging; only Claude is used)
 //   add --write-only to write the decks and stop before the judges (only Claude is used; the next run goes on from there)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { makeTemplate, writeDecks, type Work, type WorkStore } from '../src/templates/agent.js';
+import { makeTemplate, polishTemplate, writeDecks, type Judging, type Work, type WorkStore } from '../src/templates/agent.js';
 import { CLAUDE_MODEL, claudeAsk, Meter, modelChief, modelJudge, modelWriter, OPENAI_MODEL, openaiAsk } from '../src/templates/models.js';
 import { FOCUSES, JOURNEYS, LEVELS, TemplateSchema, templateId, type Focus, type Journey, type Level } from '../src/templates/shape.js';
 
@@ -23,7 +24,8 @@ const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const fresh = process.argv.includes('--again');
 const more = process.argv.includes('--continue');
 const writeOnly = process.argv.includes('--write-only');
-const over = fresh || more; // may write over a file that is there
+const polish = process.argv.includes('--polish');
+const over = fresh || more || polish; // may write over a file that is there
 
 function journeyFor(id: string, learning?: string): Journey {
   const known = JOURNEYS.find((j) => templateId(j) === id);
@@ -37,7 +39,7 @@ const journeys = args[0] === 'all' ? JOURNEYS.filter((j) => over || !existsSync(
 if (journeys.length === 0) throw new Error('Nothing to make. Give a template id or "all" (see the top of this file).');
 const anthropic = process.env.ANTHROPIC_API_KEY;
 const openai = process.env.OPENAI_API_KEY ?? '';
-if (!anthropic || (!openai && !writeOnly)) throw new Error('ANTHROPIC_API_KEY and OPENAI_API_KEY must be set');
+if (!anthropic || (!openai && !writeOnly && !polish)) throw new Error('ANTHROPIC_API_KEY and OPENAI_API_KEY must be set');
 
 mkdirSync(join(dir, 'work'), { recursive: true });
 mkdirSync(join(dir, 'judging'), { recursive: true });
@@ -72,6 +74,15 @@ for (const j of journeys) {
     if (writeOnly) {
       const w = await writeDecks(j, { writer, work, log });
       log(`written, not judged yet: ${w.decks.length} decks, ${w.decks.reduce((n, d) => n + d.items.length, 0)} items`);
+      continue;
+    }
+    if (polish) {
+      const history = (JSON.parse(readFileSync(join(dir, 'judging', `${id}.json`), 'utf8')) as { history: Judging[] }).history;
+      const { template, problems } = await polishTemplate(j, TemplateSchema.parse(JSON.parse(readFileSync(file, 'utf8'))), history.at(-1)!, { writer, log });
+      for (const p of problems) console.log(`  code problem: ${p.text}`);
+      if (problems.length) failed = true;
+      else writeFileSync(file, JSON.stringify(template, null, 2) + '\n');
+      log(problems.length ? 'NOT saved: code problems are left' : `saved ${file}`);
       continue;
     }
     const before = more && existsSync(file) ? TemplateSchema.parse(JSON.parse(readFileSync(file, 'utf8'))) : undefined;

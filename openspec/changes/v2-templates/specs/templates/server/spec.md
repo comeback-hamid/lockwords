@@ -83,7 +83,7 @@ The agent SHALL make a template in rounds of judging and fixing, 3 at most. The 
 
 #### Scenario: Three rounds are not enough
 - **WHEN** every round has a `must` fix
-- **THEN** the loop stops after 3 rounds, the template is judged once more, and `judged` says 3 rounds and not passed
+- **THEN** the loop stops after 3 rounds, the template is judged once more, the `must` fixes of that last judging are made without a new judging, and `judged` says 3 rounds, not passed, and that these fixes were made
 
 #### Scenario: A code problem is a fix
 - **WHEN** the code checks find a duplicate and the judges find nothing
@@ -109,3 +109,10 @@ The server SHALL write the templates as one page for people: per template its na
 #### Scenario: A deck on the page
 - **WHEN** the page is made for a template whose first deck is "Deck 1" with 12 words
 - **THEN** the page has the heading "1. Deck 1", the deck's line with "(12 words)", and the lines "Easy", "At level", "Stretch" and "Spares (harder)" with the words
+
+### Requirement: Save points
+The make script SHALL keep its work after the outline, after every batch of decks and after every fix, so a run that stops goes on from there the next time. A stopped run never loses decks that were written.
+
+#### Scenario: A run stops after 20 decks
+- **WHEN** the next run of the same template starts and the save point has the outline and 20 decks
+- **THEN** the outline is not written again and the writer goes on with deck 21

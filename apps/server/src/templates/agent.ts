@@ -55,6 +55,42 @@ export async function writeDecks(j: Journey, { writer, work, log = () => {} }: P
   return w;
 }
 
+const afterNotes = (applied: number, repairs: number) => [
+  ...(applied ? [`After the last judging its ${applied} "must" fix${applied === 1 ? ' was' : 'es were'} made; the result was not judged again.`] : []),
+  ...(repairs ? [`${repairs} repair${repairs === 1 ? '' : 's'} of code-check problems after the last judging.`] : []),
+];
+
+// The last step for a template: make the given "must" fixes once, then the code checks must pass (a few tries on those alone).
+export async function finishTemplate(j: Journey, template: Template, musts: Fix[], { writer, work, log = () => {} }: Pick<Parts, 'writer' | 'work' | 'log'>): Promise<{ problems: Problem[]; applied: number; repairs: number }> {
+  const apply = async (fixes: Fix[]) => {
+    const asked = new Set(fixes.map((f) => f.deck));
+    for (const { index, deck } of await writer.fix(j, template, fixes)) if (asked.has(index)) template.decks[index] = deck; // a deck nobody asked for stays
+    work?.save({ outline: template.decks.map((d) => ({ title: d.title, situation: d.situation })), decks: template.decks });
+  };
+  const inRange = musts.filter((f) => f.deck >= 0 && f.deck < template.decks.length);
+  if (inRange.length) {
+    await apply(inRange);
+    log(`${inRange.length} "must" fixes of the last judging made`);
+  }
+  let problems = checkTemplate(template);
+  let repairs = 0;
+  while (problems.length > 0 && repairs < REPAIR_TRIES) {
+    repairs++;
+    await apply(problems.map(asFix));
+    problems = checkTemplate(template);
+    log(`repair ${repairs}: ${problems.length} code problems left`);
+  }
+  return { problems, applied: inRange.length, repairs };
+}
+
+// For a template file made before: makes the "must" fixes its last judging left, and says so in `judged.notes`.
+export async function polishTemplate(j: Journey, template: Template, last: Judging, parts: Pick<Parts, 'writer' | 'work' | 'log'>): Promise<{ template: Template; problems: Problem[] }> {
+  const copy = structuredClone(template);
+  const { problems, applied, repairs } = await finishTemplate(j, copy, last.fixes.filter((f) => f.severity === 'must'), parts);
+  copy.judged.notes = [copy.judged.notes, ...afterNotes(applied, repairs)].join(' | ');
+  return { template: copy, problems };
+}
+
 export async function makeTemplate(j: Journey, { writer, judges, chief, work, log = () => {} }: Parts, start?: Template): Promise<Result> {
   // `start` = a template made before: its decks are judged and fixed again, nothing is written from zero.
   const { outline, decks } = start ? { outline: start.decks.map((d) => ({ title: d.title, situation: d.situation })), decks: structuredClone(start.decks) } : await writeDecks(j, { writer, work, log });
@@ -99,22 +135,15 @@ export async function makeTemplate(j: Journey, { writer, judges, chief, work, lo
     log(`after round ${rounds}: scores ${verdict.reports.map((r) => r.report.score).join(' and ')}${verdict.pass ? ' → pass' : ' → not passed'}`);
   }
 
-  // The file must pass the code checks whatever the judges said: a few more tries on those problems alone.
-  let problems = checkTemplate(template);
-  let repairs = 0;
-  while (problems.length > 0 && repairs < REPAIR_TRIES) {
-    repairs++;
-    await applyFixes(problems.map(asFix));
-    problems = checkTemplate(template);
-    log(`repair ${repairs}: ${problems.length} code problems left`);
-  }
+  // "Must" fixes of the last judging are not left in the file. They are made once, with no new judging after them.
+  const { problems, applied, repairs } = await finishTemplate(j, template, verdict.pass ? [] : verdict.fixes.filter((f) => f.severity === 'must'), { writer, work, log });
 
   template.judged = {
     by: judges.map((x) => x.name),
     score: verdict.score,
     rounds,
     passed: verdict.judgesOk && problems.length === 0,
-    notes: [short(verdict.notes), ...verdict.reports.map((r) => short(`${r.name} (${r.report.score}): ${r.report.summary}`)), ...(repairs ? [`${repairs} repair${repairs === 1 ? '' : 's'} of code-check problems after the last judging.`] : [])].filter(Boolean).join(' | '),
+    notes: [short(verdict.notes), ...verdict.reports.map((r) => short(`${r.name} (${r.report.score}): ${r.report.summary}`)), ...afterNotes(applied, repairs)].filter(Boolean).join(' | '),
   };
   return { template, problems, history };
 }
