@@ -1,0 +1,58 @@
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+
+import type { createDb } from '../db/client.js';
+import { cards, decks, profiles, wordVoices } from '../db/schema.js';
+import type { VoiceStore } from './voices.js';
+
+// The path a card's sound is served at; the routes put the server's address in front.
+export const voicePath = (voiceId: string | null) => (voiceId ? `/voices/${voiceId}` : null);
+
+export function createVoiceStore(db: ReturnType<typeof createDb>['db']): VoiceStore {
+  const find = async (language: string, text: string) => {
+    const [row] = await db.select({ id: wordVoices.id }).from(wordVoices).where(and(eq(wordVoices.language, language), eq(wordVoices.text, text)));
+    return row?.id ?? null;
+  };
+  return {
+    async card(cardId) {
+      // The language is the one the card's owner learns.
+      const [row] = await db
+        .select({ word: cards.word, language: profiles.learningLanguage })
+        .from(cards)
+        .innerJoin(decks, eq(cards.deckId, decks.id))
+        .innerJoin(profiles, eq(profiles.userId, decks.userId))
+        .where(and(eq(cards.id, cardId), isNull(cards.removedAt), isNull(decks.removedAt), isNull(cards.voiceId)));
+      return row ?? null;
+    },
+    find,
+    async save(language, text, data) {
+      // Two runs can make the same word at the same time: the first one is kept, the second gets its id.
+      const [made] = await db.insert(wordVoices).values({ language, text, data }).onConflictDoNothing().returning({ id: wordVoices.id });
+      const id = made?.id ?? (await find(language, text));
+      if (!id) throw new Error('the sound was not saved');
+      return id;
+    },
+    async link(cardId, voiceId) {
+      await db.update(cards).set({ voiceId }).where(eq(cards.id, cardId));
+    },
+    async missing(deckId) {
+      const rows = await db.select({ id: cards.id }).from(cards).where(and(eq(cards.deckId, deckId), isNull(cards.removedAt), isNull(cards.voiceId))).orderBy(asc(cards.position));
+      return rows.map((r) => r.id);
+    },
+    async read(id) {
+      const [row] = await db.select({ data: wordVoices.data }).from(wordVoices).where(eq(wordVoices.id, id));
+      return row?.data ?? null;
+    },
+  };
+}
+
+// Decks that have cards with no sound (cards made before sounds, or whose sound failed). Oldest deck first.
+// Read by scripts/voice-backfill.ts.
+export async function missingVoices(db: ReturnType<typeof createDb>['db']): Promise<{ deckId: string; words: number }[]> {
+  return db
+    .select({ deckId: decks.id, words: sql<number>`count(*)::int` })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(and(isNull(decks.removedAt), isNull(cards.removedAt), isNull(cards.voiceId)))
+    .groupBy(decks.id, decks.createdAt)
+    .orderBy(asc(decks.createdAt), asc(decks.id));
+}

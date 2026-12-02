@@ -9,7 +9,7 @@ import type { Direction, ReviewCard } from '@/api/client';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
-import { sayWord, warmUpSpeech } from '@/review/speak';
+import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
@@ -96,7 +96,9 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
   const imageUrl = (card as ReviewCard & { imageUrl?: string | null }).imageUrl ?? null; // the picture field of the card API
   const bare = card.word.replace(/^\S+\s+/, ''); // the word without its article, to color it in the example
   const parts = card.example.split(bare);
-  const say = tap(() => sayWord(card.word));
+  const say = tap(() => sayWord(card.word, card.voiceUrl));
+  // The word's sound file (when the card has one) is loaded as soon as the card is drawn, also under the top card.
+  useEffect(() => loadVoice(card.voiceUrl), [card.voiceUrl]);
   // The voice is loaded when the first card shows, so the first tap on the speaker does not start late.
   useEffect(() => {
     if (top) warmUpSpeech();

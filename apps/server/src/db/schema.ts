@@ -1,4 +1,4 @@
-import { boolean, customType, date, index, integer, jsonb, pgTable, real, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, date, index, integer, jsonb, pgTable, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
@@ -66,6 +66,7 @@ export const cards = pgTable('cards', {
   removedAt: timestamp('removed_at', { withTimezone: true }), // set = removed by the learner (the card alone, or with its deck). Every reader skips it.
   pictureHint: text('picture_hint'), // what to draw for this word, in English, from the word maker. Never shown.
   pictureId: uuid('picture_id'), // the card's picture in card_pictures; null = none (yet)
+  voiceId: uuid('voice_id'), // the word's sound in word_voices; null = none (yet): the app uses the phone's own voice
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -76,6 +77,20 @@ export const cardPictures = pgTable('card_pictures', {
   data: bytea('data').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Word sounds: one small MP3 per language and text, made once by the AI voice (src/voice/) and served at /voices/<id>.
+// Shared by every card with that word. shortcut: kept in Postgres (about 10 KB each), like card pictures.
+export const wordVoices = pgTable(
+  'word_voices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(), // random, so the address cannot be guessed
+    language: text('language').notNull(), // the learned language as the profile has it, lower case ("es", or a typed name)
+    text: text('text').notNull(), // the word or phrase that is said
+    data: bytea('data').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('word_voices_language_text').on(t.language, t.text)],
+);
 
 // Typed-language word tests made by AI (docs/vocab-engine.md 1.3), kept and reused for every user of that language.
 export const wordPacks = pgTable('word_packs', {

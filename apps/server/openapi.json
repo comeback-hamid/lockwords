@@ -537,6 +537,12 @@
               "null"
             ]
           },
+          "voiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -653,6 +659,12 @@
             "type": "string"
           },
           "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voiceUrl": {
             "type": [
               "string",
               "null"

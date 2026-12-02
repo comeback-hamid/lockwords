@@ -2067,6 +2067,7 @@ export interface components {
             exampleTranslation: string;
             meaning?: string;
             imageUrl?: string | null;
+            voiceUrl?: string | null;
             id: string;
             position: number;
             stage: number;
@@ -2100,6 +2101,7 @@ export interface components {
             canUseIt: boolean;
             meaning?: string;
             imageUrl?: string | null;
+            voiceUrl?: string | null;
             lookOnly?: boolean;
         };
         HardWords: {
