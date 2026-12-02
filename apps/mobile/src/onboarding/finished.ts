@@ -22,6 +22,8 @@ export async function markOnboardingFinished() {
   await SecureStore.setItemAsync(KEY, '1');
   set(true);
 }
+// Delete account: this phone has a new learner. The saved key is removed by the caller.
+export const forgetOnboardingFinished = () => set(false);
 // For code outside components.
 export const isOnboardingFinished = () => finished === true;
 export function useOnboardingFinished() {

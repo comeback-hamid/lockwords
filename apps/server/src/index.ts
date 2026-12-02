@@ -31,6 +31,7 @@ import { openaiSpeechMaker } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
+import { createAccountStore } from './profile/account.js';
 import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
@@ -94,6 +95,7 @@ const app = createApp({
   learnerPlan,
   planChanges,
   profileView: createProfileViewStore(db),
+  account: createAccountStore(db),
   planJobs,
   spareJobs,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),

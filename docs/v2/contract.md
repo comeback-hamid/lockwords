@@ -195,6 +195,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "name": "Maya", "occupation": "designer", "targetDate": "2027-01-20", "targetNote": "Be ready for my interview" }
 ```
 - `PUT /v1/profile/words-per-day` `{ "wordsPerDay": 5 | 10 | 15 }` and `PUT /v1/profile/app-language` `{ "appLanguage": "native" | "target" }` → the same shape. Each changes one value and keeps every other answer. Anything else → `400 { "error": "bad_request" }`.
+- `DELETE /v1/me` → `204`. Delete account: every row of the caller is deleted in one transaction (profile, plan, decks, cards, quick checks, review history, Kai messages and notes, word test results, widget plan, and the pictures no other learner's card shows). Word sounds stay. `204` also when there was nothing to remove. The same token used again starts as a learner with nothing.
 - "Translations in chat" is the chat's own switch: `PUT /v1/kai/chat/translation` (V1).
 - **Built by stream C** (`apps/server/src/profile/`). Is the learner a guest: `GET /v1/me`.
 

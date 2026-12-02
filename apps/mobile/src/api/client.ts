@@ -280,6 +280,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async saveAppLanguage(appLanguage: 'native' | 'target'): Promise<ProfileView> {
       return unwrap(await client.PUT('/v1/profile/app-language', { body: { appLanguage } }));
     },
+    // Delete account: the server removes everything of this learner. Throws when it could not.
+    async deleteMe(): Promise<void> {
+      const { response } = await client.DELETE('/v1/me');
+      if (response.status !== 204) throw new Error('request failed');
+    },
     async fetchMe(): Promise<Me> {
       const { data, error } = await client.GET('/v1/me');
       if (!data) throw new Error(error?.error ?? 'request failed');

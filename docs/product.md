@@ -179,7 +179,7 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 - **You:** name, "Learning English · speaks Spanish", level, words a day.
 - **Your goal:** its own box, one or two lines, with Change.
 - **Settings:** Languages · Words a day · App language · Lock screen widget (how to set it up) · Translations in chat. No daily reminder and no voice choice in this version.
-- **Account:** Save your progress (log in) · Delete account. No subscription row.
+- **Account:** Save your progress (log in; hidden for now, see section 8) · Delete account (section 8). No subscription row.
 - **Your memory:** a diagram of spaced repetition: five stops with longer and longer gaps (1 day, 3 days, 1 week, 2 weeks, then mastered), a green square per stop that gets darker, the **number of words at each stop**, and three totals: **New · Learning · Mastered**. "Mastered = in your long-term memory."
 - **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons.
 - Gone with Progress: the meadow, the words map, the Today / In 3 months switch, "My words". Words are seen inside their decks.
@@ -260,7 +260,12 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **Subscribers:** right after they buy, we ask them to sign in (Apple, Google or email code). If they skip, we ask again **every time they open the app** until they sign in, so they never lose what they paid for.
 - **Free users:** stay guests. Signing in is optional (where: (open)).
 - Progress syncs across iOS and the web app after sign-in.
-- Delete account in the app removes everything.
+- **Delete account** (Profile → Account; it works for a guest too; Hamid, 2026-12-02). A tap asks once: "This removes your plan, your words and your progress from this phone and from our server. It cannot be undone.", with **Delete** in the error color and **Cancel**. On Delete:
+  - The server removes everything of that learner in one step: the profile, the plan, the decks and their words, the pictures that only this learner has, the review history, the chat with Kai and Kai's notes, the word test results and the widget's plan. Word sounds stay: they are shared by all learners.
+  - The phone clears its saved login, its saved settings and the widget's words.
+  - The app goes back to the first intro card, as a new guest.
+  - If the server cannot be reached, nothing is removed and the app says so.
+- **For now the app is guest only** (Hamid, 2026-12-02): the "Save your progress" row is hidden until log in works, so no button does nothing.
 
 ## 9. Free vs Pro
 **V2 (2026-12-02, Hamid): everything is free for now.** No paywall, no trial screens, no weekly limits. What becomes Pro (for example plan changes through Kai) is decided after launch. The V1 limits and prices below are kept only as history.

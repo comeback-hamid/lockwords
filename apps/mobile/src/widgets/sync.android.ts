@@ -26,6 +26,12 @@ export async function syncWidget(now = new Date()): Promise<void> {
   }
 }
 
+// Delete account: the widget forgets the learner's words now.
+export async function clearWidget(now = new Date()): Promise<void> {
+  handToAndroidWidget(toTimeline({ slots: [], endsAt: null }, now, NO_KAI));
+  setShownUrl(null);
+}
+
 // Dev builds only: where a tap on the widget would go right now. The Maestro flow reads it.
 let shownUrl: string | null = null;
 const urlListeners = new Set<() => void>();

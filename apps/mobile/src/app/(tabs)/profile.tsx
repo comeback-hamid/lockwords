@@ -10,8 +10,12 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
+import { features } from '@/config/features';
 import { useT } from '@/i18n';
 import { applyAppLanguage, ownName } from '@/i18n/app-language';
+import { startRoute } from '@/onboarding/flow';
+import { confirmAction } from '@/platform/dialog';
+import { deleteAccount } from '@/profile/delete-account';
 import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -32,6 +36,7 @@ export default function ProfileScreen() {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<Open>(null);
   const [problem, setProblem] = useState(false);
+  const [deleting, setDeleting] = useState<'no' | 'running' | 'failed'>('no');
   const [width, setWidth] = useState(0);
   const loads = useRef(0);
 
@@ -82,6 +87,20 @@ export default function ProfileScreen() {
     } catch {
       setTranslations(!on);
       setProblem(true);
+    }
+  }
+
+  // Delete account: one question, then everything goes (the server first) and the app starts again as a new guest.
+  function askDelete() {
+    confirmAction(t('profile.account.deleteTitle'), t('profile.account.deleteMessage'), t('common.delete'), () => void remove());
+  }
+  async function remove() {
+    setDeleting('running');
+    try {
+      await deleteAccount();
+      router.replace(startRoute(false));
+    } catch {
+      setDeleting('failed');
     }
   }
 
@@ -158,9 +177,15 @@ export default function ProfileScreen() {
 
       <Text style={[type.label, styles.muted]}>{t('profile.account.title')}</Text>
       <View style={styles.box}>
-        {me && !me.isGuest ? <Row label={t('profile.account.save')} value={t('profile.account.signedIn')} /> : <Row label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />}
-        <Row label={t('profile.account.delete')} danger last />
+        {/* The log in row is behind a flag (src/config/features.ts): while it is off the app is guest only. */}
+        {!features.logIn ? null : me && !me.isGuest ? <Row label={t('profile.account.save')} value={t('profile.account.signedIn')} /> : <Row label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />}
+        <Row label={t('profile.account.delete')} value={deleting === 'running' ? t('profile.account.deleting') : undefined} danger last onPress={deleting === 'running' ? undefined : askDelete} />
       </View>
+      {deleting === 'failed' ? (
+        <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>
+          {t('profile.account.deleteFailed')}
+        </Text>
+      ) : null}
 
       <Text style={[type.label, styles.muted]}>{t('profile.memory.title')}</Text>
       <View style={[styles.card, styles.memory]} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 2 * CARD_PAD - 2)}>

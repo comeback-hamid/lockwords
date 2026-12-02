@@ -22,6 +22,17 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/auth/boot', () => ({ api: { fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveWordsPerDay: jest.fn(), saveAppLanguage: jest.fn(), setKaiTranslation: jest.fn() } }));
 jest.mock('@/auth/me-store', () => ({ useMe: () => mockMe }));
+const mockFeatures = { logIn: false };
+jest.mock('@/config/features', () => ({
+  get features() {
+    return mockFeatures;
+  },
+}));
+const mockDeleteAccount = jest.fn();
+jest.mock('@/profile/delete-account', () => ({ deleteAccount: () => mockDeleteAccount() }));
+// The pop-up's two buttons: a test taps one by calling it.
+let mockAsked: { title: string; message: string; yesLabel: string; yes(): void } | null = null;
+jest.mock('@/platform/dialog', () => ({ confirmAction: (title: string, message: string, yesLabel: string, yes: () => void) => (mockAsked = { title, message, yesLabel, yes }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
@@ -41,6 +52,8 @@ afterEach(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFeatures.logIn = false;
+  mockAsked = null;
   mockMe = { id: 'u1', isGuest: true, createdAt: '' };
   mockApi.fetchMemory.mockResolvedValue(memory);
   mockApi.fetchKaiChat.mockResolvedValue({ translationOn: true } as Awaited<ReturnType<typeof api.fetchKaiChat>>);
@@ -156,14 +169,53 @@ describe('Profile (Figma P1)', () => {
     expect(row(/^Translations in chat$/)).toBeOnTheScreen();
   });
 
-  test('Account: a guest can save their progress (the log in page); Delete account is there', async () => {
+  test('Account tonight: guest only. No "Save your progress" row, so nothing opens the log in page', async () => {
+    await shown();
+    expect(screen.queryByText('Save your progress')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+  });
+
+  test('Delete account asks once in plain words; Cancel (no answer) deletes nothing', async () => {
+    await shown();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(mockAsked).toMatchObject({ title: 'Delete account?', message: 'This removes your plan, your words and your progress from this phone and from our server. It cannot be undone.', yesLabel: 'Delete' });
+    expect(mockDeleteAccount).not.toHaveBeenCalled();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+  });
+
+  test('Delete: everything is removed, then the first intro card opens', async () => {
+    let done!: () => void;
+    mockDeleteAccount.mockReturnValue(new Promise<void>((resolve) => (done = resolve)));
+    await shown();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    await act(async () => mockAsked!.yes());
+    expect(row(/^Delete account, Deleting…$/)).toBeOnTheScreen(); // and no second tap while it runs
+    expect(screen.queryByRole('button', { name: /Delete account/ })).toBeNull();
+    await act(async () => done());
+    expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
+    expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding/intro');
+  });
+
+  test('Delete failed: a message, the learner stays on Profile and can try again', async () => {
+    mockDeleteAccount.mockRejectedValue(new Error('down'));
+    await shown();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    await act(async () => mockAsked!.yes());
+    expect(screen.getByText('Could not delete your account. Check your connection and try again.')).toBeOnTheScreen();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+  });
+
+  test('with the log in flag on: a guest can save their progress (the log in page)', async () => {
+    mockFeatures.logIn = true;
     await shown();
     await fireEvent.press(screen.getByRole('button', { name: 'Save your progress, Sign in' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/login');
     expect(screen.getByText('Delete account')).toBeOnTheScreen();
   });
 
-  test('a learner who is logged in sees "Signed in" and no way to the log in page', async () => {
+  test('with the log in flag on: a learner who is logged in sees "Signed in" and no way to the log in page', async () => {
+    mockFeatures.logIn = true;
     mockMe = { id: 'u1', isGuest: false, createdAt: '' };
     await shown();
     expect(row(/^Save your progress, Signed in$/)).toBeOnTheScreen();
