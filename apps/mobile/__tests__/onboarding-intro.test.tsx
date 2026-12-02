@@ -68,12 +68,14 @@ describe('the intro cards', () => {
     await render(<IntroScreen />);
     expect(screen.getByText('Your next 1,000 words', all)).toBeTruthy();
     for (const deck of ['Meetings at work', 'Eating out', 'Your trip to Toronto']) expect(screen.getAllByText(deck, all).length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('intro-deck-picture', all)).toHaveLength(3); // each deck row has its drawing, as in Figma O0c
   });
 
   test('card 4: the moving card has both stamps with their lines', async () => {
     await render(<SwipeDemo />);
     expect(screen.getByLabelText('A word card swipes right for Got it and left for Hard')).toBeOnTheScreen();
     for (const text of ['GOT IT', 'LESS REVIEW', 'HARD', 'MORE REVIEW · ON YOUR LOCK SCREEN', 'leave a tip']) expect(screen.getByText(text, all)).toBeTruthy();
+    expect(screen.getByTestId('demo-card-picture', all)).toBeTruthy(); // the card's own drawing (Figma O0d), not an icon
   });
 });
 
