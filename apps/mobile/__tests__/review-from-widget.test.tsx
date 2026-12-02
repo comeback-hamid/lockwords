@@ -32,7 +32,7 @@ beforeEach(() => {
   setOpenInTab(false);
   tapped.take();
   jest.mocked(isIntroDone).mockResolvedValue(true);
-  mockApi.fetchSummary.mockResolvedValue({ day: '2026-11-25', name: null, streakDays: 0, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, stages: [] } });
+  mockApi.fetchSummary.mockResolvedValue({ day: '2026-11-25', name: null, streakDays: 0, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, gotIt: 0, tooEasy: 0, stages: [] } });
   mockApi.fetchRound.mockImplementation(async (_deckId?: string, first?: string) => (first === 'c9' ? [card(9, 'la cuenta', { lookOnly: true }), ...usual] : first === 'c2' ? [usual[1]!, usual[0]!] : usual));
 });
 

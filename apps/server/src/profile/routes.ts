@@ -1,0 +1,79 @@
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+
+import type { AuthUser } from '../auth.js';
+import { languageName } from '../llm/make-deck.js';
+import { UnauthorizedSchema } from '../routes/me.js';
+import { memoryOf } from './memory.js';
+import type { ProfileViewStore } from './store.js';
+
+// The Profile tab (docs/v2/contract.md 6): the learner as the app shows them, and "Your memory".
+const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
+const unauthorized = { 401: json(UnauthorizedSchema, 'No valid login token') };
+const security = [{ bearer: [] }];
+const count = z.number().int();
+
+const MemorySchema = z
+  .object({ byStage: z.array(count), new: count, learning: count, mastered: count, gapsInDays: z.array(count) }) // byStage[0] = new … byStage[5] = mastered
+  .openapi('Memory');
+const ProfileViewSchema = z
+  .object({
+    learningLanguage: z.string(),
+    nativeLanguage: z.string(),
+    learningName: z.string(), // "English", for "Learning English · speaks Spanish"
+    nativeName: z.string(),
+    level: z.string(),
+    cefr: z.string().nullable(),
+    goal: z.string(),
+    goalOther: z.string().nullable(),
+    exam: z.string().nullable(),
+    wordsPerDay: count,
+    appLanguage: z.enum(['native', 'target']).nullable(),
+    name: z.string().nullable(),
+    occupation: z.string().nullable(),
+    targetDate: z.string().nullable(),
+    targetNote: z.string().nullable(),
+  })
+  .openapi('ProfileView');
+const WordsPerDaySchema = z.object({ wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15)]) }).openapi('WordsPerDay');
+const AppLanguageSchema = z.object({ appLanguage: z.enum(['native', 'target']) }).openapi('AppLanguage');
+const NoProfile = z.object({ error: z.literal('no_profile') }).openapi('NoProfile');
+const BadRequest = z.object({ error: z.literal('bad_request') }).openapi('BadRequest');
+
+const getMemory = createRoute({ method: 'get', path: '/memory', security, responses: { 200: json(MemorySchema, 'How many words sit at each step of spaced repetition'), ...unauthorized } });
+const getProfile = createRoute({ method: 'get', path: '/profile', security, responses: { 200: json(ProfileViewSchema, 'The learner, as the Profile tab shows them'), 404: json(NoProfile, 'No profile yet'), ...unauthorized } });
+const body = <T extends z.ZodType>(schema: T) => ({ body: { required: true, content: { 'application/json': { schema } } } });
+const changed = { 200: json(ProfileViewSchema, 'The profile after the change'), 400: json(BadRequest, 'Not one of the allowed values'), 404: json(NoProfile, 'No profile yet'), ...unauthorized };
+const putWordsPerDay = createRoute({ method: 'put', path: '/profile/words-per-day', security, request: body(WordsPerDaySchema), responses: changed });
+const putAppLanguage = createRoute({ method: 'put', path: '/profile/app-language', security, request: body(AppLanguageSchema), responses: changed });
+
+type Deps = { profileView?: ProfileViewStore };
+
+export function profileRoutes(deps: Deps) {
+  const store = () => {
+    if (!deps.profileView) throw new Error('profileView is not set');
+    return deps.profileView;
+  };
+  const out = (p: NonNullable<Awaited<ReturnType<ProfileViewStore['view']>>>) => ({
+    ...p,
+    appLanguage: p.appLanguage === 'native' ? ('native' as const) : p.appLanguage === 'target' ? ('target' as const) : null,
+    learningName: languageName(p.learningLanguage),
+    nativeName: languageName(p.nativeLanguage),
+  });
+  const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
+    defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
+  });
+  return app
+    .openapi(getMemory, async (c) => c.json(memoryOf(await store().stages(c.get('user').id)), 200))
+    .openapi(getProfile, async (c) => {
+      const profile = await store().view(c.get('user').id);
+      return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
+    })
+    .openapi(putWordsPerDay, async (c) => {
+      const profile = await store().change(c.get('user').id, c.req.valid('json'));
+      return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
+    })
+    .openapi(putAppLanguage, async (c) => {
+      const profile = await store().change(c.get('user').id, c.req.valid('json'));
+      return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
+    });
+}

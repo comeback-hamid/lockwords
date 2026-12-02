@@ -1,14 +1,15 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Plan } from '@/api/client';
 import { ButtonPrimary } from '@/components/button';
 import { Icon } from '@/components/icon';
-import { LangText } from '@/components/lang-text';
+import { PlanView } from '@/decks';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
-// Figma O11, the plan pop-up: a sheet over the chat with the whole plan. Only the X closes it. The button at the
+// Figma O11, the plan pop-up: a sheet over the chat with the whole plan, drawn by the Decks tab's `PlanView`
+// (band, strip, rows; the rows open nothing here). Only the X closes it. The button at the
 // bottom starts the first round, the same as the button under the chat.
 export function PlanSheet({ plan, visible, onClose, onPractice }: { plan: Plan; visible: boolean; onClose(): void; onPractice(): void }) {
   const t = useT();
@@ -26,31 +27,13 @@ export function PlanSheet({ plan, visible, onClose, onPractice }: { plan: Plan; 
           <View style={styles.spacer} />
         </View>
         <View style={styles.body}>
-          <PlanList plan={plan} />
+          <PlanView plan={plan} />
         </View>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[16]) }]}>
           <ButtonPrimary label={t('onboarding.plan.practice')} onPress={onPractice} />
         </View>
       </View>
     </Modal>
-  );
-}
-
-// Stands in for stream C's `PlanView` (`@/decks`) until that is on `v2`: the plan's sentence and its deck names.
-function PlanList({ plan }: { plan: Plan }) {
-  const t = useT();
-  return (
-    <ScrollView testID="plan-rows">
-      {plan.sentence ? <LangText style={[type.calloutMedium, styles.sentence]}>{plan.sentence}</LangText> : null}
-      {plan.decks.map((deck) => (
-        <View key={deck.id} style={styles.row}>
-          <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={1}>
-            {deck.title}
-          </LangText>
-          <Text style={[type.caption, styles.muted]}>{t('common.words', { count: deck.wordCount })}</Text>
-        </View>
-      ))}
-    </ScrollView>
   );
 }
 
@@ -61,8 +44,5 @@ const styles = StyleSheet.create({
   spacer: { width: 32 },
   body: { flex: 1 },
   ink: { color: colors.text },
-  muted: { color: colors.muted },
-  sentence: { color: colors.greenText, backgroundColor: colors.greenBg, paddingHorizontal: layout.sideMargin, paddingBottom: space[12] },
-  row: { height: 64, justifyContent: 'center', gap: 2, paddingHorizontal: layout.sideMargin, borderBottomWidth: 1, borderBottomColor: colors.divider },
   footer: { paddingHorizontal: layout.sideMargin, paddingTop: space[12], borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.surface },
 });

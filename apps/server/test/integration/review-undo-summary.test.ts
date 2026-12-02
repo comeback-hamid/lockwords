@@ -69,12 +69,12 @@ test('nothing swiped today: undo is refused', async () => {
 test('an undone swipe brings the card back and counts nowhere', async () => {
   await userWith(21);
   const first = await round();
-  expect(first).toHaveLength(21); // no daily limit of new words
+  expect(first).toHaveLength(10); // V2: 10 new words a day
   for (const c of first) await swipe(c.id, 'easy');
   expect(await round()).toEqual([]);
   await call('/v1/review/undo', 'POST');
-  expect(await round()).toHaveLength(1); // the undone card is back
-  expect((await summary()).today.words).toBe(20);
+  expect(await round()).toHaveLength(1); // the undone card is back, and today has room for it again
+  expect((await summary()).today.words).toBe(9);
 });
 
 test('undo after a Hard brings the card back as new', async () => {
@@ -89,7 +89,7 @@ test('undo after a Hard brings the card back as new', async () => {
 
 test('summary: name, streak over review days, today’s numbers', async () => {
   await userWith(6, 'Maya');
-  expect(await summary()).toEqual({ day: '2026-11-20', name: 'Maya', streakDays: 0, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, stages: [] } });
+  expect(await summary()).toEqual({ day: '2026-11-20', name: 'Maya', streakDays: 0, today: { words: 0, minutes: 0, gotIt: 0, hard: 0, tooEasy: 0, easy: 0, known: 0, stages: [] } });
   const cards = await round();
   now = new Date('2026-11-18T10:00:00Z');
   await swipe(cards[0]!.id, 'easy');
@@ -102,7 +102,7 @@ test('summary: name, streak over review days, today’s numbers', async () => {
   await swipe(cards[3]!.id, 'hard');
   tick(10);
   await swipe(cards[4]!.id, 'known');
-  expect(await summary()).toEqual({ day: '2026-11-20', name: 'Maya', streakDays: 3, today: { words: 3, minutes: 1, easy: 1, hard: 1, known: 1, stages: [2, 1, 0] } });
+  expect(await summary()).toEqual({ day: '2026-11-20', name: 'Maya', streakDays: 3, today: { words: 3, minutes: 1, gotIt: 1, hard: 1, tooEasy: 1, easy: 1, known: 1, stages: [2, 1, 0] } });
 });
 
 test('summary without a profile has no name', async () => {

@@ -5,7 +5,7 @@ import { AppState, StyleSheet } from 'react-native';
 
 import { createApi, type KaiChat, type KaiMessage, type KaiTurn, type KaiWord } from '@/api/client';
 import TabsLayout from '@/app/(tabs)/_layout';
-import NewWordsScreen from '@/app/(tabs)/index';
+import NewWordsScreen from '@/app/kai';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { WordCard } from '@/components/chat/word-card';

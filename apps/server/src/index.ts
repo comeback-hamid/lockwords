@@ -31,6 +31,7 @@ import { openaiSpeechMaker } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
+import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { fixtureOnboardingKai } from './kai/onboarding.js';
@@ -38,6 +39,7 @@ import { claudeOnboardingKai } from './kai/onboarding-claude.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
 import { createQueuedPlanJobs } from './plan/jobs.js';
 import { readTemplates } from './plan/template.js';
+import { createQueuedSpareJobs } from './review/spare.js';
 
 const env = loadEnv();
 const { db } = createDb(env.DATABASE_URL);
@@ -61,20 +63,29 @@ const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voice
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
+const contentMaker = env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker;
+const checkMaker = env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   templates: readTemplates(),
   tailor: env.ANTHROPIC_API_KEY ? claudePlanTailor(env.ANTHROPIC_API_KEY) : fixturePlanTailor,
-  contentMaker: env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker,
-  checkMaker: env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker,
+  contentMaker,
+  checkMaker,
   pictures,
   sheetMaker,
   voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
 });
 
+// V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
+const cards = createCardsStore(db);
+const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
+const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
+
 const app = createApp({
   learnerPlan,
+  profileView: createProfileViewStore(db),
   planJobs,
+  spareJobs,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),
   issuer: env.SUPABASE_JWT_ISSUER,
   users: createUsersStore(db),
@@ -85,7 +96,7 @@ const app = createApp({
   pictures,
   voices,
   voiceJobs,
-  cards: createCardsStore(db),
+  cards,
   languageChecker: env.ANTHROPIC_API_KEY ? claudeLanguageChecker(env.ANTHROPIC_API_KEY) : fixtureLanguageChecker,
   useItJudge: env.ANTHROPIC_API_KEY ? claudeUseItJudge(env.ANTHROPIC_API_KEY) : fixtureUseItJudge,
   wordAsker: env.ANTHROPIC_API_KEY ? claudeWordAsker(env.ANTHROPIC_API_KEY) : fixtureWordAsker,
@@ -100,7 +111,7 @@ const app = createApp({
   kai: createKaiStore(db),
   randomWords: createRandomWordsStore(db),
   // A single word kept from the chat gets its picture in a job (no image model = no job, no picture).
-  wordPictures: sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined,
+  wordPictures,
   kaiChat: env.ANTHROPIC_API_KEY ? claudeKaiChat(env.ANTHROPIC_API_KEY) : fixtureKaiChat,
   wordTests: createWordTestStore(db),
   // No key = a typed language gets no word test (the listed 13 always have one).

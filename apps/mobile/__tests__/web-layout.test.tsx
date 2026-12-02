@@ -10,7 +10,7 @@ import { WebTabBar } from '@/platform/web-tab-bar';
 const realOS = Platform.OS;
 const setOS = (os: typeof Platform.OS) => Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os });
 afterEach(() => setOS(realOS));
-const state = (index: number) => ({ index, routes: [{ key: 'a', name: 'index' }, { key: 'b', name: 'review' }, { key: 'c', name: 'progress' }] });
+const state = (index: number) => ({ index, routes: [{ key: 'a', name: 'decks' }, { key: 'b', name: 'review' }, { key: 'c', name: 'profile' }] });
 
 test('the three sizes change at 600 and at 1024', () => {
   setOS('web');
@@ -48,8 +48,8 @@ test('the side bar: the name, three rows, the open one marked, a click opens ano
   await render(<WebTabBar state={state(1)} dot onOpen={onOpen} side />);
   expect(screen.getByText('Lockwords')).toBeOnTheScreen();
   expect(screen.getByRole('tab', { name: 'Review' })).toBeSelected();
-  expect(screen.getByRole('tab', { name: 'New words' })).not.toBeSelected();
-  await fireEvent.press(screen.getByRole('tab', { name: 'Progress' }));
+  expect(screen.getByRole('tab', { name: 'Decks' })).not.toBeSelected();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Profile' }));
   expect(onOpen).toHaveBeenCalledWith('c');
   await fireEvent.press(screen.getByRole('tab', { name: 'Review' }));
   expect(onOpen).toHaveBeenCalledTimes(1);

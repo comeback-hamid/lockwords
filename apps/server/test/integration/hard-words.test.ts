@@ -90,8 +90,9 @@ test('a hard word leaves the list when it reaches level 3', async () => {
 
 test('more than 20 hard words: the list has all of them, so it matches the count', async () => {
   await userWith(20);
-  for (const c of await round()) await swipe(c.id, 'hard');
-  for (const c of await round()) await swipe(c.id, 'hard');
+  for (const c of await round()) await swipe(c.id, 'hard'); // V2: 10 new words a day
+  now = new Date('2026-11-21T10:00:00Z');
+  for (const c of await round()) await swipe(c.id, 'hard'); // the next day: the 10 hard words again, and the other 10
   now = new Date('2026-11-24T10:00:00Z');
   await db.execute(sql`insert into cards (deck_id, position, word, translation, example, example_translation) select id, 20 + n, 'x' || n, 't', 'e', 'et' from decks, generate_series(0, 4) n where user_id = ${userId}`);
   for (const c of (await round()).filter((c) => c.word.startsWith('x'))) await swipe(c.id, 'hard');

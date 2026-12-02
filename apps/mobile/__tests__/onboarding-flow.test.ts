@@ -21,7 +21,7 @@ test('Brand new skips the word test', () => {
 
 test('start rule: onboarding until finished, then tabs', () => {
   expect(startRoute(false)).toBe('/onboarding/intro'); // the four intro cards come before the first question (V2)
-  expect(startRoute(true)).toBe('/(tabs)');
+  expect(startRoute(true)).toBe('/'); // V2: the start address opens Review, the main tab
 });
 
 test('answers are kept and can be reset', () => {

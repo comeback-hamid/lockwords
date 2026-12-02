@@ -1,0 +1,64 @@
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Icon } from '@/components/icon';
+import { useT, type TextKey } from '@/i18n';
+import { colors, layout, radius, space, type } from '@/theme/theme';
+
+const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
+  { key: 'apple', text: 'login.apple' },
+  { key: 'google', text: 'login.google' },
+  { key: 'email', text: 'login.email' },
+];
+
+// Log in (Figma P3), opened from Profile → Save your progress: one illustration, two lines and the three ways in.
+// The three ways are not wired yet: signing in with Apple, Google or an email code needs the accounts set up first
+// (docs/tech-debt.md). Until then a button says so and changes nothing.
+export default function LoginScreen() {
+  const t = useT();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'));
+  return (
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
+      <View style={styles.topBar}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
+          <Icon name="back" size={24} color={colors.text} />
+        </Pressable>
+      </View>
+      <View style={styles.middle}>
+        <Image source={require('../../assets/profile/login.png')} style={styles.art} contentFit="contain" accessibilityElementsHidden importantForAccessibility="no" />
+        <Text accessibilityRole="header" style={[type.title, styles.ink]}>
+          {t('login.title')}
+        </Text>
+        <Text style={[type.body, styles.text2]}>{t('login.line')}</Text>
+      </View>
+      <View style={styles.buttons}>
+        {WAYS.map(({ key, text }) => (
+          <View key={key} accessible accessibilityRole="button" accessibilityLabel={t(text)} accessibilityState={{ disabled: true }} style={[styles.button, key === 'apple' && styles.apple]}>
+            <Text style={[type.button, key === 'apple' ? styles.white : styles.ink]}>{t(text)}</Text>
+          </View>
+        ))}
+        <Text style={[type.caption, styles.muted, styles.centerText]}>{t('login.soon')}</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.canvas },
+  topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
+  back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[12], paddingHorizontal: layout.sideMargin },
+  art: { width: 240, height: 240, marginBottom: space[12] },
+  buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
+  button: { height: layout.buttonHeight, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  apple: { backgroundColor: colors.black, borderColor: colors.black },
+  ink: { color: colors.text },
+  text2: { color: colors.text2 },
+  muted: { color: colors.muted },
+  white: { color: colors.white },
+  centerText: { textAlign: 'center', paddingTop: space[4] },
+});

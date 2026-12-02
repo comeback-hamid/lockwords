@@ -174,7 +174,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       await Promise.resolve()
         .then(() => api.saveChat(chatBody(name.current, answers.current)))
         .catch(() => {});
-      let status = await api.makePlan();
+      let status = await api.startPlan();
       const until = Date.now() + PLAN_WAIT_MS;
       let misses = 0;
       while (live.current && status.state === 'making' && Date.now() < until) {

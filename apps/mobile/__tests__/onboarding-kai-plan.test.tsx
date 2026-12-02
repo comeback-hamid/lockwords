@@ -16,7 +16,7 @@ import { resetAnswers, setAnswers } from '@/onboarding/store';
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({
-  api: { saveChat: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), makePlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchPlan: jest.fn(), fetchKaiScript: jest.fn(), fetchKaiChat: jest.fn(), setKaiTranslation: jest.fn() },
+  api: { saveChat: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchPlan: jest.fn(), fetchKaiScript: jest.fn(), fetchKaiChat: jest.fn(), setKaiTranslation: jest.fn() },
 }));
 jest.mock('@/onboarding/finished', () => ({ markOnboardingFinished: jest.fn(async () => {}) }));
 jest.mock('@/onboarding/first-round', () => ({ startFirstRound: jest.fn(async () => true) }));
@@ -51,9 +51,9 @@ beforeEach(() => {
     .mockResolvedValueOnce(question('You learn English for **work**. What do you do?'))
     .mockResolvedValueOnce(question('Last question: what do you want to learn first?', ['Words for my interview', 'Talking in meetings', 'You choose for me']))
     .mockResolvedValue(done({ occupation: 'Product designer', firstWords: 'Words for my interview' }));
-  mockApi.makePlan.mockResolvedValue({ state: 'making', steps: steps(0) });
+  mockApi.startPlan.mockResolvedValue({ state: 'making', steps: steps(0) });
   mockApi.fetchPlanStatus.mockReset().mockResolvedValueOnce({ state: 'making', steps: steps(2) }).mockResolvedValue({ state: 'ready', steps: steps(5) });
-  mockApi.makePlan.mockReset().mockResolvedValue({ state: 'making', steps: steps(0) });
+  mockApi.startPlan.mockReset().mockResolvedValue({ state: 'making', steps: steps(0) });
   mockApi.kaiReply.mockReset().mockImplementation(async (_step, text) => ({ onScript: true, answer: text }));
   mockApi.saveChat.mockReset().mockImplementation(async (c) => c);
   mockApi.fetchPlan.mockResolvedValue(plan);
@@ -82,7 +82,7 @@ describe('Kai asks, the learner answers', () => {
     // The name is saved before Kai's first question; the answers before the plan is made.
     expect(mockApi.saveChat).toHaveBeenNthCalledWith(1, { name: 'Maya' });
     expect(mockApi.saveChat).toHaveBeenLastCalledWith({ name: 'Maya', occupation: 'Product designer', firstWords: 'Words for my interview' });
-    expect(mockApi.saveChat.mock.invocationCallOrder.at(-1)!).toBeLessThan(mockApi.makePlan.mock.invocationCallOrder[0]!);
+    expect(mockApi.saveChat.mock.invocationCallOrder.at(-1)!).toBeLessThan(mockApi.startPlan.mock.invocationCallOrder[0]!);
     // Each call carries the chat so far.
     expect(mockApi.kaiOnboarding).toHaveBeenNthCalledWith(1, []);
     expect(mockApi.kaiOnboarding).toHaveBeenNthCalledWith(2, [{ from: 'kai', text: 'You learn English for **work**. What do you do?' }, { from: 'user', text: 'Product designer' }]);
@@ -238,12 +238,12 @@ describe('the plan could not be made', () => {
     expect(screen.queryByLabelText('Message')).toBeNull();
     await fireEvent.press(button('Try again'));
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
-    expect(mockApi.makePlan).toHaveBeenCalledTimes(2);
+    expect(mockApi.startPlan).toHaveBeenCalledTimes(2);
     expect(screen.getAllByTestId('plan-steps')).toHaveLength(1); // the old box is gone
   });
 
   test('asking for the plan fails (no connection): the same Try again', async () => {
-    mockApi.makePlan.mockRejectedValueOnce(new Error('down'));
+    mockApi.startPlan.mockRejectedValueOnce(new Error('down'));
     await toThePlan();
     await waitFor(() => expect(button('Try again')).toBeOnTheScreen());
     await fireEvent.press(button('Try again'));
@@ -329,7 +329,7 @@ test('the client: the turn, the plan calls, and "no plan yet" is null', async ()
   }) as unknown as typeof fetch;
   const real = createApi({ baseUrl: 'http://server', getToken: async () => 't', fetch: fakeFetch });
   await real.kaiOnboarding([{ from: 'user', text: 'hi' }]);
-  await real.makePlan();
+  await real.startPlan();
   await real.fetchPlanStatus();
   expect(await real.fetchPlan()).toBeNull();
   expect(calls.map((c) => `${c.method} ${c.url.replace('http://server', '')}`)).toEqual(['POST /v1/kai/onboarding', 'POST /v1/plan', 'GET /v1/plan/status', 'GET /v1/plan']);
