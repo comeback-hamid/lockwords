@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -5,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
-import { Icon } from '@/components/icon';
 import { LevelChain } from '@/components/level-chain';
 import { LockPhone } from '@/components/lock-phone';
 import { useT, type TextKey } from '@/i18n';
@@ -76,9 +76,7 @@ export default function IntroScreen() {
         </View>
         {INTRO_DECKS.map((deck, i) => (
           <View key={deck.title} style={[styles.deckRow, i > 0 && styles.rowLine]}>
-            <View style={styles.deckIcon}>
-              <Icon name={deck.icon} size={24} color={colors.greenText} />
-            </View>
+            <Image testID="intro-deck-picture" source={DECK_PICTURES[i]} style={styles.deckPicture} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
             <View style={styles.deckText}>
               <Text style={[type.calloutMedium, styles.ink]}>{deck.title}</Text>
               <LevelChain stages={[...deck.stages]} start />
@@ -128,6 +126,10 @@ export default function IntroScreen() {
   );
 }
 
+// The drawings of intro card 3's three decks, exported from Figma O0c (the row's square deck picture).
+const DECK_PICTURES = [require('../../../assets/intro/deck-work.png'), require('../../../assets/intro/deck-eating-out.png'), require('../../../assets/intro/deck-trip.png')];
+const DECK_ROW = 72;
+
 // Whole points per Kai unit (the spec's view box is 28 wide) keep the pixels crisp.
 const HELLO_KAI = 252;
 const SMALL_KAI = 112;
@@ -151,9 +153,9 @@ const styles = StyleSheet.create({
   band: { backgroundColor: colors.greenBg, padding: space[16], gap: space[8] },
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface },
   barFill: { width: '14%', height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
-  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], height: 72 },
+  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingRight: space[16], height: DECK_ROW },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.divider },
-  deckIcon: { width: 44, height: 44, borderRadius: radius.control, backgroundColor: colors.greenBg, alignItems: 'center', justifyContent: 'center' },
+  deckPicture: { width: DECK_ROW, height: DECK_ROW, backgroundColor: colors.canvas },
   deckText: { flex: 1, gap: space[8] },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.line },

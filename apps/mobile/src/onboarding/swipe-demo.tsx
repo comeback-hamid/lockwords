@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -47,15 +48,18 @@ export function SwipeDemo() {
       <View style={[styles.card, styles.under1]} />
       <Animated.View style={[styles.card, styles.top, card]}>
         <View style={styles.picture}>
+          <Image testID="demo-card-picture" source={CARD_PICTURE} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
           <View style={styles.tag}>
             <Text style={[type.caption, styles.tagText]}>{INTRO_CARD.deck}</Text>
           </View>
-          <Icon name="food" size={24} color={colors.greenText} />
         </View>
         <View style={styles.front}>
           <View style={styles.wordRow}>
             <View style={styles.square} />
             <LangText style={[type.title, styles.word]}>{INTRO_CARD.word}</LangText>
+          </View>
+          <View style={styles.speaker}>
+            <Icon name="speaker" color={colors.text2} />
           </View>
           <Text style={[type.labelTag, styles.flip]}>{t('review.card.tapToFlip')}</Text>
         </View>
@@ -72,6 +76,9 @@ export function SwipeDemo() {
   );
 }
 
+// The card's drawing, exported from Figma O0d (the "leave a tip" card of the deck Eating out).
+const CARD_PICTURE = require('../../assets/intro/card-eating-out.jpg');
+
 const CARD_W = 236;
 const CARD_H = 330;
 
@@ -81,10 +88,11 @@ const styles = StyleSheet.create({
   under1: { top: 8, transform: [{ scale: 0.96 }] },
   under2: { top: 16, transform: [{ scale: 0.92 }] },
   top: { overflow: 'hidden', ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  picture: { height: '46%', backgroundColor: colors.greenBg, alignItems: 'center', justifyContent: 'center' },
+  picture: { height: '46%', backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
   tag: { position: 'absolute', top: space[12], left: space[12], paddingHorizontal: space[8], paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider },
   tagText: { color: colors.text2 },
-  front: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[24], paddingHorizontal: space[16] },
+  front: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[16], paddingHorizontal: space[16] },
+  speaker: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   square: { width: 14, height: 14, borderRadius: 3, backgroundColor: levelColors[0], borderWidth: 1, borderColor: colors.divider },
   word: { color: colors.text },

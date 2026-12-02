@@ -17,5 +17,5 @@
 ## Notes
 - The plan pop-up draws the plan with stream C's `PlanView` (swapped in after C's merge).
 - Not done: the intro cards and the app's own text in the learner's language for A0 and A1. The intro comes before the language and the level are known, and the translated text files are stream F2.
-- Not done: the illustrations on intro cards 3 and 4 (the Figma pictures are not in the repo). The cards draw their pictures from shapes and icons.
+- The drawings on intro cards 3 and 4 are the Figma pictures (exported from frames O0c and O0d into `apps/mobile/assets/intro/`), added after the join walk.
 - Not done: full tests, Maestro, Android, web (Hamid, 2026-12-02: after the whole V2 is on his iPhone). The Maestro flows that walk V1 onboarding (`e2e/subflows/finish-onboarding.yaml`) are not changed here.
