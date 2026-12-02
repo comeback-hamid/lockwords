@@ -9,7 +9,7 @@ import { reviewDay } from './day.js';
 import { MORE_WORDS } from './round.js';
 import { isUuid, roundOut, RoundSchema } from './shapes.js';
 import type { SpareJobs } from './spare.js';
-import { applySwipe, canSwipe } from './srs.js';
+import { applySwipe, canSwipe, type Today } from './srs.js';
 
 // V2 Review (docs/v2/contract.md 5): Review home, "Learn 5 more words", quick-check answers, the widget setup card.
 // The round itself, the swipes, undo and the summary are in src/routes/review.ts.
@@ -91,15 +91,19 @@ export function reviewPlanRoutes(deps: Deps) {
       const now = clock();
       const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
       // Answered or skipped: this word's check is done for today. If the word comes again today, it is a normal card.
-      await s.markChecked(userId, day, card.id);
+      await s.markChecked(userId, day, card.id, now);
       if (choice === null) return c.json({ stage: card.stage }, 200);
       const correct = choice === check.answer;
       // Only a word that is due moves. A word already swiped today (the first round's checks come right after their
       // card) keeps its level: a word moves once a day.
-      if (card.stage === 0 || !canSwipe(card, await s.today(userId, card.id, day), end)) return c.json({ correct, stage: card.stage }, 200);
+      const state = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
+      const may = (t: Today) => card.stage !== 0 && canSwipe(card, t, end);
       const moved = applySwipe(card, correct ? 'got_it' : 'hard', now);
       const after = { stage: moved.stage, known: moved.known, hard: moved.hard, dueAt: moved.dueAt };
-      await s.saveSwipe(userId, card.id, { kind: correct ? 'check_right' : 'check_wrong', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after });
+      // A new word, or one already swiped today (the first round's checks come right after their card), keeps its
+      // level: a word moves once a day. Judged again inside the save, so two sends of one answer move it once.
+      const saved = may(await s.today(userId, card.id, day)) && (await s.saveSwipe(userId, card.id, { kind: correct ? 'check_right' : 'check_wrong', day, at: now, before: state, after }, may));
+      if (!saved) return c.json({ correct, stage: card.stage }, 200);
       // A wrong answer is a Hard: the word's widget looks start at 0.
       const kept = !correct && deps.widget ? await deps.widget.get(userId) : null;
       if (kept) await deps.widget!.save(userId, resetLooks(kept, card.id, now));

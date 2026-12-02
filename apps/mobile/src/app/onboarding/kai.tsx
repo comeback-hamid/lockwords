@@ -99,6 +99,8 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const answers = useRef<Answers>({}); // what Kai has read so far
   const builtIn = useRef<BuiltIn[]>([]); // Kai's own questions, asked when the server could not
   const pending = useRef<BuiltIn | null>(null); // the built-in question on screen now
+  const asking = useRef(false); // a question is being asked of the server
+  const makingPlan = useRef(false); // the plan is being made
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -139,6 +141,8 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   // Kai's next question, from the server. When the server cannot answer, Kai asks its own built-in questions,
   // so the chat never stops.
   async function ask() {
+    if (asking.current) return; // one question at a time: two taps in one frame send one answer
+    asking.current = true;
     setOptions([]);
     setWaiting(true);
     try {
@@ -159,12 +163,15 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       turns.current = [...turns.current, { from: 'kai', text: line.text }];
       say(...kai(line));
     } finally {
+      asking.current = false;
       if (live.current) setWaiting(false);
     }
   }
 
   // The answers are saved with the profile, then the server makes the plan. The box shows its steps as they finish.
   async function makePlan() {
+    if (makingPlan.current) return; // Try again tapped twice
+    makingPlan.current = true;
     setStep('making');
     setOptions([]);
     setSteps(EMPTY_STEPS);
@@ -202,6 +209,8 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       setFailed((n) => n + 1);
       setStep('failed');
       say(...kai(script.line('planFailed')));
+    } finally {
+      makingPlan.current = false;
     }
   }
 
@@ -238,6 +247,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
 
   // A tapped option is the answer: it rises into the chat as the user's bubble.
   function pick(label: string) {
+    if (asking.current) return; // the options of this question were already answered
     setOpened(false);
     say(me(label, true));
     answerQuestion(label);

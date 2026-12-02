@@ -217,7 +217,8 @@ export const kaiNotes = pgTable(
 
 // One row per swipe or good Use it sentence (the review history). Streak, today's numbers, the daily new-word
 // limit and undo all read it. `before` and `after` are the card's state, so an undo needs no extra rule.
-export type ReviewEventState = { stage: number; known: boolean; hard: boolean; dueAt: string | null };
+// lastReviewedAt (in `before` only, rows from 2026-12-02 on): the card's own value before the row, so an undo puts it back.
+export type ReviewEventState = { stage: number; known: boolean; hard: boolean; dueAt: string | null; lastReviewedAt?: string | null };
 export const reviewEvents = pgTable(
   'review_events',
   {
@@ -299,6 +300,10 @@ export const reviewDays = pgTable(
     reviewDay: date('review_day').notNull(),
     extraNew: integer('extra_new').notNull().default(0),
     checked: jsonb('checked').$type<string[]>().notNull().default([]),
+    // The newest quick-check answer (or skip) of the day and when it came: Undo takes it back when it is newer than the
+    // newest swipe (an answer that moved nothing has no history row). null = none, or it was taken back.
+    lastCheckCardId: uuid('last_check_card_id'),
+    lastCheckAt: timestamp('last_check_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );
