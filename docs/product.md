@@ -251,6 +251,7 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **How a template is made:** the strongest model writes it, two other strong models judge it for level fit, usefulness and mistakes, a judge decides what to fix, and it is written again until it passes. This happens once per template, not per learner. Hamid looks at the first one before the others are used.
 - **Per learner:** the server picks the template, tailors the skeleton (the first deck most of all), and then **prepares only the next two decks**: meaning in the learner's language, example, picture, quick checks and sound for each word. Each learner has their own copies for now; a shared copy per word comes after launch.
 - **Word sound:** made once on the server with a good voice and kept. The phone's own voice is only the fallback.
+- **Limits** (so no learner can make the server call a model again and again; code review 2026-12-02): one plan is made at a time, and it is made again only after a failed try. A deck is prepared once; a failed try waits 10 minutes before the next one, and a deck left half-prepared for 15 minutes is prepared again. Kai changes a plan at most 10 times in 24 hours, one change at a time. "Too easy" then Undo then "Too easy" brings back the same spare word, never a new one. A spare word whose card failed is tried again at most every 30 minutes.
 
 ---
 

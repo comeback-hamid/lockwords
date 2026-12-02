@@ -161,8 +161,9 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // The options: the opening has its four, the end of a change its two, every other line what Kai gave.
   const choices = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
   const options = choices.map((c) => c.text);
-  // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time.
-  const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working ? answer.planChange : undefined;
+  // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time, and at most
+  // MAX_PLAN_CHANGES_PER_DAY a day (each one is a strong model call and prepares decks again).
+  const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working && !planFacts.limitReached ? answer.planChange : undefined;
   const saved = await deps.kai.addTurn(
     userId,
     {
