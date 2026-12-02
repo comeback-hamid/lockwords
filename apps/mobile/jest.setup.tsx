@@ -29,6 +29,9 @@ jest.mock('expo-audio', () => ({
   RecordingPresets: { LOW_QUALITY: {}, HIGH_QUALITY: {} },
   requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
   setAudioModeAsync: jest.fn(async () => {}),
+  // A word's sound file (src/review/speak.ts) is never loaded in Jest, so every speaker uses the phone's voice;
+  // `__tests__/speak-voice.test.ts` has its own players.
+  createAudioPlayer: jest.fn(() => ({ isLoaded: false, play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(async () => {}), remove: jest.fn() })),
   useAudioRecorder: () => ({ prepareToRecordAsync: jest.fn(async () => {}), record: jest.fn(), stop: jest.fn(async () => {}), uri: 'file:///voice.m4a', getStatus: () => ({ isRecording: true, durationMillis: 0, metering: -20 }) }),
 }));
 
