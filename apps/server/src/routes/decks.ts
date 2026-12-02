@@ -10,6 +10,7 @@ import type { LearnerPlanStore } from '../db/plan.js';
 import { randomTitles } from '../plan/order.js';
 import { UnauthorizedSchema } from './me.js';
 import { imageUrl, publicOrigin } from './pictures.js';
+import { voiceUrl } from '../voice/routes.js';
 
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const error = <T extends string>(code: T, name: string) => z.object({ error: z.literal(code) }).openapi(name);
@@ -40,7 +41,7 @@ export const DeckSchema = z
     // V2: skeleton = the words only (no card opens), preparing, ready = every word has its card. Always set by the server.
     state: z.enum(['skeleton', 'preparing', 'ready']).optional(),
     // imageUrl: the address of the card's picture (a WebP). Left out when the card has none (yet), like `meaning`.
-    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
+    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
   })
   .openapi('Deck');
 export type Deck = z.infer<typeof DeckSchema>;
@@ -120,7 +121,8 @@ const out = (deck: Deck, c: Context) => {
     titleTranslation: deck.titleTranslation ?? null,
     picturesStatus: deck.picturesStatus ?? ('none' as const),
     picturesReady: deck.picturesReady ?? 0,
-    cards: deck.cards.map(({ imageUrl: path, ...card }) => (path ? { ...card, imageUrl: imageUrl(origin, path) } : card)),
+    // voiceUrl: the address of the word's sound (an MP3), the same way.
+    cards: deck.cards.map(({ imageUrl: path, voiceUrl: voice, ...card }) => ({ ...card, ...(path ? { imageUrl: imageUrl(origin, path) } : {}), ...(voice ? { voiceUrl: voiceUrl(origin, voice) } : {}) })),
   };
 };
 

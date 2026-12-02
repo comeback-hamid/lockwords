@@ -160,7 +160,10 @@ The app shows the steps in the "Making your plan" box and polls every second.
 `byStage[0]` is new, `byStage[5]` is mastered. The rest of Profile comes from `GET /v1/me` and the profile.
 
 ## 7. Word voice (stream G)
-A card carries `voiceUrl?`. The file is made once on the server and kept. With no file the app falls back to the phone's own voice, as in V1.
+A card carries `voiceUrl?`: the full address of the word's sound, a small MP3 (`GET /voices/<id>`, no login, kept by the phone for a year). It is in `ReviewCard` (the round), in each card of `GET /v1/decks/{id}` and belongs in `GET /v1/cards/{id}`. It is left out until the file exists. The file is made once on the server and kept, one per language and text. With no file, or a file that does not load, the app falls back to the phone's own voice, as in V1.
+
+- **App:** every speaker calls `sayWord(word, voiceUrl)` and a screen that shows a card calls `loadVoice(voiceUrl)` when the card shows (`apps/mobile/src/review/speak.ts`). Nothing else.
+- **Server:** whoever saves new cards starts the sounds: `voiceJobs.start({ deckId })` for a deck (it does the cards with no sound, so it is safe to call again) or `voiceJobs.start({ cardId })` for one card (`apps/server/src/voice/jobs.ts`; in a job of your own call `ensureVoice(deps, cardId)` or `ensureDeckVoices(deps, deckId)` from `voice/voices.ts`). It never waits and never throws. A store that reads cards sends `voicePath(card.voiceId)` (`voice/store.ts`) and the route makes it a full address with `voiceUrl(origin, path)` (`voice/routes.ts`).
 
 ## 8. Kai in onboarding (stream E)
 The chat uses the existing turn routes. New in a Kai message:

@@ -32,6 +32,9 @@ import { widgetRoutes } from './routes/widget.js';
 import type { WidgetState } from './widget/plan.js';
 import { transcribeRoutes } from './routes/transcribe.js';
 import type { Transcriber } from './llm/transcribe.js';
+import type { VoiceJobs } from './voice/jobs.js';
+import { voiceRoutes } from './voice/routes.js';
+import type { VoiceStore } from './voice/voices.js';
 import { wordTestRoutes } from './routes/word-test.js';
 import type { WordPackMaker } from './llm/word-pack.js';
 import type { WordTestStore } from './onboarding/word-test-store.js';
@@ -73,7 +76,7 @@ export type PicturesStore = {
   finish(deckId: string, status: 'ready' | 'failed'): Promise<void>; // ready = every card has its picture
   read(id: string): Promise<Buffer | null>;
 };
-export type ReviewCard = { id: string; deckId: string; deckTopic: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; meaning?: string; imageUrl?: string | null }; // imageUrl: the stored path, the route makes it a full address
+export type ReviewCard = { id: string; deckId: string; deckTopic: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 export type CardsStore = {
@@ -98,7 +101,7 @@ export type CardsStore = {
   remove?(userId: string, id: string): Promise<boolean>; // false = no such card for this user (or already removed)
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs };
+export type AppDeps = AuthSettings & { users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs };
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {
@@ -116,6 +119,7 @@ export function createApp(deps?: AppDeps) {
   );
   app.route('/health', health);
   app.route('/pictures', pictureRoutes(deps?.pictures));
+  app.route('/voices', voiceRoutes(deps?.voices));
   app.use('/v1/*', requireUser(deps));
   app.route('/v1', meRoutes(deps?.users));
   app.route('/v1', onboardingRoutes(deps?.users, deps?.profiles));

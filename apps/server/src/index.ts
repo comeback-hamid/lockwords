@@ -26,6 +26,9 @@ import { fixtureDeckMaker, fixtureDeckPlanner, fixtureKaiReplier, fixtureScriptT
 import { fixtureSheetMaker, openaiSheetMaker } from './llm/deck-pictures.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
+import { createQueuedVoiceJobs } from './voice/jobs.js';
+import { openaiSpeechMaker } from './voice/speech.js';
+import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
@@ -50,6 +53,9 @@ const sheetMaker = env.OPENAI_API_KEY ? openaiSheetMaker(env.OPENAI_API_KEY, fet
 const boss = new PgBoss(env.DATABASE_URL);
 boss.on('error', (e) => console.error('pg-boss', e.message));
 await boss.start();
+// Word sounds: made by the audio model in a queue of their own. No key = no sounds (the app uses the phone's voice).
+const voices = createVoiceStore(db);
+const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voices, speech: openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL) }) : undefined;
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
@@ -61,6 +67,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
   checkMaker: env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker,
   pictures,
   sheetMaker,
+  voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
 });
 
 const app = createApp({
@@ -72,8 +79,10 @@ const app = createApp({
   profiles,
   decks,
   deckMaker,
-  deckJobs: await createQueuedDeckJobs(boss, db, { profiles, decks, deckMaker, pictures, sheetMaker }),
+  deckJobs: await createQueuedDeckJobs(boss, db, { profiles, decks, deckMaker, pictures, sheetMaker, voiceJobs }),
   pictures,
+  voices,
+  voiceJobs,
   cards: createCardsStore(db),
   languageChecker: env.ANTHROPIC_API_KEY ? claudeLanguageChecker(env.ANTHROPIC_API_KEY) : fixtureLanguageChecker,
   useItJudge: env.ANTHROPIC_API_KEY ? claudeUseItJudge(env.ANTHROPIC_API_KEY) : fixtureUseItJudge,

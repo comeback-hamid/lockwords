@@ -6,6 +6,7 @@ import type { Learner } from '../plan/learner.js';
 import { placeAfterInUse, type PlanRow } from '../plan/order.js';
 import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
+import { voicePath } from '../voice/store.js';
 import { picturePath } from './pictures.js';
 import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './schema.js';
 
@@ -14,7 +15,7 @@ import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './sche
 export const PLAN_STEPS = ['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const;
 export type PlanStep = (typeof PLAN_STEPS)[number];
 export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; templateId: string | null };
-export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; stage: number };
+export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number };
 
 export type LearnerPlanStore = {
   learner(userId: string): Promise<Learner | null>; // null = no profile yet
@@ -176,8 +177,8 @@ export function createLearnerPlanStore(db: Db): LearnerPlanStore {
       if (!row) return null;
       const c = row.card;
       if (!c.translation) return 'not_ready';
-      const path = picturePath(c.pictureId);
-      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), stage: c.stage };
+      const path = picturePath(c.pictureId), voice = voicePath(c.voiceId);
+      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage };
     },
   };
 }

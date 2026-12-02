@@ -74,7 +74,9 @@ await plan.begin(userId);
 let seen = 0;
 const watch = setInterval(async () => {
   const status = await plan.status(userId);
-  if (status && status.steps.length > seen) console.log(`  step ${status.steps.slice(seen).join(', ')} at ${((Date.now() - started) / 1000).toFixed(1)} s`), (seen = status.steps.length);
+  if (!status || status.steps.length <= seen) return;
+  console.log(`  step ${status.steps.slice(seen).join(', ')} at ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  seen = status.steps.length;
 }, 500);
 await jobs.start(userId);
 clearInterval(watch);

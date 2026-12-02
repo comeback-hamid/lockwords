@@ -4,13 +4,14 @@ import { drawDeckPictures } from '../decks/pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 import { buildChecks, checkFor, type NewCheck, type QuickCheckMaker } from '../llm/quick-checks.js';
 import { checkContent, meaningFor, type CardContentMaker } from './card-content.js';
+import type { VoiceJobs } from '../voice/jobs.js';
 import { optionsIn } from './learner.js';
 import { levelCode } from './template.js';
 
 // Turning a skeleton deck into a ready one: every word gets its card content and two quick checks (two model calls,
 // at the same time), then the deck's pictures (one image call). A failed try saves nothing.
 // `voices`: the word sounds (stream G, src/voice/jobs.ts). Started when a deck's cards are saved; a deck never waits for them.
-export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: { start(of: { deckId: string }): Promise<unknown> } };
+export type PrepareDeps = { plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'> };
 
 const twice = async <T>(run: () => Promise<T>): Promise<T> => run().catch(() => run());
 

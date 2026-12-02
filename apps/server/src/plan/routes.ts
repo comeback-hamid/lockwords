@@ -7,6 +7,7 @@ import { PLAN_STEPS, type LearnerPlanStore, type PlanStatus } from '../db/plan.j
 import { picturePath } from '../db/pictures.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { imageUrl, publicOrigin } from '../routes/pictures.js';
+import { voiceUrl as voiceAddress } from '../voice/routes.js';
 import type { PlanJobs } from './jobs.js';
 import { checkOrder, isStarted, listed, randomTitles } from './order.js';
 
@@ -151,8 +152,9 @@ export function planRoutes(deps: Deps) {
       const card = isUuid(id) ? await need('learnerPlan').card(c.get('user').id, id) : null;
       if (!card) return c.json({ error: 'not_found' as const }, 404);
       if (card === 'not_ready') return c.json({ error: 'card_not_ready' as const }, 409);
-      const { picturePath: path, ...back } = card;
-      const pictureUrl = imageUrl(publicOrigin(c), path);
-      return c.json({ ...back, ...(pictureUrl ? { pictureUrl } : {}) }, 200);
+      const { picturePath: path, voicePath: voice, ...back } = card;
+      const origin = publicOrigin(c);
+      const pictureUrl = imageUrl(origin, path), voiceUrl = voiceAddress(origin, voice);
+      return c.json({ ...back, ...(pictureUrl ? { pictureUrl } : {}), ...(voiceUrl ? { voiceUrl } : {}) }, 200);
     });
 }

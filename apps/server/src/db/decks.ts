@@ -3,6 +3,7 @@ import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import type { DecksStore } from '../app.js';
 import type { createDb } from './client.js';
 import { picturePath } from './pictures.js';
+import { voicePath } from '../voice/store.js';
 import { cards, decks } from './schema.js';
 
 export function createDecksStore(db: ReturnType<typeof createDb>['db']): DecksStore {
@@ -25,7 +26,7 @@ export function createDecksStore(db: ReturnType<typeof createDb>['db']): DecksSt
       picturesReady: rows.filter((c) => c.pictureId).length,
       // V2: a plan deck says its own state; any other deck is ready once its words are made.
       state: (deck.planState ?? (deck.status === 'ready' ? 'ready' : deck.status === 'generating' ? 'preparing' : 'skeleton')) as 'skeleton' | 'preparing' | 'ready',
-      cards: rows.map((c) => ({ id: c.id, position: c.position, word: c.word, translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, stage: c.stage, cardReady: c.translation !== '', ...(c.pictureId ? { imageUrl: picturePath(c.pictureId) } : {}), ...(c.meaning ? { meaning: c.meaning } : {}), ...(c.hard && !c.known ? { hard: true } : {}), ...(c.known ? { known: true } : {}) })),
+      cards: rows.map((c) => ({ id: c.id, position: c.position, word: c.word, translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, stage: c.stage, cardReady: c.translation !== '', ...(c.pictureId ? { imageUrl: picturePath(c.pictureId) } : {}), ...(c.voiceId ? { voiceUrl: voicePath(c.voiceId) } : {}), ...(c.meaning ? { meaning: c.meaning } : {}), ...(c.hard && !c.known ? { hard: true } : {}), ...(c.known ? { known: true } : {}) })),
     };
   }
   return {
