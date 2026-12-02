@@ -41,7 +41,7 @@ test('a stage outside 0 to 5 is counted at the nearest end, never dropped', () =
 test('the gaps are the swipe rule itself, not a copy of it', () => {
   const at = (stage: number) => ({ stage, known: false, hard: false, dueAt: null });
   const now = new Date('2026-12-02T10:00:00Z');
-  expect(gapsInDays()).toEqual([applySwipe(at(0), 'hard', now).backInDays, ...[1, 2, 3, 4].map((s) => applySwipe(at(s), 'easy', now).backInDays)]);
+  expect(gapsInDays()).toEqual([applySwipe(at(0), 'hard', now).backInDays, ...[1, 2, 3, 4].map((s) => applySwipe(at(s), 'got_it', now).backInDays)]);
 });
 
 test('GET /v1/memory counts the words the store gives', async () => {

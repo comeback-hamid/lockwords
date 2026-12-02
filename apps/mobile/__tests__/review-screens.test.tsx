@@ -21,7 +21,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 const mockApi = jest.mocked(api);
 const card = (i: number, word: string): ReviewCard => ({ id: `c${i}`, deckId: 'd1', deckTopic: 'Ordering food', word, translation: 't', example: 'e', exampleTranslation: 'et', stage: 0, canUseIt: true });
 const cards20 = Array.from({ length: 20 }, (_, i) => card(i, `w${i}`));
-const summary = (over: Partial<ReviewSummary> = {}): ReviewSummary => ({ day: '2026-11-20', name: 'Maya', streakDays: 3, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, stages: [] }, ...over });
+const summary = (over: Partial<ReviewSummary> = {}): ReviewSummary => ({ day: '2026-11-20', name: 'Maya', streakDays: 3, today: { words: 0, minutes: 0, easy: 0, hard: 0, known: 0, gotIt: 0, tooEasy: 0, stages: [] }, ...over });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -78,7 +78,7 @@ test('the very first round opens full screen, with no tab bar', async () => {
 
 test('done: All cards done with words, minutes, one square per word and the three counts', async () => {
   mockApi.fetchRound.mockResolvedValue([]);
-  mockApi.fetchSummary.mockResolvedValue(summary({ today: { words: 20, minutes: 9, easy: 12, hard: 5, known: 3, stages: Array.from({ length: 20 }, (_, i) => i % 6) } }));
+  mockApi.fetchSummary.mockResolvedValue(summary({ today: { words: 20, minutes: 9, easy: 12, hard: 5, known: 3, gotIt: 12, tooEasy: 3, stages: Array.from({ length: 20 }, (_, i) => i % 6) } }));
   await render(<ReviewScreen />);
   await waitFor(() => expect(screen.getByRole('header', { name: 'All cards done' })).toBeOnTheScreen());
   expect(screen.getByText('You reviewed every word due today. New reviews will be ready tomorrow.')).toBeOnTheScreen();
@@ -90,7 +90,7 @@ test('done: All cards done with words, minutes, one square per word and the thre
 
 test('done with one word in one minute is singular', async () => {
   mockApi.fetchRound.mockResolvedValue([]);
-  mockApi.fetchSummary.mockResolvedValue(summary({ today: { words: 1, minutes: 1, easy: 1, hard: 0, known: 0, stages: [2] } }));
+  mockApi.fetchSummary.mockResolvedValue(summary({ today: { words: 1, minutes: 1, easy: 1, hard: 0, known: 0, gotIt: 1, tooEasy: 0, stages: [2] } }));
   await render(<ReviewScreen />);
   await waitFor(() => expect(screen.getByText('1 word · 1 minute')).toBeOnTheScreen());
 });
