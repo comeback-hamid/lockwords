@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
 
+import { useT } from '@/i18n';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 
 // O1 I'm learning (+ O1b Other).
 export default function LearningScreen() {
+  const t = useT();
   const router = useRouter();
   return (
     <LanguageScreen
-      title="What do you want to learn?"
+      title={t('onboarding.learning.title')}
       back={false}
       initial={getAnswers().learning}
       onContinue={(learning) => {

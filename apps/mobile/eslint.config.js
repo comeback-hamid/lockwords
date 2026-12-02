@@ -2,4 +2,47 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-module.exports = defineConfig([expoConfig, { ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*'] }]);
+// The app's own texts live in src/i18n/en.json (see CLAUDE.md, "How to add a text").
+// These rules fail on a text typed straight into a screen.
+const TEXT_PROPS = 'accessibilityLabel|accessibilityHint|placeholder|label|title|message|deleteLabel';
+const HAS_LETTERS = '/[A-Za-z]{2}/';
+// A typed text: 'Hello' or `Hello ${name}` (a template with no letters, like `${n}/${total}`, is fine here).
+const TYPED = `:matches(Literal[value=${HAS_LETTERS}], TemplateLiteral:has(TemplateElement[value.raw=${HAS_LETTERS}]))`;
+const SPOKEN = 'A text the learner sees or hears must come from t() (src/i18n/en.json).';
+const SEEN = 'A text the learner sees must come from t() (src/i18n/en.json).';
+const noTypedText = {
+  files: ['src/**/*.tsx'],
+  ignores: [
+    // Web-only parts: not built in V2 yet (iOS only).
+    'src/**/*.web.tsx',
+    'src/platform/**',
+    // V1 screens that V2 removes or builds again. Their streams write the new ones with t().
+    'src/app/onboarding/interests.tsx',
+    'src/app/intro/**',
+    'src/app/(tabs)/progress.tsx',
+    'src/components/time-tab.tsx',
+    'src/components/goal-grid.tsx',
+    'src/components/placeholder-screen.tsx',
+    // The widget runs in its own small runtime and cannot import the app's code.
+    'src/widgets/**',
+  ],
+  rules: {
+    // Text between tags: <Text>Hello</Text> and <Text>{'Hello'}</Text>.
+    'react/jsx-no-literals': ['error', { noStrings: true, ignoreProps: true, allowedStrings: ['Lockwords', '≈', '9:41', '👍'] }],
+    'no-restricted-syntax': [
+      'error',
+      { selector: `JSXAttribute[name.name=/^(${TEXT_PROPS})$/] > Literal[value=${HAS_LETTERS}]`, message: SPOKEN },
+      { selector: `JSXAttribute[name.name=/^(${TEXT_PROPS})$/] > JSXExpressionContainer > ${TYPED}`, message: SPOKEN },
+      { selector: `JSXAttribute[name.name=/^(${TEXT_PROPS})$/] > JSXExpressionContainer > ConditionalExpression > ${TYPED}`, message: SPOKEN },
+      { selector: `JSXAttribute[name.name=/^(${TEXT_PROPS})$/] > JSXExpressionContainer > ConditionalExpression > ConditionalExpression > ${TYPED}`, message: SPOKEN },
+      // The same props given as an object: button={{ label: 'Continue' }}.
+      { selector: `Property[key.name=/^(${TEXT_PROPS}|description)$/] > ${TYPED}`, message: SEEN },
+      { selector: `Property[key.name=/^(${TEXT_PROPS}|description)$/] > ConditionalExpression > ${TYPED}`, message: SEEN },
+      // {done ? 'Done' : 'Next'} between tags.
+      { selector: `JSXElement > JSXExpressionContainer > ConditionalExpression > ${TYPED}`, message: SEEN },
+      { selector: `JSXElement > JSXExpressionContainer > ConditionalExpression > ConditionalExpression > ${TYPED}`, message: SEEN },
+    ],
+  },
+};
+
+module.exports = defineConfig([expoConfig, { ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*'] }, noTypedText]);

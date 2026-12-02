@@ -5,6 +5,7 @@ import { useContentWidth } from '@/platform/web-layout';
 
 import type { ChatDeck } from '@/api/client';
 import { DeckCard, type PictureCount } from '@/components/chat/deck-card';
+import { useT } from '@/i18n';
 import { colors, layout, space } from '@/theme/theme';
 
 type Props = {
@@ -26,6 +27,7 @@ export const ideaStep = (screenWidth: number) => screenWidth - 2 * PEEK + GAP; /
 // Figma N2–N5: the deck cards under a Kai line. Three show in a row the learner swipes sideways, with page dots.
 // One shows alone. Once a deck of the row is being made or is made, only that card shows.
 export function DeckIdeas({ decks, showTranslation, making, locked, count, drawing, onGenerate, onOpen }: Props) {
+  const t = useT();
   // The width of the screen's column: the whole screen on a phone, the centered column in a wide browser window.
   const width = useContentWidth();
   const [page, setPage] = useState(0);
@@ -56,7 +58,7 @@ export function DeckIdeas({ decks, showTranslation, making, locked, count, drawi
           </View>
         ))}
       </ScrollView>
-      <View accessible accessibilityLabel={`Deck ${page + 1} of ${shown.length}`} style={styles.dots}>
+      <View accessible accessibilityLabel={t('deck.ideas.page', { n: page + 1, total: shown.length })} style={styles.dots}>
         {shown.map((d, i) => (
           <View key={d.id} testID="deck-dot" style={[styles.dot, i === page && styles.dotOn]} />
         ))}

@@ -8,6 +8,7 @@ import { api } from '@/auth/boot';
 import { LoadError, Loading } from '@/components/load-state';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLoad } from '@/components/use-load';
+import { useT } from '@/i18n';
 import { languageValue, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, radius, space, type } from '@/theme/theme';
@@ -17,6 +18,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 
 // O7 Your estimate (docs/vocab-engine.md 1.5–1.6), with the "Try again" screen for guessers first.
 export default function EstimateScreen() {
+  const t = useT();
   const router = useRouter();
   const language = getAnswers().learning;
   const load = useCallback(() => {
@@ -32,17 +34,17 @@ export default function EstimateScreen() {
     return (
       <QuestionScreen
         step={stepFor('estimate')}
-        title="Were you guessing?"
+        title={t('onboarding.estimate.guessTitle')}
         button={{
-          label: 'Try again',
+          label: t('common.tryAgain'),
           onPress: () => {
             setAnswers({ known: { A: [], B: [] }, retried: true });
             router.dismissTo('/onboarding/word-test?page=A');
           },
         }}
-        link={{ label: 'Show my result', onPress: () => setShowAnyway(true) }}>
+        link={{ label: t('onboarding.estimate.showResult'), onPress: () => setShowAnyway(true) }}>
         <Text style={[type.body, styles.muted]}>
-          {`You tapped ${estimate.fakesTicked} made-up words. Only tap words you know the meaning of, and your number will be right.`}
+          {t('onboarding.estimate.guessLine', { n: estimate.fakesTicked })}
         </Text>
       </QuestionScreen>
     );
@@ -52,7 +54,7 @@ export default function EstimateScreen() {
     <QuestionScreen
       step={stepFor('estimate')}
       button={{
-        label: 'Continue',
+        label: t('common.continue'),
         disabled: !estimate,
         onPress: () => {
           setAnswers({ estimate });
@@ -61,33 +63,33 @@ export default function EstimateScreen() {
       }}>
       <View style={styles.header}>
         {/* Kai's pose image; the animated Kai comes with the kai-character change. */}
-        <Image source={require('../../../assets/kai/kai-celebrate.svg')} style={styles.kai} contentFit="contain" accessibilityLabel="Kai" />
+        <Image source={require('../../../assets/kai/kai-celebrate.svg')} style={styles.kai} contentFit="contain" accessibilityLabel={t('common.kai')} />
         {failed ? (
-          <LoadError message="Could not count your words." onRetry={retry} />
+          <LoadError message={t('onboarding.estimate.countFailed')} onRetry={retry} />
         ) : !estimate ? (
-          <Loading label="Counting…" />
+          <Loading label={t('onboarding.estimate.counting')} />
         ) : estimate.startingFresh ? (
           <>
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
-              You’re starting fresh
+              {t('onboarding.estimate.freshTitle')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>{`We’ll start with the first, most useful ${language?.name ?? ''} words.`}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.freshLine', { language: language?.name ?? '' })}</Text>
           </>
         ) : (
           <>
-            <Text style={[type.label, styles.muted]}>YOU ALREADY KNOW</Text>
+            <Text style={[type.label, styles.muted]}>{t('onboarding.estimate.known')}</Text>
             <View style={styles.numberRow}>
               {estimate.plus ? null : <Text style={[type.title, styles.muted]}>≈</Text>}
               <CountUp to={estimate.words} plus={estimate.plus} />
             </View>
-            <Text style={[type.body, styles.muted, styles.center]}>{`of the ${fmt(estimate.outOf)} most common\n${language?.name ?? ''} words`}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.outOf', { n: fmt(estimate.outOf), language: language?.name ?? '' })}</Text>
             <View style={styles.pill}>
-              <Text style={[type.badge, styles.pillText]}>{`About level ${estimate.cefr}`}</Text>
+              <Text style={[type.badge, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
             </View>
             {estimate.fakesTicked > 0 ? (
-              <Text style={[type.caption, styles.muted, styles.center]}>Some words you tapped were made up, so we lowered the number a little.</Text>
+              <Text style={[type.caption, styles.muted, styles.center]}>{t('onboarding.estimate.lowered')}</Text>
             ) : null}
-            <Text style={[type.caption, styles.muted, styles.center]}>An estimate from your word test.</Text>
+            <Text style={[type.caption, styles.muted, styles.center]}>{t('onboarding.estimate.note')}</Text>
           </>
         )}
       </View>

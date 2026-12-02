@@ -1,3 +1,4 @@
+import { useT } from '@/i18n';
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -17,10 +18,10 @@ import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 168;
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 // Review tab: the start of today's round (A2), the round itself (A3–A7, the tab bar stays), or the done screen (A9).
 export default function ReviewScreen() {
+  const t = useT();
   const router = useRouter();
   const me = useMe();
   const [state, setState] = useState<{
@@ -133,14 +134,14 @@ export default function ReviewScreen() {
       <View style={styles.middle}>
         {failed ? (
           <LoadError
-            message="Could not load your cards."
+            message={t('review.home.loadFailed')}
             onRetry={() => {
               setState({ cards: null, summary: null, failed: false });
               load();
             }}
           />
         ) : !cards ? (
-          <Loading label="Loading your cards…" />
+          <Loading label={t('review.home.loading')} />
         ) : n ? (
           <>
             {/* Kai goes through flashcards (the `reviewing` state of the character spec). */}
@@ -149,16 +150,16 @@ export default function ReviewScreen() {
               accessibilityRole="header"
               style={[type.title, styles.ink, styles.center, styles.afterKai]}
             >
-              {`${plural(n, "card")} due today`}
+              {t('review.home.due', { count: n })}
             </Text>
             {/* Only the time, with the "about" sign (Hamid, 2026-11-25). */}
             <Text
-              accessibilityLabel={`About ${plural(minutes, "minute")}`}
+              accessibilityLabel={t('review.home.aboutMinutes', { count: minutes })}
               style={[type.body, styles.muted, styles.center]}
-            >{`~${minutes} min`}</Text>
+            >{t('review.home.minutes', { n: minutes })}</Text>
             {/* The button sits with the text, not at the bottom of the screen. */}
             <View style={styles.start}>
-              <ButtonPrimary label="Let’s start" onPress={() => void start(cards)} />
+              <ButtonPrimary label={t('review.home.start')} onPress={() => void start(cards)} />
             </View>
           </>
         ) : summary && !today?.words ? (
@@ -168,10 +169,10 @@ export default function ReviewScreen() {
               accessibilityRole="header"
               style={[type.title, styles.ink, styles.center, styles.afterKai]}
             >
-              Nothing to review today
+              {t('review.home.nothing')}
             </Text>
             <Text style={[type.body, styles.muted, styles.center]}>
-              New words from Kai show up here.
+              {t('review.home.nothingLine')}
             </Text>
           </>
         ) : (
@@ -181,28 +182,27 @@ export default function ReviewScreen() {
               accessibilityRole="header"
               style={[type.title, styles.ink, styles.center, styles.afterKai]}
             >
-              All cards done
+              {t('review.done.title')}
             </Text>
             <Text style={[type.body, styles.muted, styles.center]}>
-              You reviewed every word due today. New reviews will be ready
-              tomorrow.
+              {t('review.done.line')}
             </Text>
             {today?.words ? (
               <>
                 <Text
                   style={[type.callout, styles.muted, styles.center]}
-                >{`${plural(today.words, "word")} · ${plural(today.minutes, "minute")}`}</Text>
+                >{t('review.done.summary', { words: t('common.words', { count: today.words }), minutes: t('common.minutes', { count: today.minutes }) })}</Text>
                 <LevelChain stages={today.stages} />
                 <View
                   style={styles.counts}
                   accessible
-                  accessibilityLabel={`${today.easy} easy, ${today.hard} hard, ${today.known} know it`}
+                  accessibilityLabel={t('review.done.counts', { easy: today.easy, hard: today.hard, known: today.known })}
                 >
-                  <Count n={today.easy} label="EASY" color={colors.greenText} />
-                  <Count n={today.hard} label="HARD" color={colors.hard} />
+                  <Count n={today.easy} label={t('review.stamp.easy')} color={colors.greenText} />
+                  <Count n={today.hard} label={t('review.stamp.hard')} color={colors.hard} />
                   <Count
                     n={today.known}
-                    label="KNOW IT"
+                    label={t('review.stamp.known')}
                     color={colors.greenText}
                   />
                 </View>

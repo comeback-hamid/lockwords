@@ -1,15 +1,17 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { LangText } from '@/components/lang-text';
+import { useT } from '@/i18n';
 import { colors, levelColors, lift, radius, space, type } from '@/theme/theme';
 
 // A drawn phone top with a lock-screen word card (O2 Welcome, O14 Hard words).
 export function LockPhone({ word, translation, highlight = false, height = 270 }: { word: string; translation: string; highlight?: boolean; height?: number }) {
+  const t = useT();
   return (
     <View>
       <View style={[styles.phone, { height }]}>
         <View style={styles.island} />
-        <Text style={[type.callout, styles.date]}>Friday, October 31</Text>
+        <Text style={[type.callout, styles.date]}>{t('lockPhone.date')}</Text>
         <Text style={[type.lockClock, styles.ink]}>9:41</Text>
         {/* The lock screen widget as it looks on a phone (Figma "Widgets", v1): word, meaning, five squares for the looks. */}
         <View testID="lock-widget" style={[styles.card, highlight && styles.cardOn]}>
@@ -19,7 +21,7 @@ export function LockPhone({ word, translation, highlight = false, height = 270 }
           <LangText style={[type.callout, styles.muted]} numberOfLines={1}>
             {translation}
           </LangText>
-          <View accessible accessibilityLabel="Look 1 of 5" style={styles.looks}>
+          <View accessible accessibilityLabel={t('lockPhone.look')} style={styles.looks}>
             {[1, 2, 3, 4, 5].map((n) => (
               <View key={n} style={[styles.look, n === 1 && styles.lookOn]} />
             ))}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { useT } from '@/i18n';
 import { colors, radius, space, type } from '@/theme/theme';
 
 import { clock, level, MAX_RECORDING_MS, pushLevel, WAVE_BARS } from './voice';
@@ -15,6 +16,7 @@ const BAR_MAX = 28;
 // their voice moves in the middle, Stop on the right ends it and hands the file over to be written as text.
 // It starts recording when it is shown. The mic permission is asked before (Composer).
 export function VoiceRecorder({ onCancel, onStop }: { onCancel(): void; onStop(uri: string | null): void }) {
+  const t = useT();
   const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, numberOfChannels: 1, isMeteringEnabled: true });
   const [levels, setLevels] = useState<number[]>([]);
   const [durationMillis, setDuration] = useState(0);
@@ -69,8 +71,8 @@ export function VoiceRecorder({ onCancel, onStop }: { onCancel(): void; onStop(u
 
   const bars = [...Array<number>(Math.max(0, WAVE_BARS - levels.length)).fill(0), ...levels];
   return (
-    <View style={styles.row} accessibilityLabel="Recording your voice">
-      <Pressable accessibilityRole="button" accessibilityLabel="Cancel recording" onPress={() => void end(false)} style={styles.round}>
+    <View style={styles.row} accessibilityLabel={t('chat.voice.recording')}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('chat.voice.cancel')} onPress={() => void end(false)} style={styles.round}>
         <Icon name="close" color={colors.text2} />
       </Pressable>
       <View style={styles.wave}>
@@ -79,7 +81,7 @@ export function VoiceRecorder({ onCancel, onStop }: { onCancel(): void; onStop(u
         ))}
       </View>
       <Text style={[type.label, styles.time]}>{clock(durationMillis)}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Stop recording" onPress={() => void end(true)} style={[styles.round, styles.stop]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('chat.voice.stop')} onPress={() => void end(true)} style={[styles.round, styles.stop]}>
         <View style={styles.square} />
       </Pressable>
     </View>

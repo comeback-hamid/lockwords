@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { CodeBadge, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { TextField } from '@/components/text-field';
+import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 import { LANGUAGES } from './languages';
@@ -23,13 +24,12 @@ type Props = {
   onContinue(choice: LanguageChoice): void;
 };
 
-const NOT_RECOGNISED = "We didn't recognise this language. Please check the spelling or pick one from the list.";
-
 // A checked language: a listed one keeps its code; any other keeps only the server's English name.
 const toChoice = (l: NonNullable<LanguageCheck['language']>): LanguageChoice => (l.listed ? { code: l.code, name: l.name } : { code: null, name: l.name });
 
 // O1 "I'm learning", O1b (Other text box) and O1c "I speak" are the same screen. A typed language is checked by the server.
 export function LanguageScreen({ title, back, initial, blocked, onContinue }: Props) {
+  const t = useT();
   const [picked, setPicked] = useState<string | null>(initial ? (initial.code ?? 'other') : null);
   const [other, setOther] = useState(initial && !initial.code ? initial.name : '');
   const [checking, setChecking] = useState(false);
@@ -68,7 +68,7 @@ export function LanguageScreen({ title, back, initial, blocked, onContinue }: Pr
     }
     setChecking(false);
     if (!answer) return finish({ code: null, name: typed });
-    if (answer.result === 'unknown' || !answer.language) return tell('Language not recognised', NOT_RECOGNISED);
+    if (answer.result === 'unknown' || !answer.language) return tell(t('onboarding.language.notRecognisedTitle'), t('onboarding.language.notRecognised'));
     if (answer.result === 'suggestion') {
       // The box sits under the text field: close the keyboard so it can be seen.
       Keyboard.dismiss();
@@ -89,22 +89,22 @@ export function LanguageScreen({ title, back, initial, blocked, onContinue }: Pr
       back={back}
       title={title}
       message={line ?? undefined}
-      button={{ label: checking ? 'Checking…' : 'Continue', disabled: !ready || checking, onPress }}>
+      button={{ label: checking ? t('onboarding.language.checking') : t('common.continue'), disabled: !ready || checking, onPress }}>
       <View style={{ gap: space[8] }}>
         <OptionBox
           value={picked}
           onChange={pick}
           options={[
             ...LANGUAGES.map((l) => ({ value: l.code, label: l.name, leading: (selected: boolean) => <CodeBadge code={l.code} selected={selected} /> })),
-            { value: 'other', label: 'Other', leading: (selected: boolean) => <Icon name="pencil" color={selected ? colors.greenText : colors.text2} /> },
+            { value: 'other', label: t('common.other'), leading: (selected: boolean) => <Icon name="pencil" color={selected ? colors.greenText : colors.text2} /> },
           ]}
         />
-        {picked === 'other' ? <TextField label={title} accessibilityLabel="Language name" value={other} onChangeText={edit} /> : null}
+        {picked === 'other' ? <TextField label={title} accessibilityLabel={t('onboarding.language.name')} value={other} onChangeText={edit} /> : null}
         {suggestion ? (
           <View style={styles.suggestion}>
-            <Text style={[type.bodyStrong, styles.suggestionText]}>{`Did you mean ${suggestion.name}?`}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Yes, ${suggestion.name}`} onPress={() => finish(suggestion)} style={styles.yes}>
-              <Text style={[type.button, styles.suggestionText]}>{`Yes, ${suggestion.name}`}</Text>
+            <Text style={[type.bodyStrong, styles.suggestionText]}>{t('onboarding.language.didYouMean', { language: suggestion.name })}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.language.yes', { language: suggestion.name })} onPress={() => finish(suggestion)} style={styles.yes}>
+              <Text style={[type.button, styles.suggestionText]}>{t('onboarding.language.yes', { language: suggestion.name })}</Text>
             </Pressable>
           </View>
         ) : null}

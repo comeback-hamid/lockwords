@@ -12,12 +12,12 @@ import { LevelChain } from '@/components/level-chain';
 import { LoadError, Loading } from '@/components/load-state';
 import { confirmAction } from '@/platform/dialog';
 import { useLoad } from '@/components/use-load';
+import { useT, type TextKey } from '@/i18n';
 import { setRound } from '@/review/round-store';
 import { nameWhenShown } from '@/platform/hidden-name';
 import { colors, layout, levelColor, radius, space, type } from '@/theme/theme';
 
 const DELETE_WIDTH = 86; // the red Delete button behind a word row (Figma N7)
-const plural = (n: number) => (n === 1 ? '1 word' : `${n} words`);
 
 type Card = Deck['cards'][number];
 type Filter = 'all' | 'hard' | 'new' | 'mastered' | 'known';
@@ -30,11 +30,12 @@ const IN_FILTER: Record<Filter, (c: Card) => boolean> = {
   mastered: (c) => !!c.known || c.stage >= MASTERED_STAGE,
   known: (c) => !!c.known,
 };
-const FILTER_LABEL: Record<Filter, string> = { all: 'All', hard: 'Hard', new: 'New', mastered: 'Mastered', known: 'Known' };
+const FILTER_LABEL: Record<Filter, TextKey> = { all: 'deck.filter.all', hard: 'deck.filter.hard', new: 'deck.filter.new', mastered: 'deck.filter.mastered', known: 'deck.filter.known' };
 
 // A deck's words (Figma N7 and P3, one page). Chips filter the list; swipe a word left to remove it; a known word can
 // be restored; "Review this deck" starts a round with only this deck; "Remove deck" removes the whole deck.
 export default function DeckScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,7 +61,7 @@ export default function DeckScreen() {
       setFilter('all');
       retry(); // the deck again, as the server has it now
     } catch {
-      setProblem('Could not restore the word.');
+      setProblem(t('deck.page.restoreFailed'));
     }
   }
   async function review() {
@@ -76,7 +77,7 @@ export default function DeckScreen() {
         router.push('/review/round');
       }
     } catch {
-      setProblem('Could not load the cards.');
+      setProblem(t('deck.page.cardsFailed'));
     }
     setReviewing(false);
   }
@@ -89,7 +90,7 @@ export default function DeckScreen() {
       await api.removeCard(cardId);
     } catch {
       setGone((all) => new Set([...all].filter((g) => g !== cardId)));
-      setProblem('Could not remove the word.');
+      setProblem(t('deck.page.removeWordFailed'));
     }
   }
   async function removeDeck() {
@@ -99,7 +100,7 @@ export default function DeckScreen() {
       await api.removeDeck(id);
     } catch {
       setRemoving(false);
-      setProblem('Could not remove the deck.');
+      setProblem(t('deck.page.removeDeckFailed'));
       return;
     }
     // Back to where the learner came from. A deck opened right after onboarding has nothing behind it.
@@ -109,34 +110,34 @@ export default function DeckScreen() {
   function askRemoveDeck() {
     if (removing) return;
     setOpenId(null);
-    confirmAction('Remove this deck?', cards.length ? `Its ${plural(cards.length)} ${cards.length === 1 ? 'leaves' : 'leave'} Review. This cannot be undone.` : 'This cannot be undone.', 'Remove', () => void removeDeck());
+    confirmAction(t('deck.remove.title'), cards.length ? t('deck.remove.message', { count: cards.length }) : t('deck.remove.messageEmpty'), t('deck.remove.yes'), () => void removeDeck());
   }
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.replace('/(tabs)')} style={styles.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.replace('/(tabs)')} style={styles.close}>
           <Icon name="close" size={24} color={colors.text} />
         </Pressable>
         {deck ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Remove deck" accessibilityState={{ disabled: removing }} onPress={askRemoveDeck} style={styles.remove}>
-            <Text style={[type.calloutMedium, styles.danger]}>Remove deck</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('deck.page.remove')} accessibilityState={{ disabled: removing }} onPress={askRemoveDeck} style={styles.remove}>
+            <Text style={[type.calloutMedium, styles.danger]}>{t('deck.page.remove')}</Text>
           </Pressable>
         ) : null}
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[24] }]}>
         {failed ? (
-          <LoadError message="Could not load the deck." onRetry={retry} />
+          <LoadError message={t('deck.page.loadFailed')} onRetry={retry} />
         ) : !deck ? (
-          <Loading label="Loading words…" />
+          <Loading label={t('deck.page.loading')} />
         ) : (
           <>
             <View style={styles.head}>
               <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
                 {deck.topic}
               </LangText>
-              <Text style={[type.label, styles.muted]}>{`${deck.cefr} · ${plural(cards.length).toUpperCase()}`}</Text>
-              <Text style={[type.label, styles.muted]}>{`${learning} LEARNING · ${cards.filter(IN_FILTER.hard).length} HARD`}</Text>
+              <Text style={[type.label, styles.muted]}>{t('deck.page.meta', { level: deck.cefr, words: t('common.words', { count: cards.length }).toUpperCase() })}</Text>
+              <Text style={[type.label, styles.muted]}>{t('deck.page.counts', { learning, hard: cards.filter(IN_FILTER.hard).length })}</Text>
               <View style={styles.chain}>
                 <LevelChain stages={cards.map((c) => (c.known ? MASTERED_STAGE : c.stage)).sort((a, b) => b - a)} />
               </View>
@@ -147,12 +148,12 @@ export default function DeckScreen() {
               </Text>
             ) : null}
             {kept.length === 0 ? (
-              <Text style={[type.callout, styles.muted]}>No words in this deck.</Text>
+              <Text style={[type.callout, styles.muted]}>{t('deck.page.empty')}</Text>
             ) : (
               <View style={styles.list}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                   {chips.map((f) => {
-                    const label = `${FILTER_LABEL[f]} ${kept.filter(IN_FILTER[f]).length}`;
+                    const label = `${t(FILTER_LABEL[f])} ${kept.filter(IN_FILTER[f]).length}`;
                     return (
                       <Pressable key={f} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: filter === f }} onPress={() => setFilter(f)} style={[styles.chip, filter === f && styles.chipOn]}>
                         <Text style={[type.captionStrong, filter === f ? styles.green : styles.text2]}>{label}</Text>
@@ -160,13 +161,13 @@ export default function DeckScreen() {
                     );
                   })}
                 </ScrollView>
-                {shown.length === 0 ? <Text style={[type.callout, styles.muted]}>No words here.</Text> : <Text style={[type.caption, styles.muted]}>Swipe left on a word to remove it</Text>}
+                {shown.length === 0 ? <Text style={[type.callout, styles.muted]}>{t('deck.page.emptyFilter')}</Text> : <Text style={[type.caption, styles.muted]}>{t('deck.page.swipeHint')}</Text>}
                 <View style={[styles.box, shown.length === 0 && styles.hidden]}>
                   {shown.map((card, i) => (
                     <SwipeRow
                       key={card.id}
-                      label={`${card.word}, ${card.translation}${card.hard && !card.known ? ', hard word' : ''}`}
-                      deleteLabel={`Delete ${card.word}`}
+                      label={t(card.hard && !card.known ? 'deck.row.labelHard' : 'deck.row.label', { word: card.word, meaning: card.translation })}
+                      deleteLabel={t('deck.row.delete', { word: card.word })}
                       open={openId === card.id}
                       onOpen={() => setOpenId(card.id)}
                       onClose={() => setOpenId((now) => (now === card.id ? null : now))}
@@ -174,8 +175,8 @@ export default function DeckScreen() {
                       divider={i < shown.length - 1}
                       trailing={
                         card.known ? (
-                          <Pressable accessibilityRole="button" accessibilityLabel={`Restore ${card.word}`} onPress={() => void restore(card.id)} hitSlop={8}>
-                            <Text style={[type.captionStrong, styles.green]}>Restore</Text>
+                          <Pressable accessibilityRole="button" accessibilityLabel={t('deck.row.restore', { word: card.word })} onPress={() => void restore(card.id)} hitSlop={8}>
+                            <Text style={[type.captionStrong, styles.green]}>{t('deck.row.restoreShort')}</Text>
                           </Pressable>
                         ) : null
                       }
@@ -193,8 +194,8 @@ export default function DeckScreen() {
       </ScrollView>
       {deck && cards.length > 0 ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[16]) }]}>
-          {nothingToday ? <Text style={[type.callout, styles.muted, styles.center]}>Nothing to review in this deck today.</Text> : null}
-          <ButtonPrimary label="Review this deck" onPress={() => void review()} disabled={reviewing} />
+          {nothingToday ? <Text style={[type.callout, styles.muted, styles.center]}>{t('deck.page.nothingToday')}</Text> : null}
+          <ButtonPrimary label={t('deck.page.review')} onPress={() => void review()} disabled={reviewing} />
         </View>
       ) : null}
     </View>
@@ -207,6 +208,7 @@ type SwipeRowProps = { label: string; deleteLabel: string; open: boolean; onOpen
 // Screen readers get the same thing as the row's "Delete" action. `trailing` (Restore) sits next to the row, not inside it:
 // on iOS an `accessible` row hides every button inside it from screen readers and test tools.
 function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, divider, trailing, children }: SwipeRowProps) {
+  const t = useT();
   const [x] = useState(() => new Animated.Value(0));
   const live = useRef({ open, onOpen, onClose });
   useEffect(() => {
@@ -241,13 +243,13 @@ function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, divider
         onPress={onDelete}
         style={styles.delete}
       >
-        <Text style={[type.bodyStrong, styles.deleteLabel]}>Delete</Text>
+        <Text style={[type.bodyStrong, styles.deleteLabel]}>{t('common.delete')}</Text>
       </Pressable>
       <Animated.View {...pan.panHandlers} style={[styles.slide, { transform: [{ translateX: x }] }]}>
         <Pressable
           accessible
           accessibilityLabel={label}
-          accessibilityActions={[{ name: 'delete', label: 'Delete' }]}
+          accessibilityActions={[{ name: 'delete', label: t('common.delete') }]}
           onAccessibilityAction={(e) => {
             if (e.nativeEvent.actionName === 'delete') onDelete();
           }}
