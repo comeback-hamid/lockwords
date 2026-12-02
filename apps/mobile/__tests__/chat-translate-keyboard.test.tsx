@@ -40,6 +40,7 @@ jest.mock('@/auth/boot', () => ({
     proposeDeck: jest.fn(),
     generateDeck: jest.fn(),
     kaiReply: jest.fn(),
+    kaiOnboarding: jest.fn(),
     useIt: jest.fn(),
     askAboutWord: jest.fn(),
   },
@@ -78,63 +79,13 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-// A Persian speaker who learns Spanish, up to the picked chat language.
-async function onboardingChat(pick: 'Español' | 'فارسی' | null = 'Español') {
-  setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' } });
+// A Persian speaker who learns Spanish (a beginner, so the translation switch starts on). V2: Kai speaks Spanish
+// from the first line, with Persian under it.
+async function onboardingChat() {
+  setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' }, level: 'beginner' });
   await render(<KaiScreen />);
-  await waitFor(() => expect(kaiSays('فا I’ll help you learn Spanish words. What’s your name?')).toBeOnTheScreen());
-  if (!pick) return;
-  await send('Sara');
-  await waitFor(() => expect(screen.getByRole('button', { name: pick })).toBeOnTheScreen());
-  await fireEvent.press(screen.getByRole('button', { name: pick }));
-  await waitFor(() => expect(screen.getByRole('button', { name: /Ordering food|سفارش غذا/ })).toBeOnTheScreen());
+  await waitFor(() => expect(kaiSays('ES I’ll help you learn Spanish words. What’s your name?')).toBeOnTheScreen());
 }
-
-describe('the translation switch in the onboarding chat', () => {
-  test('it is there from Kai’s first line, with the code of the learner’s own language', async () => {
-    await onboardingChat(null);
-    expect(screen.getByRole('switch', { name: 'Translation, on' })).toBeOnTheScreen();
-    expect(screen.getByText('FA')).toBeOnTheScreen();
-  });
-
-  test('on: a line in the learned language has a divider and the own-language line under it; off hides them and is saved', async () => {
-    await onboardingChat();
-    expect(kaiSays('ES Here’s what I do ✨')).toBeOnTheScreen();
-    expect(screen.getByText('فا Here’s what I do ✨')).toBeOnTheScreen();
-    expect(screen.getAllByTestId('translation-divider').length).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByRole('switch', { name: 'Translation, on' }));
-    expect(screen.queryByText('فا Here’s what I do ✨')).toBeNull();
-    expect(screen.queryByTestId('translation-divider')).toBeNull();
-    expect(kaiSays('ES Here’s what I do ✨')).toBeOnTheScreen();
-    expect(mockApi.setKaiTranslation).toHaveBeenCalledWith(false);
-    await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    expect(screen.getByText('فا Here’s what I do ✨')).toBeOnTheScreen();
-    expect(mockApi.setKaiTranslation).toHaveBeenLastCalledWith(true);
-  });
-
-  test('it starts as the learner left it (the same saved choice as the New words chat)', async () => {
-    mockApi.fetchKaiChat.mockResolvedValue(chat({ translationOn: false }));
-    await onboardingChat();
-    expect(screen.getByRole('switch', { name: 'Translation, off' })).toBeOnTheScreen();
-    expect(screen.queryByText('فا Here’s what I do ✨')).toBeNull();
-  });
-
-  test('a line Kai says in the learner’s own language has nothing under it', async () => {
-    await onboardingChat('فارسی');
-    expect(screen.getByRole('switch', { name: 'Translation, on' })).toBeOnTheScreen();
-    expect(kaiSays('فا Here’s what I do ✨')).toBeOnTheScreen();
-    expect(screen.queryByTestId('translation-divider')).toBeNull();
-  });
-
-  test('Kai’s own answer to typed text comes with its translation too', async () => {
-    await onboardingChat();
-    mockApi.kaiReply.mockResolvedValueOnce({ onScript: false, lines: ['😊 Hago **tarjetas** contigo.'], translations: ['😊 با تو کارت می‌سازم.'] });
-    await send('¿Qué haces?');
-    expect(mockApi.kaiReply).toHaveBeenLastCalledWith('topic', '¿Qué haces?', expect.any(Array), 'target');
-    await waitFor(() => expect(kaiSays('😊 Hago tarjetas contigo.')).toBeOnTheScreen());
-    expect(screen.getByText('😊 با تو کارت می‌سازم.')).toBeOnTheScreen();
-  });
-});
 
 describe('one bubble rule for every chat', () => {
   test('a translation that says the same as the line is not shown twice', async () => {
@@ -186,7 +137,7 @@ describe('the keyboard', () => {
   };
 
   test('onboarding chat: a scroll of the messages closes the keyboard', async () => {
-    await onboardingChat(null);
+    await onboardingChat();
     await dragCloses();
   });
 
@@ -231,13 +182,6 @@ describe('bold words (**word**), one renderer', () => {
     expect(fonts(bold('mazos'))).toContain(type.bodyStrong.fontFamily);
   });
 
-  test('onboarding chat in the learned language: no stars in a line or under it', async () => {
-    await onboardingChat();
-    expect(kaiSays('ES 🃏 I make decks of words just for you')).toBeOnTheScreen();
-    expect(screen.getByText('فا 🃏 I make decks of words just for you')).toBeOnTheScreen();
-    expect(screen.queryByText(/\*/)).toBeNull();
-  });
-
   test('word card: stars in the example translation or the meaning do not show', async () => {
     const word: KaiWord = { word: 'la propina', translation: 'the **tip**', example: 'Dejo una **propina**.', exampleTranslation: 'I leave a **tip**.', addTo: 'Random Words 1', added: false, already: false };
     await render(<WordCard word={word} onAdd={jest.fn()} />);
@@ -252,10 +196,11 @@ describe('reply options are part of the message list', () => {
   const inList = (name: string) => within(screen.getByTestId('chat-messages')).getByRole('button', { name });
 
   test('onboarding chat', async () => {
-    await onboardingChat(null);
+    await onboardingChat();
+    mockApi.kaiOnboarding.mockResolvedValue({ done: false, lines: [{ text: '¿Qué quieres aprender?' }], options: [{ text: 'Comida', translation: 'غذا' }, { text: 'Viajes', translation: 'سفر' }], answers: {} });
     await send('Sara');
-    await waitFor(() => expect(inList('Español')).toBeOnTheScreen());
-    expect(inList('فارسی')).toBeOnTheScreen();
+    await waitFor(() => expect(inList('غذا')).toBeOnTheScreen()); // the switch is on: only the learner's own language
+    expect(inList('سفر')).toBeOnTheScreen();
   });
 
   test('New words chat', async () => {

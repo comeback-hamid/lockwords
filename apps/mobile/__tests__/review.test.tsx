@@ -234,7 +234,7 @@ describe('Use it', () => {
 });
 
 describe('one-time screens', () => {
-  test('hard words: list from the server, Continue → trial reminder', async () => {
+  test('hard words (the widget how-to page): list from the server, Continue goes back', async () => {
     mockApi.fetchHardWords.mockResolvedValue([{ word: 'la propina', translation: 'the tip' }, { word: 'pagar', translation: 'to pay' }]);
     await render(<HardWordsScreen />);
     expect(screen.getByRole('header', { name: 'Hard words go to your lock screen' })).toBeOnTheScreen();
@@ -242,7 +242,7 @@ describe('one-time screens', () => {
     expect(screen.getByText('pagar')).toBeOnTheScreen();
     expect(screen.getByText('to pay')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/intro/trial');
+    expect(mockRouter.back).toHaveBeenCalled(); // V2: no trial or paywall after it
   });
 
   test('hard words: no list when there are none or the server is down', async () => {

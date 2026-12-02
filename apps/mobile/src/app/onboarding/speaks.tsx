@@ -20,7 +20,7 @@ export default function SpeaksScreen() {
       blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: learning.name }) : null)}
       onContinue={(speaks) => {
         setAnswers({ speaks });
-        router.push('/onboarding/welcome');
+        router.push('/onboarding/level');
       }}
     />
   );

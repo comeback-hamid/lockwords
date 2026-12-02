@@ -8,7 +8,7 @@ import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { TextField } from '@/components/text-field';
 import { useT, type TextKey } from '@/i18n';
-import { stepFor } from '@/onboarding/flow';
+import { afterGoal, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, space } from '@/theme/theme';
 
@@ -19,10 +19,11 @@ const GOALS: { value: Profile['goal']; text: TextKey; icon: IconName }[] = [
   { value: 'family_friends', text: 'onboarding.goal.familyFriends', icon: 'people' },
   { value: 'brain', text: 'onboarding.goal.brain', icon: 'bulb' },
   { value: 'school', text: 'onboarding.goal.school', icon: 'school' },
+  { value: 'exam', text: 'onboarding.goal.exam', icon: 'school' },
   { value: 'other', text: 'common.other', icon: 'pencil' },
 ];
 
-// O8 Goal. Other opens the "Your reason" box (Figma O8b).
+// O8 Goal. "Pass an exam" leads to Which exam? (O8c). Other opens the "Your reason" box (Figma O8b).
 export default function GoalScreen() {
   const t = useT();
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function GoalScreen() {
         disabled: !ready,
         onPress: () => {
           setAnswers({ goal, goalOther: other });
-          router.push('/onboarding/interests');
+          if (goal) router.push(afterGoal(goal));
         },
       }}>
       <View style={{ gap: space[16] }}>
