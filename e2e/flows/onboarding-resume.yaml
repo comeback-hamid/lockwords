@@ -1,6 +1,5 @@
-# Onboarding survives the app being closed (#116, #119): closed while the plan is being made, the app opens again at
-# "Making your plan" and goes on to the plan box; closed at the plan box (the plan is ready, so onboarding counts as
-# finished), the app opens on the tabs and the Review tab starts the first round with its tutorial.
+# Onboarding survives the app being closed while the plan is being made (#119): the app opens again at "Making your
+# plan" and goes on to the plan box. (Closed at the plan box: `onboarding-resume-plan-box.yaml`.)
 # The stand-in pictures are made slow (POST /dev/fixture-picture-ms) so the plan takes long enough to close the app.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -30,20 +29,4 @@ tags:
 - extendedWaitUntil:
     visible: "Let.s practice your first deck"
     timeout: 90000
-# Closed at the plan box: the tabs, and Review starts the first round with the tutorial
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: "Tap the card|Review"
-    timeout: 30000
-- runFlow:
-    when:
-      notVisible: "Tap the card"
-    commands:
-      - tapOn: "Review"
-- extendedWaitUntil:
-    visible: "Tap the card"
-    timeout: 30000
-- assertVisible:
-    id: "tutorial-panel"
 - stopRecording

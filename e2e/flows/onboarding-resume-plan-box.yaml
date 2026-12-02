@@ -1,0 +1,25 @@
+# The app closed at the plan box (#116, docs/v2/code-review.md A6): the plan is ready, so onboarding counts as
+# finished; the app opens on the tabs, and the first round from the Review tab starts with its tutorial.
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: onboarding-resume-plan-box
+- runFlow: ../subflows/to-plan.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "10 new words"
+    timeout: 30000
+- assertVisible: "Decks"
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "Tap the card"
+    timeout: 20000
+- assertVisible:
+    id: "tutorial-panel"
+- stopRecording
