@@ -107,7 +107,7 @@ describe('O9 How many new words a day?', () => {
     answers();
     await render(<WordsADayScreen />);
     expect(screen.getByRole('header', { name: 'How many new words a day?' })).toBeOnTheScreen();
-    expect(screen.getByText('8/10')).toBeOnTheScreen();
+    expect(screen.getByText('9/10')).toBeOnTheScreen();
     for (const name of ['5 words', '10 words', '15 words']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: '10 words' }).props.accessibilityState.checked).toBe(true);
     expect(screen.getByText('You can change this later in Profile.')).toBeOnTheScreen();

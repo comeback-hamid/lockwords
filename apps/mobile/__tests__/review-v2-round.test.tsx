@@ -98,7 +98,7 @@ describe('quick checks', () => {
     expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'follow up' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'give up' })).toBeOnTheScreen();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(screen.getByText('1 word left')).toBeOnTheScreen(); // a check is not one more word (Figma O12a: 10 words, 2 checks, "10 words left")
     expect(screen.queryByTestId('card-picture')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
     expect(screen.getByText('SWIPE ANY WAY TO SKIP')).toBeOnTheScreen();
@@ -139,7 +139,7 @@ describe('quick checks', () => {
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 1));
     // It waits: the learner reads the right answer first.
     await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(getRound().index).toBe(0); // still on the check
     expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ disabled: true }); // no second answer
     await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));
     await next('the bill');
@@ -188,7 +188,7 @@ describe('quick checks', () => {
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // not while the answer still shows
     await next('the bill');
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
-    await next('2 words left');
+    await next('FILL THE GAP');
     expect(mockApi.undoSwipe).toHaveBeenCalledTimes(1);
     expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.queryByTestId('check-right-0')).toBeNull();
@@ -201,7 +201,7 @@ describe('quick checks', () => {
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
     await next('Could not save. Try again.');
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(getRound().index).toBe(0);
     expect(screen.getByText('FILL THE GAP')).toBeOnTheScreen();
     expect(screen.queryByTestId('check-right-0')).toBeNull(); // it can be answered again
   });

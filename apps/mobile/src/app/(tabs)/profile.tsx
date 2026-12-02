@@ -121,7 +121,13 @@ export default function ProfileScreen() {
       </View>
 
       <View style={[styles.card, styles.goal]}>
-        <Text style={[type.label, styles.muted]}>{t('profile.goal.title')}</Text>
+        <View style={styles.goalHead}>
+          <Text style={[type.label, styles.muted]}>{t('profile.goal.title')}</Text>
+          {/* Figma P1: "Change" on the right. The goal is changed by telling Kai, so it opens the Kai chat. */}
+          <Pressable accessibilityRole="button" accessibilityLabel={t('profile.goal.change')} onPress={() => router.push('/kai')} hitSlop={space[12]}>
+            <Text style={[type.calloutMedium, styles.green]}>{t('profile.goal.change')}</Text>
+          </Pressable>
+        </View>
         <LangText testID="profile-goal" style={[type.body, styles.ink]}>
           {goalLine(profile, t)}
         </LangText>
@@ -257,6 +263,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] - 2, paddingTop: space[4] },
   chip: { paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: radius.badge, backgroundColor: colors.chip, overflow: 'hidden' },
   goal: { gap: space[8] },
+  goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface, overflow: 'hidden' },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[16] },

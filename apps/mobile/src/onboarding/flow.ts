@@ -5,10 +5,12 @@ import type { Answers, LanguageChoice } from './store';
 export const TOTAL_STEPS = 10;
 
 type Screen = 'learning' | 'speaks' | 'level' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'words-a-day';
-const STEP: Record<Screen, number> = { learning: 1, speaks: 1, level: 2, 'word-test': 3, estimate: 6, goal: 7, exam: 7, 'words-a-day': 8 };
+// V2: every page has its own number. The two language pages are 1 and 2, the Kai chat after "words a day" is the tenth
+// (it has no bar). "Which exam?" is a side page of the goal and keeps its number.
+const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'words-a-day': 9 };
 
 // The n in "n/10" (Figma Top bar).
-// Word test pages A, B, C take steps 3–5. The rare EXPERT page (D) keeps step 5, so later steps do not move.
+// Word test pages A, B, C take steps 4–6. The rare EXPERT page (D) keeps step 6, so later steps do not move.
 export const stepFor = (screen: Screen, page = 0) => STEP[screen] + (screen === 'word-test' ? Math.min(page, 2) : 0);
 
 // A learner who has not finished onboarding starts on the intro cards (O0a to O0d), then O1.

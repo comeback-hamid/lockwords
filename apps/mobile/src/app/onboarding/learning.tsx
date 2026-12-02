@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { useT } from '@/i18n';
+import { stepFor } from '@/onboarding/flow';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 
@@ -11,6 +12,7 @@ export default function LearningScreen() {
   return (
     <LanguageScreen
       title={t('onboarding.learning.title')}
+      step={stepFor('learning')}
       back={false}
       initial={getAnswers().learning}
       onContinue={(learning) => {

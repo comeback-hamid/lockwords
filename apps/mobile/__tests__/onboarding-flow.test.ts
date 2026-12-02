@@ -5,13 +5,14 @@ beforeEach(resetAnswers);
 
 test('step numbers match Figma (n/10)', () => {
   expect(stepFor('learning')).toBe(1);
-  expect(stepFor('speaks')).toBe(1);
-  expect(stepFor('level')).toBe(2);
-  expect([0, 1, 2, 3].map((page) => stepFor('word-test', page))).toEqual([3, 4, 5, 5]);
-  expect(stepFor('estimate')).toBe(6);
-  expect(stepFor('goal')).toBe(7);
-  expect(stepFor('exam')).toBe(7);
-  expect(stepFor('words-a-day')).toBe(8);
+  // V2: the counter counts the V2 pages, one number per page; the Kai chat is the tenth.
+  expect(stepFor('speaks')).toBe(2);
+  expect(stepFor('level')).toBe(3);
+  expect([0, 1, 2, 3].map((page) => stepFor('word-test', page))).toEqual([4, 5, 6, 6]);
+  expect(stepFor('estimate')).toBe(7);
+  expect(stepFor('goal')).toBe(8);
+  expect(stepFor('exam')).toBe(8);
+  expect(stepFor('words-a-day')).toBe(9);
 });
 
 test('Brand new skips the word test', () => {

@@ -268,6 +268,9 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
 
   const onStreak = streak !== null;
   const left = Math.max(0, items.length - index);
+  // "10 words left" counts words only (Figma O12a: 10, in a round of 10 words and 2 quick checks). A check is a
+  // test of a word, not one more word. While something is on screen the line never says 0.
+  const wordsLeft = Math.max(item ? 1 : 0, items.slice(index).filter((it) => it.kind === 'card').length);
   const choiceOn = (it: RoundItem) => (it.kind === 'check' && picked?.id === it.check.id ? picked.choice : null);
   // A real keyboard (the web app): Space flips, the arrows answer, Backspace takes the last swipe back.
   useRoundKeys((action) => {
@@ -306,7 +309,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         </View>
       </View>
       <View style={styles.leftRow}>
-        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: left })}</Text>
+        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: wordsLeft })}</Text>
         {/* Undo: a button under the progress bar, on the right (Figma O12e). In the tutorial's last step a green ring is around it. */}
         {showUndo ? (
           <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>

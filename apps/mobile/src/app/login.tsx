@@ -14,6 +14,8 @@ const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'email', text: 'login.email' },
 ];
 
+const MARKS = { apple: require('../../assets/profile/apple.svg'), google: require('../../assets/profile/google.svg') };
+
 // Log in (Figma P3), opened from Profile → Save your progress: one illustration, two lines and the three ways in.
 // The three ways are not wired yet: signing in with Apple, Google or an email code needs the accounts set up first
 // (docs/tech-debt.md). Until then a button says so and changes nothing.
@@ -39,6 +41,8 @@ export default function LoginScreen() {
       <View style={styles.buttons}>
         {WAYS.map(({ key, text }) => (
           <View key={key} accessible accessibilityRole="button" accessibilityLabel={t(text)} accessibilityState={{ disabled: true }} style={[styles.button, key === 'apple' && styles.apple]}>
+            {/* Figma P3: each way has its mark in front of the words. */}
+            {key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" />}
             <Text style={[type.button, key === 'apple' ? styles.white : styles.ink]}>{t(text)}</Text>
           </View>
         ))}
@@ -55,7 +59,8 @@ const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[12], paddingHorizontal: layout.sideMargin },
   art: { width: 240, height: 240, marginBottom: space[12] },
   buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
-  button: { height: layout.buttonHeight, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  mark: { width: 20, height: 20 },
   apple: { backgroundColor: colors.black, borderColor: colors.black },
   ink: { color: colors.text },
   text2: { color: colors.text2 },

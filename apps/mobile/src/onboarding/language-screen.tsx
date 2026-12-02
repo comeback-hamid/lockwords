@@ -18,6 +18,7 @@ import type { LanguageChoice } from './store';
 
 type Props = {
   title: string;
+  step: number; // the n in "n/10"
   back: boolean;
   initial: LanguageChoice | null;
   // A line that blocks this choice (O1c: the language being learned), or null.
@@ -29,7 +30,7 @@ type Props = {
 const toChoice = (l: NonNullable<LanguageCheck['language']>): LanguageChoice => (l.listed ? { code: l.code, name: l.name } : { code: null, name: l.name });
 
 // O1 "I'm learning", O1b (Other text box) and O1c "I speak" are the same screen. A typed language is checked by the server.
-export function LanguageScreen({ title, back, initial, blocked, onContinue }: Props) {
+export function LanguageScreen({ title, step, back, initial, blocked, onContinue }: Props) {
   const t = useT();
   const [picked, setPicked] = useState<string | null>(initial ? (initial.code ?? 'other') : null);
   const [other, setOther] = useState(initial && !initial.code ? initial.name : '');
@@ -86,7 +87,7 @@ export function LanguageScreen({ title, back, initial, blocked, onContinue }: Pr
 
   return (
     <QuestionScreen
-      step={1}
+      step={step}
       back={back}
       title={title}
       message={line ?? undefined}

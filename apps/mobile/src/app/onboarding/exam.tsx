@@ -1,21 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { Icon, type IconName } from '@/components/icon';
 import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT, type TextKey } from '@/i18n';
 import { stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers, type Answers } from '@/onboarding/store';
-import { colors } from '@/theme/theme';
 
 type Exam = NonNullable<Answers['exam']>;
-const EXAMS: { value: Exam; text: TextKey; icon: IconName }[] = [
-  { value: 'ielts', text: 'onboarding.exam.ielts', icon: 'travel' },
-  { value: 'toefl', text: 'onboarding.exam.toefl', icon: 'work' },
-  { value: 'gre', text: 'onboarding.exam.gre', icon: 'globe' },
-  { value: 'cambridge', text: 'onboarding.exam.cambridge', icon: 'people' },
-  { value: 'other', text: 'common.other', icon: 'pencil' },
+// No icons: a plane or a briefcase says nothing about an exam. The names are enough.
+const EXAMS: { value: Exam; text: TextKey }[] = [
+  { value: 'ielts', text: 'onboarding.exam.ielts' },
+  { value: 'toefl', text: 'onboarding.exam.toefl' },
+  { value: 'gre', text: 'onboarding.exam.gre' },
+  { value: 'cambridge', text: 'onboarding.exam.cambridge' },
+  { value: 'other', text: 'common.other' },
 ];
 
 // O8c Which exam? Only after the goal "Pass an exam".
@@ -35,7 +34,7 @@ export default function ExamScreen() {
           router.push('/onboarding/words-a-day');
         },
       }}>
-      <OptionBox<Exam> value={exam} onChange={setExam} options={EXAMS.map((e) => ({ value: e.value, label: t(e.text), leading: (selected: boolean) => <Icon name={e.icon} color={selected ? colors.greenText : colors.text2} /> }))} />
+      <OptionBox<Exam> value={exam} onChange={setExam} options={EXAMS.map((e) => ({ value: e.value, label: t(e.text) }))} />
     </QuestionScreen>
   );
 }

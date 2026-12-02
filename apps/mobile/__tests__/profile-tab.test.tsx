@@ -20,7 +20,7 @@ jest.mock('expo-router', () => ({
     useEffect(() => effect(), [effect]);
   },
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveWordsPerDay: jest.fn(), saveAppLanguage: jest.fn(), setKaiTranslation: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveWordsPerDay: jest.fn(), saveAppLanguage: jest.fn(), setKaiTranslation: jest.fn(), closeWidgetCard: jest.fn() } }));
 jest.mock('@/auth/me-store', () => ({ useMe: () => mockMe }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -72,6 +72,12 @@ describe('Profile (Figma P1)', () => {
     await shown();
     expect(screen.getByText('YOUR GOAL')).toBeOnTheScreen();
     expect(screen.getByTestId('profile-goal')).toHaveTextContent('Be ready for my job interview on 20 January.');
+  });
+
+  test('Change on the goal box opens the Kai chat, where the plan and the goal are changed', async () => {
+    await shown();
+    await fireEvent.press(screen.getByRole('button', { name: 'Change' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/kai');
   });
 
   test('the settings rows, with their values; no daily reminder and no voice row', async () => {
@@ -246,11 +252,21 @@ describe('Log in (Figma P3)', () => {
 });
 
 describe('Lock screen widget: how to set it up', () => {
-  test('the title, the phone picture and the three steps', async () => {
+  test('the words of Review home\'s card, the phone picture and the three steps', async () => {
     await render(<WidgetHowToScreen />);
-    expect(screen.getByRole('header', { name: 'Hard words go to your lock screen' })).toBeOnTheScreen();
+    // V2: the page says what the card on Review home says (Figma R1b), not the V1 line.
+    expect(screen.getByRole('header', { name: 'Put your hard words on your lock screen' })).toBeOnTheScreen();
+    expect(screen.getByText('It takes 1 minute.')).toBeOnTheScreen();
     expect(screen.getByTestId('lock-widget')).toBeOnTheScreen();
     expect(screen.getByText('Hold your lock screen, then tap Customize.')).toBeOnTheScreen();
     expect(screen.getByText('Pick Lockwords and tap Done.')).toBeOnTheScreen();
+  });
+
+  test('"I set it up" closes the card on Review home and goes back', async () => {
+    mockApi.closeWidgetCard.mockResolvedValue(undefined);
+    await render(<WidgetHowToScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'I set it up' }));
+    expect(mockApi.closeWidgetCard).toHaveBeenCalledTimes(1);
+    expect(mockRouter.back).toHaveBeenCalled();
   });
 });
