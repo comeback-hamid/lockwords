@@ -139,6 +139,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - **(B2)** A check item also carries its word's `card`: after a skip the app shows that card as a normal card (the server gives it as a card too the next time the round is read).
 - **(B2)** `cards` is the V1 field (the card of every item, each once). It stays until stream D is merged, then it goes.
 - `canLearnMore`: a prepared new word waits beyond today's number. Show "Learn 5 more words" after the round when it is true.
+- A `ReviewCard` carries `deckTitleTranslation?`: its deck's name in the learner's own language, left out when the deck has none. The app shows it on the card's deck chip while the app is in the learner's own language (2026-12-03).
 - `?deckId=` and `?first=` work as in V1. The card asked for with `first` always comes as a card, never as a check.
 
 `QuickCheck`

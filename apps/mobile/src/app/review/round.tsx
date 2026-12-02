@@ -11,6 +11,7 @@ import type { Direction } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
+import { shownTitle } from '@/i18n/app-language';
 import { Kai } from '@/kai/kai';
 import { useBlockBack } from '@/platform/back';
 import { rightAnswerMs } from '@/review/check-timing';
@@ -337,7 +338,8 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         {card && !practiceGone ? (
           <View style={styles.chip}>
             <Icon name="deck" color={colors.text2} />
-            <LangText style={[type.captionStrong, styles.ink]}>{card.deckTopic}</LangText>
+            {/* The deck's name follows the app's language, like the Decks tab and Review home. */}
+            <LangText style={[type.captionStrong, styles.ink]}>{shownTitle({ title: card.deckTopic, titleTranslation: card.deckTitleTranslation })}</LangText>
           </View>
         ) : null}
         {/* The cards behind (Figma: Card stack, peek 1 and peek 2). */}

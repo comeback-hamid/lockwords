@@ -3019,6 +3019,7 @@ export interface components {
             id: string;
             deckId: string;
             deckTopic: string;
+            deckTitleTranslation?: string;
             word: string;
             translation: string;
             example: string;
