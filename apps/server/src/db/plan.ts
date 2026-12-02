@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
@@ -8,7 +8,7 @@ import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
 import { voicePath } from '../voice/store.js';
 import { picturePath } from './pictures.js';
-import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './schema.js';
+import { cards, decks, plans, profiles, quickChecks } from './schema.js';
 
 // The learner's plan in the database (V2, src/plan/). The plan row holds the making status and the sentence;
 // its decks are rows of `decks` with a `position`, their words rows of `cards`.
@@ -141,12 +141,13 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       await db.transaction((tx) => setOrder(tx, userId, deckIds));
     },
     async learnedWords(userId) {
-      // Swiped Got it or Hard at least once (V1 names: easy, hard), not taken back. A "Too easy" word does not count.
+      // Words met at least once and still in the plan: a stage above 0 (Got it, Hard, a good sentence; an undo puts the
+      // stage back), not "Too easy", not removed. Counted from the cards, so V1 words and removed words come out right.
       const [row] = await db
-        .select({ n: sql<number>`count(distinct ${reviewEvents.cardId})::int` })
-        .from(reviewEvents)
-        .innerJoin(cards, eq(reviewEvents.cardId, cards.id))
-        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, ['easy', 'got_it', 'hard']), eq(cards.known, false)));
+        .select({ n: sql<number>`count(*)::int` })
+        .from(cards)
+        .innerJoin(decks, eq(cards.deckId, decks.id))
+        .where(and(live(userId), isNull(cards.removedAt), gt(cards.stage, 0), eq(cards.known, false)));
       return row?.n ?? 0;
     },
     async claim(deckId, force = false) {

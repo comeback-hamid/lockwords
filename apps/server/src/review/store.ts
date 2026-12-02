@@ -33,7 +33,8 @@ export type ReviewStore = {
   day(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<DayRound>;
   round(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<RoundCard[]>;
   today(userId: string, cardId: string, day: string): Promise<Today>;
-  saveSwipe(userId: string, cardId: string, event: SwipeEvent): Promise<void>;
+  // guard: judged on today's saved history inside the save (one swipe per learner at a time); false = not saved.
+  saveSwipe(userId: string, cardId: string, event: SwipeEvent, guard?: (today: Today) => boolean): Promise<boolean>;
   // Takes back the newest swipe or answer of the day. `check`: the undone row was a quick-check answer; this is its check.
   undoLast(userId: string, day: string): Promise<(RoundCard & { check?: Check }) | null>;
   reviewedBefore(userId: string, day: string): Promise<boolean>;
@@ -42,7 +43,7 @@ export type ReviewStore = {
   spare(userId: string, cardId: string): Promise<SpareWork | null>; // a spare card that still needs its content; null = nothing to do
   staleSpares(userId: string, before: Date): Promise<string[]>; // spare cards made before then that still have no content
   check(userId: string, checkId: string): Promise<{ check: Check; card: RoundCard } | null>;
-  markChecked(userId: string, day: string, cardId: string): Promise<void>;
+  markChecked(userId: string, day: string, cardId: string, at?: Date): Promise<void>;
   addNew(userId: string, day: string, count: number): Promise<void>;
   widgetCardOpen(userId: string): Promise<boolean>;
   closeWidgetCard(userId: string): Promise<void>;
@@ -77,22 +78,22 @@ const toState = (c: CardState): ReviewEventState => ({ stage: c.stage, known: c.
 const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
 export const SPARE_RETRY_MS = 30 * 60_000; // a spare card whose content failed is tried again at most this often
 const TOO_EASY = ['too_easy', 'known'];
+const CHECK_KINDS = ['check_right', 'check_wrong'];
 
 export function createReviewStore(db: Db): ReviewStore {
   // The learner's history rows of one review day that were not taken back, oldest first.
-  const todaysEvents = (userId: string, day: string) =>
-    db
+  type Q = Pick<Db, 'select'>;
+  const todaysEvents = (userId: string, day: string, q: Q = db) =>
+    q
       .select({ cardId: reviewEvents.cardId, kind: reviewEvents.kind, before: reviewEvents.before })
       .from(reviewEvents)
       .where(and(eq(reviewEvents.userId, userId), eq(reviewEvents.reviewDay, day), isNull(reviewEvents.undoneAt)))
       .orderBy(asc(reviewEvents.createdAt));
   // New words that started today. A Too easy word left the deck: it does not use up one of today's new words.
   const startedToday = (events: { cardId: string; kind: string; before: ReviewEventState }[]) => new Set(events.filter((e) => e.before.stage === 0 && !TOO_EASY.includes(e.kind)).map((e) => e.cardId)).size;
-  async function dayRow(userId: string, day: string | undefined) {
-    const [[profile], [row]] = await Promise.all([
-      db.select({ wordsPerDay: profiles.wordsPerDay }).from(profiles).where(eq(profiles.userId, userId)),
-      day ? db.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [],
-    ]);
+  async function dayRow(userId: string, day: string | undefined, q: Q = db) {
+    const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay }).from(profiles).where(eq(profiles.userId, userId));
+    const [row] = day ? await q.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [];
     return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [] };
   }
   const checksOf = async (cardIds: string[]) => {
@@ -106,6 +107,18 @@ export function createReviewStore(db: Db): ReviewStore {
     return row !== undefined;
   };
   const wordCount = (deckId: string) => sql`(select count(*)::int from cards c where c.deck_id = ${deckId} and c.removed_at is null)`;
+
+  async function todayOf(q: Q, userId: string, cardId: string, day: string): Promise<Today> {
+    const events = await todaysEvents(userId, day, q);
+    const row = await dayRow(userId, day, q);
+    const swipes = events.filter((e) => e.kind !== 'use_it');
+    return {
+      swipesToday: swipes.filter((e) => e.cardId === cardId).map((e) => e.kind),
+      newStartedToday: startedToday(events),
+      usedItToday: events.some((e) => e.cardId === cardId && e.kind === 'use_it'),
+      newLimit: row.wordsPerDay + row.extraNew,
+    };
+  }
 
   async function day(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<DayRound> {
     // A card is due for its whole review day. Without `today` (callers with no history): due by the clock.
@@ -167,24 +180,25 @@ export function createReviewStore(db: Db): ReviewStore {
       const d = await day(userId, now, today, deckId);
       return [...d.due, ...d.fresh];
     },
-    async today(userId, cardId, day) {
-      const [events, row] = await Promise.all([todaysEvents(userId, day), dayRow(userId, day)]);
-      return {
-        swipesToday: events.filter((e) => e.cardId === cardId && e.kind !== 'use_it').map((e) => e.kind),
-        newStartedToday: startedToday(events),
-        usedItToday: events.some((e) => e.cardId === cardId && e.kind === 'use_it'),
-        newLimit: row.wordsPerDay + row.extraNew,
-      };
-    },
-    async saveSwipe(userId, cardId, event) {
-      // The card and its history row land together or not at all.
-      await db.transaction(async (tx) => {
+    today: (userId, cardId, day) => todayOf(db, userId, cardId, day),
+    async saveSwipe(userId, cardId, event, guard) {
+      // The card and its history row land together or not at all. One swipe per learner at a time: two sends of the
+      // same swipe (a retry, a double tap), or two new words when one is left today, are judged one after the other,
+      // on what is saved, so the second one is refused (false).
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        if (guard && !guard(await todayOf(tx, userId, cardId, event.day))) return false;
+        const [card] = await tx.select({ last: cards.lastReviewedAt }).from(cards).where(eq(cards.id, cardId));
         await tx.update(cards).set({ ...event.after, lastReviewedAt: event.at }).where(eq(cards.id, cardId));
-        await tx.insert(reviewEvents).values({ userId, cardId, kind: event.kind, reviewDay: event.day, before: toState(event.before), after: toState(event.after), createdAt: event.at });
+        const before = { ...toState(event.before), lastReviewedAt: card?.last ? card.last.toISOString() : null };
+        await tx.insert(reviewEvents).values({ userId, cardId, kind: event.kind, reviewDay: event.day, before, after: toState(event.after), createdAt: event.at });
+        return true;
       });
     },
     async undoLast(userId, day) {
       return db.transaction(async (tx) => {
+        // One undo (or swipe) per learner at a time: two taps on Undo take back one row each, never the same row twice.
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
         // The newest row of the day, undone or not: right after an undo there is nothing more to take back.
         const [last] = await tx
           .select()
@@ -192,9 +206,28 @@ export function createReviewStore(db: Db): ReviewStore {
           .where(and(eq(reviewEvents.userId, userId), eq(reviewEvents.reviewDay, day)))
           .orderBy(desc(reviewEvents.createdAt))
           .limit(1);
+        // A check answer (or skip) that moved nothing has no row: the first round's checks come right after their
+        // card's swipe. When the day's newest answer is newer than the newest row, Undo takes back only that answer, and
+        // the check can be asked again. The next Undo takes back the swipe before it.
+        const [days] = await tx.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        // (A second answer to a check whose first answer has its row changes nothing: Undo takes back that row, below.)
+        const answeredRow = last && !last.undoneAt && CHECK_KINDS.includes(last.kind) && last.cardId === days?.lastCheckCardId;
+        if (days?.lastCheckCardId && days.lastCheckAt && !answeredRow && (!last || days.lastCheckAt > last.createdAt)) {
+          const checkedId = days.lastCheckCardId;
+          const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, checkedId)));
+          if (!row) return null;
+          await tx.update(reviewDays).set({ checked: sql`${reviewDays.checked} - ${checkedId}::text`, lastCheckCardId: null, lastCheckAt: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+          const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, checkedId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
+          const check = checks.find((c) => c.type === checkType(row.card.stage)) ?? checks[0];
+          return { ...toCard(row), ...(check ? { check } : {}) };
+        }
         if (!last || last.undoneAt || last.kind === 'use_it') return null;
+        // A card removed after the swipe: nothing is taken back (and nothing is changed).
+        const [live] = await cardRows(tx).where(and(kept(userId), eq(cards.id, last.cardId)));
+        if (!live) return null;
         const b = last.before;
-        await tx.update(cards).set({ stage: b.stage, known: b.known, hard: b.hard, dueAt: b.dueAt ? new Date(b.dueAt) : null }).where(eq(cards.id, last.cardId));
+        // lastReviewedAt goes back too (rows from 2026-12-02 keep it): a deck swiped once by mistake and undone is not "started".
+        await tx.update(cards).set({ stage: b.stage, known: b.known, hard: b.hard, dueAt: b.dueAt ? new Date(b.dueAt) : null, ...(b.lastReviewedAt !== undefined ? { lastReviewedAt: b.lastReviewedAt ? new Date(b.lastReviewedAt) : null } : {}) }).where(eq(cards.id, last.cardId));
         await tx.update(reviewEvents).set({ undoneAt: new Date() }).where(eq(reviewEvents.id, last.id));
         if (TOO_EASY.includes(last.kind)) {
           // The word is back in its deck: its spare word goes back to the deck's spares, unless the learner already met it.
@@ -204,9 +237,9 @@ export function createReviewStore(db: Db): ReviewStore {
             await tx.update(decks).set({ spares: sql`${JSON.stringify([{ text: spare.word, kind: spare.kind ?? 'word' }])}::jsonb || coalesce(${decks.spares}, '[]'::jsonb)`, wordCount: wordCount(spare.deckId) }).where(eq(decks.id, spare.deckId));
           }
         }
-        const answer = last.kind === 'check_right' || last.kind === 'check_wrong';
+        const answer = CHECK_KINDS.includes(last.kind);
         // The answered check can be asked again today.
-        if (answer) await tx.update(reviewDays).set({ checked: sql`${reviewDays.checked} - ${last.cardId}::text` }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if (answer) await tx.update(reviewDays).set({ checked: sql`${reviewDays.checked} - ${last.cardId}::text`, lastCheckCardId: null, lastCheckAt: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, last.cardId)));
         if (!row) return null; // the card was removed after the swipe
         const checks = answer ? (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, last.cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck) : [];
@@ -276,12 +309,12 @@ export function createReviewStore(db: Db): ReviewStore {
         .where(and(kept(userId), eq(quickChecks.id, checkId)));
       return row ? { check: toCheck(row.check), card: toCard(row) } : null;
     },
-    async markChecked(userId, day, cardId) {
+    async markChecked(userId, day, cardId, at = new Date()) {
       const one = sql`${JSON.stringify([cardId])}::jsonb`;
       await db
         .insert(reviewDays)
-        .values({ userId, reviewDay: day, checked: [cardId] })
-        .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { checked: sql`(${reviewDays.checked} - ${cardId}::text) || ${one}` } });
+        .values({ userId, reviewDay: day, checked: [cardId], lastCheckCardId: cardId, lastCheckAt: at })
+        .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { checked: sql`(${reviewDays.checked} - ${cardId}::text) || ${one}`, lastCheckCardId: cardId, lastCheckAt: at } });
     },
     async addNew(userId, day, count) {
       await db
