@@ -19,16 +19,17 @@ export type PlanTailor = {
 
 const AnswerSchema = z.object({
   sentence: z.string().trim().min(1).max(140).nullish(),
+  sentenceTranslation: z.string().trim().max(240).nullish(), // the sentence in the learner's own language
   firstDeck: SkeletonDeckSchema.nullish(),
   order: z.array(z.number()).nullish(), // deck numbers of the template (from 1), in the new order; a number left out = that deck is dropped
   titleTranslations: z.array(z.string()).nullish(), // one per deck of the new plan, in order
 });
-export const SkeletonAnswerSchema = z.object({ sentence: z.string().trim().min(1).max(140).nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
+export const SkeletonAnswerSchema = z.object({ sentence: z.string().trim().min(1).max(140).nullish(), sentenceTranslation: z.string().trim().max(240).nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
 
 // The model may leave out a few decks ("no travel"), not most of the plan.
 const MIN_KEPT = 0.7;
 
-export function applyTailoring(template: Template, raw: unknown): { decks: SkeletonDeck[]; sentence: string | null; personal: boolean } {
+export function applyTailoring(template: Template, raw: unknown): { decks: SkeletonDeck[]; sentence: string | null; sentenceNative: string | null; personal: boolean } {
   const answer = AnswerSchema.parse(raw);
   const all = template.decks.map((_, i) => i);
   const asked = [...new Set((answer.order ?? []).map((n) => n - 1))].filter((i) => Number.isInteger(i) && i >= 0 && i < all.length);
@@ -38,6 +39,7 @@ export function applyTailoring(template: Template, raw: unknown): { decks: Skele
   return {
     decks: decks.map((d, i) => ({ ...d, titleTranslation: translations?.[i]?.trim() || d.titleTranslation || null })),
     sentence: answer.sentence ?? null,
+    sentenceNative: (answer.sentence && answer.sentenceTranslation) || null,
     personal: !!answer.firstDeck,
   };
 }
@@ -76,19 +78,20 @@ Tailor it:
 - "firstDeck": the most personal deck, made for what this learner asked to learn first, their job and their goal, at their level. ${deckRules(from, language)} Do not repeat words that a later deck teaches unless they are the heart of this deck. If the learner asked for nothing and told us nothing to build on, set "firstDeck" to null: the plan is then used as it is.
 - "order": the deck numbers of the ready plan in the best order for this learner (what they need soonest first). Leave a number out only when that deck clearly does not fit this learner (for example they said they never travel). Keep at least ${Math.ceil(template.decks.length * MIN_KEPT)} decks.
 - "sentence": one short sentence in ${language} for this learner about what the plan gives them, at most 8 words, like "Ready for your interview on 20 January." or "You can reach ${to.toUpperCase()}." Use their date and their aim when they gave them.
+- "sentenceTranslation": the same sentence in ${native}${native === language ? ' (the two languages are the same: send an empty text)' : ''}.
 - "titleTranslations": the title of every deck of the new plan in ${native}, in the new order (the first deck first when there is one).${native === language ? ' The two languages are the same: send an empty list.' : ''}`;
 }
 
 const DECK_SCHEMA = obj({ title: str, situation: str, items: list(obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS }, band: { type: 'string', enum: BANDS } })), spares: list(obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } })) });
-const TAILOR_SCHEMA = obj({ sentence: str, firstDeck: { anyOf: [DECK_SCHEMA, { type: 'null' }] }, order: list({ type: 'integer' }), titleTranslations: list(str) });
+const TAILOR_SCHEMA = obj({ sentence: str, sentenceTranslation: str, firstDeck: { anyOf: [DECK_SCHEMA, { type: 'null' }] }, order: list({ type: 'integer' }), titleTranslations: list(str) });
 
 // No template (any learned language but English): the model makes the skeleton. First the deck names, then the words
 // of a few decks per call, at the same time, so no single answer is very long.
 const DECKS = 40;
 const PER_CALL = 8;
-const OUTLINE_SCHEMA = obj({ sentence: str, decks: list(obj({ title: str, titleTranslation: str, situation: str })) });
+const OUTLINE_SCHEMA = obj({ sentence: str, sentenceTranslation: str, decks: list(obj({ title: str, titleTranslation: str, situation: str })) });
 const WORDS_SCHEMA = obj({ decks: list(obj({ items: DECK_SCHEMA.properties.items!, spares: DECK_SCHEMA.properties.spares! })) });
-const OutlineSchema = z.object({ sentence: z.string().nullish(), decks: z.array(z.object({ title: z.string(), titleTranslation: z.string().nullish(), situation: z.string().nullish() })).min(4) });
+const OutlineSchema = z.object({ sentence: z.string().nullish(), sentenceTranslation: z.string().nullish(), decks: z.array(z.object({ title: z.string(), titleTranslation: z.string().nullish(), situation: z.string().nullish() })).min(4) });
 const WordsSchema = z.object({ decks: z.array(z.object({ items: z.array(z.unknown()), spares: z.array(z.unknown()).nullish() })) });
 
 export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch): PlanTailor {
@@ -100,7 +103,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch): PlanTa
       const outline = OutlineSchema.parse(
         await askJson({
           apiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: OUTLINE_SCHEMA, maxTokens: 6000, timeoutMs: 120_000,
-          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}), "titleTranslation" (the title in ${native}), "situation" (one line in English: when the learner needs these words).\n"sentence": one short sentence in ${language} about what the plan gives them, at most 8 words.`,
+          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}), "titleTranslation" (the title in ${native}), "situation" (one line in English: when the learner needs these words).\n"sentence": one short sentence in ${language} about what the plan gives them, at most 8 words.\n"sentenceTranslation": the same sentence in ${native}.`,
         }),
       );
       const groups: (typeof outline.decks)[] = [];
@@ -117,7 +120,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch): PlanTa
           return group.map((d, i) => ({ ...d, ...decks[i]! }));
         }),
       );
-      return { sentence: outline.sentence, decks: filled.flat() };
+      return { sentence: outline.sentence, sentenceTranslation: outline.sentenceTranslation, decks: filled.flat() };
     },
   };
 }

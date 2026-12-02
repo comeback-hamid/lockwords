@@ -21,6 +21,7 @@ export type DayRound = {
   fresh: RoundCard[]; // today's new words that are still to do, in plan order
   more: boolean; // a prepared new word is left out by today's number
   fromDeckTitle?: string; // the deck today's first new word comes from
+  fromDeckTitleTranslation?: string; // its name in the learner's own language, when the deck has one
   checks: Map<string, Check[]>; // the quick checks of the round's words
   checked: string[]; // words whose check was answered or skipped today
   first: RoundCard[] | null; // the learner's very first round: today's new words already swiped, in order. Else null.
@@ -120,7 +121,7 @@ export function createReviewStore(db: Db): ReviewStore {
         .orderBy(asc(cards.dueAt), asc(cards.position)),
       // New words of prepared decks. A spare word whose card is not made yet (translation '') waits.
       cardRows(db).where(and(live, eq(cards.stage, 0), sql`${cards.translation} <> ''`)).orderBy(asc(cards.position), asc(cards.createdAt)),
-      db.select({ id: decks.id, title: decks.title, kind: decks.kind, status: decks.status, planState: decks.planState, position: decks.position, createdAt: decks.createdAt }).from(decks).where(and(eq(decks.userId, userId), isNull(decks.removedAt))),
+      db.select({ id: decks.id, title: decks.title, titleTranslation: decks.titleTranslation, kind: decks.kind, status: decks.status, planState: decks.planState, position: decks.position, createdAt: decks.createdAt }).from(decks).where(and(eq(decks.userId, userId), isNull(decks.removedAt))),
       // Decks that are not prepared yet and still hold new words: they keep their turn (pickNew).
       db
         .select({ deckId: cards.deckId })
@@ -134,7 +135,7 @@ export function createReviewStore(db: Db): ReviewStore {
     // The plan's order: single-word decks first, then the decks by their place. A deck idea Kai only showed is not a deck.
     const rows: (PlanRow & { ready: boolean; plan: boolean })[] = deckRows
       .filter((d) => d.planState || d.status !== 'proposed')
-      .map((d) => ({ id: d.id, title: d.title, titleTranslation: null, kind: d.kind === 'random' ? 'random' : d.planState ? 'plan' : 'own', state: 'ready', position: d.position, createdAt: d.createdAt, pictureId: null, cards: [], ready: d.status === 'ready', plan: !!d.planState }));
+      .map((d) => ({ id: d.id, title: d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind === 'random' ? 'random' : d.planState ? 'plan' : 'own', state: 'ready', position: d.position, createdAt: d.createdAt, pictureId: null, cards: [], ready: d.status === 'ready', plan: !!d.planState }));
     const order = listed(rows) as typeof rows;
     const holdsNew = new Set(waiting.map((w) => w.deckId));
     const picked = pickNew(
@@ -155,6 +156,7 @@ export function createReviewStore(db: Db): ReviewStore {
       fresh,
       more: picked.more,
       ...(from ? { fromDeckTitle: randomTitles(rows).get(from.id) ?? from.title } : {}),
+      ...(from?.titleTranslation ? { fromDeckTitleTranslation: from.titleTranslation } : {}),
       checks: await checksOf([...due, ...(first ? [...first, ...fresh] : [])].map((c) => c.id)),
       checked: kept_.checked,
       first,

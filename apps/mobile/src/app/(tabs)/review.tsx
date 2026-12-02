@@ -1,5 +1,6 @@
 import { Text } from "@/components/app-text";
 import { useT } from '@/i18n';
+import { shownTitle } from '@/i18n/app-language';
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -204,7 +205,7 @@ export default function ReviewScreen() {
             </Text>
             {/* The deck today's new words come from. */}
             {newCount && home?.fromDeckTitle ? (
-              <LangText style={[type.body, styles.muted, styles.center]}>{t('review.home.from', { deck: home.fromDeckTitle })}</LangText>
+              <LangText style={[type.body, styles.muted, styles.center]}>{t('review.home.from', { deck: shownTitle({ title: home.fromDeckTitle, titleTranslation: home.fromDeckTitleTranslation }) })}</LangText>
             ) : null}
             {/* The button sits with the text, not at the bottom of the screen. */}
             <View style={styles.start}>

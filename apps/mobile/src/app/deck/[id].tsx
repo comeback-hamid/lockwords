@@ -15,6 +15,7 @@ import { CardBackPopup } from '@/decks/card-back';
 import { SwipeRow } from '@/decks/swipe-row';
 import { useT } from '@/i18n';
 import { colors, layout, levelColor, radius, space, type } from '@/theme/theme';
+import { shownTitle } from '@/i18n/app-language';
 
 type Card = Deck['cards'][number];
 
@@ -72,7 +73,7 @@ export default function DeckScreen() {
           <>
             <View style={styles.head}>
               <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
-                {deck.title}
+                {shownTitle(deck)}
               </LangText>
               <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
               <LevelChain start stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
@@ -115,7 +116,7 @@ export default function DeckScreen() {
           </>
         )}
       </ScrollView>
-      <CardBackPopup card={shown} deckTitle={deck?.title ?? ''} onClose={() => setShownId(null)} />
+      <CardBackPopup card={shown} deckTitle={deck ? shownTitle(deck) : ''} onClose={() => setShownId(null)} />
     </View>
   );
 }

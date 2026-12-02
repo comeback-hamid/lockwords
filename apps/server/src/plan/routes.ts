@@ -9,6 +9,7 @@ import { UnauthorizedSchema } from '../routes/me.js';
 import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl as voiceAddress } from '../voice/routes.js';
 import type { PlanJobs } from './jobs.js';
+import { appIsNative } from './learner.js';
 import { checkOrder, goalWords, isStarted, listed, randomTitles } from './order.js';
 
 // The learner's plan (docs/v2/contract.md 3 and 4): make it, watch it being made, read it, change its order,
@@ -99,7 +100,9 @@ export function planRoutes(deps: Deps) {
       return { id: d.id, position, title: names.get(d.id) ?? d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind, wordCount: words.length, state: d.state, ...(pictureUrl ? { pictureUrl } : {}), stages: words.map((card) => card.stage), started: isStarted(d) };
     });
     const planWords = decks.reduce((n, d) => n + d.wordCount, 0);
-    return { goalWords: goalWords(planWords, learnedWords), learnedWords, sentence: status.sentence, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
+    // The sentence is in the app's language for this learner (docs/product.md 7.6).
+    const sentence = learner && appIsNative(learner) && status.sentenceNative ? status.sentenceNative : status.sentence;
+    return { goalWords: goalWords(planWords, learnedWords), learnedWords, sentence, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
   }
 
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
