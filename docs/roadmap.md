@@ -3,7 +3,7 @@
 One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split).
 Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.
 
-**Last updated: 2026-12-02 (`feature/v2-templates-pass`, V2 stream A: a second pass over the six templates that had not passed the judges: clearer rule texts, one more round each; 5 of 9 pass now); before it: 2026-12-02 (`feature/v2-kai-plan`, V2 stream H, into `v2`: the chat behind the Kai button opens with four options, Kai changes the plan in the background and says what changed with a card and "Show my plan"; options show in the learner's language while the translation switch is on).**
+**Last updated: 2026-12-02 (`feature/v2-kai-plan`, V2 stream H, into `v2`: the chat behind the Kai button opens with four options, Kai changes the plan in the background and says what changed with a card and "Show my plan"; options show in the learner's language while the translation switch is on).**
 **v1 target launch: 2026-11-23** (App Store submission + web app). **v1 tabs: New words · Review · Progress.** No Speak in v1 (decided 2026-11-16).
 
 ## V2: a plan for your next 1,000 words (branch `v2`)
@@ -12,7 +12,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | Wave | Stream | What | Status |
 |---|---|---|---|
 | 0 | Spec | product.md, screens, contract, behavior notes, this table | ✅ |
-| 1 | A. Templates | Template agent with two judge models; 9 English templates (`apps/server/templates/`; how: `apps/server/src/templates/README.md`) | ✅ 2026-12-02 (`feature/v2-templates`; after a second pass, `feature/v2-templates-pass`: 5 of 9 pass the judges, three more score 84 to 85, `en-c1-c2` 75; Hamid reads them in `~/research/lockscreen-words/v2-templates/all-templates.md`) |
+| 1 | A. Templates | Template agent with two judge models; 9 English templates (`apps/server/templates/`; how: `apps/server/src/templates/README.md`) | ✅ 2026-12-02 (`feature/v2-templates`; 3 of 9 passed the judges, the others scored 83 to 86 and `en-c1-c2` 78: see the PR) |
 | 1 | B1. Plan and decks | Plan tables and routes, pick and tailor a template, keep the next two decks prepared | ✅ 2026-12-02 (`feature/v2-plan`; server only; the 9 real templates come with stream A) |
 | 1 | F1. App text groundwork | Every label from one text file with keys (`apps/mobile/src/i18n/`, `t('key')`; how: `apps/mobile/CLAUDE.md`, "How to add a text") | ✅ |
 | 1 | G. Word voice | Word sound made once on the server; the speaker plays it, the phone's voice is the fallback | ✅ |
