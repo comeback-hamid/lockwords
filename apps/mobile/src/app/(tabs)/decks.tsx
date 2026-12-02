@@ -129,7 +129,9 @@ export default function DecksScreen() {
           <Loading label={t('decks.loading')} />
         ) : (
           <View style={styles.empty}>
-            <Kai state={making === 'yes' ? 'making' : 'idle'} size={150} />
+            <View style={styles.center}>
+              <Kai state={making === 'yes' ? 'making' : 'idle'} size={150} />
+            </View>
             <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.centerText]}>
               {making === 'yes' ? t('decks.empty.making') : t('decks.empty.title')}
             </Text>

@@ -80,7 +80,7 @@
   "profile.memory.spoken": "Words at each of the five steps: {counts}",
   "profile.widget.title": "Hard words go to your lock screen",
   "profile.widget.sampleWord": "follow up",
-  "profile.widget.sampleMeaning": "5 looks, then the next hard word",
+  "profile.widget.sampleMeaning": "to contact again",
   "profile.widget.stepOne": "Hold your lock screen, then tap Customize.",
   "profile.widget.stepTwo": "Tap the lock screen, then the row under the clock.",
   "profile.widget.stepThree": "Pick Lockwords and tap Done.",
@@ -90,7 +90,7 @@
   "login.apple": "Continue with Apple",
   "login.google": "Continue with Google",
   "login.email": "Continue with email",
-  "login.soon": "Logging in is not ready yet. Your progress stays on this phone.",
+  "login.soon": "Logging in is not ready yet. It comes soon.",
 
   "word.say": "Say the word",
 

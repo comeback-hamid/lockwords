@@ -90,7 +90,9 @@ export default function ProfileScreen() {
   const appLanguage = appLanguageOf(profile);
   const languageName = { native: profile.nativeName, target: profile.learningName };
   return (
-    <ScrollView style={styles.root} contentContainerStyle={[styles.content, { paddingTop: insets.top + space[8], paddingBottom: layout.tabBarClearance + space[24] }]}>
+    // The page scrolls under the tab bar, never under the status bar.
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingTop: space[8], paddingBottom: layout.tabBarClearance + space[24] }]}>
       <Text accessibilityRole="header" style={[type.title, styles.ink]}>
         {t('tabs.profile')}
       </Text>
@@ -170,6 +172,7 @@ export default function ProfileScreen() {
         ) : null}
       </View>
     </ScrollView>
+    </View>
   );
 }
 

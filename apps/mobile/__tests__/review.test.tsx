@@ -263,14 +263,14 @@ describe('one-time screens', () => {
     expect(screen.getByRole('radio', { name: 'Monthly' }).props.accessibilityState.checked).toBe(true);
     expect(screen.getByRole('radio', { name: 'Yearly' }).props.accessibilityState.checked).toBe(false);
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)'));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/')); // V2: the start address opens Review
     expect(markIntroDone).toHaveBeenCalled();
   });
 
   test('paywall: the trial button also opens the app (no purchase yet)', async () => {
     await render(<PaywallScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Start 7-day free trial' }));
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)'));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/')); // V2: the start address opens Review
     expect(markIntroDone).toHaveBeenCalled();
   });
 });
