@@ -1,55 +1,69 @@
 import { useSyncExternalStore } from 'react';
 
 import type { ReviewCard } from '@/api/client';
+import { asItems, itemId, type RoundItem } from '@/review/types';
 
-// Today's round: loaded by the Review tab, walked by the round screen, read by Use it.
+// Today's round: loaded by the Review tab, walked by the round screen, read by Make a sentence.
+// A round is a list of items: word cards and quick checks (V2). `index` counts items.
+// `cards` is the same list without the checks, for the parts that only read words.
 // `added` = the last swipe put a copy of its card at the end (a first Hard), so an undo knows to take it out.
-let round: { cards: ReviewCard[]; index: number; added?: boolean } = { cards: [], index: 0 };
+type RoundState = { items: RoundItem[]; cards: ReviewCard[]; index: number; added?: boolean };
+const make = (items: RoundItem[], index: number, added = false): RoundState => ({
+  items,
+  cards: items.flatMap((i) => (i.kind === 'card' ? [i.card] : [])),
+  index,
+  added,
+});
+let round: RoundState = make([], 0);
 const listeners = new Set<() => void>();
-const set = (next: typeof round) => {
+const set = (next: RoundState) => {
   round = next;
   listeners.forEach((l) => l());
 };
 
 export const getRound = () => round;
-export const setRound = (cards: ReviewCard[]) => set({ cards, index: 0 });
-export const advance = () => set({ ...round, index: round.index + 1, added: false });
-// After a swipe: on to the next card, at once. The save runs in the background (src/review/saver.ts).
-export const swiped = () => set({ ...round, index: round.index + 1, added: false });
+// Takes the server's items, or plain cards (a round of one deck, the word tapped on the widget).
+export const setRound = (list: readonly (ReviewCard | RoundItem)[]) => set(make(asItems(list), 0));
+export const advance = () => set(make(round.items, round.index + 1));
+// After a swipe or a quick-check answer: on to the next item, at once. The save runs in the background (src/review/saver.ts).
+export const swiped = () => set(make(round.items, round.index + 1));
 // The server sends this card back once more today (a first Hard): a copy goes to the end of the round.
 // `added` is set only when the copy belongs to the last swipe, so Undo takes out the right one.
-export const cameBack = (card: ReviewCard) => set({ ...round, cards: [...round.cards, card], added: round.cards[round.index - 1]?.id === card.id });
-// A swipe could not be saved: its card is the next card again. Nothing else in the round moves.
-export function putBack(card: ReviewCard) {
-  const at = round.cards.findIndex((c, i) => i < round.index && c.id === card.id);
+export function cameBack(card: ReviewCard) {
+  const last = round.items[round.index - 1];
+  set(make([...round.items, { kind: 'card', card }], round.index, last?.kind === 'card' && last.card.id === card.id));
+}
+// A swipe or an answer could not be saved: its item is the next item again. Nothing else in the round moves.
+export function putBack(back: ReviewCard | RoundItem) {
+  const item = asItems([back])[0]!;
+  const at = round.items.findIndex((it, i) => i < round.index && itemId(it) === itemId(item));
   if (at < 0) return;
-  const cards = round.cards.filter((_, i) => i !== at);
-  cards.splice(round.index - 1, 0, card);
-  set({ cards, index: round.index - 1, added: false });
+  const items = round.items.filter((_, i) => i !== at);
+  items.splice(round.index - 1, 0, item);
+  set(make(items, round.index - 1));
 }
-// The server took the last swipe back: that card is current again, as the server now has it.
-export function undone(card: ReviewCard) {
+// The server took the last step back: that item is current again. A card comes as the server now has it;
+// a quick check comes back as it was (the server sends no card for it).
+export function undone(card?: ReviewCard | null) {
   if (round.index === 0) return;
-  const cards = round.added ? round.cards.slice(0, -1) : [...round.cards];
-  cards[round.index - 1] = card;
-  set({ cards, index: round.index - 1, added: false });
+  const items = round.added ? round.items.slice(0, -1) : [...round.items];
+  if (card && items[round.index - 1]?.kind === 'card') items[round.index - 1] = { kind: 'card', card };
+  set(make(items, round.index - 1));
 }
-// The server sends a Hard card back once the same day: it goes to the end of the round.
-export const showAgain = (card: ReviewCard) => set({ ...round, cards: [...round.cards, card] });
-// Words made while a round is open (a new deck, a word from Kai) join at the end of it. Cards already in the round,
-// swiped or not, are left as they are.
-export function addToRound(cards: ReviewCard[]) {
-  const have = new Set(round.cards.map((c) => c.id));
-  const fresh = cards.filter((c) => !have.has(c.id));
-  if (fresh.length) set({ ...round, cards: [...round.cards, ...fresh] });
+// Words made while a round is open (a new deck, a word from Kai) join at the end of it. Items already in the round,
+// answered or not, are left as they are.
+export function addToRound(list: readonly (ReviewCard | RoundItem)[]) {
+  const have = new Set(round.items.map(itemId));
+  const fresh = asItems(list).filter((i) => !have.has(itemId(i)));
+  if (fresh.length) set(make([...round.items, ...fresh], round.index, round.added));
 }
 // The word tapped on the widget while a round is open: it is the current card now. If it was still to come in this
 // round, it moves up; a card already swiped today comes as the server sent it (a look card).
 export function putFirst(card: ReviewCard) {
-  const ahead = round.cards.findIndex((c, i) => i >= round.index && c.id === card.id);
-  const cards = ahead >= 0 ? round.cards.filter((_, i) => i !== ahead) : [...round.cards];
-  cards.splice(round.index, 0, ahead >= 0 ? round.cards[ahead]! : card);
-  set({ ...round, cards, added: false });
+  const ahead = round.items.findIndex((it, i) => i >= round.index && it.kind === 'card' && it.card.id === card.id);
+  const items = ahead >= 0 ? round.items.filter((_, i) => i !== ahead) : [...round.items];
+  items.splice(round.index, 0, ahead >= 0 ? round.items[ahead]! : { kind: 'card', card });
+  set(make(items, round.index));
 }
 // Is the round on screen inside the Review tab? Kept here, not in the screen: opening the app from a widget tap can
 // build the tab's screen again while the tapped word is still loading, and the new screen must show the round too.
@@ -69,8 +83,8 @@ export function useRound() {
   return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), getRound, getRound);
 }
 
-// The round opened Use it over the Review tab. When the tab comes back into view it keeps the round where it was
-// (it does not load a new one). Read once.
+// The round opened Make a sentence over the Review tab. When the tab comes back into view it keeps the round where
+// it was (it does not load a new one). Read once.
 let awayForUseIt = false;
 export const leftForUseIt = () => void (awayForUseIt = true);
 export function backFromUseIt() {

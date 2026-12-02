@@ -30,7 +30,7 @@ test('no Undo before the first swipe; after a swipe Undo brings the card back', 
   mockApi.undoSwipe.mockResolvedValue({ ...four[0]!, stage: 0 });
   await render(<RoundScreen />);
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Know it' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
   await next('3 words left');
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
   await next('4 words left');
@@ -53,7 +53,7 @@ test('Undo after Hard also removes the copy that was added to the end', async ()
 test('Undo refused by the server: nothing changes and the button goes away', async () => {
   mockApi.undoSwipe.mockRejectedValue(new Error('nothing_to_undo'));
   await render(<RoundScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('3 words left');
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
@@ -63,15 +63,15 @@ test('Undo refused by the server: nothing changes and the button goes away', asy
 test('streak card after half of the round; a tap goes on; the swipe buttons are hidden on it', async () => {
   jest.mocked(streakToShow).mockResolvedValue(13);
   await render(<RoundScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('3 words left');
   expect(screen.queryByText('day streak 🔥')).toBeNull(); // not yet: 1 of 4
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('day streak 🔥');
   expect(screen.getByText('13')).toBeOnTheScreen();
   expect(screen.getByText('You came back 13 days in a row. Keep it going!')).toBeOnTheScreen();
   expect(screen.getByText('SWIPE TO CONTINUE')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Easy' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
   expect(mockApi.swipeCard).toHaveBeenCalledTimes(2);
   await fireEvent.press(screen.getByTestId('streak-card'));
   await next('pedir');
@@ -80,9 +80,9 @@ test('streak card after half of the round; a tap goes on; the swipe buttons are 
 
 test('no streak card when there is none to show (shown today already, or a streak of 1)', async () => {
   await render(<RoundScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('3 words left');
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('pedir');
   expect(screen.queryByText('day streak 🔥')).toBeNull();
 });
@@ -91,5 +91,5 @@ test('the speaker is on the back too, and Use it has the mic icon', async () => 
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByRole('button', { name: 'Say the word' })).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Use it' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
 });

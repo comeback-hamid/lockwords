@@ -1,0 +1,148 @@
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+
+import type { Direction } from '@/api/client';
+import { Icon, type IconName } from '@/components/icon';
+import { useReduceMotion } from '@/components/use-reduce-motion';
+import { useT, type TextKey } from '@/i18n';
+import { Kai } from '@/kai/kai';
+import { colors, lift, radius, space, type } from '@/theme/theme';
+
+// The first-round tutorial (Figma O12a to O12e): five steps on the first card.
+// 1 tap the card · 2 swipe left (Hard) · 3 swipe right (Got it) · 4 swipe up (Too easy) · 5 tap Undo.
+export type TutorialStep = 1 | 2 | 3 | 4 | 5;
+export const TUTORIAL_STEPS = 5;
+// The swipe a step waits for (steps 2 to 4).
+export const STEP_MOVE: Record<TutorialStep, Direction | null> = { 1: null, 2: 'hard', 3: 'got_it', 4: 'too_easy', 5: null };
+
+const TEXT: Record<TutorialStep, { head: TextKey; line: TextKey }> = {
+  1: { head: 'review.tutorial.flip.title', line: 'review.tutorial.flip.line' },
+  2: { head: 'review.tutorial.hard.title', line: 'review.tutorial.hard.line' },
+  3: { head: 'review.tutorial.gotIt.title', line: 'review.tutorial.gotIt.line' },
+  4: { head: 'review.tutorial.tooEasy.title', line: 'review.tutorial.tooEasy.line' },
+  5: { head: 'review.tutorial.undo.title', line: 'review.tutorial.undo.line' },
+};
+const MOVE_NAME: Record<Direction, TextKey> = { hard: 'review.tutorial.hard.do', got_it: 'review.tutorial.gotIt.do', too_easy: 'review.tutorial.tooEasy.do' };
+const MOVE_ICON: Record<Direction, IconName> = { hard: 'left', got_it: 'right', too_easy: 'up' };
+
+export const PANEL_SHARE = '34%'; // about one third of the screen
+const TYPE_MS = 22; // per letter
+const VIBRATE_MS = 10; // Android; iOS has one fixed short buzz
+const HINT = 56;
+const SLIDE = 36; // how far the hint slides, in points
+const typing = process.env.NODE_ENV !== 'test'; // Jest reads the whole text at once
+
+// Text that types in, letter by letter. The letters not typed yet are there but clear, so nothing jumps.
+function useTyped(text: string, startAfter = 0): number {
+  const [typed, setTyped] = useState({ text, n: 0 });
+  useEffect(() => {
+    if (!typing) return;
+    let n = 0;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const start = setTimeout(() => {
+      timer = setInterval(() => {
+        n += 1;
+        setTyped({ text, n });
+        if (n >= text.length && timer) clearInterval(timer);
+      }, TYPE_MS);
+    }, startAfter);
+    return () => {
+      clearTimeout(start);
+      if (timer) clearInterval(timer);
+    };
+  }, [text, startAfter]);
+  if (!typing) return text.length;
+  return typed.text === text ? Math.min(typed.n, text.length) : 0; // a new text starts from nothing
+}
+
+function Typed({ text, shown, style }: { text: string; shown: number; style: object[] }) {
+  return (
+    <Text accessibilityLabel={text} style={style}>
+      {text.slice(0, shown)}
+      {shown < text.length ? <Text style={styles.clear}>{text.slice(shown)}</Text> : null}
+    </Text>
+  );
+}
+
+// The dark panel on the bottom third. It never takes a touch: the card under it still gets the finger.
+export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; bottomInset: number }) {
+  const t = useT();
+  const title = t(TEXT[step].head);
+  const line = t(TEXT[step].line);
+  const titleShown = useTyped(title);
+  const lineShown = useTyped(line, title.length * TYPE_MS);
+  // A short vibration starts each step.
+  useEffect(() => {
+    Vibration.vibrate(VIBRATE_MS);
+  }, [step]);
+  return (
+    <View testID="tutorial-panel" pointerEvents="none" style={[styles.panel, { paddingBottom: bottomInset + space[16] }]}>
+      <View style={styles.panelHead}>
+        <Kai state="idle" size={48} />
+        <Text style={[type.label, styles.stepLabel]}>{t('review.tutorial.step', { n: step, total: TUTORIAL_STEPS })}</Text>
+      </View>
+      <Typed text={title} shown={titleShown} style={[type.title, styles.white]} />
+      <Typed text={line} shown={lineShown} style={[type.headline, styles.line]} />
+      <Text style={[type.caption, styles.waits]}>{t('review.tutorial.waits')}</Text>
+    </View>
+  );
+}
+
+// The moving hint on the card: a dot that pulses (step 1) or an arrow that slides the way the card should go
+// (steps 2 to 4). The arrow is also a button with the move's name, so the step can be done without a swipe
+// (a screen reader, a switch).
+export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(direction: Direction): void }) {
+  const t = useT();
+  const still = useReduceMotion();
+  const move = STEP_MOVE[step];
+  const at = useSharedValue(0);
+  useEffect(() => {
+    at.set(0);
+    if (still || !typing) return;
+    at.set(withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }), withDelay(250, withTiming(0, { duration: 0 }))), -1));
+    return () => cancelAnimation(at);
+  }, [step, still, at]);
+  const style = useAnimatedStyle(() => {
+    const p = at.get();
+    if (move === 'hard') return { opacity: 1 - p * 0.6, transform: [{ translateX: -SLIDE * p }] };
+    if (move === 'got_it') return { opacity: 1 - p * 0.6, transform: [{ translateX: SLIDE * p }] };
+    if (move === 'too_easy') return { opacity: 1 - p * 0.6, transform: [{ translateY: -SLIDE * p }] };
+    return { opacity: 1 - p * 0.5, transform: [{ scale: 1 + p * 0.25 }] }; // the tap dot
+  });
+  if (step === 5) return null; // step 5 has a ring around Undo instead
+  const place = move === 'hard' ? styles.hintLeft : move === 'got_it' ? styles.hintRight : move === 'too_easy' ? styles.hintTop : styles.hintMiddle;
+  return (
+    <View style={styles.hints} pointerEvents="box-none">
+      <Animated.View style={[styles.hintPlace, place, style]} pointerEvents={move ? 'auto' : 'none'}>
+        {move ? (
+          <Pressable testID="tutorial-hint" accessibilityRole="button" accessibilityLabel={t(MOVE_NAME[move])} onPress={() => onMove(move)} style={styles.hint}>
+            <Icon name={MOVE_ICON[move]} color={colors.greenText} />
+          </Pressable>
+        ) : (
+          <View testID="tutorial-hint" style={styles.hint}>
+            <View style={styles.dot} />
+          </View>
+        )}
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: PANEL_SHARE, zIndex: 10, paddingHorizontal: space[24], paddingTop: space[24], gap: space[8], borderTopLeftRadius: radius.card + space[8], borderTopRightRadius: radius.card + space[8], backgroundColor: colors.text },
+  panelHead: { flexDirection: 'row', alignItems: 'center', gap: space[12], marginBottom: space[8] },
+  stepLabel: { color: colors.subtle },
+  white: { color: colors.white },
+  line: { color: colors.divider, fontFamily: type.body.fontFamily },
+  waits: { color: colors.subtle, marginTop: space[8] },
+  clear: { color: 'transparent' },
+  hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
+  hintPlace: { position: 'absolute', width: HINT, height: HINT },
+  hintLeft: { left: -space[8], top: '30%' },
+  hintRight: { right: -space[8], top: '30%' },
+  hintTop: { alignSelf: 'center', top: space[24] },
+  hintMiddle: { alignSelf: 'center', top: '40%' },
+  hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.button, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  dot: { width: space[16] + space[4], height: space[16] + space[4], borderRadius: radius.pill, backgroundColor: colors.button },
+});

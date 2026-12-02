@@ -1,0 +1,194 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+
+import type { ReviewCard } from '@/api/client';
+import RoundScreen from '@/app/review/round';
+import { api } from '@/auth/boot';
+import { getRound, setRound } from '@/review/round-store';
+import { resetReviewRules } from '@/review/rules';
+import { resetSaves } from '@/review/saver';
+import type { QuickCheck, RoundItem } from '@/review/types';
+
+// V2 Review (docs/product.md 7.2 "V2 changes"; Figma A3 to A5c, PR1 to PR3): the new swipe names, the Undo button,
+// "Make a sentence", and quick checks inside the round.
+jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }) }));
+jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), answerCheck: jest.fn(), fetchReviewRules: jest.fn() } }));
+jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
+jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+
+const mockApi = jest.mocked(api);
+const card = (i: number, word: string): ReviewCard => ({ id: `c${i}`, deckId: 'd1', deckTopic: 'Your job interview', word, translation: `t${i}`, example: 'e', exampleTranslation: 'et', stage: 0, canUseIt: true });
+const asCard = (c: ReviewCard): RoundItem => ({ kind: 'card', card: c });
+const gap: QuickCheck = { id: 'q1', cardId: 'c9', type: 'gap', prompt: 'I will ______ with the client after the meeting.', options: ['follow up', 'give up'], answer: 0, optionsIn: 'target' };
+const meaning: QuickCheck = { id: 'q2', cardId: 'c8', type: 'meaning', prompt: 'What does it mean?', word: 'deadline', options: ['fecha límite', 'reunión', 'sueldo'], answer: 0, optionsIn: 'native' };
+const asCheck = (check: QuickCheck): RoundItem => ({ kind: 'check', check });
+const saved = (over: object = {}) => ({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false, ...over });
+const hidden = { includeHiddenElements: true };
+const next = (text: string) => waitFor(() => expect(screen.getByText(text)).toBeOnTheScreen(), { timeout: 3000 });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  resetReviewRules();
+  resetSaves();
+  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.swipeCard.mockResolvedValue(saved());
+  mockApi.answerCheck.mockResolvedValue({ correct: true, stage: 3 });
+});
+
+describe('swipes', () => {
+  beforeEach(() => setRound([card(1, 'leave a tip'), card(2, 'the bill'), card(3, 'order')]));
+
+  test('the hint row says Hard, Too easy, Got it, and each sends its V2 name', async () => {
+    await render(<RoundScreen />);
+    expect(screen.queryByRole('button', { name: 'Easy' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Know it' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    await next('the bill');
+    await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
+    await next('order');
+    await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
+    await waitFor(() => expect(mockApi.swipeCard).toHaveBeenCalledTimes(3));
+    expect(mockApi.swipeCard.mock.calls.map((c) => c.slice(0, 2))).toEqual([['c1', 'got_it'], ['c2', 'hard'], ['c3', 'too_easy']]);
+  });
+
+  test('the stamps: GOT IT with the days from the server, HARD, TOO EASY with its note', async () => {
+    await render(<RoundScreen />);
+    await waitFor(() => expect(screen.getByText('BACK IN 3 DAYS', hidden)).toBeTruthy());
+    expect(within(screen.getByTestId('stamp-got-it', hidden)).getByText('GOT IT', hidden)).toBeTruthy();
+    expect(screen.getByText('GOES TO YOUR LOCK SCREEN', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('stamp-too-easy', hidden)).getByText('TOO EASY', hidden)).toBeTruthy();
+    expect(screen.getByText('A HARDER WORD COMES', hidden)).toBeTruthy();
+    expect(screen.queryByText('KNOW IT', hidden)).toBeNull();
+    expect(screen.queryByText('WON’T SHOW AGAIN', hidden)).toBeNull();
+  });
+
+  test('the card back says "Make a sentence", not "Use it"', async () => {
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByTestId('review-card'));
+    expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Use it' })).toBeNull();
+  });
+
+  test('Undo is a button that shows after a swipe and brings the card back', async () => {
+    mockApi.undoSwipe.mockResolvedValue(card(1, 'leave a tip'));
+    await render(<RoundScreen />);
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    await next('2 words left');
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await next('3 words left');
+    expect(screen.getByText('leave a tip')).toBeOnTheScreen();
+  });
+});
+
+describe('quick checks', () => {
+  test('fill the gap: the sentence with a blank, two options, no word card parts, no hint row', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    expect(screen.getByText('QUICK CHECK')).toBeOnTheScreen();
+    expect(screen.getByText('FILL THE GAP')).toBeOnTheScreen();
+    expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'follow up' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'give up' })).toBeOnTheScreen();
+    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(screen.queryByTestId('card-picture')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
+    expect(screen.getByText('SWIPE ANY WAY TO SKIP')).toBeOnTheScreen();
+  });
+
+  test('pick the meaning: the word, the question and three options', async () => {
+    setRound([asCheck(meaning), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    expect(screen.getByText('PICK THE MEANING')).toBeOnTheScreen();
+    expect(screen.getByText('deadline')).toBeOnTheScreen();
+    expect(screen.getByText('What does it mean?')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button').filter((b) => ['fecha límite', 'reunión', 'sueldo'].includes(b.props.accessibilityLabel))).toHaveLength(3);
+  });
+
+  test('a right answer: marked right, sent to the server, and the next item comes by itself', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
+    expect(screen.queryByTestId('check-wrong-1')).toBeNull();
+    expect(screen.getByText('NEXT CARD IN A MOMENT')).toBeOnTheScreen();
+    expect(screen.getByText('I will follow up with the client after the meeting.')).toBeOnTheScreen();
+    await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0));
+    await next('the bill');
+    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(mockApi.swipeCard).not.toHaveBeenCalled();
+  });
+
+  test('a wrong answer: the picked one wrong, the right one right, and a tap goes on', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    mockApi.answerCheck.mockResolvedValue({ correct: false, stage: 1 });
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'give up' }));
+    expect(screen.getByTestId('check-wrong-1')).toBeOnTheScreen();
+    expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
+    expect(screen.getByText('TAP TO GO ON')).toBeOnTheScreen();
+    await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 1));
+    // It waits: the learner reads the right answer first.
+    await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
+    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ disabled: true }); // no second answer
+    await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));
+    await next('the bill');
+    expect(mockApi.answerCheck).toHaveBeenCalledTimes(1);
+  });
+
+  test('after a wrong answer a tap on the card goes on too', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'give up' }));
+    await fireEvent.press(screen.getByTestId('quick-check'));
+    await next('the bill');
+    expect(mockApi.answerCheck).toHaveBeenCalledTimes(1);
+  });
+
+  test('a skip: sent with no choice, the check leaves', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    mockApi.answerCheck.mockResolvedValue({ stage: 2 });
+    await render(<RoundScreen />);
+    expect(screen.getByText('SKIP', hidden)).toBeTruthy();
+    expect(screen.getByText('NOTHING CHANGES', hidden)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await next('the bill');
+    await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', null));
+  });
+
+  test('Undo takes back a quick-check answer: the same check again, nothing marked', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    mockApi.undoSwipe.mockResolvedValue(undefined as never);
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // not while the answer still shows
+    await next('the bill');
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await next('2 words left');
+    expect(mockApi.undoSwipe).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
+    expect(screen.queryByTestId('check-right-0')).toBeNull();
+    expect(getRound().index).toBe(0);
+  });
+
+  test('an answer that cannot be saved puts the check back', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    mockApi.answerCheck.mockRejectedValue(new Error('down'));
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await next('Could not save. Try again.');
+    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(screen.getByText('FILL THE GAP')).toBeOnTheScreen();
+  });
+
+  test('the round ends after a last item that is a check', async () => {
+    const onDone = jest.fn();
+    setRound([asCheck(gap)]);
+    await render(<RoundScreen inTab onDone={onDone} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled(), { timeout: 3000 });
+  });
+});

@@ -24,16 +24,16 @@ describe('t()', () => {
   });
 
   it('picks the plural form by count', () => {
-    expect(t('review.home.due', { count: 1 })).toBe('1 card due today');
-    expect(t('review.home.due', { count: 4 })).toBe('4 cards due today');
-    expect(t('review.home.due', { count: 0 })).toBe('0 cards due today');
+    expect(t('review.home.new', { count: 1 })).toBe('1 new word');
+    expect(t('review.home.new', { count: 4 })).toBe('4 new words');
+    expect(t('review.home.new', { count: 0 })).toBe('0 new words');
   });
 
   it('uses another language when it is set, and English key by key where that language has no text', () => {
-    addLanguage('es', { 'common.continue': 'Continuar', 'review.home.due_one': '{count} tarjeta para hoy', 'review.home.due_other': '{count} tarjetas para hoy' });
+    addLanguage('es', { 'common.continue': 'Continuar', 'review.home.new_one': '{count} palabra nueva', 'review.home.new_other': '{count} palabras nuevas' });
     setLanguage('es');
     expect(t('common.continue')).toBe('Continuar');
-    expect(t('review.home.due', { count: 2 })).toBe('2 tarjetas para hoy');
+    expect(t('review.home.new', { count: 2 })).toBe('2 palabras nuevas');
     expect(t('common.back')).toBe('Back');
     expect(t('review.round.left', { count: 1 })).toBe('1 word left');
   });

@@ -93,9 +93,9 @@ test('the card back shows Use it only when the server offers it', async () => {
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByText('the tip')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Use it' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  expect(screen.queryByRole('button', { name: 'Make a sentence' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await waitFor(() => expect(screen.getByText('la cuenta')).toBeOnTheScreen(), { timeout: 3000 });
   await fireEvent.press(screen.getByTestId('review-card'));
-  expect(screen.getByRole('button', { name: 'Use it' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
 });
