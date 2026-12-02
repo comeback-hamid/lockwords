@@ -48,7 +48,7 @@ tags:
 # The widget how-to page
 - tapOn: "Lock screen widget, How to set it up"
 - extendedWaitUntil:
-    visible: "Hard words go to your lock screen"
+    visible: "I set it up"
     timeout: 10000
 - tapOn: "Back"
 # The log in page: one picture, the title, the line, three buttons

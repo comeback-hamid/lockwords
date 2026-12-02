@@ -29,7 +29,7 @@ tags:
       - tapOn: "Easy"
       - waitForAnimationToEnd
 - extendedWaitUntil:
-    visible: "Hard words go to your lock screen"
+    visible: "I set it up"
     timeout: 15000
 # O14: the phone shows the word as the widget shows it, and how to add the widget on Android
 - assertVisible:
