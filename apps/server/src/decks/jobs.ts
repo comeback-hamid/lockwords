@@ -1,6 +1,7 @@
 import type { DecksStore, PicturesStore, ProfilesStore } from '../app.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 import { drawDeckPictures } from './pictures.js';
+import type { VoiceJobs } from '../voice/jobs.js';
 import { checkCards, type DeckInput, type DeckMaker, type NewCard } from '../llm/make-deck.js';
 
 // Making a deck's words is a job, so a slow AI call never hangs on one web request.
@@ -8,7 +9,8 @@ import { checkCards, type DeckInput, type DeckMaker, type NewCard } from '../llm
 // `idle` (the inline runner only): resolves when the pictures started by `start` are done. Tests wait on it.
 export type DeckJobs = { start(userId: string, deckId: string): Promise<'ready' | 'failed' | 'queued'>; idle?(): Promise<void> };
 // `pictures` + `sheetMaker` set = every deck gets pictures, drawn right after its words (decks/pictures.ts).
-export type DeckJobDeps = { profiles: ProfilesStore; decks: DecksStore; deckMaker: DeckMaker; now?: () => number; pictures?: PicturesStore; sheetMaker?: SheetMaker };
+// `voiceJobs` set = every word gets its sound, in a job of its own that starts when the words are saved (voice/jobs.ts).
+export type DeckJobDeps = { profiles: ProfilesStore; decks: DecksStore; deckMaker: DeckMaker; now?: () => number; pictures?: PicturesStore; sheetMaker?: SheetMaker; voiceJobs?: VoiceJobs };
 
 // vocab-engine 2.4: retry once only when the first try failed fast (a slow failure would make the learner wait twice).
 export const FAST_FAILURE_MS = 12_000;
@@ -45,9 +47,13 @@ export async function makeDeckCards({ profiles, decks, deckMaker, now = Date.now
   }
 }
 
+// The words are saved: hand their sounds over. Never waits, and a job that cannot start loses only the sounds.
+const startVoices = (deps: DeckJobDeps, deckId: string) => void deps.voiceJobs?.start({ deckId }).catch(() => {});
+
 // The whole job: the words, then the pictures. The pictures never change the answer: a deck with words is made.
 export async function makeDeck(deps: DeckJobDeps, userId: string, deckId: string): Promise<boolean> {
   const ok = await makeDeckCards(deps, userId, deckId);
+  if (ok) startVoices(deps, deckId);
   if (ok && deps.pictures && deps.sheetMaker) await drawDeckPictures({ pictures: deps.pictures, sheetMaker: deps.sheetMaker, now: deps.now }, deckId);
   return ok;
 }
@@ -58,6 +64,7 @@ export function inlineDeckJobs(deps: DeckJobDeps): DeckJobs {
   return {
     async start(userId, deckId) {
       if (!(await makeDeckCards(deps, userId, deckId))) return 'failed';
+      startVoices(deps, deckId);
       if (deps.pictures && deps.sheetMaker) drawing = drawDeckPictures({ pictures: deps.pictures, sheetMaker: deps.sheetMaker, now: deps.now }, deckId);
       return 'ready';
     },

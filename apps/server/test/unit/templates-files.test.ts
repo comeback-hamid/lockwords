@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 
 import { checkTemplate } from '../../src/templates/checks.js';
+import { readTemplates } from '../../src/plan/template.js';
 import { JOURNEYS, templateId, type Template } from '../../src/templates/shape.js';
 
 // The files stream B1 reads. No AI here: they were made once by scripts/templates-make.ts and are checked as they are.
@@ -27,5 +28,8 @@ for (const j of JOURNEYS) {
     if (j.from === 'a0') expect(items).toBeGreaterThanOrEqual(400);
     else expect(items).toBeGreaterThanOrEqual(800);
     expect(items).toBeLessThanOrEqual(1300);
+    // The plan code (stream B1) reads the same file with its own, looser shape: nothing may be lost on the way.
+    const forPlan = readTemplates()([id]);
+    expect(forPlan?.decks.map((d) => [d.title, d.items.map((i) => [i.text, i.kind, i.band]), d.spares?.map((s) => [s.text, s.kind])])).toEqual(t.decks.map((d) => [d.title, d.items.map((i) => [i.text, i.kind, i.band]), d.spares.map((s) => [s.text, s.kind])]));
   });
 }

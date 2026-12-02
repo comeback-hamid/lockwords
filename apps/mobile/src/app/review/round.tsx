@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon, type IconName } from '@/components/icon';
+import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useBlockBack } from '@/platform/back';
 import { KeyHints } from '@/platform/key-hints';
@@ -34,6 +35,7 @@ type Leaving = { key: string; card: ReviewCard; flipped: boolean; sentOff: Direc
 // A swipe never waits for the server: the card leaves at once and the next one is already there. The save runs
 // in the background (src/review/saver.ts). If it fails, the card comes back as the next card with a message.
 export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean; onDone?: () => void }) {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { cards, index } = useRound();
@@ -175,7 +177,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
       <View style={styles.top}>
         {canClose ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={styles.close}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} style={styles.close}>
             <Icon name="close" color={colors.muted} />
           </Pressable>
         ) : null}
@@ -184,10 +186,10 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         </View>
       </View>
       <View style={styles.leftRow}>
-        <Text style={[type.caption, styles.muted]}>{`${left} ${left === 1 ? 'word' : 'words'} left`}</Text>
+        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: left })}</Text>
         {canUndo ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Undo" onPress={() => void undo()} hitSlop={12}>
-            <Text style={[type.captionStrong, styles.green]}>Undo</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.round.undo')} onPress={() => void undo()} hitSlop={12}>
+            <Text style={[type.captionStrong, styles.green]}>{t('review.round.undo')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -223,13 +225,13 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         {onStreak ? <StreakCard days={streak} onDone={() => setStreak(null)} /> : null}
       </View>
 
-      {failed ? <Text style={[type.caption, styles.failed]}>Could not save. Try again.</Text> : null}
+      {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* The streak card has no answer: the three actions are hidden while it shows. */}
       <View style={[styles.actions, card?.lookOnly && styles.actionsNext]}>
         {onStreak || !card ? null : card.lookOnly ? (
           // The word tapped on the widget is not due today: it can be looked at (flip, speaker, Use it), not swiped.
           <Action
-            label="Next"
+            label={t('review.round.next')}
             icon="right"
             color={colors.greenText}
             iconLast
@@ -241,9 +243,9 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
           />
         ) : (
           <>
-            <Action label="Hard" icon="left" color={colors.hard} onPress={() => commit('hard', true)} />
-            <Action label="Know it" icon="up" color={colors.greenText} onPress={() => commit('known', true)} />
-            <Action label="Easy" icon="right" color={colors.easy} onPress={() => commit('easy', true)} iconLast />
+            <Action label={t('review.action.hard')} icon="left" color={colors.hard} onPress={() => commit('hard', true)} />
+            <Action label={t('review.action.known')} icon="up" color={colors.greenText} onPress={() => commit('known', true)} />
+            <Action label={t('review.action.easy')} icon="right" color={colors.easy} onPress={() => commit('easy', true)} iconLast />
           </>
         )}
       </View>
@@ -255,6 +257,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
 
 // The streak card (Figma A7): on top of the stack; a tap or a swipe in any direction goes on.
 function StreakCard({ days, onDone }: { days: number; onDone(): void }) {
+  const t = useT();
   const lead = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -265,9 +268,9 @@ function StreakCard({ days, onDone }: { days: number; onDone(): void }) {
         <Pressable testID="streak-card" accessible={false} onPress={onDone} style={styles.streak}>
           <Kai state="streak" size={168} />
           <Text style={[type.display, styles.green]}>{days}</Text>
-          <Text style={[type.headline, styles.ink]}>day streak 🔥</Text>
-          <Text style={[type.callout, styles.muted, styles.streakLine]}>{`You came back ${days} days in a row. Keep it going!`}</Text>
-          <Text style={[type.label, styles.muted, styles.tap]}>SWIPE TO CONTINUE</Text>
+          <Text style={[type.headline, styles.ink]}>{t('review.streak.title')}</Text>
+          <Text style={[type.callout, styles.muted, styles.streakLine]}>{t('review.streak.line', { n: days })}</Text>
+          <Text style={[type.label, styles.muted, styles.tap]}>{t('review.streak.continue')}</Text>
         </Pressable>
       </Animated.View>
     </GestureDetector>

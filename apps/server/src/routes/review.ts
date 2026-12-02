@@ -1,9 +1,11 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { imageUrl, publicOrigin } from './pictures.js';
+import { voiceUrl } from '../voice/routes.js';
 
 import type { CardsStore, ReviewCard, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
+import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
@@ -26,7 +28,7 @@ const idParam = z.object({ id: z.string() });
 const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
 export const ReviewCardSchema = z
-  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
+  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
   .openapi('ReviewCard');
 const SwipeResultSchema = z
   .object({ id: z.string(), stage: z.number().int(), known: z.boolean(), hard: z.boolean(), backInDays: z.number().int().nullable(), again: z.boolean() })
@@ -119,7 +121,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { planJobs?: PlanJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -140,8 +142,9 @@ export function reviewRoutes(deps: Deps) {
   const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
   const forApp = (card: ReviewCard, c: Context) => {
     // imageUrl is sent only for a card that has a picture (like `meaning`).
-    const { imageUrl: path, ...rest } = card;
-    return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}) });
+    // voiceUrl (the word's sound, an MP3 address) the same way: without it the app uses the phone's own voice.
+    const { imageUrl: path, voiceUrl: voice, ...rest } = card;
+    return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
   };
   return app
     .openapi(getReview, async (c) => {
@@ -188,6 +191,8 @@ export function reviewRoutes(deps: Deps) {
       const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
       await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next });
       await afterHard();
+      // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
+      void deps.planJobs?.keepPrepared(userId).catch(() => {});
       return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {

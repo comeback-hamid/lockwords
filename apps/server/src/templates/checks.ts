@@ -13,6 +13,7 @@ export function normalize(text: string): string {
 
 const words = (text: string) => text.trim().split(/\s+/).length;
 const MAX_WORDS = 8; // an item is a word or a short phrase, never a sentence to read
+const MAX_CHARS = 60; // a card's word is at most 60 characters (src/plan/template.ts)
 
 // Kinds a level may not have (items and spares). docs/product.md rule 9: A0 gets no idioms.
 // A0 also follows vocab-engine band 0: single words and tiny fixed phrases only.
@@ -60,6 +61,7 @@ export function checkTemplate(input: Template): Problem[] {
       else if (it.kind === 'word' && n > 2) say(d, 'kind', `"${it.text}" is called a word but has ${n} words`);
       else if (it.kind !== 'word' && it.kind !== 'phrase' && n < 2) say(d, 'kind', `"${it.text}" is called a ${it.kind} but is one word`);
       if (n > MAX_WORDS) say(d, 'length', `"${it.text}" has ${n} words, ${MAX_WORDS} at most`);
+      else if (it.text.length > MAX_CHARS) say(d, 'length', `"${it.text}" has ${it.text.length} characters, ${MAX_CHARS} at most`);
     }
 
     const count = deck.items.length;

@@ -1,0 +1,464 @@
+{
+  "decks": [
+    "Pedir comida en México",
+    "Comida callejera mexicana",
+    "Bebidas y cafeterías",
+    "La cuenta y la propina",
+    "Sabores y preferencias",
+    "Alergias y dietas",
+    "Frutas y verduras",
+    "Carnes, pescados y más",
+    "En el aeropuerto",
+    "En el avión",
+    "Migración y aduana",
+    "Reservar un hotel",
+    "La habitación del hotel",
+    "Vida en el hostal",
+    "Pedir direcciones",
+    "Autobús y metro",
+    "Taxis y aplicaciones",
+    "Viajes largos en autobús",
+    "Lugares de la ciudad",
+    "Dinero y cambio",
+    "Compras en el mercado",
+    "Ropa y tallas",
+    "Recuerdos y artesanías",
+    "Museos y monumentos",
+    "Excursiones y guías",
+    "En la playa",
+    "Naturaleza y paisajes",
+    "El clima",
+    "Horas y fechas",
+    "Números y cantidades",
+    "Conocer gente nueva",
+    "Hablar de tus estudios",
+    "Familia y país",
+    "Planes y salidas",
+    "Fiestas y tradiciones",
+    "En la farmacia",
+    "El cuerpo y el médico",
+    "Emergencias y problemas",
+    "Teléfono e internet",
+    "Describir tu viaje"
+  ],
+  "firstDeck": [
+    {
+      "id": "4b707a86-9e10-461a-8a2c-b410b3c0bfed",
+      "word": "el taco",
+      "translation": "taco",
+      "example": "Quiero comer un taco de carne en México.",
+      "example_translation": "I want to eat a beef taco in Mexico.",
+      "meaning": null,
+      "picture_id": "e0610b28-59f6-4f0f-919c-afc78a1b44fa"
+    },
+    {
+      "id": "4602148d-48c6-4e21-9203-b16566ae7e5c",
+      "word": "la mesa",
+      "translation": "table",
+      "example": "Mi amigo y yo buscamos una mesa en el restaurante.",
+      "example_translation": "My friend and I look for a table in the restaurant.",
+      "meaning": null,
+      "picture_id": "8b9fdf39-e544-4bcf-81c9-edef91e8c9c6"
+    },
+    {
+      "id": "de052ee9-a1b1-4fd0-989e-57b721515e0d",
+      "word": "el menú",
+      "translation": "menu",
+      "example": "Soy estudiante y leo el menú con calma.",
+      "example_translation": "I am a student and I read the menu calmly.",
+      "meaning": null,
+      "picture_id": "07168b26-f86f-4ace-80e2-64532289360e"
+    },
+    {
+      "id": "9ee1c49b-0d79-43a5-92d5-3512ce0e6da1",
+      "word": "Quisiera pedir...",
+      "translation": "I would like to order...",
+      "example": "Quisiera pedir una limonada, por favor.",
+      "example_translation": "I would like to order a lemonade, please.",
+      "meaning": null,
+      "picture_id": "f1960cea-be9c-49d4-af51-818e16d7fef8"
+    },
+    {
+      "id": "7ade0b72-3503-4323-8a79-8752e84c1b2f",
+      "word": "¿Qué me recomienda?",
+      "translation": "What do you recommend?",
+      "example": "No conozco la comida. ¿Qué me recomienda?",
+      "example_translation": "I don't know the food. What do you recommend?",
+      "meaning": null,
+      "picture_id": "529b46b5-254d-494d-8621-bd23ee9aeaa2"
+    },
+    {
+      "id": "780d28ef-7187-4982-870a-98c4dce4e88d",
+      "word": "Para mí, unos tacos de pollo",
+      "translation": "For me, some chicken tacos",
+      "example": "Para mí, unos tacos de pollo, por favor.",
+      "example_translation": "For me, some chicken tacos, please.",
+      "meaning": null,
+      "picture_id": "44cbc79d-aabf-4acd-9656-9a8d6d440e7b"
+    },
+    {
+      "id": "a4be93d7-8da1-48f0-a43a-901a3accd955",
+      "word": "la tortilla",
+      "translation": "tortilla",
+      "example": "Me gusta la tortilla de maíz caliente.",
+      "example_translation": "I like the hot corn tortilla.",
+      "meaning": null,
+      "picture_id": "2d163c40-186a-48a4-b741-61578bce85df"
+    },
+    {
+      "id": "c787dbcd-d1e0-4804-af61-5726bed72d03",
+      "word": "¿Qué lleva?",
+      "translation": "What's in it?",
+      "example": "Es mi primera vez aquí. ¿Qué lleva?",
+      "example_translation": "It's my first time here. What's in it?",
+      "meaning": null,
+      "picture_id": "dca218b3-a009-4ba4-9a05-f97c6f135d97"
+    },
+    {
+      "id": "24a9878a-964a-473e-b038-fc366eb1c973",
+      "word": "el platillo",
+      "translation": "dish",
+      "example": "Mi platillo favorito de México es muy rico.",
+      "example_translation": "My favorite dish from Mexico is very tasty.",
+      "meaning": null,
+      "picture_id": "9b3ad5f4-8509-47c3-9b9c-113d0ebe096a"
+    },
+    {
+      "id": "4092a5e9-995a-446a-b7b8-a00378ab5963",
+      "word": "el plato del día",
+      "translation": "dish of the day",
+      "example": "Hoy quiero probar el plato del día.",
+      "example_translation": "Today I want to try the dish of the day.",
+      "meaning": null,
+      "picture_id": "34e2cd44-3e75-4179-905d-57a1a639e7f5"
+    },
+    {
+      "id": "722dc6cb-33df-4552-82db-a0ff4f165f9b",
+      "word": "una orden de",
+      "translation": "a portion of",
+      "example": "Quisiera una orden de tacos de pollo.",
+      "example_translation": "I would like an order of chicken tacos.",
+      "meaning": null,
+      "picture_id": "72e34f59-99fe-45a6-9ecf-9b0af2f4f085"
+    },
+    {
+      "id": "d26c6cff-57ea-4e9f-8712-7229e4013757",
+      "word": "para llevar",
+      "translation": "to take away",
+      "example": "Tengo clase, entonces pido la comida para llevar.",
+      "example_translation": "I have class, so I order the food to go.",
+      "meaning": null,
+      "picture_id": "66683171-47a3-45b2-9dc5-d2dfc447de2a"
+    },
+    {
+      "id": "34d5cb30-96e9-4b1d-92c0-b8f055c81de6",
+      "word": "para comer aquí",
+      "translation": "to eat here",
+      "example": "Hoy tengo tiempo. Es para comer aquí.",
+      "example_translation": "Today I have time. It's to eat here.",
+      "meaning": null,
+      "picture_id": "f4e21247-ad55-4fe6-9737-770e097c0abb"
+    }
+  ],
+  "checks": [
+    {
+      "card_id": "4b707a86-9e10-461a-8a2c-b410b3c0bfed",
+      "type": "gap",
+      "prompt": "Como un ______ de carne con salsa picante.",
+      "options": [
+        "taco",
+        "plato"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "4b707a86-9e10-461a-8a2c-b410b3c0bfed",
+      "type": "meaning",
+      "prompt": "el taco",
+      "options": [
+        "the tortilla",
+        "the fork",
+        "taco"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "4602148d-48c6-4e21-9203-b16566ae7e5c",
+      "type": "gap",
+      "prompt": "Mi familia come en la ______ de la cocina.",
+      "options": [
+        "puerta",
+        "mesa"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "4602148d-48c6-4e21-9203-b16566ae7e5c",
+      "type": "meaning",
+      "prompt": "la mesa",
+      "options": [
+        "the chair",
+        "the waiter",
+        "table"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "de052ee9-a1b1-4fd0-989e-57b721515e0d",
+      "type": "gap",
+      "prompt": "El camarero me da el ______ para elegir.",
+      "options": [
+        "menú",
+        "taco"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "de052ee9-a1b1-4fd0-989e-57b721515e0d",
+      "type": "meaning",
+      "prompt": "el menú",
+      "options": [
+        "the bill",
+        "menu",
+        "the table"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "9ee1c49b-0d79-43a5-92d5-3512ce0e6da1",
+      "type": "gap",
+      "prompt": "______ una sopa y un jugo, por favor.",
+      "options": [
+        "Quisiera salir",
+        "Quisiera pedir"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "9ee1c49b-0d79-43a5-92d5-3512ce0e6da1",
+      "type": "meaning",
+      "prompt": "Quisiera pedir...",
+      "options": [
+        "I would like to pay...",
+        "I have eaten...",
+        "I would like to order..."
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "7ade0b72-3503-4323-8a79-8752e84c1b2f",
+      "type": "gap",
+      "prompt": "No sé qué comer. ¿______?",
+      "options": [
+        "Cuánto cuesta",
+        "Qué me recomienda"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "7ade0b72-3503-4323-8a79-8752e84c1b2f",
+      "type": "meaning",
+      "prompt": "¿Qué me recomienda?",
+      "options": [
+        "What do you recommend?",
+        "What do you want?",
+        "What does it cost?"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "780d28ef-7187-4982-870a-98c4dce4e88d",
+      "type": "gap",
+      "prompt": "El camarero pregunta y yo digo: «______».",
+      "options": [
+        "Para ti, unos tacos de pollo",
+        "Para mí, unos tacos de pollo"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "780d28ef-7187-4982-870a-98c4dce4e88d",
+      "type": "meaning",
+      "prompt": "Para mí, unos tacos de pollo",
+      "options": [
+        "For me, some chicken tacos",
+        "Some chicken tacos for you",
+        "I'd like the bill, please"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "a4be93d7-8da1-48f0-a43a-901a3accd955",
+      "type": "gap",
+      "prompt": "Los tacos llevan carne y una ______ de maíz.",
+      "options": [
+        "cuchara",
+        "tortilla"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "a4be93d7-8da1-48f0-a43a-901a3accd955",
+      "type": "meaning",
+      "prompt": "la tortilla",
+      "options": [
+        "the plate",
+        "tortilla",
+        "the sauce"
+      ],
+      "answer": 1,
+      "options_in": "native"
+    },
+    {
+      "card_id": "c787dbcd-d1e0-4804-af61-5726bed72d03",
+      "type": "gap",
+      "prompt": "Este platillo se ve muy rico. ¿______?",
+      "options": [
+        "Quién lleva",
+        "Qué lleva"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "c787dbcd-d1e0-4804-af61-5726bed72d03",
+      "type": "meaning",
+      "prompt": "¿Qué lleva?",
+      "options": [
+        "Where is it from?",
+        "How much is it?",
+        "What's in it?"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "24a9878a-964a-473e-b038-fc366eb1c973",
+      "type": "gap",
+      "prompt": "Mi ______ favorito es el pollo con mole.",
+      "options": [
+        "vaso",
+        "platillo"
+      ],
+      "answer": 1,
+      "options_in": "target"
+    },
+    {
+      "card_id": "24a9878a-964a-473e-b038-fc366eb1c973",
+      "type": "meaning",
+      "prompt": "el platillo",
+      "options": [
+        "the glass",
+        "the napkin",
+        "dish"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "4092a5e9-995a-446a-b7b8-a00378ab5963",
+      "type": "gap",
+      "prompt": "Hoy el ______ es pescado con arroz.",
+      "options": [
+        "plato del día",
+        "día del mes"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "4092a5e9-995a-446a-b7b8-a00378ab5963",
+      "type": "meaning",
+      "prompt": "el plato del día",
+      "options": [
+        "the daily bill",
+        "the breakfast menu",
+        "dish of the day"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "722dc6cb-33df-4552-82db-a0ff4f165f9b",
+      "type": "gap",
+      "prompt": "Quisiera ______ tacos de pollo, por favor.",
+      "options": [
+        "una orden de",
+        "una mesa de"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "722dc6cb-33df-4552-82db-a0ff4f165f9b",
+      "type": "meaning",
+      "prompt": "una orden de",
+      "options": [
+        "a table of",
+        "a recipe for",
+        "a portion of"
+      ],
+      "answer": 2,
+      "options_in": "native"
+    },
+    {
+      "card_id": "d26c6cff-57ea-4e9f-8712-7229e4013757",
+      "type": "gap",
+      "prompt": "No como aquí. Quiero los tacos ______.",
+      "options": [
+        "para llevar",
+        "para pagar"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "d26c6cff-57ea-4e9f-8712-7229e4013757",
+      "type": "meaning",
+      "prompt": "para llevar",
+      "options": [
+        "to take away",
+        "to eat here",
+        "to share"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    },
+    {
+      "card_id": "34d5cb30-96e9-4b1d-92c0-b8f055c81de6",
+      "type": "gap",
+      "prompt": "Me quedo en el restaurante. Es ______.",
+      "options": [
+        "para comer aquí",
+        "para llevar"
+      ],
+      "answer": 0,
+      "options_in": "target"
+    },
+    {
+      "card_id": "34d5cb30-96e9-4b1d-92c0-b8f055c81de6",
+      "type": "meaning",
+      "prompt": "para comer aquí",
+      "options": [
+        "to eat here",
+        "to go, takeaway",
+        "to cook at home"
+      ],
+      "answer": 0,
+      "options_in": "native"
+    }
+  ]
+}

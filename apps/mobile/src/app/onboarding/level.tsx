@@ -4,27 +4,29 @@ import { useState } from 'react';
 import type { Profile } from '@/api/client';
 import { LevelMark, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
+import { useT, type TextKey } from '@/i18n';
 import { afterLevel, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 
-const LEVELS: { value: Profile['level']; label: string; description: string; n: 0 | 1 | 2 | 3 | 4 }[] = [
-  { value: 'brand_new', label: 'Brand new', description: 'I don’t know any words yet', n: 0 },
-  { value: 'beginner', label: 'Beginner', description: 'A few words', n: 1 },
-  { value: 'some_basics', label: 'Some basics', description: 'I can order food', n: 2 },
-  { value: 'intermediate', label: 'Intermediate', description: 'I can chat', n: 3 },
-  { value: 'advanced', label: 'Advanced', description: 'I can follow the news', n: 4 },
+const LEVELS: { value: Profile['level']; text: TextKey; note: TextKey; n: 0 | 1 | 2 | 3 | 4 }[] = [
+  { value: 'brand_new', text: 'onboarding.level.brandNew', note: 'onboarding.level.brandNewNote', n: 0 },
+  { value: 'beginner', text: 'onboarding.level.beginner', note: 'onboarding.level.beginnerNote', n: 1 },
+  { value: 'some_basics', text: 'onboarding.level.someBasics', note: 'onboarding.level.someBasicsNote', n: 2 },
+  { value: 'intermediate', text: 'onboarding.level.intermediate', note: 'onboarding.level.intermediateNote', n: 3 },
+  { value: 'advanced', text: 'onboarding.level.advanced', note: 'onboarding.level.advancedNote', n: 4 },
 ];
 
 // O3 Level.
 export default function LevelScreen() {
+  const t = useT();
   const router = useRouter();
   const [level, setLevel] = useState(getAnswers().level);
   return (
     <QuestionScreen
       step={stepFor('level')}
-      title={`Your ${getAnswers().learning?.name ?? ''} level`}
+      title={t('onboarding.level.title', { language: getAnswers().learning?.name ?? '' })}
       button={{
-        label: 'Continue',
+        label: t('common.continue'),
         disabled: !level,
         onPress: () => {
           if (!level) return;
@@ -33,7 +35,7 @@ export default function LevelScreen() {
           router.push(afterLevel(level));
         },
       }}>
-      <OptionBox<Profile['level']> value={level} onChange={setLevel} options={LEVELS.map((l) => ({ ...l, leading: <LevelMark n={l.n} /> }))} />
+      <OptionBox<Profile['level']> value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.value, label: t(l.text), description: t(l.note), leading: <LevelMark n={l.n} /> }))} />
     </QuestionScreen>
   );
 }

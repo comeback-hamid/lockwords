@@ -5,6 +5,7 @@ import type { TodayEvent } from '../review/summary.js';
 import { pickRound, type CardState, type Direction } from '../review/srs.js';
 import type { createDb } from './client.js';
 import { picturePath } from './pictures.js';
+import { voicePath } from '../voice/store.js';
 import { cards, decks, profiles, reviewEvents, type ReviewEventState } from './schema.js';
 
 // The hard words list is the whole list, so it matches the count on the Progress tab. The limit only guards the answer's size.
@@ -30,6 +31,7 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
     ...(r.card.meaning ? { meaning: r.card.meaning } : {}),
     stage: r.card.stage,
     ...(r.card.pictureId ? { imageUrl: picturePath(r.card.pictureId) } : {}),
+    ...(r.card.voiceId ? { voiceUrl: voicePath(r.card.voiceId) } : {}),
     known: r.card.known,
     hard: r.card.hard,
     dueAt: r.card.dueAt,

@@ -42,7 +42,6 @@ test('PUT /v1/profile refuses a bad body and saves nothing', async () => {
   saved.clear();
   for (const bad of [
     { ...good, level: 'expert' },
-    { ...good, interests: [] },
     { ...good, interests: ['food', 'knitting'] },
     { ...good, interests: ['food', 'food'] },
     { ...good, learningLanguage: '' },
@@ -56,4 +55,11 @@ test('PUT /v1/profile refuses a bad body and saves nothing', async () => {
 
 test('PUT /v1/profile without a token → 401', async () => {
   expect((await put(good, false)).status).toBe(401);
+});
+
+// V2 (docs/v2/contract.md 1): interests are not asked any more, so an empty list is taken. It replaces the V1 rule "at least one interest".
+test('PUT /v1/profile takes a profile with no interests, the goal "exam" and the V2 fields', async () => {
+  const res = await put({ ...good, interests: [], goal: 'exam', exam: 'ielts', wordsPerDay: 15, appLanguage: 'native' });
+  expect(res.status).toBe(200);
+  expect(await res.json()).toMatchObject({ interests: [], goal: 'exam', exam: 'ielts', wordsPerDay: 15, appLanguage: 'native' });
 });

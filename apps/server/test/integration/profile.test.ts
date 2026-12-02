@@ -38,7 +38,8 @@ test('saving twice leaves one row with the new values, even before /v1/me was ev
   const put = (b: unknown) => app.request('/v1/profile', { method: 'PUT', headers, body: JSON.stringify(b) });
   expect((await put(body)).status).toBe(200);
   const second = await put({ ...body, level: 'advanced', interests: ['news'] });
-  expect(await second.json()).toEqual({ ...body, level: 'advanced', interests: ['news'] });
+  // exam, wordsPerDay, appLanguage: the V2 fields (docs/v2/contract.md 1), with their values when nothing was sent.
+  expect(await second.json()).toEqual({ ...body, level: 'advanced', interests: ['news'], exam: null, wordsPerDay: 10, appLanguage: null });
   const rows = (await db.execute(sql`select level, interests from profiles where user_id = ${sub}`)).rows;
   expect(rows).toEqual([{ level: 'advanced', interests: ['news'] }]);
 });

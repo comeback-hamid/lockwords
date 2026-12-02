@@ -15,6 +15,7 @@ import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useKaiTyping } from '@/components/chat/use-kai-typing';
 import { useTranslation } from '@/components/chat/use-translation';
+import { useT } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { BACK_KEY, chatLanguageOptions, EXPLAIN_KEYS, isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { getAnswers } from '@/onboarding/store';
@@ -65,6 +66,7 @@ export default function KaiScreen() {
 // Meet Kai, pick a topic, get the first deck. The user can tap an option or type anything:
 // typed text goes to Kai's reply on the server, which says if it answers the step or gives Kai's own lines.
 function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { learning, speaks } = getAnswers();
@@ -294,7 +296,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
         <ReplyOptions options={busy || waiting ? [] : options} onPick={pick} />
       </ScrollView>
       <View style={{ paddingBottom: Math.max(insets.bottom, space[12]) }}>
-        <Composer placeholder={step === 'topic' ? 'Or tell me what you need…' : 'Type a message…'} onSend={(text) => void typed(text)} onTextChange={(t) => setComposerText(t.trim() !== '')} />
+        <Composer placeholder={step === 'topic' ? t('onboarding.kai.topicPlaceholder') : t('chat.composer.placeholder')} onSend={(text) => void typed(text)} onTextChange={(text) => setComposerText(text.trim() !== '')} />
       </View>
     </KeyboardAvoidingView>
   );

@@ -1,0 +1,282 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+import { sql } from 'drizzle-orm';
+import { PgBoss } from 'pg-boss';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+
+import { createApp } from '../../src/app.js';
+import { createCardsStore } from '../../src/db/cards.js';
+import { createDb } from '../../src/db/client.js';
+import { createDecksStore } from '../../src/db/decks.js';
+import { createPicturesStore } from '../../src/db/pictures.js';
+import { createLearnerPlanStore } from '../../src/db/plan.js';
+import { createProfilesStore } from '../../src/db/profiles.js';
+import { createUsersStore } from '../../src/db/users.js';
+import { loadEnv } from '../../src/env.js';
+import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
+import { fixturePlanTailor, type PlanTailor } from '../../src/llm/tailor-plan.js';
+import { fixtureContentMaker, type CardContentMaker } from '../../src/plan/card-content.js';
+import { createQueuedPlanJobs, inlinePlanJobs, type PlanDeps } from '../../src/plan/jobs.js';
+import { readTemplates } from '../../src/plan/template.js';
+import { makeTemplate } from '../fixtures/plan.js';
+import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
+
+// V2 plan on the real database: make it, read it, change it, and keep the next two decks prepared.
+const env = loadEnv({ ...process.env, NODE_ENV: 'test' });
+const { db, pool } = createDb(env.DATABASE_URL);
+const dir = mkdtempSync(`${tmpdir()}/lw-plan-`);
+writeFileSync(`${dir}/en-a2-b1.json`, JSON.stringify(makeTemplate('en-a2-b1', 6, 20)));
+writeFileSync(`${dir}/en-b2-c1-work.json`, JSON.stringify(makeTemplate('en-b2-c1-work', 4, 20)));
+
+// The makers are read on every call, so a test can swap them.
+let tailor: PlanTailor = fixturePlanTailor;
+let contentMaker: CardContentMaker = fixtureContentMaker;
+const plan = createLearnerPlanStore(db);
+const pictures = createPicturesStore(db);
+const deps: PlanDeps = {
+  plan, pictures, sheetMaker: fixtureSheetMaker(), templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker,
+  tailor: { tailor: (i) => tailor.tailor(i), skeleton: (i) => tailor.skeleton(i) },
+  contentMaker: { content: (...a) => contentMaker.content(...a) },
+};
+type Call = (path: string, method?: string, body?: unknown) => Promise<Response>;
+let signIn: (sub: string, queued?: boolean) => Promise<Call>;
+const boss = new PgBoss(env.DATABASE_URL);
+
+beforeAll(async () => {
+  const t = await makeTestKeys();
+  await boss.start();
+  const stores = { keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards: createCardsStore(db), pictures, learnerPlan: plan };
+  const inline = createApp({ ...stores, planJobs: inlinePlanJobs(deps) });
+  const queued = createApp({ ...stores, planJobs: await createQueuedPlanJobs(boss, deps) });
+  signIn = async (sub, real = false) => {
+    const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json' };
+    return async (path, method = 'GET', body) => (real ? queued : inline).request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  };
+}, 30_000);
+afterAll(async () => {
+  await boss.stop();
+  await pool.end();
+});
+
+type PlanDeck = { id: string; position: number; title: string; titleTranslation: string | null; kind: string; wordCount: number; state: string; pictureUrl?: string; stages: number[]; started: boolean };
+type Plan = { goalWords: number; learnedWords: number; sentence: string; deckCount: number; wordsPerDay: number; decks: PlanDeck[] };
+type Status = { state: string; steps: { key: string; done: boolean }[] };
+const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
+const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
+const ALL_DONE = ['pick', 'tailor', 'check', 'first_deck', 'pictures'].map((key) => ({ key, done: true }));
+
+async function learner(over: Record<string, unknown> = {}, chat: Record<string, unknown> | null = { name: 'Maya', firstWords: 'ordering coffee' }, queued = false) {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub, queued);
+  expect((await me('/v1/profile', 'PUT', { ...profile, ...over })).status).toBe(200);
+  if (chat) expect((await me('/v1/profile/chat', 'PUT', chat)).status).toBe(200);
+  return { sub, me };
+}
+const states = (p: Plan) => p.decks.map((d) => d.state);
+
+test('the profile takes the V2 fields and the answers from the onboarding chat', async () => {
+  const { sub, me } = await learner({ goal: 'exam', exam: 'ielts', wordsPerDay: 15, appLanguage: 'native' }, { name: 'Maya', occupation: 'nurse', targetDate: '2027-01-20', targetNote: 'band 7', firstWords: 'hospital words' });
+  expect((await db.execute(sql`select goal, exam, words_per_day, app_language, name, occupation, target_date, target_note, first_words, interests from profiles where user_id = ${sub}`)).rows).toEqual([
+    { goal: 'exam', exam: 'ielts', words_per_day: 15, app_language: 'native', name: 'Maya', occupation: 'nurse', target_date: '2027-01-20', target_note: 'band 7', first_words: 'hospital words', interests: [] },
+  ]);
+  expect((await me('/v1/profile', 'PUT', { ...profile, wordsPerDay: 7 })).status).toBe(400);
+  expect((await me('/v1/profile', 'PUT', { ...profile, exam: 'driving' })).status).toBe(400);
+  // The V1 app still sends its two fields.
+  expect((await me('/v1/profile/chat', 'PUT', { name: 'Maya', chatLanguage: 'target' })).status).toBe(200);
+  // Saving the profile again keeps the chat answers; a profile without wordsPerDay gets 10.
+  expect((await json<{ wordsPerDay: number }>(me('/v1/profile', 'PUT', profile))).wordsPerDay).toBe(10);
+  expect((await db.execute(sql`select occupation from profiles where user_id = ${sub}`)).rows).toEqual([{ occupation: 'nurse' }]);
+});
+
+test('no profile: no plan', async () => {
+  const me = await signIn(crypto.randomUUID());
+  expect((await me('/v1/plan', 'POST')).status).toBe(409);
+  expect((await me('/v1/plan')).status).toBe(404);
+  expect((await me('/v1/plan/status')).status).toBe(404);
+});
+
+test('make the plan: the template for the level, a personal first deck, the first three decks ready, the rest skeletons', async () => {
+  const { sub, me } = await learner({ wordsPerDay: 5 });
+  const made = await me('/v1/plan', 'POST');
+  expect(made.status).toBe(202);
+  expect(await made.json()).toEqual({ state: 'ready', steps: ALL_DONE });
+  expect(await json<Status>(me('/v1/plan/status'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: 'en-a2-b1' }]);
+
+  const p = await json<Plan>(me('/v1/plan'));
+  expect(p).toMatchObject({ goalWords: 1000, learnedWords: 0, sentence: 'You can reach B1.', deckCount: 7, wordsPerDay: 5 });
+  expect(p.decks.map((d) => d.title)).toEqual(['For you: ordering coffee', 'Deck 1', 'Deck 2', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
+  expect(p.decks.map((d) => d.position)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton', 'skeleton', 'skeleton']);
+  expect(p.decks[0]).toMatchObject({ kind: 'plan', wordCount: 20, started: false, stages: Array(20).fill(0), pictureUrl: expect.stringMatching(/^http.+\/pictures\//) });
+  expect(p.decks[3]).not.toHaveProperty('pictureUrl');
+
+  // Asking again makes nothing new.
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  expect((await json<Plan>(me('/v1/plan'))).deckCount).toBe(7);
+
+  // A ready deck: every word has its card, a picture and two quick checks.
+  type Deck = { state: string; status: string; cards: { id: string; word: string; translation: string; cardReady: boolean; imageUrl?: string }[] };
+  const ready = await json<Deck>(me(`/v1/decks/${p.decks[1]!.id}`));
+  expect(ready).toMatchObject({ state: 'ready', status: 'ready' });
+  expect(ready.cards).toHaveLength(20);
+  expect(ready.cards.every((c) => c.cardReady && c.translation && c.imageUrl)).toBe(true);
+  expect(await json(me(`/v1/cards/${ready.cards[0]!.id}`))).toEqual({ id: ready.cards[0]!.id, word: 'word 1-1', translation: '≈ word 1-1', example: 'I use word 1-1 every day.', exampleTranslation: '≈ I use word 1-1 every day.', pictureUrl: expect.stringContaining('/pictures/'), stage: 0 });
+  expect((await db.execute(sql`select type, options_in, cardinality(options) as n from quick_checks where card_id = ${ready.cards[0]!.id} order by type`)).rows).toEqual([{ type: 'gap', options_in: 'target', n: 2 }, { type: 'meaning', options_in: 'native', n: 3 }]);
+  expect(Number((await db.execute(sql`select count(*) as n from quick_checks q join cards c on c.id = q.card_id where c.deck_id = ${p.decks[1]!.id}`)).rows[0]!.n)).toBe(40);
+
+  // A skeleton deck: the words only. No card opens; a word can still be removed.
+  const skeleton = await json<Deck>(me(`/v1/decks/${p.decks[4]!.id}`));
+  expect(skeleton).toMatchObject({ state: 'skeleton' });
+  expect(skeleton.cards.map((c) => [c.word, c.cardReady])).toContainEqual(['word 4-1', false]);
+  expect((await me(`/v1/cards/${skeleton.cards[0]!.id}`)).status).toBe(409);
+  expect((await me(`/v1/cards/${skeleton.cards[0]!.id}`, 'DELETE')).status).toBe(204);
+  expect((await json<Plan>(me('/v1/plan'))).decks[4]!.wordCount).toBe(19);
+  // The spare words wait with the deck.
+  expect((await db.execute(sql`select jsonb_array_length(spares) as n, situation from decks where id = ${p.decks[4]!.id}`)).rows).toEqual([{ n: 5, situation: 'When you need the words of deck 4.' }]);
+
+  // Another learner sees none of it. The V1 round only has words of ready decks.
+  const stranger = await signIn(crypto.randomUUID());
+  expect((await stranger('/v1/plan')).status).toBe(404);
+  expect((await stranger(`/v1/cards/${ready.cards[0]!.id}`)).status).toBe(404);
+  expect((await json<{ cards: unknown[] }>(me('/v1/review'))).cards).toHaveLength(60);
+});
+
+test('a learner who asked for nothing gets the template as it is; work at B2 gets the work template', async () => {
+  const plain = await learner({}, null);
+  await plain.me('/v1/plan', 'POST');
+  expect((await json<Plan>(plain.me('/v1/plan'))).decks.map((d) => d.title)).toEqual(['Deck 1', 'Deck 2', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
+  const work = await learner({ level: 'advanced', knownWords: 3400, cefr: 'B2', goal: 'work' }, null);
+  await work.me('/v1/plan', 'POST');
+  expect((await db.execute(sql`select template_id from plans where user_id = ${work.sub}`)).rows).toEqual([{ template_id: 'en-b2-c1-work' }]);
+  // From B2 the meaning is in English and so are the options of "pick the meaning".
+  expect((await db.execute(sql`select distinct q.options_in from quick_checks q join cards c on c.id = q.card_id join decks d on d.id = c.deck_id where d.user_id = ${work.sub} and q.type = 'meaning'`)).rows).toEqual([{ options_in: 'target' }]);
+});
+
+test('change the order: a deck moved up is prepared; a started deck cannot move; the list must be whole', async () => {
+  const { me } = await learner({}, null);
+  await me('/v1/plan', 'POST');
+  const ids = (await json<Plan>(me('/v1/plan'))).decks.map((d) => d.id);
+  const [a, b, c, d, e, f] = ids as [string, string, string, string, string, string];
+  const moved = await me('/v1/plan/order', 'PUT', { deckIds: [a, f, b, c, d, e] });
+  expect(moved.status).toBe(200);
+  const p = (await moved.json()) as Plan;
+  expect(p.decks.map((x) => x.title)).toEqual(['Deck 1', 'Deck 6', 'Deck 2', 'Deck 3', 'Deck 4', 'Deck 5']);
+  expect(states(p)).toEqual(['ready', 'ready', 'ready', 'ready', 'skeleton', 'skeleton']); // Deck 6 was prepared; Deck 3 stays ready
+  expect((await me('/v1/plan/order', 'PUT', { deckIds: [a, f, b] })).status).toBe(400);
+  expect((await me('/v1/plan/order', 'PUT', { deckIds: [a, f, b, c, d, crypto.randomUUID()] })).status).toBe(400);
+
+  // The learner swipes one word of the first deck: it is started and keeps its place.
+  const first = await json<{ cards: { id: string }[] }>(me(`/v1/decks/${a}`));
+  expect((await me(`/v1/cards/${first.cards[0]!.id}/swipe`, 'POST', { direction: 'easy' })).status).toBe(200);
+  expect((await me('/v1/plan/order', 'PUT', { deckIds: [f, a, b, c, d, e] })).status).toBe(409);
+  const after = await json<Plan>(me('/v1/plan'));
+  expect(after.decks[0]).toMatchObject({ started: true, stages: [2, ...Array(19).fill(0)] });
+  expect(after.learnedWords).toBe(1);
+  // Too easy does not count as learned; an undone swipe does not either.
+  await me(`/v1/cards/${first.cards[1]!.id}/swipe`, 'POST', { direction: 'known' });
+  expect((await json<Plan>(me('/v1/plan'))).learnedWords).toBe(1);
+  expect((await json<Plan>(me('/v1/plan'))).decks[0]!.wordCount).toBe(19); // the Too easy word left the deck's count
+});
+
+test('remove a deck: it leaves the plan and the next one is prepared; a finished deck moves the window on', async () => {
+  const { me } = await learner({}, null);
+  await me('/v1/plan', 'POST');
+  const before = await json<Plan>(me('/v1/plan'));
+  const gone = await me(`/v1/plan/decks/${before.decks[1]!.id}`, 'DELETE');
+  expect(gone.status).toBe(200);
+  const p = (await gone.json()) as Plan;
+  expect(p.decks.map((d) => d.title)).toEqual(['Deck 1', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
+  expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton']);
+  expect((await me(`/v1/plan/decks/${before.decks[1]!.id}`, 'DELETE')).status).toBe(404);
+  expect((await me(`/v1/plan/decks/${crypto.randomUUID()}`, 'DELETE')).status).toBe(404);
+
+  // Every word of the first deck was met: the deck in use is now Deck 3, so Deck 5 is prepared on the next swipe.
+  await db.execute(sql`update cards set stage = 1, last_reviewed_at = now(), due_at = now() + interval '1 day' where deck_id = ${p.decks[0]!.id}`);
+  const next = await json<{ cards: { id: string }[] }>(me(`/v1/decks/${p.decks[1]!.id}`));
+  expect((await me(`/v1/cards/${next.cards[0]!.id}/swipe`, 'POST', { direction: 'hard' })).status).toBe(200);
+  await new Promise((r) => setTimeout(r, 300)); // the swipe does not wait for the preparation
+  expect(states(await json<Plan>(me('/v1/plan')))).toEqual(['ready', 'ready', 'ready', 'ready', 'skeleton']);
+});
+
+test('single-word decks come first, named by month; an own deck goes right after the deck in use', async () => {
+  const { sub, me } = await learner({}, null);
+  await me('/v1/plan', 'POST');
+  const deck = async (kind: string, title: string, status: string, at: string) => {
+    const id = crypto.randomUUID();
+    await db.execute(sql`insert into decks (id, user_id, topic, title, reason, cefr, status, kind, created_at) values (${id}, ${sub}, ${title}, ${title}, 'r', 'A2', ${status}, ${kind}, ${at})`);
+    await db.execute(sql`insert into cards (deck_id, position, word, translation, example, example_translation) values (${id}, 0, ${`w ${title}`}, 't', 'e', 'et')`);
+    return id;
+  };
+  await deck('random', 'Random Words 2', 'ready', '2026-12-09T10:00:00Z');
+  const r1 = await deck('random', 'Random Words 1', 'ready', '2026-12-02T10:00:00Z');
+  await deck('topic', 'My own deck', 'ready', '2026-12-05T10:00:00Z');
+  await deck('topic', 'An idea Kai showed', 'proposed', '2026-12-06T10:00:00Z'); // not made yet: not in the plan
+  const p = await json<Plan>(me('/v1/plan'));
+  expect(p.decks.map((d) => [d.title, d.kind])).toEqual([
+    ['Random words · December', 'random'], ['Random words · December 2', 'random'],
+    ['Deck 1', 'plan'], ['My own deck', 'own'], ['Deck 2', 'plan'], ['Deck 3', 'plan'], ['Deck 4', 'plan'], ['Deck 5', 'plan'], ['Deck 6', 'plan'],
+  ]);
+  expect(p.deckCount).toBe(9);
+  expect(p.decks.map((d) => d.position)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  expect((await json<{ title: string }>(me(`/v1/decks/${r1}`))).title).toBe('Random words · December');
+  // The own deck counts as one of the next two: only Deck 2 after it is kept ready (Deck 3 was ready from before).
+  expect(states(p).slice(2)).toEqual(['ready', 'ready', 'ready', 'ready', 'skeleton', 'skeleton', 'skeleton']);
+  // The order route names plan and own decks, not single-word decks.
+  const ids = p.decks.filter((d) => d.kind !== 'random').map((d) => d.id);
+  expect((await me('/v1/plan/order', 'PUT', { deckIds: ids })).status).toBe(200);
+});
+
+test('a learned language with no template: the model makes the skeleton, behind the same routes', async () => {
+  const { sub, me } = await learner({ learningLanguage: 'es', nativeLanguage: 'en', level: 'brand_new', knownWords: null, cefr: null }, null);
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  const p = await json<Plan>(me('/v1/plan'));
+  expect(p.decks.map((d) => [d.title, d.wordCount, d.state])).toEqual([['Mazo 1', 10, 'ready'], ['Mazo 2', 10, 'ready'], ['Mazo 3', 10, 'ready'], ['Mazo 4', 10, 'skeleton']]);
+  expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: null }]);
+});
+
+test('the tailoring fails: the template is used as it is. The first deck fails: the plan says failed, and asking again finishes it', async () => {
+  tailor = { ...fixturePlanTailor, tailor: async () => Promise.reject(new Error('model down')) };
+  const one = await learner();
+  expect(await json<Status>(one.me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  expect((await json<Plan>(one.me('/v1/plan'))).decks[0]!.title).toBe('Deck 1');
+  // A first deck that is not whole (too few words) is refused the same way.
+  tailor = { ...fixturePlanTailor, tailor: async () => ({ firstDeck: { title: 'Thin', items: [{ text: 'one', kind: 'word', band: 'easy' }] } }) };
+  const thin = await learner();
+  await thin.me('/v1/plan', 'POST');
+  expect((await json<Plan>(thin.me('/v1/plan'))).decks[0]!.title).toBe('Deck 1');
+  tailor = fixturePlanTailor;
+
+  contentMaker = { content: async () => Promise.reject(new Error('model down')) };
+  const two = await learner();
+  const failed = await json<Status>(two.me('/v1/plan', 'POST'));
+  expect(failed.state).toBe('failed');
+  expect(failed.steps.filter((s) => s.done).map((s) => s.key)).toEqual(['pick', 'tailor', 'check']);
+  expect(states(await json<Plan>(two.me('/v1/plan')))).toEqual(Array(7).fill('skeleton')); // nothing half-made
+  expect(Number((await db.execute(sql`select count(*) as n from quick_checks q join cards c on c.id = q.card_id join decks d on d.id = c.deck_id where d.user_id = ${two.sub}`)).rows[0]!.n)).toBe(0);
+  contentMaker = fixtureContentMaker;
+  expect(await json<Status>(two.me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  const p = await json<Plan>(two.me('/v1/plan'));
+  expect(p.deckCount).toBe(7); // the kept skeleton was used, not made twice
+  expect(states(p).slice(0, 4)).toEqual(['ready', 'ready', 'ready', 'skeleton']);
+});
+
+test('the real queue: the answer comes at once, the steps move, and the next two decks are prepared in the background', async () => {
+  const { me } = await learner({}, { name: 'Maya', firstWords: 'ordering coffee' }, true);
+  const made = await me('/v1/plan', 'POST');
+  expect(made.status).toBe(202);
+  expect(['making', 'ready']).toContain(((await made.json()) as Status).state);
+  expect((await me('/v1/plan', 'POST')).status).toBe(202); // two taps, one plan
+  const until = async (check: () => Promise<boolean>) => {
+    for (let i = 0; i < 150; i++) {
+      if (await check()) return;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    throw new Error('never happened');
+  };
+  await until(async () => (await json<Status>(me('/v1/plan/status'))).state === 'ready');
+  await until(async () => states(await json<Plan>(me('/v1/plan'))).slice(0, 4).join() === 'ready,ready,ready,skeleton');
+  expect((await json<Plan>(me('/v1/plan'))).deckCount).toBe(7);
+}, 60_000);
