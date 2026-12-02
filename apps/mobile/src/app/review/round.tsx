@@ -86,6 +86,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   const [canClose, setCanClose] = useState(false);
   // Quick checks whose answer could not be saved: their "next item" timer must not move the round on.
   const notSavedChecks = useRef(new Set<string>());
+  const undoing = useRef(false);
   const live = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // How far the top card is dragged (0..1), shared with the card under it.
@@ -187,7 +188,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         if (!live.current) return;
         setPending((n) => n - 1);
         if (!result) notSaved(current);
-        else if (result.again) cameBack({ ...current.card, stage: result.stage });
+        else if (result !== 'saved' && result.again) cameBack({ ...current.card, stage: result.stage });
       });
     },
     [era, practice, step, flippedId, half, leave, notSaved],
@@ -252,6 +253,8 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
 
   async function undo() {
     if (step) return step === 5 ? endTutorial() : undefined;
+    if (undoing.current) return; // two taps in one frame (or a held key) take back one swipe
+    undoing.current = true;
     setCanUndo(false);
     try {
       await savesDone(); // the server takes back its last swipe, so ours must be there first
@@ -263,9 +266,20 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       startOver();
     } catch {
       // Nothing to take back (or no connection): the round stays as it is.
+    } finally {
+      undoing.current = false;
     }
   }
 
+  // A button (or key) answers the card it was drawn with. A second tap that lands before the screen moved on would
+  // otherwise answer the next card, which the learner never saw.
+  const shownId = card?.id;
+  const press = (direction: Direction) => {
+    const round = getRound();
+    const now = round.items[round.index];
+    if (!now || now.kind !== 'card' || now.card.id !== shownId) return;
+    commit(direction, true);
+  };
   const onStreak = streak !== null;
   const left = Math.max(0, items.length - index);
   const choiceOn = (it: RoundItem) => (it.kind === 'check' && picked?.id === it.check.id ? picked.choice : null);
@@ -276,7 +290,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     if (onStreak) return setStreak(null);
     if (!card) return;
     if (action === 'flip') setFlippedId((id) => (id === card.id ? null : card.id));
-    else commit(KEY_MOVE[action], true);
+    else press(KEY_MOVE[action]);
   });
   // The stack, bottom to top: the next item, the item to read, the items that are leaving.
   // While the practice card is away (tutorial, step 5) the next item waits under it and cannot be touched.
@@ -397,9 +411,9 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
           />
         ) : (
           <>
-            <Action label={t('review.action.hard')} icon="left" color={colors.hard} onPress={() => commit('hard', true)} />
-            <Action label={t('review.action.tooEasy')} icon="up" color={colors.greenText} onPress={() => commit('too_easy', true)} />
-            <Action label={t('review.action.gotIt')} icon="right" color={colors.easy} onPress={() => commit('got_it', true)} iconLast />
+            <Action label={t('review.action.hard')} icon="left" color={colors.hard} onPress={() => press('hard')} />
+            <Action label={t('review.action.tooEasy')} icon="up" color={colors.greenText} onPress={() => press('too_easy')} />
+            <Action label={t('review.action.gotIt')} icon="right" color={colors.easy} onPress={() => press('got_it')} iconLast />
           </>
         )}
       </View>

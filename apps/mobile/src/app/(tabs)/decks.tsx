@@ -16,6 +16,7 @@ import { PlanBand, PlanStrip, PlanView } from '@/decks/plan-view';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { confirmAction } from '@/platform/dialog';
+import { PLAN_WAIT_MS } from '@/onboarding/kai-questions';
 import { colors, layout, space, type } from '@/theme/theme';
 
 const POLL_MS = 1000; // how often a plan that is being made is asked for
@@ -65,7 +66,9 @@ export default function DecksScreen() {
     setMaking('yes');
     try {
       let status = await api.startPlan();
-      while (status.state === 'making' && live.current) {
+      // Not for ever: a plan job that died leaves "making" on the server. After the wait the learner sees Try again.
+      const until = Date.now() + PLAN_WAIT_MS;
+      while (status.state === 'making' && live.current && Date.now() < until) {
         await new Promise((resolve) => setTimeout(resolve, POLL_MS));
         status = await api.fetchPlanStatus();
       }

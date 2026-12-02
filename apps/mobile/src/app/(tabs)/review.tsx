@@ -41,6 +41,7 @@ export default function ReviewScreen() {
   // The widget setup card was closed here (the server is told; until its answer is read again, this hides it).
   const [cardClosed, setCardClosed] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
+  const asking = useRef(false); // "Learn 5 more" is being asked for
   // Whether the round is on screen lives in the round store, so every copy of this screen agrees (see there).
   const inRound = useOpenInTab();
   const setInRound = setOpenInTab;
@@ -136,6 +137,8 @@ export default function ReviewScreen() {
   }
   // "Learn 5 more words" (A9): the server adds five new words and the round opens with them.
   async function learnMore() {
+    if (asking.current) return; // a double tap would ask for 10 words
+    asking.current = true;
     setMoreFailed(false);
     try {
       const more = await api.learnMore(MORE_WORDS);
@@ -143,6 +146,8 @@ export default function ReviewScreen() {
       setInRound(true);
     } catch {
       setMoreFailed(true);
+    } finally {
+      asking.current = false;
     }
   }
   function closeWidgetCard() {
