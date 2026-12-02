@@ -56,7 +56,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
     // deck while the plan is being made, so a deck left "preparing" by a try that died is ours to finish.
     const state = (await plan.decks(userId)).find((d) => d.id === first)?.state;
     if (state !== 'ready') {
-      await plan.claim(first);
+      await plan.claim(first, true);
       if (!(await prepareWords(deps, userId, first))) {
         await plan.release(first);
         throw new Error('first deck failed');

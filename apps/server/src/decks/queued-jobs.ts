@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 
 import type { createDb } from '../db/client.js';
@@ -12,7 +12,8 @@ type Data = { userId: string; deckId: string };
 // The deck's status tells the story: proposed → generating → ready, or back to proposed when the job fails.
 export async function createQueuedDeckJobs(boss: PgBoss, db: ReturnType<typeof createDb>['db'], deps: DeckJobDeps): Promise<DeckJobs> {
   const setStatus = (deckId: string, from: string, to: string) =>
-    db.update(decks).set({ status: to }).where(and(eq(decks.id, deckId), eq(decks.status, from))).returning({ id: decks.id });
+    // Never a deck of the V2 plan (src/plan/ prepares those): no job, no model call.
+    db.update(decks).set({ status: to }).where(and(eq(decks.id, deckId), eq(decks.status, from), isNull(decks.planState))).returning({ id: decks.id });
 
   await boss.createQueue(QUEUE);
   await boss.work<Data>(QUEUE, { pollingIntervalSeconds: 0.5 }, async ([job]) => {

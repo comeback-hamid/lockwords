@@ -32,6 +32,11 @@ export function toPrepare(rows: PlanRow[]): PlanRow[] {
   const open = placed(rows).filter((d) => !isFinished(d));
   return open.slice(0, 1 + KEPT_READY).filter((d) => d.kind === 'plan' && d.state === 'skeleton');
 }
+// The same decks that are "preparing" now. The store takes one again only when its job died (db/plan.ts claim).
+export function beingPrepared(rows: PlanRow[]): PlanRow[] {
+  const open = placed(rows).filter((d) => !isFinished(d));
+  return open.slice(0, 1 + KEPT_READY).filter((d) => d.kind === 'plan' && d.state === 'preparing');
+}
 
 // Where a new own deck goes: right after the deck in use (first when there is none).
 export function placeAfterInUse(rows: PlanRow[], ownIds: string[]): string[] {

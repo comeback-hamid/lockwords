@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 
 import type { ChangeDeck, ChangeResult, ChangeSummary } from '../llm/change-plan.js';
 import type { SkeletonDeck, SkeletonItem } from '../plan/template.js';
@@ -12,6 +12,7 @@ export type PlanChangeStore = {
   byId(id: string): Promise<PlanChange | null>;
   get(userId: string, id: string): Promise<PlanChange | null>; // null also for another learner's change
   working(userId: string): Promise<boolean>;
+  inLastDay(userId: string): Promise<number>; // changes asked for in the last 24 hours, whatever their end
   skeletons(userId: string, deckIds: string[]): Promise<ChangeDeck[]>; // in the order asked for
   taken(userId: string, exceptDeckIds: string[]): Promise<string[]>; // every word and spare of the learner's other decks
   // Everything or nothing. false = a deck it touches was started or is being prepared since the job read it: nothing is saved.
@@ -43,6 +44,11 @@ export function createPlanChangeStore(db: Db, now: () => Date = () => new Date()
     async working(userId) {
       const rows = await db.select().from(planChanges).where(and(eq(planChanges.userId, userId), eq(planChanges.state, 'working')));
       return rows.some((r) => toChange(r).state === 'working');
+    },
+    async inLastDay(userId) {
+      const since = new Date(now().getTime() - 24 * 60 * 60 * 1000);
+      const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(planChanges).where(and(eq(planChanges.userId, userId), gte(planChanges.createdAt, since)));
+      return row?.n ?? 0;
     },
     async skeletons(userId, deckIds) {
       if (deckIds.length === 0) return [];

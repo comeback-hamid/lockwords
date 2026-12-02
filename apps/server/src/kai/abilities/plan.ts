@@ -17,7 +17,9 @@ export const PlanChangeSchema = z
 
 // What Kai is told about the plan. null/undefined = the learner has no plan yet.
 // goalWords: the plan's size as the Decks tab's band says it ("Your next 550 words"; `goalWords` in src/plan/order.ts).
-export type PlanFacts = { goalWords: number; decks: number; canChange: number; titles: string[]; working: boolean };
+// limitReached: the learner asked for MAX_PLAN_CHANGES_PER_DAY changes in the last 24 hours (docs/product.md 7.7, Limits).
+export type PlanFacts = { goalWords: number; decks: number; canChange: number; titles: string[]; working: boolean; limitReached?: boolean };
+export const MAX_PLAN_CHANGES_PER_DAY = 10;
 export type PlanEvent = { event: 'plan_changed'; changeId: string };
 // The card under Kai's "I changed your plan" line: deck titles and counts.
 export type PlanChangedCard = { state: 'done' | 'failed'; added: string[]; harder: number; changed: number; removed: string[] };
@@ -65,6 +67,7 @@ export const planAbility = {
     return [
       `Their plan: their next ${p.goalWords.toLocaleString('en-US')} words, in ${p.decks} decks. The app shows this number ("Your next ${p.goalWords.toLocaleString('en-US')} words"): when you say how big the plan is, say this number and no other. ${p.canChange} of the decks are not started and can change${p.titles.length ? `, for example ${quoted(p.titles)}` : ''}.`,
       ...(p.working ? [`You are changing their plan right now. Do not start another change ("planChange" null): tell them it is almost ready.`] : []),
+      ...(p.limitReached && !p.working ? [`They changed their plan many times today. No more changes today ("planChange" null): say kindly that they can change it again tomorrow.`] : []),
       ...(p.canChange === 0 ? [`No deck can change now (all are started), so "planChange" is null: say so kindly.`] : []),
     ];
   },

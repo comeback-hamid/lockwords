@@ -1,7 +1,7 @@
 import type { PgBoss } from 'pg-boss';
 
 import { makePlan, type MakeDeps } from './make.js';
-import { toPrepare } from './order.js';
+import { beingPrepared, toPrepare } from './order.js';
 import { prepareDeck } from './prepare.js';
 
 // The plan's background work. Slow AI work is never a web request (apps/server/CLAUDE.md):
@@ -15,7 +15,8 @@ async function claimNext(deps: PlanDeps, userId: string): Promise<string[]> {
   const status = await deps.plan.status(userId);
   if (status?.state !== 'ready') return []; // no plan, or it is still being made (its own job prepares the first deck)
   const claimed: string[] = [];
-  for (const deck of toPrepare(await deps.plan.decks(userId))) if (await deps.plan.claim(deck.id)) claimed.push(deck.id);
+  const rows = await deps.plan.decks(userId);
+  for (const deck of [...toPrepare(rows), ...beingPrepared(rows)]) if (await deps.plan.claim(deck.id)) claimed.push(deck.id);
   return claimed;
 }
 

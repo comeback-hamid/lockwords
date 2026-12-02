@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import type { ReviewCard } from '../app.js';
 import type { createDb } from '../db/client.js';
@@ -75,6 +75,7 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
 });
 const toState = (c: CardState): ReviewEventState => ({ stage: c.stage, known: c.known, hard: c.hard, dueAt: c.dueAt ? c.dueAt.toISOString() : null });
 const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
+export const SPARE_RETRY_MS = 30 * 60_000; // a spare card whose content failed is tried again at most this often
 const TOO_EASY = ['too_easy', 'known'];
 
 export function createReviewStore(db: Db): ReviewStore {
@@ -221,6 +222,21 @@ export function createReviewStore(db: Db): ReviewStore {
         // Too easy, restored, Too easy again: the word already has its spare.
         const [had] = await tx.select({ id: cards.id, word: cards.word }).from(cards).where(and(eq(cards.replacesCardId, cardId), isNull(cards.removedAt)));
         if (had) return { id: had.id, deckId: row.deckId, word: had.word };
+        // Too easy, undone, Too easy again: the same spare card comes back with the content it already has, so a
+        // swipe-and-undo loop never makes (and pays for) a new card each time. Its word leaves the deck's spares again.
+        const [undone] = await tx
+          .select({ id: cards.id, word: cards.word })
+          .from(cards)
+          .where(and(eq(cards.replacesCardId, cardId), eq(cards.deckId, row.deckId), isNotNull(cards.removedAt), eq(cards.stage, 0), isNull(cards.lastReviewedAt)))
+          .orderBy(desc(cards.createdAt))
+          .limit(1);
+        if (undone) {
+          const spares = row.spares ?? [];
+          const at = spares.findIndex((s) => s.text === undone.word);
+          await tx.update(cards).set({ removedAt: null }).where(eq(cards.id, undone.id));
+          await tx.update(decks).set({ spares: at < 0 ? spares : [...spares.slice(0, at), ...spares.slice(at + 1)], wordCount: wordCount(row.deckId) }).where(eq(decks.id, row.deckId));
+          return { id: undone.id, deckId: row.deckId, word: undone.word };
+        }
         const [next, ...rest] = row.spares ?? [];
         if (!next) return null;
         const [{ last } = { last: null }] = await tx.select({ last: sql<number | null>`max(${cards.position})` }).from(cards).where(eq(cards.deckId, row.deckId));
@@ -241,7 +257,15 @@ export function createReviewStore(db: Db): ReviewStore {
     },
     async staleSpares(userId, before) {
       const rows = await cardRows(db).where(and(kept(userId), isNotNull(cards.replacesCardId), eq(cards.translation, ''), lt(cards.createdAt, before)));
-      return rows.map((r) => r.card.id);
+      if (rows.length === 0) return [];
+      // Each card is tried again at most once per SPARE_RETRY_MS, and only by one caller: rounds read at the same time
+      // (or a model that keeps failing) never queue the same card again and again.
+      const tried = await db
+        .update(cards)
+        .set({ prepareTriedAt: new Date() })
+        .where(and(inArray(cards.id, rows.map((r) => r.card.id)), or(isNull(cards.prepareTriedAt), lt(cards.prepareTriedAt, new Date(Date.now() - SPARE_RETRY_MS)))))
+        .returning({ id: cards.id });
+      return tried.map((r) => r.id);
     },
     async check(userId, checkId) {
       const [row] = await db
