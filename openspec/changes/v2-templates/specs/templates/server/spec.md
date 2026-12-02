@@ -116,3 +116,28 @@ The make script SHALL keep its work after the outline, after every batch of deck
 #### Scenario: A run stops after 20 decks
 - **WHEN** the next run of the same template starts and the save point has the outline and 20 decks
 - **THEN** the outline is not written again and the writer goes on with deck 21
+
+### Requirement: A second pass over a finished template
+The make script SHALL be able to work on a template file that is there already, without writing it from zero: judge and fix it again with 1 to 3 rounds, judge it once without changing a word, or only make the `must` fixes its last judging left.
+
+#### Scenario: Judge only
+- **WHEN** a finished template is judged once with "judge only"
+- **THEN** no word changes, and `judged` gets the new score
+
+#### Scenario: One more round
+- **WHEN** a finished template gets 1 round and still has a `must` fix after it
+- **THEN** it is fixed once, judged once more, the `must` fixes of that judging are made, and `judged` says 1 round and not passed
+
+### Requirement: A fixed deck is still that deck
+The agent SHALL use a deck the writer hands back only for a deck it was asked to fix, and only when it is still that deck: it has the same title, or it keeps at least 30 % of the deck's items.
+
+#### Scenario: A deck comes back under the wrong number
+- **WHEN** the writer hands back a copy of deck 3 as the fix for deck 4
+- **THEN** deck 4 stays as it was
+
+### Requirement: The level text for a C1 learner
+The writer's and judges' rules for a learner who is at C1 SHALL use a level text of its own, one step above the engine's top band (which is written for B2 to C1): nothing a B2 learner already knows.
+
+#### Scenario: The prompt for C1 to C2
+- **WHEN** the writer's prompt is made for a journey from C1
+- **THEN** it holds the C1 text and not the engine's text for band 4

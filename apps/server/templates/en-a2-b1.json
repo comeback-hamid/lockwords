@@ -121,7 +121,7 @@
         },
         {
           "text": "keep in touch",
-          "kind": "collocation",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -145,7 +145,7 @@
         },
         {
           "text": "lose touch",
-          "kind": "collocation"
+          "kind": "phrase"
         },
         {
           "text": "strike up a conversation",
@@ -158,22 +158,22 @@
       "situation": "When you talk about what you do on a normal day, from getting up to going to bed.",
       "items": [
         {
-          "text": "usually",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "early",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
           "text": "shower",
           "kind": "word",
           "band": "easy"
         },
         {
           "text": "weekday",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "alarm clock",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bedtime",
           "kind": "word",
           "band": "easy"
         },
@@ -306,7 +306,7 @@
       "situation": "When you talk about your relatives, your partner and how you get on with them.",
       "items": [
         {
-          "text": "parent",
+          "text": "grandchild",
           "kind": "word",
           "band": "easy"
         },
@@ -392,7 +392,7 @@
         },
         {
           "text": "get on well with someone",
-          "kind": "collocation",
+          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
@@ -565,7 +565,7 @@
         },
         {
           "text": "give someone a hand",
-          "kind": "collocation",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -647,7 +647,7 @@
           "band": "at_level"
         },
         {
-          "text": "starter",
+          "text": "seafood",
           "kind": "word",
           "band": "at_level"
         },
@@ -755,7 +755,7 @@
       "situation": "When you suggest meeting, agree on a time and place, or change your plans.",
       "items": [
         {
-          "text": "plan",
+          "text": "agree",
           "kind": "word",
           "band": "easy"
         },
@@ -765,7 +765,7 @@
           "band": "easy"
         },
         {
-          "text": "tonight",
+          "text": "calendar",
           "kind": "word",
           "band": "easy"
         },
@@ -899,149 +899,164 @@
       ]
     },
     {
-      "title": "Getting around town",
-      "situation": "When you ask for and give directions and find places in a town or city.",
+      "title": "Giving your opinion",
+      "situation": "When you say what you think, agree or disagree politely, and give reasons.",
       "items": [
         {
-          "text": "corner",
+          "text": "believe",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "map",
+          "text": "perhaps",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "square",
+          "text": "opinion",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "bridge",
-          "kind": "word",
+          "text": "I think so",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "opposite",
-          "kind": "word",
+          "text": "I'm not sure",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "turn left",
-          "kind": "collocation",
-          "band": "easy"
-        },
-        {
-          "text": "direction",
+          "text": "exactly",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "cross",
+          "text": "seem",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "along",
+          "text": "guess",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "towards",
+          "text": "prefer",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "nearby",
+          "text": "actually",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "entrance",
+          "text": "especially",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "sign",
+          "text": "suppose",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "traffic lights",
+          "text": "obviously",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "city centre",
+          "text": "disagree",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "how do I get to...?",
+          "text": "doubt",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "personally",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "it depends",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "go straight on",
+          "text": "in my opinion",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "get lost",
-          "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "on foot",
+          "text": "that's a good point",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "distance",
+          "text": "however",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "crossroads",
+          "text": "argument",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "roundabout",
+          "text": "advantage",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "pedestrian",
+          "text": "disadvantage",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "you can't miss it",
+          "text": "convince",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "to be honest",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "I see what you mean",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "on the other hand",
           "kind": "phrase",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "landmark",
-          "kind": "word"
-        },
-        {
-          "text": "junction",
-          "kind": "word"
-        },
-        {
-          "text": "suburb",
-          "kind": "word"
-        },
-        {
-          "text": "within walking distance",
+          "text": "as far as I'm concerned",
           "kind": "phrase"
         },
         {
-          "text": "shortcut",
+          "text": "I couldn't agree more",
+          "kind": "phrase"
+        },
+        {
+          "text": "controversial",
+          "kind": "word"
+        },
+        {
+          "text": "frankly",
+          "kind": "word"
+        },
+        {
+          "text": "nevertheless",
           "kind": "word"
         }
       ]
@@ -1787,6 +1802,159 @@
       ]
     },
     {
+      "title": "Asking for directions",
+      "situation": "When you are lost or need to find a place and ask someone the way.",
+      "items": [
+        {
+          "text": "map",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "corner",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "bridge",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "next to",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "turn left",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
+          "text": "square",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "cross",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "follow",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "opposite",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "direction",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "nearby",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "entrance",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "towards",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "distance",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "traffic lights",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "straight on",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "on foot",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "get lost",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "how far is it?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "how do I get to...?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "crossroads",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "roundabout",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pedestrian",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "neighbourhood",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "go past",
+          "kind": "phrasal_verb",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "junction",
+          "kind": "word"
+        },
+        {
+          "text": "shortcut",
+          "kind": "word"
+        },
+        {
+          "text": "landmark",
+          "kind": "word"
+        },
+        {
+          "text": "you can't miss it",
+          "kind": "phrase"
+        },
+        {
+          "text": "head for",
+          "kind": "phrasal_verb"
+        }
+      ]
+    },
+    {
       "title": "Feeling ill",
       "situation": "When you are not well and need to describe your body, pain and common symptoms.",
       "items": [
@@ -1876,14 +2044,14 @@
           "band": "at_level"
         },
         {
-          "text": "sneeze",
-          "kind": "word",
+          "text": "get worse",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "get worse",
-          "kind": "collocation",
-          "band": "stretch"
+          "text": "sneeze",
+          "kind": "word",
+          "band": "at_level"
         },
         {
           "text": "ankle",
@@ -1964,6 +2132,11 @@
           "band": "easy"
         },
         {
+          "text": "get better",
+          "kind": "collocation",
+          "band": "easy"
+        },
+        {
           "text": "serious",
           "kind": "word",
           "band": "at_level"
@@ -2016,11 +2189,6 @@
         {
           "text": "lie down",
           "kind": "phrasal_verb",
-          "band": "at_level"
-        },
-        {
-          "text": "get better",
-          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -2083,164 +2251,6 @@
         },
         {
           "text": "vaccination",
-          "kind": "word"
-        }
-      ]
-    },
-    {
-      "title": "At the pharmacy",
-      "situation": "When you buy medicine and need to understand how and when to take it.",
-      "items": [
-        {
-          "text": "medicine",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "tablet",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "cream",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "safe",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "twice",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "adult",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "pill",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "pharmacy",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "instructions",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "tissue",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "eye drops",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "plaster",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "bandage",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "painkiller",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "prescription",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "once a day",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "before meals",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "have you got anything for...?",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "every four hours",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "how often should I take it?",
-          "kind": "phrase",
-          "band": "stretch"
-        },
-        {
-          "text": "swallow",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "dose",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "antibiotic",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "thermometer",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "side effect",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "on an empty stomach",
-          "kind": "phrase",
-          "band": "stretch"
-        }
-      ],
-      "spares": [
-        {
-          "text": "ointment",
-          "kind": "word"
-        },
-        {
-          "text": "dissolve",
-          "kind": "word"
-        },
-        {
-          "text": "over the counter",
-          "kind": "phrase"
-        },
-        {
-          "text": "drowsy",
-          "kind": "word"
-        },
-        {
-          "text": "capsule",
           "kind": "word"
         }
       ]
@@ -2552,165 +2562,170 @@
       ]
     },
     {
-      "title": "Rooms and furniture",
-      "situation": "When you describe your home, its rooms and the things in them.",
+      "title": "Talking about your job",
+      "situation": "When someone asks what you do and you chat about your work and colleagues.",
       "items": [
         {
-          "text": "stairs",
+          "text": "boss",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "furniture",
+          "text": "manager",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "upstairs",
+          "text": "meeting",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "lamp",
+          "text": "earn",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "downstairs",
+          "text": "experience",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "sofa",
+          "text": "skill",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "fridge",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "armchair",
+          "text": "career",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "mirror",
+          "text": "task",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "cupboard",
+          "text": "factory",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "wardrobe",
+          "text": "department",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "carpet",
+          "text": "employee",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "curtain",
+          "text": "colleague",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "sink",
+          "text": "client",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "pillow",
+          "text": "workplace",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "blanket",
+          "text": "salary",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "drawer",
+          "text": "full-time",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "front door",
+          "text": "part-time",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "on the top floor",
+          "text": "I work as...",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "hang a picture",
+          "text": "I work for...",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "take a day off",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "turn off",
-          "kind": "phrasal_verb",
+          "text": "work from home",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "switch on",
-          "kind": "phrasal_verb",
-          "band": "at_level"
-        },
-        {
-          "text": "ground floor",
+          "text": "shift",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "ceiling",
+          "text": "responsible",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "balcony",
+          "text": "unemployed",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "bedside table",
+          "text": "promotion",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "spare room",
+          "text": "self-employed",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "be in charge of",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "work overtime",
           "kind": "collocation",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "cushion",
+          "text": "freelance",
           "kind": "word"
         },
         {
-          "text": "rug",
+          "text": "workload",
           "kind": "word"
         },
         {
-          "text": "basement",
+          "text": "resign",
           "kind": "word"
         },
         {
-          "text": "attic",
-          "kind": "word"
+          "text": "be made redundant",
+          "kind": "phrase"
         },
         {
-          "text": "storage space",
-          "kind": "collocation"
+          "text": "recruit",
+          "kind": "word"
         }
       ]
     },
@@ -2873,165 +2888,165 @@
       ]
     },
     {
-      "title": "Free time and hobbies",
-      "situation": "When you talk about what you enjoy doing in the evenings and at weekends.",
+      "title": "Rooms and furniture",
+      "situation": "When you describe your home, its rooms and the things in them.",
       "items": [
         {
-          "text": "hobby",
+          "text": "stairs",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "enjoy",
+          "text": "furniture",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "paint",
+          "text": "upstairs",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "draw",
+          "text": "lamp",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "dance",
+          "text": "downstairs",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "club",
+          "text": "sofa",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "gardening",
+          "text": "fridge",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "armchair",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "magazine",
+          "text": "mirror",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "collect",
+          "text": "cupboard",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "novel",
+          "text": "wardrobe",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "fishing",
+          "text": "carpet",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "camping",
+          "text": "curtain",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "puzzle",
+          "text": "sink",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "chess",
+          "text": "pillow",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "have fun",
+          "text": "blanket",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "drawer",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "front door",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "on the top floor",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "hang a picture",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "go for a walk",
+          "text": "turn off",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "switch on",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "ground floor",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "ceiling",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "balcony",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "bedside table",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "spare room",
           "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "in my free time",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "I'm interested in...",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "board game",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "hang out",
-          "kind": "phrasal_verb",
-          "band": "stretch"
-        },
-        {
-          "text": "photography",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "creative",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "outdoors",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "hiking",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "leisure",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "be keen on",
-          "kind": "phrase",
-          "band": "stretch"
-        },
-        {
-          "text": "take up",
-          "kind": "phrasal_verb",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "knitting",
+          "text": "radiator",
           "kind": "word"
         },
         {
-          "text": "pottery",
+          "text": "windowsill",
           "kind": "word"
         },
         {
-          "text": "pastime",
+          "text": "basement",
           "kind": "word"
         },
         {
-          "text": "volunteer",
+          "text": "attic",
           "kind": "word"
         },
         {
-          "text": "unwind",
-          "kind": "word"
+          "text": "storage space",
+          "kind": "collocation"
         }
       ]
     },
@@ -4039,169 +4054,159 @@
       ]
     },
     {
-      "title": "Parties and celebrations",
-      "situation": "When you celebrate birthdays, weddings and holidays, and give presents and good wishes.",
+      "title": "At the pharmacy",
+      "situation": "When you buy medicine and ask how and when to take it.",
       "items": [
         {
-          "text": "present",
+          "text": "medicine",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "wedding",
+          "text": "drug",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "card",
+          "text": "pharmacy",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "gift",
+          "text": "pill",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "special",
+          "text": "cut",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "good luck",
-          "kind": "phrase",
+          "text": "cream",
+          "kind": "word",
           "band": "easy"
         },
         {
-          "text": "happy New Year",
-          "kind": "phrase",
-          "band": "easy"
-        },
-        {
-          "text": "balloon",
+          "text": "tablet",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "celebrate",
+          "text": "tissue",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "candle",
+          "text": "plaster",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "decorate",
+          "text": "bandage",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "wish",
+          "text": "prescription",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "festival",
+          "text": "painkiller",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "tradition",
+          "text": "instructions",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "bride",
+          "text": "cough medicine",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "ceremony",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "anniversary",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "fireworks",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "congratulations",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "surprise party",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "public holiday",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "wrap a present",
+          "text": "take medicine",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "best wishes",
+          "text": "twice a day",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "occasion",
+          "text": "do you have anything for...?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "how often should I take it?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "dose",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "groom",
+          "text": "swallow",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "toast",
+          "text": "sunburn",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "blow out the candles",
+          "text": "antibiotics",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "pharmacist",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "side effect",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "insect bite",
           "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "throw a party",
-          "kind": "collocation",
+          "text": "before meals",
+          "kind": "phrase",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "bridesmaid",
+          "text": "ointment",
           "kind": "word"
         },
         {
-          "text": "bouquet",
+          "text": "over the counter",
+          "kind": "phrase"
+        },
+        {
+          "text": "drowsy",
           "kind": "word"
         },
         {
-          "text": "propose a toast",
-          "kind": "collocation"
-        },
-        {
-          "text": "best man",
+          "text": "antiseptic",
           "kind": "word"
         },
         {
-          "text": "festive",
+          "text": "hay fever",
           "kind": "word"
         }
       ]
@@ -4375,169 +4380,169 @@
       ]
     },
     {
-      "title": "Online shopping and deliveries",
-      "situation": "When you order something online, follow the delivery and collect a parcel.",
+      "title": "Parties and celebrations",
+      "situation": "When you celebrate birthdays, weddings and holidays, and give presents and good wishes.",
       "items": [
         {
-          "text": "address",
+          "text": "present",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "item",
+          "text": "wedding",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "product",
+          "text": "card",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "website",
+          "text": "gift",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "seller",
+          "text": "special",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "delivery",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "parcel",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "deliver",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "receive",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "brand",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "compare",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "track",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "postcode",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "description",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "size guide",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "collection point",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "in stock",
+          "text": "good luck",
           "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "happy New Year",
+          "kind": "phrase",
+          "band": "easy"
+        },
+        {
+          "text": "balloon",
+          "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "pick up",
-          "kind": "phrasal_verb",
+          "text": "celebrate",
+          "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "free delivery",
+          "text": "candle",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "decorate",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wish",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "festival",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "tradition",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bride",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "ceremony",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "anniversary",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "fireworks",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "congratulations",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "surprise party",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "public holiday",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "wrap a present",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "place an order",
+          "text": "best wishes",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "occasion",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "groom",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "toast",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "blow out the candles",
           "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "add to basket",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "purchase",
-          "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "shipping",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "courier",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "rating",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "out of stock",
-          "kind": "phrase",
-          "band": "stretch"
-        },
-        {
-          "text": "order number",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "on its way",
-          "kind": "phrase",
+          "text": "throw a party",
+          "kind": "collocation",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "dispatch",
+          "text": "bridesmaid",
           "kind": "word"
         },
         {
-          "text": "tracking number",
+          "text": "bouquet",
           "kind": "word"
         },
         {
-          "text": "doorstep",
+          "text": "honeymoon",
           "kind": "word"
         },
         {
-          "text": "estimated delivery",
-          "kind": "collocation"
+          "text": "best man",
+          "kind": "word"
         },
         {
-          "text": "parcel locker",
+          "text": "festive",
           "kind": "word"
         }
       ]
@@ -4711,165 +4716,170 @@
       ]
     },
     {
-      "title": "At the airport",
-      "situation": "When you check in, go through security, find your gate and get on the plane.",
+      "title": "Online shopping and deliveries",
+      "situation": "When you order something online, follow the delivery and collect a parcel.",
       "items": [
         {
-          "text": "passport",
+          "text": "address",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "gate",
+          "text": "item",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "fly",
+          "text": "product",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "airline",
+          "text": "website",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "luggage",
+          "text": "seller",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "suitcase",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "security",
+          "text": "delivery",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "departure",
+          "text": "parcel",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "arrival",
+          "text": "deliver",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "terminal",
+          "text": "receive",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "land",
+          "text": "brand",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "board",
+          "text": "compare",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "customs",
+          "text": "track",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "crew",
+          "text": "postcode",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "check in",
+          "text": "description",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "size guide",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "collection point",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "in stock",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "pick up",
           "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
-          "text": "boarding pass",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "hand luggage",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "window seat",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "passport control",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "miss a flight",
+          "text": "free delivery",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "collect your luggage",
+          "text": "place an order",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "duty-free",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "announcement",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "cabin",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "aisle seat",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "go through security",
+          "text": "order online",
           "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "purchase",
+          "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "fasten your seat belt",
+          "text": "shipping",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "courier",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "rating",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "out of stock",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "order number",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "on its way",
           "kind": "phrase",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "departure lounge",
+          "text": "dispatch",
           "kind": "word"
         },
         {
-          "text": "declare",
+          "text": "tracking number",
           "kind": "word"
         },
         {
-          "text": "stopover",
+          "text": "doorstep",
           "kind": "word"
         },
         {
-          "text": "turbulence",
-          "kind": "word"
-        },
-        {
-          "text": "excess baggage",
+          "text": "estimated delivery",
           "kind": "collocation"
+        },
+        {
+          "text": "parcel locker",
+          "kind": "word"
         }
       ]
     },
@@ -5195,169 +5205,164 @@
       ]
     },
     {
-      "title": "Talking about your job",
-      "situation": "When someone asks what you do and you chat about your work and colleagues.",
+      "title": "At the airport",
+      "situation": "When you fly: dropping your bags, going through security and boarding the plane.",
       "items": [
         {
-          "text": "boss",
+          "text": "fly",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "manager",
+          "text": "passport",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "meeting",
+          "text": "pilot",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "earn",
+          "text": "airline",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "experience",
+          "text": "suitcase",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "skill",
+          "text": "gate",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "career",
+          "text": "luggage",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "task",
+          "text": "arrival",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "factory",
+          "text": "departure",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "department",
+          "text": "security",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "employee",
+          "text": "terminal",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "colleague",
+          "text": "board",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "client",
+          "text": "land",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "workplace",
+          "text": "customs",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "salary",
+          "text": "boarding pass",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "full-time",
+          "text": "hand luggage",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "part-time",
+          "text": "passport control",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "I work as...",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "I work for...",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "take a day off",
+          "text": "window seat",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "work from home",
+          "text": "miss the plane",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "shift",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "responsible",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "unemployed",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "promotion",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "self-employed",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "be in charge of",
-          "kind": "phrase",
-          "band": "stretch"
-        },
-        {
-          "text": "work overtime",
+          "text": "go through security",
           "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "on board",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "announcement",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "crew",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "seat belt",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "duty-free",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "final call",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "anything to declare?",
+          "kind": "phrase",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "freelance",
+          "text": "baggage reclaim",
           "kind": "word"
         },
         {
-          "text": "workload",
+          "text": "stopover",
           "kind": "word"
         },
         {
-          "text": "resign",
+          "text": "turbulence",
           "kind": "word"
         },
         {
-          "text": "be made redundant",
-          "kind": "phrase"
+          "text": "jet lag",
+          "kind": "word"
         },
         {
-          "text": "recruit",
+          "text": "long-haul",
           "kind": "word"
         }
       ]
@@ -5540,11 +5545,6 @@
           "band": "easy"
         },
         {
-          "text": "expensive",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
           "text": "bank account",
           "kind": "word",
           "band": "easy"
@@ -5611,6 +5611,11 @@
         },
         {
           "text": "debit card",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "online banking",
           "kind": "word",
           "band": "at_level"
         },
@@ -5699,6 +5704,169 @@
       ]
     },
     {
+      "title": "Renting a home",
+      "situation": "When you look for a place to live, talk to a landlord and move in or out.",
+      "items": [
+        {
+          "text": "rent",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "owner",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "area",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "space",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "modern",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "central",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "apartment",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "landlord",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "contract",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "monthly",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "property",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "electricity",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "location",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "advertisement",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "bright",
+          "kind": "word",
+          "band": "at_level"
+        },
+        {
+          "text": "move in",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "move out",
+          "kind": "phrasal_verb",
+          "band": "at_level"
+        },
+        {
+          "text": "pay the rent",
+          "kind": "collocation",
+          "band": "at_level"
+        },
+        {
+          "text": "per month",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "how much is the rent?",
+          "kind": "phrase",
+          "band": "at_level"
+        },
+        {
+          "text": "tenant",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "deposit",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "flatmate",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "furnished",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "agency",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "spacious",
+          "kind": "word",
+          "band": "stretch"
+        },
+        {
+          "text": "sign a contract",
+          "kind": "collocation",
+          "band": "stretch"
+        }
+      ],
+      "spares": [
+        {
+          "text": "lease",
+          "kind": "word"
+        },
+        {
+          "text": "utilities",
+          "kind": "word"
+        },
+        {
+          "text": "give notice",
+          "kind": "collocation"
+        },
+        {
+          "text": "viewing",
+          "kind": "word"
+        },
+        {
+          "text": "sublet",
+          "kind": "word"
+        }
+      ]
+    },
+    {
       "title": "Repairs at home",
       "situation": "When something at home breaks or stops working and you need to explain it and get it fixed.",
       "items": [
@@ -5739,11 +5907,6 @@
         },
         {
           "text": "lock",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "flush",
           "kind": "word",
           "band": "at_level"
         },
@@ -5801,6 +5964,11 @@
           "text": "come off",
           "kind": "phrasal_verb",
           "band": "at_level"
+        },
+        {
+          "text": "flush",
+          "kind": "word",
+          "band": "stretch"
         },
         {
           "text": "leak",
@@ -5863,164 +6031,6 @@
         {
           "text": "maintenance",
           "kind": "word"
-        }
-      ]
-    },
-    {
-      "title": "Renting a flat",
-      "situation": "When you look for a place to live, talk to a landlord and move in.",
-      "items": [
-        {
-          "text": "flat",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "rent",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "area",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "space",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "building",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "modern",
-          "kind": "word",
-          "band": "easy"
-        },
-        {
-          "text": "owner",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "monthly",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "location",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "central",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "electricity",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "landlord",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "deposit",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "advertisement",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "flatmate",
-          "kind": "word",
-          "band": "at_level"
-        },
-        {
-          "text": "move in",
-          "kind": "phrasal_verb",
-          "band": "at_level"
-        },
-        {
-          "text": "move out",
-          "kind": "phrasal_verb",
-          "band": "at_level"
-        },
-        {
-          "text": "share a flat",
-          "kind": "collocation",
-          "band": "at_level"
-        },
-        {
-          "text": "tenant",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "furnished",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "viewing",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "neighbourhood",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "estate agent",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "block of flats",
-          "kind": "collocation",
-          "band": "stretch"
-        },
-        {
-          "text": "sign a contract",
-          "kind": "collocation",
-          "band": "stretch"
-        },
-        {
-          "text": "are bills included?",
-          "kind": "phrase",
-          "band": "stretch"
-        }
-      ],
-      "spares": [
-        {
-          "text": "lease",
-          "kind": "word"
-        },
-        {
-          "text": "utilities",
-          "kind": "word"
-        },
-        {
-          "text": "spacious",
-          "kind": "word"
-        },
-        {
-          "text": "give notice",
-          "kind": "collocation"
-        },
-        {
-          "text": "tenancy agreement",
-          "kind": "collocation"
         }
       ]
     },
@@ -6188,164 +6198,164 @@
       ]
     },
     {
-      "title": "Giving your opinion",
-      "situation": "When you say what you think, agree or disagree politely, and give reasons.",
+      "title": "Hobbies and free time",
+      "situation": "When you talk about what you enjoy doing and ask others about their interests.",
       "items": [
         {
-          "text": "believe",
+          "text": "fun",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "perhaps",
+          "text": "enjoy",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "opinion",
+          "text": "hobby",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "I think so",
-          "kind": "phrase",
+          "text": "favourite",
+          "kind": "word",
           "band": "easy"
         },
         {
-          "text": "I'm not sure",
-          "kind": "phrase",
+          "text": "paint",
+          "kind": "word",
           "band": "easy"
         },
         {
-          "text": "exactly",
+          "text": "draw",
+          "kind": "word",
+          "band": "easy"
+        },
+        {
+          "text": "collect",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "seem",
+          "text": "fishing",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "guess",
+          "text": "camping",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "prefer",
+          "text": "cycling",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "actually",
+          "text": "gardening",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "especially",
+          "text": "chess",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "suppose",
+          "text": "guitar",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "obviously",
+          "text": "magazine",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "disagree",
-          "kind": "word",
+          "text": "have fun",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "doubt",
-          "kind": "word",
+          "text": "go for a walk",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "personally",
-          "kind": "word",
+          "text": "join a club",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "it depends",
+          "text": "in my free time",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "in my opinion",
+          "text": "be interested in",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "that's a good point",
-          "kind": "phrase",
-          "band": "at_level"
-        },
-        {
-          "text": "however",
+          "text": "hiking",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "argument",
+          "text": "photography",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "advantage",
+          "text": "instrument",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "disadvantage",
+          "text": "creative",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "convince",
+          "text": "spare time",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "to be honest",
-          "kind": "phrase",
+          "text": "take up",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
-          "text": "I see what you mean",
+          "text": "be keen on",
           "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "on the other hand",
+          "text": "be into something",
           "kind": "phrase",
           "band": "stretch"
         }
       ],
       "spares": [
         {
-          "text": "as far as I'm concerned",
-          "kind": "phrase"
-        },
-        {
-          "text": "I couldn't agree more",
-          "kind": "phrase"
-        },
-        {
-          "text": "controversial",
+          "text": "pastime",
           "kind": "word"
         },
         {
-          "text": "frankly",
+          "text": "knitting",
           "kind": "word"
         },
         {
-          "text": "nevertheless",
+          "text": "leisure",
+          "kind": "word"
+        },
+        {
+          "text": "amateur",
+          "kind": "word"
+        },
+        {
+          "text": "craft",
           "kind": "word"
         }
       ]
@@ -6380,7 +6390,7 @@
           "band": "easy"
         },
         {
-          "text": "petrol",
+          "text": "parking ticket",
           "kind": "word",
           "band": "at_level"
         },
@@ -6405,8 +6415,8 @@
           "band": "at_level"
         },
         {
-          "text": "motorway",
-          "kind": "word",
+          "text": "main road",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -6415,7 +6425,7 @@
           "band": "at_level"
         },
         {
-          "text": "car park",
+          "text": "road sign",
           "kind": "word",
           "band": "at_level"
         },
@@ -6425,7 +6435,7 @@
           "band": "at_level"
         },
         {
-          "text": "petrol station",
+          "text": "steering wheel",
           "kind": "word",
           "band": "at_level"
         },
@@ -6470,7 +6480,7 @@
           "band": "stretch"
         },
         {
-          "text": "overtake",
+          "text": "headlights",
           "kind": "word",
           "band": "stretch"
         },
@@ -6497,7 +6507,7 @@
       ],
       "spares": [
         {
-          "text": "windscreen",
+          "text": "detour",
           "kind": "word"
         },
         {
@@ -6792,7 +6802,7 @@
         },
         {
           "text": "apply for",
-          "kind": "collocation",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -6993,9 +7003,9 @@
       "claude-fable-5-2",
       "gpt-6.2-astra"
     ],
-    "score": 84,
-    "rounds": 3,
+    "score": 85,
+    "rounds": 1,
     "passed": false,
-    "notes": "The template is solid: 44 relevant, well-ordered situations with natural items, no cross-deck duplicates and no offensive content. The automatic check on deck 36 is fixed by relabelling 'ATM' as easy, and 'cost of living' moves to the spares as above B1. The other must fixes remove the most basic topic words (menu, vegetable, mobile phone, museum) and correct compound nouns tagged as collocations, with phrases added where a deck would otherwise drop below five chunks. Claims that 'give someone… | claude-fable-5-2 (87): Strong template: 44 well-ordered, relevant situations, natural phrases, correct spelling and item form, no offensive content and no true cross-deck duplicates. The main weakness is level fit at the easy end: many decks open with A1 words the learner surely knows (menu, map, vegetable, mobile phone, museum, sugar, usually), against the rule to leave out the most basic topic words. Secondary problems are slots wasted on repeated bases inside a deck (delivery, luggage, park,… | gpt-6.2-astra (81): The skeleton is viable: 44 distinct situations, all with use lines, 20–30 main items and five spares. The first deck is immediately usable. No clear repeated headword requiring deletion across decks, spelling error or offensive entry stands out. Shared components such as 'check out' versus 'checkout', and related but distinct entries such as 'deliver' and 'delivery', are not grounds for deletion. The main publication problem is banding: the easy slots often repeat the first… | 1 repair of code-check problems after the last judging. | After the last judging its 15 \"must\" fixes were made; the result was not judged again. | 1 repair of code-check problems after the last judging."
+    "notes": "This is a sound template: 44 relevant decks, correct item and spare counts, natural phrases, and no duplicates or offensive items. The must fixes are the A1 words and mislabelled bands in deck 13, 'expensive' in deck 36, 'key' in deck 37, and a third British-only item in deck 41. The should fixes add missing core items ('check in', taxi language, a polite refusal), restore two dictionary forms, correct some band and kind labels, and move the hobbies deck earlier. I dropped the examiners' many r… | claude-fable-5-2 (88): This is a solid template that needs small fixes only. It has 44 decks, every deck has 20–30 items and exactly 5 spares, the bands are in order, and I found no exact duplicate across decks and nothing offensive.\n\nThe main weaknesses are:\n- **Too-easy items:** several decks carry A1 words as easy items. Deck 13 is the worst ('street', 'near', 'far', 'map'); 'expensive' (36) and 'key' (37) are the other clear cases, with milder ones in decks 12, 21, 22, 25, 26, 32, 35, 40 an… | gpt-6.2-astra (82): The skeleton is usable: 44 relevant situations, a practical first deck, in-range main-list lengths and five spares throughout. Its main weakness is grading, not spelling or subject coverage. Too many first-course items occupy supposed acquisition slots, transparent expressions sometimes sit above substantially harder words, and some spares would work better in the main list. Directions, rooms, hobbies and life events need the most rebalancing. Some stated needs also lack the… | After the last judging its 5 \"must\" fixes were made; the result was not judged again."
   }
 }
