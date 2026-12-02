@@ -1,0 +1,40 @@
+# Delete account for a guest (Profile → Account, #124): one question, then the plan, the words and the progress go
+# (the server first) and the app starts again at the first intro card as a new guest. Local stack, stand-in AI.
+appId: com.dailydoses.lockwords
+tags:
+  - profile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: delete-account
+- runFlow: ../subflows/finish-onboarding.yaml
+- extendedWaitUntil:
+    visible:
+      id: "dev-user-id"
+    timeout: 20000
+- copyTextFrom:
+    id: "dev-user-id"
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Delete account"
+    direction: DOWN
+- tapOn: "Delete account"
+- assertVisible: "Delete account\\?"
+- assertVisible: "This removes your plan, your words and your progress.*"
+# Cancel keeps everything
+- tapOn: "Cancel"
+- assertVisible: "Delete account"
+- tapOn: "Delete account"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "I.m Kai,.*"
+    timeout: 30000
+# A restart: still a fresh start, not the old learner
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "I.m Kai,.*"
+    timeout: 15000
+- assertNotVisible: ${maestro.copiedText}
+- stopRecording
