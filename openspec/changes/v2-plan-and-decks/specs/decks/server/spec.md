@@ -47,3 +47,14 @@ The server SHALL keep the deck in use and the next two decks ready, and no more.
 #### Scenario: A skeleton deck
 - **WHEN** the learner opens a deck that is not prepared
 - **THEN** every word has `cardReady: false` and its card answers `409`
+
+### Requirement: The plan in the learner's own language
+The plan's `sentence` SHALL be in the app language of the learner: their own language when the app is in it, the learned language otherwise. Every `plan` and `own` deck SHALL carry `titleTranslation`, its name in the learner's own language. Missing ones SHALL be made the next time the plan is read, without making the answer wait.
+
+#### Scenario: A beginner reads the plan
+- **WHEN** a Beginner who speaks Spanish and learns English reads their plan
+- **THEN** the sentence is in Spanish and every plan deck has a Spanish `titleTranslation`
+
+#### Scenario: A plan made before this rule
+- **WHEN** a plan whose decks have no `titleTranslation` is read
+- **THEN** the answer comes at once, and a later read has the translations

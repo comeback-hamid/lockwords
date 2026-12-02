@@ -1,6 +1,6 @@
 {
-  "id": "29f4e328-ac3a-480c-b0af-d86f9d113732",
-  "prevId": "f3a56256-90da-4bc8-8871-e2013b4f249c",
+  "id": "0b9a09ba-626a-4028-9e48-0bf936144779",
+  "prevId": "bab27667-eb44-42a6-8639-14b933d79ddc",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -831,6 +831,18 @@
           "notNull": true,
           "default": "''"
         },
+        "sentence_native": {
+          "name": "sentence_native",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "texts_tried_at": {
+          "name": "texts_tried_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1139,18 +1151,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
-        },
-        "last_check_card_id": {
-          "name": "last_check_card_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_check_at": {
-          "name": "last_check_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},

@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
+import { shownTitle } from '@/i18n/app-language';
 
 // "1,000": the same grouping in every phone language, as in Figma.
 const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -53,9 +54,9 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
           <View style={styles.deckText}>
             <Text style={[type.labelTag, styles.green]}>{t('onboarding.plan.firstDeck')}</Text>
             <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={2}>
-              {deck.title}
+              {shownTitle(deck)}
             </LangText>
-            {showTranslation && deck.titleTranslation && deck.titleTranslation !== deck.title ? (
+            {showTranslation && deck.titleTranslation && deck.titleTranslation !== shownTitle(deck) ? (
               <LangText style={[type.caption, styles.muted]} numberOfLines={1}>
                 {deck.titleTranslation}
               </LangText>
