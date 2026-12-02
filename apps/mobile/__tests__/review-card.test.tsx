@@ -31,7 +31,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetReviewRules();
   resetSaves();
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30], gotItBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue(saved());
   setRound(three);
 });
@@ -127,11 +127,11 @@ describe('swipe', () => {
     let answer!: (r: SwipeResult) => void;
     mockApi.swipeCard.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     // No waiting: the save is still open.
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
     expect(screen.getByText('2 words left')).toBeOnTheScreen();
-    expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'easy');
+    expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'got_it');
     await act(async () => answer(saved()));
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
   });
@@ -140,7 +140,7 @@ describe('swipe', () => {
     const answers: ((r: SwipeResult) => void)[] = [];
     mockApi.swipeCard.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
     expect(screen.getByText('pedir')).toBeOnTheScreen();
     expect(mockApi.swipeCard).toHaveBeenCalledTimes(1); // the second waits for the first
@@ -152,30 +152,30 @@ describe('swipe', () => {
   test('the labels are on the card from the start: EASY with the server’s days, HARD, KNOW IT', async () => {
     await render(<RoundScreen />);
     await waitFor(() => expect(screen.getByText('BACK IN 3 DAYS', hidden)).toBeTruthy());
-    expect(screen.getByTestId('stamp-easy', hidden)).toHaveTextContent(/EASY/);
+    expect(screen.getByTestId('stamp-got-it', hidden)).toHaveTextContent(/GOT IT/);
     expect(screen.getByTestId('stamp-hard', hidden)).toHaveTextContent(/HARD/);
     expect(screen.getByText('GOES TO YOUR LOCK SCREEN', hidden)).toBeTruthy();
-    expect(screen.getByTestId('stamp-known', hidden)).toHaveTextContent(/KNOW IT/);
-    expect(screen.getByText('WON’T SHOW AGAIN', hidden)).toBeTruthy();
+    expect(screen.getByTestId('stamp-too-easy', hidden)).toHaveTextContent(/TOO EASY/);
+    expect(screen.getByText('A HARDER WORD COMES', hidden)).toBeTruthy();
     // A screen reader does not read them: they are a picture of the swipe.
     expect(screen.queryByText('GOES TO YOUR LOCK SCREEN')).toBeNull();
   });
 
   test('the days on the EASY label follow the card’s level; one day is singular', async () => {
-    mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [1, 3, 7, 14, 30, 30], gotItBackInDays: [1, 3, 7, 14, 30, 30] });
+    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [1, 3, 7, 14, 30, 30], easyBackInDays: [1, 3, 7, 14, 30, 30] });
     setRound([card(1, 'la propina', { stage: 0 }), card(2, 'la cuenta', { stage: 3 })]);
     await render(<RoundScreen />);
     await waitFor(() => expect(screen.getByText('BACK IN 1 DAY', hidden)).toBeTruthy());
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.getByText('BACK IN 14 DAYS', hidden)).toBeTruthy();
   });
 
   test('the server’s numbers could not be loaded: EASY has no line under it, the round still works', async () => {
     mockApi.fetchReviewRules.mockRejectedValue(new Error('down'));
     await render(<RoundScreen />);
-    expect(screen.getByTestId('stamp-easy', hidden)).toHaveTextContent('EASY');
+    expect(screen.getByTestId('stamp-got-it', hidden)).toHaveTextContent('GOT IT');
     expect(screen.queryByText(/BACK IN/, hidden)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
   });
 });
@@ -184,7 +184,7 @@ describe('saving fails', () => {
   test('one failed try is tried again quietly', async () => {
     mockApi.swipeCard.mockRejectedValueOnce(new Error('blip')).mockResolvedValue(saved());
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(mockApi.swipeCard).toHaveBeenCalledTimes(2));
     expect(screen.queryByText('Could not save. Try again.')).toBeNull();
     expect(screen.getByText('2 words left')).toBeOnTheScreen();
@@ -193,7 +193,7 @@ describe('saving fails', () => {
   test('still failing: the card comes back as the next card, with a message; nothing is lost', async () => {
     mockApi.swipeCard.mockRejectedValue(new Error('offline'));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.getByText('la cuenta')).toBeOnTheScreen(); // moved on at once
     await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
     expect(screen.getByText('la propina')).toBeOnTheScreen();
@@ -202,7 +202,7 @@ describe('saving fails', () => {
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     // The next good swipe clears the message.
     mockApi.swipeCard.mockResolvedValue(saved());
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.queryByText('Could not save. Try again.')).toBeNull();
   });
 
@@ -211,7 +211,7 @@ describe('saving fails', () => {
     setRound([card(1, 'la propina')]);
     mockApi.swipeCard.mockRejectedValue(new Error('offline'));
     await render(<RoundScreen inTab onDone={onDone} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
     expect(screen.getByText('la propina')).toBeOnTheScreen();
     expect(onDone).not.toHaveBeenCalled();
@@ -222,7 +222,7 @@ describe('saving fails', () => {
     mockApi.swipeCard.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     mockApi.undoSwipe.mockResolvedValue(three[0]!);
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(mockApi.undoSwipe).not.toHaveBeenCalled();
     await act(async () => answer(saved()));
