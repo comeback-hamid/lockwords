@@ -6,7 +6,7 @@ import { api } from '@/auth/boot';
 import { firstDeck, PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
 import { markOnboardingFinished } from '@/onboarding/finished';
-import { startFirstRound } from '@/onboarding/first-round';
+import { startFirstRound } from '@/review/first-round';
 import { chatBody, isSkip, nextBuiltIn, optionLabel, withBuiltInAnswer } from '@/onboarding/kai-questions';
 import { ENGLISH_SCRIPT, kaiStateFor, makeScript } from '@/onboarding/kai-script';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
@@ -19,7 +19,7 @@ jest.mock('@/auth/boot', () => ({
   api: { saveChat: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchPlan: jest.fn(), fetchKaiScript: jest.fn(), fetchKaiChat: jest.fn(), setKaiTranslation: jest.fn() },
 }));
 jest.mock('@/onboarding/finished', () => ({ markOnboardingFinished: jest.fn(async () => {}) }));
-jest.mock('@/onboarding/first-round', () => ({ startFirstRound: jest.fn(async () => true) }));
+jest.mock('@/review/first-round', () => ({ startFirstRound: jest.fn(async () => true) }));
 jest.mock('@/onboarding/kai-questions', () => ({ ...jest.requireActual('@/onboarding/kai-questions'), PLAN_POLL_MS: 1 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 

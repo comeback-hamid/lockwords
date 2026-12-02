@@ -1,5 +1,7 @@
 import createClient from 'openapi-fetch';
 
+import type { CheckResult, ReviewHome, Round } from '@/review/types';
+
 import type { components, paths } from './schema';
 
 export type Me = components['schemas']['Me'];
@@ -23,7 +25,8 @@ export type UseItResult = components['schemas']['UseItResult'];
 export type KaiReply = components['schemas']['KaiReply'];
 export type KaiStep = components['schemas']['KaiReplyRequest']['step'];
 export type HardWord = components['schemas']['HardWords']['words'][number];
-export type Direction = 'easy' | 'hard' | 'known';
+// V2 swipe names: right = Got it, left = Hard, up = Too easy.
+export type Direction = 'got_it' | 'hard' | 'too_easy';
 export type KaiChat = components['schemas']['KaiChat'];
 export type KaiMessage = components['schemas']['KaiMessage'];
 export type KaiTurn = components['schemas']['KaiTurn'];
@@ -149,7 +152,31 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // `first`: the word tapped on the widget. It comes first; `lookOnly` on it = not due today, so it cannot be swiped.
     async fetchRound(deckId?: string, first?: string): Promise<ReviewCard[]> {
       const query = { ...(deckId ? { deckId } : {}), ...(first ? { first } : {}) };
-      return unwrap(await client.GET('/v1/review', deckId || first ? { params: { query } } : {})).cards;
+      const round = unwrap(await client.GET('/v1/review', deckId || first ? { params: { query } } : {}));
+      // This reader wants the words only: the card items, without the quick checks.
+      return round.items.flatMap((i) => (i.kind === 'card' ? [i.card] : []));
+    },
+    // V2 review (docs/v2/contract.md, section 5).
+    // Today's round as a list of items: word cards and quick checks.
+    async fetchRoundItems(): Promise<Round> {
+      return unwrap(await client.GET('/v1/review', {}));
+    },
+    // What waits today: two numbers, the deck the new words come from, and whether the widget card shows.
+    async fetchReviewHome(): Promise<ReviewHome> {
+      return unwrap(await client.GET('/v1/review/home'));
+    },
+    // A quick-check answer. `choice` null = skipped.
+    async answerCheck(id: string, choice: number | null): Promise<CheckResult> {
+      return unwrap(await client.POST('/v1/checks/{id}/answer', { params: { path: { id } }, body: { choice } }));
+    },
+    // "Learn 5 more words": a round with more new words.
+    async learnMore(count: 5): Promise<Round> {
+      return unwrap(await client.POST('/v1/review/more', { body: { count } }));
+    },
+    // The widget setup card on Review home stays closed.
+    async closeWidgetCard(): Promise<void> {
+      const { response } = await client.POST('/v1/widget-card/close');
+      if (!response.ok) throw new Error('request failed');
     },
     // The hard words for the widget, one per 30-minute slot. The server decides the words, the order and the looks.
     async fetchWidgetPlan(): Promise<WidgetPlan> {
@@ -167,6 +194,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return unwrap(await client.GET('/v1/review/rules'));
     },
     // Takes back the last swipe of today. Throws when there is none.
+    // It also takes back a quick-check answer: the answer then names that check's word as `card`.
     async undoSwipe(): Promise<ReviewCard> {
       return unwrap(await client.POST('/v1/review/undo')).card;
     },

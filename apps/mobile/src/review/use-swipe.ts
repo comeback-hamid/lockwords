@@ -5,10 +5,10 @@ import { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming, type 
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Direction } from '@/api/client';
-import { flyTarget, labelStrength, swipeDirection } from '@/review/swipe';
+import { allowedMove, flyTarget, labelStrength, swipeDirection } from '@/review/swipe';
 import { card as cardTokens } from '@/theme/theme';
 
-const GONE = { easy: 1, hard: 2, known: 3 } as const;
+const GONE = { got_it: 1, hard: 2, too_easy: 3 } as const;
 const BACK = { damping: 20, stiffness: 260, mass: 0.6 };
 const TILT = 8; // degrees at 200 points (Figma A5: the dragged card)
 const BUTTON_FLY_MS = 320; // from a button the card starts at rest, so it gets a little longer to show its label
@@ -16,7 +16,8 @@ const BUTTON_FLY_MS = 320; // from a button the card starts at rest, so it gets 
 // The drag of a card, all on the UI thread: the card follows the finger, and a release past the threshold sends
 // it off the screen in the same frame. `onSwipe` (React side) is told at that moment; nothing here waits for it.
 // `lead` is shared with the card underneath: how far this drag is (0..1), so it can rise as this one leaves.
-export function useSwipe({ enabled, lead, onSwipe }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void }) {
+// `only`: the one move that counts (the first-round tutorial); any other swipe goes back to its place.
+export function useSwipe({ enabled, lead, onSwipe, only = null }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null }) {
   const { width, height } = useWindowDimensions();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -70,12 +71,12 @@ export function useSwipe({ enabled, lead, onSwipe }: { enabled: boolean; lead: S
       x.set(e.translationX);
       y.set(e.translationY);
       const s = labelStrength(e.translationX, e.translationY);
-      lead.set(Math.max(s.easy, s.hard, s.known));
+      lead.set(Math.max(s.gotIt, s.hard, s.tooEasy));
     },
     onDeactivate: (e) => {
       'worklet';
       if (gone.get()) return;
-      const direction = e.canceled ? null : swipeDirection(x.get(), y.get(), e.velocityX, e.velocityY);
+      const direction = e.canceled ? null : allowedMove(swipeDirection(x.get(), y.get(), e.velocityX, e.velocityY), only);
       if (direction) {
         flyOff(direction);
         scheduleOnRN(tell, direction);
@@ -95,9 +96,14 @@ export function useSwipe({ enabled, lead, onSwipe }: { enabled: boolean; lead: S
     transform: [{ translateX: x.get() }, { translateY: y.get() }, { rotate: `${(x.get() / 200) * TILT}deg` }],
   }));
   // Each label's strength: full for the direction the card left in, else by where the finger is.
-  const easyStyle = useAnimatedStyle(() => ({ opacity: gone.get() ? (gone.get() === GONE.easy ? 1 : 0) : labelStrength(x.get(), y.get()).easy }));
+  const gotItStyle = useAnimatedStyle(() => ({ opacity: gone.get() ? (gone.get() === GONE.got_it ? 1 : 0) : labelStrength(x.get(), y.get()).gotIt }));
   const hardStyle = useAnimatedStyle(() => ({ opacity: gone.get() ? (gone.get() === GONE.hard ? 1 : 0) : labelStrength(x.get(), y.get()).hard }));
-  const knownStyle = useAnimatedStyle(() => ({ opacity: gone.get() ? (gone.get() === GONE.known ? 1 : 0) : labelStrength(x.get(), y.get()).known }));
+  const tooEasyStyle = useAnimatedStyle(() => ({ opacity: gone.get() ? (gone.get() === GONE.too_easy ? 1 : 0) : labelStrength(x.get(), y.get()).tooEasy }));
+  // One label for every direction (a quick check: SKIP).
+  const anyStyle = useAnimatedStyle(() => {
+    const s = labelStrength(x.get(), y.get());
+    return { opacity: gone.get() ? 1 : Math.max(s.gotIt, s.hard, s.tooEasy) };
+  });
 
-  return { pan, cardStyle, labelStyles: { easy: easyStyle, hard: hardStyle, known: knownStyle }, flyOff, flyFromButton: (direction: Direction) => flyOff(direction, BUTTON_FLY_MS), wasDrag };
+  return { pan, cardStyle, labelStyles: { gotIt: gotItStyle, hard: hardStyle, tooEasy: tooEasyStyle, any: anyStyle }, flyOff, flyFromButton: (direction: Direction) => flyOff(direction, BUTTON_FLY_MS), wasDrag };
 }

@@ -12,14 +12,14 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | Wave | Stream | What | Status |
 |---|---|---|---|
 | 0 | Spec | product.md, screens, contract, behavior notes, this table | ✅ |
-| 1 | A. Templates | Template agent with two judge models; 9 English templates | ⬜ |
+| 1 | A. Templates | Template agent with two judge models; 9 English templates (`apps/server/templates/`; how: `apps/server/src/templates/README.md`) | ✅ 2026-12-02 (`feature/v2-templates`; 3 of 9 passed the judges, the others scored 83 to 86 and `en-c1-c2` 78: see the PR) |
 | 1 | B1. Plan and decks | Plan tables and routes, pick and tailor a template, keep the next two decks prepared | ✅ 2026-12-02 (`feature/v2-plan`; server only; the 9 real templates come with stream A) |
 | 1 | F1. App text groundwork | Every label from one text file with keys (`apps/mobile/src/i18n/`, `t('key')`; how: `apps/mobile/CLAUDE.md`, "How to add a text") | ✅ |
 | 1 | G. Word voice | Word sound made once on the server; the speaker plays it, the phone's voice is the fallback | ✅ |
 | 2 | B2. Review rules | Got it / Hard / Too easy, words a day, quick checks | ✅ 2026-12-02 (`feature/v2-review-rules`; server only; the screens come with stream D) |
 | 2 | C. Decks and Profile | New tabs, Decks tab, deck page, Profile, log in page | ✅ 2026-12-02 (`feature/v2-decks-profile`; the log in buttons and Delete account are not wired, see `docs/tech-debt.md`) |
-| 2 | D. Review | New swipe names, quick-check cards, Review home | ⬜ |
-| 2 | E. Onboarding | Intro cards, new Kai chat, plan box, tutorial | ✅ 2026-12-02 (`feature/v2-onboarding`; the tutorial itself is stream D's) |
+| 2 | D. Review | New swipe names, quick-check cards, Review home, the first-round tutorial | ✅ 2026-12-02 (`feature/v2-review`; app only; the server side is B2) |
+| 2 | E. Onboarding | Intro cards, new Kai chat, plan box, tutorial | ✅ 2026-12-02 (`feature/v2-onboarding`) |
 | 3 | H. Kai changes the plan | The chat behind the Kai button | ⬜ |
 | 3 | F2. Translations | App text in 20 languages; on for A0 and A1 | ⬜ |
 | 3 | Join | One build on Hamid's iPhone; his changes; then full tests, Android, web | ⬜ |

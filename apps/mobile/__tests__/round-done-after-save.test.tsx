@@ -26,7 +26,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetReviewRules();
   resetSaves();
-  mockApi.fetchReviewRules.mockResolvedValue({ easyBackInDays: [3, 3, 7, 14, 30, 30], gotItBackInDays: [3, 3, 7, 14, 30, 30] });
+  mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   setRound([one]);
 });
 
@@ -35,7 +35,7 @@ test('the last swipe is still being saved: the round is not done yet; it is done
   mockApi.swipeCard.mockReturnValue(new Promise((resolve) => (answer = resolve)));
   const onDone = jest.fn();
   await render(<RoundScreen inTab onDone={onDone} />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   expect(onDone).not.toHaveBeenCalled();
   await act(async () => answer(saved));
   await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
@@ -50,7 +50,7 @@ test('the card’s place changes before the round counts the save: still not don
   await render(<RoundScreen inTab onDone={onDone} />);
   let save!: Promise<unknown>;
   await act(async () => {
-    save = saveSwipe('c1', 'easy');
+    save = saveSwipe('c1', 'got_it');
     swiped();
   });
   expect(onDone).not.toHaveBeenCalled();

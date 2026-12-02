@@ -20,11 +20,11 @@ import { useTranslation } from '@/components/chat/use-translation';
 import { useT } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { isStarter } from '@/onboarding/flow';
-import { startFirstRound } from '@/onboarding/first-round';
 import { chatBody, nextBuiltIn, optionLabel, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
 import { isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
+import { startFirstRound } from '@/review/first-round';
 import { colors, layout, space } from '@/theme/theme';
 
 type Message = { from: 'kai'; text: string; translation?: string } | { from: 'user'; text: string; tapped?: boolean } | { from: 'steps' } | { from: 'plan' };

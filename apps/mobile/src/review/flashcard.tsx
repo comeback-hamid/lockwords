@@ -33,8 +33,8 @@ type Props = {
   card: ReviewCard;
   role: CardRole;
   flipped: boolean;
-  // Days until this card comes back after Easy, from the server; null while not known.
-  easyDays: number | null;
+  // Days until this card comes back after Got it, from the server; null while not known.
+  gotItDays: number | null;
   // Set when the card leaves by a button, not by a swipe: it flies off by itself.
   sentOff?: Direction | null;
   lead: SharedValue<number>;
@@ -42,14 +42,16 @@ type Props = {
   canSwipe?: boolean; // false = a look card (the word tapped on the widget, not due today)
   onSwipe(direction: Direction): void;
   onUseIt(): void;
+  // The first-round tutorial: the one swipe that counts now. Every other swipe goes back to its place.
+  only?: Direction | null;
 };
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays, sentOff = null, lead, canSwipe = true, onFlip, onSwipe, onUseIt }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDays, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onUseIt }: Props) {
   const t = useT();
   const top = role === 'top';
-  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe });
+  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe, only });
   // A tap, unless the finger dragged the card on its way.
   const tap = (action: () => void) => () => {
     if (!wasDrag()) action();
@@ -147,7 +149,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
                     <LangText style={[type.callout, styles.muted, directionStyle(card.exampleTranslation)]}>{card.exampleTranslation}</LangText>
                   </View>
                   <View style={styles.grow} />
-                  {/* The server says when Use it is offered (from level 3, and on the first day). */}
+                  {/* "Make a sentence" (code name: Use it). The server says when it is offered. */}
                   {card.canUseIt ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.useIt')} onPress={tap(onUseIt)} style={styles.useIt}>
                       <Icon name="mic" color={colors.white} />
@@ -166,9 +168,9 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, easyDays
           {/* The swipe labels (Figma: Stamp). They are a picture of the drag: opacity follows the finger. */}
           {role === 'under' ? null : (
           <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-            <Stamp testID="stamp-easy" style={labelStyles.easy} title={t('review.stamp.easy')} note={easyDays === null ? null : t('review.stamp.easyNote', { count: easyDays })} color={colors.easy} />
+            <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={gotItDays === null ? null : t('review.stamp.gotItNote', { count: gotItDays })} color={colors.easy} />
             <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t('review.stamp.hardNote')} color={colors.hard} />
-            <Stamp testID="stamp-known" style={labelStyles.known} title={t('review.stamp.known')} note={t('review.stamp.knownNote')} color={colors.know} filled />
+            <Stamp testID="stamp-too-easy" style={labelStyles.tooEasy} title={t('review.stamp.tooEasy')} note={t('review.stamp.tooEasyNote')} color={colors.know} filled />
           </View>
           )}
         </Animated.View>
@@ -217,7 +219,7 @@ function Word({ card }: { card: ReviewCard }) {
   );
 }
 
-function Stamp({ testID, style, title, note, color, filled = false }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; filled?: boolean }) {
+export function Stamp({ testID, style, title, note, color, filled = false }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; filled?: boolean }) {
   return (
     <Animated.View testID={testID} style={[styles.stampBox, style]}>
       {/* The note sits inside the frame, on the frame's own background, so it reads on any picture (Hamid, 2026-11-24). */}

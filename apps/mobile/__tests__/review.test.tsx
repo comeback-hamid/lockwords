@@ -20,7 +20,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchRound: jest.fn(), swipeCard: jest.fn(), fetchHardWords: jest.fn(), useIt: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchRound: jest.fn(), fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), swipeCard: jest.fn(), fetchHardWords: jest.fn(), useIt: jest.fn() } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -33,6 +33,12 @@ const kaiSays = (text: string) => screen.getByLabelText(`Kai: ${text}`);
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // V2: the tab reads the round as items and Review home's two numbers. Here both follow the cards of `fetchRound`.
+  mockApi.fetchRoundItems.mockImplementation(async () => {
+    const cards = await mockApi.fetchRound();
+    return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards };
+  });
+  mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 0, widgetCardOpen: false });
   mockParams = {};
   setRound([]);
   jest.mocked(isIntroDone).mockResolvedValue(true);
@@ -45,8 +51,8 @@ describe('Review tab', () => {
     await render(<ReviewScreen />);
     expect(screen.getByText('Loading your cards…')).toBeOnTheScreen();
     await act(async () => answer(two));
-    await waitFor(() => expect(screen.getByRole('header', { name: '2 cards due today' })).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+    await waitFor(() => expect(screen.getByRole('header', { name: '2 to review' })).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
     // Changed 2026-11-20 (review-round-screens): the round opens inside the tab, so the tab bar stays (Figma A3).
     await waitFor(() => expect(screen.getByText('2 words left')).toBeOnTheScreen());
     expect(getRound().cards).toEqual(two);
@@ -55,7 +61,7 @@ describe('Review tab', () => {
   test('one card is singular', async () => {
     mockApi.fetchRound.mockResolvedValue([two[0]!]);
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('header', { name: '1 card due today' })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole('header', { name: '1 to review' })).toBeOnTheScreen());
   });
 
   // Changed 2026-11-20 (review-round-screens): the done screen is Figma A9, "All cards done".
@@ -63,7 +69,7 @@ describe('Review tab', () => {
     mockApi.fetchRound.mockResolvedValue([]);
     await render(<ReviewScreen />);
     await waitFor(() => expect(screen.getByRole('header', { name: 'All cards done' })).toBeOnTheScreen());
-    expect(screen.queryByRole('button', { name: 'Let’s start' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
   });
 
   test('error → Try again', async () => {
@@ -71,7 +77,7 @@ describe('Review tab', () => {
     await render(<ReviewScreen />);
     await waitFor(() => expect(screen.getByText('Could not load your cards.')).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(screen.getByRole('header', { name: '2 cards due today' })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole('header', { name: '2 to review' })).toBeOnTheScreen());
   });
 });
 
@@ -91,15 +97,15 @@ describe('Card round', () => {
     expect(screen.getByText('the tip')).toBeOnTheScreen();
     expect(screen.getByLabelText('Deja un 10 % de propina.')).toBeOnTheScreen();
     expect(screen.getByText('Leave a 10% tip.')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Use it' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/use-it/c1');
   });
 
   test('EASY: sends the swipe, shows the stamp, then the next card', async () => {
     mockApi.swipeCard.mockResolvedValue(swiped({}));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
-    expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'easy');
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'got_it');
     await waitFor(() => expect(screen.getByText('la cuenta')).toBeOnTheScreen());
     expect(screen.getByText('1 word left')).toBeOnTheScreen();
   });
@@ -113,8 +119,8 @@ describe('Card round', () => {
     await render(<RoundScreen />);
 
     hold();
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
-    expect(mockApi.swipeCard).toHaveBeenLastCalledWith('c1', 'easy');
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    expect(mockApi.swipeCard).toHaveBeenLastCalledWith('c1', 'got_it');
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
     await act(async () => answer(swiped({ backInDays: 3, stage: 2 })));
 
@@ -125,8 +131,8 @@ describe('Card round', () => {
     await act(async () => answer(swiped({ hard: true })));
 
     hold();
-    await fireEvent.press(screen.getByRole('button', { name: 'Know it' }));
-    await waitFor(() => expect(mockApi.swipeCard).toHaveBeenLastCalledWith('c3', 'known'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
+    await waitFor(() => expect(mockApi.swipeCard).toHaveBeenLastCalledWith('c3', 'too_easy'));
     expect(screen.getByText('pagar')).toBeOnTheScreen();
     await act(async () => answer(swiped({ known: true, backInDays: null })));
   });
@@ -134,7 +140,7 @@ describe('Card round', () => {
   test('save fails → the card stays with a message', async () => {
     mockApi.swipeCard.mockRejectedValue(new Error('offline'));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
     expect(screen.getByText('la propina')).toBeOnTheScreen();
     expect(screen.getByText('2 words left')).toBeOnTheScreen();
@@ -144,7 +150,7 @@ describe('Card round', () => {
     setRound([two[0]!]);
     mockApi.swipeCard.mockResolvedValue(swiped({}));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
   });
 
@@ -153,8 +159,8 @@ describe('Card round', () => {
     setRound([two[0]!]);
     mockApi.swipeCard.mockResolvedValue(swiped({}));
     await render(<RoundScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Easy' }));
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/intro/hard-words'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
   });
 
   test('a new card starts on its front, even when the last one was flipped (coming back from Use it)', async () => {

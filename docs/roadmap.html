@@ -62,22 +62,22 @@ a{color:var(--green-text)}
 <body><div class="wrap">
 <div class="hero">
   <div><div class="eyebrow">Lockwords · v1</div><h1>Roadmap</h1></div>
-  <div class="score"><b>69%</b><span>18 done · 2 in progress · 6 not started</span></div>
+  <div class="score"><b>77%</b><span>20 done · 2 in progress · 4 not started</span></div>
 </div>
 <section class="intro"><p class="lead">One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split). Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.</p>
 <p class="lead"><strong>Last updated: 2026-12-02 (<code>feature/v2-onboarding</code>, V2 stream E, into <code>v2</code>: onboarding leads to the plan. Four intro cards, "Pass an exam" with Which exam?, "How many new words a day?", a Kai chat with 2 to 4 questions written by the strongest model (<code>POST /v1/kai/onboarding</code>), "Making your plan" with the server's steps, the plan box and the plan pop-up, then the first round. Interests, the chat-language question, the trial reminder and the paywall are out of the flow.)</strong> <strong>v1 target launch: 2026-11-23</strong> (App Store submission + web app). <strong>v1 tabs: New words · Review · Progress.</strong> No Speak in v1 (decided 2026-11-16).</p></section>
 
 <section><h2 id="v2-a-plan-for-your-next-1-000-words-branch-v2">V2: a plan for your next 1,000 words (branch <code>v2</code>)</h2>
 <p class="lead">Decided by Hamid on 2026-12-02. How we build it, who owns what: <code>docs/v2/README.md</code>. All V2 PRs go into the branch <code>v2</code>; <code>main</code> stays the live V1 app until Hamid approves the whole V2 on his iPhone. iOS only until then.</p>
-<div class="bar" title="7 done · 0 in progress · 5 not started">
-  <span class="done" style="width:58.333333333333336%"></span><span class="doing" style="width:0%"></span></div>
-<p class="counts">7 of 12 done</p><div class="cards"><article class="card done">
+<div class="bar" title="9 done · 0 in progress · 3 not started">
+  <span class="done" style="width:75%"></span><span class="doing" style="width:0%"></span></div>
+<p class="counts">9 of 12 done</p><div class="cards"><article class="card done">
   <header><span class="num">0</span><h3>Spec</h3><div class="status"><span class="pill done"><i></i>Done</span></div></header>
   <div class="field"><span class="label">What</span><p>product.md, screens, contract, behavior notes, this table</p></div>
 </article>
-<article class="card todo">
-  <header><span class="num">1</span><h3>A. Templates</h3><div class="status"><span class="pill todo"><i></i>Not started</span></div></header>
-  <div class="field"><span class="label">What</span><p>Template agent with two judge models; 9 English templates</p></div>
+<article class="card done">
+  <header><span class="num">1</span><h3>A. Templates</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-templates</code>; 3 of 9 passed the judges, the others scored 83 to 86 and <code>en-c1-c2</code> 78: see the PR)</span></div></header>
+  <div class="field"><span class="label">What</span><p>Template agent with two judge models; 9 English templates (<code>apps/server/templates/</code>; how: <code>apps/server/src/templates/README.md</code>)</p></div>
 </article>
 <article class="card done">
   <header><span class="num">1</span><h3>B1. Plan and decks</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-plan</code>; server only; the 9 real templates come with stream A)</span></div></header>
@@ -99,12 +99,12 @@ a{color:var(--green-text)}
   <header><span class="num">2</span><h3>C. Decks and Profile</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-decks-profile</code>; the log in buttons and Delete account are not wired, see <code>docs/tech-debt.md</code>)</span></div></header>
   <div class="field"><span class="label">What</span><p>New tabs, Decks tab, deck page, Profile, log in page</p></div>
 </article>
-<article class="card todo">
-  <header><span class="num">2</span><h3>D. Review</h3><div class="status"><span class="pill todo"><i></i>Not started</span></div></header>
-  <div class="field"><span class="label">What</span><p>New swipe names, quick-check cards, Review home</p></div>
+<article class="card done">
+  <header><span class="num">2</span><h3>D. Review</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-review</code>; app only; the server side is B2)</span></div></header>
+  <div class="field"><span class="label">What</span><p>New swipe names, quick-check cards, Review home, the first-round tutorial</p></div>
 </article>
 <article class="card done">
-  <header><span class="num">2</span><h3>E. Onboarding</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-onboarding</code>; the tutorial itself is stream D's)</span></div></header>
+  <header><span class="num">2</span><h3>E. Onboarding</h3><div class="status"><span class="pill done"><i></i>Done</span><span class="note">2026-12-02 (<code>feature/v2-onboarding</code>)</span></div></header>
   <div class="field"><span class="label">What</span><p>Intro cards, new Kai chat, plan box, tutorial</p></div>
 </article>
 <article class="card todo">
