@@ -3,7 +3,7 @@
 One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split).
 Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.
 
-**Last updated: 2026-12-02 (`fix/v2-goal-words`, into `v2`: the number on the Decks band is the plan's real size, to the nearest 50, so a brand-new learner sees "Your next 550 words" and the bar can be full); before it: 2026-12-02 (`feature/v2-kai-plan`, V2 stream H, into `v2`: the chat behind the Kai button opens with four options, Kai changes the plan in the background and says what changed with a card and "Show my plan"; options show in the learner's language while the translation switch is on))**
+**Last updated: 2026-12-02 (`feature/v2-kai-plan`, V2 stream H, into `v2`: the chat behind the Kai button opens with four options, Kai changes the plan in the background and says what changed with a card and "Show my plan"; options show in the learner's language while the translation switch is on).**
 **v1 target launch: 2026-11-23** (App Store submission + web app). **v1 tabs: New words · Review · Progress.** No Speak in v1 (decided 2026-11-16).
 
 ## V2: a plan for your next 1,000 words (branch `v2`)
