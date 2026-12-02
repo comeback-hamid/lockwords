@@ -31,7 +31,7 @@ beforeEach(() => {
 describe('O0 Hello (the first screen of a fresh install)', () => {
   test('a new learner starts on Hello, not on the first question', () => {
     expect(startRoute(false)).toBe('/onboarding/hello');
-    expect(startRoute(true)).toBe('/(tabs)');
+    expect(startRoute(true)).toBe('/'); // V2: the start address opens Review, the main tab
   });
 
   test('a very big Kai waves, says who it is, and Start opens the first question', async () => {

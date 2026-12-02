@@ -17,8 +17,10 @@ export type ReviewCard = components['schemas']['ReviewCard'];
 export type WidgetPlan = components['schemas']['WidgetPlan'];
 export type SwipeResult = components['schemas']['SwipeResult'];
 export type ReviewSummary = components['schemas']['ReviewSummary'];
-export type Progress = components['schemas']['Progress'];
-export type DeckSummary = components['schemas']['DeckSummary'];
+export type Plan = components['schemas']['Plan'];
+export type PlanDeck = components['schemas']['PlanDeck'];
+export type Memory = components['schemas']['Memory'];
+export type ProfileView = components['schemas']['ProfileView'];
 export type UseItResult = components['schemas']['UseItResult'];
 export type KaiReply = components['schemas']['KaiReply'];
 export type KaiStep = components['schemas']['KaiReplyRequest']['step'];
@@ -177,12 +179,6 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchWidgetPlan(): Promise<WidgetPlan> {
       return unwrap(await client.GET('/v1/widget/plan'));
     },
-    async fetchProgress(): Promise<Progress> {
-      return unwrap(await client.GET('/v1/progress'));
-    },
-    async fetchDecks(): Promise<DeckSummary[]> {
-      return unwrap(await client.GET('/v1/decks')).decks;
-    },
     // Brings back a word marked "I know it".
     async restoreCard(id: string): Promise<void> {
       unwrap(await client.POST('/v1/cards/{id}/restore', { params: { path: { id } } }));
@@ -232,6 +228,40 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     async saveProfile(profile: Profile): Promise<Profile> {
       return unwrap(await client.PUT('/v1/profile', { body: profile }));
+    },
+    // V2, the Decks tab: the learner's plan. null = no plan was asked for yet.
+    async fetchPlan(): Promise<Plan | null> {
+      const { data, response } = await client.GET('/v1/plan');
+      if (data) return data;
+      if (response.status === 404) return null;
+      throw new Error('request failed');
+    },
+    // The new order: every plan and own deck once, no single-word deck. A started deck cannot move (the call throws).
+    async savePlanOrder(deckIds: string[]): Promise<Plan> {
+      return unwrap(await client.PUT('/v1/plan/order', { body: { deckIds } }));
+    },
+    async removePlanDeck(id: string): Promise<Plan> {
+      return unwrap(await client.DELETE('/v1/plan/decks/{id}', { params: { path: { id } } }));
+    },
+    // A learner with no plan yet (from before V2): ask for one, then read the status every second until it is ready.
+    async startPlan(): Promise<components['schemas']['PlanStatus']> {
+      return unwrap(await client.POST('/v1/plan'));
+    },
+    async fetchPlanStatus(): Promise<components['schemas']['PlanStatus']> {
+      return unwrap(await client.GET('/v1/plan/status'));
+    },
+    // V2, the Profile tab.
+    async fetchProfile(): Promise<ProfileView> {
+      return unwrap(await client.GET('/v1/profile'));
+    },
+    async fetchMemory(): Promise<Memory> {
+      return unwrap(await client.GET('/v1/memory'));
+    },
+    async saveWordsPerDay(wordsPerDay: 5 | 10 | 15): Promise<ProfileView> {
+      return unwrap(await client.PUT('/v1/profile/words-per-day', { body: { wordsPerDay } }));
+    },
+    async saveAppLanguage(appLanguage: 'native' | 'target'): Promise<ProfileView> {
+      return unwrap(await client.PUT('/v1/profile/app-language', { body: { appLanguage } }));
     },
     async fetchMe(): Promise<Me> {
       const { data, error } = await client.GET('/v1/me');

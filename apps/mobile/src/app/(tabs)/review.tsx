@@ -178,7 +178,7 @@ export default function ReviewScreen() {
               <Icon name="close" color={colors.muted} />
             </Pressable>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.widgetCard.button')} onPress={() => router.push('/intro/hard-words')} style={({ pressed }) => [styles.widgetButton, pressed && styles.widgetButtonPressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.widgetCard.button')} onPress={() => router.push('/widget-how-to')} style={({ pressed }) => [styles.widgetButton, pressed && styles.widgetButtonPressed]}>
             <Text style={[type.calloutMedium, styles.white]}>{t('review.widgetCard.button')}</Text>
           </Pressable>
         </View>

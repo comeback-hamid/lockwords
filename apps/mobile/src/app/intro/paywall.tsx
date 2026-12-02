@@ -31,7 +31,7 @@ export default function PaywallScreen() {
   const [plan, setPlan] = useState<(typeof PLANS)[number]['id']>('yearly');
   const enter = async () => {
     await markIntroDone();
-    router.replace('/(tabs)');
+    router.replace('/');
   };
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>

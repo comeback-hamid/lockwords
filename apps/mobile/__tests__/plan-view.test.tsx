@@ -1,0 +1,69 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { Plan, PlanDeck } from '@/api/client';
+import { PlanView } from '@/decks';
+
+const deck = (over: Partial<PlanDeck> = {}): PlanDeck => ({ id: 'd1', position: 0, title: 'Your job interview', titleTranslation: null, kind: 'plan', wordCount: 20, state: 'ready', stages: [...Array(12).fill(2), ...Array(8).fill(0)], started: true, ...over });
+const plan = (over: Partial<Plan> = {}): Plan => ({
+  goalWords: 1000,
+  learnedWords: 360,
+  sentence: 'Ready for your interview on 20 January.',
+  deckCount: 3,
+  wordsPerDay: 10,
+  decks: [
+    deck({ id: 'r1', kind: 'random', title: 'Random words · December', wordCount: 12, stages: Array(12).fill(1) }),
+    deck(),
+    deck({ id: 'd2', position: 2, title: 'Travel problems', stages: Array(20).fill(0), started: false, state: 'skeleton' }),
+  ],
+  ...over,
+});
+
+describe('PlanView (Figma D1: band, strip, rows)', () => {
+  test('the green band: title, count, bar and the sentence from the plan', async () => {
+    await render(<PlanView plan={plan()} />);
+    expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen();
+    expect(screen.getByText('360 OF 1,000 WORDS')).toBeOnTheScreen();
+    expect(screen.getByText('Ready for your interview on 20 January.')).toBeOnTheScreen();
+    expect(screen.getByTestId('plan-bar').props.accessibilityValue).toEqual({ min: 0, max: 1000, now: 360 });
+  });
+
+  test('the bar never goes past the goal, and an empty sentence takes no line', async () => {
+    await render(<PlanView plan={plan({ learnedWords: 1200, sentence: '' })} />);
+    expect(screen.getByTestId('plan-bar-fill').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ width: '100%' })]));
+    expect(screen.queryByTestId('plan-sentence')).toBeNull();
+  });
+
+  test('the gray strip counts the decks; Edit only when the screen asks for it', async () => {
+    const onEdit = jest.fn();
+    const view = await render(<PlanView plan={plan()} />);
+    expect(screen.getByText('YOUR DECKS · 3')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    await view.rerender(<PlanView plan={plan()} onEdit={onEdit} />);
+    fireEvent.press(screen.getByRole('button', { name: 'Edit' }));
+    expect(onEdit).toHaveBeenCalled();
+  });
+
+  test('a row: name, words and learning, one level square per word', async () => {
+    await render(<PlanView plan={plan()} />);
+    expect(screen.getByText('Your job interview')).toBeOnTheScreen();
+    expect(screen.getByText('20 words · 12 learning')).toBeOnTheScreen();
+    expect(screen.getByText('20 words · all new')).toBeOnTheScreen();
+    expect(screen.getByText('12 words · your own words')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('level-square')).toHaveLength(52);
+  });
+
+  test('with no navigation given a row is not a button; with it a tap opens that deck', async () => {
+    const onOpenDeck = jest.fn();
+    const view = await render(<PlanView plan={plan()} />);
+    expect(screen.queryByRole('button', { name: 'Open deck, Travel problems' })).toBeNull();
+    await view.rerender(<PlanView plan={plan()} onOpenDeck={onOpenDeck} />);
+    fireEvent.press(screen.getByRole('button', { name: 'Open deck, Travel problems' }));
+    expect(onOpenDeck).toHaveBeenCalledWith(expect.objectContaining({ id: 'd2' }));
+  });
+
+  test('a plan that is still being made has no rows yet', async () => {
+    await render(<PlanView plan={plan({ decks: [], deckCount: 0 })} />);
+    expect(screen.getByText('YOUR DECKS · 0')).toBeOnTheScreen();
+    expect(screen.queryByTestId('level-square')).toBeNull();
+  });
+});

@@ -100,7 +100,7 @@ describe('the widget setup card', () => {
     await waitFor(() => expect(screen.getByText('Put your hard words on your lock screen')).toBeOnTheScreen());
     expect(screen.getByText('It takes 1 minute.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Set up the widget' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/intro/hard-words');
+    expect(mockRouter.push).toHaveBeenCalledWith('/widget-how-to');
   });
 
   test('the X hides it at once and tells the server', async () => {
