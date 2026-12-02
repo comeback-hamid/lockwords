@@ -84,8 +84,13 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
         };
       });
   }
+  // Every transaction that writes several of one learner's deck rows takes the learner's lock first (the same lock as a
+  // plan change, a chat turn and adding a word: src/db/plan-changes.ts), so two of them never wait on each other's rows.
+  // Placing an own deck while the deck names were saved deadlocked, and the plan failed (found 2026-12-02).
+  const lockDecks = (tx: Pick<Db, 'execute'>, userId: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
   // One statement after another: a transaction has one connection.
-  const setOrder = async (tx: Pick<Db, 'update'>, userId: string, deckIds: string[]) => {
+  const setOrder = async (tx: Pick<Db, 'update' | 'execute'>, userId: string, deckIds: string[]) => {
+    await lockDecks(tx, userId);
     for (const [position, id] of deckIds.entries()) await tx.update(decks).set({ position }).where(and(eq(decks.id, id), eq(decks.userId, userId)));
   };
 
@@ -143,6 +148,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     },
     async saveTexts(userId, texts) {
       await db.transaction(async (tx) => {
+        await lockDecks(tx, userId);
         if (texts.sentenceNative) await tx.update(plans).set({ sentenceNative: texts.sentenceNative }).where(and(eq(plans.userId, userId), isNull(plans.sentenceNative)));
         for (const d of texts.titles)
           await tx.update(decks).set({ titleTranslation: d.titleTranslation }).where(and(eq(decks.id, d.id), eq(decks.userId, userId), eq(decks.title, d.title), isNull(decks.titleTranslation)));

@@ -334,3 +334,20 @@ test('a plan made before this rule gets its translations the next time it is rea
   expect((await json<Plan>(same.me('/v1/plan'))).sentence).toBe('You can reach B1.');
   texts = fixturePlanTexts;
 });
+
+test('placing an own deck while deck names are saved never deadlocks (a V1 learner making a plan, found by the e2e flow)', async () => {
+  // A learner with an own deck that has no place yet. Reading the plan places it (new positions for every deck); at the
+  // same time the plan's texts job saves deck names. Both write the same deck rows in one transaction each.
+  for (let round = 0; round < 6; round++) {
+    const { sub, me } = await learner({}, null);
+    await me('/v1/plan', 'POST');
+    const own = crypto.randomUUID();
+    await db.execute(sql`insert into decks (id, user_id, topic, title, reason, cefr, status, kind) values (${own}, ${sub}, 'Old deck', 'Old deck', 'r', 'A2', 'ready', 'topic')`);
+    await db.execute(sql`insert into cards (deck_id, position, word, translation, example, example_translation, stage) values (${own}, 0, 'old', 't', 'e', 'et', 2)`);
+    const rows = (await db.execute(sql`select id, title from decks where user_id = ${sub} and plan_state is not null order by position desc`)).rows as { id: string; title: string }[];
+    await db.execute(sql`update decks set title_translation = null where user_id = ${sub}`);
+    const titles = rows.map((r) => ({ id: r.id, title: r.title, titleTranslation: `≈ ${r.title}` }));
+    const results = await Promise.allSettled([plan.decks(sub), plan.saveTexts(sub, { sentenceNative: null, titles }), plan.decks(sub)]);
+    expect(results.filter((r) => r.status === 'rejected').map((r) => String((r as PromiseRejectedResult).reason?.cause ?? (r as PromiseRejectedResult).reason))).toEqual([]);
+  }
+});
