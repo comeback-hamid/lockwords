@@ -23,6 +23,7 @@ const HomeSchema = z
     newCount: z.number().int(), // today's new words that are still to do
     dueCount: z.number().int(), // words due today that are still to do
     fromDeckTitle: z.string().optional(), // the deck today's first new word comes from; left out with no new word
+    fromDeckTitleTranslation: z.string().optional(), // that deck's name in the learner's own language; left out when it has none
     widgetCardOpen: z.boolean(), // false once the card was closed (POST /v1/widget-card/close)
   })
   .openapi('ReviewHome');
@@ -66,7 +67,7 @@ export function reviewPlanRoutes(deps: Deps) {
       const s = store();
       const [d, widgetCardOpen] = await Promise.all([s.day ? s.day(userId, now, reviewDay(now, c.req.header('X-Time-Zone'))) : null, s.widgetCardOpen ? s.widgetCardOpen(userId) : true]);
       keepPrepared(userId);
-      return c.json({ newCount: d?.fresh.length ?? 0, dueCount: d?.due.length ?? 0, ...(d?.fromDeckTitle ? { fromDeckTitle: d.fromDeckTitle } : {}), widgetCardOpen }, 200);
+      return c.json({ newCount: d?.fresh.length ?? 0, dueCount: d?.due.length ?? 0, ...(d?.fromDeckTitle ? { fromDeckTitle: d.fromDeckTitle } : {}), ...(d?.fromDeckTitleTranslation ? { fromDeckTitleTranslation: d.fromDeckTitleTranslation } : {}), widgetCardOpen }, 200);
     })
     .openapi(postMore, async (c) => {
       const userId = c.get('user').id;

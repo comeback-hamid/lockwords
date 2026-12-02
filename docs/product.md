@@ -239,6 +239,10 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **App text** (buttons, labels, questions, the intro cards, the tutorial): in the learner's own language for **A0 and A1** (Brand new, Beginner), in the learned language for everyone else. A switch in Profile ("App language") lets anyone change it.
 - The texts are translated **once**, ahead of time, into about 20 languages with the strongest model, and kept in the app. A language outside the list is translated on first need and kept.
 - **Kai chats** stay in the learned language. The translation switch is in every Kai chat; it starts **on for A0 and A1**. With it on, each Kai line shows the learner's language under it, and each tap option is shown **only** in the learner's language (one line).
+- **The plan is in the app's language too** (decided at the V2 join, 2026-12-02, after a Persian beginner saw "Ready for Istanbul in March 2027." and every deck name in English):
+  - **The sentence on the plan band** is in the app language of the learner: their own language when the app is in it, the learned language otherwise. It changes at once with the "App language" switch.
+  - **Every deck of the plan has its name in the learner's own language as well.** While the app is in the learner's own language, the deck rows, the plan box and the plan pop-up of onboarding, the deck page, the word card pop-up and the "From …" line on Review home show that name. Otherwise they show the name in the learned language. A deck with no translated name yet shows the name it has.
+  - Both are made when the plan is made (one extra cheap model call at most). A plan made before this rule, and a deck that came without a translated name, get theirs the next time the plan is read. Single-word decks ("Random words · December") keep their own name.
 - Persian and Arabic: text is right-aligned in this version. Full mirroring of the layout is tech debt.
 
 ### 7.7 Templates and the content engine (V2, server only)
@@ -247,6 +251,7 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - **How a template is made:** the strongest model writes it, two other strong models judge it for level fit, usefulness and mistakes, a judge decides what to fix, and it is written again until it passes. This happens once per template, not per learner. Hamid looks at the first one before the others are used.
 - **Per learner:** the server picks the template, tailors the skeleton (the first deck most of all), and then **prepares only the next two decks**: meaning in the learner's language, example, picture, quick checks and sound for each word. Each learner has their own copies for now; a shared copy per word comes after launch.
 - **Word sound:** made once on the server with a good voice and kept. The phone's own voice is only the fallback.
+- **Limits** (so no learner can make the server call a model again and again; code review 2026-12-02): one plan is made at a time, and it is made again only after a failed try. A deck is prepared once; a failed try waits 10 minutes before the next one, and a deck left half-prepared for 15 minutes is prepared again. Kai changes a plan at most 10 times in 24 hours, one change at a time. "Too easy" then Undo then "Too easy" brings back the same spare word, never a new one. A spare word whose card failed is tried again at most every 30 minutes.
 
 ---
 

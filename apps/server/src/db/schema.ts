@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -48,7 +49,7 @@ export const decks = pgTable('decks', {
   reason: text('reason').notNull(),
   cefr: text('cefr').notNull(),
   status: text('status').notNull().default('proposed'), // 'proposed' | 'generating' | 'ready'
-  titleTranslation: text('title_translation'), // the title in the native language; only decks Kai offers in the New words chat
+  titleTranslation: text('title_translation'), // the title in the native language: decks Kai offers, and every deck of a V2 plan (src/plan/texts.ts)
   wordCount: integer('word_count').notNull().default(10), // how many cards the deck gets: 10 in onboarding, 10 to 30 from the chat
   kind: text('kind').notNull().default('topic'), // 'topic' | 'random' ("Random Words N": single words from the chat)
   removedAt: timestamp('removed_at', { withTimezone: true }), // set = the learner removed the deck. A mark, not a delete: chat messages point at decks.
@@ -56,11 +57,14 @@ export const decks = pgTable('decks', {
   // V2 plan (src/plan/). planState: null = not a deck of the plan's template (an own deck or single words).
   // A plan deck keeps status 'proposed' until it is prepared, so V1 readers (the round, the lists) skip it.
   planState: text('plan_state'), // 'skeleton' | 'preparing' | 'ready'
+  // When the last try to prepare this deck started (src/plan/jobs.ts): a failed try waits before the next one, and a
+  // deck left "preparing" by a job that died is taken again after a while. null = never tried.
+  prepareStartedAt: timestamp('prepare_started_at', { withTimezone: true }),
   position: integer('position'), // the place in the plan; null = not placed yet (single-word decks never are)
   situation: text('situation'), // one line: when the learner needs these words
   spares: jsonb('spares').$type<{ text: string; kind: string }[]>(), // harder words that replace "Too easy" words
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index('decks_user').on(t.userId)]);
 
 export const cards = pgTable('cards', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -85,9 +89,10 @@ export const cards = pgTable('cards', {
   // V2 plan: a skeleton card has only its word (translation and example are ''), until its deck is prepared.
   kind: text('kind'), // 'word' | 'phrase' | 'phrasal_verb' | 'collocation' | 'idiom'
   band: text('band'), // 'easy' | 'at_level' | 'stretch'
+  prepareTriedAt: timestamp('prepare_tried_at', { withTimezone: true }), // V2 spare word: when its card was last tried again (src/review/spare.ts). Spaces the tries out.
   replacesCardId: uuid('replaces_card_id'), // V2: this card is a spare word that took the place of that "Too easy" card (src/review/store.ts)
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index('cards_deck_position').on(t.deckId, t.position), index('cards_replaces').on(t.replacesCardId).where(sql`replaces_card_id is not null`)]);
 
 // Card pictures: small WebP files cut from a deck's picture sheet, served at /pictures/<id>.
 // shortcut: kept in Postgres (about 10 to 25 KB each); move to object storage with a CDN when there are many decks.
@@ -230,7 +235,7 @@ export const reviewEvents = pgTable(
     undoneAt: timestamp('undone_at', { withTimezone: true }), // set = taken back; it then counts nowhere
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('review_events_user_day').on(t.userId, t.reviewDay)],
+  (t) => [index('review_events_user_day').on(t.userId, t.reviewDay), index('review_events_card_time').on(t.cardId, t.createdAt)],
 );
 
 // V2: the learner's plan (src/plan/). One row per learner. Its decks are rows of `decks` with a position.
@@ -242,6 +247,8 @@ export const plans = pgTable('plans', {
   steps: text('steps').array().notNull().default([]), // the steps that are done: 'pick' | 'tailor' | 'check' | 'first_deck' | 'pictures'
   templateId: text('template_id'), // null = the skeleton was made by the model (no template for that language)
   sentence: text('sentence').notNull().default(''), // one sentence for this learner, on the plan band
+  sentenceNative: text('sentence_native'), // the same sentence in the learner's own language (src/plan/texts.ts); null = not made yet
+  textsTriedAt: timestamp('texts_tried_at', { withTimezone: true }), // the last try to translate the plan's texts: one try a minute at most
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

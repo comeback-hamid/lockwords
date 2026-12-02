@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, layout, levelColor, radius, space, type } from '@/theme/theme';
+import { shownTitle } from '@/i18n/app-language';
 
 export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"; the picture is a square of the same size
 const SQUARE = 8;
@@ -85,7 +86,7 @@ export function DeckTexts({ deck }: { deck: PlanDeck }) {
   return (
     <View style={styles.texts}>
       <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={1}>
-        {deck.title}
+        {shownTitle(deck)}
       </LangText>
       <Text style={[type.caption, styles.muted, styles.line]} numberOfLines={1}>
         {line(deck)}
@@ -113,13 +114,13 @@ export function DeckRow({ deck, onPress, trailing }: { deck: PlanDeck; onPress?:
   );
   if (!onPress)
     return (
-      <View accessible={!trailing} accessibilityLabel={`${deck.title}, ${line(deck)}`} style={styles.row}>
+      <View accessible={!trailing} accessibilityLabel={`${shownTitle(deck)}, ${line(deck)}`} style={styles.row}>
         {body}
         {trailing}
       </View>
     );
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('deck.card.openNamed', { title: deck.title })} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('deck.card.openNamed', { title: shownTitle(deck) })} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       {body}
       <View style={styles.arrow}>
         <Icon name="next" size={16} color={colors.muted} />

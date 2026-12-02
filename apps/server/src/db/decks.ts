@@ -38,9 +38,12 @@ export function createDecksStore(db: ReturnType<typeof createDb>['db']): DecksSt
     async saveCards(id, newCards, pictures = false) {
       // Cards and the status change land together or not at all.
       const userId = await db.transaction(async (tx) => {
+        // Never a deck of the V2 plan: its words are its skeleton, prepared by src/plan/ (a V1 job on it would add a
+        // second set of cards and mark a skeleton ready). Throwing rolls the cards back: the job saves nothing.
+        const [deck] = await tx.update(decks).set({ status: 'ready', ...(pictures ? { picturesStatus: 'making' } : {}) }).where(and(eq(decks.id, id), isNull(decks.planState))).returning({ userId: decks.userId });
+        if (!deck) throw new Error('not a deck the V1 maker may fill');
         await tx.insert(cards).values(newCards.map((c, position) => ({ deckId: id, position, ...c })));
-        const [deck] = await tx.update(decks).set({ status: 'ready', ...(pictures ? { picturesStatus: 'making' } : {}) }).where(eq(decks.id, id)).returning({ userId: decks.userId });
-        return deck!.userId;
+        return deck.userId;
       });
       return (await get(userId, id))!;
     },

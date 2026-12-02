@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
@@ -14,7 +14,7 @@ import { cards, decks, plans, profiles, quickChecks, reviewEvents } from './sche
 // its decks are rows of `decks` with a `position`, their words rows of `cards`.
 export const PLAN_STEPS = ['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const;
 export type PlanStep = (typeof PLAN_STEPS)[number];
-export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; templateId: string | null };
+export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; sentenceNative: string | null; templateId: string | null };
 export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number };
 
 export type LearnerPlanStore = {
@@ -26,13 +26,21 @@ export type LearnerPlanStore = {
   step(userId: string, step: PlanStep): Promise<void>;
   end(userId: string, state: 'ready' | 'failed'): Promise<void>;
   // Saves the checked skeleton as the learner's decks, in order. Returns the deck ids.
-  saveSkeleton(userId: string, plan: { templateId: string | null; sentence: string; cefr: string; decks: SkeletonDeck[] }): Promise<string[]>;
+  saveSkeleton(userId: string, plan: { templateId: string | null; sentence: string; sentenceNative?: string | null; cefr: string; decks: SkeletonDeck[] }): Promise<string[]>;
+  // The plan's texts in the learner's own language (src/plan/texts.ts). `claimTexts`: true for one caller a minute, so
+  // many readers of the plan start one translation, and a failing model is not asked on every read.
+  claimTexts(userId: string): Promise<boolean>;
+  // A name is saved only for a deck that has none and still has the title it was made for.
+  saveTexts(userId: string, texts: { sentenceNative: string | null; titles: { id: string; title: string; titleTranslation: string }[] }): Promise<void>;
   // Every deck the Decks tab shows, with what the order rules need. Own decks with no place yet get one first.
   decks(userId: string): Promise<PlanRow[]>;
   reorder(userId: string, deckIds: string[]): Promise<void>;
   learnedWords(userId: string): Promise<number>;
   // Preparation (src/plan/prepare.ts). `claim`: skeleton → preparing, true only for the one caller that moved it.
-  claim(deckId: string): Promise<boolean>;
+  // A deck whose last try started less than RETRY_AFTER_MS ago is not taken (a failed try waits, so a model that keeps
+  // failing is not called on every look at the plan). A deck "preparing" for more than STALE_PREPARE_MS was left by a
+  // job that died: it is taken again. `force` (the plan's own first deck): taken whatever its state and time.
+  claim(deckId: string, force?: boolean): Promise<boolean>;
   release(deckId: string): Promise<void>; // preparing → skeleton (a failed try)
   words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
   saveWords(deckId: string, content: (CardContent & { cardId: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean): Promise<void>;
@@ -41,8 +49,10 @@ export type LearnerPlanStore = {
 };
 
 type Db = ReturnType<typeof createDb>['db'];
+export const RETRY_AFTER_MS = 10 * 60_000;
+export const STALE_PREPARE_MS = 15 * 60_000;
 
-export function createLearnerPlanStore(db: Db): LearnerPlanStore {
+export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Date()): LearnerPlanStore {
   const live = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt));
 
   async function rows(userId: string): Promise<(PlanRow & { status: string })[]> {
@@ -86,12 +96,12 @@ export function createLearnerPlanStore(db: Db): LearnerPlanStore {
       return {
         learningLanguage: p.learningLanguage, nativeLanguage: p.nativeLanguage, level: p.level as Learner['level'], knownWords: p.knownWords, cefr: p.cefr,
         goal: p.goal as Learner['goal'], goalOther: p.goalOther, exam: p.exam, wordsPerDay: p.wordsPerDay, name: p.name,
-        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords,
+        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords, appLanguage: p.appLanguage,
       };
     },
     async status(userId) {
       const [row] = await db.select().from(plans).where(eq(plans.userId, userId));
-      return row ? { state: row.state as PlanStatus['state'], steps: row.steps as PlanStep[], sentence: row.sentence, templateId: row.templateId } : null;
+      return row ? { state: row.state as PlanStatus['state'], steps: row.steps as PlanStep[], sentence: row.sentence, sentenceNative: row.sentenceNative, templateId: row.templateId } : null;
     },
     async begin(userId) {
       // One statement decides, so two taps make one plan.
@@ -110,7 +120,7 @@ export function createLearnerPlanStore(db: Db): LearnerPlanStore {
     },
     async saveSkeleton(userId, plan) {
       return db.transaction(async (tx) => {
-        await tx.update(plans).set({ templateId: plan.templateId, sentence: plan.sentence, updatedAt: new Date() }).where(eq(plans.userId, userId));
+        await tx.update(plans).set({ templateId: plan.templateId, sentence: plan.sentence, sentenceNative: plan.sentenceNative ?? null, updatedAt: new Date() }).where(eq(plans.userId, userId));
         const ids: string[] = [];
         for (const [position, d] of plan.decks.entries()) {
           const [row] = await tx
@@ -121,6 +131,21 @@ export function createLearnerPlanStore(db: Db): LearnerPlanStore {
           ids.push(row!.id);
         }
         return ids;
+      });
+    },
+    async claimTexts(userId) {
+      const mine = await db
+        .update(plans)
+        .set({ textsTriedAt: new Date() })
+        .where(and(eq(plans.userId, userId), sql`(${plans.textsTriedAt} is null or ${plans.textsTriedAt} < now() - interval '1 minute')`))
+        .returning({ userId: plans.userId });
+      return mine.length > 0;
+    },
+    async saveTexts(userId, texts) {
+      await db.transaction(async (tx) => {
+        if (texts.sentenceNative) await tx.update(plans).set({ sentenceNative: texts.sentenceNative }).where(and(eq(plans.userId, userId), isNull(plans.sentenceNative)));
+        for (const d of texts.titles)
+          await tx.update(decks).set({ titleTranslation: d.titleTranslation }).where(and(eq(decks.id, d.id), eq(decks.userId, userId), eq(decks.title, d.title), isNull(decks.titleTranslation)));
       });
     },
     async decks(userId) {
@@ -144,8 +169,13 @@ export function createLearnerPlanStore(db: Db): LearnerPlanStore {
         .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, ['easy', 'got_it', 'hard']), eq(cards.known, false)));
       return row?.n ?? 0;
     },
-    async claim(deckId) {
-      const moved = await db.update(decks).set({ planState: 'preparing' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'skeleton'), isNull(decks.removedAt))).returning({ id: decks.id });
+    async claim(deckId, force = false) {
+      const now = clock();
+      const before = (ms: number) => or(isNull(decks.prepareStartedAt), lt(decks.prepareStartedAt, new Date(now.getTime() - ms)));
+      const free = force
+        ? inArray(decks.planState, ['skeleton', 'preparing'])
+        : or(and(eq(decks.planState, 'skeleton'), before(RETRY_AFTER_MS)), and(eq(decks.planState, 'preparing'), before(STALE_PREPARE_MS)));
+      const moved = await db.update(decks).set({ planState: 'preparing', prepareStartedAt: now }).where(and(eq(decks.id, deckId), free, isNull(decks.removedAt))).returning({ id: decks.id });
       return moved.length > 0;
     },
     async release(deckId) {

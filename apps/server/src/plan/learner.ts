@@ -5,6 +5,7 @@ import type { LevelCode } from './template.js';
 export type Learner = Pick<Profile, 'learningLanguage' | 'nativeLanguage' | 'level' | 'knownWords' | 'cefr' | 'goal' | 'goalOther'> & {
   exam: string | null;
   wordsPerDay: number;
+  appLanguage?: string | null; // 'native' | 'target'; null = follow the level
   name: string | null;
   occupation: string | null;
   targetDate: string | null;
@@ -28,3 +29,7 @@ export function fallbackSentence(l: Pick<Learner, 'goal' | 'exam' | 'targetDate'
 
 // Quick-check options: the learner's own language up to B1, the learned language from B2 (docs/v2/contract.md 5).
 export const optionsIn = (from: LevelCode): 'native' | 'target' => (['b2', 'c1', 'c2'].includes(from) ? 'target' : 'native');
+
+// Is the app in the learner's own language? Their choice in Profile wins; with none, Brand new and Beginner read the app
+// in their own language and everyone else in the learned one (docs/product.md 7.6; the app has the same rule).
+export const appIsNative = (l: Pick<Learner, 'level' | 'appLanguage'>): boolean => (l.appLanguage ?? (l.level === 'brand_new' || l.level === 'beginner' ? 'native' : 'target')) === 'native';

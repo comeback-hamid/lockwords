@@ -141,6 +141,20 @@
       "when": 1796229887295,
       "tag": "0019_free_tyrannus",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796234059317,
+      "tag": "0020_natural_echo",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796234893221,
+      "tag": "0021_prepare_tries",
+      "breakpoints": true
     }
   ]
 }

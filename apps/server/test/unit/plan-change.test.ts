@@ -101,10 +101,15 @@ test('the stand-in: harder changes every deck, "no travel" removes the travel de
 const kaiCtx = (over: Partial<KaiContext> = {}): KaiContext => ({ name: 'Maya', learningLanguage: 'English', nativeLanguage: 'Spanish', cefr: 'A1', knownWords: 300, goal: 'work', goalOther: null, interests: [], notes: [], history: [], words: { total: 0, reviewedLastDay: 0, dueNow: 0, sample: [] }, opening: false, firstVisit: false, userText: 'too easy', ...over });
 
 test('Kai’s prompt: the plan rules, what can change, and the options in the learner’s language', () => {
-  const p = buildKaiPrompt(kaiCtx({ plan: { decks: 40, canChange: 37, titles: ['Travel problems'], working: false } }));
+  const p = buildKaiPrompt(kaiCtx({ plan: { goalWords: 550, decks: 40, canChange: 37, titles: ['Travel problems'], working: false } }));
   for (const rule of ['"planChange"', 'Only decks they have not started', 'Never say it is done', '"optionTranslations"', 'in Spanish']) expect(p.system).toContain(rule);
-  expect(p.user).toContain('40 decks. 37 of them are not started and can change, for example "Travel problems"');
-  expect(buildKaiPrompt(kaiCtx({ plan: { decks: 40, canChange: 37, titles: [], working: true } })).user).toContain('changing their plan right now');
+  expect(p.user).toContain('37 of the decks are not started and can change, for example "Travel problems"');
+  // The plan's size is the number on the Decks tab's band, never a fixed 1,000.
+  expect(p.user).toContain('their next 550 words, in 40 decks');
+  expect(p.user).toContain('"Your next 550 words"');
+  expect(`${p.system}\n${p.user}`).not.toContain('1,000');
+  expect(buildKaiPrompt(kaiCtx({ plan: { goalWords: 1200, decks: 44, canChange: 40, titles: [], working: false } })).user).toContain('their next 1,200 words');
+  expect(buildKaiPrompt(kaiCtx({ plan: { goalWords: 550, decks: 40, canChange: 37, titles: [], working: true } })).user).toContain('changing their plan right now');
   expect(buildKaiPrompt(kaiCtx({ plan: null })).user).toContain('no plan yet');
 });
 

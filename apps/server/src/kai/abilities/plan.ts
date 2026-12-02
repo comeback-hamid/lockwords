@@ -16,7 +16,10 @@ export const PlanChangeSchema = z
   .transform((t) => t?.trim().slice(0, MAX_REQUEST_CHARS) || undefined);
 
 // What Kai is told about the plan. null/undefined = the learner has no plan yet.
-export type PlanFacts = { decks: number; canChange: number; titles: string[]; working: boolean };
+// goalWords: the plan's size as the Decks tab's band says it ("Your next 550 words"; `goalWords` in src/plan/order.ts).
+// limitReached: the learner asked for MAX_PLAN_CHANGES_PER_DAY changes in the last 24 hours (docs/product.md 7.7, Limits).
+export type PlanFacts = { goalWords: number; decks: number; canChange: number; titles: string[]; working: boolean; limitReached?: boolean };
+export const MAX_PLAN_CHANGES_PER_DAY = 10;
 export type PlanEvent = { event: 'plan_changed'; changeId: string };
 // The card under Kai's "I changed your plan" line: deck titles and counts.
 export type PlanChangedCard = { state: 'done' | 'failed'; added: string[]; harder: number; changed: number; removed: string[] };
@@ -48,7 +51,7 @@ export const planAbility = {
     const N = c.nativeLanguage;
     return [
       ``,
-      `The learner's plan (their next 1,000 words, as a list of decks on the "Decks" tab):`,
+      `The learner's plan (their next words, as a list of decks on the "Decks" tab; its size is in the facts below):`,
       `- You can change the plan when the learner asks: make it harder or easier, more of one kind of language (for example phrasal verbs), take a topic out, add decks about a topic. Only decks they have not started can change.`,
       `- To change it, set "planChange": one or two plain English sentences that say exactly what the learner wants, with their own details (for example "Make the plan harder. Add more phrasal verbs."). Then write 1 short line in ${L} that says you are changing the plan now and it takes about a minute. Give no options, no "decks", no "word", and leave "action" null.`,
       `- The server does the change after your answer. Never say it is done, and never list what changed: you do not know yet.`,
@@ -62,8 +65,9 @@ export const planAbility = {
     const p = c.plan;
     if (!p) return [`The learner has no plan yet, so you cannot change it: "planChange" is always null.`];
     return [
-      `Their plan: ${p.decks} decks. ${p.canChange} of them are not started and can change${p.titles.length ? `, for example ${quoted(p.titles)}` : ''}.`,
+      `Their plan: their next ${p.goalWords.toLocaleString('en-US')} words, in ${p.decks} decks. The app shows this number ("Your next ${p.goalWords.toLocaleString('en-US')} words"): when you say how big the plan is, say this number and no other. ${p.canChange} of the decks are not started and can change${p.titles.length ? `, for example ${quoted(p.titles)}` : ''}.`,
       ...(p.working ? [`You are changing their plan right now. Do not start another change ("planChange" null): tell them it is almost ready.`] : []),
+      ...(p.limitReached && !p.working ? [`They changed their plan many times today. No more changes today ("planChange" null): say kindly that they can change it again tomorrow.`] : []),
       ...(p.canChange === 0 ? [`No deck can change now (all are started), so "planChange" is null: say so kindly.`] : []),
     ];
   },
