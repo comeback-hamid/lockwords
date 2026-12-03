@@ -14,6 +14,7 @@ import { KaiButton } from '@/decks/kai-button';
 import { canMove, moved, orderIds } from '@/decks/order';
 import { PlanBand, PlanStrip, PlanView } from '@/decks/plan-view';
 import { useT } from '@/i18n';
+import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { Kai } from '@/kai/kai';
 import { confirmAction } from '@/platform/dialog';
 import { PLAN_WAIT_MS } from '@/onboarding/kai-questions';
@@ -35,6 +36,7 @@ export default function DecksScreen() {
   const [editing, setEditing] = useState(false);
   const [hintId, setHintId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const notice = useKaiNotice();
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -58,6 +60,7 @@ export default function DecksScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!busy.current) void load();
+      void loadKaiNotice(); // Kai may have something to say (the words look too easy or too hard): the dot on its button
     }, [load]),
   );
 
@@ -170,7 +173,8 @@ export default function DecksScreen() {
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
         onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length) } })}
       />
-      <KaiButton bottom={layout.tabBarClearance + KAI_GAP} onPress={() => router.push('/kai')} />
+      {/* With a notice the button has a dot and opens the chat with that notice; without one, the usual Kai chat. */}
+      <KaiButton bottom={layout.tabBarClearance + KAI_GAP} dot={notice !== null} onPress={() => router.push(notice ? '/review/kai-notice' : '/kai')} />
     </View>
   );
 }

@@ -25,16 +25,26 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - No "Your next 1,000 words" band here. It lives on the Decks tab.
 - The headline says what is waiting as two numbers: "10 new words + 4 to review".
 - The widget setup card sits on top until the widget is set up or the card is closed. Widget setup is not part of onboarding. Profile keeps a fixed row for it.
+- After the first round of the day is done, the button says "Continue", not "Start". It opens the next round (round 2, 2026-12-03).
+
+## All cards done (round 2, 2026-12-03)
+- One main button: "Continue". There is no "Learn 5 more words". Each tap opens the next round: practice of the round before, then 5 new words.
+- When no next round is ready: the line "New words are being prepared." and no button.
+- A double tap on "Continue" asks the server once. If the call fails, the screen stays and says so.
+- When Kai has something to say, a row with Kai's face and "Kai has something to say" sits under the button. A tap opens the chat with it. The app asks the server for it every time this screen shows.
 
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
+- A practice check (in a next round, a test of a word from the round before) looks like every quick check. When it is skipped it just leaves: its word does not come back as a card. Undo takes a practice answer back like every answer.
 
 ## Decks
 - A gray strip sits between the green plan band and the list. "Edit" is in that strip.
 - In edit mode: a drag handle on the right of every row. No remove button on the pictures. A row is removed by swiping it left. When edit mode opens, one row slides left a little, shows the red Delete behind it, and slides back. This happens once, as a hint.
-- A deck that is prepared (the next two decks): tap a word and that one card opens over the list, as big as the screen allows. It shows the back side only: picture, word, sound, meaning, example. No stack of cards, no flip, no swipe, no "Make a sentence". An X in the top corner closes it.
+- A deck that is prepared (the next two decks): tap a word and that one card opens over the list. It is the review card's back side: the same component, in a box of the same size as the card in a round, so the ratio and the picture crop are the same (round 2, 2026-12-03). It shows picture, word, sound, meaning, example. No stack of cards, no flip, no swipe, no "Make a sentence". An X above the card closes it; a tap beside the card closes it too.
 - A deck that is not prepared yet shows the words only. No card opens.
+- Level squares on a deck row and on the deck page: gray for a word that was never reviewed, green from the first review. A deck that is not started is all gray (round 2, 2026-12-03).
+- Kai's notice (round 2, 2026-12-03): the app asks the server for it every time the Decks tab opens. While there is one, the round Kai button has a red dot and a tap opens the chat with the notice, not the usual Kai chat. In that chat nothing is typed. Step 1: Kai's lines come one by one, then two options in one language (by the translation switch); the tapped option becomes the learner's bubble, Kai answers, and the dot is gone. Step 2: Kai's line, the "What changed" card and one option, "Show my plan", which closes the chat and shows the Decks tab; the server is told that the card was seen. If an answer cannot be saved, the options come back with "Try again".
 - A deck page has no "Practice these words" or "Start this deck" button. A deck starts when its turn comes. To start it sooner, the learner moves it up in Edit.
 - The Kai chat that opens from the Kai button keeps the chat screens and words the app has today (own deck, single word, question).
 - Kai speaks in short separate bubbles, with emoji and bold key words, as in every Kai chat.

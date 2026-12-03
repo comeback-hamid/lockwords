@@ -42,7 +42,7 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | PR1–PR1c | Quick check: fill the gap · right · wrong | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-962) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1037) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1141) |
 | PR2 / PR2b | Quick check: pick the meaning, in the learner's language · in the learned language | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1244) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1322) |
 | PR3 | Quick check: any swipe skips it | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1400) |
-| A9 | All done, with "Learn 5 more words" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
+| A9 | All done, with "Continue" (round 2: it replaces "Learn 5 more words") | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
 
 ### Profile
 

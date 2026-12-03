@@ -6,6 +6,8 @@ import DecksScreen from '@/app/(tabs)/decks';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { EDIT_HINT_KEY, resetEditHintForTests } from '@/decks/edit-hint';
+import { clearKaiNotice } from '@/review/kai-notice';
+import { colors, levelColor } from '@/theme/theme';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({
@@ -16,7 +18,7 @@ jest.mock('expo-router', () => ({
     useEffect(() => effect(), [effect]);
   },
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchPlan: jest.fn(), savePlanOrder: jest.fn(), removePlanDeck: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchKaiNotice: jest.fn(), fetchPlan: jest.fn(), savePlanOrder: jest.fn(), removePlanDeck: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn() } }));
 const mockStore = new Map<string, string>();
 jest.mock('@/platform/key-store', () => ({
   getItemAsync: jest.fn(async (key: string) => mockStore.get(key) ?? null),
@@ -56,6 +58,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockStore.clear();
   resetEditHintForTests();
+  mockApi.fetchKaiNotice.mockResolvedValue(null);
+  clearKaiNotice();
 });
 
 describe('Decks tab (Figma D1)', () => {
@@ -90,6 +94,32 @@ describe('Decks tab (Figma D1)', () => {
     await shown();
     await fireEvent.press(screen.getByRole('button', { name: 'Chat with Kai' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/kai');
+  });
+
+  // Round 2 (docs/v2/round-2.md, part 5): gray until the first review, then green.
+  test('the squares of words never reviewed are gray; a reviewed word is green', async () => {
+    await shown(plan([deck('a', 'Your job interview', { started: true, state: 'ready', wordCount: 5, stages: [0, 2, 0, 1, 0] }), deck('b', 'Food and eating out', { wordCount: 3, stages: [0, 0, 0] })]));
+    const color = (n: { props: Record<string, unknown> }) => (Object.assign({}, ...[n.props.style].flat(3)) as { backgroundColor: string }).backgroundColor;
+    const squares = screen.getAllByTestId('level-square').map(color);
+    // Darkest first, then the gray ones; the deck that is not started is all gray.
+    expect(squares).toEqual([levelColor(2), levelColor(1), colors.line, colors.line, colors.line, colors.line, colors.line, colors.line]);
+    expect(levelColor(1)).not.toBe(colors.line);
+  });
+
+  // Part 7: Kai's notice is read when the tab opens.
+  test('Kai has a notice: a dot on the Kai button, and a tap opens the chat with the notice', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'hard', step: 1, lines: [{ text: 'I feel these words are **hard** for you. Is that right?' }], options: [] });
+    await shown();
+    expect(mockApi.fetchKaiNotice).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId('kai-dot')).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole('button', { name: 'Chat with Kai, Kai has something to say' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+  });
+
+  test('no notice: no dot', async () => {
+    await shown();
+    expect(mockApi.fetchKaiNotice).toHaveBeenCalled();
+    expect(screen.queryByTestId('kai-dot')).toBeNull();
   });
 
   test('a plan with no decks yet has no Edit', async () => {
