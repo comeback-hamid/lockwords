@@ -38,3 +38,18 @@ test('a language is translated once, kept with only our keys, and read from the 
   expect(second.learning).toEqual(translated);
   expect(translate).toHaveBeenCalledTimes(1);
 });
+
+test('a kept copy from before a new key was added is translated again once, and the new copy is kept', async () => {
+  const old = `${language}-old`;
+  const { hi: _hi, ...stale } = translated;
+  void _hi;
+  await db.execute(sql`insert into kai_scripts (language, lines) values (${old}, ${JSON.stringify(stale)}::jsonb)`);
+  try {
+    const before = translate.mock.calls.length;
+    for (let i = 0; i < 2; i++) expect(((await (await call(`native=${old}&learning=en`)).json()) as { native: Record<string, string> }).native).toEqual(translated);
+    expect(translate.mock.calls.length - before).toBe(1);
+    expect((await db.execute(sql`select lines from kai_scripts where language = ${old}`)).rows[0]!.lines).toEqual(translated);
+  } finally {
+    await db.execute(sql`delete from kai_scripts where language = ${old}`);
+  }
+});

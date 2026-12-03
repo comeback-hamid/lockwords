@@ -130,7 +130,7 @@ test('new words per day: the first round has today\'s words of the first deck an
   // The next day: the Hard word is due, then five new words.
   now = new Date(START.getTime() + DAY);
   expect(shape(await l.round())).toEqual(['word 1-4', ...words(1, 7, 11)]);
-  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 1, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
+  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 1, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
 });
 
 test('when a deck has no new words left the next deck starts by itself, and the decks after it are prepared', async () => {

@@ -68,7 +68,6 @@ type Plan = { learnedWords: number; decks: { id: string; title: string; state: s
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
 const shape = (r: Round) => r.items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.word}:${i.check!.type}` : i.card.word));
-const words = (deck: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `word ${deck}-${from + i}`);
 const tick = () => (now = new Date(now.getTime() + 1000));
 
 // A learner with a fresh plan: 6 decks of 20 words, the first three ready.
