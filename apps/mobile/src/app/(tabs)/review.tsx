@@ -255,8 +255,9 @@ export default function ReviewScreen() {
           </>
         ) : (
           <>
-            {/* With the widget card on top the page is full: Kai is one size smaller there. */}
-            <Kai state="allDone" size={widgetCard || notice ? KAI_SMALL : KAI_SIZE} />
+            {/* With the widget card on top the page is full: Kai is one size smaller there. With the widget card and
+                Kai's line both, there is no room for the big Kai: Kai is in the line. */}
+            {widgetCard && notice ? null : <Kai state="allDone" size={widgetCard || notice ? KAI_SMALL : KAI_SIZE} />}
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.done.title')}
             </Text>

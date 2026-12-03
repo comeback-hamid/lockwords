@@ -48,6 +48,7 @@ describe('step 1: Kai asks', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Yes, too easy' })).toBeOnTheScreen());
     expect(screen.getByRole('button', { name: 'No, they’re fine' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Message')).toBeNull(); // nothing to type here
+    expect(screen.queryByText('Tap an option, or type your own')).toBeNull();
     expect(mockApi.answerKaiNotice).not.toHaveBeenCalled();
   });
 

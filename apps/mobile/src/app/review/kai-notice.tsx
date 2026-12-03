@@ -208,7 +208,7 @@ export default function KaiNoticeScreen() {
         ) : null}
         {typing ? <TypingBubble /> : null}
         {failedKey ? <LoadError message={t('newWords.answerFailed')} onRetry={() => pick(labelOf(options.find((o) => o.key === failedKey)!))} /> : null}
-        <ReplyOptions options={offered} onPick={pick} />
+        <ReplyOptions options={offered} onPick={pick} hint={false} />
       </ScrollView>
     </View>
   );

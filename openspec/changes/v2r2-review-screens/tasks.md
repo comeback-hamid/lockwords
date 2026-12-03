@@ -15,5 +15,5 @@
 
 ## 3. Check
 - [x] 3.1 Jest, typecheck, lint.
-- [ ] 3.2 One look at each changed screen on the simulator.
-- [ ] 3.3 Against R1's server once its PR is in `v2`.
+- [x] 3.2 One look at each changed screen on the simulator (against a stand-in for R1's routes).
+- [ ] 3.3 Not done: a look against R1's real server, its PR (#136) was not in `v2` yet. The joined build gets this look.
