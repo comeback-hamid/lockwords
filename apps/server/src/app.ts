@@ -60,7 +60,7 @@ export type ProfilesStore = {
   // The answers from the onboarding chat. Only the fields that are set are saved. false = no profile yet.
   setChat(userId: string, answers: ChatAnswers): Promise<boolean>;
 };
-export type ChatAnswers = { name?: string; chatLanguage?: 'native' | 'target'; occupation?: string; targetDate?: string | null; targetNote?: string | null; firstWords?: string | null };
+export type ChatAnswers = { name?: string; chatLanguage?: 'native' | 'target'; occupation?: string; targetDate?: string | null; targetNote?: string | null; firstWords?: string | null; goalAnswer?: string | null }; // goalAnswer: `goal` of PUT /v1/profile/chat (the profile's own `goal` is the goal picked before the chat)
 export type DecksStore = {
   create(userId: string, deck: Pick<Deck, 'topic' | 'title' | 'reason' | 'cefr'> & { titleTranslation?: string | null }): Promise<Deck>; // a deck of 10 (onboarding)
   get(userId: string, id: string): Promise<Deck | null>; // null also for another user's deck
@@ -116,6 +116,9 @@ export type CardsStore = {
   widgetWords?(userId: string): Promise<{ id: string; word: string; translation: string; createdAt: Date; example: string; imageUrl?: string | null }[]>; // the hard words, for the widget plan. imageUrl: the stored picture path
   languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string; chatLanguage?: string | null }>; // chatLanguage: 'native' | 'target', the language Kai speaks in chats
   remove?(userId: string, id: string): Promise<boolean>; // false = no such card for this user (or already removed)
+  // Round 2: the example sentences Kai already gave for this card (oldest first), and keeping new ones. Stores without them (some tests) leave both out.
+  examples?(cardId: string): Promise<string[]>;
+  addExamples?(cardId: string, examples: string[]): Promise<void>;
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
 export type AppDeps = AuthSettings & { planChanges?: PlanChanges; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; profileView?: ProfileViewStore; account?: AccountStore; deckPictures?: PictureLibrary } & OnboardingKaiDeps;

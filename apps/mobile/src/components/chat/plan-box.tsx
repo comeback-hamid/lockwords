@@ -7,7 +7,6 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
-import { shownTitle } from '@/i18n/app-language';
 
 // "1,000": the same grouping in every phone language, as in Figma.
 const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -16,8 +15,9 @@ const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))
 export const firstDeck = (plan: Pick<Plan, 'decks'>): PlanDeck | null => plan.decks.find((d) => d.kind === 'plan') ?? plan.decks[0] ?? null;
 
 // Figma O10f "Your plan is ready": the plan box in the chat. The numbers, the sentence the server wrote for this
-// learner, the first deck with its picture, and "Show the plan". With the translation switch on, the deck's title
-// shows in the learner's language under it.
+// learner, the first deck with its picture, and "Show the plan". Every text is one line (round 2): with the chat's
+// translation switch on the deck's name is the one in the learner's language, with it off the one in the learned
+// language. The labels follow the language around the box (`TextLanguage` in the chat).
 export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: Plan; showTranslation?: boolean; onShowPlan(): void }) {
   const t = useT();
   const deck = firstDeck(plan);
@@ -54,13 +54,8 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
           <View style={styles.deckText}>
             <Text style={[type.labelTag, styles.green]}>{t('onboarding.plan.firstDeck')}</Text>
             <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={2}>
-              {shownTitle(deck)}
+              {showTranslation && deck.titleTranslation?.trim() ? deck.titleTranslation : deck.title}
             </LangText>
-            {showTranslation && deck.titleTranslation && deck.titleTranslation !== shownTitle(deck) ? (
-              <LangText style={[type.caption, styles.muted]} numberOfLines={1}>
-                {deck.titleTranslation}
-              </LangText>
-            ) : null}
             <Text style={[type.caption, styles.muted]}>{t('onboarding.plan.firstDeckLine', { words: t('common.words', { count: deck.wordCount }) })}</Text>
           </View>
         </View>

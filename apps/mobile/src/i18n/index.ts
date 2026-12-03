@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
 import en from './en.json';
 import { locales } from './locales';
@@ -47,6 +47,18 @@ const translator =
   (key, vars) =>
     fill(find(language, key, vars), vars);
 
+// The t of one language, whatever the app's language is. The same function every time for the same language.
+const made = new Map<string, Translate>();
+export function translatorFor(code: string): Translate {
+  if (!made.has(code)) made.set(code, translator(code));
+  return made.get(code)!;
+}
+// A part of a screen in another language than the app: <TextLanguage value="fa">…</TextLanguage>. Inside it useT()
+// and useLanguage() give that language. Used by the onboarding chat, where the translation switch picks the language
+// of buttons, options and status steps (docs/v2/round-2.md part 1).
+const Override = createContext<string | null>(null);
+export const TextLanguage = Override.Provider;
+
 // The one place that knows the app's language. Which language it is for a learner: ./app-language.ts.
 let language = 'en';
 let current = translator(language);
@@ -85,7 +97,15 @@ const snapshot = () => current;
 const languageNow = () => language;
 
 // For components: const t = useT(). The t it gives is a new function after a language change, so the component draws again.
-export const useT = (): Translate => useSyncExternalStore(subscribe, snapshot, snapshot);
+export const useT = (): Translate => {
+  const code = useContext(Override);
+  const app = useSyncExternalStore(subscribe, snapshot, snapshot);
+  return code ? translatorFor(code) : app;
+};
 
 // For components that need the language itself (the text component, for right-aligned text).
-export const useLanguage = (): string => useSyncExternalStore(subscribe, languageNow, languageNow);
+export const useLanguage = (): string => {
+  const code = useContext(Override);
+  const app = useSyncExternalStore(subscribe, languageNow, languageNow);
+  return code ?? app;
+};

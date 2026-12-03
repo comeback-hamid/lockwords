@@ -129,10 +129,13 @@ test('the app language of a learner: their choice wins, else their own language 
   expect(appIsNative({ level: 'brand_new', appLanguage: 'target' })).toBe(false);
 });
 
-test('tailoring also carries the sentence in the learner\'s own language', () => {
-  expect(applyTailoring(template, { sentence: 'You can reach B2.', sentenceTranslation: 'Puedes llegar a B2.' }).sentenceNative).toBe('Puedes llegar a B2.');
-  expect(applyTailoring(template, { sentence: 'You can reach B2.' }).sentenceNative).toBeNull();
-  expect(tailorPrompt({ learner, from: 'b1', to: 'b2', template })).toContain('"sentenceTranslation": the same sentence in Spanish');
+// Round 2 (docs/v2/round-2.md part 8) replaced "tailoring also carries the sentence in the learner's own language":
+// the tailoring model reads what the learner wants to learn first, so it no longer writes the sentence (test/unit/plan-sentence.test.ts).
+test('tailoring is not asked for the sentence on the plan band, in either language', () => {
+  const prompt = tailorPrompt({ learner, from: 'b1', to: 'b2', template });
+  expect(prompt).not.toContain('"sentence"');
+  expect(prompt).not.toContain('"sentenceTranslation"');
+  expect(prompt).toContain('"titleTranslations": the title of every deck of the new plan in Spanish');
 });
 
 test('plan texts: one cheap call translates the sentence and all deck names; a wrong count is refused', async () => {
