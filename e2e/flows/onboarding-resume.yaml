@@ -1,0 +1,32 @@
+# Onboarding survives the app being closed while the plan is being made (#119): the app opens again at "Making your
+# plan" and goes on to the plan box. (Closed at the plan box: `onboarding-resume-plan-box.yaml`.)
+# The stand-in pictures are made slow (POST /dev/fixture-picture-ms) so the plan takes long enough to close the app.
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: onboarding-resume
+- runScript:
+    file: ../scripts/picture-ms.js
+    env: { MS: "25000" }
+- runFlow: ../subflows/to-kai-answers.yaml
+- extendedWaitUntil:
+    visible: "MAKING YOUR PLAN|Making your plan.*"
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "MAKING YOUR PLAN|Making your plan.*"
+    timeout: 30000
+- assertNotVisible: "What do you want to learn\\?"
+- runScript:
+    file: ../scripts/picture-ms.js
+    env: { MS: "0" }
+- extendedWaitUntil:
+    visible: "Let.s practice your first deck"
+    timeout: 90000
+- stopRecording

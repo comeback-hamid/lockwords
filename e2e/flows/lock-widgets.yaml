@@ -1,5 +1,5 @@
 # The app side of the lock screen widget (docs/product.md 7.4): the widget card on Review home opens the how-to page
-# with the widget's look (a sample word) and the three steps; the address a widget tap opens starts Review on that word, as a
+# with the widget's look (a sample word), the three steps and "I set it up" (the card goes away); the address a widget tap opens starts Review on that word, as a
 # look card (not due today: flip and Next, no swipe). Needs the local stack. Dev build (the address shows in dev builds).
 appId: com.dailydoses.lockwords
 tags:
@@ -20,11 +20,12 @@ tags:
 - assertVisible: "Look 1 of 5"
 - assertVisible: "Hold your lock screen, then tap Customize."
 - assertVisible: "Pick Lockwords and tap Done."
-- tapOn: "Back"
-# The widget card can be closed, and stays closed
-- tapOn: "Close"
-- assertNotVisible:
-    id: "widget-card"
+# "I set it up" closes the widget card on Review home
+- tapOn: "I set it up"
+- extendedWaitUntil:
+    notVisible:
+      id: "widget-card"
+    timeout: 10000
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 15000

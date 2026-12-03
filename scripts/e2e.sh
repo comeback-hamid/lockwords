@@ -72,6 +72,8 @@ api=${LOCKWORDS_API:-$(sed -n 's/^EXPO_PUBLIC_API_URL=//p' apps/mobile/.env.loca
 api=${api:-http://localhost:8787}
 # A run that was cut off can leave the review clock moved: put it back first (only the local stack has the route).
 curl -fsS -m 10 -X POST -H 'Content-Type: application/json' -d '{"days":0}' "$api/dev/clock" >/dev/null 2>&1 || true
+# The same for the stand-in picture wait (the onboarding-resume flow makes it slow for a moment).
+curl -fsS -m 10 -X POST -H 'Content-Type: application/json' -d '{"ms":0}' "$api/dev/fixture-picture-ms" >/dev/null 2>&1 || true
 # Every flow except the ones parked in e2e/quarantine.txt.
 # Flows in e2e/slow-pictures.txt check the "drawing the pictures" wait, so they need slow stand-in pictures. Every other
 # flow wants the pictures at once. They run last, in a second pass, with the local server's wait set for them only.
