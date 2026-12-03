@@ -46,45 +46,78 @@ export const SCRIPT_KEYS = Object.keys(ENGLISH_SCRIPT);
 
 export const marks = (text: string) => [(text.match(/\{[a-z]+\}/g) ?? []).sort().join(), (text.match(/\*\*/g) ?? []).length].join('|');
 
-// A translated script is good when it has every key, every text is short and not empty, and each line kept its
-// place holders and bold marks.
+// One translated line is good when it is short and not empty, and it kept its place holders and bold marks.
+export const goodLine = (key: string, text: unknown): text is string => typeof text === 'string' && text.trim().length > 0 && text.length <= 200 && marks(text) === marks(ENGLISH_SCRIPT[key] ?? '');
+
+// The good lines of a translated script: our keys only, trimmed.
+export function goodLines(lines: unknown): Record<string, string> {
+  if (!lines || typeof lines !== 'object') return {};
+  const got = lines as Record<string, unknown>;
+  return Object.fromEntries(SCRIPT_KEYS.flatMap((key) => (goodLine(key, got[key]) ? [[key, (got[key] as string).trim()]] : [])));
+}
+
+// A translated script is good when every key has a good line.
 export function goodScript(lines: unknown): lines is Record<string, string> {
   if (!lines || typeof lines !== 'object') return false;
-  const got = lines as Record<string, unknown>;
-  return SCRIPT_KEYS.every((key) => {
-    const text = got[key];
-    return typeof text === 'string' && text.trim().length > 0 && text.length <= 200 && marks(text) === marks(ENGLISH_SCRIPT[key]!);
-  });
+  return SCRIPT_KEYS.every((key) => goodLine(key, (lines as Record<string, unknown>)[key]));
 }
 
 // "en", "English", "english " → English needs no translation.
 export const isEnglish = (language: string) => ['en', 'english'].includes(language.trim().toLowerCase()) || language.trim().toLowerCase().startsWith('en-');
 
-// The script in one language, for server code that says Kai's fixed lines itself (src/kai/notice.ts). The same rule
-// as GET /v1/kai/script (src/routes/kai.ts): English is built in; another language is read from the kept copy, or
-// translated once and kept. Anything that goes wrong gives the English script and keeps nothing.
+// The script in one language, for GET /v1/kai/script (src/routes/kai.ts) and for server code that says Kai's fixed
+// lines itself (src/kai/notice.ts). English is built in. Another language is read from the kept copy.
+//
+// The script grows: a new key has no kept line yet. The rules (2026-12-03, after Persian learners got English):
+// - A kept line that is good is always used. A missing or bad line is English until it is translated.
+// - Only the missing lines are translated. Every line that comes back good is kept, also when others came back bad.
+// - With kept lines to show, a request waits `waitMs` at most for the new lines; then it answers with the kept lines
+//   and English for the rest, and the translation goes on and is kept for the next request.
+// - With nothing kept (a new language) the request waits for the translation, as before.
+// Nothing here throws: the worst answer is the English script.
 export type ScriptReader = (language: string) => Promise<Record<string, string>>;
 type ScriptDeps = { kaiScripts?: { get(language: string): Promise<Record<string, string> | null>; save(language: string, lines: Record<string, string>): Promise<void> }; scriptTranslator?: { translate(language: string, english: Record<string, string>): Promise<Record<string, string>> } };
-export function scriptReader(deps: ScriptDeps): ScriptReader {
-  const making = new Map<string, Promise<Record<string, string>>>();
-  const make = async (name: string, key: string) => {
+const WAIT_MS = 12_000; // a first translation of the whole script takes about 10 seconds, and the app waits for that
+const inOrder = (lines: Record<string, string>) => Object.fromEntries(SCRIPT_KEYS.flatMap((key) => (key in lines ? [[key, lines[key]!]] : [])));
+const withEnglish = (lines: Record<string, string>) => ({ ...ENGLISH_SCRIPT, ...lines });
+
+export function scriptReader(deps: ScriptDeps, opts: { waitMs?: number } = {}): ScriptReader {
+  const waitMs = opts.waitMs ?? WAIT_MS;
+  // One run per language at a time: the app asks early, then the chat asks, and both share one translation.
+  const running = new Map<string, { kept: Promise<Record<string, string>>; full: Promise<Record<string, string>> }>();
+
+  // Translate the missing lines and keep what is good. Gives the lines we have after it.
+  async function fill(name: string, key: string, have: Record<string, string>): Promise<Record<string, string>> {
+    const missing = SCRIPT_KEYS.filter((k) => !(k in have));
+    if (missing.length === 0) return have;
     try {
-      const kept = await deps.kaiScripts!.get(key);
-      if (kept && goodScript(kept)) return kept;
-      const lines = await deps.scriptTranslator!.translate(name.trim(), ENGLISH_SCRIPT);
-      if (!goodScript(lines)) return ENGLISH_SCRIPT;
-      const clean = Object.fromEntries(SCRIPT_KEYS.map((k) => [k, lines[k]!.trim()]));
-      await deps.kaiScripts!.save(key, clean);
-      return clean;
+      const answer = await deps.scriptTranslator!.translate(name.trim(), Object.fromEntries(missing.map((k) => [k, ENGLISH_SCRIPT[k]!])));
+      const fresh = Object.fromEntries(Object.entries(goodLines(answer)).filter(([k]) => !(k in have)));
+      if (Object.keys(fresh).length === 0) return have;
+      const lines = { ...have, ...fresh };
+      // Another server may have kept lines meanwhile: its lines stay, ours are added.
+      await deps.kaiScripts!.get(key).then((now) => deps.kaiScripts!.save(key, inOrder({ ...lines, ...goodLines(now) }))).catch(() => undefined);
+      return lines;
     } catch {
-      return ENGLISH_SCRIPT;
+      return have;
     }
-  };
-  return (name) => {
-    if (!name.trim() || isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return Promise.resolve(ENGLISH_SCRIPT);
+  }
+
+  return async (name) => {
+    if (!name.trim() || isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return ENGLISH_SCRIPT;
     const key = name.trim().toLowerCase();
-    const made = making.get(key) ?? make(name, key).finally(() => making.delete(key));
-    making.set(key, made);
-    return made;
+    let run = running.get(key);
+    if (!run) {
+      const kept = deps.kaiScripts.get(key).then(goodLines, () => ({}));
+      const full = kept.then((have) => fill(name, key, have)).then(withEnglish, () => ENGLISH_SCRIPT);
+      run = { kept, full };
+      running.set(key, run);
+      void full.finally(() => running.delete(key));
+    }
+    const have = await run.kept;
+    if (Object.keys(have).length === 0) return run.full;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<Record<string, string>>((resolve) => (timer = setTimeout(() => resolve(withEnglish(have)), waitMs)));
+    return Promise.race([run.full, late]).finally(() => clearTimeout(timer));
   };
 }

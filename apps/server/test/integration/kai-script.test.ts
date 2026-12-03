@@ -53,3 +53,27 @@ test('a kept copy from before a new key was added is translated again once, and 
     await db.execute(sql`delete from kai_scripts where language = ${old}`);
   }
 });
+
+// 2026-12-03: the kept rows of 2 Dec have 19 keys, the script has more now. A kept line is never lost.
+test('an old kept copy with only some keys: its lines are used when the translation fails, and the row gets every key when it works', async () => {
+  const old = `${language}-part`;
+  const part = Object.fromEntries(SCRIPT_KEYS.slice(0, 19).map((k) => [k, `OLD ${ENGLISH_SCRIPT[k]}`]));
+  const rest = SCRIPT_KEYS.slice(19);
+  await db.execute(sql`insert into kai_scripts (language, lines) values (${old}, ${JSON.stringify(part)}::jsonb)`);
+  const row = async () => (await db.execute(sql`select lines from kai_scripts where language = ${old}`)).rows[0]!.lines as Record<string, string>;
+  const read = async () => ((await (await call(`native=${old}&learning=en`)).json()) as { native: Record<string, string> }).native;
+  try {
+    translate.mockRejectedValueOnce(new Error('model down'));
+    expect(await read()).toEqual({ ...ENGLISH_SCRIPT, ...part });
+    expect(await row()).toEqual(part);
+    const before = translate.mock.calls.length;
+    const full = { ...part, ...Object.fromEntries(rest.map((k) => [k, translated[k]!])) };
+    expect(await read()).toEqual(full);
+    expect(Object.keys(translate.mock.calls[before]![1])).toEqual(rest); // only the missing lines were asked for
+    expect(await row()).toEqual(full);
+    expect(await read()).toEqual(full);
+    expect(translate.mock.calls.length - before).toBe(1);
+  } finally {
+    await db.execute(sql`delete from kai_scripts where language = ${old}`);
+  }
+});

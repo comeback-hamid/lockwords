@@ -70,12 +70,17 @@ test('another language is translated once and kept; the second call makes no AI 
   expect(translate).toHaveBeenCalledTimes(1);
 });
 
-test('a bad or failed translation: the English script, and nothing is kept', async () => {
-  translate.mockResolvedValueOnce({ hi: 'only one line' });
-  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
+// Replaced 2026-12-03 (the lead's rule after Persian learners got English): one good line is no longer thrown away
+// with the bad ones. The old test wanted the whole English script and nothing kept for an answer with one good line.
+test('a failed translation: the English script, and nothing is kept. An answer with only some good lines: those are kept, the rest is English', async () => {
   translate.mockRejectedValueOnce(new Error('model down'));
   expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
+  translate.mockResolvedValueOnce({ askName: 'lost its marks', other: 'not our key' });
+  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
   expect(kept.size).toBe(0);
+  translate.mockResolvedValueOnce({ hi: 'only one line' });
+  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual({ ...ENGLISH_SCRIPT, hi: 'only one line' });
+  expect(kept.get('persian')).toEqual({ hi: 'only one line' });
 });
 
 test('a missing or too long language name is refused', async () => {
