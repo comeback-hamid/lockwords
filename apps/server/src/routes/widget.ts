@@ -9,7 +9,7 @@ import { imageUrl, publicOrigin } from './pictures.js';
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 
 const WidgetSlotSchema = z
-  .object({ at: z.string(), cardId: z.string(), word: z.string(), translation: z.string(), look: z.number().int(), example: z.string().optional(), imageUrl: z.string().optional() }) // look: 1 to 5, the look this slot is for that word. example and imageUrl are for the home screen widgets; imageUrl is left out when the card has no picture
+  .object({ at: z.string(), cardId: z.string(), word: z.string(), translation: z.string(), look: z.number().int(), example: z.string().optional(), imageUrl: z.string().optional() }) // look: 1 to 5, the look this slot is for that word; in a night slot (not a look) the looks the word has so far, 0 to 5. example and imageUrl are for the home screen widgets; imageUrl is left out when the card has no picture
   .openapi('WidgetSlot');
 const WidgetPlanSchema = z
   .object({ slots: z.array(WidgetSlotSchema), endsAt: z.string().nullable() }) // endsAt: the end of the last slot; null with no slots
@@ -36,7 +36,7 @@ export function widgetRoutes(deps: Deps) {
     // Only words that are still hard keep their looks.
     const looks = Object.fromEntries(hard.filter((h) => counted.looks[h.id] !== undefined).map((h) => [h.id, counted.looks[h.id]!]));
     const plan = makePlan(hard.map((h) => ({ cardId: h.id, word: h.word, translation: h.translation, createdAt: h.createdAt, looks: looks[h.id] ?? 0 })), now, c.req.header('X-Time-Zone'));
-    await deps.widget.save(userId, { slots: plan.slots.map(({ at, end, cardId, newLap }) => ({ at, end, cardId, ...(newLap ? { newLap } : {}) })), looks, countedUntil: now });
+    await deps.widget.save(userId, { slots: plan.slots.map(({ at, end, cardId, newLap, night }) => ({ at, end, cardId, ...(newLap ? { newLap } : {}), ...(night ? { night } : {}) })), looks, countedUntil: now });
     const byId = new Map(hard.map((h) => [h.id, h]));
     const origin = publicOrigin(c);
     const slots = plan.slots.map((s) => {

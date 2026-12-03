@@ -25,7 +25,7 @@ object WidgetStore {
 }
 
 // The Lockwords home screen widget (Figma page "Widgets", Home Screen frames): hard words only.
-// One word per 30-minute slot, 5 looks per word; the server made that plan and the app handed it over.
+// One word per 30-minute slot, day and night, 5 looks per word; the server made that plan and the app handed it over.
 // The widget cannot ask the server. It draws the entry for "now" and wakes itself at the start of the next one.
 class HardWordsWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -96,8 +96,8 @@ class HardWordsWidget : AppWidgetProvider() {
         v.setTextViewText(R.id.lw_example, bold(entry.example))
         v.setViewVisibility(R.id.lw_example, if (entry.example.isEmpty()) View.GONE else View.VISIBLE)
       }
-      // Five squares: one filled per look, each in its own green.
-      v.setViewVisibility(R.id.lw_squares, if (entry.look > 0) View.VISIBLE else View.GONE)
+      // Five squares: one filled per look, each in its own green. A word always has them: at night it can still have 0 looks.
+      v.setViewVisibility(R.id.lw_squares, if (isWord) View.VISIBLE else View.GONE)
       SQUARES.forEachIndexed { i, square -> v.setImageViewResource(square, if (i < entry.look) FILLED[i] else R.drawable.lw_square_empty) }
       v.setImageViewResource(R.id.lw_kai, POSES.getOrElse(entry.look - 1) { R.drawable.lw_kai_idle })
       // A tap opens the app on this word (the same address as the iOS widget).
