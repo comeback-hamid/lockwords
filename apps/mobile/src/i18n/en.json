@@ -245,6 +245,7 @@
   "kai.planChange.changed_other": "{count} decks have other words",
   "kai.planChange.removed": "Removed: {titles}",
   "kai.planChange.kept": "Decks you already started did not change.",
+  "kai.notice.showPlan": "Show my plan",
 
   "deck.card.meta": "{level} · {n} WORDS",
   "deck.card.justNow": "JUST NOW",
@@ -298,7 +299,8 @@
   "review.done.line": "You reviewed every word due today. New reviews will be ready tomorrow.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} got it, {hard} hard, {tooEasy} too easy",
-  "review.done.more": "Learn 5 more words",
+  "review.done.preparing": "New words are being prepared.",
+  "review.done.kai": "Kai has something to say",
   "review.round.left_one": "{count} word left",
   "review.round.left_other": "{count} words left",
   "review.round.undo": "Undo",

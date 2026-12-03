@@ -33,12 +33,12 @@ tags:
     id: "plan-sheet"
 # O11: the first round, full screen, with the tutorial and the two quick checks
 - runFlow: ../subflows/first-round.yaml
-# O12: Review home. Onboarding ends here: the tabs, today's numbers, the widget card, Learn 5 more.
+# O12: Review home. Onboarding ends here: the tabs, today's numbers, the widget card, Continue.
 - assertVisible: "9 got it, 1 hard, 0 too easy"
 - assertVisible:
     id: "widget-card"
 - assertVisible: "Put your hard words on your lock screen"
-- assertVisible: "Learn 5 more words"
+- assertVisible: "Continue"
 - assertVisible: "Decks"
 - assertVisible: "Profile"
 # A restart: still in the app, on Review home

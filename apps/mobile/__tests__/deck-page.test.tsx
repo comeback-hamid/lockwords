@@ -3,7 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import type { Deck } from '@/api/client';
 import DeckScreen from '@/app/deck/[id]';
 import { api } from '@/auth/boot';
+import { roundFrame } from '@/review/frame';
 import { sayWord } from '@/review/speak';
+import { card as cardTokens, colors, layout } from '@/theme/theme';
 
 let mockCanGoBack = true;
 let mockParams: Record<string, string> = { id: 'd1' };
@@ -85,16 +87,38 @@ describe('Deck page (Figma D3, D4)', () => {
 });
 
 describe('A tapped word in a prepared deck (Figma D3b)', () => {
+  // Round 2 (docs/v2/round-2.md, part 4): the card is the review card's back side, the same component.
   test('its card opens alone, back side only: picture, word, meaning, example, and the deck name', async () => {
     await loaded();
     expect(screen.queryByTestId('card-popup')).toBeNull();
     await fireEvent.press(row('follow up'));
     expect(screen.getByTestId('card-popup')).toBeOnTheScreen();
+    expect(screen.getByTestId('card-back')).toBeOnTheScreen();
+    expect(screen.queryByTestId('card-front')).toBeNull();
     expect(screen.getByRole('header', { name: 'follow up' })).toBeOnTheScreen();
-    expect(JSON.stringify(screen.getByTestId('card-picture').props.source)).toContain('https://server/pictures/p0');
-    expect(screen.getByText('I will follow up.')).toBeOnTheScreen();
+    expect(JSON.stringify(screen.getByTestId('card-image', { includeHiddenElements: true }).props.source)).toContain('https://server/pictures/p0');
+    expect(screen.getByLabelText('I will follow up.')).toBeOnTheScreen();
     expect(screen.getByText('Voy a hacer seguimiento.')).toBeOnTheScreen();
     expect(screen.getAllByText('Your job interview').length).toBe(2); // the page's title and the chip on the card
+  });
+
+  test('the same size, ratio and picture crop as the card in a review round', async () => {
+    await loaded();
+    await fireEvent.press(row('follow up'));
+    const flat = (id: string) => Object.assign({}, ...[screen.getByTestId(id).props.style].flat(3)) as Record<string, unknown>;
+    // The picture takes the review card's share of the back side and is cropped the same way.
+    expect(flat('card-picture').height).toBe(cardTokens.pictureBack);
+    expect(screen.getByTestId('card-image', { includeHiddenElements: true }).props.contentFit).toBe('cover');
+    // The box of the card is the box of a card in a round inside the Review tab: the same room above, below and beside it.
+    expect(flat('card-popup')).toMatchObject({ paddingTop: 0, paddingHorizontal: layout.sideMargin, paddingBottom: layout.tabBarClearance });
+    expect(flat('card-popup-top').height).toBe(roundFrame.bar * 2);
+    expect(flat('card-popup-box')).toMatchObject({ flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom + roundFrame.actions });
+  });
+
+  test('a word never reviewed has a gray square in the list, a reviewed word a green one', async () => {
+    await loaded();
+    const flat = (n: { props: Record<string, unknown> }) => Object.assign({}, ...[n.props.style].flat(3)) as { backgroundColor: string };
+    expect(screen.getAllByTestId('word-square').map((n) => flat(n).backgroundColor)).toEqual([colors.line, '#aceebb', '#6fdd8b']);
   });
 
   test('no flip, no swipe buttons, no "Make a sentence"', async () => {
@@ -121,7 +145,7 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
   test('a card with no picture shows the empty picture, and the meaning wins over the translation', async () => {
     await loaded(deck({ cards: cards(1, { imageUrl: null, meaning: 'to contact someone again' }) }));
     await fireEvent.press(row('follow up'));
-    expect(screen.getByTestId('card-picture-empty')).toBeOnTheScreen();
+    expect(screen.getByTestId('card-picture-placeholder')).toBeOnTheScreen();
     expect(screen.getByText('to contact someone again')).toBeOnTheScreen();
   });
 });

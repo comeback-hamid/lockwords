@@ -7,7 +7,8 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
-import { colors, layout, levelColor, radius, space, type } from '@/theme/theme';
+import { squareColor } from '@/decks/square';
+import { colors, layout, radius, space, type } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
 
 export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"; the picture is a square of the same size
@@ -80,7 +81,8 @@ export function DeckPicture({ deck }: { deck: Pick<PlanDeck, 'kind' | 'pictureUr
   );
 }
 
-// The name, the line under it and the chain of level squares: one per word, darkest first.
+// The name, the line under it and the chain of level squares: one per word, darkest first. A word that was never
+// reviewed is gray, so a deck that is not started is all gray.
 export function DeckTexts({ deck }: { deck: PlanDeck }) {
   const line = useDeckLine();
   return (
@@ -95,7 +97,7 @@ export function DeckTexts({ deck }: { deck: PlanDeck }) {
         {[...deck.stages]
           .sort((a, b) => b - a)
           .map((stage, i) => (
-            <View key={i} testID="level-square" style={[styles.square, { backgroundColor: levelColor(stage) }]} />
+            <View key={i} testID="level-square" style={[styles.square, { backgroundColor: squareColor(stage) }]} />
           ))}
       </View>
     </View>

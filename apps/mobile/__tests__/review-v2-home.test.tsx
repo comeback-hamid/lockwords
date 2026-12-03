@@ -3,8 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import type { ReviewCard, ReviewSummary } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
 import { api } from '@/auth/boot';
+import { clearKaiNotice } from '@/review/kai-notice';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
-import type { ReviewHome, Round } from '@/review/types';
+import type { KaiNotice, ReviewHome, Round } from '@/review/types';
 
 // V2 Review home (Figma R1, R1b) and All done (A9).
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
@@ -13,7 +14,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), fetchSummary: jest.fn(), learnMore: jest.fn(), closeWidgetCard: jest.fn(), swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), fetchSummary: jest.fn(), learnMore: jest.fn(), nextRound: jest.fn(), fetchKaiNotice: jest.fn(), closeWidgetCard: jest.fn(), swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
@@ -21,10 +22,11 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 const mockApi = jest.mocked(api);
 const card = (i: number): ReviewCard => ({ id: `c${i}`, deckId: 'd1', deckTopic: 'Your job interview', word: `w${i}`, translation: 't', example: 'e', exampleTranslation: 'et', stage: 0, canUseIt: true });
-const round = (n: number, canLearnMore = false): Round => {
+const round = (n: number, canLearnMore = false, canContinue?: boolean): Round => {
   const cards = Array.from({ length: n }, (_, i) => card(i));
-  return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore, cards };
+  return { items: cards.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore, cards, ...(canContinue === undefined ? {} : { canContinue }) };
 };
+const notice: KaiNotice = { id: 'n1', kind: 'easy', step: 1, lines: [{ text: 'I feel these words are **easy** for you. Is that right?' }], options: [{ key: 'yes', text: 'Yes, too easy' }, { key: 'no', text: 'No, they’re fine' }] };
 const home = (over: Partial<ReviewHome> = {}): ReviewHome => ({ newCount: 10, dueCount: 4, fromDeckTitle: 'Your job interview', widgetCardOpen: false, ...over });
 const summary = (today: Partial<ReviewSummary['today']> = {}): ReviewSummary => ({ day: '2026-12-02', name: 'Maya', streakDays: 1, today: { words: 0, minutes: 0, gotIt: 0, tooEasy: 0, easy: 0, hard: 0, known: 0, stages: [], ...today } });
 
@@ -36,6 +38,8 @@ beforeEach(() => {
   mockApi.fetchReviewHome.mockResolvedValue(home());
   mockApi.fetchSummary.mockResolvedValue(summary());
   mockApi.closeWidgetCard.mockResolvedValue(undefined);
+  mockApi.fetchKaiNotice.mockResolvedValue(null);
+  clearKaiNotice();
 });
 
 test('loading, then one headline with two numbers, the deck, Start and the small line', async () => {
@@ -121,8 +125,8 @@ describe('the widget setup card', () => {
 
 describe('all done (A9)', () => {
   beforeEach(() => {
-    mockApi.fetchRoundItems.mockResolvedValue(round(0, true));
-    mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0 }));
+    mockApi.fetchRoundItems.mockResolvedValue(round(0, true, true));
+    mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: true }));
     mockApi.fetchSummary.mockResolvedValue(summary({ words: 20, minutes: 9, gotIt: 12, tooEasy: 3, easy: 12, hard: 5, known: 3, stages: [2, 2, 1] }));
   });
 
@@ -143,26 +147,92 @@ describe('all done (A9)', () => {
     await waitFor(() => expect(screen.getByLabelText('6 got it, 1 hard, 2 too easy')).toBeOnTheScreen());
   });
 
-  test('"Learn 5 more words" asks the server for five and opens the round with them', async () => {
-    mockApi.learnMore.mockResolvedValue(round(5));
+  // Round 2 (docs/v2/round-2.md, part 6): "Continue" replaces "Learn 5 more words".
+  test('"Continue" asks the server for the next round and opens it', async () => {
+    mockApi.nextRound.mockResolvedValue(round(7));
     await render(<ReviewScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Learn 5 more words' }));
-    expect(mockApi.learnMore).toHaveBeenCalledWith(5);
-    await waitFor(() => expect(screen.getByText('5 words left')).toBeOnTheScreen());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+    expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+    expect(mockApi.learnMore).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByText('7 words left')).toBeOnTheScreen());
+    expect(getRound().items).toHaveLength(7);
   });
 
-  test('no button when the server says no more can be learned', async () => {
-    mockApi.fetchRoundItems.mockResolvedValue(round(0, false));
+  test('there is no "Learn 5 more words" button', async () => {
+    await render(<ReviewScreen />);
+    await screen.findByRole('button', { name: 'Continue' });
+    expect(screen.queryByRole('button', { name: 'Learn 5 more words' })).toBeNull();
+    expect(screen.queryByText('New words are being prepared.')).toBeNull();
+  });
+
+  test('nothing to continue with: "New words are being prepared" and no button', async () => {
+    mockApi.fetchRoundItems.mockResolvedValue(round(0, false, false));
+    mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: false }));
     await render(<ReviewScreen />);
     await screen.findByRole('header', { name: 'All cards done' });
-    expect(screen.queryByRole('button', { name: 'Learn 5 more words' })).toBeNull();
+    expect(screen.getByText('New words are being prepared.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   });
 
-  test('"Learn 5 more words" that fails says so and keeps the screen', async () => {
-    mockApi.learnMore.mockRejectedValue(new Error('down'));
+  test('"Continue" that fails says so and keeps the screen', async () => {
+    mockApi.nextRound.mockRejectedValue(new Error('down'));
     await render(<ReviewScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Learn 5 more words' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen.getByText('Could not load your cards.')).toBeOnTheScreen());
     expect(screen.getByRole('header', { name: 'All cards done' })).toBeOnTheScreen();
+  });
+
+  test('two fast taps on "Continue" ask once', async () => {
+    let answer!: (r: Round) => void;
+    mockApi.nextRound.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await render(<ReviewScreen />);
+    const button = await screen.findByRole('button', { name: 'Continue' });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+    await act(async () => answer(round(5)));
+  });
+
+  // Part 7: Kai's notice is read when "All cards done" shows.
+  test('Kai has a notice: a line with Kai, and a tap opens the chat with it', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValue(notice);
+    await render(<ReviewScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Kai has something to say' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+  });
+
+  test('no notice: no line', async () => {
+    await render(<ReviewScreen />);
+    await screen.findByRole('button', { name: 'Continue' });
+    expect(mockApi.fetchKaiNotice).toHaveBeenCalled();
+    expect(screen.queryByText('Kai has something to say')).toBeNull();
+  });
+});
+
+describe('Review home after the first round of the day (round 2, part 6)', () => {
+  test('"Continue" in place of "Start": it opens the next round', async () => {
+    mockApi.fetchRoundItems.mockResolvedValue(round(3));
+    mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: true }));
+    mockApi.nextRound.mockResolvedValue(round(6));
+    await render(<ReviewScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+    expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.getByText('6 words left')).toBeOnTheScreen());
+  });
+
+  test('"Start" stays while today’s first round waits', async () => {
+    mockApi.fetchReviewHome.mockResolvedValue(home({ canContinue: true }));
+    await render(<ReviewScreen />);
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  });
+
+  test('nothing was due today, but there is a next round: "Continue"', async () => {
+    mockApi.fetchRoundItems.mockResolvedValue(round(0));
+    mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: true }));
+    await render(<ReviewScreen />);
+    await screen.findByRole('header', { name: 'Nothing to review today' });
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeOnTheScreen();
   });
 });

@@ -97,11 +97,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDay
     const t = turn.get();
     return { opacity: t < 0.5 ? 0 : 1, transform: t >= 1 ? [{ rotateY: '0deg' }] : [{ perspective: PERSPECTIVE }, { rotateY: `${interpolate(t, [0.5, 1], [-90, 0], 'clamp')}deg` }] };
   });
-  const fit = wordLayout(card.word);
-
   const imageUrl = (card as ReviewCard & { imageUrl?: string | null }).imageUrl ?? null; // the picture field of the card API
-  const bare = exampleMark(card.word, card.example); // the part of the example to color
-  const parts = card.example.split(bare);
   const say = tap(() => sayWord(card.word, card.voiceUrl));
   // The word's sound file (when the card has one) is loaded as soon as the card is drawn, also under the top card.
   useEffect(() => loadVoice(card.voiceUrl), [card.voiceUrl]);
@@ -131,38 +127,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDay
               </Face>
 
               <Face testID="card-back" style={backStyle} shown={flipped}>
-                <Picture url={imageUrl} share={tokens.pictureBack} gives />
-                <View style={styles.backBody}>
-                  <View style={styles.head}>
-                    <Word card={card} />
-                    {/* Higher levels read the meaning in the language they learn (Figma O12c); others the translation. */}
-                    <LangText style={[type.headline, styles.text2, styles.center]}>{card.meaning ?? card.translation}</LangText>
-                  </View>
-                  <View style={styles.rule} />
-                  <View style={styles.example}>
-                    <Text accessibilityLabel={card.example} style={[type.body, styles.ink, fontFor(card.example, type.body), directionStyle(card.example)]}>
-                      {parts.map((part, i) => (
-                        <Text key={i}>
-                          {part}
-                          {i < parts.length - 1 ? <Text style={[type.bodyStrong, styles.green, fontFor(card.example, type.bodyStrong)]}>{bare}</Text> : null}
-                        </Text>
-                      ))}
-                    </Text>
-                    <LangText style={[type.callout, styles.muted, directionStyle(card.exampleTranslation)]}>{card.exampleTranslation}</LangText>
-                  </View>
-                  <View style={styles.grow} />
-                  {/* "Make a sentence" (code name: Use it). The server says when it is offered. */}
-                  {card.canUseIt ? (
-                    <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.useIt')} onPress={tap(onUseIt)} style={styles.useIt}>
-                      <Icon name="mic" color={colors.white} />
-                      <Text style={[type.button, styles.white]}>{t('review.card.useIt')}</Text>
-                    </Pressable>
-                  ) : null}
-                  {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
-                  <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (fit.size + tokens.wordLineGap - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
-                    <Icon name="speaker" color={colors.text2} />
-                  </Pressable>
-                </View>
+                <CardBack card={card} imageUrl={imageUrl} onSay={say} onUseIt={card.canUseIt ? tap(onUseIt) : undefined} />
               </Face>
             </View>
           </Pressable>
@@ -180,6 +145,72 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDay
     </GestureDetector>
   );
 });
+
+// What the back side shows. A review card has all of it; so has a word of a prepared deck (`GET /v1/decks/{id}`).
+export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { meaning?: string; imageUrl?: string | null; voiceUrl?: string | null };
+
+// The back side of the word card (Figma: Flashcard · back): picture, word, sound, meaning, example, and "Make a
+// sentence" when `onUseIt` is given. One part for the review card and for the card on the deck page (round 2, part 4),
+// so both have the same sizes and the same picture crop.
+function CardBack({ card, imageUrl, onSay, onUseIt, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onUseIt?: () => void; heading?: boolean }) {
+  const t = useT();
+  const fit = wordLayout(card.word);
+  const bare = exampleMark(card.word, card.example); // the part of the example to color
+  const parts = card.example.split(bare);
+  return (
+    <>
+      <Picture url={imageUrl} share={tokens.pictureBack} gives />
+      <View style={styles.backBody}>
+        <View style={styles.head}>
+          <Word card={card} heading={heading} />
+          {/* Higher levels read the meaning in the language they learn (Figma O12c); others the translation. */}
+          <LangText style={[type.headline, styles.text2, styles.center]}>{card.meaning ?? card.translation}</LangText>
+        </View>
+        <View style={styles.rule} />
+        <View style={styles.example}>
+          <Text accessibilityLabel={card.example} style={[type.body, styles.ink, fontFor(card.example, type.body), directionStyle(card.example)]}>
+            {parts.map((part, i) => (
+              <Text key={i}>
+                {part}
+                {i < parts.length - 1 ? <Text style={[type.bodyStrong, styles.green, fontFor(card.example, type.bodyStrong)]}>{bare}</Text> : null}
+              </Text>
+            ))}
+          </Text>
+          <LangText style={[type.callout, styles.muted, directionStyle(card.exampleTranslation)]}>{card.exampleTranslation}</LangText>
+        </View>
+        <View style={styles.grow} />
+        {/* "Make a sentence" (code name: Use it). The server says when it is offered. */}
+        {onUseIt ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.useIt')} onPress={onUseIt} style={styles.useIt}>
+            <Icon name="mic" color={colors.white} />
+            <Text style={[type.button, styles.white]}>{t('review.card.useIt')}</Text>
+          </Pressable>
+        ) : null}
+        {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (fit.size + tokens.wordLineGap - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
+          <Icon name="speaker" color={colors.text2} />
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
+// The back side alone, outside a round: the card that opens from a word on the deck page. The same part as the review
+// card's back, so the same ratio and picture crop when it gets the same box. No flip, no swipe, no "Make a sentence".
+export function CardBackAlone({ card }: { card: BackOfCard }) {
+  const voiceUrl = card.voiceUrl;
+  useEffect(() => {
+    warmUpSpeech(); // so the first tap on the speaker does not start late
+    return loadVoice(voiceUrl);
+  }, [voiceUrl]);
+  return (
+    <View testID="card-back" style={styles.face}>
+      <View style={styles.clip}>
+        <CardBack card={card} imageUrl={card.imageUrl ?? null} heading onSay={() => sayWord(card.word, voiceUrl)} />
+      </View>
+    </View>
+  );
+}
 
 // One side of the card. The side that is turned away cannot be read or touched.
 function Face({ testID, style, shown, children }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; shown: boolean; children: ReactNode }) {
@@ -209,12 +240,12 @@ function Picture({ url, share, gives = false }: { url: string | null; share: `${
 
 // The word with its level square, centered. The square sits on the first line. One or two lines, never three;
 // a word is never cut: the font gets smaller instead (src/review/word-size.ts).
-function Word({ card }: { card: ReviewCard }) {
+function Word({ card, heading = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   return (
     <View style={styles.wordRow}>
       <View style={[styles.square, { marginTop: (size + tokens.wordLineGap - tokens.levelSquare) / 2, backgroundColor: levelColor(card.stage) }]} />
-      <Text accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight: size + tokens.wordLineGap }, fontFor(card.word, type.wordXL)]}>
+      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight: size + tokens.wordLineGap }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
       </Text>
     </View>

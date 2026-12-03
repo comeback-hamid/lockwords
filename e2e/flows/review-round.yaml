@@ -1,4 +1,4 @@
-# A round after the first one (docs/product.md 7.2 Review): "Learn 5 more words" brings 5 new words of the same deck.
+# A round after the first one (docs/product.md 7.2 Review): "Continue" brings 5 new words of the same deck.
 # Flip, the sound button, Got it, Hard, Too easy (a spare word takes the word's place in the deck), Undo, Make a
 # sentence, All cards done. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -10,7 +10,7 @@ tags:
     clearKeychain: true
 - startRecording: review-round
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Learn 5 more words"
+- tapOn: "Continue"
 - extendedWaitUntil:
     visible: "my word 11"
     timeout: 20000
@@ -88,7 +88,7 @@ tags:
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 20000
-- assertVisible: "Learn 5 more words"
+- assertVisible: "Continue"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words
 - tapOn: "Decks"
 - tapOn: "Open deck, For you: Words for my interview"
