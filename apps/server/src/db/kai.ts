@@ -9,6 +9,9 @@ import type { createDb } from './client.js';
 import { cards, decks, kaiMessages, kaiNotes, planChanges, profiles } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// The chat's order, newest first: by time, then by the order the rows were saved in. Never by time and `position`
+// alone: `position` starts at 0 in every turn, so two turns with the same time were read back mixed.
+const newestFirst = [desc(kaiMessages.createdAt), desc(kaiMessages.seq)] as const;
 
 // `clock`: only for how old a running plan change is (tests pass their own).
 export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () => Date = () => new Date()): KaiStore {
@@ -33,7 +36,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         .select({ id: kaiMessages.id })
         .from(kaiMessages)
         .where(and(eq(kaiMessages.userId, userId), sql`cardinality(${kaiMessages.deckIds}) > 0`))
-        .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.position))
+        .orderBy(...newestFirst)
         .limit(1),
     ]);
     const byId = new Map(found.map((d) => [d.id, d]));
@@ -71,15 +74,15 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
   });
   return {
     async messages(userId, limit) {
-      const rows = await db.select().from(kaiMessages).where(eq(kaiMessages.userId, userId)).orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.position)).limit(limit);
+      const rows = await db.select().from(kaiMessages).where(eq(kaiMessages.userId, userId)).orderBy(...newestFirst).limit(limit);
       return withDecks(db, userId, rows.reverse());
     },
     async older(userId, before, limit) {
-      const [at] = await db.select({ createdAt: kaiMessages.createdAt, position: kaiMessages.position }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.id, before)));
+      const [at] = await db.select({ createdAt: kaiMessages.createdAt, seq: kaiMessages.seq }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.id, before)));
       if (!at) return null;
-      // Lines of one turn share a time and differ by `position`.
-      const earlier = or(lt(kaiMessages.createdAt, at.createdAt), and(eq(kaiMessages.createdAt, at.createdAt), lt(kaiMessages.position, at.position)));
-      const rows = await db.select().from(kaiMessages).where(and(eq(kaiMessages.userId, userId), earlier)).orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.position)).limit(limit);
+      // Lines of one turn share a time, and two turns can: `seq` says which was saved first.
+      const earlier = or(lt(kaiMessages.createdAt, at.createdAt), and(eq(kaiMessages.createdAt, at.createdAt), lt(kaiMessages.seq, at.seq)));
+      const rows = await db.select().from(kaiMessages).where(and(eq(kaiMessages.userId, userId), earlier)).orderBy(...newestFirst).limit(limit);
       return withDecks(db, userId, rows.reverse());
     },
     async lastOpeningAt(userId) {
@@ -155,7 +158,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         .select({ choices: kaiMessages.choices })
         .from(kaiMessages)
         .where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.opening, true), sql`jsonb_array_length(coalesce(${kaiMessages.choices}, '[]'::jsonb)) = 4`))
-        .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.position))
+        .orderBy(...newestFirst)
         .limit(1);
       return rows[0]?.choices ?? null;
     },
@@ -220,7 +223,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         last.planChangeId = planChangeId;
         // "I changed your plan": the card goes under Kai's first line of the turn (Figma K5).
         if (turn.planChangedId) values.find((v) => v.role === 'kai')!.planChangedId = turn.planChangedId;
-        const rows = await withDecks(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.position - b.position));
+        const rows = await withDecks(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.seq - b.seq));
         if (turn.notes.drop > 0) {
           const oldest = await tx.select({ id: kaiNotes.id }).from(kaiNotes).where(eq(kaiNotes.userId, userId)).orderBy(asc(kaiNotes.createdAt), asc(kaiNotes.id)).limit(turn.notes.drop);
           if (oldest.length) await tx.delete(kaiNotes).where(inArray(kaiNotes.id, oldest.map((o) => o.id)));
