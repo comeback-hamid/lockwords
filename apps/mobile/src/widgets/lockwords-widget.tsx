@@ -41,7 +41,8 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
           </Text>
         ) : null}
         <Spacer minLength={0} />
-        {props.look > 0 ? (
+        {/* A word always has its five squares: at night a word can still have 0 looks. */}
+        {isWord ? (
           <HStack spacing={4}>
             {[1, 2, 3, 4, 5].map((n) => (
               <RoundedRectangle key={n} cornerRadius={2.5} modifiers={[frame({ width: 10, height: 10 }), foregroundStyle(tinted ? '#ffffff' : n <= props.look ? greens[n - 1]! : c.empty), opacity(tinted && n > props.look ? 0.3 : 1)]} />
@@ -82,7 +83,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
       <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' })]}>
         <Text modifiers={[font({ size: 17, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.7)]}>{props.word}</Text>
         <Text modifiers={[font({ size: 15 }), opacity(0.82), lineLimit(1), minimumScaleFactor(0.75)]}>{props.meaning}</Text>
-        {props.look > 0 ? (
+        {props.kind === 'word' ? (
           <HStack spacing={3}>
             {[1, 2, 3, 4, 5].map((n) => (
               <RoundedRectangle key={n} cornerRadius={2} modifiers={[frame({ width: 8, height: 8 }), opacity(n <= props.look ? 1 : 0.32)]} />
