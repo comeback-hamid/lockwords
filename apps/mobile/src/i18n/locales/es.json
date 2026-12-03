@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Tus palabras nuevas salen de tu plan, en la pestaña Mazos.",
   "review.done.title": "Todas las tarjetas listas",
   "review.done.line": "Repasaste todas las palabras de hoy. Mañana habrá nuevos repasos.",
+  "review.done.continueLine": "Terminaste esta ronda. Toca Continuar para practicar estas palabras y aprender 5 nuevas.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} me la sé, {hard} difícil, {tooEasy} demasiado fácil",
   "review.done.preparing": "Estamos preparando palabras nuevas.",

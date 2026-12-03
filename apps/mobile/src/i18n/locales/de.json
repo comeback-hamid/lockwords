@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Deine neuen Wörter kommen aus deinem Plan, im Tab „Stapel“.",
   "review.done.title": "Alle Karten geschafft",
   "review.done.line": "Du hast alle Wörter wiederholt, die heute dran waren. Morgen gibt es neue Wiederholungen.",
+  "review.done.continueLine": "Du hast diese Runde geschafft. Mit „Weiter“ übst du diese Wörter und lernst 5 neue.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} gewusst, {hard} schwer, {tooEasy} zu leicht",
   "review.done.preparing": "Neue Wörter werden vorbereitet.",

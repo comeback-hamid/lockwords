@@ -280,6 +280,7 @@
   "review.home.nothingLine": "คำใหม่ของคุณมาจากแผนของคุณ ในแท็บชุดคำ",
   "review.done.title": "ทบทวนครบทุกใบแล้ว",
   "review.done.line": "คุณทบทวนครบทุกคำของวันนี้แล้ว พรุ่งนี้จะมีคำให้ทบทวนใหม่",
+  "review.done.continueLine": "จบรอบนี้แล้ว แตะ “ต่อไป” เพื่อฝึกคำเหล่านี้และเรียนคำใหม่อีก 5 คำ",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "จำได้ {gotIt} คำ ยาก {hard} คำ ง่ายเกินไป {tooEasy} คำ",
   "review.done.preparing": "กำลังเตรียมคำใหม่อยู่",

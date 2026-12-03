@@ -280,6 +280,7 @@
   "review.home.nothingLine": "Từ mới của bạn lấy từ kế hoạch của bạn, ở tab Bộ thẻ.",
   "review.done.title": "Đã xong hết thẻ",
   "review.done.line": "Bạn đã ôn hết các từ cần ôn hôm nay. Ngày mai sẽ có lượt ôn mới.",
+  "review.done.continueLine": "Bạn đã xong lượt này. Tiếp tục để luyện lại các từ này và học thêm 5 từ mới.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} nhớ rồi, {hard} khó, {tooEasy} quá dễ",
   "review.done.preparing": "Từ mới đang được chuẩn bị.",

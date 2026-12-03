@@ -313,6 +313,7 @@
   "review.home.nothingLine": "Нові слова беруться з твого плану на вкладці «Колоди».",
   "review.done.title": "Усі картки пройдено",
   "review.done.line": "Усі слова на сьогодні повторено. Нові повторення будуть готові завтра.",
+  "review.done.continueLine": "Цей раунд завершено. Натисни «Продовжити», щоб потренувати ці слова й вивчити 5 нових.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} знаю, {hard} важко, {tooEasy} надто легко",
   "review.done.preparing": "Нові слова ще готуються.",

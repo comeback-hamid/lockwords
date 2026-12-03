@@ -335,6 +335,7 @@
   "review.home.nothingLine": "كلماتك الجديدة تأتي من خطتك، في تبويب المجموعات.",
   "review.done.title": "انتهت كل البطاقات",
   "review.done.line": "راجعت كل كلمات اليوم. ستكون المراجعات الجديدة جاهزة غدًا.",
+  "review.done.continueLine": "أنهيت هذه الجولة. اضغط «متابعة» لتتدرّب على هذه الكلمات وتتعلّم 5 كلمات جديدة.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} عرفتها، {hard} صعبة، {tooEasy} سهلة جدًا",
   "review.done.preparing": "جارٍ تجهيز كلمات جديدة.",

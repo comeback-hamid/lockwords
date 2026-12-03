@@ -280,6 +280,7 @@
   "review.home.nothingLine": "你的新单词来自你的计划，在“卡组”标签页里。",
   "review.done.title": "卡片全部完成",
   "review.done.line": "今天要复习的单词你都复习完了。明天会有新的复习。",
+  "review.done.continueLine": "这一轮你完成了。继续练习这些单词,再学 5 个新单词。",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} 个会了，{hard} 个难，{tooEasy} 个太简单",
   "review.done.preparing": "新单词正在准备中。",

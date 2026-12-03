@@ -262,7 +262,7 @@ export default function ReviewScreen() {
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.done.title')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>{t('review.done.line')}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t(canContinue ? 'review.done.continueLine' : 'review.done.line')}</Text>
             {today?.words ? (
               <>
                 <Text style={[type.callout, styles.muted, styles.center]}>

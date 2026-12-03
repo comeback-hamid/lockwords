@@ -280,6 +280,7 @@
   "review.home.nothingLine": "Kata-kata barumu berasal dari rencanamu, di tab Dek.",
   "review.done.title": "Semua kartu selesai",
   "review.done.line": "Kamu sudah mengulang semua kata untuk hari ini. Besok ada lagi yang bisa diulang.",
+  "review.done.continueLine": "Kamu sudah menyelesaikan putaran ini. Lanjutkan untuk berlatih kata-kata ini dan belajar 5 kata baru.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} hafal, {hard} sulit, {tooEasy} terlalu mudah",
   "review.done.preparing": "Kata baru sedang disiapkan.",

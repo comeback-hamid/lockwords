@@ -29,6 +29,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 
 ## All cards done (round 2, 2026-12-03)
 - One main button: "Continue". There is no "Learn 5 more words". Each tap opens the next round: practice of the round before, then 5 new words.
+- With "Continue" the line above it is "You finished this round. Continue to practice these words and learn 5 new ones." The old line ("You reviewed every word due today. New reviews will be ready tomorrow.") shows only when there is no "Continue".
 - When no next round is ready: the line "New words are being prepared." and no button.
 - A double tap on "Continue" asks the server once. If the call fails, the screen stays and says so.
 - When Kai has something to say, a row with Kai's face and "Kai has something to say" sits under the button. A tap opens the chat with it. The app asks the server for it every time this screen shows.

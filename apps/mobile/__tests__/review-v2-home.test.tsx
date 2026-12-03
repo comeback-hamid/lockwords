@@ -165,12 +165,20 @@ describe('all done (A9)', () => {
     expect(screen.queryByText('New words are being prepared.')).toBeNull();
   });
 
+  test('with Continue the line says what Continue does, not that reviews come tomorrow', async () => {
+    await render(<ReviewScreen />);
+    await screen.findByRole('button', { name: 'Continue' });
+    expect(screen.getByText('You finished this round. Continue to practice these words and learn 5 new ones.')).toBeOnTheScreen();
+    expect(screen.queryByText('You reviewed every word due today. New reviews will be ready tomorrow.')).toBeNull();
+  });
+
   test('nothing to continue with: "New words are being prepared" and no button', async () => {
     mockApi.fetchRoundItems.mockResolvedValue(round(0, false, false));
     mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: false }));
     await render(<ReviewScreen />);
     await screen.findByRole('header', { name: 'All cards done' });
     expect(screen.getByText('New words are being prepared.')).toBeOnTheScreen();
+    expect(screen.getByText('You reviewed every word due today. New reviews will be ready tomorrow.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   });
 
