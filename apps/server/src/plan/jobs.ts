@@ -2,6 +2,7 @@ import type { PgBoss } from 'pg-boss';
 
 import { makePlan, type MakeDeps } from './make.js';
 import { beingPrepared, toPrepare } from './order.js';
+import { drawOwnPictures } from './own-pictures.js';
 import { prepareDeck } from './prepare.js';
 import { retryDeckPictures, retryPictures } from './pictures.js';
 import { fillTexts } from './texts.js';
@@ -31,10 +32,15 @@ export function inlinePlanJobs(deps: PlanDeps): PlanJobs {
     for (const deckId of await claimNext(deps, userId)) await prepareDeck(deps, userId, deckId);
     await fillTexts(deps, userId).catch(() => false);
     await retryPictures(deps, userId, 'auto');
+    await drawOwnPictures(deps, userId); // decks that are only this learner's get their own picture (own-pictures.ts)
   };
   return {
     async start(userId) {
-      if (await makePlan(deps, userId)) await keepPrepared(userId);
+      // The decks' own pictures start when the skeleton is saved, next to the first deck's words; here we wait for both.
+      const drawing: Promise<void>[] = [];
+      const made = await makePlan({ ...deps, onSkeleton: (id) => void drawing.push(drawOwnPictures(deps, id)) }, userId);
+      await Promise.all(drawing);
+      if (made) await keepPrepared(userId);
     },
     keepPrepared,
     openDeck: (userId, deckId) => retryPictures(deps, userId, 'open', deckId),
@@ -44,6 +50,7 @@ export function inlinePlanJobs(deps: PlanDeps): PlanJobs {
 const MAKE = 'make-plan';
 const PREPARE = 'prepare-deck';
 const PICTURES = 'deck-pictures-again';
+const OWN_PICTURES = 'deck-own-pictures';
 // Each worker takes one job at a time. A plan takes about a minute and a deck about as long, so a few learners can be served at once.
 const WORKERS = 4;
 
@@ -54,6 +61,8 @@ export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promi
   const deps: PlanDeps = {
     ...given,
     picturesLater: (deckId, afterMs) => void boss.send(PICTURES, { deckId }, { startAfter: Math.ceil(afterMs / 1000), retryLimit: 0, expireInSeconds: 300 }).catch(() => {}),
+    // The decks' own pictures, started while the plan is being made: a job of its own, so the plan's job never waits for it.
+    onSkeleton: (userId) => void boss.send(OWN_PICTURES, { userId }, { retryLimit: 0, expireInSeconds: 300 }).catch(() => {}),
   };
   const keepPrepared = async (userId: string) => {
     for (const deckId of await claimNext(deps, userId)) {
@@ -64,8 +73,13 @@ export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promi
     void fillTexts(deps, userId).catch(() => false);
     // Nobody waits for the pictures either. A deck is claimed before any drawing, so two looks draw one sheet.
     void retryPictures(deps, userId, 'auto');
+    void drawOwnPictures(deps, userId);
   };
   await boss.createQueue(MAKE);
+  await boss.createQueue(OWN_PICTURES);
+  await boss.work<{ userId: string }>(OWN_PICTURES, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
+    if (job) await drawOwnPictures(deps, job.data.userId);
+  });
   await boss.createQueue(PREPARE);
   await boss.createQueue(PICTURES);
   await boss.work<{ deckId: string }>(PICTURES, { pollingIntervalSeconds: 2 }, async ([job]) => {

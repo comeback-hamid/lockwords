@@ -1,5 +1,5 @@
 {
-  "id": "0b1f1a99-7b03-46a9-8b0e-7c9bb925842d",
+  "id": "735b1aa9-1750-41c4-bd89-26b649adae60",
   "prevId": "190e9f8e-875b-4de6-ae9f-dda0a2c0a08e",
   "version": "7",
   "dialect": "postgresql",
@@ -379,6 +379,25 @@
           "primaryKey": false,
           "notNull": false
         },
+        "picture_id": {
+          "name": "picture_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "picture_tries": {
+          "name": "picture_tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "picture_tried_at": {
+          "name": "picture_tried_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "plan_state": {
           "name": "plan_state",
           "type": "text",
@@ -664,134 +683,6 @@
         "kai_notes_user_id_users_id_fk": {
           "name": "kai_notes_user_id_users_id_fk",
           "tableFrom": "kai_notes",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.kai_notices": {
-      "name": "kai_notices",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "step": {
-          "name": "step",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "state": {
-          "name": "state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "count_from": {
-          "name": "count_from",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quiet_until": {
-          "name": "quiet_until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "plan_change_id": {
-          "name": "plan_change_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "kai_notices_user_time": {
-          "name": "kai_notices_user_time",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "kai_notices_one_live": {
-          "name": "kai_notices_one_live",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"kai_notices\".\"state\" <> 'closed'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "kai_notices_user_id_users_id_fk": {
-          "name": "kai_notices_user_id_users_id_fk",
-          "tableFrom": "kai_notices",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1304,25 +1195,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "last_check_id": {
-          "name": "last_check_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "next": {
-          "name": "next",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "practiced": {
-          "name": "practiced",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
         }
       },
       "indexes": {},

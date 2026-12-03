@@ -5,12 +5,15 @@ import { fallbackSentence } from './learner.js';
 import { placed } from './order.js';
 import { finishDeck, prepareWords, type PrepareDeps } from './prepare.js';
 import { fillTexts } from './texts.js';
+import type { OwnPictureDeps } from './own-pictures.js';
 import { journey, levelCode, templateIds, type SkeletonDeck, type TemplateReader } from './template.js';
 import { logFailure } from '../log.js';
 
 // Making a learner's plan (docs/product.md 7.1 step 8): pick the template, tailor it, check it, save it, prepare the
 // first deck. Each step is reported as it is done (GET /v1/plan/status). The next two decks follow in the background.
-export type MakeDeps = PrepareDeps & { tailor: PlanTailor; templates: TemplateReader };
+// `onSkeleton`: called once the plan's decks are saved. The jobs start the decks' own pictures there (own-pictures.ts), so
+// they are drawn while the first deck gets its words. It must not wait for anything: "Making your plan" never does.
+export type MakeDeps = PrepareDeps & OwnPictureDeps & { tailor: PlanTailor; templates: TemplateReader; onSkeleton?: (userId: string) => void };
 
 export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean> {
   const { plan } = deps;
@@ -53,6 +56,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       }
       await plan.step(userId, 'check');
       [first] = await plan.saveSkeleton(userId, { templateId: template?.id ?? null, sentence: sentence ?? fallbackSentence(learner, to), sentenceNative, cefr: from.toUpperCase(), decks });
+      deps.onSkeleton?.(userId);
     }
 
     if (!first) throw new Error('no first deck');

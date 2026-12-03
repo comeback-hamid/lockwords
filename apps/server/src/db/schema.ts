@@ -57,6 +57,11 @@ export const decks = pgTable('decks', {
   // Pictures that failed are drawn again, a few times (src/plan/pictures.ts): how many runs were started, and when the last one was.
   picturesTries: integer('pictures_tries').notNull().default(0),
   picturesTriedAt: timestamp('pictures_tried_at', { withTimezone: true }),
+  // The deck's own picture (src/plan/own-pictures.ts): drawn for a deck that is only this learner's, kept in card_pictures.
+  // null = none (yet): the deck shows a picture of the library (src/plan/deck-picture.ts). Tries are counted like above.
+  pictureId: uuid('picture_id'),
+  pictureTries: integer('picture_tries').notNull().default(0),
+  pictureTriedAt: timestamp('picture_tried_at', { withTimezone: true }),
   // V2 plan (src/plan/). planState: null = not a deck of the plan's template (an own deck or single words).
   // A plan deck keeps status 'proposed' until it is prepared, so V1 readers (the round, the lists) skip it.
   planState: text('plan_state'), // 'skeleton' | 'preparing' | 'ready'

@@ -173,8 +173,15 @@
     {
       "idx": 24,
       "version": "7",
-      "when": 1796321706240,
-      "tag": "0024_round2_continue_notice",
+      "when": 1796321768599,
+      "tag": "0024_deck_picture",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796323433569,
+      "tag": "0025_round2_continue_notice",
       "breakpoints": true
     }
   ]

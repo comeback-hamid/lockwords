@@ -48,6 +48,7 @@ import { createNoticeStore } from './kai/notice-store.js';
 import { createPlanChanges, createQueuedPlanChangeJobs } from './kai/plan-change.js';
 import { scriptReader } from './kai/script.js';
 import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
+import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
 
@@ -73,6 +74,9 @@ const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voice
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
+// A picture on every deck: the library ships as files (templates/pictures). A deck that is only one learner's gets its
+// own picture drawn, with the real image model only: the stand-in's plain shapes would be worse than the closest picture.
+const deckPictures = readLibrary();
 const contentMaker = env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker;
 const checkMaker = env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker;
 const planJobs = await createQueuedPlanJobs(boss, {
@@ -84,6 +88,8 @@ const planJobs = await createQueuedPlanJobs(boss, {
   checkMaker,
   pictures,
   sheetMaker,
+  deckPictures,
+  deckSheetMaker: env.OPENAI_API_KEY ? sheetMaker : undefined,
   voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
 });
 
@@ -105,6 +111,7 @@ const clock = devClock();
 const app = createApp({
   reviewNow: standInPictures ? clock.now : undefined,
   learnerPlan,
+  deckPictures,
   planChanges,
   profileView: createProfileViewStore(db),
   account: createAccountStore(db),
