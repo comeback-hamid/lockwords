@@ -1,4 +1,2 @@
 # Flows that `npm run e2e` skips, one file name per line, with the reason. Empty = nothing skipped.
 # Agents may not edit a flow that is on main, so a flow that no longer fits the product waits here for Hamid.
-# A6 (docs/v2/code-review.md): after the app is closed at the plan box, Review's Start opens a round without the tutorial. Sent to Code review 2026-12-02; run it again when fixed.
-onboarding-resume-plan-box.yaml

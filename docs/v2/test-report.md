@@ -3,9 +3,9 @@
 Kept by the End-to-end tests session. Written 2026-12-02 (night of the full tests). Short version for Hamid first, the details after.
 
 ## In short
-- **Last full pass, on the final `v2` (`941a9da`, with #113, #124, #125, #126): 23 of 24 iOS flows green.** The one red flow is a real bug, not fixed tonight: after the app is closed at the plan box, the first round from Review starts **without the tutorial** (A6, sent to Code review). That flow is quarantined with its reason.
+- **Last full pass, on `v2` at `941a9da` (with #113, #124, #125, #126): 23 of 24 iOS flows green.** The one red flow found a real bug: after the app is closed at the plan box, the first round from Review started **without the tutorial** (A6). Code review fixed it in #128; on `v2` with #128 that flow and the onboarding and Review flows were run again: **all green, so 24 of 24**, and nothing is quarantined.
 - An earlier full pass on `83a6389` (after #122 and #123) was 21 of 21 green.
-- **Two bugs found and fixed, one found and open:** a server deadlock that made "Make my plan" fail for old V1 learners (#123), and the tab names VoiceOver reads staying English after the app language switch (#122). Open: the A6 tutorial bug above.
+- **Three bugs found and fixed:** a server deadlock that made "Make my plan" fail for old V1 learners (#123), and the tab names VoiceOver reads staying English after the app language switch (#122). And A6 above (#128, by Code review).
 - The Maestro suite now tests **V2**: 24 iOS flows, one area tag each (`onboarding`, `review`, `decks`, `profile`, `kai`, `widget`, `platform`).
 - 23 V1 flow files were removed because their screens are gone (New words tab, Progress tab, interests, chat language, trial, paywall). Each one is listed below with the V2 flow that checks the new rule.
 - The flows run against a local server with the **stand-in AI** (no real model, no cost, the same answers every run).
@@ -40,7 +40,7 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 | `profile` | profile | Name, languages, level, words a day (→ 15, kept after a restart), app language switch (Spanish and back), translations switch, widget how-to, no log in row (guest only), Your memory numbers | passed |
 | `delete-account` | profile | Delete account: the question, Cancel keeps everything, Delete → the first intro card as a new guest, also after a restart | passed |
 | `onboarding-resume` | onboarding | The app closed during "Making your plan" opens there again and goes on to the plan box (#119) | passed |
-| `onboarding-resume-plan-box` | onboarding | The app closed at the plan box opens on the tabs (passes); Start should begin the tutorial (fails: A6) | **failed, quarantined** |
+| `onboarding-resume-plan-box` | onboarding | The app closed at the plan box opens on the tabs; Start begins the first round with its tutorial | failed in the last pass (A6), passed with #128 |
 | `lock-widgets` | widget | Widget card → how-to page; "I set it up" closes the card; the address a widget tap opens starts Review on the hard word as a look card (flip, Next) | passed |
 | `guest-login` | platform | The same guest after a restart, on every tab and in the Kai chat | passed |
 | `app-launch` | platform | A fresh install opens on the intro cards; a restart before the end opens them again | passed |
@@ -60,7 +60,7 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 - A V1 learner is made for the flow by `POST /dev/v1-learner` on a V2 learner (plan removed, the started deck kept as a V1 deck, the other plan decks removed). Join tested the real V1 database path once (`join-findings.md` 1); the flow tests the screens.
 
 ## Open (not fixed tonight)
-- **A6, real bug:** after the app is closed at the plan box, the app opens on the tabs (right), but Review's Start opens a round with no tutorial ("Tap the card", 5 steps). `docs/v2/code-review.md` says the Review tab starts the tutorial. Only onboarding sets the tutorial flag (`src/review/first-round.ts`). The round there also says "10 words left", not 12 as the onboarding round does with its two quick checks: worth checking that the first-round checks come. Sent to the Code review session with a screenshot. Flow: `onboarding-resume-plan-box` (quarantined).
+- **A6, fixed after the last pass (#128):** after the app was closed at the plan box, Review's Start opened a round with no tutorial. Found by `onboarding-resume-plan-box`, sent to Code review, fixed in #128; the flow passed on it. Still worth a look: that first round said "10 words left", not 12 as the onboarding round does with its two quick checks.
 - **Intro "Next" sometimes does not take a synthetic tap** (simulator, about 1 tap in 3 in some runs; the screen keeps moving with Kai). A tap by hand also missed once. The flow taps again when the next card did not come (`e2e/subflows/intro-next.yaml`). Not found in code; worth a look on a real iPhone.
 - Round counter: "12 words left" in the first round (it counts the 2 quick checks; the picture says 10). Known, `join-findings.md` D7.
 - The Profile goal box has no "Change" button (`docs/product.md` 7.2 says "with Change"). For the design check.
@@ -76,9 +76,10 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 | Full, #122 code | same + #122 | 20 of 21 | `v1-learner`: the server deadlock (#123) |
 | Full | `v2` at `83a6389` | 21 of 21 | `app-launch` passed on a warm re-run (cold Metro the first time) |
 | **Last** | **`v2` at `941a9da` + 3 new flows** | **23 of 24** | `onboarding-resume-plan-box`: the A6 bug |
+| After #128 | `v2` at `38addc0` | 7 of 7 run again | `onboarding-resume-plan-box`, `first-run`, `onboarding-resume`, the Review flows: all green |
 
 ## Quarantined
-`onboarding-resume-plan-box`: the A6 bug above (a real app bug, not a test problem). Take it out of `e2e/quarantine.txt` when the fix lands.
+None. (`onboarding-resume-plan-box` was parked for the A6 bug for about an hour and came out with #128.)
 
 ## Checks on the final `v2`
 On `v2` at `941a9da` with this branch, 2026-12-02 evening, each run under the shared heavy-run lock:
