@@ -32,7 +32,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - With "Continue" the line above it is "You finished this round. Continue to practice these words and learn 5 new ones." The old line ("You reviewed every word due today. New reviews will be ready tomorrow.") shows only when there is no "Continue".
 - When no next round is ready: the line "New words are being prepared." and no button.
 - A double tap on "Continue" asks the server once. If the call fails, the screen stays and says so.
-- When Kai has something to say, a row with Kai's face and "Kai has something to say" sits under the button. A tap opens the chat with it. The app asks the server for it every time this screen shows.
+- When Kai has something to say, a row with Kai's face and "Kai has something to say" sits under the button. A tap opens the chat with it. The app asks the server for it every time this screen shows. The server makes the notice just after the last swipe of a round, so with nothing there the app asks again after 1.5 and 5 seconds while the screen still shows.
 
 ## Continue and practice (round 2, 2026-12-03)
 - A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.

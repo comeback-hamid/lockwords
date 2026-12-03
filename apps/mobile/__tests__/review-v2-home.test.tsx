@@ -209,6 +209,15 @@ describe('all done (A9)', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
   });
 
+  // The server makes the notice just after the round's last swipe is saved, so the first read can come too early.
+  test('the notice is not there at the first read: the screen asks again and the line shows', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValueOnce(null).mockResolvedValue(notice);
+    await render(<ReviewScreen />);
+    await screen.findByRole('header', { name: 'All cards done' });
+    expect(screen.queryByRole('button', { name: 'Kai has something to say' })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Kai has something to say' })).toBeOnTheScreen(), { timeout: 4000 });
+  });
+
   test('no notice: no line', async () => {
     await render(<ReviewScreen />);
     await screen.findByRole('button', { name: 'Continue' });

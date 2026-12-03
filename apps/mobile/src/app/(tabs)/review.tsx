@@ -18,7 +18,7 @@ import { LoadError, Loading } from "@/components/load-state";
 import { Kai } from "@/kai/kai";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
-import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { getKaiNotice, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
@@ -28,6 +28,7 @@ import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224; // Figma R1: Kai is about 150 wide with its cards; 8 points per Kai unit
 const KAI_SMALL = 168;
+const NOTICE_AGAIN_MS = [1500, 5000]; // Kai's notice was not there yet: when to ask again
 const KAI_LINE = 64; // Kai in the line "Kai has something to say"
 
 // Review tab (V2): Review home (Figma R1, R1b: what waits today, as two numbers), the round itself (A3–A7 and the
@@ -181,9 +182,22 @@ export default function ReviewScreen() {
   const nothingToday = !!summary && !today?.words;
   // "All cards done" is on screen: Kai may have something to say about the words (round 2, part 7).
   const allDone = !inRound && !failed && !!round && !n && !nothingToday;
+  // Read every time this screen is loaded again (`state`), not only the first time. The server makes the notice just
+  // after the round's last swipe is saved, so a read right after a round can come too early: with nothing there,
+  // the screen asks again twice while it is still showing.
   useEffect(() => {
-    if (allDone) void loadKaiNotice();
-  }, [allDone]);
+    if (!allDone) return;
+    let on = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    void loadKaiNotice().then((first) => {
+      if (first || !on) return;
+      for (const ms of NOTICE_AGAIN_MS) timers.push(setTimeout(() => on && !getKaiNotice() && void loadKaiNotice(), ms));
+    });
+    return () => {
+      on = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [allDone, state]);
   if (inRound) return <RoundScreen inTab onDone={onRoundDone} />;
 
   const continueButton = <ButtonPrimary label={t('common.continue')} onPress={() => void goOn()} />;
