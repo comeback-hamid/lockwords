@@ -9,14 +9,9 @@ tags:
     clearKeychain: true
 - startRecording: kai-notice-no
 - runFlow: ../subflows/finish-onboarding.yaml
-- repeat:
-    times: 4
-    while:
-      notVisible: "Kai has something to say"
-    commands:
-      - runFlow:
-          file: ../subflows/continue-round.yaml
-          env: { ANSWER: "Too easy" }
+- runFlow:
+    file: ../subflows/continue-until-notice.yaml
+    env: { ANSWER: "Too easy" }
 - tapOn: "Decks"
 - tapOn: "Chat with Kai, Kai has something to say"
 - extendedWaitUntil:

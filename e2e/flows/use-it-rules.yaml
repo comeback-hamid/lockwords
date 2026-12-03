@@ -29,6 +29,18 @@ tags:
     timeout: 20000
 - assertVisible: "Show me an example"
 - assertVisible: "Skip this word"
+# The tap option "Show me an example", twice: Kai gives a new example each time, never the card's own one
+# (round 2, part 3; the app once answered it with the card's example: found on 348620a)
+- tapOn: "Show me an example"
+- extendedWaitUntil:
+    visible: "Kai: .*Example 2: .*"
+    timeout: 20000
+- assertNotVisible: "Kai: .*I use my word 11 every day.*"
+- tapOn: "Show me an example"
+- extendedWaitUntil:
+    visible: "Kai: .*Example 3: .*"
+    timeout: 20000
+- assertNotVisible: "Kai: .*I use my word 11 every day.*"
 - tapOn: "Message.*"
 - inputText: "I use my word 11 at work."
 - tapOn: "Send"
@@ -52,22 +64,22 @@ tags:
 - inputText: "Give me an example"
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: ".*Example 2: .*"
+    visible: ".*Example 4: .*"
     timeout: 20000
 - tapOn: ".*Ask Kai about this word…"
 - inputText: "Another example, please"
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: ".*Example 3: .*"
+    visible: ".*Example 5: .*"
     timeout: 20000
 - tapOn: ".*Ask Kai about this word…"
 - inputText: "One more example"
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: ".*Example 4: .*"
+    visible: ".*Example 6: .*"
     timeout: 20000
 # Each wait above needs a new example: the stand-in numbers them and never repeats one (src/llm/fixture.ts)
-- assertVisible: ".*Example 4: the teacher asked about my word 11 in class.*"
+- assertVisible: ".*Example 6: my friend wrote my word 11 in a letter.*"
 - extendedWaitUntil:
     visible: "Next card"
     timeout: 20000
