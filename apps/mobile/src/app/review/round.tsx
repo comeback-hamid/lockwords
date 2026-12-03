@@ -19,6 +19,7 @@ import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, type CardRole } from '@/review/flashcard';
+import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
 import { advance, cameBack, getRound, leftForUseIt, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
@@ -230,15 +231,17 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), rightAnswerMs()));
   };
   // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
-  // swiped in this round, as in the first round, where the checks are extra items). A skip is not a step for Undo.
+  // swiped in this round, as in the first round, where the checks are extra items, or the check is practice).
+  // A skip is not a step for Undo.
   const skip = (it: CheckItem, byButton: boolean) => {
     const round = getRound();
     const current = round.items[round.index];
     if (!current || itemId(current) !== itemId(it)) return;
     leave(`${era}:${practice}:${round.index}:${itemId(it)}`, it, false, null, byButton ? 'too_easy' : null);
     const swipedHere = round.items.some((x, i) => i < round.index && x.kind === 'card' && x.card.id === it.check.cardId);
-    if (!swipedHere) replaceCurrent({ kind: 'card', card: it.card });
-    else swiped();
+    // A practice check (round 2: a next round tests the words of the round before) never comes back as a card.
+    if (it.practice || swipedHere) swiped();
+    else replaceCurrent({ kind: 'card', card: it.card });
     setCanUndo(false);
     sendCheck(it, null);
   };
@@ -463,9 +466,9 @@ const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as c
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.sideMargin },
-  top: { height: space[32], flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  top: { height: roundFrame.bar, flexDirection: 'row', alignItems: 'center', gap: space[8] },
   close: { width: space[32], height: space[32], alignItems: 'center', justifyContent: 'center', marginLeft: -space[8] },
-  leftRow: { height: space[32], flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 3 },
+  leftRow: { height: roundFrame.bar, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 3 },
   undoRing: { padding: 3, borderRadius: radius.pill, borderWidth: 3, borderColor: 'transparent', marginRight: -6 },
   undoRingOn: { borderColor: colors.button },
   undo: { height: space[32], justifyContent: 'center', paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
@@ -474,8 +477,8 @@ const styles = StyleSheet.create({
   checkLine: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16] },
   progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.divider, overflow: 'hidden' },
   fill: { height: 4, minWidth: 6, borderRadius: 2, backgroundColor: colors.button },
-  deck: { flex: 1, marginTop: space[24], marginBottom: space[24] + space[4] },
-  chip: { position: 'absolute', top: -14, left: space[16], zIndex: 2, height: 28, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[12], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip },
+  deck: { flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom },
+  chip: { position: 'absolute', top: roundFrame.chipTop, left: roundFrame.chipLeft, zIndex: 2, height: roundFrame.chipHeight, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[12], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip },
   peek: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   peek1: { left: cardTokens.peek, right: cardTokens.peek, bottom: -cardTokens.peek },
   peek2: { left: cardTokens.peek * 2, right: cardTokens.peek * 2, bottom: -cardTokens.peek * 2 },
@@ -487,7 +490,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted },
   green: { color: colors.greenText },
   failed: { color: colors.hard, textAlign: 'center' },
-  actions: { minHeight: layout.minTapTarget, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  actions: { minHeight: roundFrame.actions, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actionsNext: { justifyContent: 'flex-end' },
   action: { height: layout.minTapTarget, flexDirection: 'row', alignItems: 'center', gap: space[8] },
   actionReverse: { flexDirection: 'row-reverse' },

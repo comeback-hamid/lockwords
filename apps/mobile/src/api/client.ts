@@ -1,7 +1,7 @@
 import createClient from 'openapi-fetch';
 import { Refused } from './refused';
 
-import type { CheckResult, ReviewHome, Round } from '@/review/types';
+import type { CheckResult, KaiNotice, NoticeLine, ReviewHome, Round } from '@/review/types';
 
 import type { components, paths } from './schema';
 
@@ -65,6 +65,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     if (result.data === undefined) throw new Error('request failed');
     return result.data;
   };
+  // The routes of round 2 are not in the server's OpenAPI file yet (stream R1 builds them at the same time), so these
+  // calls name their answer themselves. Same client: same token, time zone and failure path.
+  type Loose = <T = unknown>(path: string, init?: { body?: unknown }) => Promise<{ data?: T; response: Response }>;
+  const round2 = client as unknown as { GET: Loose; POST: Loose };
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
   async function kaiTurn(body: { text: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
     try {
@@ -184,6 +188,27 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // "Learn 5 more words": a round with more new words.
     async learnMore(count: 5): Promise<Round> {
       return unwrap(await client.POST('/v1/review/more', { body: { count } }));
+    },
+    // Round 2 (docs/v2/round-2.md, part 6): "Continue". The next round: practice of the round before, then 5 new words.
+    // Asking again before that round is finished gives the same round back.
+    async nextRound(): Promise<Round> {
+      return unwrap(await round2.POST<Round>('/v1/review/next'));
+    },
+    // Round 2, part 7: what Kai noticed about the new words (too easy, too hard). null = nothing to say.
+    async fetchKaiNotice(): Promise<KaiNotice | null> {
+      return unwrap(await round2.GET<{ notice: KaiNotice | null }>('/v1/kai/notice')).notice;
+    },
+    // Step 1: the learner's answer to Kai's question. Kai's next lines come back and the notice is closed.
+    // Answered twice: the server refuses with 409 (`notice_closed`).
+    async answerKaiNotice(id: string, key: 'yes' | 'no'): Promise<NoticeLine[]> {
+      const { data, response } = await round2.POST<{ lines: NoticeLine[] }>(`/v1/kai/notice/${encodeURIComponent(id)}/answer`, { body: { key } });
+      if (data === undefined) throw new Refused(response.status); // 409 = the notice is closed already (answered before)
+      return data.lines;
+    },
+    // Step 2: the learner saw the "What changed" card.
+    async seenKaiNotice(id: string): Promise<void> {
+      const { response } = await round2.POST(`/v1/kai/notice/${encodeURIComponent(id)}/seen`);
+      if (!response.ok) throw new Error('request failed');
     },
     // The widget setup card on Review home stays closed.
     async closeWidgetCard(): Promise<void> {
