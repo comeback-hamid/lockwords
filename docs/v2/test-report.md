@@ -1,6 +1,51 @@
 # V2 end-to-end test report (iOS)
 
-Kept by the End-to-end tests session. Written 2026-12-02 (night of the full tests). Short version for Hamid first, the details after.
+Kept by the End-to-end tests session. Round 2 first (2026-12-03), then the first night (2026-12-02).
+
+## Round 2 (2026-12-03): Hamid's changes after build 2
+
+### In short
+- **Full pass on `v2` at `348620a` (round 2 #134 to #140, and the widget fix #139): 27 of 27 iOS flows green, in one run.**
+- **No app bug found by the flows in round 2.** One server test shows a real, rare problem in the Kai chat (below, open).
+- 3 new flows: `review-continue`, `kai-notice`, `kai-notice-no`. 7 flows changed for the new rules.
+- Videos of the pass: `~/research/lockscreen-words/v2-e2e-videos-round2/` (26 files; `app-launch` has none).
+
+### What the flows check now (round 2, `docs/v2/round-2.md`)
+| Rule | Flow | Result |
+|---|---|---|
+| Continue replaces "Learn 5 more words"; Continue again and again | `review-continue`, `first-run`, `decks-next-deck` | passed |
+| A next round has practice checks for the round before, then new words | `review-continue`, `review-round`, `decks-next-deck` | passed |
+| A wrong practice answer is the same as Hard (today's numbers; due the next day) | `review-continue` | passed |
+| Kai's notice, step 1: "Kai has something to say" on All cards done, a dot on the Kai button, "Yes, too easy" → Kai watches | `kai-notice` | passed |
+| Kai's notice, step 2: still easy → the plan changes, "What changed" card, "Show my plan" | `kai-notice` | passed |
+| Kai's notice answered No: "OK, we keep going.", the dot and the line go away | `kai-notice-no` | passed |
+| A picture on every deck row (no empty picture box) | `decks` | passed |
+| The deck word card is the review card's back, without Make a sentence | `decks` | passed |
+| "Making your plan" in one language (Persian only for the Persian beginner) | `onboarding-brand-new` | passed |
+| "Give me an example" three times: three different examples, never the card's own | `use-it-rules` | passed |
+| Kai's goal question in the onboarding chat (the stand-in asks it) | `first-run`, `onboarding-exam` | passed |
+| The widget: the how-to page, "I set it up", the address a widget tap opens (a look card) | `lock-widgets` | passed |
+
+### Found
+- **Open, real (Kai chat, stream H):** the server database test "harder: only decks that are not started change…" (`kai-plan-change.test.ts`) fails about 1 time in 3, also alone. After Kai says what changed, reading the chat again sometimes has no options, so a reopened chat may show no "Change something else" / "Show my plan". It looks like two messages saved in the same instant come back in another order. Sent to the lead.
+- Flow fixes (not bugs): practice checks are skipped on the way to a word; Undo is tapped right after the swipe (a skipped practice check ends Undo); today's numbers count each word once (a Got it word answered wrong later is Hard); Too easy no longer leaves a new word waiting; the Persian plan steps are read as one label.
+
+### Checks on `348620a`
+- Jest (app): 102 suites, **816 passed**.
+- Server unit tests: 66 files, **518 passed**.
+- Server database tests: 39 files, **182 of 183 passed**: the one above.
+- Typecheck app and server clean; lint clean (`npm run lint`, server `eslint src test`).
+- `openspec validate --all --strict`: 33 passed. `npm run audit`: no high or critical.
+
+### Not tested in round 2
+- The gray squares of decks not started (Maestro reads no colors).
+- The widget itself on the lock screen (iOS does not let a test add one); #139's turn-taking day and night is covered by its server tests (`widget-plan-night.test.ts`, in the 518).
+- Android widget texts (Android).
+- Real AI answers (the stand-in AI answers every model call).
+
+---
+
+# First night (2026-12-02)
 
 ## In short
 - **Last full pass, on `v2` at `941a9da` (with #113, #124, #125, #126): 23 of 24 iOS flows green.** The one red flow found a real bug: after the app is closed at the plan box, the first round from Review started **without the tutorial** (A6). Code review fixed it in #128; on `v2` with #128 that flow and the onboarding and Review flows were run again: **all green, so 24 of 24**, and nothing is quarantined.
