@@ -108,7 +108,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       return {
         learningLanguage: p.learningLanguage, nativeLanguage: p.nativeLanguage, level: p.level as Learner['level'], knownWords: p.knownWords, cefr: p.cefr,
         goal: p.goal as Learner['goal'], goalOther: p.goalOther, exam: p.exam, wordsPerDay: p.wordsPerDay, name: p.name,
-        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords, appLanguage: p.appLanguage,
+        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords, goalAnswer: p.goalAnswer, appLanguage: p.appLanguage,
       };
     },
     async status(userId) {

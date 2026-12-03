@@ -1,16 +1,17 @@
 import type { PlanTailor } from '../llm/tailor-plan.js';
 import { applyTailoring, SkeletonAnswerSchema } from '../llm/tailor-plan.js';
 import { checkSkeleton } from './check.js';
-import { fallbackSentence } from './learner.js';
 import { placed } from './order.js';
 import { finishDeck, prepareWords, type PrepareDeps } from './prepare.js';
+import { writeSentence, type PlanSentenceWriter } from './sentence.js';
 import { fillTexts } from './texts.js';
 import { journey, levelCode, templateIds, type SkeletonDeck, type TemplateReader } from './template.js';
 import { logFailure } from '../log.js';
 
 // Making a learner's plan (docs/product.md 7.1 step 8): pick the template, tailor it, check it, save it, prepare the
 // first deck. Each step is reported as it is done (GET /v1/plan/status). The next two decks follow in the background.
-export type MakeDeps = PrepareDeps & { tailor: PlanTailor; templates: TemplateReader };
+// sentence: who writes the line on the plan band. None (older tests) = the built-in sentence.
+export type MakeDeps = PrepareDeps & { tailor: PlanTailor; templates: TemplateReader; sentence?: PlanSentenceWriter };
 
 export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean> {
   const { plan } = deps;
@@ -25,16 +26,17 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       const { from, to } = journey(levelCode(learner));
       const template = deps.templates(templateIds(learner));
       await plan.step(userId, 'pick');
+      // The sentence on the band is written apart from the tailoring, and at the same time: its writer never sees what
+      // the learner wants to learn first (docs/v2/round-2.md part 8). It never throws.
+      const written = writeSentence(deps.sentence, learner, from, to, userId);
 
-      let decks: SkeletonDeck[] | null = null, sentence: string | null = null, sentenceNative: string | null = null;
+      let decks: SkeletonDeck[] | null = null;
       if (template) {
         // One strong call, one more try. A wrong or failed answer never costs the learner their plan: the template is good as it is.
         for (let attempt = 0; attempt < 2 && !decks; attempt++) {
           try {
             const tailored = applyTailoring(template, await deps.tailor.tailor({ learner, from, to, template }));
             decks = checkSkeleton(tailored.decks, from, { strictFirst: tailored.personal });
-            sentence = tailored.sentence;
-            sentenceNative = tailored.sentenceNative;
           } catch (error) {
             logFailure('tailor-plan', userId, error); // the template is used as it is
             decks = null;
@@ -46,13 +48,13 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
         // No template for this language: the model makes the skeleton.
         const run = async () => {
           const answer = SkeletonAnswerSchema.parse(await deps.tailor.skeleton({ learner, from, to }));
-          return { decks: checkSkeleton(answer.decks, from), sentence: answer.sentence ?? null, sentenceNative: (answer.sentence && answer.sentenceTranslation) || null };
+          return checkSkeleton(answer.decks, from);
         };
-        ({ decks, sentence, sentenceNative } = await run().catch(run));
+        decks = await run().catch(run);
         await plan.step(userId, 'tailor');
       }
       await plan.step(userId, 'check');
-      [first] = await plan.saveSkeleton(userId, { templateId: template?.id ?? null, sentence: sentence ?? fallbackSentence(learner, to), sentenceNative, cefr: from.toUpperCase(), decks });
+      [first] = await plan.saveSkeleton(userId, { templateId: template?.id ?? null, ...(await written), cefr: from.toUpperCase(), decks });
     }
 
     if (!first) throw new Error('no first deck');

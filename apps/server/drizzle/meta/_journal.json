@@ -169,6 +169,13 @@
       "when": 1796251687472,
       "tag": "0023_loud_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796321890725,
+      "tag": "0024_green_thanos",
+      "breakpoints": true
     }
   ]
 }

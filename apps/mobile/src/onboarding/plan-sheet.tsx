@@ -10,7 +10,8 @@ import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Figma O11, the plan pop-up: a sheet over the chat with the whole plan, drawn by the Decks tab's `PlanView`
-// (band, strip, rows; the rows open nothing here). Only the X closes it. The button at the
+// (band, strip, rows; the rows open nothing here). Its texts read the language around it, and the chat gives it the
+// plan with one name per deck (`planInOneLanguage`), so every row is one line. Only the X closes it. The button at the
 // bottom starts the first round, the same as the button under the chat.
 export function PlanSheet({ plan, visible, onClose, onPractice }: { plan: Plan; visible: boolean; onClose(): void; onPractice(): void }) {
   const t = useT();

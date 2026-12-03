@@ -2949,6 +2949,7 @@ export interface components {
             targetDate?: string | null;
             targetNote?: string | null;
             firstWords?: string | null;
+            goal?: string | null;
         };
         NoProfile: {
             /** @enum {string} */
@@ -3392,6 +3393,10 @@ export interface components {
             goalWords: number;
             learnedWords: number;
             sentence: string;
+            sentenceIn?: {
+                learning: string;
+                own?: string;
+            };
             deckCount: number;
             wordsPerDay: number;
             decks: components["schemas"]["PlanDeck"][];
@@ -3470,6 +3475,7 @@ export interface components {
             options?: components["schemas"]["KaiOnboardingLine"][];
             answers: {
                 occupation?: string;
+                goal?: string;
                 targetDate?: string;
                 targetNote?: string;
                 firstWords?: string;

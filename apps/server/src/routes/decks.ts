@@ -57,6 +57,7 @@ const ChatSchema = z
     targetDate: z.iso.date().nullable().optional(),
     targetNote: answer.nullable().optional(),
     firstWords: answer.nullable().optional(),
+    goal: answer.nullable().optional(), // round 2: the answer to Kai's goal question (kept as the profile's goal answer, not the picked goal)
   })
   .openapi('ProfileChat');
 // Not z.uuid(): a malformed id is simply "not found" (see the spec, "Decks are private").
@@ -150,7 +151,9 @@ export function deckRoutes(deps: Deps) {
     })
     .openapi(putChat, async (c) => {
       const answers = c.req.valid('json');
-      const saved = await need('profiles').setChat(c.get('user').id, answers);
+      // `goal` is the answer to Kai's goal question. The profile's own `goal` is the goal picked before the chat, so it is kept apart.
+      const { goal, ...rest } = answers;
+      const saved = await need('profiles').setChat(c.get('user').id, goal === undefined ? rest : { ...rest, goalAnswer: goal });
       return saved ? c.json(answers, 200) : c.json({ error: 'no_profile' as const }, 409);
     })
     .openapi(postDeck, async (c) => {
