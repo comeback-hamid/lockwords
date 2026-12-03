@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Tes nouveaux mots viennent de ton programme, dans l’onglet Paquets.",
   "review.done.title": "Cartes terminées",
   "review.done.line": "Tu as révisé tous les mots prévus aujourd’hui. De nouvelles révisions seront prêtes demain.",
+  "review.done.continueLine": "Tu as terminé cette série. Touche Continuer pour t’entraîner avec ces mots et en apprendre 5 nouveaux.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "Acquis : {gotIt}, difficile : {hard}, trop facile : {tooEasy}",
   "review.done.preparing": "De nouveaux mots sont en préparation.",

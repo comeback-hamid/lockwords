@@ -291,6 +291,7 @@
   "review.home.nothingLine": "آپ کے نئے الفاظ آپ کے پلان سے آتے ہیں، جو ڈیکس ٹیب پر ہے۔",
   "review.done.title": "سب کارڈ مکمل",
   "review.done.line": "آپ نے آج کے سارے الفاظ دہرا لیے۔ نئی دہرائی کل تیار ہوگی۔",
+  "review.done.continueLine": "آپ نے یہ راؤنڈ پورا کر لیا۔ ان الفاظ کی مشق کرنے اور 5 نئے الفاظ سیکھنے کے لیے جاری رکھیں۔",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} یاد ہے، {hard} مشکل، {tooEasy} بہت آسان",
   "review.done.preparing": "نئے الفاظ تیار ہو رہے ہیں۔",

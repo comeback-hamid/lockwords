@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Le tue nuove parole arrivano dal tuo piano, nella scheda Mazzi.",
   "review.done.title": "Hai finito tutte le carte",
   "review.done.line": "Hai ripassato tutte le parole di oggi. Domani ci saranno nuovi ripassi.",
+  "review.done.continueLine": "Hai finito questo giro. Continua per esercitarti con queste parole e impararne 5 nuove.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} la so, {hard} difficile, {tooEasy} troppo facile",
   "review.done.preparing": "Stiamo preparando nuove parole.",

@@ -291,6 +291,7 @@
   "review.home.nothingLine": "তোমার নতুন শব্দ আসে তোমার প্ল্যান থেকে, ডেক ট্যাবে।",
   "review.done.title": "সব কার্ড শেষ",
   "review.done.line": "আজকের সব শব্দ তুমি রিভিউ করে ফেলেছ। নতুন রিভিউ কাল তৈরি থাকবে।",
+  "review.done.continueLine": "তুমি এই রাউন্ড শেষ করেছ। এই শব্দগুলো প্র্যাকটিস করতে আর 5টি নতুন শব্দ শিখতে চালিয়ে যাও।",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt}টি জানি, {hard}টি কঠিন, {tooEasy}টি খুব সহজ",
   "review.done.preparing": "নতুন শব্দ তৈরি হচ্ছে।",
