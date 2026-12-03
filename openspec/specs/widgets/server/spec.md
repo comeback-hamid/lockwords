@@ -29,7 +29,7 @@ The server SHALL count a look for a word for every 30-minute widget slot of that
 - **THEN** its stage, due date and hard mark are what they were
 
 ### Requirement: Widget plan
-`GET /v1/widget/plan` SHALL answer `200` with `{ slots, endsAt }` for the signed-in learner: one slot for every half hour of the next 48 hours, day and night, and the end of the last slot. A slot has `at`, `cardId`, `word`, `translation` and `look` (1 to 5; in a night slot the looks the word has so far, 0 to 5). In the night slots the words of the group take turns, and no two slots next to each other have the same word when there are 3 or more hard words. Only hard words are in the plan. The server keeps the plan to count looks. The call carries the learner's time zone. Without a valid token the answer is `401`.
+`GET /v1/widget/plan` SHALL answer `200` with `{ slots, endsAt }` for the signed-in learner: one slot for every half hour of the next 48 hours, day and night, and the end of the last slot. A slot has `at`, `cardId`, `word`, `translation` and `look` (1 to 5; in a night slot the looks the word has so far, 0 to 5). Only hard words are in the plan. The server keeps the plan to count looks. The call carries the learner's time zone. Without a valid token the answer is `401`.
 
 #### Scenario: Turns
 - **WHEN** the learner has 8 hard words with 0 looks
@@ -42,6 +42,13 @@ The server SHALL count a look for a word for every 30-minute widget slot of that
 #### Scenario: No hard words
 - **WHEN** the learner has cards but none is hard
 - **THEN** `slots` is empty
+
+### Requirement: Night turns
+In the night slots (23:00 to 07:00) the words of the group SHALL take turns, one per slot, and no look is counted. The word of the last night slot is not the word of the first morning slot when there are 2 or more hard words.
+
+#### Scenario: Five words at night
+- **WHEN** the learner has 5 hard words and a plan is made at 21:00
+- **THEN** every night slot has another word than the slot before it, all 5 words show in the night, and the looks go on at 07:00 where they stopped
 
 ### Requirement: Widget order
 The plan SHALL hold only hard cards (the hard mark of the Review rules) that are not known and not removed. Up to 6 words take turns: the words whose looks have started, filled up with the oldest waiting cards. In the group the word with the fewest looks is next, then the oldest card. When every hard word has 5 looks, a new lap starts and every word counts from 0 again.
