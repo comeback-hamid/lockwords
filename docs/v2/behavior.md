@@ -61,7 +61,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - The Kai chat that opens from the Kai button keeps the chat screens and words the app has today (own deck, single word, question).
 - Kai speaks in short separate bubbles, with emoji and bold key words, as in every Kai chat.
 - Every Kai chat has the translation switch at the top right. It starts on for A0 and A1. When it is on, each Kai line shows the learner's language under it. A tap option is one line only: with the switch on it is in the learner's language, with the switch off it is in the language they learn.
-- In Make a sentence and every question about a word, an example Kai gives is always new: never the card's own example, never one given before for that word (round 2).
+- In Make a sentence and every question about a word, an example Kai gives is always new: never the card's own example, never one given before for that word (round 2). The tap option "Show me an example" asks the server like a typed question; the app never shows the card's own example there. A typed ask for an example ("another example", also in the learner's own language) is a request too: it is not judged as a sentence, Kai gives a new example, and the word's level does not change.
 
 ## Profile
 - No "Daily reminder" row and no "Voice" row in this version.

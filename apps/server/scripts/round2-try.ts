@@ -4,7 +4,7 @@
 // 2. Three "another example" asks in a row for one word: prints the three answers.
 import type { WordAsker } from '../src/llm/ask-word.js';
 import { AskSchema } from '../src/llm/ask-word.js';
-import { claudeWordAsker } from '../src/llm/claude.js';
+import { claudeUseItJudge, claudeWordAsker } from '../src/llm/claude.js';
 import { askNew, namedExamples, sameExample } from '../src/llm/examples.js';
 import { checkTurn, type OnboardingAnswers, type OnboardingTurn } from '../src/kai/onboarding.js';
 import { claudeOnboardingKai } from '../src/kai/onboarding-claude.js';
@@ -65,22 +65,41 @@ async function onboarding() {
   }
 }
 
+// The tap option "Show me an example" (the app sends exactly this question), then "another example" twice, for three words.
 async function examples() {
-  console.log('\n=== "Another example", three asks in a row for one word ===');
   const asker: WordAsker = claudeWordAsker(key!, counting);
-  const card = { word: 'deadline', translation: 'مهلت', example: 'My *deadline* is Friday.' };
-  const given: string[] = [];
-  console.log(`The card's own example: ${card.example}`);
-  for (const question of ['Show me an example', 'Another example', 'Give me one more example']) {
-    const avoid = [card.example, ...given];
-    const answer = await askNew(async () => AskSchema.parse(await asker.ask({ ...card, question, learningLanguage: 'English', nativeLanguage: 'Persian', chat: 'target', avoid })), avoid);
-    const named = namedExamples(answer);
-    console.log(`Learner: ${question}\nKai: ${answer.lines.join(' / ')}\n  kept: ${JSON.stringify(named)}   repeats an old one: ${named.some((e) => avoid.some((a) => sameExample(a, e)))}`);
-    given.push(...named);
+  const CARDS = [
+    { word: 'flesh out', translation: 'کامل کردن', example: 'I still need to *flesh out* my ideas for the dashboard.' },
+    { word: 'deadline', translation: 'مهلت', example: 'My *deadline* is Friday.' },
+    { word: 'leave a tip', translation: 'انعام دادن', example: 'We always *leave a tip* at this café.' },
+  ];
+  for (const card of CARDS) {
+    console.log(`\n=== ${card.word}: the tap option, then "another example" twice ===`);
+    const given: string[] = [];
+    console.log(`The card's own example: ${card.example}`);
+    for (const question of ['Show me an example', 'Another example', 'Give me one more example']) {
+      const avoid = [card.example, ...given];
+      const answer = await askNew(async () => AskSchema.parse(await asker.ask({ ...card, question, learningLanguage: 'English', nativeLanguage: 'Persian', chat: 'target', avoid })), avoid);
+      const named = namedExamples(answer);
+      console.log(`Learner: ${question}\nKai: ${answer.lines.join(' / ')}\n  kept: ${JSON.stringify(named)}   repeats an old one: ${named.some((e) => avoid.some((a) => sameExample(a, e)))}`);
+      given.push(...named);
+    }
+  }
+}
+
+// A typed ask the server's own word list does not catch goes to the judge: it must not be called a wrong sentence.
+async function typedAsks() {
+  console.log('\n=== Typed asks that reach the judge (flesh out) ===');
+  const judge = claudeUseItJudge(key!, counting);
+  const avoid = ['I still need to *flesh out* my ideas for the dashboard.'];
+  for (const sentence of ['can you show me how to use it?', 'یه جمله بگو لطفا', 'I do not know, help me']) {
+    const r = await judge.check({ word: 'flesh out', translation: 'کامل کردن', sentence, learningLanguage: 'English', nativeLanguage: 'Persian', chat: 'target', avoid });
+    console.log(`Learner: ${sentence}\nKai (good: ${r.good}): ${r.lines.join(' / ')}`);
   }
 }
 
 const only = process.argv[2];
-if (only !== 'examples') await onboarding();
-if (only !== 'onboarding') await examples();
+if (only !== 'examples' && only !== 'asks') await onboarding();
+if (only !== 'onboarding' && only !== 'asks') await examples();
+if (only === 'asks') await typedAsks();
 console.log(`\n${calls} model calls, ${tokensIn} tokens in, ${tokensOut} tokens out`);

@@ -5,7 +5,7 @@ import type { AuthUser } from '../auth.js';
 import type { KaiNotices } from '../kai/notice.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
-import { askNew, namedExamples } from '../llm/examples.js';
+import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
@@ -239,7 +239,16 @@ export function reviewRoutes(deps: Deps) {
         const languages = await spokenBy(userId);
         // An example in Kai's feedback is always new (round 2): never the card's own, never one given before.
         const avoid = await notAgain(card);
-        const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence: c.req.valid('json').sentence, ...languages, avoid })), avoid);
+        const { sentence } = c.req.valid('json');
+        // A typed ask for an example ("another example") is a request, not a try at a sentence: it is never judged.
+        // Kai gives a new example, like the tap option, and the word stays where it is.
+        const asker = deps.wordAsker;
+        if (asker && asksForExample(sentence, card.word)) {
+          const told = await askNew(async () => AskSchema.parse(await asker.ask({ word: card.word, translation: card.translation, question: sentence, ...languages, avoid })), avoid);
+          await keepExamples(card.id, told);
+          return c.json({ good: false, lines: told.lines, ...translated(told), followUp: null, movedUp: false, stage: card.stage }, 200);
+        }
+        const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
         const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);

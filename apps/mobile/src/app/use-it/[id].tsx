@@ -28,6 +28,8 @@ const typedText = (m: Message) => (m.from === 'kai' && !m.status ? m.text : null
 // translation under them when that is the language they learn. Without the server: the built-in English.
 type ScriptLine = { text: string; translation?: string };
 type UseItScript = { nativeLanguage: string | null; lines: Record<string, ScriptLine> };
+// What the example option asks the server (the option's own text is in the learner's chat language).
+const EXAMPLE_ASK = 'Show me an example';
 const KEYS = ['useItIntro', 'useItWrite', 'useItChecking', 'useItThinking', 'useItCheckFailed', 'useItAskFailed', 'replyExample', 'replySkip', 'replyNext'] as const;
 type Key = (typeof KEYS)[number];
 const ENGLISH: UseItScript = { nativeLanguage: null, lines: Object.fromEntries(KEYS.map((key) => [key, { text: LINES[key] }])) };
@@ -121,8 +123,10 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
     }
   }
 
-  async function ask(question: string) {
-    say({ from: 'user', text: question }, kai('useItThinking', true));
+  // A question to Kai about the word. `shown` is what the learner tapped or typed; `question` is what the server reads.
+  // Before a good sentence the only question is the example option, and the learner can still write or skip after it.
+  async function ask(shown: string, question = shown) {
+    say({ from: 'user', text: shown }, kai('useItThinking', true));
     setOptions([]);
     setPose('thinking');
     try {
@@ -132,7 +136,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
       say(kai('useItAskFailed'));
     }
     setPose('idle');
-    setOptions([REPLY.next]);
+    setOptions(goodSentence !== null ? [REPLY.next] : [REPLY.example, REPLY.skip]);
   }
 
   // Leaving (Next card or the X): after a good sentence this word is done for today, so the round moves on.
@@ -145,11 +149,9 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
   function reply(text: string) {
     if (text === REPLY.skip) return router.back();
     if (text === REPLY.next) return close();
-    if (text === REPLY.example) {
-      // The example with its translation under it, like every Kai line.
-      say({ from: 'user', text }, { from: 'kai', text: card.example, translation: card.exampleTranslation });
-      return setOptions([REPLY.skip]);
-    }
+    // An example is always Kai's answer from the server, never the card's own example from the phone: the server gives a
+    // new one each time (docs/v2/round-2.md part 3). The question is sent in English so the server knows it in any language.
+    if (text === REPLY.example) return void ask(text, EXAMPLE_ASK);
     if (goodSentence !== null) return void ask(text);
     void check(text);
   }

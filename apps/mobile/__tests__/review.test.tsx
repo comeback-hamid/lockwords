@@ -20,7 +20,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (fn: () => void) => jest.requireActual('react').useEffect(fn, [fn]),
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchRound: jest.fn(), fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), swipeCard: jest.fn(), fetchHardWords: jest.fn(), useIt: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchRound: jest.fn(), fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), swipeCard: jest.fn(), fetchHardWords: jest.fn(), useIt: jest.fn(), askAboutWord: jest.fn() } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -186,13 +186,16 @@ describe('Use it', () => {
     mockParams = { id: 'c1' };
   });
 
-  test('opens with the word and two options; “Show me an example” shows the example', async () => {
+  // Round 2 part 3 replaced the old rule here: the option no longer shows the card's own example, it asks Kai for a new one.
+  test('opens with the word and two options; “Show me an example” shows a new example from Kai, not the card’s', async () => {
+    mockApi.askAboutWord.mockResolvedValue({ lines: ['Siempre dejo **propina** en el café.'] });
     await render(<UseItScreen />);
     expect(kaiSays('Time to use a word! ✍️')).toBeOnTheScreen();
     expect(screen.getByLabelText('Kai: la propina, the tip')).toBeOnTheScreen();
     expect(kaiSays('Write one sentence with la propina. I’ll check it for you.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Show me an example' }));
-    expect(kaiSays('Deja un 10 % de propina.')).toBeOnTheScreen();
+    await waitFor(() => expect(kaiSays('Siempre dejo propina en el café.')).toBeOnTheScreen());
+    expect(screen.queryByLabelText('Kai: Deja un 10 % de propina.')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Skip this word' }));
     expect(mockRouter.back).toHaveBeenCalled();
   });
