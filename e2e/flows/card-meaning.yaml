@@ -28,9 +28,9 @@ tags:
 - inputText: "I am a teacher"
 - tapOn: "Send|Enviar"
 - extendedWaitUntil:
-    visible: "No date"
+    visible: "A trip"
     timeout: 30000
-- tapOn: "No date"
+- tapOn: "A trip"
 - extendedWaitUntil:
     visible: "Eating out"
     timeout: 30000

@@ -1,5 +1,5 @@
 # A fresh install up to the last answer in Kai's chat (the plan is then being made): intro cards → learns English, speaks Spanish → Intermediate → word test (about
-# 2,100 words, A2) → goal Work → 10 words a day → Kai's chat (name, job, a date, what first) → "Making your plan" →
+# 2,100 words, A2) → goal Work → 10 words a day → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
 # "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
 # (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
 appId: com.dailydoses.lockwords
