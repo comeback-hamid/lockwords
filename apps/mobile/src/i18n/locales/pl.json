@@ -313,6 +313,7 @@
   "review.home.nothingLine": "Nowe słowa pochodzą z Twojego planu, w zakładce Talie.",
   "review.done.title": "Wszystkie karty zrobione",
   "review.done.line": "Masz za sobą wszystkie słowa na dziś. Nowe powtórki będą gotowe jutro.",
+  "review.done.continueLine": "Ta runda już za tobą. Stuknij „Dalej”, żeby poćwiczyć te słowa i nauczyć się 5 nowych.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} umiem, {hard} trudne, {tooEasy} za łatwe",
   "review.done.preparing": "Przygotowujemy nowe słowa.",

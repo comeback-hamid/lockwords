@@ -291,6 +291,7 @@
   "review.home.nothingLine": "کلمه‌های جدیدت از برنامه‌ات می‌آیند، در زبانهٔ «دسته‌ها».",
   "review.done.title": "همهٔ کارت‌ها تمام شد",
   "review.done.line": "همهٔ کلمه‌های امروز را مرور کردی. مرورهای جدید فردا آماده می‌شوند.",
+  "review.done.continueLine": "این دور را تمام کردی. ادامه بده تا این کلمه‌ها را تمرین کنی و 5 کلمهٔ جدید یاد بگیری.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} بلدم، {hard} سخت، {tooEasy} خیلی آسان",
   "review.done.preparing": "کلمه‌های جدید دارند آماده می‌شوند.",
