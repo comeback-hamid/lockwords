@@ -283,6 +283,8 @@ No new route and no new field for the app. `POST /v1/cards/{id}/use-it` and `POS
 - An example sentence in Kai's answer is **never the card's own example and never one Kai gave for that card before**, in this chat or an earlier one.
 - The server keeps the examples it gave per card (table `card_examples`). Before it answers it gives the model the card's example and the kept ones, and checks the answer against them (the same words, or 8 words in 10 the same, is a repeat). A repeat is asked for again, at most twice; if all three tries repeat, the one least like the old examples is sent. The learner never gets an error for this.
 - The model names the examples it gives (`examples`, not sent to the app); those are kept.
+- The app's tap option "Show me an example" calls `POST /v1/cards/{id}/ask` with the question `Show me an example` (in English, whatever the chat language). The app never shows the card's own example there.
+- `POST /v1/cards/{id}/use-it` with a typed ask for an example ("another example", "یک مثال دیگر": short, says "example" in some language, does not use the card's word) is not judged. It answers `good: false`, `movedUp: false`, the same `stage`, and Kai's lines with a new example. So old builds get this too.
 
 
 ## 12. Kai notices that the words are too easy or too hard (R1, round 2)

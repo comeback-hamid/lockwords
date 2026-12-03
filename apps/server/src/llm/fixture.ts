@@ -1,4 +1,5 @@
 import type { KaiReplier } from './kai-reply.js';
+import { EXAMPLE_WORD } from './examples.js';
 import { wantsMeaning, type DeckMaker } from './make-deck.js';
 import type { WordAsker } from './ask-word.js';
 import { ideasFor } from '../decks/ideas.js';
@@ -101,7 +102,7 @@ export const fixtureWordAsker: WordAsker = {
   // "Show me an example" (any question with "example" in it): a new sentence each time, counted from what was given before.
   ask: async ({ word, chat, question, avoid }) => {
     const bare = word.replace(ARTICLE, '');
-    const example = /example|ejemplo|مثال/i.test(question) ? EXAMPLES[(avoid?.length ?? 0) % EXAMPLES.length]!.replace('{word}', bare).replace('{n}', String((avoid?.length ?? 0) + 1)) : null;
+    const example = EXAMPLE_WORD.test(question) ? EXAMPLES[(avoid?.length ?? 0) % EXAMPLES.length]!.replace('{word}', bare).replace('{n}', String((avoid?.length ?? 0) + 1)) : null;
     const lines = example ? [`💡 **${example}**`, 'Now try your own.'] : [`💡 Good question! **${bare}** is the usual word here.`, 'Try it in one more sentence.'];
     return { lines, ...(chat === 'target' ? { translations: lines.map(standInTranslation) } : {}), ...(example ? { examples: [example] } : {}) };
   },

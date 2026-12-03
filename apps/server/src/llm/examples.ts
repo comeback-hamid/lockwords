@@ -59,3 +59,18 @@ export function namedExamples(answer: Answer): string[] {
   }
   return out;
 }
+
+// "Example" in the languages the app is in (and a few more). The stand-in asker reads it too.
+export const EXAMPLE_WORD = /example|مثال|نمونه|ejemplo|exemple|exemplo|esempio|beispiel|örnek|пример|приклад|例|예문|예시|उदाहरण|contoh|ví dụ|przykład|ตัวอย่าง|উদাহরণ/i;
+const ASK_WORDS = 8; // a longer text is a sentence, not an ask
+
+// In Make a sentence: is the typed text an ask for an example ("another example", "یک مثال دیگر"), not a try at a
+// sentence? Short, says "example", and does not use the card's word. Such a text is never judged: Kai gives a new
+// example. Asks this misses (other wordings, other languages) are left to the judge, which is told the same rule.
+export function asksForExample(text: string, word: string): boolean {
+  const said = text.normalize('NFKC').toLowerCase();
+  const bare = word.normalize('NFKC').toLowerCase().replaceAll('*', '').trim();
+  if (!EXAMPLE_WORD.test(said) || EXAMPLE_WORD.test(bare)) return false;
+  if (bare && said.includes(bare)) return false;
+  return words(said).length <= ASK_WORDS;
+}
