@@ -25,9 +25,24 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - No "Your next 1,000 words" band here. It lives on the Decks tab.
 - The headline says what is waiting as two numbers: "10 new words + 4 to review".
 - The widget setup card sits on top until the widget is set up or the card is closed. Widget setup is not part of onboarding. Profile keeps a fixed row for it.
+- After the first round of the day, the button says "Continue" (round 2, 2026-12-03). Both numbers are then 0.
+
+## Continue and practice (round 2, 2026-12-03)
+- "All cards done" has one main button: Continue. It starts the next round, again and again. It replaces "Learn 5 more words".
+- A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.
+- A practice check never moves a word up. Right: nothing changes. Wrong: the same as Hard. A skip changes nothing, and the word does not come back as a card.
+- A word is practiced with each of its two checks once a day at most.
+- No new word ready and nothing to practice: "New words are being prepared", no Continue button.
+
+## Kai notices the level (round 2, 2026-12-03)
+- After 20 new words that were mostly Too easy (8 or more) or mostly Hard (10 or more), Kai asks. Nothing changes yet.
+- Yes: Kai watches the next 20 new words. Still the same: the server changes the decks that are not started, and Kai shows the "What changed" card. Not the same any more: Kai says nothing.
+- No: Kai does not ask for 7 days. After a change Kai does not ask for 7 days either.
+- Where: a line with Kai on "All cards done" ("Kai has something to say") and a dot on the Kai button in Decks. A tap opens the Kai chat with the message.
 
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
+- Among the words due today, 1 in every 3 items is a quick check (round 2; it was 1 in 5). The first round of a new learner keeps its exactly 2 checks.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
 
 ## Decks
