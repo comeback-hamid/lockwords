@@ -23,7 +23,7 @@ Answers from the onboarding chat (all free text, all optional), saved by `PUT /v
 - **Built by B1** (the fields, the two routes). Stream E only sends them.
 
 ## 2. Templates (stream A makes them, B1 reads them)
-One JSON file per journey in `apps/server/templates/`. A template is a **skeleton**: names and word lists only. No meanings, no pictures, no quick checks.
+One JSON file per journey in `apps/server/templates/`. A template is a **skeleton**: names and word lists only. No meanings, no word pictures, no quick checks. The deck pictures are files next to the templates: `apps/server/templates/pictures/<title as a file name>.webp` and `index.json` (key, title, topic tags), made by `apps/server/scripts/deck-pictures-make.ts`.
 
 ```json
 {
@@ -90,7 +90,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "kind": "plan | own | random",
   "wordCount": 20,
   "state": "skeleton | preparing | ready",
-  "pictureUrl?": "https://<server>/pictures/<id>",  // a full address; left out when the deck has no picture yet
+  "pictureUrl": "https://<server>/pictures/deck/<name>.webp",  // a full address; always there (round 2), see below
   "stages": [3, 3, 2, 1, 0],
   "started": true
 }
@@ -99,6 +99,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - **Round 2: how the sentence is written.** From the learner's goal answer (`goal` of `PUT /v1/profile/chat`), the goal picked before the chat, the level and the date. Never from `firstWords` or the job: its writer (`apps/server/src/plan/sentence.ts`, one short call at the same time as the tailoring) is not given them. No `targetDate` = no date and no number in the sentence. No goal answer (an older app build) = built from the picked goal, the level and the date. A writer that fails twice gives the built-in sentence ("You can reach B1.", "Ready for your IELTS on 14 March.").
 - **`sentenceIn`** (round 2) has the sentence in both languages (`own` is left out until it exists). The onboarding plan box uses it, because there the chat's translation switch picks the language. Every other screen shows `sentence`.
 - **`titleTranslation` is the deck's name in the learner's own language. Every `plan` and `own` deck has one**; `random` decks have null. It is null only for a short time: an old plan, or a deck that came without one, gets it in the background after the next `GET /v1/plan` (one try a minute at most), and when the two languages are the same it stays null. **The app shows `titleTranslation` while the app is in the learner's own language and `title` otherwise** (one helper, `shownTitle()` in `apps/mobile/src/i18n/app-language.ts`), and `title` whenever `titleTranslation` is null.
+- **`pictureUrl` is always there, for every deck of every kind, from the first read** (round 2, `docs/v2/round-2.md` part 2). It is one of two addresses, both loaded with no login: `/pictures/deck/<name>.webp` (a picture of the library that ships with the server: the template picture of a deck with a template title, or the closest one for any other deck) or `/pictures/<uuid>` (the deck's own drawn picture; for a `random` deck its first word's picture). **The address of a deck can change once**, from the closest picture to its own, a few seconds to a minute after the deck was made: the app just shows what the last read says. A library picture may be kept by the phone for a day, a `/pictures/<uuid>` one for ever. In `openapi.json` the field stays optional (the shape did not change, so the builds that are out keep working); only a server set up with no picture library leaves it out.
 - `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
 - `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is the number on the band ("Your next 550 words"): the words of every deck in the list (the sum of `wordCount`: no spares, no "Too easy" words), **to the nearest 50**. It follows the plan when decks are added or removed. It is never under `learnedWords`, a plan under 25 words sends its real count, and while the plan is being made (no decks yet) it is 1000. The app puts this number in the band's title and count.
 - `started` is true once one word of the deck was swiped.

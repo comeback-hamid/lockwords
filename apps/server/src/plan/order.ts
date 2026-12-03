@@ -8,7 +8,9 @@ export type PlanRow = {
   state: 'skeleton' | 'preparing' | 'ready';
   position: number | null;
   createdAt: Date;
-  pictureId: string | null;
+  pictureId: string | null; // the picture of the deck's first word that has one
+  ownPictureId?: string | null; // the deck's own picture (src/plan/own-pictures.ts)
+  words?: string[]; // the deck's words: the closest library picture is picked by them (src/plan/deck-picture.ts)
   cards: PlanCard[];
 };
 

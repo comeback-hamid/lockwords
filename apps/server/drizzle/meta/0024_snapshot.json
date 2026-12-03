@@ -1,78 +1,9 @@
 {
-  "id": "ca28d531-c793-4096-80ee-9eb5308df28a",
+  "id": "735b1aa9-1750-41c4-bd89-26b649adae60",
   "prevId": "190e9f8e-875b-4de6-ae9f-dda0a2c0a08e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.card_examples": {
-      "name": "card_examples",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "card_id": {
-          "name": "card_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "example": {
-          "name": "example",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "card_examples_card": {
-          "name": "card_examples_card",
-          "columns": [
-            {
-              "expression": "card_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "card_examples_card_id_cards_id_fk": {
-          "name": "card_examples_card_id_cards_id_fk",
-          "tableFrom": "card_examples",
-          "tableTo": "cards",
-          "columnsFrom": [
-            "card_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.card_pictures": {
       "name": "card_pictures",
       "schema": "",
@@ -444,6 +375,25 @@
         },
         "pictures_tried_at": {
           "name": "pictures_tried_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "picture_id": {
+          "name": "picture_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "picture_tries": {
+          "name": "picture_tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "picture_tried_at": {
+          "name": "picture_tried_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -1077,12 +1027,6 @@
         },
         "first_words": {
           "name": "first_words",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goal_answer": {
-          "name": "goal_answer",
           "type": "text",
           "primaryKey": false,
           "notNull": false

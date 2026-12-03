@@ -4,10 +4,10 @@ import type { Context } from 'hono';
 import type { DecksStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
 import { PLAN_STEPS, type LearnerPlanStore, type PlanStatus } from '../db/plan.js';
-import { picturePath } from '../db/pictures.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl as voiceAddress } from '../voice/routes.js';
+import { pictureOf, type PictureLibrary } from './deck-picture.js';
 import type { PlanJobs } from './jobs.js';
 import { appIsNative } from './learner.js';
 import { checkOrder, goalWords, isStarted, listed, randomTitles } from './order.js';
@@ -35,7 +35,9 @@ const PlanDeckSchema = z
     kind: z.enum(['plan', 'own', 'random']),
     wordCount: z.number().int(),
     state: z.enum(['skeleton', 'preparing', 'ready']),
-    pictureUrl: z.string().optional(), // the deck's picture: its first word that has one. Left out when there is none.
+    // The deck's picture, a full address. Always there (docs/v2/contract.md 3): the template picture, or the closest one
+    // until the deck's own picture is drawn. Optional in the shape only for a server set up with no picture library.
+    pictureUrl: z.string().optional(),
     stages: z.array(z.number().int()), // one per word, 0 = new, 1 to 5
     started: z.boolean(),
   })
@@ -78,7 +80,7 @@ const getCard = createRoute({
 
 const statusOut = (s: PlanStatus) => ({ state: s.state, steps: PLAN_STEPS.map((key) => ({ key, done: s.steps.includes(key) })) });
 
-type Deps = { learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; decks?: DecksStore };
+type Deps = { learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; decks?: DecksStore; deckPictures?: PictureLibrary };
 
 export function planRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -96,7 +98,7 @@ export function planRoutes(deps: Deps) {
     const names = randomTitles(rows);
     const decks = listed(rows).map((d, position) => {
       const words = d.cards.filter((card) => !card.known); // a "Too easy" word left the deck
-      const pictureUrl = imageUrl(origin, picturePath(d.pictureId));
+      const pictureUrl = imageUrl(origin, pictureOf(deps.deckPictures, d));
       return { id: d.id, position, title: names.get(d.id) ?? d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind, wordCount: words.length, state: d.state, ...(pictureUrl ? { pictureUrl } : {}), stages: words.map((card) => card.stage), started: isStarted(d) };
     });
     const planWords = decks.reduce((n, d) => n + d.wordCount, 0);
