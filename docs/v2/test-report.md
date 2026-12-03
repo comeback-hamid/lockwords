@@ -3,17 +3,18 @@
 Kept by the End-to-end tests session. Written 2026-12-02 (night of the full tests). Short version for Hamid first, the details after.
 
 ## In short
-- **One full pass on the final `v2` (`83a6389`, after #122 and #123): 21 of 21 iOS flows green.** 20 passed in the pass itself; `app-launch` failed at the first screen after 19 seconds because my Metro had just restarted and was still building the app, and passed when run again right after.
-- **Two bugs found and fixed:** a server deadlock that made "Make my plan" fail for old V1 learners (#123), and the tab names VoiceOver reads staying English after the app language switch (#122).
-- The Maestro suite now tests **V2**: 21 iOS flows, one area tag each (`onboarding`, `review`, `decks`, `profile`, `kai`, `widget`, `platform`).
+- **Last full pass, on the final `v2` (`941a9da`, with #113, #124, #125, #126): 23 of 24 iOS flows green.** The one red flow is a real bug, not fixed tonight: after the app is closed at the plan box, the first round from Review starts **without the tutorial** (A6, sent to Code review). That flow is quarantined with its reason.
+- An earlier full pass on `83a6389` (after #122 and #123) was 21 of 21 green.
+- **Two bugs found and fixed, one found and open:** a server deadlock that made "Make my plan" fail for old V1 learners (#123), and the tab names VoiceOver reads staying English after the app language switch (#122). Open: the A6 tutorial bug above.
+- The Maestro suite now tests **V2**: 24 iOS flows, one area tag each (`onboarding`, `review`, `decks`, `profile`, `kai`, `widget`, `platform`).
 - 23 V1 flow files were removed because their screens are gone (New words tab, Progress tab, interests, chat language, trial, paywall). Each one is listed below with the V2 flow that checks the new rule.
 - The flows run against a local server with the **stand-in AI** (no real model, no cost, the same answers every run).
 
 ## How it was run
 - Simulator "LW New words 2" (iPhone 17, iOS 26.5), the dev build, my own Metro (8095), server (8795) and database (`lockwords_dev_v2e2e`).
 - Server started with `env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`: every model call is the stand-in.
-- `npm run e2e` (the runner in `scripts/e2e.sh`), the final full pass on `v2` at `83a6389` (#123), 2026-12-02 15:34 to 16:40 (Mountain time), about 63 minutes for 21 flows.
-- Videos: Maestro's own recordings of the final pass, 20 files, copied to `~/research/lockscreen-words/v2-e2e-videos-2026-12-02/` on Hamid's Mac (not committed). `app-launch` records no video.
+- `npm run e2e` (the runner in `scripts/e2e.sh`), the last full pass on `v2` at `941a9da` (#126) plus this branch's flows, 2026-12-02 16:54 to 18:10 (Mountain time), 24 flows in a row, under the shared heavy-run lock.
+- Videos: Maestro's own recordings of the last pass, 23 files, in `~/research/lockscreen-words/v2-e2e-videos-2026-12-02-last/` on Hamid's Mac (not committed). `app-launch` records no video.
 
 ## Every flow
 
@@ -36,8 +37,11 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 | `v1-learner` | decks | An old V1 learner (no plan): "Make my plan", the old deck kept right after the deck in use with its 10 learned words | passed |
 | `kai-chat` | kai | Kai button → four options; translation switch; own deck (Generate); add a word → "Random words · <month>" first on Decks; a question | passed |
 | `kai-plan-change` | kai | Change my plan → Harder → "What changed" card → "Show my plan" opens Decks | passed |
-| `profile` | profile | Name, languages, level, words a day (→ 15, kept after a restart), app language switch (Spanish and back), translations switch, widget how-to, log in page, Your memory numbers | passed |
-| `lock-widgets` | widget | Widget card → how-to page; the card closes; the address a widget tap opens starts Review on the hard word as a look card (flip, Next) | passed |
+| `profile` | profile | Name, languages, level, words a day (→ 15, kept after a restart), app language switch (Spanish and back), translations switch, widget how-to, no log in row (guest only), Your memory numbers | passed |
+| `delete-account` | profile | Delete account: the question, Cancel keeps everything, Delete → the first intro card as a new guest, also after a restart | passed |
+| `onboarding-resume` | onboarding | The app closed during "Making your plan" opens there again and goes on to the plan box (#119) | passed |
+| `onboarding-resume-plan-box` | onboarding | The app closed at the plan box opens on the tabs (passes); Start should begin the tutorial (fails: A6) | **failed, quarantined** |
+| `lock-widgets` | widget | Widget card → how-to page; "I set it up" closes the card; the address a widget tap opens starts Review on the hard word as a look card (flip, Next) | passed |
 | `guest-login` | platform | The same guest after a restart, on every tab and in the Kai chat | passed |
 | `app-launch` | platform | A fresh install opens on the intro cards; a restart before the end opens them again | passed |
 
@@ -56,6 +60,7 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 - A V1 learner is made for the flow by `POST /dev/v1-learner` on a V2 learner (plan removed, the started deck kept as a V1 deck, the other plan decks removed). Join tested the real V1 database path once (`join-findings.md` 1); the flow tests the screens.
 
 ## Open (not fixed tonight)
+- **A6, real bug:** after the app is closed at the plan box, the app opens on the tabs (right), but Review's Start opens a round with no tutorial ("Tap the card", 5 steps). `docs/v2/code-review.md` says the Review tab starts the tutorial. Only onboarding sets the tutorial flag (`src/review/first-round.ts`). The round there also says "10 words left", not 12 as the onboarding round does with its two quick checks: worth checking that the first-round checks come. Sent to the Code review session with a screenshot. Flow: `onboarding-resume-plan-box` (quarantined).
 - **Intro "Next" sometimes does not take a synthetic tap** (simulator, about 1 tap in 3 in some runs; the screen keeps moving with Kai). A tap by hand also missed once. The flow taps again when the next card did not come (`e2e/subflows/intro-next.yaml`). Not found in code; worth a look on a real iPhone.
 - Round counter: "12 words left" in the first round (it counts the 2 quick checks; the picture says 10). Known, `join-findings.md` D7.
 - The Profile goal box has no "Change" button (`docs/product.md` 7.2 says "with Change"). For the design check.
@@ -69,19 +74,21 @@ Kept by the End-to-end tests session. Written 2026-12-02 (night of the full test
 | 3 | same | 7 of 10 | Flow text (plan box labels, the stand-in Spanish plan, the Skip button's name) |
 | 4 | same | 3 of 3 | — |
 | Full, #122 code | same + #122 | 20 of 21 | `v1-learner`: the server deadlock (#123) |
-| **Final** | **`v2` at `83a6389`** | **21 of 21** | `app-launch` passed on a warm re-run (cold Metro the first time) |
+| Full | `v2` at `83a6389` | 21 of 21 | `app-launch` passed on a warm re-run (cold Metro the first time) |
+| **Last** | **`v2` at `941a9da` + 3 new flows** | **23 of 24** | `onboarding-resume-plan-box`: the A6 bug |
 
 ## Quarantined
-None. `e2e/quarantine.txt` is empty.
+`onboarding-resume-plan-box`: the A6 bug above (a real app bug, not a test problem). Take it out of `e2e/quarantine.txt` when the fix lands.
 
 ## Checks on the final `v2`
-On the final `v2` (`83a6389`), 2026-12-02:
-- Jest (app): 94 suites, **745 passed**.
-- Server unit tests: 58 files, **453 passed**.
-- Server database tests: 34 files, **159 passed**. The first run (while the Maestro pass ran) had 2 timing failures: the new deadlock test hit Vitest's 5-second limit, and "a plan made before this rule gets its translations" gave the background job only 2 seconds. The second run passed 159 of 159, and `plan.test.ts` alone passed every time it was run alone. By the lead's rule for tonight (a test that fails only under load is noted, not changed), the two tests are left as they are.
-- Typecheck: app and server clean. Lint: `npm run lint` (app) clean, server `eslint src test` clean.
+On `v2` at `941a9da` with this branch, 2026-12-02 evening, each run under the shared heavy-run lock:
+- Jest (app): 96 suites, **760 passed**.
+- Server unit tests: 59 files, **456 passed**.
+- Server database tests: 35 files, **164 passed**.
+- Typecheck: app and server clean. Lint: `npm run lint` (app) no errors, server `eslint src test` clean.
 - `openspec validate --all --strict`: 31 passed, 0 failed.
 - `npm run audit`: no high or critical advisories (picomatch skipped by rule).
+- Load only: earlier tonight, with a Maestro pass running at the same time, two database tests failed once on timing (the deadlock test hit Vitest's 5-second limit; "a plan made before this rule gets its translations" gave its background job 2 seconds) and passed on the next run and alone. By the lead's rule they are noted here, not changed.
 
 ## Tests replaced (V1 flows removed; the README's V2 rule)
 - `kai-character`, `welcome-kai-animations`: O0 Hello and O2 Welcome are gone; V2 opens on 4 intro cards (product.md 7.1 step 1) → `app-launch`, `first-run` (subflows `intro-cards`).
