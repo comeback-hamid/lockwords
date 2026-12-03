@@ -17,7 +17,7 @@ Field names are the JSON names. `?` means the field can be missing or null.
 | `appLanguage?` | `native` or `target`. Null = follow the level: `native` for brand new and beginner (A0, A1), `target` for the rest. |
 
 Answers from the onboarding chat (all free text, all optional), saved by `PUT /v1/profile/chat`:
-`name`, `occupation` (job or field of study), `targetDate?` (ISO date, `2027-01-20`), `targetNote?` (what they want to be by then), `firstWords?` (what they want to learn first).
+`name`, `occupation` (job or field of study), `goal?` (round 2: the answer to Kai's goal question, what they want to reach in the next 3 to 6 months; kept apart from the profile's own `goal`, the one picked before the chat), `targetDate?` (ISO date, `2027-01-20`), `targetNote?` (what the date is for), `firstWords?` (what they want to learn first). A body without `goal` (an app build before round 2) works as before.
 - Only the fields that are sent are saved; a field left out keeps its value. Free text is at most 300 characters. The V1 field `chatLanguage` is still taken.
 - `PUT /v1/profile` answers with the profile and its V2 fields: `exam` (null unless `goal = exam`), `wordsPerDay` (10 when not sent), `appLanguage` (null when not sent). Saving the profile again keeps the chat answers.
 - **Built by B1** (the fields, the two routes). Stream E only sends them.
@@ -74,6 +74,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "goalWords": 550,
   "learnedWords": 360,
   "sentence": "Ready for your interview on 20 January.",
+  "sentenceIn": { "learning": "Ready for your interview on 20 January.", "own?": "Listo para tu entrevista el 20 de enero." },
   "deckCount": 40,
   "wordsPerDay": 10,
   "decks": [ PlanDeck ]
@@ -95,6 +96,8 @@ The app shows the steps in the "Making your plan" box and polls every second.
 }
 ```
 - **`sentence` is in the app language of the learner** (`docs/product.md` 7.6): their own language when the app is in it (`appLanguage = native`, or null with level Brand new or Beginner), the learned language otherwise. The server keeps both and picks; the app just shows it. Until the own-language one exists (a few seconds for an old plan), the learned-language one is sent.
+- **Round 2: how the sentence is written.** From the learner's goal answer (`goal` of `PUT /v1/profile/chat`), the goal picked before the chat, the level and the date. Never from `firstWords` or the job: its writer (`apps/server/src/plan/sentence.ts`, one short call at the same time as the tailoring) is not given them. No `targetDate` = no date and no number in the sentence. No goal answer (an older app build) = built from the picked goal, the level and the date. A writer that fails twice gives the built-in sentence ("You can reach B1.", "Ready for your IELTS on 14 March.").
+- **`sentenceIn`** (round 2) has the sentence in both languages (`own` is left out until it exists). The onboarding plan box uses it, because there the chat's translation switch picks the language. Every other screen shows `sentence`.
 - **`titleTranslation` is the deck's name in the learner's own language. Every `plan` and `own` deck has one**; `random` decks have null. It is null only for a short time: an old plan, or a deck that came without one, gets it in the background after the next `GET /v1/plan` (one try a minute at most), and when the two languages are the same it stays null. **The app shows `titleTranslation` while the app is in the learner's own language and `title` otherwise** (one helper, `shownTitle()` in `apps/mobile/src/i18n/app-language.ts`), and `title` whenever `titleTranslation` is null.
 - **`pictureUrl` is always there, for every deck of every kind, from the first read** (round 2, `docs/v2/round-2.md` part 2). It is one of two addresses, both loaded with no login: `/pictures/deck/<name>.webp` (a picture of the library that ships with the server: the template picture of a deck with a template title, or the closest one for any other deck) or `/pictures/<uuid>` (the deck's own drawn picture; for a `random` deck its first word's picture). **The address of a deck can change once**, from the closest picture to its own, a few seconds to a minute after the deck was made: the app just shows what the last read says. A library picture may be kept by the phone for a day, a `/pictures/<uuid>` one for ever. In `openapi.json` the field stays optional (the shape did not change, so the builds that are out keep working); only a server set up with no picture library leaves it out.
 - `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
@@ -230,16 +233,16 @@ Changed by stream E when it was built (2026-12-02): the onboarding chat has its 
 { "done": false,
   "lines": [ { "text": "What do you **do**?", "translation?": "¿A qué te dedicas?" } ],
   "options?": [ { "text": "Words for my interview", "translation?": "Palabras para mi entrevista" } ],
-  "answers": { "occupation?": "Product designer", "targetDate?": "2027-01-20", "targetNote?": "…", "firstWords?": "…" } }
+  "answers": { "occupation?": "Product designer", "goal?": "Talk with clients without stress", "targetDate?": "2027-01-20", "targetNote?": "…", "firstWords?": "…" } }
 ```
 - The app sends the questions and answers so far (none for the first question; a Kai turn is Kai's lines joined by a space). The server keeps nothing: one call is one model call to the strongest model.
 - `lines`: 1 to 3 short lines in the language being learned; the last one is the question. `translation` is the same line in the learner's own language (left out when it would be the same).
 - `options`: only when most people would pick one, 2 to 4 of them. Open questions have none.
-- `done: true` after 2 to 4 answered questions (never more than 4): `lines` is then a short closing line or empty, and `answers` is what Kai read. `answers` is filled on every turn with what is known so far. `targetDate` and `targetNote` come only for the goals exam, travel, move abroad and work.
-- `409 { "error": "no_profile" }` before `PUT /v1/profile`. `502 { "error": "kai_unavailable" }` when the model fails twice: the app then asks its two built-in questions.
+- `done: true` after 2 to 4 answered questions (never more than 4): `lines` is then a short closing line or empty, and `answers` is what Kai read. `answers` is filled on every turn with what is known so far. **Round 2: the goal question.** Kai's first question is the job, and its **second question is always the goal question** (what the learner wants to reach in the next 3 to 6 months, in Kai's own words, with 2 or 3 options). `answers.goal` is the answer in short, for every picked goal; the app saves it as `goal` with `PUT /v1/profile/chat`. Kai asks for a date only when the goal has a day and never pushes for one. `targetDate` and `targetNote` come only for the goals exam, travel, move abroad and work.
+- `409 { "error": "no_profile" }` before `PUT /v1/profile`. `502 { "error": "kai_unavailable" }` when the model fails twice: the app then asks its built-in questions (job, goal, what first; the goal one only when fewer than two questions were answered).
 - **Order in the app:** `PUT /v1/profile` → the name: `PUT /v1/profile/chat { name }` → the turns → `PUT /v1/profile/chat` with `answers` → `POST /v1/plan` → `GET /v1/plan/status` every second → `GET /v1/plan`.
-- **The plan box** ("Your plan is ready") is drawn by the app from `GET /v1/plan`: `deckCount`, `goalWords`, `wordsPerDay`, `sentence` and the first deck with `kind = plan`. After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
-- Kai's fixed lines (hello, the name, "making your plan", "plan ready", "plan failed", the two built-in questions) are keys of `GET /v1/kai/script`, translated once per language and kept.
+- **The plan box** ("Your plan is ready") is drawn by the app from `GET /v1/plan`: `deckCount`, `goalWords`, `wordsPerDay`, the sentence and the first deck with `kind = plan`. **Round 2, one line never two:** the box, "Making your plan", the plan pop-up and the buttons under the chat are in the learner's own language while the chat's translation switch is on (`sentenceIn.own`, each deck's `titleTranslation`) and in the learned language while it is off (`sentenceIn.learning`, `title`). After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
+- Kai's fixed lines (hello, the name, "making your plan", "plan ready", "plan failed", the built-in questions `askJob`, `askGoal`, `askFirst`) are keys of `GET /v1/kai/script`, translated once per language and kept.
 
 ## 9. App text (F1, F2)
 No route. The texts are files in the app: `apps/mobile/src/i18n/en.json` and one file per language. Keys are stable; English is the source.
@@ -275,7 +278,14 @@ The chat keeps its V1 routes (`GET /v1/kai/chat`, `POST /v1/kai/chat/turns`, `PU
 
 **An own deck** is made as in V1 (`POST /v1/decks/{id}/generate`). It gets its place right after the deck in use the next time the plan is read.
 
-## 11. Kai notices that the words are too easy or too hard (R1, round 2)
+## 11. Examples in Make a sentence (round 2, stream R4)
+No new route and no new field for the app. `POST /v1/cards/{id}/use-it` and `POST /v1/cards/{id}/ask` answer as before.
+- An example sentence in Kai's answer is **never the card's own example and never one Kai gave for that card before**, in this chat or an earlier one.
+- The server keeps the examples it gave per card (table `card_examples`). Before it answers it gives the model the card's example and the kept ones, and checks the answer against them (the same words, or 8 words in 10 the same, is a repeat). A repeat is asked for again, at most twice; if all three tries repeat, the one least like the old examples is sent. The learner never gets an error for this.
+- The model names the examples it gives (`examples`, not sent to the app); those are kept.
+
+
+## 12. Kai notices that the words are too easy or too hard (R1, round 2)
 **Built by R1** (`apps/server/src/kai/notice*.ts`). The rules are in `docs/product.md` 7.2 and `docs/v2/round-2.md` 7.
 
 `GET /v1/kai/notice` → `{ "notice": null }` or

@@ -17,10 +17,10 @@ import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useKaiTyping } from '@/components/chat/use-kai-typing';
 import { useTranslation } from '@/components/chat/use-translation';
-import { useT } from '@/i18n';
+import { TextLanguage, translatorFor } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { isStarter } from '@/onboarding/flow';
-import { chatBody, nextBuiltIn, optionLabel, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
+import { chatBody, chatTextLanguage, nextBuiltIn, optionLabel, planInOneLanguage, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
 import { isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
@@ -76,7 +76,6 @@ export default function KaiScreen() {
 // Meet Kai (the name), answer Kai's 2 to 4 questions, watch the plan being made, see it, start the first round.
 // The learner can tap an option or type anything. From "Making your plan" on there is no text box.
 function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
-  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { learning, speaks, level } = getAnswers();
@@ -88,6 +87,10 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const [script] = useState(() => makeScript(loaded));
   // The switch starts on for Brand new and Beginner (A0, A1), off for everyone else.
   const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, isStarter(level));
+  // One line, never two (round 2): the chat's own texts (buttons, the hint under the options, "Making your plan", the
+  // plan box and pop-up) are in the learner's language while the switch is on, in the learned language while it is off.
+  const textLanguage = chatTextLanguage(translation.on, speaks, learning);
+  const t = translatorFor(textLanguage);
   // Kai types every bubble (dots first, one after another); options wait for the last one.
   const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => (resumed ? [] : kai(script.line('hi'), script.line('askName', { language: learning?.name ?? '' }))));
   const [options, setOptions] = useState<Option[]>([]);
@@ -310,6 +313,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   }, [messages, optionsShown, typing, busy, waiting, steps]);
 
   const lastSteps = messages.findLastIndex((m) => m.from === 'steps');
+  const shownPlan = plan ? planInOneLanguage(plan, translation.on) : null;
   const done = steps.filter((s) => s.done).length;
 
   return (
@@ -324,9 +328,17 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
         {messages.map((m, i) =>
           m.from === 'steps' ? (
             // After "Try again" the box is said again: only the newest one shows.
-            i === lastSteps ? <PlanSteps key={i} steps={steps} /> : null
+            i === lastSteps ? (
+              <TextLanguage key={i} value={textLanguage}>
+                <PlanSteps steps={steps} />
+              </TextLanguage>
+            ) : null
           ) : m.from === 'plan' ? (
-            plan ? <PlanBox key={i} plan={plan} showTranslation={translation.on} onShowPlan={() => setSheet(true)} /> : null
+            shownPlan ? (
+              <TextLanguage key={i} value={textLanguage}>
+                <PlanBox plan={shownPlan} onShowPlan={() => setSheet(true)} />
+              </TextLanguage>
+            ) : null
           ) : m.from === 'user' && m.tapped ? (
             <RiseIn key={i}>
               <ChatBubble from="user" text={m.text} />
@@ -336,7 +348,9 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
           ),
         )}
         {typing ? <TypingBubble /> : null}
-        <ReplyOptions options={optionsShown ? labels : []} onPick={pick} />
+        <TextLanguage value={textLanguage}>
+          <ReplyOptions options={optionsShown ? labels : []} onPick={pick} />
+        </TextLanguage>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
         {canType ? (
@@ -351,7 +365,11 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
           </View>
         ) : null}
       </View>
-      {plan ? <PlanSheet plan={plan} visible={sheet} onClose={() => setSheet(false)} onPractice={() => void practice()} /> : null}
+      {shownPlan ? (
+        <TextLanguage value={textLanguage}>
+          <PlanSheet plan={shownPlan} visible={sheet} onClose={() => setSheet(false)} onPractice={() => void practice()} />
+        </TextLanguage>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

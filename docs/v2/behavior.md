@@ -7,9 +7,9 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - For A0 and A1 the intro text is in the learner's own language.
 
 ## Kai chat in onboarding
-- Kai asks 2 to 4 short questions and decides the number itself.
+- Kai asks 2 to 4 short questions and decides the number itself. One of them is always the goal question (round 2): what the learner wants to reach in the next 3 to 6 months. Kai does not push for a date.
 - Tap options are shown only when most people would pick one of them (2 or 3 options). Open questions have no options: "What's your name?", "What do you do?".
-- "Making your plan" shows 4 or 5 steps.
+- "Making your plan" shows 4 or 5 steps. Its title and each step are one line: the learner's own language while the translation switch is on, the learned language while it is off (round 2). The same for the plan box, the plan pop-up and their buttons. Kai's spoken bubbles keep the line and its translation.
 - After the plan box there is no typing. The learner can open the plan (only X closes it) or tap "Let's practice your first deck".
 
 ## First review tutorial
@@ -61,6 +61,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - The Kai chat that opens from the Kai button keeps the chat screens and words the app has today (own deck, single word, question).
 - Kai speaks in short separate bubbles, with emoji and bold key words, as in every Kai chat.
 - Every Kai chat has the translation switch at the top right. It starts on for A0 and A1. When it is on, each Kai line shows the learner's language under it. A tap option is one line only: with the switch on it is in the learner's language, with the switch off it is in the language they learn.
+- In Make a sentence and every question about a word, an example Kai gives is always new: never the card's own example, never one given before for that word (round 2).
 
 ## Profile
 - No "Daily reminder" row and no "Voice" row in this version.

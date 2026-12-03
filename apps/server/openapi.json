@@ -482,6 +482,13 @@
               "null"
             ],
             "maxLength": 300
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
           }
         }
       },
@@ -2332,6 +2339,20 @@
           "sentence": {
             "type": "string"
           },
+          "sentenceIn": {
+            "type": "object",
+            "properties": {
+              "learning": {
+                "type": "string"
+              },
+              "own": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "learning"
+            ]
+          },
           "deckCount": {
             "type": "integer"
           },
@@ -2695,6 +2716,9 @@
             "type": "object",
             "properties": {
               "occupation": {
+                "type": "string"
+              },
+              "goal": {
                 "type": "string"
               },
               "targetDate": {

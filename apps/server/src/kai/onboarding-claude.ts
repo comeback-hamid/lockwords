@@ -9,7 +9,7 @@ const SCHEMA = obj({
   lines: list(line),
   options: list(line),
   done: { type: 'boolean' },
-  answers: obj({ occupation: str, targetDate: str, targetNote: str, firstWords: str }),
+  answers: obj({ occupation: str, goal: str, targetDate: str, targetNote: str, firstWords: str }),
 });
 
 export function claudeOnboardingKai(apiKey: string, fetchFn: Fetch = fetch): OnboardingKai {

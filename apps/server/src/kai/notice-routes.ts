@@ -4,7 +4,7 @@ import type { AuthUser } from '../auth.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import type { KaiNotices } from './notice.js';
 
-// Kai's notice: "these words are easy (or hard) for you" (docs/v2/round-2.md 7, docs/v2/contract.md 11).
+// Kai's notice: "these words are easy (or hard) for you" (docs/v2/round-2.md 7, docs/v2/contract.md 12).
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const error = <T extends string>(code: T, name: string) => z.object({ error: z.literal(code) }).openapi(name);
 const unauthorized = { 401: json(UnauthorizedSchema, 'No valid login token') };

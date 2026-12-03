@@ -36,6 +36,7 @@ export const profiles = pgTable('profiles', {
   targetDate: text('target_date'), // ISO date
   targetNote: text('target_note'),
   firstWords: text('first_words'),
+  goalAnswer: text('goal_answer'), // round 2: what they want to reach in the next 3 to 6 months, in their words (`goal` above is the goal picked before the chat)
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -343,3 +344,14 @@ export const kaiNotices = pgTable(
   },
   (t) => [index('kai_notices_user_time').on(t.userId, t.createdAt), uniqueIndex('kai_notices_one_live').on(t.userId).where(sql`${t.state} <> 'closed'`)],
 );
+
+// Round 2: every example sentence Kai gave for a card in Make a sentence and in questions about the word. Kai never
+// gives the same one twice, in this chat or a later one (src/llm/examples.ts).
+export const cardExamples = pgTable('card_examples', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  cardId: uuid('card_id')
+    .notNull()
+    .references(() => cards.id, { onDelete: 'cascade' }), // a card that is really deleted (delete account, a plan change) takes its rows with it
+  example: text('example').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('card_examples_card').on(t.cardId)]);

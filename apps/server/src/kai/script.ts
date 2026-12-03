@@ -7,6 +7,7 @@ const LINES = {
   askName: 'I’ll help you learn **{language}** words. What’s your name?',
   niceToMeet: 'Nice to meet you, **{name}**! 🌱',
   askJob: 'What do you **do**? Your job, or what you study 💼',
+  askGoal: 'What do you want to reach in the next **3 to 6 months**? 🎯',
   askFirst: 'What do you want to learn **first**? ✏️',
   makingPlan: 'Perfect. I’m making your **plan** now… ✨',
   planReady: 'Done, **{name}**! 🎉 I designed a plan for you.',

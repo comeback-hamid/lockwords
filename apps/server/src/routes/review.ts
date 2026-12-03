@@ -5,6 +5,7 @@ import type { AuthUser } from '../auth.js';
 import type { KaiNotices } from '../kai/notice.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
+import { askNew, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
@@ -147,6 +148,16 @@ export function reviewRoutes(deps: Deps) {
     return { learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? ('target' as const) : ('native' as const) };
   };
   // One translation per line, or none at all (the app shows a translation under its own line).
+  // Round 2: the examples Kai must not give again for this card (its own example first, then every one given before),
+  // and keeping the ones of a new answer. A failed read or save never costs the learner Kai's answer.
+  const notAgain = async (card: { id: string; example: string }) => {
+    const given = (await deps.cards?.examples?.(card.id).catch(() => [])) ?? [];
+    return [...(card.example.trim() ? [card.example] : []), ...given];
+  };
+  const keepExamples = async (cardId: string, answer: { lines: string[]; examples?: string[] | null }) => {
+    const examples = namedExamples(answer);
+    if (examples.length) await deps.cards?.addExamples?.(cardId, examples).catch(() => {});
+  };
   const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
   return app
     .openapi(getReview, async (c) => {
@@ -226,7 +237,10 @@ export function reviewRoutes(deps: Deps) {
       if (!card) return c.json({ error: 'not_found' as const }, 404);
       try {
         const languages = await spokenBy(userId);
-        const result = UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence: c.req.valid('json').sentence, ...languages }));
+        // An example in Kai's feedback is always new (round 2): never the card's own, never one given before.
+        const avoid = await notAgain(card);
+        const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence: c.req.valid('json').sentence, ...languages, avoid })), avoid);
+        await keepExamples(card.id, result);
         const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);
         // A good sentence counts like a Got it swipe.
@@ -266,7 +280,9 @@ export function reviewRoutes(deps: Deps) {
       try {
         const { question, sentence } = c.req.valid('json');
         const languages = await spokenBy(userId);
-        const result = AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages }));
+        const avoid = await notAgain(card);
+        const result = await askNew(async () => AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages, avoid })), avoid);
+        await keepExamples(card.id, result);
         return c.json({ lines: result.lines, ...translated(result) }, 200);
       } catch {
         return c.json({ error: 'ask_failed' as const }, 502);
