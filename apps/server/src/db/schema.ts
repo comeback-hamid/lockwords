@@ -147,7 +147,7 @@ export const widgetPlans = pgTable('widget_plans', {
   userId: uuid('user_id')
     .primaryKey()
     .references(() => users.id),
-  slots: jsonb('slots').$type<{ at: string; end: string; cardId: string; newLap?: true }[]>().notNull(),
+  slots: jsonb('slots').$type<{ at: string; end: string; cardId: string; newLap?: true; night?: true }[]>().notNull(),
   looks: jsonb('looks').$type<Record<string, number>>().notNull(),
   countedUntil: timestamp('counted_until', { withTimezone: true }).notNull(),
 });

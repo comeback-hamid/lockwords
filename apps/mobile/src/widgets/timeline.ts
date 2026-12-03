@@ -2,10 +2,10 @@ import type { WidgetPlan } from '@/api/client';
 
 // What one widget entry shows. The widget's own code can read nothing else (no network, no storage).
 export type WidgetProps = {
-  kind: 'word' | 'empty' | 'stale'; // a hard word · no hard words · the plan ran out (the app was not opened for 2 days)
+  kind: 'word' | 'empty' | 'stale'; // a hard word · no hard words · the timeline ran out (the app was not opened for 7 days)
   word: string;
   meaning: string;
-  look: number; // 1 to 5 for a word, 0 for the other kinds: how many of the five squares are filled
+  look: number; // how many of the five squares are filled: 1 to 5 in a day slot, 0 to 5 at night (a night turn is not a look), 0 for the other kinds
   kai: string; // the file of Kai's pose for this look, in the folder shared with the widget; '' = no Kai (long text)
   url: string; // where a tap goes
   // The home screen widgets only (left out when there is none):
@@ -41,6 +41,28 @@ export function markWord(example: string, word: string): string {
 // What the home screen widgets need on top: Kai in color, and the saved picture of each card.
 export type HomeExtras = { color?: KaiFiles; pictures?: Record<string, string> };
 
+const DAY_MS = 86_400_000;
+export const DAYS_AHEAD = 7; // how far the timeline goes when the app is not opened
+
+// The server's plan covers 48 hours. After its end the app repeats it: the same words in the same order, at the same
+// times of day, until the timeline covers 7 days. So the hard words go on taking turns when the app is not opened
+// (Hamid, 2026-12-03). The next sync replaces everything. Only whole days are repeated, so a night slot stays a
+// night slot; a plan shorter than a day is not repeated. Answers when the timeline ends.
+function repeatPlan(entries: TimelineEntry[], end: number): number {
+  const first = entries[0]!.date.getTime();
+  const period = Math.floor((end - first) / DAY_MS) * DAY_MS;
+  if (period === 0) return end;
+  const pattern = entries.filter((e) => e.date.getTime() >= end - period);
+  const until = first + DAYS_AHEAD * DAY_MS;
+  for (let k = 1; ; k++) {
+    for (const e of pattern) {
+      const at = e.date.getTime() + k * period;
+      if (at >= until) return at;
+      entries.push({ date: new Date(at), props: e.props });
+    }
+  }
+}
+
 // The server's plan as the widget's timeline. The server decided the words, the order and the looks.
 export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: HomeExtras = {}): TimelineEntry[] {
   const inColor = (pose: KaiPose) => (home.color?.[pose] ? { kaiColor: home.color[pose] } : {});
@@ -53,8 +75,9 @@ export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: Hom
       ...inColor(poseOf(s.look)),
     },
   }));
-  // At night no slot runs: the next word shows already, so the widget is never blank.
+  // A plan that starts later than now (an older server had no slots at night): the next word shows already, so the
+  // widget is never blank.
   if (entries[0]!.date.getTime() > now.getTime()) entries.unshift({ date: now, props: entries[0]!.props });
-  entries.push({ date: new Date(plan.endsAt), props: { kind: 'stale', word: 'Open Lockwords', meaning: 'for your hard words', look: 0, kai: kai.greeting, url: REVIEW, ...inColor('greeting') } });
+  entries.push({ date: new Date(repeatPlan(entries, new Date(plan.endsAt).getTime())), props: { kind: 'stale', word: 'Open Lockwords', meaning: 'for your hard words', look: 0, kai: kai.greeting, url: REVIEW, ...inColor('greeting') } });
   return entries;
 }

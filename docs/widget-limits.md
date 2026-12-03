@@ -47,7 +47,7 @@ All from AD `/widgetkit/keeping-a-widget-up-to-date`.
 - Asking for a **new** timeline is limited: "a daily budget typically includes from 40 to 70 refreshes", about one every 15 to 60 minutes.
 - Entries should be "at least about 5 minutes apart".
 - A reload is free while our app is open on screen.
-- **For us:** one timeline holds the whole day (and the next days). Changing the word every 30 minutes costs no budget, because the entries are already in the timeline. We only reload when the app is open, where it is free.
+- **For us:** one timeline holds the next 7 days, one entry every 30 minutes, day and night (about 340 entries: the server's plan for 48 hours, then the app repeats it). **Not checked on a real iPhone:** that iOS takes this many entries with pictures; Apple gives no limit. Changing the word every 30 minutes costs no budget, because the entries are already in the timeline. We only reload when the app is open, where it is free.
 - Apple's docs give no maximum number of entries.
 
 ## 4. What a tap can do
@@ -81,7 +81,7 @@ All from AD `/widgetkit/keeping-a-widget-up-to-date`.
 
 - The app and the widget share one folder, the **app group** (`group.com.dailydoses.lockwords`). The app writes, the widget reads.
 - With `expo-widgets` the app calls `updateTimeline(entries)`. The widget then runs alone from that list (`policy: .atEnd`).
-- The widget cannot ask the server by itself. If the app is not opened for days, the list runs out and the widget keeps its last entry. So the last entry must be a good one ("Open Lockwords · for your hard words").
+- The widget cannot ask the server by itself. If the app is not opened for 7 days, the list runs out and the widget keeps its last entry. So the last entry must be a good one ("Open Lockwords · for your hard words").
 - A silent push can ask iOS to reload a widget (iOS 26), but it cannot bring new words without our app code running, and it needs the paid Apple account. Not in v1.
 - `expo-widgets` cannot tell us whether the person added the widget. So the metric "Widget added" (`docs/product.md` 5) cannot be measured yet. A tap on the widget can be counted.
 
@@ -91,6 +91,9 @@ All from AD `/widgetkit/keeping-a-widget-up-to-date`.
 - No API reports a view. `WidgetCenter` only lists which widgets are installed. The Smart Stack "relevance" API only goes one way, from us to iOS.
 - What we can know: the time, and a tap.
 - **So we use fixed time slots** (the choice and the reason are in the OpenSpec change `lock-widgets`): each word is on the widget for 30 minutes at a time, and a word is done after 5 slots.
+- **The night (changed 2026-12-03).** Slots from 23:00 to 07:00 are not counted as looks, but the plan still has an entry for each of them, so the word changes all night. Before, the plan had no entry for the night, and the last word stayed for 8 hours. Hamid saw this on his iPhone as "the word is stuck": his phone's clock said 23:14 when the app last got a plan.
+- **After the plan's 48 hours (2026-12-03)** the app repeats the plan in the timeline: the same words, order and times of day, up to 7 days (`repeatPlan` in `src/widgets/timeline.ts`). The server counts no looks for repeated entries. After 7 days without the app the widget says "Open Lockwords".
+- **Still open:** a server plan of 7 days (one test on `main` pins 48 hours; changing it needs Hamid's yes), and a refresh in the background (needs a new native package).
 
 ## 9. What the spike proved (2026-11-16, draft PR #3, never merged)
 
