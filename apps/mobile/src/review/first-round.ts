@@ -20,6 +20,12 @@ export async function startFirstRound(): Promise<boolean> {
   }
 }
 
+// The very first round started from Review home (the app was closed at the plan box, so onboarding is finished but the
+// first round was never played): the round is already in the store; it opens with the tutorial too (code review A6).
+export function askTutorial(items: { kind: string }[]) {
+  tutorial = items[0]?.kind === 'card';
+}
+
 // Is the round that opens now the one with the tutorial? (Read while the screen is drawn; `takeTutorial` clears it.)
 export const isTutorial = () => tutorial;
 
