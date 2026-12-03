@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uniqueIndex, uuid, bigserial } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
@@ -196,6 +196,9 @@ export const kaiMessages = pgTable(
     options: text('options').array().notNull().default([]),
     opening: boolean('opening').notNull().default(false), // part of a turn where Kai spoke first
     position: integer('position').notNull().default(0), // order inside one turn (same created_at)
+    // The order the rows were saved in, for the whole table. The chat is read by time, then by this: two turns can have
+    // the same time (the same millisecond, or a clock that stands still in a test), and `position` starts at 0 in each turn.
+    seq: bigserial('seq', { mode: 'number' }).notNull(),
     deckIds: uuid('deck_ids').array().notNull().default([]), // deck ideas shown under this line (1 or 3), in order
     picturesDeckId: uuid('pictures_deck_id'), // set on Kai's "the pictures are ready" line, so Kai says it once per deck
     readyDeckId: uuid('ready_deck_id'), // set on Kai's "your deck is ready" line, so Kai says it once per deck
