@@ -89,7 +89,7 @@ async function learner(wordsPerDay: number) {
 
 test('new words per day: the first round has today\'s words of the first deck and 2 checks; a day\'s number is the limit; "5 more" adds five; a new day brings the next ones', async () => {
   const l = await learner(5);
-  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 0, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
+  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 0, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true }); // canContinue: round 2
   const first = await l.round();
   expect(shape(first)).toEqual(['word 1-1', 'word 1-2', 'word 1-3', '?word 1-2:meaning', 'word 1-4', 'word 1-5', '?word 1-4:gap']);
   expect(first.canLearnMore).toBe(true);
@@ -189,16 +189,16 @@ test('Too easy: the word leaves the deck and a spare takes its place, prepared i
   await spareJobs.idle!();
 });
 
-test('quick checks in a round: 1 in every 5 items for words marked Got it; right = up one stage, wrong = Hard, skipped = a normal card; undo takes an answer back', async () => {
+test('quick checks in a round: 1 in every 3 items for words marked Got it; right = up one stage, wrong = Hard, skipped = a normal card; undo takes an answer back', async () => {
   const l = await learner(15);
   const first = await l.round();
   for (const c of first.cards.slice(0, 12)) expect((await l.swipe(c.id, 'got_it')).status).toBe(200);
   now = new Date(START.getTime() + 3 * DAY); // stage 2 words come back after 3 days
   const round = await l.round();
   expect(round.items).toHaveLength(12 + 15);
-  expect(round.items.map((i) => i.kind).join()).toBe(['card', 'card', 'card', 'card', 'check', 'card', 'card', 'card', 'card', 'check', ...Array(17).fill('card')].join());
+  expect(round.items.map((i) => i.kind).join()).toBe([...Array(4).fill(['card', 'card', 'check']).flat(), ...Array(15).fill('card')].join()); // 1 in every 3 since round 2 (it was 5)
   const [a, b] = round.items.filter((i) => i.kind === 'check') as [Item, Item];
-  expect(a).toMatchObject({ card: { word: 'word 1-5', stage: 2 }, check: { type: 'meaning', cardId: a.card.id } }); // stage 2: pick the meaning
+  expect(a).toMatchObject({ card: { word: 'word 1-3', stage: 2 }, check: { type: 'meaning', cardId: a.card.id } }); // stage 2: pick the meaning
   expect(round.cards).toHaveLength(27);
 
   // Right: up one stage.
@@ -239,7 +239,7 @@ test('Review home: the widget card stays closed once it was closed', async () =>
   const l = await learner(10);
   expect((await json<{ widgetCardOpen: boolean }>(l.me('/v1/review/home'))).widgetCardOpen).toBe(true);
   expect((await l.me('/v1/widget-card/close', 'POST')).status).toBe(204);
-  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 10, dueCount: 0, fromDeckTitle: 'Deck 1', widgetCardOpen: false });
+  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 10, dueCount: 0, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: false });
 });
 
 test('the summary counts Got it, Hard and Too easy; the lock screen list still has the hard words only', async () => {

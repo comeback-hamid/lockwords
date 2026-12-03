@@ -95,6 +95,9 @@ export type CardsStore = {
   check?: ReviewStore['check'];
   markChecked?: ReviewStore['markChecked'];
   addNew?: ReviewStore['addNew'];
+  startNext?: ReviewStore['startNext'];
+  practiceState?: ReviewStore['practiceState'];
+  practice?: ReviewStore['practice'];
   widgetCardOpen?: ReviewStore['widgetCardOpen'];
   closeWidgetCard?: ReviewStore['closeWidgetCard'];
   // What the learner did with this card today, for the "is it in today's round" check. Stores without history leave both out.

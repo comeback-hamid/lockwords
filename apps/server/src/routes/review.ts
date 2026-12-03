@@ -153,7 +153,7 @@ export function reviewRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const today = reviewDay(now, c.req.header('X-Time-Zone'));
       const { deckId, first } = c.req.valid('query');
-      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
+      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, canContinue: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
       // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
       // A spare word whose card was never made is tried again. The round waits for neither.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});

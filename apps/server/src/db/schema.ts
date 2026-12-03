@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
@@ -307,6 +307,34 @@ export const reviewDays = pgTable(
     // newest swipe (an answer that moved nothing has no history row). null = none, or it was taken back.
     lastCheckCardId: uuid('last_check_card_id'),
     lastCheckAt: timestamp('last_check_at', { withTimezone: true }),
+    lastCheckId: uuid('last_check_id'), // which check that was (round 2: a word has two, and Undo hands the same one back)
+    // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
+    // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
+    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip'>>>>().notNull().default({}),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
+);
+
+// Round 2 (docs/v2/round-2.md 7, src/kai/notice*.ts): Kai notices that the new words are too easy or too hard.
+// One row per thing Kai says: step 1 asks, step 2 tells what changed. A learner has at most one row that is not closed.
+export const kaiNotices = pgTable(
+  'kai_notices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    kind: text('kind').notNull(), // 'easy' | 'hard'
+    step: integer('step').notNull(), // 1 | 2
+    // step 1: 'open' (Kai asks) → 'watching' (the learner said yes; the next 20 words are counted) → 'closed'
+    // step 2: 'changing' (the plan change runs) → 'ready' (Kai tells) → 'closed'
+    state: text('state').notNull(),
+    countFrom: timestamp('count_from', { withTimezone: true }).notNull(), // swipes on new words are counted from here
+    quietUntil: timestamp('quiet_until', { withTimezone: true }), // Kai does not ask before this (7 days after a no or a change)
+    planChangeId: uuid('plan_change_id'), // step 2: the change it started (plan_changes)
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('kai_notices_user_time').on(t.userId, t.createdAt), uniqueIndex('kai_notices_one_live').on(t.userId).where(sql`${t.state} <> 'closed'`)],
 );

@@ -6,8 +6,8 @@ import type { PlanJobs } from '../plan/jobs.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { resetLooks } from '../widget/plan.js';
 import { reviewDay } from './day.js';
-import { MORE_WORDS } from './round.js';
-import { isUuid, roundOut, RoundSchema } from './shapes.js';
+import { leftOf, MORE_WORDS } from './round.js';
+import { homeOut, isUuid, nextOut, roundOut, RoundSchema } from './shapes.js';
 import type { SpareJobs } from './spare.js';
 import { applySwipe, canSwipe, type Today } from './srs.js';
 
@@ -24,6 +24,7 @@ const HomeSchema = z
     dueCount: z.number().int(), // words due today that are still to do
     fromDeckTitle: z.string().optional(), // the deck today's first new word comes from; left out with no new word
     fromDeckTitleTranslation: z.string().optional(), // that deck's name in the learner's own language; left out when it has none
+    canContinue: z.boolean(), // "Continue" has something (practice or new words). With both numbers 0, Review home shows "Continue" in place of "Start"
     widgetCardOpen: z.boolean(), // false once the card was closed (POST /v1/widget-card/close)
   })
   .openapi('ReviewHome');
@@ -35,6 +36,7 @@ const postMore = createRoute({
   request: { body: { required: true, content: { 'application/json': { schema: z.object({ count: z.literal(MORE_WORDS).default(MORE_WORDS) }).openapi('MoreWords') } } } },
   responses: { 200: json(RoundSchema, "Today's round with 5 more new words"), 400: json(error('bad_request', 'BadRequest'), 'The count must be 5'), ...unauthorized },
 });
+const postNext = createRoute({ method: 'post', path: '/review/next', security, responses: { 200: json(RoundSchema, 'The next round: practice of the round before, mixed with 5 new words. Asking again before it is finished gives the same round'), ...unauthorized } });
 const AnswerSchema = z
   .object({ correct: z.boolean().optional(), stage: z.number().int() }) // correct: left out for a skipped check. stage: the word's stage after the answer
   .openapi('CheckAnswer');
@@ -67,7 +69,18 @@ export function reviewPlanRoutes(deps: Deps) {
       const s = store();
       const [d, widgetCardOpen] = await Promise.all([s.day ? s.day(userId, now, reviewDay(now, c.req.header('X-Time-Zone'))) : null, s.widgetCardOpen ? s.widgetCardOpen(userId) : true]);
       keepPrepared(userId);
-      return c.json({ newCount: d?.fresh.length ?? 0, dueCount: d?.due.length ?? 0, ...(d?.fromDeckTitle ? { fromDeckTitle: d.fromDeckTitle } : {}), ...(d?.fromDeckTitleTranslation ? { fromDeckTitleTranslation: d.fromDeckTitleTranslation } : {}), widgetCardOpen }, 200);
+      const home = d ? homeOut(d) : { newCount: 0, dueCount: 0, canContinue: false };
+      const from = home.newCount > 0 ? d : null; // the deck of today's first new word; left out when none waits
+      return c.json({ ...home, ...(from?.fromDeckTitle ? { fromDeckTitle: from.fromDeckTitle } : {}), ...(from?.fromDeckTitleTranslation ? { fromDeckTitleTranslation: from.fromDeckTitleTranslation } : {}), widgetCardOpen }, 200);
+    })
+    .openapi(postNext, async (c) => {
+      const userId = c.get('user').id;
+      const now = clock();
+      const round = await nextOut(c, store(), userId, now, reviewDay(now, c.req.header('X-Time-Zone')));
+      // New words started: the decks after them may need preparing. A spare word whose card was never made is tried again.
+      keepPrepared(userId);
+      void deps.spareJobs?.retry(userId).catch(() => {});
+      return c.json(round, 200);
     })
     .openapi(postMore, async (c) => {
       const userId = c.get('user').id;
@@ -90,8 +103,26 @@ export function reviewPlanRoutes(deps: Deps) {
       if (choice !== null && choice >= check.options.length) return c.json({ error: 'bad_request' as const }, 400);
       const now = clock();
       const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
+      // A practice check of a next round ("Continue"): a right answer changes nothing (a word moves once a day), a
+      // wrong one is a Hard, a skip changes nothing and the word does not come back as a card.
+      const kept_ = s.practiceState && s.practice ? await s.practiceState(userId, day) : null;
+      const had = kept_?.practiced[card.id]?.[check.type];
+      if (kept_ && had && had !== 'first') return c.json({ ...(choice === null ? {} : { correct: choice === check.answer }), stage: card.stage }, 200); // done before: a second send changes nothing
+      if (kept_?.next && leftOf(kept_.next, kept_.practiced, new Set()).some((i) => i.checkId === check.id)) {
+        const result = choice === null ? ('skip' as const) : choice === check.answer ? ('right' as const) : ('wrong' as const);
+        const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
+        const hard = applySwipe(card, 'hard', now);
+        const after = { stage: hard.stage, known: hard.known, hard: hard.hard, dueAt: hard.dueAt };
+        const saved = await s.practice!(userId, day, { cardId: card.id, checkId: check.id, type: check.type, result }, now, result === 'wrong' ? { kind: 'check_wrong', day, at: now, before, after } : undefined);
+        if (result === 'skip') return c.json({ stage: card.stage }, 200);
+        if (saved && result === 'wrong') {
+          const looks = deps.widget ? await deps.widget.get(userId) : null;
+          if (looks) await deps.widget!.save(userId, resetLooks(looks, card.id, now));
+        }
+        return c.json({ correct: result === 'right', stage: saved && result === 'wrong' ? after.stage : card.stage }, 200);
+      }
       // Answered or skipped: this word's check is done for today. If the word comes again today, it is a normal card.
-      await s.markChecked(userId, day, card.id, now);
+      await s.markChecked(userId, day, card.id, now, { id: check.id, type: check.type });
       if (choice === null) return c.json({ stage: card.stage }, 200);
       const correct = choice === check.answer;
       // Only a word that is due moves. A word already swiped today (the first round's checks come right after their

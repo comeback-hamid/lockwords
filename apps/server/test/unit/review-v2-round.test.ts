@@ -47,20 +47,12 @@ test('the check type follows the stage: pick the meaning at stage 1 and 2, fill 
   expect([1, 2, 3, 4, 5].map(checkType)).toEqual(['meaning', 'meaning', 'gap', 'gap', 'gap']);
 });
 
-test('quick checks: at most 1 in every 5 items, only for a word marked Got it the last time', () => {
-  const ids = 'abcdefghijkl'.split('');
-  const items = withChecks(ids.map((id) => card(id)), both(ids), new Set());
-  expect(shape(items)).toEqual(['a', 'b', 'c', 'd', '?e:meaning', 'f', 'g', 'h', 'i', '?j:meaning', 'k', 'l']);
-  // Not Got it the last time (Hard, a check answer, a sentence, new): a card. The next word that fits takes the place.
-  const mixed = [card('a'), card('b'), card('c'), card('d'), card('e', { lastKind: 'hard' }), card('f', { lastKind: 'check_right' }), card('g', { lastKind: 'easy', stage: 4 }), card('h'), card('n', { stage: 0, lastKind: null })];
-  expect(shape(withChecks(mixed, both('abcdefghn'.split('')), new Set()))).toEqual(['a', 'b', 'c', 'd', 'e', 'f', '?g:gap', 'h', 'n']);
-});
-
+// "1 in every 5 items" became 1 in every 3 (docs/v2/round-2.md 6): test/unit/review-continue.test.ts.
 test('quick checks: a word checked or skipped today is a card; a word with one check type gets that one; none = a card', () => {
   const ids = 'abcdef'.split('');
   const checks = new Map([['e', [check('e', 'gap')]]]); // stage 2 would get "meaning", but e only has a gap check
   expect(shape(withChecks(ids.map((id) => card(id)), checks, new Set()))).toEqual(['a', 'b', 'c', 'd', '?e:gap', 'f']);
-  expect(shape(withChecks(ids.map((id) => card(id)), both(ids), new Set(['e'])))).toEqual(['a', 'b', 'c', 'd', 'e', '?f:meaning']);
+  expect(shape(withChecks(ids.map((id) => card(id)), both(ids), new Set(['c'])))).toEqual(['a', 'b', 'c', '?d:meaning', 'e', 'f']); // 1 in every 3 since round 2
   expect(shape(withChecks(ids.map((id) => card(id)), new Map(), new Set()))).toEqual(ids);
 });
 
