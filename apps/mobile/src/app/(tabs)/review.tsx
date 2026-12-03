@@ -21,6 +21,7 @@ import { isIntroDone } from "@/review/intro";
 import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
+import { widgetTexts } from "@/widgets/how-to";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
@@ -183,7 +184,7 @@ export default function ReviewScreen() {
               <Icon name="lock" color={colors.text2} />
             </View>
             <View style={styles.widgetText}>
-              <Text style={[type.bodyStrong, styles.ink]}>{t('review.widgetCard.title')}</Text>
+              <Text style={[type.bodyStrong, styles.ink]}>{t(widgetTexts().title)}</Text>
               <Text style={[type.callout, styles.text2]}>{t('review.widgetCard.line')}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={closeWidgetCard} hitSlop={12} style={styles.widgetClose}>
