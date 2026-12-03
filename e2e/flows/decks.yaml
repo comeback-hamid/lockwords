@@ -26,6 +26,9 @@ tags:
 - assertVisible: "Open deck, For you: Words for my interview"
 - assertVisible: "Open deck, Meeting and greeting people"
 - assertVisible: "Chat with Kai"
+# Every deck row has a picture (round 2, part 2): no empty picture box
+- assertNotVisible:
+    id: "deck-picture-empty"
 # A prepared deck: its page, then one word's card (back side only)
 - tapOn: "Open deck, For you: Words for my interview"
 - extendedWaitUntil:
@@ -37,6 +40,9 @@ tags:
 - tapOn: "my word 2, ≈ my word 2"
 - assertVisible:
     id: "card-popup"
+# The review card's back side (round 2, part 4): the same card, without Make a sentence
+- assertVisible:
+    id: "card-back"
 - assertVisible: "Say the word"
 - assertVisible: "I use my word 2 every day."
 - assertNotVisible: "TAP TO FLIP"
