@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
+import type { KaiNotices } from '../kai/notice.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import { askNew, namedExamples } from '../llm/examples.js';
@@ -129,7 +130,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -164,7 +165,7 @@ export function reviewRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const today = reviewDay(now, c.req.header('X-Time-Zone'));
       const { deckId, first } = c.req.valid('query');
-      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
+      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, canContinue: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
       // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
       // A spare word whose card was never made is tried again. The round waits for neither.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
@@ -205,6 +206,8 @@ export function reviewRoutes(deps: Deps) {
       if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
+      // A swipe on a new word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
+      if (card.stage === 0) void deps.kaiNotices?.check(userId).catch(() => {});
       return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {

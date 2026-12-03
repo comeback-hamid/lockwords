@@ -12,8 +12,9 @@ export function createKaiScriptStore(db: ReturnType<typeof createDb>['db']): Kai
       return row?.lines ?? null;
     },
     async save(language, lines) {
-      // Two first calls at once: the first one kept wins.
-      await db.insert(kaiScripts).values({ language, lines }).onConflictDoNothing();
+      // A kept copy from before a new key was added is replaced (else it would be translated again on every call).
+      // Two first calls at once: both are good, the last one stays.
+      await db.insert(kaiScripts).values({ language, lines }).onConflictDoUpdate({ target: kaiScripts.language, set: { lines } });
     },
   };
 }

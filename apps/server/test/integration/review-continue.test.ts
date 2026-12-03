@@ -1,0 +1,209 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+
+import { createApp } from '../../src/app.js';
+import { createCardsStore } from '../../src/db/cards.js';
+import { createDb } from '../../src/db/client.js';
+import { createDecksStore } from '../../src/db/decks.js';
+import { createPicturesStore } from '../../src/db/pictures.js';
+import { createLearnerPlanStore } from '../../src/db/plan.js';
+import { createProfilesStore } from '../../src/db/profiles.js';
+import { createUsersStore } from '../../src/db/users.js';
+import { createWidgetStore } from '../../src/db/widget.js';
+import { inlineWordPictureJobs } from '../../src/decks/word-pictures.js';
+import { loadEnv } from '../../src/env.js';
+import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
+import { fixturePlanTailor } from '../../src/llm/tailor-plan.js';
+import { fixtureContentMaker } from '../../src/plan/card-content.js';
+import { inlinePlanJobs, type PlanDeps } from '../../src/plan/jobs.js';
+import { readTemplates } from '../../src/plan/template.js';
+import { inlineSpareJobs } from '../../src/review/spare.js';
+import { makeTemplate } from '../fixtures/plan.js';
+import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
+
+// Round 2 of V2 on the real database (docs/v2/round-2.md 6): "Continue", next rounds and practice on the same day.
+const env = loadEnv({ ...process.env, NODE_ENV: 'test' });
+const { db, pool } = createDb(env.DATABASE_URL);
+const dir = mkdtempSync(`${tmpdir()}/lw-continue-`);
+writeFileSync(`${dir}/en-a2-b1.json`, JSON.stringify(makeTemplate('en-a2-b1', 6, 20)));
+
+const plan = createLearnerPlanStore(db);
+const pictures = createPicturesStore(db);
+const cards = createCardsStore(db);
+const sheetMaker = fixtureSheetMaker();
+const deps: PlanDeps = { plan, pictures, sheetMaker, templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker, tailor: fixturePlanTailor, contentMaker: fixtureContentMaker };
+const wordPictures = inlineWordPictureJobs({ pictures, sheetMaker });
+const inlineSpares = inlineSpareJobs({ plan, cards, contentMaker: fixtureContentMaker, checkMaker: fixtureQuickCheckMaker, wordPictures });
+// The spare's card, then its picture.
+const spareJobs = { ...inlineSpares, idle: async () => (await inlineSpares.idle!(), wordPictures.idle!()) };
+
+const DAY = 86_400_000;
+const START = new Date('2026-12-02T10:00:00Z');
+let now = START;
+type Call = (path: string, method?: string, body?: unknown) => Promise<Response>;
+let signIn: (sub: string) => Promise<Call>;
+
+beforeAll(async () => {
+  const t = await makeTestKeys();
+  const app = createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs: inlinePlanJobs(deps), spareJobs, widget: createWidgetStore(db), reviewNow: () => now });
+  signIn = async (sub) => {
+    const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json', 'X-Time-Zone': 'UTC' };
+    return async (path, method = 'GET', body) => app.request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  };
+}, 30_000);
+beforeEach(() => {
+  now = START;
+});
+afterAll(() => pool.end());
+
+type Card = { id: string; deckId: string; word: string; stage: number };
+type Check = { id: string; cardId: string; type: 'gap' | 'meaning'; prompt: string; word?: string; options: string[]; answer: number; optionsIn: string };
+type Item = { kind: 'card' | 'check'; card: Card; check?: Check; practice?: boolean };
+type Round = { items: Item[]; canLearnMore: boolean; canContinue: boolean; cards: Card[] };
+type Plan = { learnedWords: number; decks: { id: string; title: string; state: string; wordCount: number }[] };
+const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
+const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
+const shape = (r: Round) => r.items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.word}:${i.check!.type}` : i.card.word));
+const tick = () => (now = new Date(now.getTime() + 1000));
+
+// A learner with a fresh plan: 6 decks of 20 words, the first three ready.
+async function learner(wordsPerDay: number) {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub);
+  expect((await me('/v1/profile', 'PUT', { ...profile, wordsPerDay })).status).toBe(200);
+  expect((await me('/v1/plan', 'POST')).status).toBe(202);
+  const decks = (await json<Plan>(me('/v1/plan'))).decks;
+  const round = () => json<Round>(me('/v1/review'));
+  const swipe = (id: string, direction: string) => (tick(), me(`/v1/cards/${id}/swipe`, 'POST', { direction }));
+  const answer = (id: string, choice: number | null) => (tick(), me(`/v1/checks/${id}/answer`, 'POST', { choice }));
+  const deckCards = async (at: number) => (await json<{ cards: Card[] }>(me(`/v1/decks/${decks[at]!.id}`))).cards;
+  const row = async (id: string) => (await db.execute(sql`select stage, known, hard, removed_at is not null as removed from cards where id = ${id}`)).rows[0];
+  const events = async () => (await db.execute(sql`select kind from review_events where user_id = ${sub} and undone_at is null order by created_at`)).rows.map((r) => r.kind);
+  return { sub, me, decks, round, swipe, answer, deckCards, row, events };
+}
+
+const next = (l: { me: Call }) => json<Round>(l.me('/v1/review/next', 'POST'));
+const wrongOf = (check: Check) => (check.answer + 1) % check.options.length;
+// The first round of a learner with 5 words a day: w1 to w3 Got it, w2's check right, w4 Hard, w5 Got it, w4's check skipped.
+async function firstRoundDone(l: Awaited<ReturnType<typeof learner>>) {
+  const first = await l.round();
+  const [c1, c2, c3, k1, c4, c5, k2] = first.items as [Item, Item, Item, Item, Item, Item, Item];
+  for (const c of [c1, c2, c3]) await l.swipe(c.card.id, 'got_it');
+  await l.answer(k1.check!.id, k1.check!.answer);
+  await l.swipe(c4.card.id, 'hard');
+  await l.swipe(c5.card.id, 'got_it');
+  await l.answer(k2.check!.id, null);
+  return first;
+}
+
+test('Continue: a next round is practice of the round before (Hard first, the type not had today) mixed with 5 new words; asking again gives the same round', async () => {
+  const l = await learner(5);
+  const first = await l.round();
+  expect(first.canContinue).toBe(true);
+  expect(first.canLearnMore).toBe(true); // stays for the app builds that are out
+  // Before the first round is done, "next" is today's round as it is.
+  expect(shape(await next(l))).toEqual(shape(first));
+  await firstRoundDone(l);
+  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 0, dueCount: 0, canContinue: true, widgetCardOpen: true });
+
+  const second = await next(l);
+  // w4 was Hard: first. w2 had "meaning" and w4 had "gap" in the first round: they get the other type.
+  expect(shape(second)).toEqual(['p?word 1-4:meaning', 'p?word 1-1:meaning', 'word 1-6', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10']);
+  expect(second).toMatchObject({ canContinue: true, canLearnMore: false });
+  expect(second.items.filter((i) => i.kind === 'check').every((i) => i.practice === true)).toBe(true);
+  expect(second.items.filter((i) => i.kind === 'card').some((i) => 'practice' in i)).toBe(false);
+  expect(second.cards.map((c) => c.word)).toEqual(['word 1-4', 'word 1-1', 'word 1-6', 'word 1-2', 'word 1-3', 'word 1-7', 'word 1-5', 'word 1-8', 'word 1-9', 'word 1-10']);
+  expect(shape(await next(l))).toEqual(shape(second)); // the same round, and no 5 more words on top
+  // Review home keeps saying "Continue" in the middle of a next round, and today's own round stays done.
+  expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
+  expect((await l.round()).items).toEqual([]);
+
+  const [p4, p1, n6, p2] = second.items as [Item, Item, Item, Item];
+  // Wrong = Hard: stage 1, back tomorrow, on the lock screen.
+  await l.swipe(n6.card.id, 'got_it');
+  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 1, hard: true });
+  expect((await l.events()).slice(-1)).toEqual(['check_wrong']);
+  // Right: nothing changes (a word moves once a day), and no history row.
+  const before = (await l.events()).length;
+  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 1 });
+  expect(await l.row(p4.card.id)).toMatchObject({ stage: 1, hard: true });
+  expect(await json(l.answer(p4.check!.id, wrongOf(p4.check!)))).toEqual({ correct: false, stage: 1 }); // a second send changes nothing
+  expect(await l.events()).toHaveLength(before);
+  // Skipped: nothing changes, and the word does not come back as a card.
+  expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 2 });
+  expect((await l.round()).items).toEqual([]);
+  expect(shape(await next(l))).toEqual(['p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10']);
+}, 60_000);
+
+test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its level back', async () => {
+  const l = await learner(5);
+  await firstRoundDone(l);
+  const second = await next(l);
+  const [p4, p1] = second.items as [Item, Item];
+  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 1 });
+  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 1, hard: true });
+  const undone = await l.me('/v1/review/undo', 'POST');
+  expect(undone.status).toBe(200);
+  expect(await undone.json()).toMatchObject({ card: { id: p1.card.id, stage: 2 }, check: { id: p1.check!.id, type: 'meaning' } });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 2, hard: false });
+  expect(shape(await next(l))).toEqual(shape(second).slice(1)); // w1's practice is back in its place; w4's stays done
+  // A right answer (no history row) is taken back too.
+  expect(await json(l.answer(p1.check!.id, p1.check!.answer))).toEqual({ correct: true, stage: 2 });
+  const again = await l.me('/v1/review/undo', 'POST');
+  expect(await again.json()).toMatchObject({ card: { id: p1.card.id }, check: { id: p1.check!.id } });
+  expect(shape(await next(l))).toEqual(shape(second).slice(1));
+}, 60_000);
+
+test('round after round: each check type once a day per word, a skipped word is left out, a spare word comes first, each Continue adds 5 new words', async () => {
+  const l = await learner(5);
+  await firstRoundDone(l);
+  const second = await next(l);
+  for (const i of second.items) {
+    if (i.kind === 'check') await l.answer(i.check!.id, i.card.word === 'word 1-5' ? null : i.check!.answer); // w5: skipped
+    else {
+      const res = await l.swipe(i.card.id, i.card.word === 'word 1-6' ? 'too_easy' : 'got_it'); // w6: Too easy, a spare word takes its place
+      expect(res.status).toBe(200);
+    }
+  }
+  await spareJobs.idle!();
+  expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
+  const third = await next(l);
+  // w2 and w4 had both checks today, w5 was skipped, w6 left its deck. The words of round 2 get their first practice.
+  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'spare 1-1', 'p?word 1-7:meaning', 'p?word 1-8:meaning', 'word 1-11', 'p?word 1-9:meaning', 'p?word 1-10:meaning', 'word 1-12', 'word 1-13', 'word 1-14']);
+  for (const i of third.items.filter((x) => x.kind === 'card')) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200);
+  // A new word beyond the round is still refused.
+  const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-15')!;
+  expect((await l.swipe(beyond.id, 'got_it')).status).toBe(409);
+  // The old button still works for the app builds that are out.
+  const more = await l.me('/v1/review/more', 'POST', { count: 5 });
+  expect(more.status).toBe(200);
+  expect((await l.swipe(beyond.id, 'got_it')).status).toBe(200);
+}, 60_000);
+
+test('no new word is ready: the round is practice only; no practice left either: Continue has nothing', async () => {
+  const l = await learner(5);
+  await firstRoundDone(l);
+  // The next words are not there (stands for: the next deck is still being prepared).
+  await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub})`);
+  const second = await next(l);
+  expect(shape(second)).toEqual(['p?word 1-4:meaning', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning']);
+  expect(second.canContinue).toBe(true);
+  for (const i of second.items) await l.answer(i.check!.id, i.check!.answer);
+  const third = await next(l);
+  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'p?word 1-5:gap']);
+  expect(third.canContinue).toBe(false); // after these three every word had both checks today
+  for (const i of third.items) await l.answer(i.check!.id, i.check!.answer);
+  expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: false });
+  expect(await next(l)).toMatchObject({ items: [], canContinue: false, canLearnMore: false, cards: [] });
+  // A new day: the words are due again, and practice starts fresh.
+  now = new Date(START.getTime() + 3 * DAY);
+  const day4 = await l.round();
+  expect(day4.items.length).toBe(5);
+  expect(day4.canContinue).toBe(true);
+}, 60_000);

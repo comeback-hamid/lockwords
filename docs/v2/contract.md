@@ -127,22 +127,26 @@ The app shows the steps in the "Making your plan" box and polls every second.
 ## 5. Review
 **Built by B2** (`apps/server/src/review/`). The lines marked **(B2)** are details the first text left open or changed.
 
-`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
+`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "canContinue": true, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
+- **(R1, round 2)** After the first round of the day is done, `newCount` and `dueCount` are 0 (also in the middle of a next round) and `canContinue` says whether "Continue" has something. Review home then shows "Continue" in place of "Start". Before that, `canContinue` says whether Continue will have something when today's round is done.
 - `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits. `fromDeckTitleTranslation` is that deck's name in the learner's own language, left out when the deck has none; the app picks between the two like for every deck name (section 3).
 - **(B2)** The server does not know whether the widget is set up. `widgetCardOpen` is true until `POST /v1/widget-card/close`. The app calls close when the learner closes the card **or** when it sees the widget is set up.
 
 `GET /v1/review` → `Round`
 ```json
-{ "items": [ RoundItem ], "canLearnMore": false, "cards": [ ReviewCard ] }
+{ "items": [ RoundItem ], "canLearnMore": false, "canContinue": true, "cards": [ ReviewCard ] }
 ```
 `RoundItem` is one of:
 ```json
 { "kind": "card", "card": ReviewCard }
 { "kind": "check", "check": QuickCheck, "card": ReviewCard }
+{ "kind": "check", "check": QuickCheck, "card": ReviewCard, "practice": true }
 ```
+- **(R1, round 2)** `practice: true` is a check of a next round (see `POST /v1/review/next`). It is left out on every other item.
 - **(B2)** A check item also carries its word's `card`: after a skip the app shows that card as a normal card (the server gives it as a card too the next time the round is read).
 - **(B2)** `cards` is the V1 field (the card of every item, each once). It stays until stream D is merged, then it goes.
-- `canLearnMore`: a prepared new word waits beyond today's number. Show "Learn 5 more words" after the round when it is true.
+- `canLearnMore`: a prepared new word waits beyond today's number. It stays for the app builds that are out (TestFlight build 2, V1), which show "Learn 5 more words".
+- **(R1, round 2)** `canContinue`: when this round is done, "Continue" has something (practice or a new word). The app shows **Continue** on "All cards done" when it is true, and "New words are being prepared" with no button when it is false.
 - A `ReviewCard` carries `deckTitleTranslation?`: its deck's name in the learner's own language, left out when the deck has none. The app shows it on the card's deck chip while the app is in the learner's own language (2026-12-03).
 - `?deckId=` and `?first=` work as in V1. The card asked for with `first` always comes as a card, never as a check.
 
@@ -161,7 +165,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `gap`: 2 options, no picture, the word is not shown (`word` is left out; `prompt` is the sentence). `meaning`: 3 options, `prompt` and `word` are the word; options in the learner's language up to B1, in the learned language from B2.
 - A round holds the words due today (oldest due first), then today's new words.
 - **New words per day:** the learner's `wordsPerDay` plus what "5 more" added today, less the new words already started today. They are taken in plan order: single-word decks first, then the plan's decks. When a deck has no new word left, the next deck goes on by itself. **(B2)** A plan deck that is still being prepared stops the list there for that minute. A new word beyond today's number cannot be swiped (`409 not_due`).
-- **Quick checks:** at most 1 in every 5 items (a check needs 4 other items before it), in place of its card, only for a due word whose last review was a Got it swipe, never twice a day for one word. **(B2)** Type by level: pick the meaning at stage 1 and 2, fill the gap from stage 3; a word that has only one of the two gets that one.
+- **Quick checks:** at most 1 in every 3 items (a check needs 2 other items before it; **(R1, round 2)** it was 5), in place of its card, only for a due word whose last review was a Got it swipe, never twice a day for one word. **(B2)** Type by level: pick the meaning at stage 1 and 2, fill the gap from stage 3; a word that has only one of the two gets that one.
 - **The first round** (the learner never reviewed before): exactly 2 checks, as **extra** items: a `meaning` check right after the 3rd card about the 2nd word, and a `gap` check after the 7th card (or the last one, with 5 words a day) about the word before it. **(B2)** An answer to these two never changes a level: their word was swiped a moment ago, and a word moves once a day.
 
 `POST /v1/cards/{id}/swipe` `{ "direction": "hard | got_it | too_easy" }` → `SwipeResult` (`id`, `stage`, `known`, `hard`, `backInDays`, `again`, `replacement?`)
@@ -175,7 +179,18 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `stage` is the word's stage after the answer. A choice that is not an option → `400`. An unknown check → `404`.
 - **(B2)** A word that is not due, or was already swiped today, keeps its stage whatever the answer (`correct` is still sent).
 
-`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. Only 5 is taken. When no prepared new word waits, the round comes back unchanged.
+`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. Only 5 is taken. When no prepared new word waits, the round comes back unchanged. It stays for the app builds that are out; the round-2 app calls `next`.
+
+`POST /v1/review/next` (no body) → `Round` **(R1, round 2)**: the next round, "Continue".
+- It holds **practice of the round before** (one check per word that was swiped Got it or Hard, or answered; Hard and wrong words first) mixed with **5 new words** in plan order (a spare word that took the place of a Too easy word first): 2 practice checks, a new word, and so on; what is left of either comes last. `canLearnMore` is false.
+- Asking again before the round is finished gives the same round back: the items that are still to do, in the same order. No new words are added on top.
+- Before today's own round is done it answers with today's round as it is (the same as `GET /v1/review`).
+- Each next round adds its new words to today's number, so they can be swiped. A new word outside the round is still refused (`409 not_due`).
+- **Practice per word and day:** each check type once; the type the word did not have today comes first (a type it had in the first round counts). A word that had both is not practiced again that day. A word whose practice was skipped is not practiced again that day. A word with no quick check is never practiced.
+- No new word is ready: practice only. Nothing to practice either: `{ "items": [], "canContinue": false, … }`.
+- `POST /v1/checks/{id}/answer` for a practice check: right → `{ "correct": true, "stage": <unchanged> }`, nothing is saved in the history. Wrong → the same as Hard, `{ "correct": false, "stage": 1 }`. `null` (skip) → `{ "stage": <unchanged> }`, and the word does **not** come back as a card. A second answer to the same practice check changes nothing.
+- Undo works on a practice answer as on every check answer: `check` is that same check, and it is back in its place in the round.
+- After a next round was started, `GET /v1/review` has no new words of its own any more that day (`items` is empty unless a word is due): the new words come through `next`.
 
 `POST /v1/review/undo` → `{ "card": ReviewCard, "check?": QuickCheck }`. As in V1, and it also takes back a quick-check answer: then `check` is that check, to show again. Undoing a Too easy swipe also takes its spare word out of the deck again. A skipped check is not an action: undo then takes back the swipe before it.
 
@@ -269,3 +284,29 @@ No new route and no new field for the app. `POST /v1/cards/{id}/use-it` and `POS
 - The server keeps the examples it gave per card (table `card_examples`). Before it answers it gives the model the card's example and the kept ones, and checks the answer against them (the same words, or 8 words in 10 the same, is a repeat). A repeat is asked for again, at most twice; if all three tries repeat, the one least like the old examples is sent. The learner never gets an error for this.
 - The model names the examples it gives (`examples`, not sent to the app); those are kept.
 
+
+## 12. Kai notices that the words are too easy or too hard (R1, round 2)
+**Built by R1** (`apps/server/src/kai/notice*.ts`). The rules are in `docs/product.md` 7.2 and `docs/v2/round-2.md` 7.
+
+`GET /v1/kai/notice` → `{ "notice": null }` or
+```json
+{ "notice": {
+    "id": "uuid", "kind": "easy | hard", "step": 1,
+    "lines": [ { "text": "I feel these words are **easy** for you. Is that right?", "translation?": "…" } ],
+    "options?": [ { "key": "yes | no", "text": "Yes, too easy", "translation?": "…" } ],
+    "changed?": [ "Decks one step harder: **8**" ],
+    "changedTranslations?": [ "…" ],
+    "planChanged?": { "state": "done", "added": [], "harder": 8, "changed": 0, "removed": [] }
+} }
+```
+- **Step 1** (Kai asks, nothing changed): `lines` and the two `options`. **Step 2** (Kai changed the plan): `lines` (one line), `changed` (the lines of the "What changed" card), `planChanged` (the same shape as in the Kai chat, section 10, so the app can draw the same card) and no `options`: the app shows "Show my plan" itself.
+- `text` is in the language being learned; `translation` is the same line in the learner's own language, left out when it would be the same. `changedTranslations` is `changed` in the learner's own language, in the same order, left out when it would be the same.
+- The same notice comes back until it is answered (step 1) or seen (step 2). While a plan change runs there is no notice; it comes when the change is done. A change that failed brings no notice.
+- The server looks for a sign after every swipe on a new word and on every `GET /v1/kai/notice`. Call it when "All cards done" shows and when the Decks tab opens.
+
+`POST /v1/kai/notice/{id}/answer` `{ "key": "yes | no" }` → `{ "lines": [ { "text": "…", "translation?": "…" } ] }` (step 1). The notice is then closed.
+- `404 { "error": "not_found" }` for an unknown notice, `409 { "error": "notice_closed" }` when it was answered before or is a step-2 notice, `400 { "error": "bad_request" }` for another key.
+
+`POST /v1/kai/notice/{id}/seen` → `204` (step 2: the learner saw the card). `204` again when it is sent twice. `404` for an unknown notice.
+
+The fixed lines are keys of the Kai script (`GET /v1/kai/script`): `noticeEasyAsk`, `noticeHardAsk`, `noticeEasyYes`, `noticeHardYes`, `noticeNo`, `noticeEasyWatch`, `noticeHardWatch`, `noticeKeep`, `noticeEasyChanged`, `noticeHardChanged`, `noticeChangedAdded`, `noticeChangedHarder`, `noticeChangedEasier`, `noticeChangedOther`, `noticeChangedRemoved`. They are translated once per language like the others. The app does not need to read them: the notice comes ready to show.

@@ -183,6 +183,13 @@
       "when": 1796323333035,
       "tag": "0025_round2_goal_examples",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796324925923,
+      "tag": "0026_round2_continue_notice",
+      "breakpoints": true
     }
   ]
 }

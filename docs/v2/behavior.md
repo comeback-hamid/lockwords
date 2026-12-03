@@ -33,8 +33,20 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - A double tap on "Continue" asks the server once. If the call fails, the screen stays and says so.
 - When Kai has something to say, a row with Kai's face and "Kai has something to say" sits under the button. A tap opens the chat with it. The app asks the server for it every time this screen shows.
 
+## Continue and practice (round 2, 2026-12-03)
+- A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.
+- A practice check never moves a word up. Right: nothing changes. Wrong: the same as Hard. A skip changes nothing, and the word does not come back as a card.
+- A word is practiced with each of its two checks once a day at most.
+
+## Kai notices the level (round 2, 2026-12-03)
+- After 20 new words that were mostly Too easy (8 or more) or mostly Hard (10 or more), Kai asks. Nothing changes yet.
+- Yes: Kai watches the next 20 new words. Still the same: the server changes the decks that are not started, and Kai shows the "What changed" card. Not the same any more: Kai says nothing.
+- No: Kai does not ask for 7 days. After a change Kai does not ask for 7 days either.
+- Where: a line with Kai on "All cards done" ("Kai has something to say") and a dot on the Kai button in Decks. A tap opens the Kai chat with the message.
+
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
+- Among the words due today, 1 in every 3 items is a quick check (round 2; it was 1 in 5). The first round of a new learner keeps its exactly 2 checks.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
 - A practice check (in a next round, a test of a word from the round before) looks like every quick check. When it is skipped it just leaves: its word does not come back as a card. Undo takes a practice answer back like every answer.
 

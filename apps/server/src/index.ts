@@ -44,7 +44,10 @@ import { claudeOnboardingKai } from './kai/onboarding-claude.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
 import { createQueuedPlanJobs } from './plan/jobs.js';
 import { createPlanChangeStore } from './db/plan-changes.js';
+import { createKaiNotices } from './kai/notice.js';
+import { createNoticeStore } from './kai/notice-store.js';
 import { createPlanChanges, createQueuedPlanChangeJobs } from './kai/plan-change.js';
+import { scriptReader } from './kai/script.js';
 import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
 import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
@@ -101,6 +104,10 @@ const cards = createCardsStore(db);
 const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
 
+// Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
+const kaiScripts = createKaiScriptStore(db);
+const scriptTranslator = env.ANTHROPIC_API_KEY ? claudeScriptTranslator(env.ANTHROPIC_API_KEY) : fixtureScriptTranslator;
+
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
 const app = createApp({
@@ -128,12 +135,13 @@ const app = createApp({
   wordAsker: env.ANTHROPIC_API_KEY ? claudeWordAsker(env.ANTHROPIC_API_KEY) : fixtureWordAsker,
   transcriber: env.OPENAI_API_KEY ? openaiTranscriber(env.OPENAI_API_KEY) : fixtureTranscriber,
   webOrigins: env.WEB_ORIGINS,
-  kaiScripts: createKaiScriptStore(db),
+  kaiScripts,
   progress: createProgressStore(db),
   plans: createPlanStore(db),
   widget: createWidgetStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? claudeDeckPlanner(env.ANTHROPIC_API_KEY) : fixtureDeckPlanner,
-  scriptTranslator: env.ANTHROPIC_API_KEY ? claudeScriptTranslator(env.ANTHROPIC_API_KEY) : fixtureScriptTranslator,
+  scriptTranslator,
+  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   randomWords: createRandomWordsStore(db),
   // A single word kept from the chat gets its picture in a job (no image model = no job, no picture).
