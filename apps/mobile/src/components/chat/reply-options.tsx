@@ -8,7 +8,8 @@ import { colors, layout, radius, space, type } from '@/theme/theme';
 // Figma Reply option pills: stacked on the right. They are the last item of the chat's message list (render them
 // inside the list, after the last line): they scroll with the chat and are never glued on top of the keyboard.
 // In a short chat they sit at the bottom of the list, just above the composer (marginTop: auto).
-export function ReplyOptions({ options, onPick }: { options: string[]; onPick(option: string): void }) {
+// `hint: false` is for a chat with no text box (Kai's notice): there is nothing to type into.
+export function ReplyOptions({ options, onPick, hint = true }: { options: string[]; onPick(option: string): void; hint?: boolean }) {
   const t = useT();
   if (options.length === 0) return null;
   return (
@@ -21,7 +22,7 @@ export function ReplyOptions({ options, onPick }: { options: string[]; onPick(op
           <LangText style={[type.calloutMedium, styles.label]}>{option}</LangText>
         </Pressable>
       ))}
-      <Text style={[type.caption, styles.hint]}>{t('chat.options.hint')}</Text>
+      {hint ? <Text style={[type.caption, styles.hint]}>{t('chat.options.hint')}</Text> : null}
     </View>
   );
 }
