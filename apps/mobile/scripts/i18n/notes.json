@@ -33,6 +33,8 @@
     "profile.memory.learning": "Label for words the learner is still learning.",
     "profile.memory.mastered": "Label for words that are in long-term memory.",
     "profile.widget": "Page that explains how to put the Lockwords widget on the iPhone lock screen. 'Customize' and 'Done' are iOS button names: use the words iOS itself uses in this language.",
+    "profile.widget.homeStep": "Android only. Step of the page that explains how to put the Lockwords widget on the home screen of an Android phone. 'Widgets' is the Android menu name: use the word Android itself uses in this language.",
+    "profile.settings.widgetHome": "Android only. Settings row that opens the page about the home screen widget.",
     "profile.widget.sampleMeaning": "The meaning of the sample English phrase 'follow up', shown under it on a drawn lock screen.",
     "login": "Log in page.",
     "word.say": "Screen reader name of the speaker button that plays the word's sound.",

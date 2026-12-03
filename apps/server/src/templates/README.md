@@ -1,6 +1,6 @@
 # Templates
 
-A **template** is a ready plan skeleton for one journey, for example "English, B1 to B2, work": about 40 decks, each with a title, one line on the situation, 20 to 30 items and 5 harder spares. Names and word lists only. No meanings, no pictures. The shape is in `docs/v2/contract.md` section 2; the rules are in `docs/product.md` 7.7 and `docs/vocab-engine.md` Part 2.
+A **template** is a ready plan skeleton for one journey, for example "English, B1 to B2, work": about 40 decks, each with a title, one line on the situation, 20 to 30 items and 5 harder spares. Names and word lists only. No meanings, no word pictures. Each deck title has one deck picture in `templates/pictures/` (a new or renamed deck needs `scripts/deck-pictures-make.ts --run`, see `src/plan/deck-picture.ts`). The shape is in `docs/v2/contract.md` section 2; the rules are in `docs/product.md` 7.7 and `docs/vocab-engine.md` Part 2.
 
 The files live in `apps/server/templates/<id>.json`. They are made **once**, by a script, and kept in git. The server never makes a template for a learner; the plan code (stream B1) reads these files.
 

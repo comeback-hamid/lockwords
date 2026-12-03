@@ -14,7 +14,7 @@ export function createAccountStore(db: ReturnType<typeof createDb>['db']): Accou
     async remove(userId) {
       await db.transaction(async (tx) => {
         const theirCards = sql`(select c.id from cards c join decks d on d.id = c.deck_id where d.user_id = ${userId})`;
-        const pictures = (await tx.execute(sql`select distinct c.picture_id as id from cards c join decks d on d.id = c.deck_id where d.user_id = ${userId} and c.picture_id is not null`)).rows.map((r) => String(r.id));
+        const pictures = (await tx.execute(sql`select distinct c.picture_id as id from cards c join decks d on d.id = c.deck_id where d.user_id = ${userId} and c.picture_id is not null union select picture_id from decks where user_id = ${userId} and picture_id is not null`)).rows.map((r) => String(r.id));
         // Rows that point at cards go first, then the cards, the decks, and the learner last.
         await tx.execute(sql`delete from quick_checks where card_id in ${theirCards}`);
         await tx.execute(sql`delete from review_events where user_id = ${userId} or card_id in ${theirCards}`);
