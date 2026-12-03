@@ -16,6 +16,7 @@ import { LangText } from "@/components/lang-text";
 import { LevelChain } from "@/components/level-chain";
 import { LoadError, Loading } from "@/components/load-state";
 import { Kai } from "@/kai/kai";
+import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
@@ -135,7 +136,10 @@ export default function ReviewScreen() {
     setRound(items);
     // The very first round is the onboarding practice (Figma O12): full screen, no tab bar.
     if (await isIntroDone()) setInRound(true);
-    else router.push("/review/round");
+    else {
+      askTutorial(items); // the onboarding practice has its tutorial also when it starts here, not from onboarding
+      router.push("/review/round");
+    }
   }
   // "Learn 5 more words" (A9): the server adds five new words and the round opens with them.
   async function learnMore() {
