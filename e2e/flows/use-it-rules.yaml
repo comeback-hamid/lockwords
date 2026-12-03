@@ -11,9 +11,9 @@ tags:
 - startRecording: use-it-rules
 - runFlow: ../subflows/finish-onboarding.yaml
 - tapOn: "Continue"
-- extendedWaitUntil:
-    visible: "my word 11"
-    timeout: 20000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 11" }
 - tapOn:
     id: "card-front"
 - assertVisible: "≈ my word 11"
@@ -47,12 +47,33 @@ tags:
 - extendedWaitUntil:
     visible: ".*You: Is it formal.*"
     timeout: 20000
+# "Give me an example" three times: a new example each time, never the card's own one (round 2, part 3)
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "Give me an example"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 2: .*"
+    timeout: 20000
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "Another example, please"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 3: .*"
+    timeout: 20000
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "One more example"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 4: .*"
+    timeout: 20000
+# Each wait above needs a new example: the stand-in numbers them and never repeats one (src/llm/fixture.ts)
+- assertVisible: ".*Example 4: the teacher asked about my word 11 in class.*"
 - extendedWaitUntil:
     visible: "Next card"
     timeout: 20000
 - tapOn: "Next card"
-- extendedWaitUntil:
-    visible: "my word 12"
-    timeout: 15000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 12" }
 - assertVisible: "4 words left"
 - stopRecording

@@ -10,13 +10,25 @@ tags:
     clearKeychain: true
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
+# Each Continue round: practice checks (skipped) and 5 new words (Got it)
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
 - tapOn: "Continue"
-- runFlow: ../subflows/five-got-it.yaml
-- tapOn: "Continue"
-- runFlow: ../subflows/five-got-it.yaml
-- tapOn: "Continue"
-- extendedWaitUntil:
-    visible: "Meeting and greeting people"
-    timeout: 20000
-- assertVisible: "5 words left"
+- repeat:
+    times: 15
+    while:
+      notVisible: "Meeting and greeting people"
+    commands:
+      - runFlow:
+          when:
+            visible: "QUICK CHECK"
+          commands:
+            - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: "Meeting and greeting people"
 - stopRecording

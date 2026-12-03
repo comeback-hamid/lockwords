@@ -11,9 +11,9 @@ tags:
 - startRecording: review-round
 - runFlow: ../subflows/finish-onboarding.yaml
 - tapOn: "Continue"
-- extendedWaitUntil:
-    visible: "my word 11"
-    timeout: 20000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 11" }
 - assertVisible: "5 words left"
 - assertVisible: "TAP TO FLIP"
 # The sound button, then flip: the back has the meaning, the example and Make a sentence
@@ -29,34 +29,33 @@ tags:
 - swipe:
     start: "50%, 40%"
     end: "95%, 40%"
-- extendedWaitUntil:
-    visible: "my word 12"
-    timeout: 10000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 12" }
 - assertVisible: "4 words left"
 # Hard (swipe left)
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
-- extendedWaitUntil:
-    visible: "my word 13"
-    timeout: 10000
-# Undo takes the Hard back
+- waitForAnimationToEnd:
+    timeout: 1500
+# Undo takes the Hard back (right away: a skipped practice check after it ends the Undo)
 - tapOn: "Undo"
 - extendedWaitUntil:
     visible: "my word 12"
     timeout: 10000
 - assertVisible: "4 words left"
 - tapOn: "Hard"
-- extendedWaitUntil:
-    visible: "my word 13"
-    timeout: 10000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 13" }
 # Too easy (swipe up): the word leaves the deck, a spare word takes its place
 - swipe:
     start: "50%, 55%"
     end: "50%, 8%"
-- extendedWaitUntil:
-    visible: "my word 14"
-    timeout: 10000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 14" }
 # Make a sentence: a short Kai chat; a good sentence moves the word up and it is done for today
 - tapOn:
     id: "card-front"
@@ -71,23 +70,28 @@ tags:
     visible: "MY WORD 14 MOVED UP A LEVEL"
     timeout: 30000
 - tapOn: "Next card"
-- extendedWaitUntil:
-    visible: "my word 15"
-    timeout: 15000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 15" }
 - tapOn: "Got it"
-# "Too easy" does not use up one of today's new words (contract 5), so one more waits on Review home
-- extendedWaitUntil:
-    visible: "1 new word"
-    timeout: 20000
-- tapOn: "Start"
-- extendedWaitUntil:
-    visible: "my word 16"
-    timeout: 15000
-- tapOn: "Got it"
-# All cards done: today's numbers, and more prepared words wait
+# Round 2: Too easy no longer leaves a new word waiting; the spare word comes with the next Continue
+# All cards done (after the last practice checks, skipped): today's numbers (words, each counted once), and Continue
+- repeat:
+    times: 15
+    while:
+      notVisible: "All cards done"
+    commands:
+      - runFlow:
+          when:
+            visible: "QUICK CHECK"
+          commands:
+            - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 20000
+- assertVisible: "12 got it, 2 hard, 1 too easy"
 - assertVisible: "Continue"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words
 - tapOn: "Decks"

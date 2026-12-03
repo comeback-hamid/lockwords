@@ -1,0 +1,37 @@
+# Kai's notice, step 1 answered No (round 2, docs/v2/round-2.md 7): "OK, we keep going.", nothing changes, the line
+# and the dot go away. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: kai-notice-no
+- runFlow: ../subflows/finish-onboarding.yaml
+- repeat:
+    times: 4
+    while:
+      notVisible: "Kai has something to say"
+    commands:
+      - runFlow:
+          file: ../subflows/continue-round.yaml
+          env: { ANSWER: "Too easy" }
+- tapOn: "Decks"
+- tapOn: "Chat with Kai, Kai has something to say"
+- extendedWaitUntil:
+    visible: ".*I feel these words are .*easy.* for you.*"
+    timeout: 30000
+- tapOn: "No, they’re fine"
+- extendedWaitUntil:
+    visible: ".*OK, we keep going.*"
+    timeout: 30000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Your next [0-9,]+ words"
+    timeout: 15000
+- assertNotVisible:
+    id: "kai-dot"
+- tapOn: "Review"
+- assertNotVisible: "Kai has something to say"
+- stopRecording
