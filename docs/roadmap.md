@@ -3,7 +3,7 @@
 One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split).
 Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.
 
-**Last updated: 2026-12-03 (`docs/v2-roadmap-night`, into `v2`: the night of the full tests. The whole V2 is on the live server and on TestFlight as build 2 for the internal group; 24 of 24 iOS end-to-end flows pass on `v2`; `v2` is not merged into `main`, that waits for Hamid).**
+**Last updated: 2026-12-03 (`feature/sentry-ai-error-logs`, into `v2`: the server part of `sentry-and-ai-error-logs`: a line for every failed AI call and every unhandled error, Sentry when `SENTRY_DSN` is set; the app part and Hamid's Sentry key are still open); before it: `docs/v2-roadmap-night`, into `v2`: the night of the full tests. The whole V2 is on the live server and on TestFlight as build 2 for the internal group; 24 of 24 iOS end-to-end flows pass on `v2`; `v2` is not merged into `main`, that waits for Hamid).**
 **v1 target launch: 2026-11-23** (App Store submission + web app). **v1 tabs: New words · Review · Progress.** No Speak in v1 (decided 2026-11-16).
 
 ## V2: a plan for your next 1,000 words (branch `v2`)
@@ -105,6 +105,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 ## Next up (in order)
 | Order | What | Epic | Can start now? |
 |---|---|---|---|
+| 3b | Monitoring and AI quality: `sentry-and-ai-error-logs` (server part built 2026-12-03; app part and keys open), then `ai-evals`, then `langfuse-tracing` | 9 | Server parts yes; Sentry and Langfuse run only after Hamid gives keys |
 | 4 | Paywall that sells, then free limits | 7 | No. Needs the RevenueCat and Apple accounts. |
 | 5 | Web app: payments, free limits, an own domain | 8 | The web app is public (2026-11-25). Payments wait for decision 10; free limits come with epic 7. |
 | 6 | Launch prep | 9 | Partly. Needs PostHog, Apple and real testimonials. |

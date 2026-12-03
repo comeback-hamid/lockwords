@@ -16,6 +16,8 @@ const schema = z.object({
   OPENAI_SPEECH_MODEL: z.string().min(1).optional(),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
+  // Optional: errors go to Sentry. Empty or missing = nothing is sent.
+  SENTRY_DSN: z.string().optional().transform((dsn) => dsn || undefined),
   SUPABASE_JWT_ISSUER: z.string().url().default('http://127.0.0.1:54321/auth/v1'),
   // The web app's addresses that may call this API from a browser, comma separated ("https://app.example.com"). Localhost is always allowed.
   WEB_ORIGINS: z
