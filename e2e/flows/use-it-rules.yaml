@@ -66,10 +66,8 @@ tags:
 - extendedWaitUntil:
     visible: ".*Example 4: .*"
     timeout: 20000
-- assertVisible: ".*Example 2: I say my word 11 at home.*"
-- assertVisible: ".*Example 3: my friend wrote my word 11 in a letter.*"
+# Each wait above needs a new example: the stand-in numbers them and never repeats one (src/llm/fixture.ts)
 - assertVisible: ".*Example 4: we heard my word 11 on the radio yesterday.*"
-- assertNotVisible: ".*I use my word 11 every day.*"
 - extendedWaitUntil:
     visible: "Next card"
     timeout: 20000

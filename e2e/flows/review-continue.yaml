@@ -59,8 +59,8 @@ tags:
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 20000
-# The wrong practice answer counts as Hard; the 5 new words as Got it
-- assertVisible: "14 got it, 2 hard, 0 too easy"
+# Today's numbers count words: the word answered wrong in practice is Hard now (it was Got it), plus 5 new Got it
+- assertVisible: "13 got it, 2 hard, 0 too easy"
 # Round 3: practice of round 2's words, then 5 more new words
 - tapOn: "Continue"
 - extendedWaitUntil:
@@ -87,7 +87,7 @@ tags:
 - extendedWaitUntil:
     visible: "All cards done"
     timeout: 20000
-- assertVisible: "19 got it, 2 hard, 0 too easy"
+- assertVisible: "18 got it, 2 hard, 0 too easy"
 - assertVisible: "Continue"
 # The next day: the word answered wrong is due (stage 1, back tomorrow), next to my word 9 (Hard)
 - runScript:

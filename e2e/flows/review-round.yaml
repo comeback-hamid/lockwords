@@ -37,14 +37,13 @@ tags:
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
-- runFlow:
-    file: ../subflows/next-card.yaml
-    env: { WORD: "my word 13" }
-# Undo takes the Hard back
+- waitForAnimationToEnd:
+    timeout: 1500
+# Undo takes the Hard back (right away: a skipped practice check after it ends the Undo)
 - tapOn: "Undo"
-- runFlow:
-    file: ../subflows/next-card.yaml
-    env: { WORD: "my word 12" }
+- extendedWaitUntil:
+    visible: "my word 12"
+    timeout: 10000
 - assertVisible: "4 words left"
 - tapOn: "Hard"
 - runFlow:
