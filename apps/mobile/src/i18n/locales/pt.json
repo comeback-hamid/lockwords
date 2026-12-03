@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Suas palavras novas vêm do seu plano, na aba Baralhos.",
   "review.done.title": "Todos os cartões feitos",
   "review.done.line": "Você revisou todas as palavras de hoje. Amanhã tem novas revisões.",
+  "review.done.continueLine": "Você terminou esta rodada. Toque em Continuar para praticar estas palavras e aprender 5 novas.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} acertei, {hard} difícil, {tooEasy} fácil demais",
   "review.done.preparing": "As novas palavras estão sendo preparadas.",

@@ -291,6 +291,7 @@
   "review.home.nothingLine": "Yeni kelimelerin Desteler sekmesindeki planından gelir.",
   "review.done.title": "Tüm kartlar bitti",
   "review.done.line": "Bugünkü bütün kelimeleri tekrar ettin. Yeni tekrarlar yarın hazır olacak.",
+  "review.done.continueLine": "Bu turu bitirdin. Bu kelimelerle pratik yapmak ve 5 yeni kelime öğrenmek için devam et.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} bildim, {hard} zor, {tooEasy} çok kolay",
   "review.done.preparing": "Yeni kelimeler hazırlanıyor.",

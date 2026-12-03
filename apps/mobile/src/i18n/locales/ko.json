@@ -280,6 +280,7 @@
   "review.home.nothingLine": "새 단어는 덱 탭에 있는 내 계획에서 나와요.",
   "review.done.title": "카드를 모두 끝냈어요",
   "review.done.line": "오늘 복습할 단어를 모두 복습했어요. 새 복습은 내일 준비돼요.",
+  "review.done.continueLine": "이번 라운드를 마쳤어요. 계속하면 이 단어들을 연습하고 새 단어 5개를 배워요.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "알아요 {gotIt}, 어려워요 {hard}, 너무 쉬워요 {tooEasy}",
   "review.done.preparing": "새 단어를 준비하고 있어요.",

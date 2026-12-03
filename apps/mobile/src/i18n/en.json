@@ -302,6 +302,7 @@
   "review.home.nothingLine": "Your new words come from your plan, on the Decks tab.",
   "review.done.title": "All cards done",
   "review.done.line": "You reviewed every word due today. New reviews will be ready tomorrow.",
+  "review.done.continueLine": "You finished this round. Continue to practice these words and learn 5 new ones.",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} got it, {hard} hard, {tooEasy} too easy",
   "review.done.preparing": "New words are being prepared.",

@@ -291,6 +291,7 @@
   "review.home.nothingLine": "तुम्हारे नए शब्द डेक टैब में तुम्हारे प्लान से आते हैं।",
   "review.done.title": "सारे कार्ड पूरे",
   "review.done.line": "तुमने आज के सारे शब्द दोहरा लिए। दोहराने के लिए नए शब्द कल तैयार मिलेंगे।",
+  "review.done.continueLine": "तुमने यह राउंड पूरा कर लिया। इन शब्दों का अभ्यास करने और 5 नए शब्द सीखने के लिए जारी रखो।",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "{gotIt} याद है, {hard} मुश्किल, {tooEasy} बहुत आसान",
   "review.done.preparing": "नए शब्द तैयार हो रहे हैं।",

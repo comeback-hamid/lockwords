@@ -280,6 +280,7 @@
   "review.home.nothingLine": "新しい単語は、「デッキ」タブのプランから届くよ。",
   "review.done.title": "カードはすべて完了",
   "review.done.line": "今日の単語をすべて復習しました。次の復習は明日用意されます。",
+  "review.done.continueLine": "このラウンドは終わったよ。「続ける」で、この単語を練習して新しい単語を5語覚えよう。",
   "review.done.summary": "{words} · {minutes}",
   "review.done.counts": "わかった {gotIt}、むずかしい {hard}、かんたんすぎ {tooEasy}",
   "review.done.preparing": "新しい単語を準備中です。",

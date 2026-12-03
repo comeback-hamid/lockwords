@@ -165,12 +165,20 @@ describe('all done (A9)', () => {
     expect(screen.queryByText('New words are being prepared.')).toBeNull();
   });
 
+  test('with Continue the line says what Continue does, not that reviews come tomorrow', async () => {
+    await render(<ReviewScreen />);
+    await screen.findByRole('button', { name: 'Continue' });
+    expect(screen.getByText('You finished this round. Continue to practice these words and learn 5 new ones.')).toBeOnTheScreen();
+    expect(screen.queryByText('You reviewed every word due today. New reviews will be ready tomorrow.')).toBeNull();
+  });
+
   test('nothing to continue with: "New words are being prepared" and no button', async () => {
     mockApi.fetchRoundItems.mockResolvedValue(round(0, false, false));
     mockApi.fetchReviewHome.mockResolvedValue(home({ newCount: 0, dueCount: 0, canContinue: false }));
     await render(<ReviewScreen />);
     await screen.findByRole('header', { name: 'All cards done' });
     expect(screen.getByText('New words are being prepared.')).toBeOnTheScreen();
+    expect(screen.getByText('You reviewed every word due today. New reviews will be ready tomorrow.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   });
 
@@ -199,6 +207,15 @@ describe('all done (A9)', () => {
     await render(<ReviewScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Kai has something to say' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+  });
+
+  // The server makes the notice just after the round's last swipe is saved, so the first read can come too early.
+  test('the notice is not there at the first read: the screen asks again and the line shows', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValueOnce(null).mockResolvedValue(notice);
+    await render(<ReviewScreen />);
+    await screen.findByRole('header', { name: 'All cards done' });
+    expect(screen.queryByRole('button', { name: 'Kai has something to say' })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Kai has something to say' })).toBeOnTheScreen(), { timeout: 4000 });
   });
 
   test('no notice: no line', async () => {
