@@ -59,7 +59,7 @@ if [[ "$platform" == android ]]; then
 fi
 if [[ "$platform" == android ]]; then
   find "$src/flows" "$src/subflows" -name '*.yaml' -exec perl -0pi -e \
-    's/(visible: "I\.m Kai, welcome to Lockwords"\n\s+timeout: )15000/${1}60000/g;
+    's/(visible: "I\.m Kai,(?: welcome to Lockwords|\.\*)"\n\s+timeout: )15000/${1}60000/g;
      s/^( *)- hideKeyboard[ \t]*$/$1- runFlow:\n$1    when:\n$1      visible: "Emoji button"\n$1    commands:\n$1      - hideKeyboard/mg' {} +
 fi
 if [[ -n "${LOCKWORDS_METRO:-}" && "$platform" == ios ]]; then
