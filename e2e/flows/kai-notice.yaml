@@ -11,14 +11,9 @@ tags:
     clearKeychain: true
 - startRecording: kai-notice
 - runFlow: ../subflows/finish-onboarding.yaml
-- repeat:
-    times: 4
-    while:
-      notVisible: "Kai has something to say"
-    commands:
-      - runFlow:
-          file: ../subflows/continue-round.yaml
-          env: { ANSWER: "Too easy" }
+- runFlow:
+    file: ../subflows/continue-until-notice.yaml
+    env: { ANSWER: "Too easy" }
 - assertVisible: "Kai has something to say"
 # The dot on the Kai button in Decks
 - tapOn: "Decks"
@@ -41,14 +36,9 @@ tags:
     timeout: 15000
 - assertNotVisible: "Kai has something to say"
 # Step 2: the next 20 new words are still easy
-- repeat:
-    times: 7
-    while:
-      notVisible: "Kai has something to say"
-    commands:
-      - runFlow:
-          file: ../subflows/continue-round.yaml
-          env: { ANSWER: "Too easy" }
+- runFlow:
+    file: ../subflows/continue-until-notice.yaml
+    env: { ANSWER: "Too easy" }
 - tapOn: "Kai has something to say"
 - extendedWaitUntil:
     visible: ".*still .*easy.*, so I changed your decks.*"
