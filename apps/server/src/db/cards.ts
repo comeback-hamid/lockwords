@@ -5,7 +5,7 @@ import { cardRows, createReviewStore, kept, toCard, type ReviewStore } from '../
 import type { TodayEvent } from '../review/summary.js';
 import type { createDb } from './client.js';
 import { picturePath } from './pictures.js';
-import { cards, decks, profiles, reviewEvents } from './schema.js';
+import { cardExamples, cards, decks, profiles, reviewEvents } from './schema.js';
 
 // The hard words list is the whole list, so it matches the count on the Progress tab. The limit only guards the answer's size.
 const HARD_WORDS_MAX = 500;
@@ -15,6 +15,13 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
   return {
     // The round, the history of swipes and answers, undo, spare words and the review day: src/review/store.ts (V2).
     ...createReviewStore(db),
+    async examples(cardId) {
+      const rows = await db.select({ example: cardExamples.example }).from(cardExamples).where(eq(cardExamples.cardId, cardId)).orderBy(asc(cardExamples.createdAt), asc(cardExamples.id));
+      return rows.map((r) => r.example);
+    },
+    async addExamples(cardId, examples) {
+      if (examples.length) await db.insert(cardExamples).values(examples.map((example) => ({ cardId, example })));
+    },
     async restore(userId, id, now) {
       const [row] = await mine().where(and(kept(userId), eq(cards.id, id)));
       if (!row) return 'not_found';

@@ -17,13 +17,13 @@ Field names are the JSON names. `?` means the field can be missing or null.
 | `appLanguage?` | `native` or `target`. Null = follow the level: `native` for brand new and beginner (A0, A1), `target` for the rest. |
 
 Answers from the onboarding chat (all free text, all optional), saved by `PUT /v1/profile/chat`:
-`name`, `occupation` (job or field of study), `targetDate?` (ISO date, `2027-01-20`), `targetNote?` (what they want to be by then), `firstWords?` (what they want to learn first).
+`name`, `occupation` (job or field of study), `goal?` (round 2: the answer to Kai's goal question, what they want to reach in the next 3 to 6 months; kept apart from the profile's own `goal`, the one picked before the chat), `targetDate?` (ISO date, `2027-01-20`), `targetNote?` (what the date is for), `firstWords?` (what they want to learn first). A body without `goal` (an app build before round 2) works as before.
 - Only the fields that are sent are saved; a field left out keeps its value. Free text is at most 300 characters. The V1 field `chatLanguage` is still taken.
 - `PUT /v1/profile` answers with the profile and its V2 fields: `exam` (null unless `goal = exam`), `wordsPerDay` (10 when not sent), `appLanguage` (null when not sent). Saving the profile again keeps the chat answers.
 - **Built by B1** (the fields, the two routes). Stream E only sends them.
 
 ## 2. Templates (stream A makes them, B1 reads them)
-One JSON file per journey in `apps/server/templates/`. A template is a **skeleton**: names and word lists only. No meanings, no pictures, no quick checks.
+One JSON file per journey in `apps/server/templates/`. A template is a **skeleton**: names and word lists only. No meanings, no word pictures, no quick checks. The deck pictures are files next to the templates: `apps/server/templates/pictures/<title as a file name>.webp` and `index.json` (key, title, topic tags), made by `apps/server/scripts/deck-pictures-make.ts`.
 
 ```json
 {
@@ -74,6 +74,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "goalWords": 550,
   "learnedWords": 360,
   "sentence": "Ready for your interview on 20 January.",
+  "sentenceIn": { "learning": "Ready for your interview on 20 January.", "own?": "Listo para tu entrevista el 20 de enero." },
   "deckCount": 40,
   "wordsPerDay": 10,
   "decks": [ PlanDeck ]
@@ -89,13 +90,16 @@ The app shows the steps in the "Making your plan" box and polls every second.
   "kind": "plan | own | random",
   "wordCount": 20,
   "state": "skeleton | preparing | ready",
-  "pictureUrl?": "https://<server>/pictures/<id>",  // a full address; left out when the deck has no picture yet
+  "pictureUrl": "https://<server>/pictures/deck/<name>.webp",  // a full address; always there (round 2), see below
   "stages": [3, 3, 2, 1, 0],
   "started": true
 }
 ```
 - **`sentence` is in the app language of the learner** (`docs/product.md` 7.6): their own language when the app is in it (`appLanguage = native`, or null with level Brand new or Beginner), the learned language otherwise. The server keeps both and picks; the app just shows it. Until the own-language one exists (a few seconds for an old plan), the learned-language one is sent.
+- **Round 2: how the sentence is written.** From the learner's goal answer (`goal` of `PUT /v1/profile/chat`), the goal picked before the chat, the level and the date. Never from `firstWords` or the job: its writer (`apps/server/src/plan/sentence.ts`, one short call at the same time as the tailoring) is not given them. No `targetDate` = no date and no number in the sentence. No goal answer (an older app build) = built from the picked goal, the level and the date. A writer that fails twice gives the built-in sentence ("You can reach B1.", "Ready for your IELTS on 14 March.").
+- **`sentenceIn`** (round 2) has the sentence in both languages (`own` is left out until it exists). The onboarding plan box uses it, because there the chat's translation switch picks the language. Every other screen shows `sentence`.
 - **`titleTranslation` is the deck's name in the learner's own language. Every `plan` and `own` deck has one**; `random` decks have null. It is null only for a short time: an old plan, or a deck that came without one, gets it in the background after the next `GET /v1/plan` (one try a minute at most), and when the two languages are the same it stays null. **The app shows `titleTranslation` while the app is in the learner's own language and `title` otherwise** (one helper, `shownTitle()` in `apps/mobile/src/i18n/app-language.ts`), and `title` whenever `titleTranslation` is null.
+- **`pictureUrl` is always there, for every deck of every kind, from the first read** (round 2, `docs/v2/round-2.md` part 2). It is one of two addresses, both loaded with no login: `/pictures/deck/<name>.webp` (a picture of the library that ships with the server: the template picture of a deck with a template title, or the closest one for any other deck) or `/pictures/<uuid>` (the deck's own drawn picture; for a `random` deck its first word's picture). **The address of a deck can change once**, from the closest picture to its own, a few seconds to a minute after the deck was made: the app just shows what the last read says. A library picture may be kept by the phone for a day, a `/pictures/<uuid>` one for ever. In `openapi.json` the field stays optional (the shape did not change, so the builds that are out keep working); only a server set up with no picture library leaves it out.
 - `stages` has one number per word (0 = new, 1 to 5), for the chain of green squares. `wordCount` and `stages` leave out "Too easy" words.
 - `position` is the place in this list, from 0, single-word decks included. `deckCount` is the length of the list. `goalWords` is the number on the band ("Your next 550 words"): the words of every deck in the list (the sum of `wordCount`: no spares, no "Too easy" words), **to the nearest 50**. It follows the plan when decks are added or removed. It is never under `learnedWords`, a plan under 25 words sends its real count, and while the plan is being made (no decks yet) it is 1000. The app puts this number in the band's title and count.
 - `started` is true once one word of the deck was swiped.
@@ -123,22 +127,26 @@ The app shows the steps in the "Making your plan" box and polls every second.
 ## 5. Review
 **Built by B2** (`apps/server/src/review/`). The lines marked **(B2)** are details the first text left open or changed.
 
-`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
+`GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "canContinue": true, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
+- **(R1, round 2)** After the first round of the day is done, `newCount` and `dueCount` are 0 (also in the middle of a next round) and `canContinue` says whether "Continue" has something. Review home then shows "Continue" in place of "Start". Before that, `canContinue` says whether Continue will have something when today's round is done.
 - `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits. `fromDeckTitleTranslation` is that deck's name in the learner's own language, left out when the deck has none; the app picks between the two like for every deck name (section 3).
 - **(B2)** The server does not know whether the widget is set up. `widgetCardOpen` is true until `POST /v1/widget-card/close`. The app calls close when the learner closes the card **or** when it sees the widget is set up.
 
 `GET /v1/review` → `Round`
 ```json
-{ "items": [ RoundItem ], "canLearnMore": false, "cards": [ ReviewCard ] }
+{ "items": [ RoundItem ], "canLearnMore": false, "canContinue": true, "cards": [ ReviewCard ] }
 ```
 `RoundItem` is one of:
 ```json
 { "kind": "card", "card": ReviewCard }
 { "kind": "check", "check": QuickCheck, "card": ReviewCard }
+{ "kind": "check", "check": QuickCheck, "card": ReviewCard, "practice": true }
 ```
+- **(R1, round 2)** `practice: true` is a check of a next round (see `POST /v1/review/next`). It is left out on every other item.
 - **(B2)** A check item also carries its word's `card`: after a skip the app shows that card as a normal card (the server gives it as a card too the next time the round is read).
 - **(B2)** `cards` is the V1 field (the card of every item, each once). It stays until stream D is merged, then it goes.
-- `canLearnMore`: a prepared new word waits beyond today's number. Show "Learn 5 more words" after the round when it is true.
+- `canLearnMore`: a prepared new word waits beyond today's number. It stays for the app builds that are out (TestFlight build 2, V1), which show "Learn 5 more words".
+- **(R1, round 2)** `canContinue`: when this round is done, "Continue" has something (practice or a new word). The app shows **Continue** on "All cards done" when it is true, and "New words are being prepared" with no button when it is false.
 - A `ReviewCard` carries `deckTitleTranslation?`: its deck's name in the learner's own language, left out when the deck has none. The app shows it on the card's deck chip while the app is in the learner's own language (2026-12-03).
 - `?deckId=` and `?first=` work as in V1. The card asked for with `first` always comes as a card, never as a check.
 
@@ -157,7 +165,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `gap`: 2 options, no picture, the word is not shown (`word` is left out; `prompt` is the sentence). `meaning`: 3 options, `prompt` and `word` are the word; options in the learner's language up to B1, in the learned language from B2.
 - A round holds the words due today (oldest due first), then today's new words.
 - **New words per day:** the learner's `wordsPerDay` plus what "5 more" added today, less the new words already started today. They are taken in plan order: single-word decks first, then the plan's decks. When a deck has no new word left, the next deck goes on by itself. **(B2)** A plan deck that is still being prepared stops the list there for that minute. A new word beyond today's number cannot be swiped (`409 not_due`).
-- **Quick checks:** at most 1 in every 5 items (a check needs 4 other items before it), in place of its card, only for a due word whose last review was a Got it swipe, never twice a day for one word. **(B2)** Type by level: pick the meaning at stage 1 and 2, fill the gap from stage 3; a word that has only one of the two gets that one.
+- **Quick checks:** at most 1 in every 3 items (a check needs 2 other items before it; **(R1, round 2)** it was 5), in place of its card, only for a due word whose last review was a Got it swipe, never twice a day for one word. **(B2)** Type by level: pick the meaning at stage 1 and 2, fill the gap from stage 3; a word that has only one of the two gets that one.
 - **The first round** (the learner never reviewed before): exactly 2 checks, as **extra** items: a `meaning` check right after the 3rd card about the 2nd word, and a `gap` check after the 7th card (or the last one, with 5 words a day) about the word before it. **(B2)** An answer to these two never changes a level: their word was swiped a moment ago, and a word moves once a day.
 
 `POST /v1/cards/{id}/swipe` `{ "direction": "hard | got_it | too_easy" }` → `SwipeResult` (`id`, `stage`, `known`, `hard`, `backInDays`, `again`, `replacement?`)
@@ -171,7 +179,18 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `stage` is the word's stage after the answer. A choice that is not an option → `400`. An unknown check → `404`.
 - **(B2)** A word that is not due, or was already swiped today, keeps its stage whatever the answer (`correct` is still sent).
 
-`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. Only 5 is taken. When no prepared new word waits, the round comes back unchanged.
+`POST /v1/review/more` `{ "count": 5 }` → `Round` with 5 more new words. Only 5 is taken. When no prepared new word waits, the round comes back unchanged. It stays for the app builds that are out; the round-2 app calls `next`.
+
+`POST /v1/review/next` (no body) → `Round` **(R1, round 2)**: the next round, "Continue".
+- It holds **practice of the round before** (one check per word that was swiped Got it or Hard, or answered; Hard and wrong words first) mixed with **5 new words** in plan order (a spare word that took the place of a Too easy word first): 2 practice checks, a new word, and so on; what is left of either comes last. `canLearnMore` is false.
+- Asking again before the round is finished gives the same round back: the items that are still to do, in the same order. No new words are added on top.
+- Before today's own round is done it answers with today's round as it is (the same as `GET /v1/review`).
+- Each next round adds its new words to today's number, so they can be swiped. A new word outside the round is still refused (`409 not_due`).
+- **Practice per word and day:** each check type once; the type the word did not have today comes first (a type it had in the first round counts). A word that had both is not practiced again that day. A word whose practice was skipped is not practiced again that day. A word with no quick check is never practiced.
+- No new word is ready: practice only. Nothing to practice either: `{ "items": [], "canContinue": false, … }`.
+- `POST /v1/checks/{id}/answer` for a practice check: right → `{ "correct": true, "stage": <unchanged> }`, nothing is saved in the history. Wrong → the same as Hard, `{ "correct": false, "stage": 1 }`. `null` (skip) → `{ "stage": <unchanged> }`, and the word does **not** come back as a card. A second answer to the same practice check changes nothing.
+- Undo works on a practice answer as on every check answer: `check` is that same check, and it is back in its place in the round.
+- After a next round was started, `GET /v1/review` has no new words of its own any more that day (`items` is empty unless a word is due): the new words come through `next`.
 
 `POST /v1/review/undo` → `{ "card": ReviewCard, "check?": QuickCheck }`. As in V1, and it also takes back a quick-check answer: then `check` is that check, to show again. Undoing a Too easy swipe also takes its spare word out of the deck again. A skipped check is not an action: undo then takes back the swipe before it.
 
@@ -214,16 +233,16 @@ Changed by stream E when it was built (2026-12-02): the onboarding chat has its 
 { "done": false,
   "lines": [ { "text": "What do you **do**?", "translation?": "¿A qué te dedicas?" } ],
   "options?": [ { "text": "Words for my interview", "translation?": "Palabras para mi entrevista" } ],
-  "answers": { "occupation?": "Product designer", "targetDate?": "2027-01-20", "targetNote?": "…", "firstWords?": "…" } }
+  "answers": { "occupation?": "Product designer", "goal?": "Talk with clients without stress", "targetDate?": "2027-01-20", "targetNote?": "…", "firstWords?": "…" } }
 ```
 - The app sends the questions and answers so far (none for the first question; a Kai turn is Kai's lines joined by a space). The server keeps nothing: one call is one model call to the strongest model.
 - `lines`: 1 to 3 short lines in the language being learned; the last one is the question. `translation` is the same line in the learner's own language (left out when it would be the same).
 - `options`: only when most people would pick one, 2 to 4 of them. Open questions have none.
-- `done: true` after 2 to 4 answered questions (never more than 4): `lines` is then a short closing line or empty, and `answers` is what Kai read. `answers` is filled on every turn with what is known so far. `targetDate` and `targetNote` come only for the goals exam, travel, move abroad and work.
-- `409 { "error": "no_profile" }` before `PUT /v1/profile`. `502 { "error": "kai_unavailable" }` when the model fails twice: the app then asks its two built-in questions.
+- `done: true` after 2 to 4 answered questions (never more than 4): `lines` is then a short closing line or empty, and `answers` is what Kai read. `answers` is filled on every turn with what is known so far. **Round 2: the goal question.** Kai's first question is the job, and its **second question is always the goal question** (what the learner wants to reach in the next 3 to 6 months, in Kai's own words, with 2 or 3 options). `answers.goal` is the answer in short, for every picked goal; the app saves it as `goal` with `PUT /v1/profile/chat`. Kai asks for a date only when the goal has a day and never pushes for one. `targetDate` and `targetNote` come only for the goals exam, travel, move abroad and work.
+- `409 { "error": "no_profile" }` before `PUT /v1/profile`. `502 { "error": "kai_unavailable" }` when the model fails twice: the app then asks its built-in questions (job, goal, what first; the goal one only when fewer than two questions were answered).
 - **Order in the app:** `PUT /v1/profile` → the name: `PUT /v1/profile/chat { name }` → the turns → `PUT /v1/profile/chat` with `answers` → `POST /v1/plan` → `GET /v1/plan/status` every second → `GET /v1/plan`.
-- **The plan box** ("Your plan is ready") is drawn by the app from `GET /v1/plan`: `deckCount`, `goalWords`, `wordsPerDay`, `sentence` and the first deck with `kind = plan`. After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
-- Kai's fixed lines (hello, the name, "making your plan", "plan ready", "plan failed", the two built-in questions) are keys of `GET /v1/kai/script`, translated once per language and kept.
+- **The plan box** ("Your plan is ready") is drawn by the app from `GET /v1/plan`: `deckCount`, `goalWords`, `wordsPerDay`, the sentence and the first deck with `kind = plan`. **Round 2, one line never two:** the box, "Making your plan", the plan pop-up and the buttons under the chat are in the learner's own language while the chat's translation switch is on (`sentenceIn.own`, each deck's `titleTranslation`) and in the learned language while it is off (`sentenceIn.learning`, `title`). After it the app shows no text box, only "Show the plan" and "Let's practice your first deck".
+- Kai's fixed lines (hello, the name, "making your plan", "plan ready", "plan failed", the built-in questions `askJob`, `askGoal`, `askFirst`) are keys of `GET /v1/kai/script`, translated once per language and kept. The script grows: a kept line is always used, only the missing lines are translated and then kept, and a line that is not translated yet is English (`scriptReader` in `src/kai/script.ts`).
 
 ## 9. App text (F1, F2)
 No route. The texts are files in the app: `apps/mobile/src/i18n/en.json` and one file per language. Keys are stable; English is the source.
@@ -258,3 +277,38 @@ The chat keeps its V1 routes (`GET /v1/kai/chat`, `POST /v1/kai/chat/turns`, `PU
 **A single word.** A word card has `addToLabel` and the answer of `add-word` has `deckLabel`: the deck's name as the Decks tab shows it ("Random words · December"). `addTo` and `deckTitle` are the saved title ("Random Words 1") for older app versions.
 
 **An own deck** is made as in V1 (`POST /v1/decks/{id}/generate`). It gets its place right after the deck in use the next time the plan is read.
+
+## 11. Examples in Make a sentence (round 2, stream R4)
+No new route and no new field for the app. `POST /v1/cards/{id}/use-it` and `POST /v1/cards/{id}/ask` answer as before.
+- An example sentence in Kai's answer is **never the card's own example and never one Kai gave for that card before**, in this chat or an earlier one.
+- The server keeps the examples it gave per card (table `card_examples`). Before it answers it gives the model the card's example and the kept ones, and checks the answer against them (the same words, or 8 words in 10 the same, is a repeat). A repeat is asked for again, at most twice; if all three tries repeat, the one least like the old examples is sent. The learner never gets an error for this.
+- The model names the examples it gives (`examples`, not sent to the app); those are kept.
+- The app's tap option "Show me an example" calls `POST /v1/cards/{id}/ask` with the question `Show me an example` (in English, whatever the chat language). The app never shows the card's own example there.
+- `POST /v1/cards/{id}/use-it` with a typed ask for an example ("another example", "یک مثال دیگر": short, says "example" in some language, does not use the card's word) is not judged. It answers `good: false`, `movedUp: false`, the same `stage`, and Kai's lines with a new example. So old builds get this too.
+
+
+## 12. Kai notices that the words are too easy or too hard (R1, round 2)
+**Built by R1** (`apps/server/src/kai/notice*.ts`). The rules are in `docs/product.md` 7.2 and `docs/v2/round-2.md` 7.
+
+`GET /v1/kai/notice` → `{ "notice": null }` or
+```json
+{ "notice": {
+    "id": "uuid", "kind": "easy | hard", "step": 1,
+    "lines": [ { "text": "I feel these words are **easy** for you. Is that right?", "translation?": "…" } ],
+    "options?": [ { "key": "yes | no", "text": "Yes, too easy", "translation?": "…" } ],
+    "changed?": [ "Decks one step harder: **8**" ],
+    "changedTranslations?": [ "…" ],
+    "planChanged?": { "state": "done", "added": [], "harder": 8, "changed": 0, "removed": [] }
+} }
+```
+- **Step 1** (Kai asks, nothing changed): `lines` and the two `options`. **Step 2** (Kai changed the plan): `lines` (one line), `changed` (the lines of the "What changed" card), `planChanged` (the same shape as in the Kai chat, section 10, so the app can draw the same card) and no `options`: the app shows "Show my plan" itself.
+- `text` is in the language being learned; `translation` is the same line in the learner's own language, left out when it would be the same. `changedTranslations` is `changed` in the learner's own language, in the same order, left out when it would be the same.
+- The same notice comes back until it is answered (step 1) or seen (step 2). While a plan change runs there is no notice; it comes when the change is done. A change that failed brings no notice.
+- The server looks for a sign after every swipe on a new word and on every `GET /v1/kai/notice`. Call it when "All cards done" shows and when the Decks tab opens.
+
+`POST /v1/kai/notice/{id}/answer` `{ "key": "yes | no" }` → `{ "lines": [ { "text": "…", "translation?": "…" } ] }` (step 1). The notice is then closed.
+- `404 { "error": "not_found" }` for an unknown notice, `409 { "error": "notice_closed" }` when it was answered before or is a step-2 notice, `400 { "error": "bad_request" }` for another key.
+
+`POST /v1/kai/notice/{id}/seen` → `204` (step 2: the learner saw the card). `204` again when it is sent twice. `404` for an unknown notice.
+
+The fixed lines are keys of the Kai script (`GET /v1/kai/script`): `noticeEasyAsk`, `noticeHardAsk`, `noticeEasyYes`, `noticeHardYes`, `noticeNo`, `noticeEasyWatch`, `noticeHardWatch`, `noticeKeep`, `noticeEasyChanged`, `noticeHardChanged`, `noticeChangedAdded`, `noticeChangedHarder`, `noticeChangedEasier`, `noticeChangedOther`, `noticeChangedRemoved`. They are translated once per language like the others. The app does not need to read them: the notice comes ready to show.

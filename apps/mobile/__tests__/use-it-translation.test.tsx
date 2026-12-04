@@ -54,11 +54,14 @@ test('Use it has the translation switch: on shows the learner’s language under
   expect(mockApi.setKaiTranslation).toHaveBeenCalledWith(false);
 });
 
+// Round 2 part 3 replaced the old rule here: the example is Kai's new one from the server, with the server's translation.
 test('the example comes with its translation under it', async () => {
+  mockApi.askAboutWord.mockResolvedValue({ lines: ['We missed the **deadline**.'], translations: ['ما مهلت را از دست دادیم.'] });
   await render(<UseItScreen />);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Show me an example' })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole('button', { name: 'Show me an example' }));
-  await waitFor(() => expect(screen.getByText('مهلت جمعه است.')).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByText('ما مهلت را از دست دادیم.')).toBeOnTheScreen());
+  expect(screen.queryByText('مهلت جمعه است.')).toBeNull();
 });
 
 test('the lines cannot be loaded: the chat still works in English, with no switch', async () => {

@@ -3,7 +3,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { KaiScriptStore, ProfilesStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
 import { checkReply, KAI_STEPS, KaiLinesSchema, type KaiReplier } from '../llm/kai-reply.js';
-import { ENGLISH_SCRIPT, goodScript, isEnglish } from '../kai/script.js';
+import { ENGLISH_SCRIPT, scriptReader } from '../kai/script.js';
 import type { ScriptTranslator } from '../llm/translate-script.js';
 import { UnauthorizedSchema } from './me.js';
 
@@ -65,34 +65,8 @@ export function kaiRoutes(deps: Deps) {
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
-  // The script in one language: English is built in; another language is read from the kept copy, or translated
-  // once and kept. Anything that goes wrong gives the English script (and keeps nothing).
-  // A translation takes about 10 seconds. Two calls for the same language at the same time (the app asks early, then
-  // the chat asks) share one translation.
-  const making = new Map<string, Promise<Record<string, string>>>();
-  function scriptIn(name: string): Promise<Record<string, string>> {
-    if (isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return Promise.resolve(ENGLISH_SCRIPT);
-    const key = name.trim().toLowerCase();
-    const running = making.get(key);
-    if (running) return running;
-    const made = makeScriptIn(name, key).finally(() => making.delete(key));
-    making.set(key, made);
-    return made;
-  }
-  async function makeScriptIn(name: string, key: string): Promise<Record<string, string>> {
-    if (!deps.kaiScripts || !deps.scriptTranslator) return ENGLISH_SCRIPT;
-    try {
-      const kept = await deps.kaiScripts.get(key);
-      if (kept && goodScript(kept)) return kept;
-      const lines = await deps.scriptTranslator.translate(name.trim(), ENGLISH_SCRIPT);
-      if (!goodScript(lines)) return ENGLISH_SCRIPT;
-      const clean = Object.fromEntries(Object.keys(ENGLISH_SCRIPT).map((k) => [k, lines[k]!.trim()])); // only our keys
-      await deps.kaiScripts.save(key, clean);
-      return clean;
-    } catch {
-      return ENGLISH_SCRIPT;
-    }
-  }
+  // The script in one language (src/kai/script.ts): kept lines first, missing lines translated and kept.
+  const scriptIn = scriptReader({ kaiScripts: deps.kaiScripts, scriptTranslator: deps.scriptTranslator });
 
   return app
     .openapi(getScript, async (c) => {

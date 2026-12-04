@@ -48,9 +48,9 @@ tags:
 - tapOn: "Message.*"
 - inputText: "I study medicine"
 - tapOn: "Send"
-# The exam goal has a date question
+# The goal question (always the second one, round 2). The date is typed with the goal: the stand-in never asks for one.
 - extendedWaitUntil:
-    visible: "No date"
+    visible: "Pass my exam"
     timeout: 30000
 - tapOn: "Message.*"
 - inputText: "My IELTS exam is on 2027-03-14"

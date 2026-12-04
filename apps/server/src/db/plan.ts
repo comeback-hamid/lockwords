@@ -4,12 +4,13 @@ import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
 import type { Learner } from '../plan/learner.js';
 import { placeAfterInUse, type PlanRow } from '../plan/order.js';
+import { OWN_PICTURE_TRIES, OWN_PICTURE_WAIT_MS } from '../plan/own-pictures.js';
 import { PICTURE_TRIES, picturesWait, STALE_PICTURES_MS, type PictureTrigger } from '../plan/pictures.js';
 import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
 import { voicePath } from '../voice/store.js';
 import { picturePath } from './pictures.js';
-import { cards, decks, plans, profiles, quickChecks } from './schema.js';
+import { cardPictures, cards, decks, plans, profiles, quickChecks } from './schema.js';
 
 // The learner's plan in the database (V2, src/plan/). The plan row holds the making status and the sentence;
 // its decks are rows of `decks` with a `position`, their words rows of `cards`.
@@ -52,6 +53,13 @@ export type LearnerPlanStore = {
   failedPictures(userId: string): Promise<string[]>;
   claimPictures(deckId: string, by: PictureTrigger): Promise<boolean>;
   picturesState(deckId: string): Promise<{ status: string; tries: number } | null>;
+  // A deck's own picture (src/plan/own-pictures.ts). `ownPicturesTodo`: the learner's decks that have none and may be
+  // drawn now (not a single-word deck, not a deck idea, tries left, the wait after the last try over).
+  // `claimOwnPictures`: counts a try; gives back the decks this caller may draw, so two looks at once draw one sheet.
+  // `saveOwnPictures`: a deck that got a picture meanwhile keeps it.
+  ownPicturesTodo(userId: string): Promise<{ id: string; title: string; situation: string | null }[]>;
+  claimOwnPictures(deckIds: string[]): Promise<string[]>;
+  saveOwnPictures(pictures: { deckId: string; data: Buffer }[]): Promise<void>;
   card(userId: string, id: string): Promise<PlanCardBack | 'not_ready' | null>;
 };
 
@@ -66,7 +74,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     const [deckRows, cardRows] = await Promise.all([
       db.select().from(decks).where(live(userId)),
       db
-        .select({ deckId: cards.deckId, stage: cards.stage, known: cards.known, reviewed: sql<boolean>`${cards.lastReviewedAt} is not null`, pictureId: cards.pictureId })
+        .select({ deckId: cards.deckId, stage: cards.stage, known: cards.known, reviewed: sql<boolean>`${cards.lastReviewedAt} is not null`, pictureId: cards.pictureId, word: cards.word })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
         .where(and(live(userId), isNull(cards.removedAt)))
@@ -87,6 +95,8 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
           position: d.position,
           createdAt: d.createdAt,
           pictureId: mine.find((c) => c.pictureId)?.pictureId ?? null,
+          ownPictureId: d.pictureId,
+          words: mine.map((c) => c.word),
           cards: mine.map((c) => ({ stage: c.stage, known: c.known, reviewed: c.reviewed || c.stage > 0 || c.known })),
         };
       });
@@ -101,6 +111,16 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     for (const [position, id] of deckIds.entries()) await tx.update(decks).set({ position }).where(and(eq(decks.id, id), eq(decks.userId, userId)));
   };
 
+  // A deck whose own picture may be drawn now. A deck idea Kai only showed (no plan state, still "proposed") is not a deck yet.
+  const drawable = () =>
+    and(
+      isNull(decks.pictureId),
+      sql`${decks.kind} <> 'random'`,
+      sql`(${decks.planState} is not null or ${decks.status} <> 'proposed')`,
+      lt(decks.pictureTries, OWN_PICTURE_TRIES),
+      or(isNull(decks.pictureTriedAt), lt(decks.pictureTriedAt, new Date(clock().getTime() - OWN_PICTURE_WAIT_MS))),
+    );
+
   return {
     async learner(userId) {
       const [p] = await db.select().from(profiles).where(eq(profiles.userId, userId));
@@ -108,7 +128,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       return {
         learningLanguage: p.learningLanguage, nativeLanguage: p.nativeLanguage, level: p.level as Learner['level'], knownWords: p.knownWords, cefr: p.cefr,
         goal: p.goal as Learner['goal'], goalOther: p.goalOther, exam: p.exam, wordsPerDay: p.wordsPerDay, name: p.name,
-        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords, appLanguage: p.appLanguage,
+        occupation: p.occupation, targetDate: p.targetDate, targetNote: p.targetNote, firstWords: p.firstWords, goalAnswer: p.goalAnswer, appLanguage: p.appLanguage,
       };
     },
     async status(userId) {
@@ -239,6 +259,26 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     async picturesState(deckId) {
       const [d] = await db.select({ status: decks.picturesStatus, tries: decks.picturesTries }).from(decks).where(eq(decks.id, deckId));
       return d ?? null;
+    },
+    async ownPicturesTodo(userId) {
+      return db.select({ id: decks.id, title: decks.title, situation: decks.situation }).from(decks).where(and(live(userId), drawable())).orderBy(asc(decks.position), asc(decks.createdAt));
+    },
+    async claimOwnPictures(deckIds) {
+      if (!deckIds.length) return [];
+      const mine = await db
+        .update(decks)
+        .set({ pictureTries: sql`${decks.pictureTries} + 1`, pictureTriedAt: clock() })
+        .where(and(inArray(decks.id, deckIds), isNull(decks.removedAt), drawable()))
+        .returning({ id: decks.id });
+      return mine.map((r) => r.id);
+    },
+    async saveOwnPictures(pictures) {
+      for (const p of pictures)
+        await db.transaction(async (tx) => {
+          const [row] = await tx.insert(cardPictures).values({ data: p.data }).returning({ id: cardPictures.id });
+          const set = await tx.update(decks).set({ pictureId: row!.id }).where(and(eq(decks.id, p.deckId), isNull(decks.pictureId))).returning({ id: decks.id });
+          if (!set.length) await tx.delete(cardPictures).where(eq(cardPictures.id, row!.id));
+        });
     },
     async finish(deckId) {
       // Ready for V1 readers too (the round reads status).

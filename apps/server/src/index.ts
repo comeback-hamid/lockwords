@@ -40,13 +40,18 @@ import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
+import { claudeSentenceWriter, fixtureSentenceWriter } from './plan/sentence.js';
 import { fixtureOnboardingKai } from './kai/onboarding.js';
 import { claudeOnboardingKai } from './kai/onboarding-claude.js';
 import { claudeContentMaker, fixtureContentMaker } from './plan/card-content.js';
 import { createQueuedPlanJobs } from './plan/jobs.js';
 import { createPlanChangeStore } from './db/plan-changes.js';
+import { createKaiNotices } from './kai/notice.js';
+import { createNoticeStore } from './kai/notice-store.js';
 import { createPlanChanges, createQueuedPlanChangeJobs } from './kai/plan-change.js';
+import { scriptReader } from './kai/script.js';
 import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
+import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
 
@@ -82,17 +87,23 @@ const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voice
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
+// A picture on every deck: the library ships as files (templates/pictures). A deck that is only one learner's gets its
+// own picture drawn, with the real image model only: the stand-in's plain shapes would be worse than the closest picture.
+const deckPictures = readLibrary();
 const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', SONNET, claudeContentMaker(env.ANTHROPIC_API_KEY)) : fixtureContentMaker;
 const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', SONNET, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY)) : fixtureQuickCheckMaker;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   templates: readTemplates(),
   tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', STRONG, claudePlanTailor(env.ANTHROPIC_API_KEY)) : fixturePlanTailor,
+  sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', STRONG, claudeSentenceWriter(env.ANTHROPIC_API_KEY)) : fixtureSentenceWriter,
   texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', SONNET, claudePlanTexts(env.ANTHROPIC_API_KEY)) : fixturePlanTexts,
   contentMaker,
   checkMaker,
   pictures,
   sheetMaker,
+  deckPictures,
+  deckSheetMaker: env.OPENAI_API_KEY ? sheetMaker : undefined,
   voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
 });
 
@@ -105,12 +116,17 @@ const cards = createCardsStore(db);
 const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
 
+// Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
+const kaiScripts = createKaiScriptStore(db);
+const scriptTranslator = env.ANTHROPIC_API_KEY ? watch('translate_script', SONNET, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator;
+
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
 const app = createApp({
   monitoring,
   reviewNow: standInPictures ? clock.now : undefined,
   learnerPlan,
+  deckPictures,
   planChanges,
   profileView: createProfileViewStore(db),
   account: createAccountStore(db),
@@ -132,12 +148,13 @@ const app = createApp({
   wordAsker: env.ANTHROPIC_API_KEY ? watch('ask_word', SONNET, claudeWordAsker(env.ANTHROPIC_API_KEY)) : fixtureWordAsker,
   transcriber: env.OPENAI_API_KEY ? watch('transcribe', 'gpt-transcribe', openaiTranscriber(env.OPENAI_API_KEY)) : fixtureTranscriber,
   webOrigins: env.WEB_ORIGINS,
-  kaiScripts: createKaiScriptStore(db),
+  kaiScripts,
   progress: createProgressStore(db),
   plans: createPlanStore(db),
   widget: createWidgetStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', SONNET, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
-  scriptTranslator: env.ANTHROPIC_API_KEY ? watch('translate_script', SONNET, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator,
+  scriptTranslator,
+  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   randomWords: createRandomWordsStore(db),
   // A single word kept from the chat gets its picture in a job (no image model = no job, no picture).

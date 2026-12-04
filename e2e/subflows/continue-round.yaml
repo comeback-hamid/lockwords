@@ -1,0 +1,28 @@
+# Tap Continue on "All cards done" and go through the next round: every quick check (practice) is skipped with its
+# Skip line, every word card gets ${ANSWER} ("Got it", "Hard" or "Too easy"). Ends on "All cards done".
+appId: com.dailydoses.lockwords
+---
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".* left"
+    timeout: 20000
+- repeat:
+    times: 30
+    while:
+      notVisible: "All cards done"
+    commands:
+      - runFlow:
+          when:
+            visible: "QUICK CHECK"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: ${ANSWER}
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000

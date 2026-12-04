@@ -10,6 +10,7 @@ import { LockPhone } from '@/components/lock-phone';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { colors, layout, space, type } from '@/theme/theme';
+import { widgetTexts } from '@/widgets/how-to';
 
 // How to put the lock screen widget on the phone (V2). It opens from the green card on Review home ("Set up the
 // widget") and from Profile → Lock screen widget. It says what that card says (Figma R1b), shows the widget on a drawn
@@ -18,6 +19,7 @@ export default function WidgetHowToScreen() {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const texts = widgetTexts(); // Android: the home screen, not the lock screen
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'));
   const done = () => {
     void Promise.resolve().then(() => api.closeWidgetCard()).catch(() => {}); // not saved: the card shows again next time
@@ -34,14 +36,14 @@ export default function WidgetHowToScreen() {
         <View style={styles.head}>
           <View style={styles.title}>
             <Text accessibilityRole="header" style={[type.title, styles.ink]}>
-              {t('review.widgetCard.title')}
+              {t(texts.title)}
             </Text>
             <Text style={[type.body, styles.muted]}>{t('review.widgetCard.line')}</Text>
           </View>
           <Kai size={84} />
         </View>
         <LockPhone word={t('profile.widget.sampleWord')} translation={t('profile.widget.sampleMeaning')} highlight />
-        {(['profile.widget.stepOne', 'profile.widget.stepTwo', 'profile.widget.stepThree'] as const).map((key, i) => (
+        {texts.steps.map((key, i) => (
           <View key={key} style={styles.step}>
             <Text style={[type.label, styles.number]}>{i + 1}</Text>
             <Text style={[type.body, styles.ink, styles.stepText]}>{t(key)}</Text>

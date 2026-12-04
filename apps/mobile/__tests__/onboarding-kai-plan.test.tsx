@@ -7,7 +7,7 @@ import { firstDeck, PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { startFirstRound } from '@/review/first-round';
-import { chatBody, isSkip, nextBuiltIn, optionLabel, withBuiltInAnswer } from '@/onboarding/kai-questions';
+import { chatBody, isSkip, optionLabel } from '@/onboarding/kai-questions';
 import { ENGLISH_SCRIPT, kaiStateFor, makeScript } from '@/onboarding/kai-script';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
@@ -116,17 +116,8 @@ describe('Kai asks, the learner answers', () => {
     await waitFor(() => expect(kaiSays('Nice to meet you, Maya! 🌱')).toBeOnTheScreen());
   });
 
-  test('the server cannot ask: Kai asks its two own questions, and the plan is still made', async () => {
-    mockApi.kaiOnboarding.mockReset().mockRejectedValue(new Error('down'));
-    await open();
-    await send('Maya');
-    await waitFor(() => expect(kaiSays('What do you do? Your job, or what you study 💼')).toBeOnTheScreen());
-    await send('Nurse');
-    await waitFor(() => expect(kaiSays('What do you want to learn first? ✏️')).toBeOnTheScreen());
-    await send('no');
-    await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
-    expect(mockApi.saveChat).toHaveBeenLastCalledWith({ name: 'Maya', occupation: 'Nurse' }); // "no" skipped the second one
-  });
+  // Round 2: "the server cannot ask: Kai asks its two own questions" is replaced by the test with three questions
+  // (job, goal, what first) in onboarding-round2.test.tsx: the goal question is now always asked.
 });
 
 describe('the translation switch', () => {
@@ -280,14 +271,7 @@ describe('small rules', () => {
     expect(optionLabel({ text: 'Talking in meetings' }, true)).toBe('Talking in meetings');
   });
 
-  test('Kai’s own questions: the job first, then what first, then enough', () => {
-    expect(nextBuiltIn([], [])).toBe('askJob');
-    expect(nextBuiltIn([{ from: 'kai', text: 'q' }, { from: 'user', text: 'a' }], ['askJob'])).toBe('askFirst');
-    expect(nextBuiltIn([{ from: 'kai', text: 'q' }, { from: 'user', text: 'a' }], [])).toBe('askFirst'); // the server asked the first one
-    expect(nextBuiltIn([], ['askJob', 'askFirst'])).toBeNull();
-    expect(withBuiltInAnswer({}, 'askJob', ' Nurse ')).toEqual({ occupation: 'Nurse' });
-    expect(withBuiltInAnswer({ occupation: 'Nurse' }, 'askFirst', 'no')).toEqual({ occupation: 'Nurse' });
-  });
+  // Round 2: "Kai’s own questions: the job first, then what first, then enough" is replaced in onboarding-round2.test.tsx.
 
   test('only what the learner said is saved', () => {
     expect(chatBody('Maya', {})).toEqual({ name: 'Maya' });

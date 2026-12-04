@@ -1,0 +1,54 @@
+# Kai notices that the new words are too easy (round 2, docs/v2/round-2.md 7). After 20 swipes on new words with 8 or
+# more Too easy, "All cards done" shows "Kai has something to say" and the Kai button on Decks has a dot. Step 1: Kai
+# asks; "Yes, too easy": Kai watches the next 20 words. Step 2: still easy, the plan is changed and Kai tells with the
+# "What changed" card and "Show my plan". Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: kai-notice
+- runFlow: ../subflows/finish-onboarding.yaml
+- runFlow:
+    file: ../subflows/continue-until-notice.yaml
+    env: { ANSWER: "Too easy" }
+- assertVisible: "Kai has something to say"
+# The dot on the Kai button in Decks
+- tapOn: "Decks"
+- assertVisible:
+    id: "kai-dot"
+- tapOn: "Review"
+# Step 1: Kai asks, nothing changes yet
+- tapOn: "Kai has something to say"
+- extendedWaitUntil:
+    visible: ".*I feel these words are .*easy.* for you.*"
+    timeout: 30000
+- assertVisible: "No, they’re fine"
+- tapOn: "Yes, too easy"
+- extendedWaitUntil:
+    visible: ".*I’ll watch your next .*20.* words.*"
+    timeout: 30000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 15000
+- assertNotVisible: "Kai has something to say"
+# Step 2: the next 20 new words are still easy
+- runFlow:
+    file: ../subflows/continue-until-notice.yaml
+    env: { ANSWER: "Too easy" }
+- tapOn: "Kai has something to say"
+- extendedWaitUntil:
+    visible: ".*still .*easy.*, so I changed your decks.*"
+    timeout: 60000
+- assertVisible:
+    id: "plan-change-card"
+- tapOn: "Show my plan"
+- extendedWaitUntil:
+    visible: "Your next [0-9,]+ words"
+    timeout: 20000
+- assertNotVisible:
+    id: "kai-dot"
+- stopRecording

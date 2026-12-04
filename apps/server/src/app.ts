@@ -24,6 +24,7 @@ import type { ReviewStore } from './review/store.js';
 import type { TodayEvent } from './review/summary.js';
 import { deckRoutes, type Deck } from './routes/decks.js';
 import { pictureRoutes } from './routes/pictures.js';
+import type { PictureLibrary } from './plan/deck-picture.js';
 import { kaiRoutes } from './routes/kai.js';
 import type { WordPictureJobs } from './decks/word-pictures.js';
 import { kaiChatRoutes } from './routes/kai-chat.js';
@@ -50,6 +51,8 @@ import { profileRoutes } from './profile/routes.js';
 import type { AccountStore } from './profile/account.js';
 import type { ProfileViewStore } from './profile/store.js';
 import { kaiOnboardingRoutes, type OnboardingKaiDeps } from './kai/onboarding-routes.js';
+import type { KaiNotices } from './kai/notice.js';
+import { kaiNoticeRoutes } from './kai/notice-routes.js';
 
 export type UsersStore = {
   upsert(id: string, isGuest: boolean): Promise<{ id: string; isGuest: boolean; createdAt: Date }>;
@@ -60,7 +63,7 @@ export type ProfilesStore = {
   // The answers from the onboarding chat. Only the fields that are set are saved. false = no profile yet.
   setChat(userId: string, answers: ChatAnswers): Promise<boolean>;
 };
-export type ChatAnswers = { name?: string; chatLanguage?: 'native' | 'target'; occupation?: string; targetDate?: string | null; targetNote?: string | null; firstWords?: string | null };
+export type ChatAnswers = { name?: string; chatLanguage?: 'native' | 'target'; occupation?: string; targetDate?: string | null; targetNote?: string | null; firstWords?: string | null; goalAnswer?: string | null }; // goalAnswer: `goal` of PUT /v1/profile/chat (the profile's own `goal` is the goal picked before the chat)
 export type DecksStore = {
   create(userId: string, deck: Pick<Deck, 'topic' | 'title' | 'reason' | 'cefr'> & { titleTranslation?: string | null }): Promise<Deck>; // a deck of 10 (onboarding)
   get(userId: string, id: string): Promise<Deck | null>; // null also for another user's deck
@@ -96,6 +99,9 @@ export type CardsStore = {
   check?: ReviewStore['check'];
   markChecked?: ReviewStore['markChecked'];
   addNew?: ReviewStore['addNew'];
+  startNext?: ReviewStore['startNext'];
+  practiceState?: ReviewStore['practiceState'];
+  practice?: ReviewStore['practice'];
   widgetCardOpen?: ReviewStore['widgetCardOpen'];
   closeWidgetCard?: ReviewStore['closeWidgetCard'];
   // What the learner did with this card today, for the "is it in today's round" check. Stores without history leave both out.
@@ -116,9 +122,12 @@ export type CardsStore = {
   widgetWords?(userId: string): Promise<{ id: string; word: string; translation: string; createdAt: Date; example: string; imageUrl?: string | null }[]>; // the hard words, for the widget plan. imageUrl: the stored picture path
   languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string; chatLanguage?: string | null }>; // chatLanguage: 'native' | 'target', the language Kai speaks in chats
   remove?(userId: string, id: string): Promise<boolean>; // false = no such card for this user (or already removed)
+  // Round 2: the example sentences Kai already gave for this card (oldest first), and keeping new ones. Stores without them (some tests) leave both out.
+  examples?(cardId: string): Promise<string[]>;
+  addExamples?(cardId: string, examples: string[]): Promise<void>;
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; profileView?: ProfileViewStore; account?: AccountStore } & OnboardingKaiDeps;
+export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; profileView?: ProfileViewStore; account?: AccountStore; deckPictures?: PictureLibrary } & OnboardingKaiDeps;
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {
@@ -136,7 +145,7 @@ export function createApp(deps?: AppDeps) {
     }),
   );
   app.route('/health', health);
-  app.route('/pictures', pictureRoutes(deps?.pictures));
+  app.route('/pictures', pictureRoutes(deps?.pictures, deps?.deckPictures));
   app.route('/voices', voiceRoutes(deps?.voices));
   app.use('/v1/*', requireUser(deps));
   app.route('/v1', meRoutes(deps?.users));
@@ -155,6 +164,7 @@ export function createApp(deps?: AppDeps) {
   app.route('/v1', profileRoutes(deps ?? {}));
   // The onboarding chat reads the learner the plan will be made for (stream E).
   app.route('/v1', kaiOnboardingRoutes({ ...(deps ?? {}), onboardingLearner: deps?.onboardingLearner ?? (deps?.learnerPlan ? (userId) => deps.learnerPlan!.learner(userId) : undefined) }));
+  app.route('/v1', kaiNoticeRoutes(deps ?? {}));
   app.openAPIRegistry.registerComponent('securitySchemes', 'bearer', { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' });
   app.doc31('/openapi.json', { openapi: '3.1.0', info: { title: 'Lockwords API', version: '1' } });
   return app;

@@ -206,6 +206,39 @@ describe('quick checks', () => {
     expect(screen.getByText('1 word left')).toBeOnTheScreen();
   });
 
+  // Round 2 (docs/v2/round-2.md, part 6): a next round tests the words of the round before.
+  test('a practice check looks like every quick check', async () => {
+    setRound([{ ...asCheck(gap), practice: true }, asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    expect(screen.getByText('FILL THE GAP')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'follow up' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
+    expect(screen.queryByText(/practice/i)).toBeNull();
+  });
+
+  test('a skipped practice check just leaves: its word does not come back as a card', async () => {
+    setRound([{ ...asCheck(gap), practice: true }, asCard(card(2, 'the bill'))]);
+    mockApi.answerCheck.mockResolvedValue({ stage: 2 });
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await next('the bill');
+    expect(screen.queryByLabelText('follow up')).toBeNull();
+    expect(getRound().items.filter((i) => i.kind === 'card')).toHaveLength(1);
+    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', null));
+  });
+
+  test('an answered practice check goes on like every check, and Undo takes it back', async () => {
+    setRound([{ ...asCheck(gap), practice: true }, asCard(card(2, 'the bill'))]);
+    mockApi.undoSwipe.mockResolvedValue(undefined as never);
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await next('the bill');
+    expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await next('FILL THE GAP');
+  });
+
   test('Undo takes back a quick-check answer: the same check again, nothing marked', async () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     mockApi.undoSwipe.mockResolvedValue(undefined as never);

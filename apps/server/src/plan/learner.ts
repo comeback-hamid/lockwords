@@ -11,6 +11,7 @@ export type Learner = Pick<Profile, 'learningLanguage' | 'nativeLanguage' | 'lev
   targetDate: string | null;
   targetNote: string | null;
   firstWords: string | null;
+  goalAnswer?: string | null; // round 2: what they want to reach in the next 3 to 6 months, in their words. Not set by app builds before round 2.
 };
 
 const EXAM: Record<string, string> = { ielts: 'IELTS', toefl: 'TOEFL', gre: 'GRE', cambridge: 'Cambridge exam' };

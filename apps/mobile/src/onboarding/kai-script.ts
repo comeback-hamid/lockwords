@@ -15,6 +15,7 @@ export const openingLines = (language: string) => ['Hi! I’m Kai 👋', `I’ll
 export const LINES = {
   niceToMeet: 'Nice to meet you, **{name}**! 🌱',
   askJob: 'What do you **do**? Your job, or what you study 💼',
+  askGoal: 'What do you want to reach in the next **3 to 6 months**? 🎯',
   askFirst: 'What do you want to learn **first**? ✏️',
   makingPlan: 'Perfect. I’m making your **plan** now… ✨',
   planReady: 'Done, **{name}**! 🎉 I designed a plan for you.',
@@ -31,6 +32,23 @@ export const LINES = {
   replyExample: 'Show me an example',
   replySkip: 'Skip this word',
   replyNext: 'Next card',
+  // Kai notices that the new words are too easy or too hard (GET /v1/kai/notice sends these lines ready to show; the
+  // server test "the app's built-in English lines are the same as the server's" keeps this copy in step).
+  noticeEasyAsk: 'I feel these words are **easy** for you. Is that right?',
+  noticeHardAsk: 'I feel these words are **hard** for you. Is that right?',
+  noticeEasyYes: 'Yes, too easy',
+  noticeHardYes: 'Yes, too hard',
+  noticeNo: 'No, they’re fine',
+  noticeEasyWatch: 'OK. I’ll watch your next **20** words. If they are still easy, I’ll change your decks to match your level.',
+  noticeHardWatch: 'OK. I’ll watch your next **20** words. If they are still hard, I’ll change your decks to match your level.',
+  noticeKeep: 'OK, we keep going.',
+  noticeEasyChanged: 'Your new words were still **easy**, so I changed your decks to match your level ✅',
+  noticeHardChanged: 'Your new words were still **hard**, so I changed your decks to match your level ✅',
+  noticeChangedAdded: 'New deck: {title}',
+  noticeChangedHarder: 'Decks one step harder: **{count}**',
+  noticeChangedEasier: 'Decks that are easier now: **{count}**',
+  noticeChangedOther: 'Decks with other words: **{count}**',
+  noticeChangedRemoved: 'Removed: {title}',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

@@ -16,7 +16,7 @@ const Reply = z
     done: z.boolean(),
     lines: z.array(Line),
     options: z.array(Line).optional(),
-    answers: z.object({ occupation: z.string().optional(), targetDate: z.string().optional(), targetNote: z.string().optional(), firstWords: z.string().optional() }),
+    answers: z.object({ occupation: z.string().optional(), goal: z.string().optional(), targetDate: z.string().optional(), targetNote: z.string().optional(), firstWords: z.string().optional() }),
   })
   .openapi('KaiOnboardingReply');
 

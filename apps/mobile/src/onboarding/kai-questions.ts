@@ -1,4 +1,8 @@
-import type { KaiOnboardingReply, KaiOnboardingTurn } from '@/api/client';
+import type { KaiOnboardingReply, KaiOnboardingTurn, Plan } from '@/api/client';
+import { hasLanguage } from '@/i18n';
+import { languageCode } from '@/i18n/app-language';
+
+import type { LanguageChoice } from './store';
 
 // Small rules of Kai's questions in the onboarding chat that are not screen code.
 export type Answers = KaiOnboardingReply['answers'];
@@ -12,13 +16,31 @@ export const isSkip = (text: string) => SKIP.test(text.trim());
 // language they learn (docs/product.md 7.6). One line, never both.
 export const optionLabel = (o: Option, translationOn: boolean) => (translationOn && o.translation ? o.translation : o.text);
 
-// The server could not answer (no connection, the model is down): Kai asks its two built-in questions, so the chat
-// never stops. `asked` holds the built-in questions already asked, in order.
-export type BuiltIn = 'askJob' | 'askFirst';
-const FIELD: Record<BuiltIn, 'occupation' | 'firstWords'> = { askJob: 'occupation', askFirst: 'firstWords' };
+// The language of the chat's own fixed texts (buttons, the hint under the options, "Making your plan" and its steps,
+// the plan box and the plan pop-up): the learner's own language while the translation switch is on, the language
+// they learn while it is off (docs/v2/round-2.md part 1: one line, never two). A language we have no texts for is English.
+export function chatTextLanguage(translationOn: boolean, speaks: LanguageChoice | null, learning: LanguageChoice | null): string {
+  const picked = translationOn ? speaks : learning;
+  const code = languageCode(picked ? (picked.code ?? picked.name) : null);
+  return code !== null && hasLanguage(code) ? code : 'en';
+}
+
+// The plan with one line per text, by the switch: each deck has one name (its translation while the switch is on, when
+// it has one) and the sentence is the one in that language. `sentenceIn` comes from servers since round 2.
+export function planInOneLanguage(plan: Plan, translationOn: boolean): Plan {
+  const sentence = plan.sentenceIn ? (translationOn && plan.sentenceIn.own ? plan.sentenceIn.own : plan.sentenceIn.learning) : plan.sentence;
+  return { ...plan, sentence, decks: plan.decks.map((d) => ({ ...d, title: translationOn && d.titleTranslation?.trim() ? d.titleTranslation : d.title, titleTranslation: null })) };
+}
+
+// The server could not answer (no connection, the model is down): Kai asks its built-in questions, so the chat
+// never stops: the job, the goal (always asked, round 2), what first. `asked` holds the built-in questions already
+// asked, in order. The server's second question is always the goal question, so two answers mean it was asked.
+export type BuiltIn = 'askJob' | 'askGoal' | 'askFirst';
+const FIELD: Record<BuiltIn, 'occupation' | 'goal' | 'firstWords'> = { askJob: 'occupation', askGoal: 'goal', askFirst: 'firstWords' };
 export function nextBuiltIn(turns: KaiOnboardingTurn[], asked: BuiltIn[]): BuiltIn | null {
   const answered = turns.filter((t) => t.from === 'user').length;
   if (answered === 0 && !asked.includes('askJob')) return 'askJob';
+  if (answered < 2 && !asked.includes('askGoal')) return 'askGoal';
   if (!asked.includes('askFirst') && answered < 4) return 'askFirst';
   return null; // enough: make the plan
 }
@@ -29,7 +51,7 @@ export function withBuiltInAnswer(answers: Answers, question: BuiltIn, text: str
 
 // What goes to PUT /v1/profile/chat: only what the learner really said. No date = the field is left out.
 export function chatBody(name: string, a: Answers) {
-  return { ...(name ? { name } : {}), ...(a.occupation ? { occupation: a.occupation } : {}), ...(a.targetDate ? { targetDate: a.targetDate } : {}), ...(a.targetNote ? { targetNote: a.targetNote } : {}), ...(a.firstWords ? { firstWords: a.firstWords } : {}) };
+  return { ...(name ? { name } : {}), ...(a.occupation ? { occupation: a.occupation } : {}), ...(a.goal ? { goal: a.goal } : {}), ...(a.targetDate ? { targetDate: a.targetDate } : {}), ...(a.targetNote ? { targetNote: a.targetNote } : {}), ...(a.firstWords ? { firstWords: a.firstWords } : {}) };
 }
 
 // The plan is being made: read its status every second. Ends with the last status, or `failed` after too long

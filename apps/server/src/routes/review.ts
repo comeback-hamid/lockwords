@@ -2,8 +2,10 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
+import type { KaiNotices } from '../kai/notice.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
+import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
@@ -128,7 +130,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -146,6 +148,16 @@ export function reviewRoutes(deps: Deps) {
     return { learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? ('target' as const) : ('native' as const) };
   };
   // One translation per line, or none at all (the app shows a translation under its own line).
+  // Round 2: the examples Kai must not give again for this card (its own example first, then every one given before),
+  // and keeping the ones of a new answer. A failed read or save never costs the learner Kai's answer.
+  const notAgain = async (card: { id: string; example: string }) => {
+    const given = (await deps.cards?.examples?.(card.id).catch(() => [])) ?? [];
+    return [...(card.example.trim() ? [card.example] : []), ...given];
+  };
+  const keepExamples = async (cardId: string, answer: { lines: string[]; examples?: string[] | null }) => {
+    const examples = namedExamples(answer);
+    if (examples.length) await deps.cards?.addExamples?.(cardId, examples).catch(() => {});
+  };
   const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
   return app
     .openapi(getReview, async (c) => {
@@ -153,7 +165,7 @@ export function reviewRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const today = reviewDay(now, c.req.header('X-Time-Zone'));
       const { deckId, first } = c.req.valid('query');
-      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
+      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, canContinue: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
       // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
       // A spare word whose card was never made is tried again. The round waits for neither.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
@@ -194,6 +206,8 @@ export function reviewRoutes(deps: Deps) {
       if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
+      // A swipe on a new word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
+      if (card.stage === 0) void deps.kaiNotices?.check(userId).catch(() => {});
       return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {
@@ -223,7 +237,19 @@ export function reviewRoutes(deps: Deps) {
       if (!card) return c.json({ error: 'not_found' as const }, 404);
       try {
         const languages = await spokenBy(userId);
-        const result = UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence: c.req.valid('json').sentence, ...languages }));
+        // An example in Kai's feedback is always new (round 2): never the card's own, never one given before.
+        const avoid = await notAgain(card);
+        const { sentence } = c.req.valid('json');
+        // A typed ask for an example ("another example") is a request, not a try at a sentence: it is never judged.
+        // Kai gives a new example, like the tap option, and the word stays where it is.
+        const asker = deps.wordAsker;
+        if (asker && asksForExample(sentence, card.word)) {
+          const told = await askNew(async () => AskSchema.parse(await asker.ask({ word: card.word, translation: card.translation, question: sentence, ...languages, avoid })), avoid);
+          await keepExamples(card.id, told);
+          return c.json({ good: false, lines: told.lines, ...translated(told), followUp: null, movedUp: false, stage: card.stage }, 200);
+        }
+        const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence, ...languages, avoid })), avoid);
+        await keepExamples(card.id, result);
         const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);
         // A good sentence counts like a Got it swipe.
@@ -263,7 +289,9 @@ export function reviewRoutes(deps: Deps) {
       try {
         const { question, sentence } = c.req.valid('json');
         const languages = await spokenBy(userId);
-        const result = AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages }));
+        const avoid = await notAgain(card);
+        const result = await askNew(async () => AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages, avoid })), avoid);
+        await keepExamples(card.id, result);
         return c.json({ lines: result.lines, ...translated(result) }, 200);
       } catch {
         return c.json({ error: 'ask_failed' as const }, 502);

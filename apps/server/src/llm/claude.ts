@@ -22,16 +22,19 @@ const DECK_TIMEOUT_MS = 90_000; // Sonnet takes 14–20 s for 10 cards (vocab-en
 type Fetch = typeof fetch;
 
 // One model call that must answer with JSON matching `schema`.
-function asker(apiKey: string, fetchFn: Fetch) {
+// `long`: for an answer that grows with our own text (Kai's script). No thinking and a large limit, so the answer is
+// never cut in the middle; a cut answer is an error and not half a JSON.
+function asker(apiKey: string, fetchFn: Fetch, long = false) {
   return async function ask<T extends z.ZodType>(prompt: string, schema: T): Promise<z.infer<T>> {
     const res = await fetchFn('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2000, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: long ? 16000 : 2000, ...(long ? { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } } : {}), messages: [{ role: 'user', content: prompt }] }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`model answered ${res.status}`);
-    const body = (await res.json()) as { content?: { type: string; text?: string }[] };
+    const body = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
+    if (body.stop_reason === 'max_tokens') throw new Error('model answer was cut off');
     const text = body.content?.find((c) => c.type === 'text')?.text ?? '';
     const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1); // the model may wrap the JSON in words or a code block
     return schema.parse(JSON.parse(json));
@@ -109,12 +112,16 @@ type Spoken = { learningLanguage: string; nativeLanguage: string; chat?: 'native
 const spoken = (i: Spoken) => (i.chat === 'target' ? i.learningLanguage : i.nativeLanguage);
 const alsoTranslated = (i: Spoken) => (i.chat === 'target' ? `\nAlso give "translations": the same lines in ${i.nativeLanguage}, one per line, in the same order (same emoji, same **bold** words).` : '');
 
+// Round 2: an example Kai gives is always new. The model sees what it must not repeat and names the examples it gives.
+const newExamples = (i: Spoken & { avoid?: string[] }) =>
+  `\nExample sentences: every example sentence you give must be new. ${i.avoid?.length ? `Never give one of these again, and not the same sentence with a word or two changed (use another situation and other words):\n${i.avoid.map((e) => `- ${e.replaceAll('*', '')}`).join('\n')}` : 'Make it your own.'}\nAlso give "examples": every full example sentence in ${i.learningLanguage} that your lines contain, as plain text (no ** and no emoji), in order. An empty list when your lines have none.`;
+
 export function claudeUseItJudge(apiKey: string, fetchFn: Fetch = fetch): UseItJudge {
   const ask = asker(apiKey, fetchFn);
   return {
     check: (i) =>
       ask(
-        `A learner who speaks ${i.nativeLanguage} is learning ${i.learningLanguage}. They wrote one sentence to practice the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it kindly. "good" is true when the word is used correctly and the sentence can be understood (small mistakes are fine).\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 4 very short lines, each starting with one emoji, key words in **bold**. If good: praise, then one tip or a more natural way to say it. If not: say what is wrong and how to fix it.\nIf good, also give "followUp": one very short question (at most 6 words, in ${spoken(i)}) the learner might ask next about this word or your tip, like "Why “le”?". Otherwise null.${alsoTranslated(i)}\nAnswer with JSON only: {"good": boolean, "lines": string[], "followUp": string | null${i.chat === 'target' ? ', "translations": string[]' : ''}}`,
+        `A learner who speaks ${i.nativeLanguage} is learning ${i.learningLanguage}. They wrote one sentence to practice the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it kindly. "good" is true when the word is used correctly and the sentence can be understood (small mistakes are fine).\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 4 very short lines, each starting with one emoji, key words in **bold**. If good: praise, then one tip or a more natural way to say it. If not: say what is wrong and how to fix it. If the text is not a try at a sentence but a request (for an example, for help, for the meaning), in any language: do not judge it and do not call it wrong. "good" is false; give what they asked for (a request for an example gets one new example sentence with the word) and invite them to write their own sentence.\nIf good, also give "followUp": one very short question (at most 6 words, in ${spoken(i)}) the learner might ask next about this word or your tip, like "Why “le”?". Otherwise null.${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"good": boolean, "lines": string[], "followUp": string | null${i.chat === 'target' ? ', "translations": string[]' : ''}, "examples": string[]}`,
         UseItSchema,
       ),
   };
@@ -129,10 +136,10 @@ export function claudeDeckPlanner(apiKey: string, fetchFn: Fetch = fetch): DeckP
 // Kai's onboarding script in another language. One call per language, ever (the route keeps the result).
 const ScriptAnswer = zod.object({ lines: zod.record(zod.string(), zod.string()) });
 export function claudeScriptTranslator(apiKey: string, fetchFn: Fetch = fetch): ScriptTranslator {
-  const ask = asker(apiKey, fetchFn);
+  const ask = asker(apiKey, fetchFn, true);
   return {
     translate: async (language, english) => {
-      const first = (await ask(`Translate these short lines of a friendly language-learning app into ${language}. They are said by Kai, a small friendly character, to a learner. Keep them short, warm and natural, as a native speaker would write them.\nRules: keep every key exactly as it is. Keep every emoji. Keep {name} and {language} exactly as written (they are filled in later). Keep the ** marks around the same words (bold). Keys that start with "idea:" are short topic names for a word list.\n${JSON.stringify(english)}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`, ScriptAnswer)).lines;
+      const first = (await ask(`Translate these short lines of a friendly language-learning app into ${language}. They are said by Kai, a small friendly character, to a learner. Keep them short, warm and natural, as a native speaker would write them.\nRules: keep every key exactly as it is. Keep every emoji. Keep every place holder in { } (like {name}, {language}, {word}, {count}) exactly as written: they are filled in later. Keep the ** marks around the same words (bold). Keys that start with "idea:" are short topic names for a word list.\n${JSON.stringify(english)}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`, ScriptAnswer)).lines;
       // The model sometimes drops the ** marks or a place holder of a line (seen with Persian, 2026-12-02). The route
       // refuses a script with one such line, so those lines are asked for once more, alone. A failed second call
       // keeps the first answer.
@@ -141,7 +148,7 @@ export function claudeScriptTranslator(apiKey: string, fetchFn: Fetch = fetch): 
       try {
         const again = (
           await ask(
-            `Translate these short lines into ${language} again. Your last translation lost marks. Each line MUST keep exactly the same {name} / {language} place holders and exactly the same number of ** marks as the English line: put ** ** around the translated word or words that carry the same meaning as the bold English words. Keep every emoji and every key.\n${JSON.stringify(Object.fromEntries(lost.map((key) => [key, english[key]])))}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`,
+            `Translate these short lines into ${language} again. Your last translation lost marks. Each line MUST keep exactly the same place holders in { } and exactly the same number of ** marks as the English line: put ** ** around the translated word or words that carry the same meaning as the bold English words. Keep every emoji and every key.\n${JSON.stringify(Object.fromEntries(lost.map((key) => [key, english[key]])))}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`,
             ScriptAnswer,
           )
         ).lines;
@@ -159,7 +166,7 @@ export function claudeWordAsker(apiKey: string, fetchFn: Fetch = fetch): WordAsk
   return {
     ask: (i) =>
       ask(
-        `A learner who speaks ${i.nativeLanguage} is learning ${i.learningLanguage}. They practice the word "${i.word}" (${i.translation}).${i.sentence ? `\nThey wrote: "${i.sentence}"` : ''}\nThey ask: "${i.question}"\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 3 very short lines, key words in **bold**, an example in ${i.learningLanguage} when it helps. Only help with language learning; if the question is about something else, say so kindly in one line.${alsoTranslated(i)}\nAnswer with JSON only: {"lines": string[]${i.chat === 'target' ? ', "translations": string[]' : ''}}`,
+        `A learner who speaks ${i.nativeLanguage} is learning ${i.learningLanguage}. They practice the word "${i.word}" (${i.translation}).${i.sentence ? `\nThey wrote: "${i.sentence}"` : ''}\nThey ask: "${i.question}"\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 3 very short lines, key words in **bold**, an example in ${i.learningLanguage} when it helps. Only help with language learning; if the question is about something else, say so kindly in one line.${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"lines": string[]${i.chat === 'target' ? ', "translations": string[]' : ''}, "examples": string[]}`,
         AskSchema,
       ),
   };

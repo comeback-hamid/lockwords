@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uniqueIndex, uuid, bigserial } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
@@ -36,6 +36,7 @@ export const profiles = pgTable('profiles', {
   targetDate: text('target_date'), // ISO date
   targetNote: text('target_note'),
   firstWords: text('first_words'),
+  goalAnswer: text('goal_answer'), // round 2: what they want to reach in the next 3 to 6 months, in their words (`goal` above is the goal picked before the chat)
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -57,6 +58,11 @@ export const decks = pgTable('decks', {
   // Pictures that failed are drawn again, a few times (src/plan/pictures.ts): how many runs were started, and when the last one was.
   picturesTries: integer('pictures_tries').notNull().default(0),
   picturesTriedAt: timestamp('pictures_tried_at', { withTimezone: true }),
+  // The deck's own picture (src/plan/own-pictures.ts): drawn for a deck that is only this learner's, kept in card_pictures.
+  // null = none (yet): the deck shows a picture of the library (src/plan/deck-picture.ts). Tries are counted like above.
+  pictureId: uuid('picture_id'),
+  pictureTries: integer('picture_tries').notNull().default(0),
+  pictureTriedAt: timestamp('picture_tried_at', { withTimezone: true }),
   // V2 plan (src/plan/). planState: null = not a deck of the plan's template (an own deck or single words).
   // A plan deck keeps status 'proposed' until it is prepared, so V1 readers (the round, the lists) skip it.
   planState: text('plan_state'), // 'skeleton' | 'preparing' | 'ready'
@@ -141,7 +147,7 @@ export const widgetPlans = pgTable('widget_plans', {
   userId: uuid('user_id')
     .primaryKey()
     .references(() => users.id),
-  slots: jsonb('slots').$type<{ at: string; end: string; cardId: string; newLap?: true }[]>().notNull(),
+  slots: jsonb('slots').$type<{ at: string; end: string; cardId: string; newLap?: true; night?: true }[]>().notNull(),
   looks: jsonb('looks').$type<Record<string, number>>().notNull(),
   countedUntil: timestamp('counted_until', { withTimezone: true }).notNull(),
 });
@@ -190,6 +196,9 @@ export const kaiMessages = pgTable(
     options: text('options').array().notNull().default([]),
     opening: boolean('opening').notNull().default(false), // part of a turn where Kai spoke first
     position: integer('position').notNull().default(0), // order inside one turn (same created_at)
+    // The order the rows were saved in, for the whole table. The chat is read by time, then by this: two turns can have
+    // the same time (the same millisecond, or a clock that stands still in a test), and `position` starts at 0 in each turn.
+    seq: bigserial('seq', { mode: 'number' }).notNull(),
     deckIds: uuid('deck_ids').array().notNull().default([]), // deck ideas shown under this line (1 or 3), in order
     picturesDeckId: uuid('pictures_deck_id'), // set on Kai's "the pictures are ready" line, so Kai says it once per deck
     readyDeckId: uuid('ready_deck_id'), // set on Kai's "your deck is ready" line, so Kai says it once per deck
@@ -307,6 +316,45 @@ export const reviewDays = pgTable(
     // newest swipe (an answer that moved nothing has no history row). null = none, or it was taken back.
     lastCheckCardId: uuid('last_check_card_id'),
     lastCheckAt: timestamp('last_check_at', { withTimezone: true }),
+    lastCheckId: uuid('last_check_id'), // which check that was (round 2: a word has two, and Undo hands the same one back)
+    // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
+    // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
+    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip'>>>>().notNull().default({}),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );
+
+// Round 2 (docs/v2/round-2.md 7, src/kai/notice*.ts): Kai notices that the new words are too easy or too hard.
+// One row per thing Kai says: step 1 asks, step 2 tells what changed. A learner has at most one row that is not closed.
+export const kaiNotices = pgTable(
+  'kai_notices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    kind: text('kind').notNull(), // 'easy' | 'hard'
+    step: integer('step').notNull(), // 1 | 2
+    // step 1: 'open' (Kai asks) → 'watching' (the learner said yes; the next 20 words are counted) → 'closed'
+    // step 2: 'changing' (the plan change runs) → 'ready' (Kai tells) → 'closed'
+    state: text('state').notNull(),
+    countFrom: timestamp('count_from', { withTimezone: true }).notNull(), // swipes on new words are counted from here
+    quietUntil: timestamp('quiet_until', { withTimezone: true }), // Kai does not ask before this (7 days after a no or a change)
+    planChangeId: uuid('plan_change_id'), // step 2: the change it started (plan_changes)
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('kai_notices_user_time').on(t.userId, t.createdAt), uniqueIndex('kai_notices_one_live').on(t.userId).where(sql`${t.state} <> 'closed'`)],
+);
+
+// Round 2: every example sentence Kai gave for a card in Make a sentence and in questions about the word. Kai never
+// gives the same one twice, in this chat or a later one (src/llm/examples.ts).
+export const cardExamples = pgTable('card_examples', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  cardId: uuid('card_id')
+    .notNull()
+    .references(() => cards.id, { onDelete: 'cascade' }), // a card that is really deleted (delete account, a plan change) takes its rows with it
+  example: text('example').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('card_examples_card').on(t.cardId)]);

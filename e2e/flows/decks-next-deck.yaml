@@ -1,6 +1,6 @@
 # The next deck starts by itself (docs/product.md 7.2 Review home): when the deck in use has no new word left, the
-# next deck of the plan gives today's new words. The first deck has 20 words: 10 in the first round, then "Learn 5
-# more words" twice; the third time the words come from "Meeting and greeting people". Local stack, stand-in AI.
+# next deck of the plan gives today's new words. The first deck has 20 words: 10 in the first round, then "Continue"
+# twice; the third time the words come from "Meeting and greeting people". Local stack, stand-in AI.
 appId: com.dailydoses.lockwords
 tags:
   - decks
@@ -10,13 +10,25 @@ tags:
     clearKeychain: true
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Learn 5 more words"
-- runFlow: ../subflows/five-got-it.yaml
-- tapOn: "Learn 5 more words"
-- runFlow: ../subflows/five-got-it.yaml
-- tapOn: "Learn 5 more words"
-- extendedWaitUntil:
-    visible: "Meeting and greeting people"
-    timeout: 20000
-- assertVisible: "5 words left"
+# Each Continue round: practice checks (skipped) and 5 new words (Got it)
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- tapOn: "Continue"
+- repeat:
+    times: 15
+    while:
+      notVisible: "Meeting and greeting people"
+    commands:
+      - runFlow:
+          when:
+            visible: "QUICK CHECK"
+          commands:
+            - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: "Meeting and greeting people"
 - stopRecording

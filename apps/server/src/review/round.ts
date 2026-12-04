@@ -26,19 +26,19 @@ export function pickNew<T>(decks: { ready: boolean; plan: boolean; cards: T[] }[
 }
 
 export type Check = { id: string; cardId: string; type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
-export type Item<C> = { kind: 'card'; card: C } | { kind: 'check'; card: C; check: Check };
+export type Item<C> = { kind: 'card'; card: C } | { kind: 'check'; card: C; check: Check; practice?: true }; // practice: a check of a next round ("Continue")
 type RoundCard = { id: string; stage: number; lastKind?: string | null };
 
 // Decided (B2, 2026-12-02): pick the meaning while the word is young (stage 1 and 2), fill the gap from stage 3.
 export const checkType = (stage: number): Check['type'] => (stage >= 3 ? 'gap' : 'meaning');
 const pick = (checks: Check[] | undefined, type: Check['type']) => checks?.find((c) => c.type === type) ?? checks?.[0];
 
-const EVERY = 5; // at most 1 check in every 5 items
+const EVERY = 3; // at most 1 check in every 3 items (round 2, 2026-12-03; it was 5)
 // Only a word whose last review was a Got it swipe can come as a check: after a check answer, a Hard or a sentence
 // the learner sees the card again first.
 const GOT_IT = ['got_it', 'easy'];
 
-// A normal round. A check takes the place of its card, and needs 4 other items before it since the start of the
+// A normal round. A check takes the place of its card, and needs 2 other items before it since the start of the
 // round or the last check. `checkedToday`: words whose check was answered or skipped today; they come as cards.
 export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>): Item<C>[] {
   let since = 0;
@@ -76,4 +76,61 @@ export function firstRound<C extends { id: string; known?: boolean }>(seen: C[],
     if (check && !checkedToday.has(check.card.id) && room-- > 0) items.push(check);
   }
   return items;
+}
+
+// ---- "Continue": a next round, and practice on the same day (docs/v2/round-2.md 6) ----
+export const NEXT_NEW = 5; // new words in a next round
+const PRACTICE_RUN = 2; // about 2 practice checks, then a new word
+const TYPES: Check['type'][] = ['meaning', 'gap'];
+// The checks a word had today, by type. `first`: in the normal round (answered or skipped). `right`, `wrong`, `skip`:
+// as practice in a next round.
+export type Practiced = Record<string, Partial<Record<Check['type'], 'first' | 'right' | 'wrong' | 'skip'>>>;
+// A next round as it is kept for the day: its items in order. `checkId` = a practice check; without it a new word.
+export type NextItem = { cardId: string; checkId?: string; type?: Check['type'] };
+export type NextRound = { n: number; items: NextItem[] }; // n: 2 for the first "Continue" of the day, then 3, …
+
+const HARD_KINDS = ['hard', 'check_wrong'];
+// The check a word can be practiced with now: a type it did not have today, the type of its stage first.
+// None when it had both, when it has no check, or when its practice was skipped today (it then left the rounds).
+function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}): Check | undefined {
+  if (!checks || Object.values(had).includes('skip')) return undefined;
+  const first = checkType(card.stage);
+  return [first, ...TYPES.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
+}
+
+// Practice of the round before: one check per word. Words whose last swipe or answer was Hard (or wrong) come first.
+export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced): { card: C; check: Check }[] {
+  const list = words.flatMap((card) => {
+    const check = practiceCheck(card, checks.get(card.id), practiced[card.id]);
+    return check ? [{ card, check }] : [];
+  });
+  const hard = (p: { card: C }) => HARD_KINDS.includes(p.card.lastKind ?? '');
+  return [...list.filter(hard), ...list.filter((p) => !hard(p))];
+}
+
+// The items of a next round, mixed: 2 practice checks, a new word, and so on. What is left of either comes last.
+export function nextItems<C extends RoundCard, N>(practice: { card: C; check: Check }[], fresh: N[]): Item<C | N>[] {
+  const items: Item<C | N>[] = [];
+  let p = 0, n = 0;
+  while (p < practice.length || n < fresh.length) {
+    for (let run = 0; run < PRACTICE_RUN && p < practice.length; run++, p++) items.push({ kind: 'check', card: practice[p]!.card, check: practice[p]!.check, practice: true });
+    if (n < fresh.length) items.push({ kind: 'card', card: fresh[n++]! });
+  }
+  return items;
+}
+
+// The new words of a next round: a spare word that took the place of a Too easy word first, then plan order.
+export function sparesFirst<T extends { id: string }>(pool: T[], spares: Set<string>, count: number): T[] {
+  return [...pool.filter((c) => spares.has(c.id)), ...pool.filter((c) => !spares.has(c.id))].slice(0, count);
+}
+
+// What is still to do of a kept next round: a practice check that has no answer (or skip) yet, and a new word that
+// is still new. `stillNew`: the round's words that were not swiped yet.
+export function leftOf(next: NextRound, practiced: Practiced, stillNew: Set<string>): NextItem[] {
+  return next.items.filter((i) => (i.checkId && i.type ? !['right', 'wrong', 'skip'].includes(practiced[i.cardId]?.[i.type] ?? '') : stillNew.has(i.cardId)));
+}
+
+// Will "Continue" have something: a new word waits, or a word of today can still be practiced.
+export function continueHas(d: { waiting: number; words: RoundCard[]; checks: Map<string, Check[]>; practiced: Practiced }): boolean {
+  return d.waiting > 0 || practiceOf(d.words, d.checks, d.practiced).length > 0;
 }

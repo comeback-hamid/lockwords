@@ -482,6 +482,13 @@
               "null"
             ],
             "maxLength": 300
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
           }
         }
       },
@@ -702,6 +709,9 @@
           "canLearnMore": {
             "type": "boolean"
           },
+          "canContinue": {
+            "type": "boolean"
+          },
           "cards": {
             "type": "array",
             "items": {
@@ -712,6 +722,7 @@
         "required": [
           "items",
           "canLearnMore",
+          "canContinue",
           "cards"
         ]
       },
@@ -749,6 +760,12 @@
               },
               "card": {
                 "$ref": "#/components/schemas/ReviewCard"
+              },
+              "practice": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               }
             },
             "required": [
@@ -1203,6 +1220,9 @@
           "fromDeckTitleTranslation": {
             "type": "string"
           },
+          "canContinue": {
+            "type": "boolean"
+          },
           "widgetCardOpen": {
             "type": "boolean"
           }
@@ -1210,6 +1230,7 @@
         "required": [
           "newCount",
           "dueCount",
+          "canContinue",
           "widgetCardOpen"
         ]
       },
@@ -2318,6 +2339,20 @@
           "sentence": {
             "type": "string"
           },
+          "sentenceIn": {
+            "type": "object",
+            "properties": {
+              "learning": {
+                "type": "string"
+              },
+              "own": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "learning"
+            ]
+          },
           "deckCount": {
             "type": "integer"
           },
@@ -2683,6 +2718,9 @@
               "occupation": {
                 "type": "string"
               },
+              "goal": {
+                "type": "string"
+              },
               "targetDate": {
                 "type": "string"
               },
@@ -2746,6 +2784,193 @@
         },
         "required": [
           "turns"
+        ]
+      },
+      "KaiNoticeNow": {
+        "type": "object",
+        "properties": {
+          "notice": {
+            "$ref": "#/components/schemas/KaiNotice"
+          }
+        },
+        "required": [
+          "notice"
+        ]
+      },
+      "KaiNotice": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "hard"
+            ]
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiNoticeLine"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "no"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "translation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "text"
+              ]
+            }
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changedTranslations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "planChanged": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "done"
+                ]
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "harder": {
+                "type": "integer"
+              },
+              "changed": {
+                "type": "integer"
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "state",
+              "added",
+              "harder",
+              "changed",
+              "removed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "step",
+          "lines"
+        ]
+      },
+      "KaiNoticeLine": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "KaiNoticeReply": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiNoticeLine"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "NoticeClosed": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "notice_closed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "KaiNoticeAnswer": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "key"
         ]
       }
     },
@@ -4165,6 +4390,37 @@
         }
       }
     },
+    "/v1/review/next": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The next round: practice of the round before, mixed with 5 new words. Asking again before it is finished gives the same round",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/review/more": {
       "post": {
         "security": [
@@ -5413,6 +5669,162 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KaiUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/notice": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What Kai has to say about the level of the new words; null = nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNoticeNow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/notice/{id}/answer": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaiNoticeAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kai's answer. The notice is then closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNoticeReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The key must be yes or no",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such notice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The notice was answered before, or it is not a question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeClosed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/notice/{id}/seen": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The learner saw what changed (step 2). The notice is then closed"
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such notice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
                 }
               }
             }

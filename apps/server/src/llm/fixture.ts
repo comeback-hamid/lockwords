@@ -1,4 +1,5 @@
 import type { KaiReplier } from './kai-reply.js';
+import { EXAMPLE_WORD } from './examples.js';
 import { wantsMeaning, type DeckMaker } from './make-deck.js';
 import type { WordAsker } from './ask-word.js';
 import { ideasFor } from '../decks/ideas.js';
@@ -95,11 +96,15 @@ export const fixtureDeckPlanner: DeckPlanner = {
 // Kai's script in another language: the stand-in keeps the English lines, so tests and Maestro read the same text.
 export const fixtureScriptTranslator: ScriptTranslator = { translate: async (_language, english) => ({ ...english }) };
 
+const EXAMPLES = ['Example {n}: I say {word} at home.', 'Example {n}: my friend wrote {word} in a letter.', 'Example {n}: we heard {word} on the radio yesterday.', 'Example {n}: the teacher asked about {word} in class.'];
 // Kai answers a question about a word: the stand-in gives one fixed, friendly answer.
 export const fixtureWordAsker: WordAsker = {
-  ask: async ({ word, chat }) => {
-    const lines = [`💡 Good question! **${word.replace(ARTICLE, '')}** is the usual word here.`, 'Try it in one more sentence.'];
-    return chat === 'target' ? { lines, translations: lines.map(standInTranslation) } : { lines };
+  // "Show me an example" (any question with "example" in it): a new sentence each time, counted from what was given before.
+  ask: async ({ word, chat, question, avoid }) => {
+    const bare = word.replace(ARTICLE, '');
+    const example = EXAMPLE_WORD.test(question) ? EXAMPLES[(avoid?.length ?? 0) % EXAMPLES.length]!.replace('{word}', bare).replace('{n}', String((avoid?.length ?? 0) + 1)) : null;
+    const lines = example ? [`💡 **${example}**`, 'Now try your own.'] : [`💡 Good question! **${bare}** is the usual word here.`, 'Try it in one more sentence.'];
+    return { lines, ...(chat === 'target' ? { translations: lines.map(standInTranslation) } : {}), ...(example ? { examples: [example] } : {}) };
   },
 };
 

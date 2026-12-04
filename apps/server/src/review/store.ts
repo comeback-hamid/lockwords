@@ -7,7 +7,7 @@ import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, t
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { checkType, pickNew, WORDS_PER_DAY, type Check } from './round.js';
+import { checkType, pickNew, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
 import type { CardState, Today } from './srs.js';
 import type { EventKind } from './summary.js';
 
@@ -25,7 +25,15 @@ export type DayRound = {
   checks: Map<string, Check[]>; // the quick checks of the round's words
   checked: string[]; // words whose check was answered or skipped today
   first: RoundCard[] | null; // the learner's very first round: today's new words already swiped, in order. Else null.
+  // Round 2 ("Continue", docs/v2/round-2.md 6):
+  next: NextRound | null; // the newest next round of the day; once there is one, today's own round is done (`fresh` is empty)
+  practiced: Practiced; // the check types each word had today
+  reviewed: RoundCard[]; // today's words that can be practiced: swiped Got it or Hard, or answered; in the order they came
+  pool: RoundCard[]; // every prepared new word, in plan order (today's own ones too)
+  spareIds: string[]; // the words of `pool` that took the place of a Too easy word
+  room: number; // new words that may still start today
 };
+export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type']; result: 'right' | 'wrong' | 'skip' };
 export type SwipeEvent = { kind: EventKind; day: string; at: Date; before: CardState; after: CardState };
 export type Replacement = { id: string; deckId: string; word: string };
 export type SpareWork = { deckId: string; word: string; kind: string | null; others: string[] };
@@ -44,7 +52,15 @@ export type ReviewStore = {
   spare(userId: string, cardId: string): Promise<SpareWork | null>; // a spare card that still needs its content; null = nothing to do
   staleSpares(userId: string, before: Date): Promise<string[]>; // spare cards made before then that still have no content
   check(userId: string, checkId: string): Promise<{ check: Check; card: RoundCard } | null>;
-  markChecked(userId: string, day: string, cardId: string, at?: Date): Promise<void>;
+  // check: which check it was. Its type is then used up for today's practice too.
+  markChecked(userId: string, day: string, cardId: string, at?: Date, check?: { id: string; type: Check['type'] }): Promise<void>;
+  // "Continue": keeps the next round and makes room for its new words. prevN: the round it follows (1 = today's own
+  // round). false = another call made that round first; read the day again.
+  startNext(userId: string, day: string, prevN: number, next: NextRound, extraNew: number): Promise<boolean>;
+  practiceState(userId: string, day: string): Promise<{ next: NextRound | null; practiced: Practiced }>;
+  // A practice answer or skip. `event`: a wrong answer moves the word like a Hard swipe. false = this check was
+  // already done today: nothing is saved.
+  practice(userId: string, day: string, answer: PracticeAnswer, at: Date, event?: SwipeEvent): Promise<boolean>;
   addNew(userId: string, day: string, count: number): Promise<void>;
   widgetCardOpen(userId: string): Promise<boolean>;
   closeWidgetCard(userId: string): Promise<void>;
@@ -81,6 +97,16 @@ const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, card
 export const SPARE_RETRY_MS = 30 * 60_000; // a spare card whose content failed is tried again at most this often
 const TOO_EASY = ['too_easy', 'known'];
 const CHECK_KINDS = ['check_right', 'check_wrong'];
+const PRACTICE_KINDS = ['got_it', 'easy', 'hard', ...CHECK_KINDS]; // a word that was swiped Got it or Hard, or answered
+const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
+const ALL = 100_000;
+// practiced[cardId][type] = value. keep: a value that is there stays.
+const setPracticed = (cardId: string, type: string, value: string, keep = false) => {
+  const had = sql`coalesce(${reviewDays.practiced} -> ${cardId}::text, '{}'::jsonb)`;
+  const one = sql`jsonb_build_object(${type}::text, ${value}::text)`;
+  return sql`jsonb_set(${reviewDays.practiced}, array[${cardId}::text], ${keep ? sql`${one} || ${had}` : sql`${had} || ${one}`})`;
+};
+const dropPracticed = (cardId: string, type: string) => sql`${reviewDays.practiced} #- array[${cardId}::text, ${type}::text]`;
 
 export function createReviewStore(db: Db): ReviewStore {
   // The learner's history rows of one review day that were not taken back, oldest first.
@@ -96,7 +122,7 @@ export function createReviewStore(db: Db): ReviewStore {
   async function dayRow(userId: string, day: string | undefined, q: Q = db) {
     const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay }).from(profiles).where(eq(profiles.userId, userId));
     const [row] = day ? await q.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [];
-    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [] };
+    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced };
   }
   const checksOf = async (cardIds: string[]) => {
     const map = new Map<string, Check[]>();
@@ -121,6 +147,19 @@ export function createReviewStore(db: Db): ReviewStore {
       newLimit: row.wordsPerDay + row.extraNew,
     };
   }
+
+  // Taking a check answer back: the check can be asked again. A check of the normal round leaves `checked`; a
+  // practice check only loses its mark, so it is back in its next round.
+  const unchecked = (days: typeof reviewDays.$inferSelect, cardId: string, check: Check | undefined) => {
+    const practice = check !== undefined && DONE.includes(days.practiced[cardId]?.[check.type] ?? '');
+    return {
+      ...(practice ? {} : { checked: sql`${reviewDays.checked} - ${cardId}::text` }),
+      ...(check ? { practiced: dropPracticed(cardId, check.type) } : {}),
+      lastCheckCardId: null,
+      lastCheckAt: null,
+      lastCheckId: null,
+    };
+  };
 
   async function day(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<DayRound> {
     // A card is due for its whole review day. Without `today` (callers with no history): due by the clock.
@@ -152,11 +191,23 @@ export function createReviewStore(db: Db): ReviewStore {
       .map((d) => ({ id: d.id, title: d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind === 'random' ? 'random' : d.planState ? 'plan' : 'own', state: 'ready', position: d.position, createdAt: d.createdAt, pictureId: null, cards: [], ready: d.status === 'ready', plan: !!d.planState }));
     const order = listed(rows) as typeof rows;
     const holdsNew = new Set(waiting.map((w) => w.deckId));
-    const picked = pickNew(
-      order.filter((d) => !deckId || d.id === deckId).map((d) => ({ ready: d.ready, plan: d.plan, cards: d.ready ? freshRows.filter((r) => r.card.deckId === d.id) : holdsNew.has(d.id) ? [null as never] : [] })),
-      Math.max(0, kept_.wordsPerDay + kept_.extraNew - startedToday(events)),
-    );
-    const due = dueRows.map(toCard), fresh = picked.cards.map((r) => toCard(r));
+    const inOrder = order.filter((d) => !deckId || d.id === deckId).map((d) => ({ ready: d.ready, plan: d.plan, cards: d.ready ? freshRows.filter((r) => r.card.deckId === d.id) : holdsNew.has(d.id) ? [null as never] : [] }));
+    const room = Math.max(0, kept_.wordsPerDay + kept_.extraNew - startedToday(events));
+    const picked = pickNew(inOrder, room);
+    const pool = pickNew(inOrder, ALL).cards;
+    // After the first "Continue" today's own round is done: new words come only through the next rounds.
+    const due = dueRows.map(toCard), fresh = kept_.next ? [] : picked.cards.map((r) => toCard(r));
+    // Today's words that can be practiced, in the order they first came.
+    const doneIds = [...new Set(events.filter((e) => PRACTICE_KINDS.includes(e.kind)).map((e) => e.cardId))];
+    const doneRows = doneIds.length
+      ? await db
+          .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
+          .from(cards)
+          .innerJoin(decks, eq(cards.deckId, decks.id))
+          .where(and(kept(userId), eq(cards.known, false), inArray(cards.id, doneIds)))
+      : [];
+    const reviewed = doneIds.flatMap((id) => doneRows.filter((r) => r.card.id === id).map(toCard));
+    const nextIds = new Set((kept_.next?.items ?? []).map((i) => i.cardId));
     const from = fresh[0] && rows.find((d) => d.id === fresh[0]!.deckId);
     // The very first round: nothing reviewed before today, and no "5 more" yet (its 2 checks belong to today's own words).
     let first: RoundCard[] | null = null;
@@ -171,9 +222,15 @@ export function createReviewStore(db: Db): ReviewStore {
       more: picked.more,
       ...(from ? { fromDeckTitle: randomTitles(rows).get(from.id) ?? from.title } : {}),
       ...(from?.titleTranslation ? { fromDeckTitleTranslation: from.titleTranslation } : {}),
-      checks: await checksOf([...due, ...(first ? [...first, ...fresh] : [])].map((c) => c.id)),
+      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))]),
       checked: kept_.checked,
       first,
+      next: kept_.next,
+      practiced: kept_.practiced,
+      reviewed,
+      pool: pool.map((r) => toCard(r)),
+      spareIds: pool.filter((r) => r.card.replacesCardId).map((r) => r.card.id),
+      room,
     };
   }
 
@@ -219,9 +276,9 @@ export function createReviewStore(db: Db): ReviewStore {
           const checkedId = days.lastCheckCardId;
           const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, checkedId)));
           if (!row) return null;
-          await tx.update(reviewDays).set({ checked: sql`${reviewDays.checked} - ${checkedId}::text`, lastCheckCardId: null, lastCheckAt: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
           const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, checkedId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
-          const check = checks.find((c) => c.type === checkType(row.card.stage)) ?? checks[0];
+          const check = checks.find((c) => c.id === days.lastCheckId) ?? checks.find((c) => c.type === checkType(row.card.stage)) ?? checks[0];
+          await tx.update(reviewDays).set(unchecked(days, checkedId, check)).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
           return { ...toCard(row), ...(check ? { check } : {}) };
         }
         if (!last || last.undoneAt || last.kind === 'use_it') return null;
@@ -241,12 +298,12 @@ export function createReviewStore(db: Db): ReviewStore {
           }
         }
         const answer = CHECK_KINDS.includes(last.kind);
-        // The answered check can be asked again today.
-        if (answer) await tx.update(reviewDays).set({ checked: sql`${reviewDays.checked} - ${last.cardId}::text`, lastCheckCardId: null, lastCheckAt: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, last.cardId)));
-        if (!row) return null; // the card was removed after the swipe
         const checks = answer ? (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, last.cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck) : [];
-        const check = checks.find((c) => c.type === checkType(b.stage)) ?? checks[0];
+        const check = (days?.lastCheckCardId === last.cardId ? checks.find((c) => c.id === days.lastCheckId) : undefined) ?? checks.find((c) => c.type === checkType(b.stage)) ?? checks[0];
+        // The answered check can be asked again today.
+        if (answer && days) await tx.update(reviewDays).set(unchecked(days, last.cardId, check)).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if (!row) return null; // the card was removed after the swipe
         return { ...toCard(row), ...(check ? { check } : {}) };
       });
     },
@@ -312,12 +369,49 @@ export function createReviewStore(db: Db): ReviewStore {
         .where(and(kept(userId), eq(quickChecks.id, checkId)));
       return row ? { check: toCheck(row.check), card: toCard(row) } : null;
     },
-    async markChecked(userId, day, cardId, at = new Date()) {
+    async markChecked(userId, day, cardId, at = new Date(), check) {
       const one = sql`${JSON.stringify([cardId])}::jsonb`;
       await db
         .insert(reviewDays)
-        .values({ userId, reviewDay: day, checked: [cardId], lastCheckCardId: cardId, lastCheckAt: at })
-        .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { checked: sql`(${reviewDays.checked} - ${cardId}::text) || ${one}`, lastCheckCardId: cardId, lastCheckAt: at } });
+        .values({ userId, reviewDay: day, checked: [cardId], lastCheckCardId: cardId, lastCheckAt: at, lastCheckId: check?.id ?? null, practiced: check ? { [cardId]: { [check.type]: 'first' } } : {} })
+        .onConflictDoUpdate({
+          target: [reviewDays.userId, reviewDays.reviewDay],
+          set: { checked: sql`(${reviewDays.checked} - ${cardId}::text) || ${one}`, lastCheckCardId: cardId, lastCheckAt: at, lastCheckId: check?.id ?? null, ...(check ? { practiced: setPracticed(cardId, check.type, 'first', true) } : {}) },
+        });
+    },
+    async startNext(userId, day, prevN, next, extraNew) {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        const [row] = await tx.select({ next: reviewDays.next }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if ((row?.next?.n ?? 1) !== prevN) return false;
+        await tx
+          .insert(reviewDays)
+          .values({ userId, reviewDay: day, extraNew, next })
+          .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { next, extraNew: sql`${reviewDays.extraNew} + ${extraNew}` } });
+        return true;
+      });
+    },
+    async practiceState(userId, day) {
+      const row = await dayRow(userId, day);
+      return { next: row.next, practiced: row.practiced };
+    },
+    async practice(userId, day, answer, at, event) {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        const [row] = await tx.select({ practiced: reviewDays.practiced }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if (!row || DONE.includes(row.practiced[answer.cardId]?.[answer.type] ?? '')) return false;
+        await tx
+          .update(reviewDays)
+          .set({ practiced: setPracticed(answer.cardId, answer.type, answer.result), lastCheckCardId: answer.cardId, lastCheckAt: at, lastCheckId: answer.checkId })
+          .where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if (event) {
+          const [card] = await tx.select({ last: cards.lastReviewedAt }).from(cards).where(eq(cards.id, answer.cardId));
+          await tx.update(cards).set({ ...event.after, lastReviewedAt: event.at }).where(eq(cards.id, answer.cardId));
+          const before = { ...toState(event.before), lastReviewedAt: card?.last ? card.last.toISOString() : null };
+          await tx.insert(reviewEvents).values({ userId, cardId: answer.cardId, kind: event.kind, reviewDay: event.day, before, after: toState(event.after), createdAt: event.at });
+        }
+        return true;
+      });
     },
     async addNew(userId, day, count) {
       await db

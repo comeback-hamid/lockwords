@@ -244,3 +244,34 @@ test('a single word goes to "Random words · <month>": the button and the answer
   expect(plan.decks[0]).toMatchObject({ kind: 'random', title: label });
   expect((await json<Chat>(me('/v1/kai/chat'))).messages.at(-1)!.word).toMatchObject({ addToLabel: label });
 });
+
+// Found by the full tests on 2026-12-03: the test above failed 1 time in 3. Two turns saved in the same millisecond were
+// read back mixed (the order was time, then the place inside a turn), so a reopened chat could end on an older line and
+// show no options. The clock of this file stands still, so every turn here has the same time.
+test('turns saved in the same instant are read back in the order they were said, whole turn after whole turn', async () => {
+  const { me, say } = await learner();
+  const said: string[] = [];
+  for (const text of ['How do I say gato?', 'These are too easy. Make it harder', 'And how do I say perro?']) {
+    const turn = await say(text);
+    said.push(turn.userMessage!.id, ...turn.messages.map((m) => m.id));
+  }
+  const change = (await json<Chat>(me('/v1/kai/chat'))).messages.find((m) => m.planChange)!.planChange!;
+  const told = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { event: 'plan_changed', changeId: change.id }));
+  expect(told.messages).toHaveLength(2);
+  said.push(...told.messages.map((m) => m.id));
+
+  for (let i = 0; i < 5; i++) {
+    const chat = await json<Chat>(me('/v1/kai/chat'));
+    expect(chat.messages.map((m) => m.id)).toEqual(said);
+    // The options under the chat are those of the line said last.
+    expect(chat.choices.map((c) => c.action)).toEqual([null, 'show_plan']);
+  }
+  // Older lines, page by page: the same order, nothing twice, nothing lost.
+  const paged: string[] = [];
+  for (let before: string | undefined = said.at(-1); before; ) {
+    const page: Chat = await json<Chat>(me(`/v1/kai/chat?before=${before}`));
+    paged.unshift(...page.messages.map((m) => m.id));
+    before = page.messages[0]?.id;
+  }
+  expect(paged).toEqual(said.slice(0, -1));
+}, 30_000);

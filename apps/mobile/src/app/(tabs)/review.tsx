@@ -18,18 +18,23 @@ import { LoadError, Loading } from "@/components/load-state";
 import { Kai } from "@/kai/kai";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
+import { getKaiNotice, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
+import { widgetTexts } from "@/widgets/how-to";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224; // Figma R1: Kai is about 150 wide with its cards; 8 points per Kai unit
 const KAI_SMALL = 168;
-const MORE_WORDS = 5 as const; // "Learn 5 more words"
+const NOTICE_AGAIN_MS = [1500, 5000]; // Kai's notice was not there yet: when to ask again
+const KAI_LINE = 64; // Kai in the line "Kai has something to say"
 
 // Review tab (V2): Review home (Figma R1, R1b: what waits today, as two numbers), the round itself (A3–A7 and the
 // quick checks, the tab bar stays), or the done screen (A9). The server says every number; nothing is counted here.
+// Round 2 (docs/v2/round-2.md, part 6): after the first round of the day the one main button is "Continue". It opens
+// the next round (practice of the round before, then 5 new words), again and again, while the server says there is one.
 export default function ReviewScreen() {
   const t = useT();
   const router = useRouter();
@@ -44,7 +49,8 @@ export default function ReviewScreen() {
   // The widget setup card was closed here (the server is told; until its answer is read again, this hides it).
   const [cardClosed, setCardClosed] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
-  const asking = useRef(false); // "Learn 5 more" is being asked for
+  const asking = useRef(false); // the next round is being asked for
+  const notice = useKaiNotice();
   // Whether the round is on screen lives in the round store, so every copy of this screen agrees (see there).
   const inRound = useOpenInTab();
   const setInRound = setOpenInTab;
@@ -141,14 +147,16 @@ export default function ReviewScreen() {
       router.push("/review/round");
     }
   }
-  // "Learn 5 more words" (A9): the server adds five new words and the round opens with them.
-  async function learnMore() {
-    if (asking.current) return; // a double tap would ask for 10 words
+  // "Continue": the server gives the next round and it opens. Asked again before that round is finished, the server
+  // gives the same round back.
+  async function goOn() {
+    if (asking.current) return; // a double tap asks once
     asking.current = true;
     setMoreFailed(false);
     try {
-      const more = await api.learnMore(MORE_WORDS);
-      setRound(more.items);
+      const next = await api.nextRound();
+      if (!next.items.length) return load(); // nothing came after all: the screen says what is true now
+      setRound(next.items);
       setInRound(true);
     } catch {
       setMoreFailed(true);
@@ -162,12 +170,38 @@ export default function ReviewScreen() {
   }
 
   const { round, home, summary, failed } = state;
-  if (inRound) return <RoundScreen inTab onDone={onRoundDone} />;
-
   const n = round?.items.length ?? 0;
   const today = summary?.today;
   const newCount = home?.newCount ?? 0;
   const dueCount = home?.dueCount ?? 0;
+  // The server's word on "Continue": true = there is a next round, false = nothing to go on with now
+  // (new words are being prepared), undefined = a server from before round 2.
+  const canContinue = home?.canContinue ?? round?.canContinue;
+  // Today's first round is done (nothing new, nothing due) and there is a next one.
+  const firstRoundDone = canContinue === true && !newCount && !dueCount;
+  const nothingToday = !!summary && !today?.words;
+  // "All cards done" is on screen: Kai may have something to say about the words (round 2, part 7).
+  const allDone = !inRound && !failed && !!round && !n && !nothingToday;
+  // Read every time this screen is loaded again (`state`), not only the first time. The server makes the notice just
+  // after the round's last swipe is saved, so a read right after a round can come too early: with nothing there,
+  // the screen asks again twice while it is still showing.
+  useEffect(() => {
+    if (!allDone) return;
+    let on = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    void loadKaiNotice().then((first) => {
+      if (first || !on) return;
+      for (const ms of NOTICE_AGAIN_MS) timers.push(setTimeout(() => on && !getKaiNotice() && void loadKaiNotice(), ms));
+    });
+    return () => {
+      on = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [allDone, state]);
+  if (inRound) return <RoundScreen inTab onDone={onRoundDone} />;
+
+  const continueButton = <ButtonPrimary label={t('common.continue')} onPress={() => void goOn()} />;
+  const loadProblem = moreFailed ? <Text style={[type.caption, styles.failed, styles.center]}>{t('review.home.loadFailed')}</Text> : null;
   // One headline, two numbers: "10 new words + 4 to review". A part that is zero is left out.
   const newWords = t('review.home.new', { count: newCount });
   const toReview = t('review.home.toReview', { count: newCount || dueCount ? dueCount : n });
@@ -183,7 +217,7 @@ export default function ReviewScreen() {
               <Icon name="lock" color={colors.text2} />
             </View>
             <View style={styles.widgetText}>
-              <Text style={[type.bodyStrong, styles.ink]}>{t('review.widgetCard.title')}</Text>
+              <Text style={[type.bodyStrong, styles.ink]}>{t(widgetTexts().title)}</Text>
               <Text style={[type.callout, styles.text2]}>{t('review.widgetCard.line')}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={closeWidgetCard} hitSlop={12} style={styles.widgetClose}>
@@ -219,27 +253,30 @@ export default function ReviewScreen() {
               <LangText style={[type.callout, styles.muted, styles.center]}>{t('review.home.from', { deck: shownTitle({ title: home.fromDeckTitle, titleTranslation: home.fromDeckTitleTranslation }) })}</LangText>
             ) : null}
             {/* The button sits with the text, not at the bottom of the screen. */}
-            <View style={styles.start}>
-              <ButtonPrimary label={t('review.home.start')} onPress={() => void start(round.items)} />
-            </View>
+            {/* After the first round of the day "Continue" takes the place of "Start": it opens the next round. */}
+            <View style={styles.start}>{firstRoundDone ? continueButton : <ButtonPrimary label={t('review.home.start')} onPress={() => void start(round.items)} />}</View>
+            {loadProblem}
             <Text style={[type.caption, styles.muted, styles.center]}>{t('review.home.nextDeck')}</Text>
           </>
-        ) : summary && !today?.words ? (
+        ) : nothingToday ? (
           <>
             <Kai state="idle" size={KAI_SIZE} />
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.home.nothing')}
             </Text>
             <Text style={[type.body, styles.muted, styles.center]}>{t('review.home.nothingLine')}</Text>
+            {canContinue ? <View style={styles.start}>{continueButton}</View> : null}
+            {loadProblem}
           </>
         ) : (
           <>
-            {/* With the widget card on top the page is full: Kai is one size smaller there. */}
-            <Kai state="allDone" size={widgetCard ? KAI_SMALL : KAI_SIZE} />
+            {/* With the widget card on top the page is full: Kai is one size smaller there. With the widget card and
+                Kai's line both, there is no room for the big Kai: Kai is in the line. */}
+            {widgetCard && notice ? null : <Kai state="allDone" size={widgetCard || notice ? KAI_SMALL : KAI_SIZE} />}
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
               {t('review.done.title')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>{t('review.done.line')}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t(canContinue ? 'review.done.continueLine' : 'review.done.line')}</Text>
             {today?.words ? (
               <>
                 <Text style={[type.callout, styles.muted, styles.center]}>
@@ -253,12 +290,20 @@ export default function ReviewScreen() {
                 </View>
               </>
             ) : null}
-            {round.canLearnMore ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={t('review.done.more')} onPress={() => void learnMore()} style={({ pressed }) => [styles.more, pressed && styles.morePressed]}>
-                <Text style={[type.button, styles.ink]}>{t('review.done.more')}</Text>
+            {/* One main button: "Continue" starts the next round. With nothing to go on with (the next deck is still
+                being prepared and nothing is left to practice) there is a line and no button. */}
+            {canContinue ? <View style={styles.next}>{continueButton}</View> : canContinue === false ? <Text style={[type.callout, styles.muted, styles.center, styles.preparing]}>{t('review.done.preparing')}</Text> : null}
+            {loadProblem}
+            {notice ? (
+              // Kai noticed that the words are too easy or too hard: a tap opens the chat with what Kai says.
+              <Pressable accessibilityRole="button" accessibilityLabel={t('review.done.kai')} onPress={() => router.push('/review/kai-notice')} style={({ pressed }) => [styles.kaiLine, pressed && styles.kaiLinePressed]}>
+                <View pointerEvents="none" style={styles.kaiFace}>
+                  <Kai size={KAI_LINE} />
+                </View>
+                <Text style={[type.calloutMedium, styles.ink, styles.kaiText]}>{t('review.done.kai')}</Text>
+                <Icon name="next" size={16} color={colors.muted} />
               </Pressable>
             ) : null}
-            {moreFailed ? <Text style={[type.caption, styles.failed, styles.center]}>{t('review.home.loadFailed')}</Text> : null}
           </>
         )}
         {__DEV__ && widgetUrl ? (
@@ -319,8 +364,12 @@ const styles = StyleSheet.create({
   widgetClose: { width: space[24], height: space[24], alignItems: "center", justifyContent: "center" },
   widgetButton: { height: layout.minTapTarget, alignItems: "center", justifyContent: "center", borderRadius: radius.control, backgroundColor: colors.button },
   widgetButtonPressed: { backgroundColor: colors.buttonPressed },
-  more: { alignSelf: "stretch", height: 52, marginTop: space[16], alignItems: "center", justifyContent: "center", borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  morePressed: { backgroundColor: colors.chip },
+  next: { alignSelf: "stretch", marginTop: space[16] },
+  preparing: { marginTop: space[16] },
+  kaiLine: { alignSelf: "stretch", height: 56, flexDirection: "row", alignItems: "center", gap: space[12], paddingLeft: space[8], paddingRight: space[16], borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  kaiLinePressed: { backgroundColor: colors.chip },
+  kaiFace: { width: 44, height: 44, borderRadius: radius.pill, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.greenBg },
+  kaiText: { flex: 1 },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
   white: { color: colors.white },

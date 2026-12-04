@@ -10,10 +10,10 @@ tags:
     clearKeychain: true
 - startRecording: use-it-rules
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Learn 5 more words"
-- extendedWaitUntil:
-    visible: "my word 11"
-    timeout: 20000
+- tapOn: "Continue"
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 11" }
 - tapOn:
     id: "card-front"
 - assertVisible: "≈ my word 11"
@@ -29,6 +29,18 @@ tags:
     timeout: 20000
 - assertVisible: "Show me an example"
 - assertVisible: "Skip this word"
+# The tap option "Show me an example", twice: Kai gives a new example each time, never the card's own one
+# (round 2, part 3; the app once answered it with the card's example: found on 348620a)
+- tapOn: "Show me an example"
+- extendedWaitUntil:
+    visible: "Kai: .*Example 2: .*"
+    timeout: 20000
+- assertNotVisible: "Kai: .*I use my word 11 every day.*"
+- tapOn: "Show me an example"
+- extendedWaitUntil:
+    visible: "Kai: .*Example 3: .*"
+    timeout: 20000
+- assertNotVisible: "Kai: .*I use my word 11 every day.*"
 - tapOn: "Message.*"
 - inputText: "I use my word 11 at work."
 - tapOn: "Send"
@@ -47,12 +59,33 @@ tags:
 - extendedWaitUntil:
     visible: ".*You: Is it formal.*"
     timeout: 20000
+# "Give me an example" three times: a new example each time, never the card's own one (round 2, part 3)
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "Give me an example"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 4: .*"
+    timeout: 20000
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "Another example, please"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 5: .*"
+    timeout: 20000
+- tapOn: ".*Ask Kai about this word…"
+- inputText: "One more example"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Example 6: .*"
+    timeout: 20000
+# Each wait above needs a new example: the stand-in numbers them and never repeats one (src/llm/fixture.ts)
+- assertVisible: ".*Example 6: my friend wrote my word 11 in a letter.*"
 - extendedWaitUntil:
     visible: "Next card"
     timeout: 20000
 - tapOn: "Next card"
-- extendedWaitUntil:
-    visible: "my word 12"
-    timeout: 15000
+- runFlow:
+    file: ../subflows/next-card.yaml
+    env: { WORD: "my word 12" }
 - assertVisible: "4 words left"
 - stopRecording
