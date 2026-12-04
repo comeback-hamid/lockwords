@@ -7,7 +7,7 @@ Rules for every screen and for every Kai chat are in `docs/product.md` (sections
 
 ## V2 screens (2026-12-02): these win over the V1 list below
 
-Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid approved these screens on 2026-12-02. What a picture cannot show (animation, typing text, what waits for what) is in `docs/v2/behavior.md`. The V1 file and the list below describe the live app on `main`.
+Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid approved these screens on 2026-12-02. Rows marked **round 2** show his changes of 2026-12-03 (`docs/v2/round-2.md`), drawn from the built app. What a picture cannot show (animation, typing text, what waits for what) is in `docs/v2/behavior.md`. The V1 file and the list below describe the live app on `main`.
 
 ### Onboarding
 
@@ -16,9 +16,11 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | O0a–O0d | Intro cards: Kai says welcome, lock screen, decks made for you, review by swiping (second state of card 4: 4018:2608) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2068-2490) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=9-611) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4006-1583) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4006-1705) |
 | O8 / O8c | Goal with "Pass an exam" · Which exam? | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=9-263) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4006-1793) |
 | O9 | Words a day (and the same page in the learner's language: 4014:3688) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4006-1884) |
+| O10g | **Round 2:** Kai's goal question (always asked: what the learner wants to reach in 3 to 6 months). With the switch on, options are one line in the learner's language | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4030-3495) |
 | O10–O10d | Kai chat: name, an open question (no options), a date, what first | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=239-1926) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-1805) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-1914) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-2020) |
-| O10e / O10f | Making your plan · Your plan is ready (plan box) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-2129) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-2241) |
-| O11 | The plan pop-up | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4009-2063) |
+| O10e / O10f | Making your plan · Your plan is ready (plan box). **Round 2:** the band's sentence comes from the goal answer, never from "what first" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-2129) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4008-2241) |
+| O10e (fa) | **Round 2:** Making your plan for a Persian learner with the switch on: title and steps one line, in Persian only | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4030-3573) |
+| O11 | The plan pop-up (round 2: the goal sentence) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4009-2063) |
 | O12a–O12e | First-round tutorial, 5 steps (in the learner's language: 4018:2843) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4011-2114) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4011-2195) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4011-2287) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4011-2379) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4011-2471) |
 | O14 | After the first round: Review home with the widget card | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4014-3864) |
 
@@ -26,23 +28,25 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 
 | ID | Screen | Figma |
 |---|---|---|
-| D1 | The plan: green band, gray strip with Edit, deck rows, Kai button | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2225-157) |
+| D1 / D1b | The plan: green band, gray strip with Edit, deck rows, Kai button. **Round 2:** a picture on every row; a word never reviewed has a gray square · a red dot on the Kai button when Kai has something to say | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2225-157) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1067) |
 | D2 | Edit mode: drag handles, one row slid left to show Delete | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-627) |
-| D3 / D3b | A prepared deck · a tapped word: one card, back side only | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=132-1077) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4020-633) |
+| D3 / D3b | A prepared deck · a tapped word. **Round 2:** the review card's back side, same size and ratio, no "Make a sentence" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=132-1077) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4020-633) |
 | D4 | A deck that is not prepared yet | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-944) |
 | K1 / K5 | Kai chat from the Kai button · Change my plan | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2190-1765) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-1062) |
+| K6a / K6b / K7 | **Round 2:** Kai's notice. Step 1: "easy for you?" with two options · answered (Kai watches 20 more words) · step 2: the plan changed, "What changed" and "Show my plan" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1422) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1499) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1576) |
 | K2–K4 | Own deck, single word, a normal day (V1 look, unchanged) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=247-1433) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=247-1558) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2053-868) |
 
 ### Review
 
 | ID | Screen | Figma |
 |---|---|---|
-| R1 / R1b | Review home · with the widget setup card | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2225-275) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4014-1391) |
+| R1 / R1b / R1c | Review home · with the widget setup card · **round 2:** after the first round of the day, "Continue" in place of "Start" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2225-275) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4014-1391) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4027-1110) |
 | A3–A5c | Card front, back, swipes: Hard, Got it, Too easy | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-952) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1193) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1384) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=132-1460) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=132-1533) |
 | PR1–PR1c | Quick check: fill the gap · right · wrong | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-962) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1037) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1141) |
 | PR2 / PR2b | Quick check: pick the meaning, in the learner's language · in the learned language | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1244) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1322) |
 | PR3 | Quick check: any swipe skips it | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1400) |
-| A9 | All done, with "Continue" (round 2: it replaces "Learn 5 more words") | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
+| PR4 | **Round 2:** practice in a next round: a quick check for a word of the round before (same look; right changes nothing, wrong counts as Hard) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4027-1162) |
+| A9 | **Round 2:** All cards done: "Continue" (it replaces "Learn 5 more words"), "You finished this round. Continue to practice these words and learn 5 new ones.", and Kai's row "Kai has something to say" when Kai has a notice | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
 
 ### Profile
 
