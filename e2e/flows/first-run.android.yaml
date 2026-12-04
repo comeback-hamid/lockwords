@@ -1,0 +1,52 @@
+# Android twin of first-run.yaml (e2e/README.md, "Android"). One difference:
+# Android phones have no lock screen widgets, so the widget texts say "home screen" there (PR #134, 2026-12-03).
+# The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → words a day →
+# Kai's chat → making the plan → the plan box → the plan pop-up → the first round (5 tutorial steps, 2 quick checks)
+# → Review home. Needs the local stack with the stand-in AI (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`). Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: first-run
+- runFlow: ../subflows/to-plan.yaml
+# O10e: the plan's steps are all done; O10f: the plan box (decks, words, words a day, the first deck)
+- assertVisible:
+    id: "plan-steps"
+- assertVisible:
+    id: "plan-box"
+- assertVisible: "Your next [0-9,]+ words"
+- assertVisible: "45 DECKS"
+- assertVisible: "10 A DAY"
+- assertVisible: "FIRST DECK"
+- assertVisible: "For you: Words for my interview"
+# No typing after the plan box
+- assertNotVisible: "Message.*"
+# O10g: the plan pop-up looks like the Decks tab; only X closes it
+- tapOn: "Show the plan"
+- assertVisible:
+    id: "plan-sheet"
+- assertVisible: "YOUR DECKS · 45"
+- assertVisible: "Meeting and greeting people.*"
+- tapOn: "Close"
+- assertNotVisible:
+    id: "plan-sheet"
+# O11: the first round, full screen, with the tutorial and the two quick checks
+- runFlow: ../subflows/first-round.yaml
+# O12: Review home. Onboarding ends here: the tabs, today's numbers, the widget card, Continue.
+- assertVisible: "9 got it, 1 hard, 0 too easy"
+- assertVisible:
+    id: "widget-card"
+- assertVisible: "Put your hard words on your home screen"
+- assertVisible: "Continue"
+- assertVisible: "Decks"
+- assertVisible: "Profile"
+# A restart: still in the app, on Review home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000
+- stopRecording

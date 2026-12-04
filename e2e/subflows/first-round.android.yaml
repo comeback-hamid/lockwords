@@ -1,0 +1,90 @@
+# Android twin of first-round.yaml (e2e/README.md, "Android"). One difference:
+# a right quick-check answer shows its green mark for 0.9 s, then the next card comes by itself. On Android
+# Maestro needs about 3 s per step, so the mark is gone before it can be checked (found 2026-12-03,
+# decks-next-deck). The next card coming by itself, checked right after, shows that the answer counted as right.
+# The wrong answer (red mark) waits for a tap, so it is still checked here.
+# From the plan box to Review home: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
+# 10 words with the two quick checks (pick the meaning after card 3, answered right; fill the gap after card 7,
+# answered wrong), one Hard. Ends on Review home "All cards done". The stand-in deck's words are "my word 1" to 20.
+appId: com.dailydoses.lockwords
+---
+- tapOn: "Let.s practice your first deck"
+# Tutorial: 1 tap · 2 Hard (left) · 3 Got it (right) · 4 Too easy (up) · 5 Undo
+- extendedWaitUntil:
+    visible: "Tap the card"
+    timeout: 30000
+- tapOn:
+    id: "card-front"
+- extendedWaitUntil:
+    visible: "Swipe left: Hard"
+    timeout: 10000
+- swipe:
+    start: "50%, 40%"
+    end: "5%, 40%"
+- extendedWaitUntil:
+    visible: "Swipe right: Got it"
+    timeout: 10000
+- swipe:
+    start: "50%, 40%"
+    end: "95%, 40%"
+- extendedWaitUntil:
+    visible: "Swipe up: Too easy"
+    timeout: 10000
+- swipe:
+    start: "50%, 50%"
+    end: "50%, 10%"
+- extendedWaitUntil:
+    visible: "Tap Undo"
+    timeout: 10000
+- tapOn: "Undo"
+# The round
+- extendedWaitUntil:
+    visible: "my word 1"
+    timeout: 10000
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 2" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 3" }
+- tapOn: "Got it"
+# Quick check 1, after card 3: pick the meaning of the 2nd word. Right: the option turns green.
+- extendedWaitUntil:
+    visible: "PICK THE MEANING"
+    timeout: 10000
+- tapOn: "≈ my word 2"
+# Android twin: no check of the green mark here (see the top of this file).
+- extendedWaitUntil:
+    visible: "my word 4"
+    timeout: 10000
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 5" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 6" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 7" }
+- tapOn: "Got it"
+# Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then "Tap to go on".
+- extendedWaitUntil:
+    visible: "FILL THE GAP"
+    timeout: 10000
+- tapOn: "not my word 6"
+- assertVisible:
+    id: "check-wrong-.*"
+- tapOn: "Go on"
+- extendedWaitUntil:
+    visible: "my word 8"
+    timeout: 10000
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Got it", NEXT: "my word 9" }
+- runFlow:
+    file: swipe-to.yaml
+    env: { ANSWER: "Hard", NEXT: "my word 10" }
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000
