@@ -1,0 +1,108 @@
+# Android twin of review-continue.yaml (e2e/README.md, "Android"). One difference: on Android the quick check that waits under the
+# word card on top is still listed by Maestro (TalkBack skips it: it is hidden from screen readers), so "QUICK CHECK"
+# is "visible" while a word card is on top (found 2026-12-03). Here a check is known to be on top by its Skip button,
+# which shows only under a check on top.
+# Continue (round 2, docs/v2/round-2.md 6): "All cards done" has one main button, Continue. A next round holds a
+# practice quick check for the words of the round before and 5 new words. Practice never moves a word up; a wrong
+# practice answer is the same as Hard. Continue works again and again. Needs the local stack with the stand-in AI.
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: review-continue
+- runFlow: ../subflows/finish-onboarding.yaml
+- assertVisible: "9 got it, 1 hard, 0 too easy"
+- assertNotVisible: "Learn 5 more words"
+# Round 2: practice for the words of the first round, Hard words first (my word 9): skip that one, then answer the
+# next practice check wrong (a word that was Got it).
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 20000
+- assertVisible: ".* left"
+- tapOn: "Skip"
+- waitForAnimationToEnd:
+    timeout: 1500
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "PICK THE MEANING"
+    commands:
+      - tapOn: "≈ something else"
+- runFlow:
+    when:
+      visible: "FILL THE GAP"
+    commands:
+      - tapOn: "not my word .*"
+- assertVisible:
+    id: "check-wrong-.*"
+- tapOn: "Go on"
+# The rest of the round: skip the practice, Got it on each new word
+- repeat:
+    times: 30
+    while:
+      notVisible: "All cards done"
+    commands:
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000
+# Today's numbers count words: the word answered wrong in practice is Hard now (it was Got it), plus 5 new Got it
+- assertVisible: "13 got it, 2 hard, 0 too easy"
+# Round 3: practice of round 2's words, then 5 more new words
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 20000
+- tapOn: "Skip"
+- repeat:
+    times: 30
+    while:
+      notVisible: "All cards done"
+    commands:
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible: "All cards done"
+    timeout: 20000
+- assertVisible: "18 got it, 2 hard, 0 too easy"
+- assertVisible: "Continue"
+# The next day: the word answered wrong is due (stage 1, back tomorrow), next to my word 9 (Hard)
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "1" }
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".* \\+ 2 to review"
+    timeout: 20000
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "0" }
+- stopRecording
