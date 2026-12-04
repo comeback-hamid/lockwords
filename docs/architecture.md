@@ -127,6 +127,9 @@ Check real word cards by hand with `npx tsx scripts/kai-words-try.ts` (20 turns,
 Check real idea sets by hand with `npx tsx scripts/kai-decks-try.ts`.
 Check real answers by hand with `npx tsx scripts/kai-try.ts` in `apps/server` (20 turns in 5 languages; needs `ANTHROPIC_API_KEY`).
 
+## Errors
+`apps/server/src/monitoring.ts`. A failed AI call writes one line, `ai failure <time> <task> <model> <reason>` (reason: `timeout`, `status NNN`, `bad_shape` or the error's name). An unhandled route error writes the route pattern and stack lines. With `SENTRY_DSN` set (GitHub secret `SENTRY_DSN`, then run "Deploy server") the same goes to Sentry, with no request data, learner text, email, token or user. Never send or log an error's message from an AI call: it can quote what a learner wrote. A new AI maker is wrapped with `watch(...)` in `src/index.ts`.
+
 ## Run it all locally (no cloud accounts)
 `npm run dev:up` from the repo root: checks Docker → starts local Supabase (login only, `127.0.0.1:54321`) → writes `apps/server/.env` and `apps/mobile/.env.local` if missing → creates the databases → runs migrations → starts the server on `:8787`. Then `cd apps/mobile && npm run ios`.
 Going to the cloud later = new values for `SUPABASE_URL`, `SUPABASE_JWT_ISSUER`, `DATABASE_URL` (server) and the three `EXPO_PUBLIC_*` values (app). No code change.

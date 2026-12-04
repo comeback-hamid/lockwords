@@ -20,16 +20,18 @@ import { createWordTestStore } from './db/word-tests.js';
 import { createQueuedDeckJobs } from './decks/queued-jobs.js';
 import { createQueuedWordPictureJobs } from './decks/word-pictures.js';
 import { loadEnv } from './env.js';
+import { reportJobFailures } from './log.js';
+import { createMonitoring } from './monitoring.js';
 import { fixtureLanguageChecker } from './llm/check-language.js';
 import { claudeDeckMaker, claudeDeckPlanner, claudeKaiChat, claudeKaiReplier, claudeLanguageChecker, claudeScriptTranslator, claudeUseItJudge, claudeWordAsker } from './llm/claude.js';
 import { fixtureDeckMaker, fixtureDeckPlanner, fixtureKaiReplier, fixtureScriptTranslator, fixtureUseItJudge, fixtureWordAsker } from './llm/fixture.js';
-import { fixtureSheetMaker, openaiSheetMaker } from './llm/deck-pictures.js';
+import { fixtureSheetMaker, IMAGE_MODEL, openaiSheetMaker } from './llm/deck-pictures.js';
 import { devClock, devClockRoutes } from './routes/dev-clock.js';
 import { devV1LearnerRoutes } from './routes/dev-v1-learner.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
 import { createQueuedVoiceJobs } from './voice/jobs.js';
-import { openaiSpeechMaker } from './voice/speech.js';
+import { openaiSpeechMaker, SPEECH_MODEL } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
@@ -54,38 +56,48 @@ import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
 
 const env = loadEnv();
+// Errors and failed AI calls: a log line always, Sentry when SENTRY_DSN is set.
+const monitoring = createMonitoring({ dsn: env.SENTRY_DSN });
+reportJobFailures(monitoring.jobFailure);
+const { watch } = monitoring;
+const SONNET = 'claude-sonnet-5-5';
+const HAIKU = 'claude-haiku-5-5';
+const STRONG = 'claude-fable-5-2';
 const { db } = createDb(env.DATABASE_URL);
 const profiles = createProfilesStore(db);
 const decks = createDecksStore(db);
 // No key (local runs) = the fixture deck for every topic.
-const deckMaker = env.ANTHROPIC_API_KEY ? claudeDeckMaker(env.ANTHROPIC_API_KEY) : fixtureDeckMaker;
+const deckMaker = env.ANTHROPIC_API_KEY ? watch('make_deck', SONNET, claudeDeckMaker(env.ANTHROPIC_API_KEY)) : fixtureDeckMaker;
 // Deck pictures: the real image model with a key; without one a stand-in sheet (never in production: no pictures there).
 const pictures = createPicturesStore(db);
 // The stand-in's wait can be changed while the server runs (`POST /dev/fixture-picture-ms`, test runs only; see below).
 const standInPictures = !env.OPENAI_API_KEY && env.NODE_ENV !== 'production';
 const fixtureDelay = pictureDelay(env.FIXTURE_PICTURE_MS);
-const sheetMaker = env.OPENAI_API_KEY ? openaiSheetMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_IMAGE_MODEL) : standInPictures ? fixtureSheetMaker(fixtureDelay.get) : undefined;
+const sheetMaker = env.OPENAI_API_KEY ? watch('deck_pictures', env.OPENAI_IMAGE_MODEL ?? IMAGE_MODEL, openaiSheetMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_IMAGE_MODEL)) : standInPictures ? fixtureSheetMaker(fixtureDelay.get) : undefined;
 // Background jobs live in our own Postgres (pg-boss makes its tables on first start).
 const boss = new PgBoss(env.DATABASE_URL);
-boss.on('error', (e) => console.error('pg-boss', e.message));
+boss.on('error', (e) => {
+  console.error('pg-boss', e.message);
+  monitoring.jobFailure('pg-boss', e);
+});
 await boss.start();
 // Word sounds: made by the audio model in a queue of their own. No key = no sounds (the app uses the phone's voice).
 const voices = createVoiceStore(db);
-const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voices, speech: openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL) }) : undefined;
+const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voices, speech: watch('word_sound', env.OPENAI_SPEECH_MODEL ?? SPEECH_MODEL, openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL)) }) : undefined;
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
 // A picture on every deck: the library ships as files (templates/pictures). A deck that is only one learner's gets its
 // own picture drawn, with the real image model only: the stand-in's plain shapes would be worse than the closest picture.
 const deckPictures = readLibrary();
-const contentMaker = env.ANTHROPIC_API_KEY ? claudeContentMaker(env.ANTHROPIC_API_KEY) : fixtureContentMaker;
-const checkMaker = env.ANTHROPIC_API_KEY ? claudeQuickCheckMaker(env.ANTHROPIC_API_KEY) : fixtureQuickCheckMaker;
+const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', SONNET, claudeContentMaker(env.ANTHROPIC_API_KEY)) : fixtureContentMaker;
+const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', SONNET, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY)) : fixtureQuickCheckMaker;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   templates: readTemplates(),
-  tailor: env.ANTHROPIC_API_KEY ? claudePlanTailor(env.ANTHROPIC_API_KEY) : fixturePlanTailor,
-  sentence: env.ANTHROPIC_API_KEY ? claudeSentenceWriter(env.ANTHROPIC_API_KEY) : fixtureSentenceWriter,
-  texts: env.ANTHROPIC_API_KEY ? claudePlanTexts(env.ANTHROPIC_API_KEY) : fixturePlanTexts,
+  tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', STRONG, claudePlanTailor(env.ANTHROPIC_API_KEY)) : fixturePlanTailor,
+  sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', STRONG, claudeSentenceWriter(env.ANTHROPIC_API_KEY)) : fixtureSentenceWriter,
+  texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', SONNET, claudePlanTexts(env.ANTHROPIC_API_KEY)) : fixturePlanTexts,
   contentMaker,
   checkMaker,
   pictures,
@@ -96,7 +108,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
 });
 
 // V2, stream H: Kai changes the plan in a background job (one strong model call).
-const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? claudePlanChanger(env.ANTHROPIC_API_KEY) : fixturePlanChanger, planJobs };
+const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? watch('change_plan', STRONG, claudePlanChanger(env.ANTHROPIC_API_KEY)) : fixturePlanChanger, planJobs };
 const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChangeJobs(boss, planChangeDeps));
 
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
@@ -106,11 +118,12 @@ const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, 
 
 // Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
 const kaiScripts = createKaiScriptStore(db);
-const scriptTranslator = env.ANTHROPIC_API_KEY ? claudeScriptTranslator(env.ANTHROPIC_API_KEY) : fixtureScriptTranslator;
+const scriptTranslator = env.ANTHROPIC_API_KEY ? watch('translate_script', SONNET, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator;
 
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
 const app = createApp({
+  monitoring,
   reviewNow: standInPictures ? clock.now : undefined,
   learnerPlan,
   deckPictures,
@@ -130,28 +143,28 @@ const app = createApp({
   voices,
   voiceJobs,
   cards,
-  languageChecker: env.ANTHROPIC_API_KEY ? claudeLanguageChecker(env.ANTHROPIC_API_KEY) : fixtureLanguageChecker,
-  useItJudge: env.ANTHROPIC_API_KEY ? claudeUseItJudge(env.ANTHROPIC_API_KEY) : fixtureUseItJudge,
-  wordAsker: env.ANTHROPIC_API_KEY ? claudeWordAsker(env.ANTHROPIC_API_KEY) : fixtureWordAsker,
-  transcriber: env.OPENAI_API_KEY ? openaiTranscriber(env.OPENAI_API_KEY) : fixtureTranscriber,
+  languageChecker: env.ANTHROPIC_API_KEY ? watch('check_language', SONNET, claudeLanguageChecker(env.ANTHROPIC_API_KEY)) : fixtureLanguageChecker,
+  useItJudge: env.ANTHROPIC_API_KEY ? watch('use_it_feedback', SONNET, claudeUseItJudge(env.ANTHROPIC_API_KEY)) : fixtureUseItJudge,
+  wordAsker: env.ANTHROPIC_API_KEY ? watch('ask_word', SONNET, claudeWordAsker(env.ANTHROPIC_API_KEY)) : fixtureWordAsker,
+  transcriber: env.OPENAI_API_KEY ? watch('transcribe', 'gpt-transcribe', openaiTranscriber(env.OPENAI_API_KEY)) : fixtureTranscriber,
   webOrigins: env.WEB_ORIGINS,
   kaiScripts,
   progress: createProgressStore(db),
   plans: createPlanStore(db),
   widget: createWidgetStore(db),
-  deckPlanner: env.ANTHROPIC_API_KEY ? claudeDeckPlanner(env.ANTHROPIC_API_KEY) : fixtureDeckPlanner,
+  deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', SONNET, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
   kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   randomWords: createRandomWordsStore(db),
   // A single word kept from the chat gets its picture in a job (no image model = no job, no picture).
   wordPictures,
-  kaiChat: env.ANTHROPIC_API_KEY ? claudeKaiChat(env.ANTHROPIC_API_KEY) : fixtureKaiChat,
+  kaiChat: env.ANTHROPIC_API_KEY ? watch('kai_chat', SONNET, claudeKaiChat(env.ANTHROPIC_API_KEY), { nullIsFailure: true }) : fixtureKaiChat,
   wordTests: createWordTestStore(db),
   // No key = a typed language gets no word test (the listed 13 always have one).
-  wordPackMaker: env.ANTHROPIC_API_KEY ? claudeWordPackMaker(env.ANTHROPIC_API_KEY) : fixtureWordPackMaker,
-  kaiReplier: env.ANTHROPIC_API_KEY ? claudeKaiReplier(env.ANTHROPIC_API_KEY) : fixtureKaiReplier,
-  onboardingKai: env.ANTHROPIC_API_KEY ? claudeOnboardingKai(env.ANTHROPIC_API_KEY) : fixtureOnboardingKai,
+  wordPackMaker: env.ANTHROPIC_API_KEY ? watch('word_pack', HAIKU, claudeWordPackMaker(env.ANTHROPIC_API_KEY)) : fixtureWordPackMaker,
+  kaiReplier: env.ANTHROPIC_API_KEY ? watch('kai_reply', HAIKU, claudeKaiReplier(env.ANTHROPIC_API_KEY)) : fixtureKaiReplier,
+  onboardingKai: env.ANTHROPIC_API_KEY ? watch('onboarding_kai', STRONG, claudeOnboardingKai(env.ANTHROPIC_API_KEY)) : fixtureOnboardingKai,
 });
 // Local test runs only: never in production, never with a real image key.
 if (standInPictures) {
