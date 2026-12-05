@@ -8,7 +8,9 @@ const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 export const users = pgTable('users', {
   id: uuid('id').primaryKey(), // = Supabase user id (token "sub")
   isGuest: boolean('is_guest').notNull(),
-  widgetCardClosedAt: timestamp('widget_card_closed_at', { withTimezone: true }), // V2: set = the widget setup card on Review home stays closed
+  widgetCardClosedAt: timestamp('widget_card_closed_at', { withTimezone: true }), // V2: the last time the widget setup card on Review home was closed
+  widgetCardCloses: integer('widget_card_closes').notNull().default(0), // how often the card was closed. 1 = it comes back 2 days later; 2 = closed for good. 0 with closedAt set = a row from before the count (counts as 1)
+  widgetAddedAt: timestamp('widget_added_at', { withTimezone: true }), // the first time the app said a widget is on the phone (POST /v1/widget/added); set = the card stays closed
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
