@@ -1,0 +1,1 @@
+ALTER TABLE "review_days" ADD COLUMN "filled" boolean DEFAULT false NOT NULL;

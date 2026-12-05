@@ -107,8 +107,9 @@ export function reviewPlanRoutes(deps: Deps) {
       // wrong one is a Hard, a skip changes nothing and the word does not come back as a card.
       const kept_ = s.practiceState && s.practice ? await s.practiceState(userId, day) : null;
       const had = kept_?.practiced[card.id]?.[check.type];
-      if (kept_ && had && had !== 'first') return c.json({ ...(choice === null ? {} : { correct: choice === check.answer }), stage: card.stage }, 200); // done before: a second send changes nothing
-      if (kept_?.next && leftOf(kept_.next, kept_.practiced, new Set()).some((i) => i.checkId === check.id)) {
+      // Round 3: `later` = a practice check that waits in the open round (a Got it word, the fill of a short round).
+      if (kept_ && had && had !== 'first' && had !== 'later') return c.json({ ...(choice === null ? {} : { correct: choice === check.answer }), stage: card.stage }, 200); // done before: a second send changes nothing
+      if (had === 'later' || (kept_?.next && leftOf(kept_.next, kept_.practiced, new Set()).some((i) => i.checkId === check.id))) {
         const result = choice === null ? ('skip' as const) : choice === check.answer ? ('right' as const) : ('wrong' as const);
         const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
         const hard = applySwipe(card, 'hard', now);

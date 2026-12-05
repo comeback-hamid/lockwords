@@ -137,7 +137,8 @@ test('Continue: a next round is practice of the round before (Hard first, the ty
   // Skipped: nothing changes, and the word does not come back as a card.
   expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 2 });
   expect((await l.round()).items).toEqual([]);
-  expect(shape(await next(l))).toEqual(['p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10']);
+  // Round 3 (part G): w6 was swiped Got it in this round, so its practice check waits at the end of it.
+  expect(shape(await next(l))).toEqual(['p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-6:meaning']);
 }, 60_000);
 
 test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its level back', async () => {
@@ -173,9 +174,14 @@ test('round after round: each check type once a day per word, a skipped word is 
   }
   await spareJobs.idle!();
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
+  // Round 3 (part G): the words swiped Got it in round 2 get their practice inside round 2, at its end.
+  const rest = await next(l);
+  expect(shape(rest)).toEqual(['p?word 1-7:meaning', 'p?word 1-8:meaning', 'p?word 1-9:meaning', 'p?word 1-10:meaning']);
+  for (const i of rest.items) await l.answer(i.check!.id, i.check!.answer);
   const third = await next(l);
-  // w2 and w4 had both checks today, w5 was skipped, w6 left its deck. The words of round 2 get their first practice.
-  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'spare 1-1', 'p?word 1-7:meaning', 'p?word 1-8:meaning', 'word 1-11', 'p?word 1-9:meaning', 'p?word 1-10:meaning', 'word 1-12', 'word 1-13', 'word 1-14']);
+  // w2 and w4 had both checks today, w5 was skipped, w6 left its deck. The words of round 2 had their meaning check
+  // inside round 2 (round 3, part G), so now they get the gap check.
+  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'spare 1-1', 'p?word 1-7:gap', 'p?word 1-8:gap', 'word 1-11', 'p?word 1-9:gap', 'p?word 1-10:gap', 'word 1-12', 'word 1-13', 'word 1-14']);
   for (const i of third.items.filter((x) => x.kind === 'card')) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200);
   // A new word beyond the round is still refused.
   const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-15')!;
