@@ -5,10 +5,10 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { colors, levelColors, space } from '@/theme/theme';
 
 // Round 3, part H (docs/v2/round-3.md): a right quick-check answer gets a short burst of confetti over the top of the
-// card, in the theme's greens. 0.7 s: it ends before a right answer moves on by itself (0.9 s), so the screen is
+// card, in the theme's greens. 0.45 s: it ends before a right answer moves on by itself (0.9 s), so the screen is
 // still for a moment with the marks on it. JS only (Reanimated, already in the app): no new native package.
 // It never takes a touch, so it never covers a button or slows the next item. Reduce Motion: no confetti.
-export const CONFETTI_MS = 700;
+export const CONFETTI_MS = 450;
 const PIECES = 28;
 const COLORS = [colors.button, levelColors[2], levelColors[3], levelColors[4], levelColors[5]] as const;
 
