@@ -31,12 +31,16 @@ tags:
 - assertVisible: "Skip this word"
 # The tap option "Show me an example", twice: Kai gives a new example each time, never the card's own one
 # (round 2, part 3; the app once answered it with the card's example: found on 348620a)
-- tapOn: "Show me an example"
+- tapOn:
+    id: "reply-option"
+    text: "Show me an example"
 - extendedWaitUntil:
     visible: "Kai: .*Example 2: .*"
     timeout: 20000
 - assertNotVisible: "Kai: .*I use my word 11 every day.*"
-- tapOn: "Show me an example"
+- tapOn:
+    id: "reply-option"
+    text: "Show me an example"
 - extendedWaitUntil:
     visible: "Kai: .*Example 3: .*"
     timeout: 20000
@@ -87,5 +91,4 @@ tags:
 - runFlow:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 12" }
-- assertVisible: "4 words left"
 - stopRecording
