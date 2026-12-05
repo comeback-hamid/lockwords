@@ -957,6 +957,9 @@
               "deckId",
               "word"
             ]
+          },
+          "practiceLater": {
+            "$ref": "#/components/schemas/RoundItem"
           }
         },
         "required": [

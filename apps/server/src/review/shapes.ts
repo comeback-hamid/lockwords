@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { continueHas, firstRound, leftOf, NEXT_NEW, nextItems, practiceOf, sparesFirst, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, NEXT_NEW, nextItems, practiceOf, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -28,7 +28,7 @@ export const QuickCheckSchema = z
   })
   .openapi('QuickCheck');
 // A check item also carries its word's card: after a skip the app shows that card.
-const RoundItemSchema = z
+export const RoundItemSchema = z
   .union([
     z.object({ kind: z.literal('card'), card: ReviewCardSchema }),
     // practice: a check of a next round ("Continue"). A right answer changes nothing, a wrong one is a Hard, and after a skip the word does not come back as a card.
@@ -55,11 +55,31 @@ export const checkOut = (check: Check, card: { word: string }) => ({ id: check.i
 // Today's round as the app gets it. `first`: the word tapped on the widget is the first card. Due today = a normal
 // card, moved to the front. Not due today (a hard word swiped today comes back tomorrow) = a look card: a swipe on
 // it is still refused.
-type Items = Item<ReviewCard & { stage: number }>[];
+type Items = Item<ReviewCard & { stage: number; hard?: boolean; lastKind?: string | null }>[];
 const todaysItems = (d: DayRound): Items => {
   const checked = new Set(d.checked);
   return d.first ? [...withChecks(d.due, d.checks, checked), ...firstRound(d.first, d.fresh, d.checks, checked)] : withChecks([...d.due, ...d.fresh], d.checks, checked);
 };
+// Round 3: the practice checks that wait in the open round, in a fixed order: the words of today in the order they
+// came (a word swiped Got it), then the words seen before in fill order (Hard first). `skip`: checks that are in the
+// round already (a kept next round lists them itself).
+function waitingItems(d: DayRound, skip: Set<string> = new Set()): Items {
+  const words = new Map(d.waiting.map((card) => [card.id, card]));
+  const order = [...d.reviewed, ...d.seen].map((c) => c.id);
+  const at = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+  return waitingOf(d.practiced)
+    .flatMap(([cardId, type]): Items => {
+      const card = words.get(cardId);
+      const check = d.checks.get(cardId)?.find((k) => k.type === type);
+      return card && check && !skip.has(check.id) ? [{ kind: 'check', card, check, practice: true }] : [];
+    })
+    .sort((a, b) => at(a.card.id) - at(b.card.id) || a.card.id.localeCompare(b.card.id));
+}
+// The open next round: what is left of the kept one, then the practice checks that wait in it.
+function nextLeft(d: DayRound): Items {
+  const kept = openNext(d);
+  return [...kept, ...waitingItems(d, new Set(kept.flatMap((i) => (i.kind === 'check' ? [i.check.id] : []))))];
+}
 const itemsOut = (c: Context, items: Items) => items.map((i) => (i.kind === 'check' ? { kind: i.kind, check: checkOut(i.check, i.card), card: cardOut(c, i.card), ...(i.practice ? { practice: true as const } : {}) } : { kind: i.kind, card: cardOut(c, i.card) }));
 const uniqueCards = <T extends { card: { id: string } }>(out: T[]) => {
   const seen = new Set<string>();
@@ -70,7 +90,7 @@ const uniqueCards = <T extends { card: { id: string } }>(out: T[]) => {
 function openNext(d: DayRound): Items {
   if (!d.next) return [];
   const pool = new Map(d.pool.map((card) => [card.id, card]));
-  const words = new Map(d.reviewed.map((card) => [card.id, card]));
+  const words = new Map([...d.waiting, ...d.reviewed].map((card) => [card.id, card]));
   return leftOf(d.next, d.practiced, new Set(pool.keys())).flatMap((i): Items => {
     if (!i.checkId) return [{ kind: 'card', card: pool.get(i.cardId)! }];
     const card = words.get(i.cardId);
@@ -89,8 +109,7 @@ export function canContinue(d: DayRound, items: Items): boolean {
 }
 // What Review home says (docs/v2/round-2.md 6): after today's own round, both numbers are 0 and `canContinue` decides.
 export function homeOut(d: DayRound) {
-  const own = d.next ? [] : todaysItems(d);
-  const left = d.next ? openNext(d) : own;
+  const left = d.next ? nextLeft(d) : [...todaysItems(d), ...waitingItems(d)];
   return { newCount: d.next ? 0 : d.fresh.length, dueCount: d.next ? 0 : d.due.length, canContinue: (d.next ? left.length > 0 : false) || canContinue(d, left) };
 }
 
@@ -101,10 +120,15 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
   for (let attempt = 0; attempt < 3; attempt++) {
     const d = await store.day(userId, now, today);
     if (!d.next && d.due.length + d.fresh.length > 0) return roundOut(c, store, userId, now, today);
-    let items = openNext(d);
+    let items = nextLeft(d);
     if (items.length === 0) {
       const fresh = sparesFirst(d.pool, new Set(d.spareIds), NEXT_NEW);
-      items = nextItems(practiceOf(d.reviewed, d.checks, d.practiced), fresh);
+      // Practice of the round before (a check that still waited in it comes too). Round 3: fewer than 10 items is
+      // filled up with practice of words seen before, Hard first. Nothing at all stays nothing.
+      const practice = practiceOf(uniqueById([...d.reviewed, ...d.waiting]), d.checks, d.practiced);
+      const base = practice.length + fresh.length;
+      const fill = base > 0 ? fillOf(uniqueById([...d.seen, ...d.reviewed]), d.checks, d.practiced, new Set([...practice.map((p) => p.card.id), ...fresh.map((f) => f.id)]), MIN_ITEMS - base) : [];
+      items = nextItems([...practice, ...fill], fresh);
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
@@ -117,13 +141,33 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
   return { items: [], canLearnMore: false, canContinue: false, cards: [] };
 }
 
+const uniqueById = <T extends { id: string }>(list: T[]) => {
+  const seen = new Set<string>();
+  return list.filter((x) => !seen.has(x.id) && seen.add(x.id));
+};
+
+// Round 3 (part C): today's own round, when it starts with fewer than 10 items, is filled up with practice of words
+// seen before (Hard first), once. The checks then wait in the round (`later`) until they are done.
+async function fillToday(store: CardsStore, userId: string, today: ReviewDay, d: DayRound): Promise<boolean> {
+  if (!store.fill || d.next || d.filled) return false;
+  const own = todaysItems(d);
+  if (own.length === 0) return false; // nothing starts: no round to fill
+  const waiting = waitingItems(d);
+  const skip = new Set([...own, ...waiting].map((i) => i.card.id));
+  const fill = fillOf(d.seen, d.checks, d.practiced, skip, MIN_ITEMS - own.length - waiting.length);
+  return store.fill(userId, today.day, fill.map((f) => ({ cardId: f.card.id, type: f.check.type })));
+}
+
 export async function roundOut(c: Context, store: CardsStore, userId: string, now: Date, today: ReviewDay, opts: { deckId?: string; first?: string } = {}) {
   let items: Items;
   let canLearnMore = false;
   let more = false;
   if (store.day) {
-    const d = await store.day(userId, now, today, opts.deckId);
-    items = todaysItems(d);
+    let d = await store.day(userId, now, today, opts.deckId);
+    if (!opts.deckId && (await fillToday(store, userId, today, d))) d = await store.day(userId, now, today);
+    // Round 3: the practice checks that wait in today's own round come at its end. After it (a next round is open),
+    // this round stays empty: they are in the next round's answer.
+    items = opts.deckId || d.next ? todaysItems(d) : [...todaysItems(d), ...waitingItems(d)];
     canLearnMore = d.more;
     more = homeOut(d).canContinue;
   } else {
@@ -140,5 +184,6 @@ export async function roundOut(c: Context, store: CardsStore, userId: string, no
       if (card && !card.known) out = [{ kind: 'card', card: { ...cardOut(c, card), lookOnly: true } }, ...out];
     }
   }
-  return { items: out, canLearnMore, canContinue: more, cards: uniqueCards(out) };
+  // `cards` is the V1 field: the V1 app swipes every card in it, so a practice check's word is left out.
+  return { items: out, canLearnMore, canContinue: more, cards: uniqueCards(out.filter((i) => !('practice' in i && i.practice))) };
 }
