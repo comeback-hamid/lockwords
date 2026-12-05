@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -23,11 +24,11 @@ beforeEach(() => {
 test('a Hard card the server sends back is shown once more, at the end of the round', async () => {
   mockApi.swipeCard.mockResolvedValue(answer({ again: true }));
   await render(<RoundScreen />);
-  expect(screen.getByText('2 words left')).toBeOnTheScreen();
+  expect(itemsLeft()).toBe(2);
   await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
   // One card done, one added: still 2 left, and the hard card is last.
   await waitFor(() => expect(screen.getByText('la cuenta')).toBeOnTheScreen(), { timeout: 3000 });
-  expect(screen.getByText('2 words left')).toBeOnTheScreen();
+  expect(itemsLeft()).toBe(2);
   expect(getRound().cards.map((c) => c.word)).toEqual(['la propina', 'la cuenta', 'la propina']);
 });
 
@@ -35,6 +36,6 @@ test('without `again` the round just moves on', async () => {
   mockApi.swipeCard.mockResolvedValue(answer({ again: false }));
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
-  await waitFor(() => expect(screen.getByText('1 word left')).toBeOnTheScreen(), { timeout: 3000 });
+  await waitFor(() => expect(itemsLeft()).toBe(1), { timeout: 3000 });
   expect(getRound().cards).toHaveLength(2);
 });

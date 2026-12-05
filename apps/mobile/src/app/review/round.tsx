@@ -1,10 +1,10 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
-import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Direction } from '@/api/client';
@@ -12,9 +12,9 @@ import { api } from '@/auth/boot';
 import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
-import { Kai } from '@/kai/kai';
 import { useBlockBack } from '@/platform/back';
 import { rightAnswerMs } from '@/review/check-timing';
+import { ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
@@ -22,16 +22,17 @@ import { Flashcard, type CardRole } from '@/review/flashcard';
 import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
-import { advance, cameBack, getRound, leftForUseIt, practiceLater, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
+import { RoundCard } from '@/review/round-card';
+import { showRoundEnd } from '@/review/round-end';
+import { advance, cameBack, getRound, leftForUseIt, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
-import { streakToShow } from '@/review/streak';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
-import { useSwipe } from '@/review/use-swipe';
-import { card as cardTokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { card as cardTokens, colors, layout, radius, space, type } from '@/theme/theme';
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
+const BUZZ_MS = 20; // a big celebration's short buzz (Android; iOS has one fixed short buzz)
 
 // `picked`: a quick check's answer, kept with the copy that leaves so its marks stay while it flies off.
 type Leaving = { key: string; item: RoundItem; flipped: boolean; picked: number | null; sentOff: Direction | null };
@@ -47,11 +48,17 @@ const KEY_MOVE = { hard: 'hard', easy: 'got_it', known: 'too_easy' } as const;
 //
 // The very first round opens with the tutorial (Figma O12a to O12e; `startFirstRound` in src/review/first-round.ts):
 // five steps on the first card. Its moves are practice: nothing is sent, and the card is in the round at the end.
-export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean; onDone?: () => void }) {
+//
+// Round 4 (docs/v2/round-4.md, A1 to A4): a round is 10 to 15 items and ends with the round card (Figma RC1 to RC4b),
+// in the card's place, with confetti. A swipe or a tap on it calls `onGoOn` (the tab decides what comes next). At the top
+// only the progress bar of this round: no "N words left". The mid-round streak card is gone (the streak is on the
+// round card). `onDone`: the round is done and saved, before its round card is made.
+export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?: boolean; onDone?: () => void; onGoOn?: () => void }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { items, index } = useRound();
+  const { items, index, phase, end } = useRound();
+  const atEnd = phase === 'end' && !!end && index >= items.length;
   const item = items[index];
   const next = items[index + 1];
   const card = item?.kind === 'card' ? item.card : undefined;
@@ -77,10 +84,8 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   const [step, setStep] = useState<TutorialStep | 0>(withTutorial ? 1 : 0);
   const [practice, setPractice] = useState(0);
   const [practiceGone, setPracticeGone] = useState(false);
-  // The streak card (A7) shows once, after half of the items this round started with.
-  const [half] = useState(() => (items.length >= 2 ? Math.ceil(items.length / 2) : -1));
-  const [streak, setStreak] = useState<number | null>(null);
-  const streakAsked = useRef(false);
+  // The round card's confetti (A3): once, when the card first comes. A round card that opens again has none.
+  const [party, setParty] = useState<{ big: boolean; n: number } | null>(null);
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
   // Quick checks whose answer could not be saved: their "next item" timer must not move the round on.
@@ -114,22 +119,43 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   // `pending` alone is not enough: on a swipe the card's place changes at once and `pending` goes up a moment later,
   // so for one render the round looked done while its last swipe was still on its way. The Review tab then asked the
   // server too early and showed "1 card due today" again (found on Android, 2026-11-25). So the saver has the last word.
-  const done = index >= items.length && pending === 0;
+  const done = index >= items.length && items.length > 0 && pending === 0 && phase === 'round';
   useEffect(() => {
     if (!done) return;
     let on = true;
-    void savesDone().then(() => {
+    void savesDone().then(async () => {
       const round = getRound();
-      if (!on || round.index < round.items.length) return; // a newer render took over, or a failed save put the card back
-      if (onDone) return onDone();
-      // A full-screen round that ends opens the Review tab (V2: Review home with the widget card, Figma O14).
+      if (!on || round.index < round.items.length || round.phase !== 'round') return; // a newer render took over, or a failed save put the card back
+      onDone?.();
+      await showRoundEnd();
+      // The round card changes the phase, so this effect is cleaned up by now: ask whether the screen is still there.
+      if (!live.current || inTab) return;
+      // A full-screen round (the very first one) that ends opens the Review tab, on this round's card.
       // The first one is marked, so the next rounds open inside the tab.
-      void markIntroDone().then(() => on && router.replace('/(tabs)/review'));
+      setOpenInTab(true);
+      void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
     });
     return () => {
       on = false;
     };
-  }, [done, router, onDone]);
+  }, [done, router, onDone, inTab]);
+  // The round card came: its confetti once (and a short buzz for a big celebration). Marked at once, so the same card
+  // after a restart has none; the confetti stays drawn for its 1.5 s.
+  const partyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const celebrate = () => {
+      const { phase: now, end: card } = getRound();
+      if (!live.current || now !== 'end' || !card || card.celebrated) return;
+      setParty((p) => ({ big: card.big, n: (p?.n ?? 0) + 1 }));
+      if (card.big) Vibration.vibrate(BUZZ_MS);
+      setPhase('end', { ...card, celebrated: true });
+      if (partyTimer.current) clearTimeout(partyTimer.current);
+      partyTimer.current = setTimeout(() => live.current && setParty(null), ROUND_CONFETTI_MS + 100);
+    };
+    queueMicrotask(celebrate); // a round card that came before this screen (the first round, opened full screen)
+    return onRoundChange(celebrate);
+  }, []);
+  useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
 
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
@@ -147,6 +173,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       const now = getRound();
       const current = now.items[now.index];
       if (!current || itemId(current) !== itemId(it)) putBack(it);
+      unrecord(itemId(it)); // the round card does not count it
       if (it.kind === 'check') notSavedChecks.current.add(it.check.id);
       setPicked(null);
       setFailed(true);
@@ -174,14 +201,11 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         return;
       }
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
+      record({ key: itemId(current), cardId: current.card.id, kind: current.card.stage === 0 ? 'new' : 'review' });
       swiped();
       setFailed(false);
       setCanUndo(true);
       setPending((n) => n + 1);
-      if (round.index + 1 === half && !streakAsked.current) {
-        streakAsked.current = true;
-        void streakToShow().then((days) => live.current && setStreak(days));
-      }
       void saveSwipe(current.card.id, direction).then((result) => {
         if (!live.current) return;
         setPending((n) => n - 1);
@@ -193,7 +217,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         }
       });
     },
-    [era, practice, step, flippedId, half, leave, notSaved],
+    [era, practice, step, flippedId, leave, notSaved],
   );
 
   // A quick check goes on to the next item (after its answer, or as a skip).
@@ -226,6 +250,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     if (picked?.id === it.check.id) return;
     notSavedChecks.current.delete(it.check.id);
     setPicked({ id: it.check.id, choice });
+    record({ key: itemId(it), cardId: it.check.cardId, kind: it.practice ? 'practice' : 'review', right: choice === it.check.answer });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     sendCheck(it, choice);
     // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.
@@ -266,7 +291,6 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
       if (!live.current) return;
       undone(before);
       setPicked(null); // a check that comes back has no answer
-      setStreak(null);
       startOver();
     } catch {
       // Nothing to take back (or no connection): the round stays as it is.
@@ -284,17 +308,13 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
     if (!now || now.kind !== 'card' || now.card.id !== shownId) return;
     commit(direction, true);
   };
-  const onStreak = streak !== null;
   const left = Math.max(0, items.length - index);
-  // "N words left" counts every item left, words and quick checks, practice included (round 3, part D): one item on
-  // screen = one fewer. The progress bar counts items too, so the two agree.
-  const itemsLeft = left;
   const choiceOn = (it: RoundItem) => (it.kind === 'check' && picked?.id === it.check.id ? picked.choice : null);
   // A real keyboard (the web app): Space flips, the arrows answer, Backspace takes the last swipe back.
   useRoundKeys((action) => {
     if (step) return; // the tutorial is taught by touch
+    if (atEnd) return action === 'undo' || end?.kind !== 'more' ? undefined : onGoOn?.();
     if (action === 'undo') return canUndo ? void undo() : undefined;
-    if (onStreak) return setStreak(null);
     if (!card) return;
     if (action === 'flip') setFlippedId((id) => (id === card.id ? null : card.id));
     else press(KEY_MOVE[action]);
@@ -303,14 +323,14 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   // While the practice card is away (tutorial, step 5) the next item waits under it and cannot be touched.
   const stack: { key: string; item: RoundItem; role: CardRole; flipped: boolean; picked: number | null; sentOff: Direction | null }[] = [];
   if (next) stack.push({ key: keyOf(index + 1, next), item: next, role: 'under', flipped: false, picked: null, sentOff: null });
-  if (item && !practiceGone) stack.push({ key: keyOf(index, item), item, role: onStreak ? 'under' : 'top', flipped: card ? flippedId === card.id : false, picked: choiceOn(item), sentOff: null });
+  if (item && !practiceGone) stack.push({ key: keyOf(index, item), item, role: 'top', flipped: card ? flippedId === card.id : false, picked: choiceOn(item), sentOff: null });
   for (const l of leaving) stack.push({ ...l, role: 'leaving' });
   const flip = (id: string) => {
     if (step > 1) return; // the card stays on its back while the swipes are taught
     setFlippedId((now) => (now === id ? null : id));
     if (step === 1) setStep(2);
   };
-  const showUndo = step ? step === 5 : canUndo;
+  const showUndo = step ? step === 5 : canUndo && !atEnd;
 
   return (
     <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top, paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
@@ -322,12 +342,12 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
             <Icon name="close" color={colors.muted} />
           </Pressable>
         ) : null}
-        <View style={styles.progress}>
+        <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: items.length, now: Math.min(index, items.length) }} style={styles.progress}>
           <View style={[styles.fill, { width: `${items.length ? (Math.min(index, items.length) / items.length) * 100 : 0}%` }]} />
         </View>
       </View>
+      {/* Only the bar shows how far the round is (round 4, A4): no "N words left", a word can have 2 or 3 cards. */}
       <View style={styles.leftRow}>
-        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: itemsLeft })}</Text>
         {/* Undo: a button under the progress bar, on the right (Figma O12e). In the tutorial's last step a green ring is around it. */}
         {showUndo ? (
           <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>
@@ -346,9 +366,9 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
             <LangText style={[type.captionStrong, styles.ink]}>{shownTitle({ title: card.deckTopic, titleTranslation: card.deckTitleTranslation })}</LangText>
           </View>
         ) : null}
-        {/* The cards behind (Figma: Card stack, peek 1 and peek 2). */}
-        {left > 2 ? <View style={[styles.peek, styles.peek2]} /> : null}
-        {left > 1 ? <View style={[styles.peek, styles.peek1]} /> : null}
+        {/* The cards behind (Figma: Card stack, peek 1 and peek 2). The round card shows them too (RC1). */}
+        {left > 2 || atEnd ? <View style={[styles.peek, styles.peek2]} /> : null}
+        {left > 1 || atEnd ? <View style={[styles.peek, styles.peek1]} /> : null}
         {stack.map((s) =>
           s.item.kind === 'card' ? (
             <Flashcard
@@ -383,14 +403,14 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
           ),
         )}
         {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
-        {onStreak ? <StreakCard days={streak} onDone={() => setStreak(null)} /> : null}
+        {atEnd && end ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* Under the card: the three answers of a word card, or the one line of a quick check. Nothing while the
-          streak card shows, and nothing in the tutorial (its panel is there). */}
+          round card shows, and nothing in the tutorial (its panel is there). */}
       <View style={[styles.actions, card?.lookOnly && styles.actionsNext, check && styles.actionsCheck]}>
-        {onStreak || step || !item ? null : check ? (
+        {step || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
@@ -425,31 +445,10 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         )}
       </View>
       {/* A wide browser window: the keys are named under the card. Nothing on the phone. */}
-      {onStreak || step || !card ? null : <KeyHints />}
+      {step || !card ? null : <KeyHints />}
       {step ? <TutorialPanel step={step} bottomInset={insets.bottom} /> : null}
+      {party ? party.big ? <RoundConfetti key={party.n} big /> : <RoundConfetti key={party.n} /> : null}
     </GestureHandlerRootView>
-  );
-}
-
-// The streak card (Figma A7): on top of the stack; a tap or a swipe in any direction goes on.
-function StreakCard({ days, onDone }: { days: number; onDone(): void }) {
-  const t = useT();
-  const lead = useSharedValue(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
-  const { pan, cardStyle } = useSwipe({ enabled: true, lead, onSwipe: () => (timer.current = setTimeout(onDone, cardTokens.flyMs)) });
-  return (
-    <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.streakCard, cardStyle]}>
-        <Pressable testID="streak-card" accessible={false} onPress={onDone} style={styles.streak}>
-          <Kai state="streak" size={168} />
-          <Text style={[type.display, styles.green]}>{days}</Text>
-          <Text style={[type.headline, styles.ink]}>{t('review.streak.title')}</Text>
-          <Text style={[type.callout, styles.muted, styles.streakLine]}>{t('review.streak.line', { n: days })}</Text>
-          <Text style={[type.label, styles.muted, styles.tap]}>{t('review.streak.continue')}</Text>
-        </Pressable>
-      </Animated.View>
-    </GestureDetector>
   );
 }
 
@@ -461,8 +460,6 @@ function Action({ label, icon, color, onPress, iconLast = false }: { label: stri
     </Pressable>
   );
 }
-
-const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.sideMargin },
@@ -482,13 +479,8 @@ const styles = StyleSheet.create({
   peek: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   peek1: { left: cardTokens.peek, right: cardTokens.peek, bottom: -cardTokens.peek },
   peek2: { left: cardTokens.peek * 2, right: cardTokens.peek * 2, bottom: -cardTokens.peek * 2 },
-  streakCard: { ...FILL, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
-  streak: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center', gap: space[8] },
-  streakLine: { textAlign: 'center', maxWidth: 240 },
-  tap: { position: 'absolute', bottom: space[24] },
   ink: { color: colors.text },
   muted: { color: colors.muted },
-  green: { color: colors.greenText },
   failed: { color: colors.hard, textAlign: 'center' },
   actions: { minHeight: roundFrame.actions, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actionsNext: { justifyContent: 'flex-end' },

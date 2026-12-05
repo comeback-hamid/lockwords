@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -30,6 +31,6 @@ test('the full-screen round has Close after the first round ever, and none in th
   first.unmount();
   jest.mocked(isIntroDone).mockResolvedValue(false);
   await render(<RoundScreen />);
-  await waitFor(() => expect(screen.getByText('2 words left')).toBeOnTheScreen());
+  await waitFor(() => expect(itemsLeft()).toBe(2));
   expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
 });

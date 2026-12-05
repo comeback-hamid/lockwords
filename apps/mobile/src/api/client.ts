@@ -70,9 +70,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   type Loose = <T = unknown>(path: string, init?: { body?: unknown }) => Promise<{ data?: T; response: Response }>;
   const round2 = client as unknown as { GET: Loose; POST: Loose };
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
-  async function kaiTurn(body: { text: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
+  async function kaiTurn(body: { text: string; noticeId?: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
     try {
-      const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
+      // `noticeId` (round 4, docs/v2/contract.md 12b) is not in the OpenAPI file until R9's is merged.
+      const { data, response } = await client.POST('/v1/kai/chat/turns', { body: body as { text: string } });
       if (data) return { ok: true, turn: data };
       return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
     } catch {
@@ -85,7 +86,8 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchKaiChat(before?: string): Promise<KaiChat> {
       return unwrap(await client.GET('/v1/kai/chat', before ? { params: { query: { before } } } : {}));
     },
-    sendKaiMessage: (text: string) => kaiTurn({ text }),
+    // `noticeId` (round 4): typed in Kai's message chat. Kai is told what the message said; on a question it is the answer.
+    sendKaiMessage: (text: string, noticeId?: string) => kaiTurn(noticeId ? { text, noticeId } : { text }),
     openKaiChat: () => kaiTurn({ open: true }),
     // A deck Kai offered is made: Kai says so. Answered once per deck; a second call brings no messages.
     deckReady: (deckId: string) => kaiTurn({ event: 'deck_ready', deckId }),
@@ -195,8 +197,17 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return unwrap(await round2.POST<Round>('/v1/review/next'));
     },
     // Round 2, part 7: what Kai noticed about the new words (too easy, too hard). null = nothing to say.
+    // Round 4 (docs/v2/contract.md 12b): this app asks for flow 2 (`part`: tell, ask, changed). A server from before
+    // round 4 does not know `flow` and answers as in round 2 (no `part`).
     async fetchKaiNotice(): Promise<KaiNotice | null> {
-      return unwrap(await round2.GET<{ notice: KaiNotice | null }>('/v1/kai/notice')).notice;
+      return unwrap(await round2.GET<{ notice: KaiNotice | null }>('/v1/kai/notice?flow=2')).notice;
+    },
+    // Round 4, flow 2: the learner's answer to Kai's message (`ok` on tell, `yes` or `no` on ask). Kai's next lines, and
+    // after a yes the plan change that started. 409 = answered before.
+    async replyKaiNotice(id: string, key: 'ok' | 'yes' | 'no'): Promise<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }> {
+      const { data, response } = await round2.POST<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }>(`/v1/kai/notice/${encodeURIComponent(id)}/reply`, { body: { key } });
+      if (data === undefined) throw new Refused(response.status);
+      return data;
     },
     // Step 1: the learner's answer to Kai's question. Kai's next lines come back and the notice is closed.
     // Answered twice: the server refuses with 409 (`notice_closed`).
@@ -205,7 +216,8 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       if (data === undefined) throw new Refused(response.status); // 409 = the notice is closed already (answered before)
       return data.lines;
     },
-    // Step 2: the learner saw the "What changed" card.
+    // Step 2: the learner saw the "What changed" card. Round 4, flow 2: the learner opened the message (sent once each
+    // time it is shown).
     async seenKaiNotice(id: string): Promise<void> {
       const { response } = await round2.POST(`/v1/kai/notice/${encodeURIComponent(id)}/seen`);
       if (!response.ok) throw new Error('request failed');
