@@ -29,6 +29,7 @@ import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { card as cardTokens, colors, layout, radius, space, type } from '@/theme/theme';
+import { syncWidget } from '@/widgets/sync';
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
@@ -131,7 +132,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       // The round card changes the phase, so this effect is cleaned up by now: ask whether the screen is still there.
       if (!live.current || inTab) return;
       // A full-screen round (the very first one) that ends opens the Review tab, on this round's card.
-      // The first one is marked, so the next rounds open inside the tab.
+      // The first one is marked, so the next rounds open inside the tab. Its hard words go to the widget now: the tab
+      // opens on the round card and loads nothing, so it would not send them (the tab's own rounds do it in onDone).
+      void syncWidget();
       setOpenInTab(true);
       void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
     });
