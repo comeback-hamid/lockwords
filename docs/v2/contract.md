@@ -130,7 +130,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 `GET /v1/review/home` → `{ "newCount": 10, "dueCount": 4, "canContinue": true, "fromDeckTitle?": "Your job interview", "fromDeckTitleTranslation?": "Tu entrevista de trabajo", "widgetCardOpen": true }`
 - **(R1, round 2)** After the first round of the day is done, `newCount` and `dueCount` are 0 (also in the middle of a next round) and `canContinue` says whether "Continue" has something. Review home then shows "Continue" in place of "Start". Before that, `canContinue` says whether Continue will have something when today's round is done.
 - `newCount` and `dueCount` are what is **left** in today's round. `fromDeckTitle` is the deck of today's first new word; it is left out when no new word waits. `fromDeckTitleTranslation` is that deck's name in the learner's own language, left out when the deck has none; the app picks between the two like for every deck name (section 3).
-- **(B2)** The server does not know whether the widget is set up. `widgetCardOpen` is true until `POST /v1/widget-card/close`. The app calls close when the learner closes the card **or** when it sees the widget is set up.
+- **(B2, changed 2026-12-05 by `widget-added-check`)** `widgetCardOpen` is false once the app said a widget is on the phone (`POST /v1/widget/added`), after two closes, or within 2 days of the first close. One close hides the card for 2 days, then it comes back once. A row closed before this change counts as one close.
 
 `GET /v1/review` → `Round`
 ```json
@@ -206,7 +206,9 @@ The app shows the steps in the "Making your plan" box and polls every second.
 
 `GET /v1/review/rules` → `{ "gotItBackInDays": [3, 3, 7, 14, 30, 30] }` by the card's stage now (0 to 5), for the stamp "GOT IT · BACK IN 3 DAYS". `easyBackInDays` is the V1 name.
 
-`POST /v1/widget-card/close` → 204. The widget setup card on Review home stays closed.
+`POST /v1/widget-card/close` → 204. The widget setup card on Review home closes: for 2 days the first time, for good the second time.
+
+`POST /v1/widget/added` `{ "kinds": ["lock", "home"] }` → 204. The app saw a widget on the phone (one or both kinds). The first time is saved; the card then stays closed. An empty list or another kind → 400 `bad_request`.
 
 ## 6. Profile
 `GET /v1/memory` →
