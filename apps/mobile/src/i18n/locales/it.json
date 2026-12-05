@@ -188,6 +188,7 @@
   "onboarding.plan.stepPick": "Scelto il piano migliore per il tuo livello e il tuo obiettivo",
   "onboarding.plan.stepTailor": "Aggiunte parole per te",
   "onboarding.plan.stepCheck": "Controllata ogni parola",
+  "onboarding.plan.stepLevel": "Controllo che le parole siano adatte al tuo livello",
   "onboarding.plan.stepFirstDeck": "Sto preparando il tuo primo mazzo",
   "onboarding.plan.stepPictures": "Immagini per le tue prime parole",
   "onboarding.plan.title": "Le tue prossime {goal} parole",

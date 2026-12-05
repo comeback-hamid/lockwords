@@ -198,6 +198,7 @@
   "onboarding.plan.stepPick": "Підібрано найкращий план для твого рівня й мети",
   "onboarding.plan.stepTailor": "Додано слова для тебе",
   "onboarding.plan.stepCheck": "Перевірено кожне слово",
+  "onboarding.plan.stepLevel": "Перевіряю, чи слова підходять для твого рівня",
   "onboarding.plan.stepFirstDeck": "Готую твою першу колоду",
   "onboarding.plan.stepPictures": "Картинки для твоїх перших слів",
   "onboarding.plan.title": "Твої наступні {goal} слів",

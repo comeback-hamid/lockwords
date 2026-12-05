@@ -183,6 +183,7 @@
   "onboarding.plan.stepPick": "已按你的水平和目标选好最合适的计划",
   "onboarding.plan.stepTailor": "已为你添加单词",
   "onboarding.plan.stepCheck": "已检查每个单词",
+  "onboarding.plan.stepLevel": "正在确认单词适合你的水平",
   "onboarding.plan.stepFirstDeck": "正在准备你的第一个卡组",
   "onboarding.plan.stepPictures": "为你的第一批单词配图",
   "onboarding.plan.title": "你接下来的 {goal} 个单词",

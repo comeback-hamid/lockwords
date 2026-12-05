@@ -292,10 +292,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // A learner with no plan yet (from before V2): ask for one, then read the status every second until it is ready.
     async startPlan(): Promise<components['schemas']['PlanStatus']> {
-      return unwrap(await client.POST('/v1/plan'));
+      return unwrap(await client.POST('/v1/plan', { params: { query: { with: 'level' } } }));
     },
+    // `with: 'level'`: this app shows the step "Checking the words fit your level" (round 3). Older builds never ask.
     async fetchPlanStatus(): Promise<components['schemas']['PlanStatus']> {
-      return unwrap(await client.GET('/v1/plan/status'));
+      return unwrap(await client.GET('/v1/plan/status', { params: { query: { with: 'level' } } }));
     },
     // V2, the Profile tab.
     async fetchProfile(): Promise<ProfileView> {

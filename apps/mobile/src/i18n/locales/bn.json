@@ -188,6 +188,7 @@
   "onboarding.plan.stepPick": "তোমার লেভেল আর লক্ষ্যের জন্য সেরা প্ল্যান বাছা হয়েছে",
   "onboarding.plan.stepTailor": "তোমার জন্য শব্দ যোগ করা হয়েছে",
   "onboarding.plan.stepCheck": "প্রতিটি শব্দ দেখে নেওয়া হয়েছে",
+  "onboarding.plan.stepLevel": "শব্দগুলো তোমার লেভেলের সাথে মিলছে কি না দেখছি",
   "onboarding.plan.stepFirstDeck": "তোমার প্রথম ডেক তৈরি হচ্ছে",
   "onboarding.plan.stepPictures": "তোমার প্রথম শব্দগুলোর ছবি",
   "onboarding.plan.title": "তোমার পরের {goal}টি শব্দ",

@@ -2420,7 +2420,9 @@ export interface paths {
         put?: never;
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    with?: "level";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2471,7 +2473,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    with?: "level";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3604,7 +3608,7 @@ export interface components {
             state: "making" | "ready" | "failed";
             steps: {
                 /** @enum {string} */
-                key: "pick" | "tailor" | "check" | "first_deck" | "pictures";
+                key: "pick" | "tailor" | "check" | "level" | "first_deck" | "pictures";
                 done: boolean;
             }[];
         };

@@ -9,7 +9,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 ## Kai chat in onboarding
 - Kai asks 2 to 4 short questions and decides the number itself. One of them is always the goal question (round 2): what the learner wants to reach in the next 3 to 6 months. Kai does not push for a date.
 - Tap options are shown only when most people would pick one of them (2 or 3 options). Open questions have no options: "What's your name?", "What do you do?".
-- "Making your plan" shows 4 or 5 steps. Its title and each step are one line: the learner's own language while the translation switch is on, the learned language while it is off (round 2). The same for the plan box, the plan pop-up and their buttons. Kai's spoken bubbles keep the line and its translation.
+- "Making your plan" shows 5 or 6 steps, one of them "Checking the words fit your level" (round 3), after "Checked every word". Its title and each step are one line: the learner's own language while the translation switch is on, the learned language while it is off (round 2). The same for the plan box, the plan pop-up and their buttons. Kai's spoken bubbles keep the line and its translation.
 - After the plan box there is no typing. The learner can open the plan (only X closes it) or tap "Let's practice your first deck".
 
 ## First review tutorial

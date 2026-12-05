@@ -49,9 +49,9 @@ export type ChangeResult = {
 const key = (text: string) => text.trim().toLocaleLowerCase();
 const wordsOf = (d: { items: { text: string }[]; spares?: { text: string }[] | null }) => [...d.items, ...(d.spares ?? [])].map((i) => i.text);
 // One deck through the plan's check. null = it is not a deck any more (too few words left).
-const checked = (deck: SkeletonDeck, from: LevelCode, taken: string[]): SkeletonDeck | null => {
+const checked = (deck: SkeletonDeck, from: LevelCode, taken: string[], english: boolean): SkeletonDeck | null => {
   try {
-    return checkSkeleton([deck], from, { taken })[0] ?? null;
+    return checkSkeleton([deck], from, { taken, english })[0] ?? null;
   } catch {
     return null;
   }
@@ -59,7 +59,8 @@ const checked = (deck: SkeletonDeck, from: LevelCode, taken: string[]): Skeleton
 
 // Applies the model's answer to the decks that can change. Throws on an answer that cannot be used.
 // `taken`: every word of the learner's other decks (started, own, single words).
-export function applyChange({ decks, from, taken }: { decks: ChangeDeck[]; from: LevelCode; taken: readonly string[] }, raw: unknown): ChangeResult {
+// `english`: a learner of English, so the frequency step of the level check runs too (src/plan/level.ts).
+export function applyChange({ decks, from, taken, english = false }: { decks: ChangeDeck[]; from: LevelCode; taken: readonly string[]; english?: boolean }, raw: unknown): ChangeResult {
   const answer = AnswerSchema.parse(raw);
   const at = (n: number) => (Number.isInteger(n) && n >= 1 && n <= decks.length ? n - 1 : -1);
   const removed = new Set((answer.remove ?? []).map(at).filter((i) => i >= 0));
@@ -79,7 +80,7 @@ export function applyChange({ decks, from, taken }: { decks: ChangeDeck[]; from:
     if (!edit) return { kind: 'keep', id: d.id };
     const drop = new Set((edit.drop ?? []).map(key));
     const kept = d.items.filter((item) => !drop.has(key(item.text)));
-    const deck = checked({ title: edit.title ?? d.title, titleTranslation: edit.titleTranslation ?? d.titleTranslation, situation: d.situation, items: [...kept, ...(edit.add ?? [])], spares: edit.spares?.length ? edit.spares : d.spares }, from, seen);
+    const deck = checked({ title: edit.title ?? d.title, titleTranslation: edit.titleTranslation ?? d.titleTranslation, situation: d.situation, items: [...kept, ...(edit.add ?? [])], spares: edit.spares?.length ? edit.spares : d.spares }, from, seen, english);
     const same = deck && deck.title === d.title && deck.items.length === d.items.length && deck.items.every((item, n) => key(item.text) === key(d.items[n]!.text));
     if (!deck || same) {
       seen.push(...wordsOf(d));
@@ -96,7 +97,7 @@ export function applyChange({ decks, from, taken }: { decks: ChangeDeck[]; from:
     .map((a, n) => ({ ...a, n, after: Math.min(Math.max(a.after, 0), decks.length) }))
     .sort((a, b) => a.after - b.after || a.n - b.n)
     .flatMap((a) => {
-      const deck = checked(a.deck, from, seen);
+      const deck = checked(a.deck, from, seen, english);
       if (!deck || deck.items.length < size.min) return [];
       seen.push(...wordsOf(deck));
       summary.added.push(deck.title);

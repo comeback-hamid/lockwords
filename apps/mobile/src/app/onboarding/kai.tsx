@@ -32,7 +32,7 @@ const kai = (...lines: ScriptLine[]): Message[] => lines.map((line) => ({ from: 
 const me = (text: string, tapped = false): Message => ({ from: 'user', text, tapped });
 const typedText = (m: Message) => (m.from === 'kai' ? m.text : null);
 const OOPS_MS = 1200; // the spec's `oops` hold
-const EMPTY_STEPS: PlanStatus['steps'] = (['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const).map((key) => ({ key, done: false }));
+const EMPTY_STEPS: PlanStatus['steps'] = (['pick', 'tailor', 'check', 'level', 'first_deck', 'pictures'] as const).map((key) => ({ key, done: false }));
 const PICTURE_POLL_MS = 3000;
 const PICTURE_TRIES = 20; // one minute, then the box keeps the quiet empty square
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
