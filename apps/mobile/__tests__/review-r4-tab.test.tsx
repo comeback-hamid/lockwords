@@ -125,6 +125,15 @@ test('the first round (full screen) moves to the tab at once: the confetti falls
   expect(getRound().end?.celebrated).toBe(true);
 });
 
+test('the first round (full screen) that ends sends its hard words to the widget too (found by the e2e flow lock-widgets)', async () => {
+  setRound(round(2).items);
+  await render(<RoundScreen />);
+  const before = jest.mocked(syncWidget).mock.calls.length;
+  await finishRound();
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
+  expect(jest.mocked(syncWidget).mock.calls.length).toBeGreaterThan(before);
+});
+
 test('the first round card of the day is a big celebration', async () => {
   jest.mocked(streakToShow).mockResolvedValue({ days: 7, firstToday: true });
   await render(<ReviewScreen />);
@@ -157,6 +166,19 @@ test('Kai has a message: the empty stack with Kai; the chat opens; closing it st
   await act(async () => mockFocus()); // the chat was closed: the tab is in view again
   await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
   expect(getRound().phase).toBe('round');
+});
+
+test('Kai\'s message answered from the Decks Kai button: back on Review the message is gone and the next round starts (found by the e2e flow kai-notice-no)', async () => {
+  await render(<ReviewScreen />);
+  await finishRound();
+  mockApi.fetchKaiNotice.mockResolvedValue(notice);
+  await fireEvent.press(screen.getByTestId('round-card'));
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Kai has a message for you' })).toBeOnTheScreen());
+  mockApi.fetchKaiNotice.mockResolvedValue(null); // answered in the chat opened from Decks
+  await act(async () => mockFocus()); // the Review tab is in view again
+  await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
+  expect(getRound().phase).toBe('round');
+  expect(screen.queryByRole('header', { name: 'Kai has a message for you' })).toBeNull();
 });
 
 test('the widget card shows after a round while the widget is not set up, once a day; X starts the next round', async () => {

@@ -223,6 +223,11 @@ export default function ReviewScreen() {
       // Back from Kai's chat: the next round (or the widget card first). Back from the widget page: the next round.
       if (now === 'kaiOpen') return void afterKai();
       if (now === 'widgetOpen') return void goNext();
+      // Kai's message waits, but it may have been answered from the Decks Kai button: then it is gone, and we go on.
+      if (now === 'kai')
+        return void Promise.resolve()
+          .then(() => loadKaiNotice())
+          .then((n) => (n ? undefined : afterKai()), () => {});
       // The same card or the same round card. Words made meanwhile wait for the next rounds.
       if (now === 'round' && index < items.length && !fromUseIt)
         void Promise.resolve().then(() => api.fetchRoundItems()).then((r) => addToRound(r.items), () => {});
