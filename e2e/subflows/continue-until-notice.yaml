@@ -1,26 +1,20 @@
-# Continue rounds with ${ANSWER} on every new word until "All cards done" shows "Kai has something to say".
-# After each round without the line, a switch to Decks and back must not bring it either: the line has to be there
-# right at the end of the round (on 348620a it came only after a tab switch: found by the Join session).
+# Round 4: rounds with ${ANSWER} on every new word until, after a round card, the empty stack shows "Kai has a message
+# for you" (Kai's message comes only between rounds, never in one).
 appId: com.dailydoses.lockwords
 ---
 - repeat:
     times: 8
     while:
-      notVisible: "Kai has something to say"
+      notVisible: "Kai has a message for you"
     commands:
-      - runFlow:
-          file: continue-round.yaml
-          env: { ANSWER: "${ANSWER}" }
-      - waitForAnimationToEnd:
-          timeout: 2000
+      - runFlow: next-round.yaml
       - runFlow:
           when:
-            notVisible: "Kai has something to say"
+            notVisible: "Kai has a message for you"
           commands:
-            - tapOn: "Decks"
-            - tapOn: "Review"
-            - extendedWaitUntil:
-                visible: "All cards done"
-                timeout: 15000
-            - assertNotVisible: "Kai has something to say"
-- assertVisible: "Kai has something to say"
+            - runFlow:
+                file: play-round.yaml
+                env: { ANSWER: "${ANSWER}" }
+- assertVisible: "Kai has a message for you"
+- assertVisible: "Show message"
+- assertNotVisible: "Later"

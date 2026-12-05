@@ -1,6 +1,6 @@
-# A round after the first one (docs/product.md 7.2 Review): "Continue" brings 5 new words of the same deck.
-# Flip, the sound button, Got it, Hard, Too easy (a spare word takes the word's place in the deck), Undo, Make a
-# sentence, All cards done. Needs the local stack with the stand-in AI. Dev build.
+# A round after the first one (docs/product.md 7.2 Review): the round card starts the next round, with new words of the
+# same deck. Flip, the sound button, Got it, Hard, Too easy (a spare word takes the word's place in the deck), Undo,
+# Make a sentence, the round card (round 4). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -10,13 +10,16 @@ tags:
     clearKeychain: true
 - startRecording: review-round
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Continue"
+# Round 4: the next round starts from the round card (no Continue button)
+- runFlow: ../subflows/next-round.yaml
 - runFlow:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 11" }
 - assertVisible: "TAP TO FLIP"
-# The counter counts every item left, words and quick checks (round 3, part D)
-- assertVisible: "\\d+ words left"
+# Only the round's progress bar at the top, no "N words left" (round 4, A4)
+- assertVisible:
+    id: "round-progress"
+- assertNotVisible: ".* words? left"
 # The sound button, then flip: the back has the meaning, the example and Make a sentence
 - tapOn: "Say the word"
 - tapOn:
@@ -73,25 +76,14 @@ tags:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 15" }
 - tapOn: "Got it"
-# Round 2: Too easy no longer leaves a new word waiting; the spare word comes with the next Continue
-# All cards done (after the last practice checks, skipped): today's numbers (words, each counted once), and Continue
-- repeat:
-    times: 15
-    while:
-      notVisible: "All cards done"
-    commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK"
-          commands:
-            - tapOn: "Skip"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- extendedWaitUntil:
-    visible: "All cards done"
-    timeout: 20000
-- assertVisible: "12 got it, 2 hard, 1 too easy"
-- assertVisible: "Continue"
+# The rest of the round (practice checks skipped) ends with the round card: what this round did
+- runFlow:
+    file: ../subflows/play-round.yaml
+    env: { ANSWER: "Got it" }
+- assertVisible: "Round done.*new words?.*words? reviewed.*"
+# The card can be swiped on: its label ends with "Next round" (Maestro does not always list the hint line inside the
+# labelled card; the screenshot of pass r4a shows it)
+- assertVisible: "Round done.*Next round"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words
 - tapOn: "Decks"
 - tapOn: "Open deck, For you: Words for my interview"
