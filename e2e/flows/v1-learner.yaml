@@ -11,6 +11,9 @@ tags:
     clearKeychain: true
 - startRecording: v1-learner
 - runFlow: ../subflows/finish-onboarding.yaml
+# Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
+- tapOn:
+    id: "round-card"
 - extendedWaitUntil:
     visible:
       id: "dev-user-id"
