@@ -1649,12 +1649,67 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The widget setup card on Review home stays closed */
+                /** @description The widget setup card on Review home closes: for 2 days the first time, for good the second time */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/widget/added": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WidgetAdded"];
+                };
+            };
+            responses: {
+                /** @description Saved: the widget setup card on Review home stays closed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description kinds must list lock or home */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
                 };
                 /** @description No valid login token */
                 401: {
@@ -3448,6 +3503,9 @@ export interface components {
         };
         CheckChoice: {
             choice: number | null;
+        };
+        WidgetAdded: {
+            kinds: ("lock" | "home")[];
         };
         Transcript: {
             text: string;

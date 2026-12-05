@@ -24,6 +24,7 @@ import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, 
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
 import { widgetTexts } from "@/widgets/how-to";
+import { useInstalledWidgets } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
@@ -64,6 +65,7 @@ export default function ReviewScreen() {
   }>({ round: null, home: null, summary: null, failed: false });
   // The widget setup card was closed here (the server is told; until its answer is read again, this hides it).
   const [cardClosed, setCardClosed] = useState(false);
+  const installed = useInstalledWidgets(); // a widget found on the phone: the card goes at once, before the server knows
   const [moreFailed, setMoreFailed] = useState(false);
   const asking = useRef(false); // the next round is being asked for
   const notice = useKaiNotice();
@@ -231,7 +233,7 @@ export default function ReviewScreen() {
   const newWords = t('review.home.new', { count: newCount });
   const toReview = t('review.home.toReview', { count: newCount || dueCount ? dueCount : n });
   const headline = newCount && dueCount ? t('review.home.newAndReview', { newWords, toReview }) : newCount ? newWords : toReview;
-  const widgetCard = !!home?.widgetCardOpen && !cardClosed;
+  const widgetCard = !!home?.widgetCardOpen && !cardClosed && !installed?.lock && !installed?.home;
   return (
     <View style={[styles.root, { paddingTop: insets.top + space[8] }]}>
       {widgetCard ? (
