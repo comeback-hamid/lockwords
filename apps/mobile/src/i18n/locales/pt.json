@@ -331,6 +331,7 @@
   "review.tutorial.flip.line": "Veja o que significa.",
   "review.tutorial.hard.title": "Deslize para a esquerda: Difícil",
   "review.tutorial.hard.line": "Você vê a palavra mais vezes. Ela vai para a sua tela bloqueada.",
+  "review.tutorial.hard.lineHome": "Você vê a palavra mais vezes. Ela vai para a sua tela inicial.",
   "review.tutorial.hard.do": "Deslize à esquerda",
   "review.tutorial.gotIt.title": "Deslize para a direita: Acertei",
   "review.tutorial.gotIt.line": "Você vê a palavra menos vezes.",

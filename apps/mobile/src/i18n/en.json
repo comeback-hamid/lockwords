@@ -342,6 +342,7 @@
   "review.tutorial.flip.line": "See what it means.",
   "review.tutorial.hard.title": "Swipe left: Hard",
   "review.tutorial.hard.line": "You see it more often. It goes to your lock screen.",
+  "review.tutorial.hard.lineHome": "You see it more often. It goes to your home screen.",
   "review.tutorial.hard.do": "Swipe left",
   "review.tutorial.gotIt.title": "Swipe right: Got it",
   "review.tutorial.gotIt.line": "You see it less often.",

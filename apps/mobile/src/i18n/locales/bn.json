@@ -331,6 +331,7 @@
   "review.tutorial.flip.line": "এর মানে দেখো।",
   "review.tutorial.hard.title": "বাঁয়ে সোয়াইপ: কঠিন",
   "review.tutorial.hard.line": "এটা বেশি বার দেখবে। এটা তোমার লক স্ক্রিনে চলে যাবে।",
+  "review.tutorial.hard.lineHome": "এটা তুমি আরও বেশি বার দেখবে। এটা তোমার হোম স্ক্রিনে চলে যাবে।",
   "review.tutorial.hard.do": "বাঁয়ে সোয়াইপ করো",
   "review.tutorial.gotIt.title": "ডানে সোয়াইপ: জানি",
   "review.tutorial.gotIt.line": "এটা কম বার দেখবে।",
