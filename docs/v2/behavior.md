@@ -47,8 +47,17 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - No: Kai does not ask for 7 days. After a change Kai does not ask for 7 days either.
 - Where: a line with Kai on "All cards done" ("Kai has something to say") and a dot on the Kai button in Decks. A tap opens the Kai chat with the message.
 
+## The round (round 3, 2026-12-05)
+- A round left in the middle opens where it was: another tab, the app in the background, the app closed, the phone restarted. Back on Review, the round is on screen at the next card. No Start screen, no "2 words left" screen. This holds until the round is finished, all day (a day starts at 04:00). The next day a new round starts.
+- The phone keeps the open round (its items and where the learner is). The server stays the truth: an item the server no longer has (a removed word, a word swiped on another phone) is left out, and words made meanwhile join at the end. When none of the items still to do is on the server any more, Review home shows as usual.
+- The very first round (the onboarding practice, full screen) is not kept: it has its own tutorial.
+- "N words left" counts every item left: words and quick checks, practice included. One item on screen = one fewer. The progress bar counts the same items.
+- Swipe stamps: GOT IT · LESS REVIEW (never a number of days: the server's spaced repetition decides them), HARD · GOES TO YOUR LOCK SCREEN (on Android: GOES TO YOUR HOME SCREEN), TOO EASY · A HARDER WORD COMES.
+
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
+- The question and every option are always shown in full (round 3). A text that does not fit gets one theme type step smaller, then at most a second step (option: 17 → 15 → 13; sentence: 28 → 22 → 17; word: 44 → 28 → 22). Still too long: more lines, the option box grows. Never cut. The same for every language.
+- A right answer (practice or not): a short burst of confetti over the colored top of the card, 0.45 seconds (it ends before the card moves on), in the theme's greens, with the green mark. It never takes a touch and never slows the next item. Reduce Motion on: no confetti.
 - Among the words due today, 1 in every 3 items is a quick check (round 2; it was 1 in 5). The first round of a new learner keeps its exactly 2 checks.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
 - A practice check (in a next round, a test of a word from the round before) looks like every quick check. When it is skipped it just leaves: its word does not come back as a card. Undo takes a practice answer back like every answer.

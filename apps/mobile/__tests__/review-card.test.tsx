@@ -149,10 +149,11 @@ describe('swipe', () => {
     expect(mockApi.swipeCard).toHaveBeenLastCalledWith('c2', 'hard');
   });
 
-  test('the labels are on the card from the start: EASY with the server’s days, HARD, KNOW IT', async () => {
+  // Round 3, part E: GOT IT says LESS REVIEW (never a number of days); HARD goes to the lock screen.
+  test('the labels are on the card from the start: GOT IT with LESS REVIEW, HARD, TOO EASY', async () => {
     await render(<RoundScreen />);
-    await waitFor(() => expect(screen.getByText('BACK IN 3 DAYS', hidden)).toBeTruthy());
     expect(screen.getByTestId('stamp-got-it', hidden)).toHaveTextContent(/GOT IT/);
+    expect(screen.getByText('LESS REVIEW', hidden)).toBeTruthy();
     expect(screen.getByTestId('stamp-hard', hidden)).toHaveTextContent(/HARD/);
     expect(screen.getByText('GOES TO YOUR LOCK SCREEN', hidden)).toBeTruthy();
     expect(screen.getByTestId('stamp-too-easy', hidden)).toHaveTextContent(/TOO EASY/);
@@ -161,22 +162,14 @@ describe('swipe', () => {
     expect(screen.queryByText('GOES TO YOUR LOCK SCREEN')).toBeNull();
   });
 
-  test('the days on the EASY label follow the card’s level; one day is singular', async () => {
-    mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [1, 3, 7, 14, 30, 30], easyBackInDays: [1, 3, 7, 14, 30, 30] });
+  test('GOT IT never shows a number of days, whatever the card’s level', async () => {
     setRound([card(1, 'la propina', { stage: 0 }), card(2, 'la cuenta', { stage: 3 })]);
     await render(<RoundScreen />);
-    await waitFor(() => expect(screen.getByText('BACK IN 1 DAY', hidden)).toBeTruthy());
-    await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-    expect(screen.getByText('BACK IN 14 DAYS', hidden)).toBeTruthy();
-  });
-
-  test('the server’s numbers could not be loaded: EASY has no line under it, the round still works', async () => {
-    mockApi.fetchReviewRules.mockRejectedValue(new Error('down'));
-    await render(<RoundScreen />);
-    expect(screen.getByTestId('stamp-got-it', hidden)).toHaveTextContent('GOT IT');
-    expect(screen.queryByText(/BACK IN/, hidden)).toBeNull();
+    expect(screen.queryByText(/BACK IN|DAY/, hidden)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
+    expect(screen.queryByText(/BACK IN|DAY/, hidden)).toBeNull();
+    expect(screen.getAllByText('LESS REVIEW', hidden).length).toBeGreaterThan(0);
   });
 });
 

@@ -7,12 +7,21 @@ import { asItems, itemId, type RoundItem } from '@/review/types';
 // A round is a list of items: word cards and quick checks (V2). `index` counts items.
 // `cards` is the same list without the checks, for the parts that only read words.
 // `added` = the last swipe put a copy of its card at the end (a first Hard), so an undo knows to take it out.
-type RoundState = { items: RoundItem[]; cards: ReviewCard[]; index: number; added?: boolean };
+// `source` (round 3, part B): where the round came from, so a round kept on the phone is read again from the same
+// place after a restart: 'today' = `GET /v1/review`, 'next' = "Continue" (`POST /v1/review/next`).
+export type RoundSource = 'today' | 'next';
+// `later` (round 3, part G): word card id → the practice check its Got it swipe put later in the round, so Undo of
+// that swipe takes the check out again (the server takes it back too).
+type RoundState = { items: RoundItem[]; cards: ReviewCard[]; index: number; added?: boolean; source: RoundSource; later: Record<string, string> };
+let source: RoundSource = 'today';
+let later: Record<string, string> = {};
 const make = (items: RoundItem[], index: number, added = false): RoundState => ({
   items,
   cards: items.flatMap((i) => (i.kind === 'card' ? [i.card] : [])),
   index,
   added,
+  source,
+  later,
 });
 let round: RoundState = make([], 0);
 const listeners = new Set<() => void>();
@@ -22,8 +31,15 @@ const set = (next: RoundState) => {
 };
 
 export const getRound = () => round;
+// Every change of the round (the keeper on the phone listens: src/review/round-keeper.ts).
+export const onRoundChange = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 // Takes the server's items, or plain cards (a round of one deck, the word tapped on the widget).
-export const setRound = (list: readonly (ReviewCard | RoundItem)[]) => set(make(asItems(list), 0));
+// `at`: the item to start on (a round kept on the phone opens where the learner was).
+export function setRound(list: readonly (ReviewCard | RoundItem)[], from: RoundSource = 'today', at = 0) {
+  source = from;
+  later = {};
+  set(make(asItems(list), at));
+}
 export const advance = () => set(make(round.items, round.index + 1));
 // After a swipe or a quick-check answer: on to the next item, at once. The save runs in the background (src/review/saver.ts).
 export const swiped = () => set(make(round.items, round.index + 1));
@@ -52,9 +68,29 @@ export function putBack(back: ReviewCard | RoundItem) {
 // a quick check comes back as it was (the server sends no card for it).
 export function undone(card?: ReviewCard | null) {
   if (round.index === 0) return;
-  const items = round.added ? round.items.slice(0, -1) : [...round.items];
-  if (card && items[round.index - 1]?.kind === 'card') items[round.index - 1] = { kind: 'card', card };
+  let items = round.added ? round.items.slice(0, -1) : [...round.items];
+  const back = items[round.index - 1];
+  if (card && back?.kind === 'card') items[round.index - 1] = { kind: 'card', card };
+  // The swipe that is taken back was a Got it that put a practice check later: it goes too (if not reached yet).
+  const checkId = back?.kind === 'card' ? later[back.card.id] : undefined;
+  if (back?.kind === 'card' && checkId) {
+    items = items.filter((it, i) => i < round.index || itemId(it) !== `check:${checkId}`);
+    later = Object.fromEntries(Object.entries(later).filter(([id]) => id !== back.card.id));
+  }
   set(make(items, round.index - 1));
+}
+// Round 3, part G: the server answered a Got it swipe of `cardId` with a practice check of that word. It comes after at
+// least 3 other items, counted from the word (the answer may come late), never before the current item, and at the
+// end when fewer are left. A check already in the round is not added again.
+const PRACTICE_GAP = 3;
+export function practiceLater(item: RoundItem, cardId: string) {
+  if (round.items.some((it) => itemId(it) === itemId(item))) return;
+  const word = round.items.findIndex((it) => it.kind === 'card' && it.card.id === cardId);
+  const at = Math.min(Math.max(word + 1 + PRACTICE_GAP, round.index), round.items.length);
+  const items = [...round.items];
+  items.splice(at, 0, item);
+  if (item.kind === 'check') later = { ...later, [cardId]: item.check.id };
+  set(make(items, round.index, round.added));
 }
 // Words made while a round is open (a new deck, a word from Kai) join at the end of it. Items already in the round,
 // answered or not, are left as they are.
@@ -80,6 +116,8 @@ export function setOpenInTab(open: boolean) {
   openInTab = open;
   openListeners.forEach((l) => l());
 }
+export const getOpenInTab = () => openInTab;
+export const onOpenInTabChange = (l: () => void) => (openListeners.add(l), () => void openListeners.delete(l));
 const readOpenInTab = () => openInTab;
 export function useOpenInTab() {
   return useSyncExternalStore((l) => (openListeners.add(l), () => openListeners.delete(l)), readOpenInTab, readOpenInTab);

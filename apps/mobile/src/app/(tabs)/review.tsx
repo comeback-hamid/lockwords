@@ -19,7 +19,8 @@ import { Kai } from "@/kai/kai";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { getKaiNotice, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
-import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab } from "@/review/round-store";
+import { readKept, reopen, startKeeping } from "@/review/round-keeper";
+import { addToRound, backFromUseIt, getRound, putFirst, setOpenInTab, setRound, useOpenInTab, type RoundSource } from "@/review/round-store";
 import type { ReviewHome, Round, RoundItem } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
 import { widgetTexts } from "@/widgets/how-to";
@@ -35,6 +36,21 @@ const KAI_LINE = 64; // Kai in the line "Kai has something to say"
 // quick checks, the tab bar stays), or the done screen (A9). The server says every number; nothing is counted here.
 // Round 2 (docs/v2/round-2.md, part 6): after the first round of the day the one main button is "Continue". It opens
 // the next round (practice of the round before, then 5 new words), again and again, while the server says there is one.
+// The round kept on the phone (round 3, part B), made true with what the server has now; null = none to open.
+// Not before the first round is finished: that round is the onboarding practice, with its own full screen.
+async function reopenKept(): Promise<{ items: RoundItem[]; index: number; source: RoundSource } | null> {
+  try {
+    const kept = await readKept();
+    if (!kept || !(await isIntroDone())) return null;
+    // "Continue" gives the open next round back as long as it is not finished; else it is today's own round.
+    const server = kept.source === 'next' ? await api.nextRound() : await api.fetchRoundItems();
+    const open = reopen(kept, server);
+    return open && { ...open, source: kept.source };
+  } catch {
+    return null; // no connection: the screen loads as usual and says so
+  }
+}
+
 export default function ReviewScreen() {
   const t = useT();
   const router = useRouter();
@@ -54,6 +70,7 @@ export default function ReviewScreen() {
   // Whether the round is on screen lives in the round store, so every copy of this screen agrees (see there).
   const inRound = useOpenInTab();
   const setInRound = setOpenInTab;
+  useEffect(() => startKeeping(), []); // the open round is kept on the phone from now on (round 3, part B)
 
   // Loads every time the tab comes into view, so a finished or left round shows what is true now.
   // `afterRound`: the round just ended here. Its (empty) screen stays until the new numbers are in, so the old
@@ -70,12 +87,20 @@ export default function ReviewScreen() {
     const mine = ++loads.current;
     const taps = tapped.opened();
     const stillMine = () => mine === loads.current && taps === tapped.opened();
-    Promise.all([api.fetchRoundItems(), api.fetchReviewHome(), summary])
-      .then(
-        ([round, home, s]) => stillMine() && setState({ round, home, summary: s, failed: false }),
-        () => stillMine() && setState({ round: null, home: null, summary: null, failed: true }),
-      )
-      .then(() => stillMine() && setInRound(false));
+    const home = () =>
+      Promise.all([api.fetchRoundItems(), api.fetchReviewHome(), summary])
+        .then(
+          ([round, home, s]) => stillMine() && setState({ round, home, summary: s, failed: false }),
+          () => stillMine() && setState({ round: null, home: null, summary: null, failed: true }),
+        )
+        .then(() => stillMine() && setInRound(false));
+    // Round 3, part B: a round left in the middle (the app was closed, the phone restarted) opens again at its next item.
+    void (afterRound ? Promise.resolve(null) : reopenKept()).then((open) => {
+      if (!stillMine()) return;
+      if (!open) return void home();
+      setRound(open.items, open.source, open.index);
+      setInRound(true);
+    });
   }, [setInRound]);
   // A round that is open stays open (Hamid, 2026-11-25): coming back from another tab, from Use it or from outside
   // the app shows the same card, with the bar where it was. Words made meanwhile join at the end of the round.
@@ -156,7 +181,7 @@ export default function ReviewScreen() {
     try {
       const next = await api.nextRound();
       if (!next.items.length) return load(); // nothing came after all: the screen says what is true now
-      setRound(next.items);
+      setRound(next.items, 'next');
       setInRound(true);
     } catch {
       setMoreFailed(true);
