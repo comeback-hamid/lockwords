@@ -22,7 +22,7 @@ import { Flashcard, type CardRole } from '@/review/flashcard';
 import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
-import { advance, cameBack, getRound, leftForUseIt, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
+import { advance, cameBack, getRound, leftForUseIt, practiceLater, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { streakToShow } from '@/review/streak';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
@@ -186,7 +186,11 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         if (!live.current) return;
         setPending((n) => n - 1);
         if (!result) notSaved(current);
-        else if (result !== 'saved' && result.again) cameBack({ ...current.card, stage: result.stage });
+        else if (result !== 'saved') {
+          if (result.again) cameBack({ ...current.card, stage: result.stage });
+          // Round 3, part G: a Got it word comes back later in this round as a practice check.
+          if (result.practiceLater) practiceLater(result.practiceLater, current.card.id);
+        }
       });
     },
     [era, practice, step, flippedId, half, leave, notSaved],
