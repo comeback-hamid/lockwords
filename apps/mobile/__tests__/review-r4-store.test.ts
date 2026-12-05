@@ -23,15 +23,15 @@ beforeEach(() => {
 });
 
 describe('rounds of 10 to 15', () => {
-  test('a long list opens its first 12; the rest waits for the next rounds', () => {
-    startRounds({ items: cards(1, 30), canContinue: true, newWordsDone: false });
-    expect(getRound().items).toHaveLength(12);
-    expect(getRound().rest).toHaveLength(18);
+  test('a long list opens its first round; the rest waits for the next rounds', () => {
+    startRounds({ items: cards(1, 31), canContinue: true, newWordsDone: false });
+    expect(getRound().items).toHaveLength(11);
+    expect(getRound().rest).toHaveLength(20);
     expect(getRound().info).toEqual({ canContinue: true, newWordsDone: false, wordsMaking: undefined });
     expect(nextFromRest()).toBe(true);
-    expect(ids(getRound().items)).toEqual(ids(cards(13, 12)));
-    expect(nextFromRest()).toBe(true); // 6 left: a round of its own
-    expect(getRound().items).toHaveLength(6);
+    expect(ids(getRound().items)).toEqual(ids(cards(12, 10)));
+    expect(nextFromRest()).toBe(true); // the last 10: a round of its own
+    expect(getRound().items).toHaveLength(10);
     expect(nextFromRest()).toBe(false);
   });
   test('15 or fewer: one round', () => {

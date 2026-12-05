@@ -7,16 +7,27 @@ describe('cutRound: how many items the next round takes', () => {
   test('15 items or fewer: one round', () => {
     for (const n of [1, 9, 10, 12, 15]) expect(cutRound(n)).toBe(n);
   });
-  test('more: about 12', () => {
-    expect(cutRound(24)).toBe(12);
-    expect(cutRound(40)).toBe(12);
-    expect(cutRound(22)).toBe(12); // 12 + 10
+  test('more: as few rounds as can be, of even size, so every round is 10 to 15', () => {
+    expect(cutRound(20)).toBe(10); // 10 + 10
+    expect(cutRound(24)).toBe(12); // 12 + 12
+    expect(cutRound(30)).toBe(15); // 15 + 15
+    expect(cutRound(31)).toBe(11); // 11 + 10 + 10
+    expect(cutRound(40)).toBe(14); // 14 + 13 + 13
   });
-  test('a last piece of fewer than 10 joins the round before when that stays at 15 or less', () => {
-    expect(cutRound(13)).toBe(13);
-    // 12 + 4 would be 16: the piece stays apart
-    expect(cutRound(16)).toBe(12);
-    expect(cutRound(21)).toBe(12);
+  test('16 to 19 cannot be cut into rounds of 10 to 15: two even rounds, a little short', () => {
+    expect(cutRound(16)).toBe(8);
+    expect(cutRound(19)).toBe(10); // 10 + 9
+  });
+  test('every piece of a long list stays 10 to 15', () => {
+    for (let n = 20; n <= 200; n++) {
+      let left = n;
+      while (left > 0) {
+        const piece = cutRound(left);
+        expect(piece).toBeGreaterThanOrEqual(10);
+        expect(piece).toBeLessThanOrEqual(15);
+        left -= piece;
+      }
+    }
   });
 });
 

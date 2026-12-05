@@ -80,14 +80,14 @@ beforeEach(() => {
   mockApi.fetchMemory.mockResolvedValue({ byStage: [], new: 0, learning: 10, mastered: 0, gapsInDays: [] } as never);
 });
 
-test('loading, then the stack opens by itself: a long list is cut into a round of 12; no Start, no "words left"', async () => {
+test('loading, then the stack opens by itself: a long list is cut into rounds of 10 to 15; no Start, no "words left"', async () => {
   let answer!: (r: Round) => void;
   mockApi.fetchRoundItems.mockReturnValue(new Promise((resolve) => (answer = resolve)));
   await render(<ReviewScreen />);
   expect(screen.getByText('Loading your cards…')).toBeOnTheScreen();
   await act(async () => answer(round(30)));
-  await waitFor(() => expect(itemsLeft()).toBe(12));
-  expect(getRound().rest).toHaveLength(18);
+  await waitFor(() => expect(itemsLeft()).toBe(15));
+  expect(getRound().rest).toHaveLength(15);
   expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
   expect(screen.queryByText(/left/)).toBeNull();
 });
@@ -119,10 +119,10 @@ test('the first round card of the day is a big celebration', async () => {
 test('rounds that wait open with no server call', async () => {
   mockApi.fetchRoundItems.mockResolvedValue(round(20));
   await render(<ReviewScreen />);
-  await waitFor(() => expect(itemsLeft()).toBe(12));
+  await waitFor(() => expect(itemsLeft()).toBe(10));
   await finishRound();
   await fireEvent.press(screen.getByTestId('round-card'));
-  await waitFor(() => expect(itemsLeft()).toBe(8));
+  await waitFor(() => expect(itemsLeft()).toBe(10));
   expect(mockApi.nextRound).not.toHaveBeenCalled();
 });
 

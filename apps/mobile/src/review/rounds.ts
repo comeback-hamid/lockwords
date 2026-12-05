@@ -2,12 +2,12 @@
 
 // A round is 10 to 15 cards (a card = a word card or a quick check). The app cuts what the server gives into rounds of
 // about 12, never more than 15. A last piece of fewer than 10 joins the round before it, if that stays at 15 or less.
-export const ROUND_SIZE = 12;
 export const ROUND_MAX = 15;
-// How many of `count` items the next round takes.
-// (So 13 to 15 items are one round; with more, a piece that cannot join stays a round of its own.)
+// How many of `count` items the next round takes: as few rounds as can be, of even size. From 20 items every round is
+// 10 to 15; 16 to 19 items give two rounds of 8 to 10 (no cut can do better).
 export function cutRound(count: number): number {
-  return count <= ROUND_MAX ? count : ROUND_SIZE;
+  if (count <= ROUND_MAX) return count;
+  return Math.ceil(count / Math.ceil(count / ROUND_MAX));
 }
 
 // What the learner did in this round, one entry per swipe or answer (Undo takes the last one back).
