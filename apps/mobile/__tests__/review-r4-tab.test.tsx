@@ -125,6 +125,15 @@ test('the first round (full screen) moves to the tab at once: the confetti falls
   expect(getRound().end?.celebrated).toBe(true);
 });
 
+test('the first round (full screen) that ends sends its hard words to the widget too (found by the e2e flow lock-widgets)', async () => {
+  setRound(round(2).items);
+  await render(<RoundScreen />);
+  const before = jest.mocked(syncWidget).mock.calls.length;
+  await finishRound();
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
+  expect(jest.mocked(syncWidget).mock.calls.length).toBeGreaterThan(before);
+});
+
 test('the first round card of the day is a big celebration', async () => {
   jest.mocked(streakToShow).mockResolvedValue({ days: 7, firstToday: true });
   await render(<ReviewScreen />);
