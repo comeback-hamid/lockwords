@@ -712,6 +712,12 @@
           "canContinue": {
             "type": "boolean"
           },
+          "newWordsDone": {
+            "type": "boolean"
+          },
+          "wordsMaking": {
+            "type": "boolean"
+          },
           "cards": {
             "type": "array",
             "items": {
@@ -723,6 +729,8 @@
           "items",
           "canLearnMore",
           "canContinue",
+          "newWordsDone",
+          "wordsMaking",
           "cards"
         ]
       },
@@ -957,6 +965,9 @@
               "deckId",
               "word"
             ]
+          },
+          "practiceLater": {
+            "$ref": "#/components/schemas/RoundItem"
           }
         },
         "required": [
@@ -2197,6 +2208,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "noticeId": {
+            "type": "string",
+            "maxLength": 64
           }
         }
       },
@@ -2293,6 +2308,7 @@
                     "pick",
                     "tailor",
                     "check",
+                    "level",
                     "first_deck",
                     "pictures"
                   ]
@@ -2829,6 +2845,14 @@
               }
             ]
           },
+          "part": {
+            "type": "string",
+            "enum": [
+              "tell",
+              "ask",
+              "changed"
+            ]
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -2844,7 +2868,8 @@
                   "type": "string",
                   "enum": [
                     "yes",
-                    "no"
+                    "no",
+                    "ok"
                   ]
                 },
                 "text": {
@@ -2878,7 +2903,8 @@
               "state": {
                 "type": "string",
                 "enum": [
-                  "done"
+                  "done",
+                  "failed"
                 ]
               },
               "added": {
@@ -2964,6 +2990,54 @@
           "key": {
             "type": "string",
             "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "KaiNoticeReplied": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiNoticeLine"
+            }
+          },
+          "planChange": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "working"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "KaiNoticeReplyKey": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "ok",
               "yes",
               "no"
             ]
@@ -5216,6 +5290,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "level"
+              ]
+            },
+            "required": false,
+            "name": "with",
+            "in": "query"
+          }
+        ],
         "responses": {
           "202": {
             "description": "The plan is being made (or is already there): poll GET /v1/plan/status",
@@ -5294,6 +5381,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "level"
+              ]
+            },
+            "required": false,
+            "name": "with",
+            "in": "query"
           }
         ],
         "responses": {
@@ -5683,6 +5783,16 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "flow",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "What Kai has to say about the level of the new words; null = nothing",
@@ -5777,6 +5887,87 @@
           },
           "409": {
             "description": "The notice was answered before, or it is not a question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeClosed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/notice/{id}/reply": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaiNoticeReplyKey"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kai's answer. After a yes, the plan change that runs (poll GET /v1/kai/plan-changes/{id})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNoticeReplied"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The key must be ok, yes or no",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such notice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The notice was answered before, or the key does not belong to it",
             "content": {
               "application/json": {
                 "schema": {

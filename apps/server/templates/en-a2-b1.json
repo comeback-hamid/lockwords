@@ -258,8 +258,8 @@
           "band": "stretch"
         },
         {
-          "text": "oversleep",
-          "kind": "word",
+          "text": "get up late",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -454,18 +454,18 @@
       "situation": "When you need a favour, want permission, or offer help to someone else.",
       "items": [
         {
-          "text": "explain",
+          "text": "favour",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "repeat",
-          "kind": "word",
+          "text": "say that again",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "pardon",
-          "kind": "word",
+          "text": "excuse me",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -509,8 +509,8 @@
           "band": "at_level"
         },
         {
-          "text": "favour",
-          "kind": "word",
+          "text": "ask for help",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -524,8 +524,8 @@
           "band": "at_level"
         },
         {
-          "text": "grateful",
-          "kind": "word",
+          "text": "thank you so much",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -539,12 +539,12 @@
           "band": "at_level"
         },
         {
-          "text": "do you mind if...?",
+          "text": "is it OK if...?",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "would you mind...?",
+          "text": "could you help me, please?",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -554,12 +554,12 @@
           "band": "stretch"
         },
         {
-          "text": "request",
+          "text": "question",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "urgent",
+          "text": "important",
           "kind": "word",
           "band": "stretch"
         },
@@ -569,7 +569,7 @@
           "band": "stretch"
         },
         {
-          "text": "that's very kind of you",
+          "text": "you're welcome",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -597,8 +597,8 @@
           "kind": "phrase"
         },
         {
-          "text": "willing",
-          "kind": "word"
+          "text": "happy to help",
+          "kind": "phrase"
         }
       ]
     },
@@ -617,7 +617,7 @@
           "band": "easy"
         },
         {
-          "text": "meal",
+          "text": "starter",
           "kind": "word",
           "band": "easy"
         },
@@ -722,7 +722,7 @@
           "band": "stretch"
         },
         {
-          "text": "is service included?",
+          "text": "can we have the bill, please?",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -755,17 +755,17 @@
       "situation": "When you suggest meeting, agree on a time and place, or change your plans.",
       "items": [
         {
-          "text": "agree",
-          "kind": "word",
+          "text": "make up your mind",
+          "kind": "idiom",
           "band": "easy"
         },
         {
-          "text": "busy",
-          "kind": "word",
+          "text": "make plans",
+          "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "calendar",
+          "text": "get-together",
           "kind": "word",
           "band": "easy"
         },
@@ -790,7 +790,7 @@
           "band": "at_level"
         },
         {
-          "text": "arrange",
+          "text": "organise",
           "kind": "word",
           "band": "at_level"
         },
@@ -800,13 +800,13 @@
           "band": "at_level"
         },
         {
-          "text": "cancel",
-          "kind": "word",
+          "text": "change your mind",
+          "kind": "idiom",
           "band": "at_level"
         },
         {
-          "text": "definitely",
-          "kind": "word",
+          "text": "of course",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -825,7 +825,7 @@
           "band": "at_level"
         },
         {
-          "text": "afterwards",
+          "text": "later",
           "kind": "word",
           "band": "at_level"
         },
@@ -860,8 +860,8 @@
           "band": "stretch"
         },
         {
-          "text": "unfortunately",
-          "kind": "word",
+          "text": "I'm afraid",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -903,7 +903,7 @@
       "situation": "When you say what you think, agree or disagree politely, and give reasons.",
       "items": [
         {
-          "text": "believe",
+          "text": "agree",
           "kind": "word",
           "band": "easy"
         },
@@ -943,23 +943,23 @@
           "band": "at_level"
         },
         {
-          "text": "prefer",
-          "kind": "word",
+          "text": "I'd rather",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "actually",
-          "kind": "word",
+          "text": "in fact",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "especially",
-          "kind": "word",
+          "text": "for example",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "suppose",
-          "kind": "word",
+          "text": "I don't think so",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -978,8 +978,8 @@
           "band": "at_level"
         },
         {
-          "text": "personally",
-          "kind": "word",
+          "text": "for me",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -1018,8 +1018,8 @@
           "band": "stretch"
         },
         {
-          "text": "convince",
-          "kind": "word",
+          "text": "you're right",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -1028,12 +1028,12 @@
           "band": "stretch"
         },
         {
-          "text": "I see what you mean",
+          "text": "I agree with you",
           "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "on the other hand",
+          "text": "What do you think?",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -1161,12 +1161,12 @@
           "band": "stretch"
         },
         {
-          "text": "connection",
+          "text": "ticket office",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "valid",
+          "text": "single ticket",
           "kind": "word",
           "band": "stretch"
         },
@@ -1324,7 +1324,7 @@
           "band": "stretch"
         },
         {
-          "text": "good value",
+          "text": "price tag",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -1515,12 +1515,12 @@
           "band": "easy"
         },
         {
-          "text": "boot",
+          "text": "trainers",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "pair",
+          "text": "pocket",
           "kind": "word",
           "band": "easy"
         },
@@ -1570,7 +1570,7 @@
           "band": "at_level"
         },
         {
-          "text": "fashionable",
+          "text": "smart",
           "kind": "word",
           "band": "at_level"
         },
@@ -1585,7 +1585,7 @@
           "band": "at_level"
         },
         {
-          "text": "collar",
+          "text": "zip",
           "kind": "word",
           "band": "at_level"
         },
@@ -1773,7 +1773,7 @@
           "band": "stretch"
         },
         {
-          "text": "I'll get back to you",
+          "text": "I'll call you later",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -1806,7 +1806,7 @@
       "situation": "When you are lost or need to find a place and ask someone the way.",
       "items": [
         {
-          "text": "map",
+          "text": "signpost",
           "kind": "word",
           "band": "easy"
         },
@@ -1916,12 +1916,12 @@
           "band": "stretch"
         },
         {
-          "text": "pedestrian",
+          "text": "pavement",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "neighbourhood",
+          "text": "block",
           "kind": "word",
           "band": "stretch"
         },
@@ -2069,7 +2069,7 @@
           "band": "stretch"
         },
         {
-          "text": "swollen",
+          "text": "tired",
           "kind": "word",
           "band": "stretch"
         },
@@ -2122,7 +2122,7 @@
           "band": "easy"
         },
         {
-          "text": "rest",
+          "text": "painful",
           "kind": "word",
           "band": "easy"
         },
@@ -2137,12 +2137,12 @@
           "band": "easy"
         },
         {
-          "text": "serious",
+          "text": "sore",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "skin",
+          "text": "throat",
           "kind": "word",
           "band": "at_level"
         },
@@ -2212,12 +2212,12 @@
           "band": "stretch"
         },
         {
-          "text": "operation",
+          "text": "injection",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "specialist",
+          "text": "chemist",
           "kind": "word",
           "band": "stretch"
         },
@@ -2355,7 +2355,7 @@
           "band": "at_level"
         },
         {
-          "text": "rescue",
+          "text": "save",
           "kind": "word",
           "band": "stretch"
         },
@@ -2370,7 +2370,7 @@
           "band": "stretch"
         },
         {
-          "text": "witness",
+          "text": "ambulance",
           "kind": "word",
           "band": "stretch"
         },
@@ -2413,12 +2413,12 @@
       "situation": "When you say how you feel and ask other people how they are doing.",
       "items": [
         {
-          "text": "pleased",
+          "text": "cheerful",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "scared",
+          "text": "frightened",
           "kind": "word",
           "band": "easy"
         },
@@ -2433,7 +2433,7 @@
           "band": "easy"
         },
         {
-          "text": "feeling",
+          "text": "embarrassed",
           "kind": "word",
           "band": "easy"
         },
@@ -2443,7 +2443,7 @@
           "band": "easy"
         },
         {
-          "text": "glad",
+          "text": "calm",
           "kind": "word",
           "band": "at_level"
         },
@@ -2513,7 +2513,7 @@
           "band": "stretch"
         },
         {
-          "text": "embarrassed",
+          "text": "stressed",
           "kind": "word",
           "band": "stretch"
         },
@@ -2523,17 +2523,17 @@
           "band": "stretch"
         },
         {
-          "text": "annoyed",
+          "text": "angry with",
+          "kind": "phrase",
+          "band": "stretch"
+        },
+        {
+          "text": "miserable",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "jealous",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "I'm fed up with...",
+          "text": "how are you feeling?",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -2576,8 +2576,8 @@
           "band": "easy"
         },
         {
-          "text": "meeting",
-          "kind": "word",
+          "text": "have a meeting",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -2591,12 +2591,12 @@
           "band": "easy"
         },
         {
-          "text": "skill",
-          "kind": "word",
+          "text": "be good at",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "career",
+          "text": "profession",
           "kind": "word",
           "band": "at_level"
         },
@@ -2606,7 +2606,7 @@
           "band": "at_level"
         },
         {
-          "text": "factory",
+          "text": "office",
           "kind": "word",
           "band": "at_level"
         },
@@ -2631,7 +2631,7 @@
           "band": "at_level"
         },
         {
-          "text": "workplace",
+          "text": "company",
           "kind": "word",
           "band": "at_level"
         },
@@ -2676,23 +2676,23 @@
           "band": "stretch"
         },
         {
-          "text": "responsible",
+          "text": "busy",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "unemployed",
+          "text": "lose your job",
+          "kind": "collocation",
+          "band": "stretch"
+        },
+        {
+          "text": "interview",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "promotion",
-          "kind": "word",
-          "band": "stretch"
-        },
-        {
-          "text": "self-employed",
-          "kind": "word",
+          "text": "own business",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -2701,7 +2701,7 @@
           "band": "stretch"
         },
         {
-          "text": "work overtime",
+          "text": "work long hours",
           "kind": "collocation",
           "band": "stretch"
         }
@@ -3017,7 +3017,7 @@
           "band": "stretch"
         },
         {
-          "text": "bedside table",
+          "text": "bookshelf",
           "kind": "word",
           "band": "stretch"
         },
@@ -3125,7 +3125,7 @@
           "band": "at_level"
         },
         {
-          "text": "saucepan",
+          "text": "pot",
           "kind": "word",
           "band": "at_level"
         },
@@ -3223,13 +3223,13 @@
       "situation": "When you chat about the weather and the seasons with neighbours, colleagues or strangers.",
       "items": [
         {
-          "text": "sky",
-          "kind": "word",
+          "text": "clear sky",
+          "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "wind",
-          "kind": "word",
+          "text": "strong wind",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -3253,7 +3253,7 @@
           "band": "easy"
         },
         {
-          "text": "umbrella",
+          "text": "raincoat",
           "kind": "word",
           "band": "easy"
         },
@@ -3293,7 +3293,7 @@
           "band": "at_level"
         },
         {
-          "text": "icy",
+          "text": "slippery",
           "kind": "word",
           "band": "at_level"
         },
@@ -3348,8 +3348,8 @@
           "band": "stretch"
         },
         {
-          "text": "breeze",
-          "kind": "word",
+          "text": "get wet",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -3358,7 +3358,7 @@
           "band": "stretch"
         },
         {
-          "text": "humid",
+          "text": "boiling",
           "kind": "word",
           "band": "stretch"
         }
@@ -3496,22 +3496,22 @@
           "band": "at_level"
         },
         {
-          "text": "referee",
+          "text": "team",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "opponent",
+          "text": "win",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "tournament",
+          "text": "competition",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "membership",
+          "text": "member",
           "kind": "word",
           "band": "stretch"
         },
@@ -3564,12 +3564,12 @@
           "band": "easy"
         },
         {
-          "text": "star",
+          "text": "singer",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "show",
+          "text": "programme",
           "kind": "word",
           "band": "easy"
         },
@@ -3664,7 +3664,7 @@
           "band": "stretch"
         },
         {
-          "text": "audience",
+          "text": "ticket",
           "kind": "word",
           "band": "stretch"
         },
@@ -3679,12 +3679,12 @@
           "band": "stretch"
         },
         {
-          "text": "plot",
+          "text": "story",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "lyrics",
+          "text": "song",
           "kind": "word",
           "band": "stretch"
         },
@@ -3955,7 +3955,7 @@
           "band": "at_level"
         },
         {
-          "text": "lovely",
+          "text": "cosy",
           "kind": "word",
           "band": "at_level"
         },
@@ -4000,8 +4000,8 @@
           "band": "stretch"
         },
         {
-          "text": "overnight",
-          "kind": "word",
+          "text": "stay the night",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -4148,7 +4148,7 @@
           "band": "at_level"
         },
         {
-          "text": "dose",
+          "text": "spoonful",
           "kind": "word",
           "band": "stretch"
         },
@@ -4163,7 +4163,7 @@
           "band": "stretch"
         },
         {
-          "text": "antibiotics",
+          "text": "eye drops",
           "kind": "word",
           "band": "stretch"
         },
@@ -4173,7 +4173,7 @@
           "band": "stretch"
         },
         {
-          "text": "side effect",
+          "text": "allergy",
           "kind": "word",
           "band": "stretch"
         },
@@ -4459,7 +4459,7 @@
           "band": "at_level"
         },
         {
-          "text": "ceremony",
+          "text": "birthday cake",
           "kind": "word",
           "band": "at_level"
         },
@@ -4509,8 +4509,8 @@
           "band": "stretch"
         },
         {
-          "text": "toast",
-          "kind": "word",
+          "text": "get married",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -4592,7 +4592,7 @@
           "band": "at_level"
         },
         {
-          "text": "include",
+          "text": "price",
           "kind": "word",
           "band": "at_level"
         },
@@ -4602,7 +4602,7 @@
           "band": "at_level"
         },
         {
-          "text": "island",
+          "text": "seaside",
           "kind": "word",
           "band": "at_level"
         },
@@ -4612,7 +4612,7 @@
           "band": "at_level"
         },
         {
-          "text": "budget",
+          "text": "cheap",
           "kind": "word",
           "band": "at_level"
         },
@@ -4627,7 +4627,7 @@
           "band": "at_level"
         },
         {
-          "text": "resort",
+          "text": "guesthouse",
           "kind": "word",
           "band": "at_level"
         },
@@ -4637,12 +4637,12 @@
           "band": "at_level"
         },
         {
-          "text": "travel agent",
+          "text": "tourist",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "go on holiday",
+          "text": "book a room",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -4677,12 +4677,12 @@
           "band": "stretch"
         },
         {
-          "text": "high season",
+          "text": "sightseeing",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "set off",
+          "text": "check in",
           "kind": "phrasal_verb",
           "band": "stretch"
         },
@@ -4830,12 +4830,12 @@
           "band": "stretch"
         },
         {
-          "text": "shipping",
+          "text": "delivery charge",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "courier",
+          "text": "delivery driver",
           "kind": "word",
           "band": "stretch"
         },
@@ -4903,7 +4903,7 @@
           "band": "easy"
         },
         {
-          "text": "view",
+          "text": "sea view",
           "kind": "word",
           "band": "easy"
         },
@@ -5046,13 +5046,13 @@
       "situation": "When you visit tourist places, ask for information and talk about what you saw.",
       "items": [
         {
-          "text": "church",
+          "text": "temple",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "famous",
-          "kind": "word",
+          "text": "popular with tourists",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -5151,13 +5151,13 @@
           "band": "at_level"
         },
         {
-          "text": "monument",
-          "kind": "word",
+          "text": "main square",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "cathedral",
-          "kind": "word",
+          "text": "art museum",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -5171,8 +5171,8 @@
           "band": "stretch"
         },
         {
-          "text": "ruins",
-          "kind": "word",
+          "text": "tour guide",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -5219,7 +5219,7 @@
           "band": "easy"
         },
         {
-          "text": "pilot",
+          "text": "flight attendant",
           "kind": "word",
           "band": "easy"
         },
@@ -5229,7 +5229,7 @@
           "band": "easy"
         },
         {
-          "text": "suitcase",
+          "text": "check-in desk",
           "kind": "word",
           "band": "easy"
         },
@@ -5334,7 +5334,7 @@
           "band": "stretch"
         },
         {
-          "text": "final call",
+          "text": "aisle seat",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -5492,8 +5492,8 @@
           "band": "stretch"
         },
         {
-          "text": "memorise",
-          "kind": "word",
+          "text": "learn by heart",
+          "kind": "idiom",
           "band": "stretch"
         },
         {
@@ -5645,7 +5645,7 @@
           "band": "stretch"
         },
         {
-          "text": "balance",
+          "text": "PIN",
           "kind": "word",
           "band": "stretch"
         },
@@ -5655,7 +5655,7 @@
           "band": "stretch"
         },
         {
-          "text": "currency",
+          "text": "exchange rate",
           "kind": "word",
           "band": "stretch"
         },
@@ -5665,8 +5665,8 @@
           "band": "stretch"
         },
         {
-          "text": "exchange rate",
-          "kind": "word",
+          "text": "change money",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -5675,7 +5675,7 @@
           "band": "stretch"
         },
         {
-          "text": "be short of money",
+          "text": "take out money",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -5713,17 +5713,17 @@
           "band": "easy"
         },
         {
-          "text": "owner",
+          "text": "tenant",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "area",
+          "text": "neighbourhood",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "space",
+          "text": "storage",
           "kind": "word",
           "band": "easy"
         },
@@ -5733,12 +5733,12 @@
           "band": "easy"
         },
         {
-          "text": "central",
-          "kind": "word",
+          "text": "quiet street",
+          "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "apartment",
+          "text": "studio",
           "kind": "word",
           "band": "at_level"
         },
@@ -5758,12 +5758,12 @@
           "band": "at_level"
         },
         {
-          "text": "property",
+          "text": "building",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "electricity",
+          "text": "bills",
           "kind": "word",
           "band": "at_level"
         },
@@ -5773,12 +5773,12 @@
           "band": "at_level"
         },
         {
-          "text": "advertisement",
-          "kind": "word",
+          "text": "for rent",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "bright",
+          "text": "unfurnished",
           "kind": "word",
           "band": "at_level"
         },
@@ -5798,7 +5798,7 @@
           "band": "at_level"
         },
         {
-          "text": "per month",
+          "text": "bills included",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5808,8 +5808,8 @@
           "band": "at_level"
         },
         {
-          "text": "tenant",
-          "kind": "word",
+          "text": "share a flat",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -5823,13 +5823,13 @@
           "band": "stretch"
         },
         {
-          "text": "furnished",
+          "text": "agency",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "agency",
-          "kind": "word",
+          "text": "look for a flat",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -5891,7 +5891,7 @@
           "band": "easy"
         },
         {
-          "text": "hole",
+          "text": "crack",
           "kind": "word",
           "band": "easy"
         },
@@ -5911,7 +5911,7 @@
           "band": "at_level"
         },
         {
-          "text": "damage",
+          "text": "screw",
           "kind": "word",
           "band": "at_level"
         },
@@ -5956,7 +5956,7 @@
           "band": "at_level"
         },
         {
-          "text": "out of order",
+          "text": "it keeps making a noise",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -6054,7 +6054,7 @@
           "band": "easy"
         },
         {
-          "text": "fair",
+          "text": "damaged",
           "kind": "word",
           "band": "easy"
         },
@@ -6069,7 +6069,7 @@
           "band": "easy"
         },
         {
-          "text": "promise",
+          "text": "apologize",
           "kind": "word",
           "band": "at_level"
         },
@@ -6114,8 +6114,8 @@
           "band": "at_level"
         },
         {
-          "text": "apologise",
-          "kind": "word",
+          "text": "make a complaint",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -6159,17 +6159,17 @@
           "band": "stretch"
         },
         {
-          "text": "deal with",
+          "text": "bring back",
           "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
-          "text": "sort out",
-          "kind": "phrasal_verb",
+          "text": "go wrong",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "make a complaint",
+          "text": "speak to the manager",
           "kind": "collocation",
           "band": "stretch"
         }
@@ -6202,7 +6202,7 @@
       "situation": "When you talk about what you enjoy doing and ask others about their interests.",
       "items": [
         {
-          "text": "fun",
+          "text": "relaxing",
           "kind": "word",
           "band": "easy"
         },
@@ -6222,12 +6222,12 @@
           "band": "easy"
         },
         {
-          "text": "paint",
+          "text": "painting",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "draw",
+          "text": "drawing",
           "kind": "word",
           "band": "easy"
         },
@@ -6272,12 +6272,12 @@
           "band": "at_level"
         },
         {
-          "text": "have fun",
+          "text": "spend time with friends",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "go for a walk",
+          "text": "go for a bike ride",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -6302,8 +6302,8 @@
           "band": "stretch"
         },
         {
-          "text": "photography",
-          "kind": "word",
+          "text": "take photos",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -6322,7 +6322,7 @@
           "band": "stretch"
         },
         {
-          "text": "take up",
+          "text": "go out",
           "kind": "phrasal_verb",
           "band": "stretch"
         },
@@ -6332,7 +6332,7 @@
           "band": "stretch"
         },
         {
-          "text": "be into something",
+          "text": "be a member of",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -6470,7 +6470,7 @@
           "band": "at_level"
         },
         {
-          "text": "vehicle",
+          "text": "petrol station",
           "kind": "word",
           "band": "stretch"
         },
@@ -6628,7 +6628,7 @@
           "band": "at_level"
         },
         {
-          "text": "skip a meal",
+          "text": "have breakfast",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -6706,7 +6706,7 @@
           "band": "easy"
         },
         {
-          "text": "print",
+          "text": "sign",
           "kind": "word",
           "band": "easy"
         },
@@ -6796,7 +6796,7 @@
           "band": "stretch"
         },
         {
-          "text": "permit",
+          "text": "licence",
           "kind": "word",
           "band": "stretch"
         },
@@ -6944,7 +6944,7 @@
           "band": "stretch"
         },
         {
-          "text": "achieve",
+          "text": "succeed",
           "kind": "word",
           "band": "stretch"
         },
@@ -6959,7 +6959,7 @@
           "band": "stretch"
         },
         {
-          "text": "funeral",
+          "text": "death",
           "kind": "word",
           "band": "stretch"
         },

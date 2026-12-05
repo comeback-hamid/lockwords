@@ -49,6 +49,17 @@ export const LINES = {
   noticeChangedEasier: 'Decks that are easier now: **{count}**',
   noticeChangedOther: 'Decks with other words: **{count}**',
   noticeChangedRemoved: 'Removed: {title}',
+  // Round 4, flow 2 (docs/v2/round-4.md B2): step 1 only tells, step 2 asks.
+  noticeEasyTell: 'I see these words are **easy** for you. I’m watching your next **20** words. If they are still easy, I’ll make your decks fit your level.',
+  noticeHardTell: 'I see these words are **hard** for you. I’m watching your next **20** words. If they are still hard, I’ll make your decks fit your level.',
+  noticeOk: 'OK 👍',
+  noticeEasyAskChange: 'Your words are still **easy** for you. I want to make your decks **harder** to fit your level. Shall I?',
+  noticeHardAskChange: 'Your words are still **hard** for you. I want to make your decks **easier** to fit your level. Shall I?',
+  noticeChangeYes: 'Yes, change them',
+  noticeChangeNo: 'No, keep them',
+  noticeChanging: 'OK! I’m changing your decks now. It takes about half a minute.',
+  noticeNoChange: 'There are no decks I can change right now. We keep going.',
+  noticeChangeFailed: 'I could not change your decks this time 😔 Your plan is as it was.',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

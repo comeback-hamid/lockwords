@@ -320,7 +320,9 @@ export const reviewDays = pgTable(
     // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
     // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
     next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
-    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip'>>>>().notNull().default({}),
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
+    // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
+    filled: boolean('filled').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );
@@ -342,6 +344,10 @@ export const kaiNotices = pgTable(
     countFrom: timestamp('count_from', { withTimezone: true }).notNull(), // swipes on new words are counted from here
     quietUntil: timestamp('quiet_until', { withTimezone: true }), // Kai does not ask before this (7 days after a no or a change)
     planChangeId: uuid('plan_change_id'), // step 2: the change it started (plan_changes)
+    // Round 4 (docs/v2/round-4.md B, contract 12b). flow 2: step 1 was opened by a flow-2 app (Kai only told), and
+    // step 2 is a question first: 'open' (Kai asks) → 'changing' after a yes → 'ready' (the card) → 'closed'.
+    flow: integer('flow').notNull().default(1),
+    shows: integer('shows').notNull().default(0), // flow 2, step 2: how often the question was opened and not answered
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

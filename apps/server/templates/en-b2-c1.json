@@ -168,12 +168,12 @@
           "band": "easy"
         },
         {
-          "text": "call off",
+          "text": "back out",
           "kind": "phrasal_verb",
           "band": "easy"
         },
         {
-          "text": "something has come up",
+          "text": "I'm tied up",
           "kind": "phrase",
           "band": "easy"
         },
@@ -193,7 +193,7 @@
           "band": "easy"
         },
         {
-          "text": "reschedule",
+          "text": "postpone",
           "kind": "word",
           "band": "at_level"
         },
@@ -243,7 +243,7 @@
           "band": "at_level"
         },
         {
-          "text": "firm up plans",
+          "text": "scheduling conflict",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -331,7 +331,7 @@
           "band": "easy"
         },
         {
-          "text": "chatty",
+          "text": "talkative",
           "kind": "word",
           "band": "easy"
         },
@@ -652,7 +652,7 @@
           "band": "at_level"
         },
         {
-          "text": "bland",
+          "text": "overcooked",
           "kind": "word",
           "band": "at_level"
         },
@@ -712,7 +712,7 @@
           "band": "stretch"
         },
         {
-          "text": "stodgy",
+          "text": "greasy",
           "kind": "word",
           "band": "stretch"
         },
@@ -722,7 +722,7 @@
           "band": "stretch"
         },
         {
-          "text": "your eyes are bigger than your stomach",
+          "text": "make your mouth water",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -1096,7 +1096,7 @@
           "band": "at_level"
         },
         {
-          "text": "feverish",
+          "text": "shivery",
           "kind": "word",
           "band": "at_level"
         },
@@ -1176,7 +1176,7 @@
           "band": "stretch"
         },
         {
-          "text": "tickly cough",
+          "text": "chesty cough",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -1324,7 +1324,7 @@
           "band": "stretch"
         },
         {
-          "text": "underlying condition",
+          "text": "chronic condition",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -1595,7 +1595,7 @@
           "band": "at_level"
         },
         {
-          "text": "handyman",
+          "text": "plumber",
           "kind": "word",
           "band": "at_level"
         },
@@ -1645,7 +1645,7 @@
           "band": "stretch"
         },
         {
-          "text": "seep",
+          "text": "leak",
           "kind": "word",
           "band": "stretch"
         }
@@ -1713,7 +1713,7 @@
           "band": "at_level"
         },
         {
-          "text": "spacious",
+          "text": "roomy",
           "kind": "word",
           "band": "at_level"
         },
@@ -1783,13 +1783,13 @@
           "band": "stretch"
         },
         {
-          "text": "guarantor",
-          "kind": "word",
+          "text": "letting agent",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "evict",
-          "kind": "word",
+          "text": "fall behind with the rent",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -1866,8 +1866,8 @@
           "band": "easy"
         },
         {
-          "text": "broke",
-          "kind": "word",
+          "text": "hard up",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -1961,7 +1961,7 @@
           "band": "stretch"
         },
         {
-          "text": "nest egg",
+          "text": "live beyond your means",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -2109,7 +2109,7 @@
           "band": "stretch"
         },
         {
-          "text": "payee",
+          "text": "standing order",
           "kind": "word",
           "band": "stretch"
         },
@@ -2310,12 +2310,12 @@
           "band": "easy"
         },
         {
-          "text": "take back",
+          "text": "send back",
           "kind": "phrasal_verb",
           "band": "easy"
         },
         {
-          "text": "faulty goods",
+          "text": "manufacturing defect",
           "kind": "collocation",
           "band": "easy"
         },
@@ -2415,7 +2415,7 @@
           "band": "stretch"
         },
         {
-          "text": "not fit for purpose",
+          "text": "not as described",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -2483,12 +2483,12 @@
           "band": "easy"
         },
         {
-          "text": "speak up",
+          "text": "hang up on someone",
           "kind": "phrasal_verb",
           "band": "easy"
         },
         {
-          "text": "is this a good time?",
+          "text": "sorry, I missed your call",
           "kind": "phrase",
           "band": "easy"
         },
@@ -2616,7 +2616,7 @@
       "situation": "When you talk about social media, accounts, scams, streaming and online habits.",
       "items": [
         {
-          "text": "sign up for",
+          "text": "opt out of",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -2641,7 +2641,7 @@
           "band": "easy"
         },
         {
-          "text": "unfollow",
+          "text": "mute",
           "kind": "word",
           "band": "easy"
         },
@@ -2784,7 +2784,7 @@
           "band": "easy"
         },
         {
-          "text": "reboot",
+          "text": "restart",
           "kind": "word",
           "band": "easy"
         },
@@ -2909,7 +2909,7 @@
           "band": "stretch"
         },
         {
-          "text": "go haywire",
+          "text": "have a mind of its own",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -2957,7 +2957,7 @@
           "band": "easy"
         },
         {
-          "text": "packed",
+          "text": "jam-packed",
           "kind": "word",
           "band": "easy"
         },
@@ -2997,7 +2997,7 @@
           "band": "at_level"
         },
         {
-          "text": "overcrowded",
+          "text": "congested",
           "kind": "word",
           "band": "at_level"
         },
@@ -3047,7 +3047,7 @@
           "band": "stretch"
         },
         {
-          "text": "validate your ticket",
+          "text": "top up your card",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -3248,7 +3248,7 @@
           "band": "easy"
         },
         {
-          "text": "city break",
+          "text": "weekend getaway",
           "kind": "collocation",
           "band": "easy"
         },
@@ -3401,8 +3401,8 @@
           "band": "easy"
         },
         {
-          "text": "long-haul flight",
-          "kind": "collocation",
+          "text": "layover",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3431,8 +3431,8 @@
           "band": "at_level"
         },
         {
-          "text": "turbulence",
-          "kind": "word",
+          "text": "bumpy landing",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -3496,7 +3496,7 @@
           "band": "stretch"
         },
         {
-          "text": "fly standby",
+          "text": "miss a connection",
           "kind": "collocation",
           "band": "stretch"
         }
@@ -3639,7 +3639,7 @@
           "band": "stretch"
         },
         {
-          "text": "home away from home",
+          "text": "make yourself at home",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -3697,7 +3697,7 @@
           "band": "easy"
         },
         {
-          "text": "breathtaking",
+          "text": "awe-inspiring",
           "kind": "word",
           "band": "easy"
         },
@@ -3920,8 +3920,8 @@
           "band": "stretch"
         },
         {
-          "text": "spitting image",
-          "kind": "idiom",
+          "text": "bear a strong resemblance to someone",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -4013,7 +4013,7 @@
           "band": "at_level"
         },
         {
-          "text": "spoiled",
+          "text": "bratty",
           "kind": "word",
           "band": "at_level"
         },
@@ -4083,7 +4083,7 @@
           "band": "stretch"
         },
         {
-          "text": "lay down the law",
+          "text": "put your foot down",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -4196,7 +4196,7 @@
           "band": "at_level"
         },
         {
-          "text": "ghost",
+          "text": "dump",
           "kind": "word",
           "band": "at_level"
         },
@@ -4269,7 +4269,7 @@
       "situation": "When you talk about getting close to friends, drifting apart or making up after a row.",
       "items": [
         {
-          "text": "circle of friends",
+          "text": "close-knit group",
           "kind": "collocation",
           "band": "easy"
         },
@@ -4359,7 +4359,7 @@
           "band": "at_level"
         },
         {
-          "text": "rift",
+          "text": "falling-out",
           "kind": "word",
           "band": "stretch"
         },
@@ -4522,8 +4522,8 @@
           "band": "stretch"
         },
         {
-          "text": "highly strung",
-          "kind": "collocation",
+          "text": "short-tempered",
+          "kind": "word",
           "band": "stretch"
         },
         {
@@ -4570,12 +4570,12 @@
           "band": "easy"
         },
         {
-          "text": "overwhelmed",
+          "text": "worn out",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "under a lot of pressure",
+          "text": "rushed off your feet",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4828,8 +4828,8 @@
           "band": "stretch"
         },
         {
-          "text": "burn the midnight oil",
-          "kind": "idiom",
+          "text": "stay up late",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -5029,17 +5029,17 @@
           "band": "easy"
         },
         {
-          "text": "keen on",
+          "text": "have a passion for",
           "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "give something a try",
+          "text": "have a go at something",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "unwind",
+          "text": "recharge",
           "kind": "word",
           "band": "easy"
         },
@@ -5134,7 +5134,7 @@
           "band": "stretch"
         },
         {
-          "text": "labour of love",
+          "text": "be right up your street",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -5287,7 +5287,7 @@
           "band": "stretch"
         },
         {
-          "text": "harrowing",
+          "text": "predictable",
           "kind": "word",
           "band": "stretch"
         }
@@ -5325,12 +5325,12 @@
           "band": "easy"
         },
         {
-          "text": "get-together",
+          "text": "bash",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "invite someone over",
+          "text": "have someone round",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -5410,8 +5410,8 @@
           "band": "at_level"
         },
         {
-          "text": "gatecrash",
-          "kind": "word",
+          "text": "uninvited guest",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5478,13 +5478,13 @@
           "band": "easy"
         },
         {
-          "text": "night out",
+          "text": "bar tab",
           "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "alcohol-free",
-          "kind": "word",
+          "text": "happy hour",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -5493,7 +5493,7 @@
           "band": "easy"
         },
         {
-          "text": "hangover",
+          "text": "bouncer",
           "kind": "word",
           "band": "easy"
         },
@@ -5513,8 +5513,8 @@
           "band": "at_level"
         },
         {
-          "text": "happy hour",
-          "kind": "word",
+          "text": "last orders",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5573,12 +5573,12 @@
           "band": "stretch"
         },
         {
-          "text": "one for the road",
+          "text": "drown your sorrows",
           "kind": "idiom",
           "band": "stretch"
         },
         {
-          "text": "worse for wear",
+          "text": "hair of the dog",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -5588,12 +5588,12 @@
           "band": "stretch"
         },
         {
-          "text": "nurse a drink",
+          "text": "binge drinking",
           "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "hair of the dog",
+          "text": "drink like a fish",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -5894,7 +5894,7 @@
           "band": "stretch"
         },
         {
-          "text": "I beg to differ",
+          "text": "I'm afraid I disagree",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -5914,7 +5914,7 @@
           "band": "stretch"
         },
         {
-          "text": "be that as it may",
+          "text": "then again",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -6047,7 +6047,7 @@
           "band": "at_level"
         },
         {
-          "text": "impose on someone",
+          "text": "do someone a favour",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -6120,12 +6120,12 @@
           "band": "easy"
         },
         {
-          "text": "genuine mistake",
+          "text": "honest mistake",
           "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "apologetic",
+          "text": "remorseful",
           "kind": "word",
           "band": "easy"
         },
@@ -6240,7 +6240,7 @@
           "band": "stretch"
         },
         {
-          "text": "faux pas",
+          "text": "blunder",
           "kind": "word",
           "band": "stretch"
         }
@@ -6313,7 +6313,7 @@
           "band": "at_level"
         },
         {
-          "text": "heartbroken",
+          "text": "distraught",
           "kind": "word",
           "band": "at_level"
         },
@@ -6388,12 +6388,12 @@
           "band": "at_level"
         },
         {
-          "text": "terminally ill",
+          "text": "critical condition",
           "kind": "collocation",
           "band": "stretch"
         },
         {
-          "text": "bereavement",
+          "text": "mourn",
           "kind": "word",
           "band": "stretch"
         },
@@ -6456,7 +6456,7 @@
           "band": "easy"
         },
         {
-          "text": "think something over",
+          "text": "mull something over",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -6739,7 +6739,7 @@
           "band": "stretch"
         },
         {
-          "text": "waive a fee",
+          "text": "pay a fine",
           "kind": "collocation",
           "band": "stretch"
         },

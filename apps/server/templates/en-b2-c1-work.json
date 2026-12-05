@@ -20,8 +20,8 @@
           "band": "easy"
         },
         {
-          "text": "wrap up",
-          "kind": "phrasal_verb",
+          "text": "finalise",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -203,7 +203,7 @@
           "band": "at_level"
         },
         {
-          "text": "please do not hesitate to contact me",
+          "text": "I look forward to hearing from you",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -243,8 +243,8 @@
           "band": "at_level"
         },
         {
-          "text": "concise",
-          "kind": "word",
+          "text": "to the point",
+          "kind": "idiom",
           "band": "at_level"
         },
         {
@@ -381,7 +381,7 @@
           "band": "at_level"
         },
         {
-          "text": "input",
+          "text": "reservation",
           "kind": "word",
           "band": "at_level"
         },
@@ -464,7 +464,7 @@
           "band": "easy"
         },
         {
-          "text": "ahead of schedule",
+          "text": "in good time",
           "kind": "phrase",
           "band": "easy"
         },
@@ -579,7 +579,7 @@
           "band": "stretch"
         },
         {
-          "text": "at the eleventh hour",
+          "text": "in the nick of time",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -692,7 +692,7 @@
           "band": "at_level"
         },
         {
-          "text": "guidance",
+          "text": "pointer",
           "kind": "word",
           "band": "at_level"
         },
@@ -732,7 +732,7 @@
           "band": "stretch"
         },
         {
-          "text": "bail someone out",
+          "text": "help someone out",
           "kind": "phrasal_verb",
           "band": "stretch"
         }
@@ -770,12 +770,12 @@
           "band": "easy"
         },
         {
-          "text": "will do",
+          "text": "consider it done",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "works for me",
+          "text": "fine by me",
           "kind": "phrase",
           "band": "easy"
         },
@@ -795,7 +795,7 @@
           "band": "easy"
         },
         {
-          "text": "no rush",
+          "text": "whenever you get a chance",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1392,12 +1392,12 @@
           "band": "easy"
         },
         {
-          "text": "work overtime",
+          "text": "meet a tight deadline",
           "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "take on",
+          "text": "push back",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -1412,7 +1412,7 @@
           "band": "at_level"
         },
         {
-          "text": "first things first",
+          "text": "in order of priority",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -1422,7 +1422,7 @@
           "band": "at_level"
         },
         {
-          "text": "time-consuming",
+          "text": "overstretched",
           "kind": "word",
           "band": "at_level"
         },
@@ -1555,7 +1555,7 @@
           "band": "easy"
         },
         {
-          "text": "take longer than expected",
+          "text": "fall behind schedule",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1635,7 +1635,7 @@
           "band": "stretch"
         },
         {
-          "text": "compound the problem",
+          "text": "make matters worse",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -1688,7 +1688,7 @@
           "band": "easy"
         },
         {
-          "text": "sort out",
+          "text": "thrash out",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -2059,12 +2059,12 @@
           "band": "at_level"
         },
         {
-          "text": "common ground",
+          "text": "reach a consensus",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "valid point",
+          "text": "strongly disagree",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -2167,7 +2167,7 @@
           "band": "easy"
         },
         {
-          "text": "Did my last email reach you?",
+          "text": "I'm following up on my previous email",
           "kind": "phrase",
           "band": "easy"
         },
@@ -2262,7 +2262,7 @@
           "band": "stretch"
         },
         {
-          "text": "hold someone to their word",
+          "text": "honour a commitment",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -2400,7 +2400,7 @@
           "band": "at_level"
         },
         {
-          "text": "entrust",
+          "text": "assign",
           "kind": "word",
           "band": "stretch"
         },
@@ -2488,7 +2488,7 @@
           "band": "easy"
         },
         {
-          "text": "feel at home",
+          "text": "be in your element",
           "kind": "idiom",
           "band": "easy"
         },
@@ -2518,7 +2518,7 @@
           "band": "at_level"
         },
         {
-          "text": "fit in",
+          "text": "bed in",
           "kind": "phrasal_verb",
           "band": "at_level"
         },
@@ -2528,7 +2528,7 @@
           "band": "at_level"
         },
         {
-          "text": "newcomer",
+          "text": "recruit",
           "kind": "word",
           "band": "at_level"
         },
@@ -2962,8 +2962,8 @@
           "band": "easy"
         },
         {
-          "text": "free of charge",
-          "kind": "phrase",
+          "text": "complimentary",
+          "kind": "word",
           "band": "easy"
         },
         {
@@ -3140,7 +3140,7 @@
           "band": "easy"
         },
         {
-          "text": "faulty",
+          "text": "defective",
           "kind": "word",
           "band": "at_level"
         },
@@ -3220,7 +3220,7 @@
           "band": "stretch"
         },
         {
-          "text": "disgruntled",
+          "text": "aggrieved",
           "kind": "word",
           "band": "stretch"
         },
@@ -3436,7 +3436,7 @@
           "band": "easy"
         },
         {
-          "text": "fair enough",
+          "text": "point taken",
           "kind": "phrase",
           "band": "easy"
         },
@@ -3476,7 +3476,7 @@
           "band": "at_level"
         },
         {
-          "text": "open to suggestions",
+          "text": "welcome constructive criticism",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3536,7 +3536,7 @@
           "band": "stretch"
         },
         {
-          "text": "bitter pill to swallow",
+          "text": "learn the hard way",
           "kind": "idiom",
           "band": "stretch"
         },
@@ -3546,8 +3546,8 @@
           "band": "stretch"
         },
         {
-          "text": "face the music",
-          "kind": "idiom",
+          "text": "own up to something",
+          "kind": "phrasal_verb",
           "band": "stretch"
         }
       ],
@@ -4188,8 +4188,8 @@
           "band": "stretch"
         },
         {
-          "text": "on a shoestring",
-          "kind": "idiom",
+          "text": "on a tight budget",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -4316,8 +4316,8 @@
           "band": "at_level"
         },
         {
-          "text": "rehearse",
-          "kind": "word",
+          "text": "run through",
+          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
@@ -4351,7 +4351,7 @@
           "band": "stretch"
         },
         {
-          "text": "ad-lib",
+          "text": "improvise",
           "kind": "word",
           "band": "stretch"
         },
@@ -4464,7 +4464,7 @@
           "band": "at_level"
         },
         {
-          "text": "moderator",
+          "text": "clarify",
           "kind": "word",
           "band": "at_level"
         },
@@ -4567,7 +4567,7 @@
           "band": "easy"
         },
         {
-          "text": "in the top right-hand corner",
+          "text": "as a proportion of",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4840,7 +4840,7 @@
           "band": "stretch"
         },
         {
-          "text": "hedge your bets",
+          "text": "keep your options open",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -4898,7 +4898,7 @@
           "band": "easy"
         },
         {
-          "text": "in the long run",
+          "text": "weigh up the pros and cons",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4938,7 +4938,7 @@
           "band": "at_level"
         },
         {
-          "text": "hard evidence",
+          "text": "a convincing argument",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -4973,7 +4973,7 @@
           "band": "stretch"
         },
         {
-          "text": "lend weight to",
+          "text": "get someone on board",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -5031,7 +5031,7 @@
           "band": "easy"
         },
         {
-          "text": "in exchange for",
+          "text": "subject to approval",
           "kind": "phrase",
           "band": "easy"
         },
@@ -5199,7 +5199,7 @@
           "band": "easy"
         },
         {
-          "text": "first draft",
+          "text": "action points",
           "kind": "collocation",
           "band": "easy"
         },
@@ -5209,7 +5209,7 @@
           "band": "at_level"
         },
         {
-          "text": "bullet point",
+          "text": "subheading",
           "kind": "word",
           "band": "at_level"
         },
@@ -5274,13 +5274,13 @@
           "band": "stretch"
         },
         {
-          "text": "verbatim",
+          "text": "paraphrase",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "substantiate",
-          "kind": "word",
+          "text": "back up",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -5357,17 +5357,17 @@
           "band": "easy"
         },
         {
-          "text": "tactful",
+          "text": "considerate",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "diplomatic",
+          "text": "courteous",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "blunt",
+          "text": "outspoken",
           "kind": "word",
           "band": "at_level"
         },
@@ -5658,12 +5658,12 @@
           "band": "easy"
         },
         {
-          "text": "set objectives",
-          "kind": "collocation",
+          "text": "fall short of",
+          "kind": "idiom",
           "band": "easy"
         },
         {
-          "text": "track progress",
+          "text": "reach a milestone",
           "kind": "collocation",
           "band": "easy"
         },
@@ -5901,7 +5901,7 @@
           "band": "at_level"
         },
         {
-          "text": "remuneration",
+          "text": "bonus",
           "kind": "word",
           "band": "stretch"
         },
@@ -6167,7 +6167,7 @@
           "band": "easy"
         },
         {
-          "text": "on-site",
+          "text": "office-based",
           "kind": "word",
           "band": "at_level"
         },
@@ -6237,7 +6237,7 @@
           "band": "at_level"
         },
         {
-          "text": "hot-desking",
+          "text": "videoconferencing",
           "kind": "word",
           "band": "stretch"
         },
@@ -6320,7 +6320,7 @@
           "band": "easy"
         },
         {
-          "text": "stressed out",
+          "text": "under a lot of pressure",
           "kind": "phrase",
           "band": "easy"
         },
@@ -6410,7 +6410,7 @@
           "band": "stretch"
         },
         {
-          "text": "frazzled",
+          "text": "exhausted",
           "kind": "word",
           "band": "stretch"
         },

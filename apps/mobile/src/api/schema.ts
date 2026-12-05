@@ -1462,6 +1462,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/review/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The next round: practice of the round before, mixed with 5 new words. Asking again before it is finished gives the same round */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Round"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/review/more": {
         parameters: {
             query?: never;
@@ -2376,7 +2420,9 @@ export interface paths {
         put?: never;
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    with?: "level";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2427,7 +2473,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    with?: "level";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2852,6 +2900,259 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kai/notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    flow?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description What Kai has to say about the level of the new words; null = nothing */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNoticeNow"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/notice/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KaiNoticeAnswer"];
+                };
+            };
+            responses: {
+                /** @description Kai's answer. The notice is then closed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNoticeReply"];
+                    };
+                };
+                /** @description The key must be yes or no */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such notice */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+                /** @description The notice was answered before, or it is not a question */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoticeClosed"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/notice/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KaiNoticeReplyKey"];
+                };
+            };
+            responses: {
+                /** @description Kai's answer. After a yes, the plan change that runs (poll GET /v1/kai/plan-changes/{id}) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNoticeReplied"];
+                    };
+                };
+                /** @description The key must be ok, yes or no */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such notice */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+                /** @description The notice was answered before, or the key does not belong to it */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoticeClosed"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/notice/{id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The learner saw what changed (step 2). The notice is then closed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such notice */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3004,6 +3305,9 @@ export interface components {
         Round: {
             items: components["schemas"]["RoundItem"][];
             canLearnMore: boolean;
+            canContinue: boolean;
+            newWordsDone: boolean;
+            wordsMaking: boolean;
             cards: components["schemas"]["ReviewCard"][];
         };
         RoundItem: {
@@ -3015,6 +3319,8 @@ export interface components {
             kind: "check";
             check: components["schemas"]["QuickCheck"];
             card: components["schemas"]["ReviewCard"];
+            /** @enum {boolean} */
+            practice?: true;
         };
         ReviewCard: {
             id: string;
@@ -3062,6 +3368,7 @@ export interface components {
                 deckId: string;
                 word: string;
             };
+            practiceLater?: components["schemas"]["RoundItem"];
         };
         NotDue: {
             /** @enum {string} */
@@ -3125,6 +3432,7 @@ export interface components {
             dueCount: number;
             fromDeckTitle?: string;
             fromDeckTitleTranslation?: string;
+            canContinue: boolean;
             widgetCardOpen: boolean;
         };
         MoreWords: {
@@ -3356,6 +3664,7 @@ export interface components {
             event?: "deck_ready" | "deck_pictures" | "plan_changed";
             deckId?: string;
             changeId?: string;
+            noticeId?: string;
         };
         KaiPlanChange: {
             id: string;
@@ -3381,7 +3690,7 @@ export interface components {
             state: "making" | "ready" | "failed";
             steps: {
                 /** @enum {string} */
-                key: "pick" | "tailor" | "check" | "first_deck" | "pictures";
+                key: "pick" | "tailor" | "check" | "level" | "first_deck" | "pictures";
                 done: boolean;
             }[];
         };
@@ -3491,6 +3800,61 @@ export interface components {
                 from: "kai" | "user";
                 text: string;
             }[];
+        };
+        KaiNoticeNow: {
+            notice: components["schemas"]["KaiNotice"];
+        };
+        KaiNotice: {
+            id: string;
+            /** @enum {string} */
+            kind: "easy" | "hard";
+            step: 1 | 2;
+            /** @enum {string} */
+            part?: "tell" | "ask" | "changed";
+            lines: components["schemas"]["KaiNoticeLine"][];
+            options?: {
+                /** @enum {string} */
+                key: "yes" | "no" | "ok";
+                text: string;
+                translation?: string;
+            }[];
+            changed?: string[];
+            changedTranslations?: string[];
+            planChanged?: {
+                /** @enum {string} */
+                state: "done" | "failed";
+                added: string[];
+                harder: number;
+                changed: number;
+                removed: string[];
+            };
+        } | null;
+        KaiNoticeLine: {
+            text: string;
+            translation?: string;
+        };
+        KaiNoticeReply: {
+            lines: components["schemas"]["KaiNoticeLine"][];
+        };
+        NoticeClosed: {
+            /** @enum {string} */
+            error: "notice_closed";
+        };
+        KaiNoticeAnswer: {
+            /** @enum {string} */
+            key: "yes" | "no";
+        };
+        KaiNoticeReplied: {
+            lines: components["schemas"]["KaiNoticeLine"][];
+            planChange?: {
+                id: string;
+                /** @enum {string} */
+                state: "working";
+            };
+        };
+        KaiNoticeReplyKey: {
+            /** @enum {string} */
+            key: "ok" | "yes" | "no";
         };
     };
     responses: never;

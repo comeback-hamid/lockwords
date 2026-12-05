@@ -326,6 +326,6 @@ test('the client: the turn, the plan calls, and "no plan yet" is null', async ()
   await real.startPlan();
   await real.fetchPlanStatus();
   expect(await real.fetchPlan()).toBeNull();
-  expect(calls.map((c) => `${c.method} ${c.url.replace('http://server', '')}`)).toEqual(['POST /v1/kai/onboarding', 'POST /v1/plan', 'GET /v1/plan/status', 'GET /v1/plan']);
+  expect(calls.map((c) => `${c.method} ${c.url.replace('http://server', '')}`)).toEqual(['POST /v1/kai/onboarding', 'POST /v1/plan?with=level', 'GET /v1/plan/status?with=level', 'GET /v1/plan']); // round 3: this app knows the step 'level'
   expect(calls[0]!.body).toEqual({ turns: [{ from: 'user', text: 'hi' }] });
 });

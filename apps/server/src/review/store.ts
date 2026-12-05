@@ -7,7 +7,7 @@ import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, t
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { checkType, pickNew, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
+import { checkType, dailyCap, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
 import type { CardState, Today } from './srs.js';
 import type { EventKind } from './summary.js';
 
@@ -32,6 +32,14 @@ export type DayRound = {
   pool: RoundCard[]; // every prepared new word, in plan order (today's own ones too)
   spareIds: string[]; // the words of `pool` that took the place of a Too easy word
   room: number; // new words that may still start today
+  // Round 3 (docs/v2/round-3.md C and G):
+  seen: RoundCard[]; // words the learner has seen that are not due today, to fill a short round: Hard first, then the lowest stage, then the longest unseen
+  waiting: RoundCard[]; // the words of the practice checks that wait in the open round (`later` in `practiced`) and of the kept next round's checks
+  filled: boolean; // today's own round was filled up already (it is filled once, when it starts)
+  // Round 4 (docs/v2/round-4.md A1):
+  newToday?: number; // new words started today (a Too easy word does not count)
+  cap?: number; // the daily cap of new words: 20, or 2 × words a day if that is more
+  making?: boolean; // a deck of the plan is not made yet (its new words come later)
 };
 export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type']; result: 'right' | 'wrong' | 'skip' };
 export type SwipeEvent = { kind: EventKind; day: string; at: Date; before: CardState; after: CardState };
@@ -62,6 +70,11 @@ export type ReviewStore = {
   // already done today: nothing is saved.
   practice(userId: string, day: string, answer: PracticeAnswer, at: Date, event?: SwipeEvent): Promise<boolean>;
   addNew(userId: string, day: string, count: number): Promise<void>;
+  // Round 3. Fills today's own round once: these practice checks wait in it. false = it was filled already.
+  fill(userId: string, day: string, checks: { cardId: string; type: Check['type'] }[]): Promise<boolean>;
+  // A word swiped Got it gets a practice check later in the same round. null = none: no check type left today, or
+  // the learner's very first round (it keeps its 2 checks).
+  practiceLater(userId: string, day: string, cardId: string): Promise<{ check: Check; card: RoundCard } | null>;
   widgetCardOpen(userId: string): Promise<boolean>;
   closeWidgetCard(userId: string): Promise<void>;
 };
@@ -99,6 +112,8 @@ const TOO_EASY = ['too_easy', 'known'];
 const CHECK_KINDS = ['check_right', 'check_wrong'];
 const PRACTICE_KINDS = ['got_it', 'easy', 'hard', ...CHECK_KINDS]; // a word that was swiped Got it or Hard, or answered
 const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
+const GOT_IT = ['got_it', 'easy'];
+const SEEN_MAX = 30; // seen words read to fill a short round (it needs at most 10)
 const ALL = 100_000;
 // practiced[cardId][type] = value. keep: a value that is there stays.
 const setPracticed = (cardId: string, type: string, value: string, keep = false) => {
@@ -122,7 +137,7 @@ export function createReviewStore(db: Db): ReviewStore {
   async function dayRow(userId: string, day: string | undefined, q: Q = db) {
     const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay }).from(profiles).where(eq(profiles.userId, userId));
     const [row] = day ? await q.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [];
-    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced };
+    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced, filled: row?.filled ?? false };
   }
   const checksOf = async (cardIds: string[]) => {
     const map = new Map<string, Check[]>();
@@ -150,11 +165,13 @@ export function createReviewStore(db: Db): ReviewStore {
 
   // Taking a check answer back: the check can be asked again. A check of the normal round leaves `checked`; a
   // practice check only loses its mark, so it is back in its next round.
+  // Round 3: a practice check that waited in the open round (not one of a kept next round) waits again (`later`).
   const unchecked = (days: typeof reviewDays.$inferSelect, cardId: string, check: Check | undefined) => {
     const practice = check !== undefined && DONE.includes(days.practiced[cardId]?.[check.type] ?? '');
+    const waits = practice && !(days.next?.items ?? []).some((i) => i.checkId === check.id);
     return {
       ...(practice ? {} : { checked: sql`${reviewDays.checked} - ${cardId}::text` }),
-      ...(check ? { practiced: dropPracticed(cardId, check.type) } : {}),
+      ...(check ? { practiced: waits ? setPracticed(cardId, check.type, 'later') : dropPracticed(cardId, check.type) } : {}),
       lastCheckCardId: null,
       lastCheckAt: null,
       lastCheckId: null,
@@ -207,6 +224,28 @@ export function createReviewStore(db: Db): ReviewStore {
           .where(and(kept(userId), eq(cards.known, false), inArray(cards.id, doneIds)))
       : [];
     const reviewed = doneIds.flatMap((id) => doneRows.filter((r) => r.card.id === id).map(toCard));
+    // Round 3: words seen before that are not due today (a short round is filled with them), and the words of the
+    // practice checks that wait in the open round.
+    const seenRows =
+      today && !deckId
+        ? await db
+            .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
+            .from(cards)
+            .innerJoin(decks, eq(cards.deckId, decks.id))
+            .where(and(live, gt(cards.stage, 0), sql`${cards.dueAt} >= ${today.end}`))
+            .orderBy(desc(cards.hard), asc(cards.stage), sql`${cards.lastReviewedAt} asc nulls first`, asc(cards.id))
+            .limit(SEEN_MAX)
+        : [];
+    // (The words of a kept next round's practice checks too: a word seen before that fills it is not in `reviewed`.)
+    const waitIds = [...new Set([...waitingOf(kept_.practiced).map(([id]) => id), ...(kept_.next?.items ?? []).filter((i) => i.checkId).map((i) => i.cardId)])];
+    const waitRows = waitIds.length
+      ? await db
+          .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
+          .from(cards)
+          .innerJoin(decks, eq(cards.deckId, decks.id))
+          .where(and(kept(userId), eq(cards.known, false), inArray(cards.id, waitIds)))
+      : [];
+    const seen = seenRows.map(toCard), waitingCards = waitRows.map(toCard);
     const nextIds = new Set((kept_.next?.items ?? []).map((i) => i.cardId));
     const from = fresh[0] && rows.find((d) => d.id === fresh[0]!.deckId);
     // The very first round: nothing reviewed before today, and no "5 more" yet (its 2 checks belong to today's own words).
@@ -222,7 +261,7 @@ export function createReviewStore(db: Db): ReviewStore {
       more: picked.more,
       ...(from ? { fromDeckTitle: randomTitles(rows).get(from.id) ?? from.title } : {}),
       ...(from?.titleTranslation ? { fromDeckTitleTranslation: from.titleTranslation } : {}),
-      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))]),
+      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...seen, ...waitingCards, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))]),
       checked: kept_.checked,
       first,
       next: kept_.next,
@@ -231,6 +270,12 @@ export function createReviewStore(db: Db): ReviewStore {
       pool: pool.map((r) => toCard(r)),
       spareIds: pool.filter((r) => r.card.replacesCardId).map((r) => r.card.id),
       room,
+      seen,
+      waiting: waitingCards,
+      filled: kept_.filled,
+      newToday: startedToday(events),
+      cap: dailyCap(kept_.wordsPerDay),
+      making: order.some((d) => d.plan && !d.ready),
     };
   }
 
@@ -296,6 +341,12 @@ export function createReviewStore(db: Db): ReviewStore {
             await tx.update(cards).set({ removedAt: new Date() }).where(eq(cards.id, spare.id));
             await tx.update(decks).set({ spares: sql`${JSON.stringify([{ text: spare.word, kind: spare.kind ?? 'word' }])}::jsonb || coalesce(${decks.spares}, '[]'::jsonb)`, wordCount: wordCount(spare.deckId) }).where(eq(decks.id, spare.deckId));
           }
+        }
+        // Round 3: a Got it swipe taken back takes back the practice check that waited for its word.
+        const waits = days?.practiced[last.cardId];
+        if (GOT_IT.includes(last.kind) && waits && Object.values(waits).includes('later')) {
+          const kept = Object.fromEntries(Object.entries(waits).filter(([, v]) => v !== 'later'));
+          await tx.update(reviewDays).set({ practiced: sql`jsonb_set(${reviewDays.practiced}, array[${last.cardId}::text], ${JSON.stringify(kept)}::jsonb)` }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         }
         const answer = CHECK_KINDS.includes(last.kind);
         const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, last.cardId)));
@@ -418,6 +469,39 @@ export function createReviewStore(db: Db): ReviewStore {
         .insert(reviewDays)
         .values({ userId, reviewDay: day, extraNew: count })
         .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { extraNew: sql`${reviewDays.extraNew} + ${count}` } });
+    },
+    async fill(userId, day, list) {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        const [row] = await tx.select({ filled: reviewDays.filled }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        if (row?.filled) return false;
+        await tx.insert(reviewDays).values({ userId, reviewDay: day, filled: true }).onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { filled: true } });
+        // A mark that is there stays (a word can have only one check of a type a day).
+        for (const c of list) await tx.update(reviewDays).set({ practiced: setPracticed(c.cardId, c.type, 'later', true) }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+        return true;
+      });
+    },
+    async practiceLater(userId, day, cardId) {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        const row = await dayRow(userId, day, tx);
+        // The learner's very first round keeps its exactly 2 checks (round 2).
+        if (!row.next && row.extraNew === 0) {
+          const [before] = await tx.select({ id: reviewEvents.id }).from(reviewEvents).where(and(eq(reviewEvents.userId, userId), lt(reviewEvents.reviewDay, day), isNull(reviewEvents.undoneAt))).limit(1);
+          if (!before) return null;
+        }
+        const [found] = await cardRows(tx).where(and(kept(userId), eq(cards.id, cardId), eq(cards.known, false)));
+        if (!found) return null;
+        const card = toCard(found);
+        const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
+        const check = practiceCheck(card, checks, row.practiced[cardId]);
+        if (!check) return null;
+        await tx
+          .insert(reviewDays)
+          .values({ userId, reviewDay: day, practiced: { [cardId]: { [check.type]: 'later' } } })
+          .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { practiced: setPracticed(cardId, check.type, 'later', true) } });
+        return { check, card };
+      });
     },
     async widgetCardOpen(userId) {
       const [row] = await db.select({ closedAt: users.widgetCardClosedAt }).from(users).where(eq(users.id, userId));

@@ -25,7 +25,7 @@ const dir = PICTURE_DIR.replace(/\/$/, '');
 // The general pictures: for a deck that no library title is close to (for example a plan in another language).
 const GENERAL_SUBJECTS = [
   'an open book with a small green bookmark', 'two speech bubbles side by side', 'a notebook and a pencil', 'a globe on a small stand',
-  'a light bulb', 'a stack of three books', 'a smiling person waving hello', 'a signpost with two arrows', 'a backpack', 'a cup of tea next to an open notebook',
+  'a light bulb', 'a stack of three books', 'a hand waving hello', 'a signpost with two arrows', 'a backpack', 'a cup of tea next to an open notebook',
   'a paper plane in the air', 'a small plant in a pot',
 ];
 

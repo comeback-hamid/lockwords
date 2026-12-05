@@ -402,7 +402,7 @@
           "band": "at_level"
         },
         {
-          "text": "she",
+          "text": "neighbor",
           "kind": "word",
           "band": "at_level"
         },
@@ -1249,13 +1249,13 @@
           "band": "at_level"
         },
         {
-          "text": "that",
-          "kind": "word",
+          "text": "what time?",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "which",
-          "kind": "word",
+          "text": "how old?",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -1636,7 +1636,7 @@
           "band": "at_level"
         },
         {
-          "text": "afraid",
+          "text": "scared",
           "kind": "word",
           "band": "stretch"
         },
@@ -2996,7 +2996,7 @@
           "band": "at_level"
         },
         {
-          "text": "photo",
+          "text": "text",
           "kind": "word",
           "band": "at_level"
         },
@@ -3798,7 +3798,7 @@
           "band": "easy"
         },
         {
-          "text": "or",
+          "text": "too",
           "kind": "word",
           "band": "easy"
         },
@@ -3848,7 +3848,7 @@
           "band": "stretch"
         },
         {
-          "text": "for example",
+          "text": "after that",
           "kind": "phrase",
           "band": "stretch"
         }

@@ -11,6 +11,7 @@ const LABEL: Record<StepKey, TextKey> = {
   pick: 'onboarding.plan.stepPick',
   tailor: 'onboarding.plan.stepTailor',
   check: 'onboarding.plan.stepCheck',
+  level: 'onboarding.plan.stepLevel', // round 3: the level check of the first deck (docs/v2/round-3.md part A)
   first_deck: 'onboarding.plan.stepFirstDeck',
   pictures: 'onboarding.plan.stepPictures',
 };

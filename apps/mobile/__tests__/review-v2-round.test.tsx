@@ -63,10 +63,11 @@ describe('swipes', () => {
     expect(mockApi.swipeCard.mock.calls.map((c) => c.slice(0, 2))).toEqual([['c1', 'got_it'], ['c2', 'hard'], ['c3', 'too_easy']]);
   });
 
-  test('the stamps: GOT IT with the days from the server, HARD, TOO EASY with its note', async () => {
+  // Round 3, part E: GOT IT says LESS REVIEW, never the days (they change with the server's spaced repetition).
+  test('the stamps: GOT IT with LESS REVIEW, HARD, TOO EASY with its note', async () => {
     await render(<RoundScreen />);
-    await waitFor(() => expect(screen.getByText('BACK IN 3 DAYS', hidden)).toBeTruthy());
     expect(within(screen.getByTestId('stamp-got-it', hidden)).getByText('GOT IT', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('stamp-got-it', hidden)).getByText('LESS REVIEW', hidden)).toBeTruthy();
     expect(screen.getByText('GOES TO YOUR LOCK SCREEN', hidden)).toBeTruthy();
     expect(within(screen.getByTestId('stamp-too-easy', hidden)).getByText('TOO EASY', hidden)).toBeTruthy();
     expect(screen.getByText('A HARDER WORD COMES', hidden)).toBeTruthy();
@@ -74,10 +75,10 @@ describe('swipes', () => {
     expect(screen.queryByText('WON’T SHOW AGAIN', hidden)).toBeNull();
   });
 
-  test('the days on GOT IT come from the server’s gotItBackInDays', async () => {
+  test('GOT IT shows no days, also when the server has review numbers', async () => {
     mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [5, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
     await render(<RoundScreen />);
-    await waitFor(() => expect(screen.getByText('BACK IN 5 DAYS', hidden)).toBeTruthy());
+    expect(screen.queryByText(/BACK IN/, hidden)).toBeNull();
   });
 
   test('the card back says "Make a sentence", not "Use it"', async () => {
@@ -108,7 +109,7 @@ describe('quick checks', () => {
     expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'follow up' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'give up' })).toBeOnTheScreen();
-    expect(screen.getByText('1 word left')).toBeOnTheScreen(); // a check is not one more word (Figma O12a: 10 words, 2 checks, "10 words left")
+    expect(screen.getByText('2 words left')).toBeOnTheScreen(); // round 3, part D: the check counts as one item, the card as one more
     expect(screen.queryByTestId('card-picture')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
     expect(screen.getByText('SWIPE ANY WAY TO SKIP')).toBeOnTheScreen();

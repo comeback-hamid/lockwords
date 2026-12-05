@@ -63,7 +63,7 @@ afterAll(() => pool.end());
 type Card = { id: string; deckId: string; word: string; stage: number };
 type Check = { id: string; cardId: string; type: 'gap' | 'meaning'; prompt: string; word?: string; options: string[]; answer: number; optionsIn: string };
 type Item = { kind: 'card' | 'check'; card: Card; check?: Check; practice?: boolean };
-type Round = { items: Item[]; canLearnMore: boolean; canContinue: boolean; cards: Card[] };
+type Round = { items: Item[]; canLearnMore: boolean; canContinue: boolean; newWordsDone?: boolean; wordsMaking?: boolean; cards: Card[] };
 type Plan = { learnedWords: number; decks: { id: string; title: string; state: string; wordCount: number }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
@@ -137,7 +137,8 @@ test('Continue: a next round is practice of the round before (Hard first, the ty
   // Skipped: nothing changes, and the word does not come back as a card.
   expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 2 });
   expect((await l.round()).items).toEqual([]);
-  expect(shape(await next(l))).toEqual(['p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10']);
+  // Round 3 (part G): w6 was swiped Got it in this round, so its practice check waits at the end of it.
+  expect(shape(await next(l))).toEqual(['p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-6:meaning']);
 }, 60_000);
 
 test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its level back', async () => {
@@ -173,9 +174,14 @@ test('round after round: each check type once a day per word, a skipped word is 
   }
   await spareJobs.idle!();
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
+  // Round 3 (part G): the words swiped Got it in round 2 get their practice inside round 2, at its end.
+  const rest = await next(l);
+  expect(shape(rest)).toEqual(['p?word 1-7:meaning', 'p?word 1-8:meaning', 'p?word 1-9:meaning', 'p?word 1-10:meaning']);
+  for (const i of rest.items) await l.answer(i.check!.id, i.check!.answer);
   const third = await next(l);
-  // w2 and w4 had both checks today, w5 was skipped, w6 left its deck. The words of round 2 get their first practice.
-  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'spare 1-1', 'p?word 1-7:meaning', 'p?word 1-8:meaning', 'word 1-11', 'p?word 1-9:meaning', 'p?word 1-10:meaning', 'word 1-12', 'word 1-13', 'word 1-14']);
+  // w2 and w4 had both checks today, w5 was skipped, w6 left its deck. The words of round 2 had their meaning check
+  // inside round 2 (round 3, part G), so now they get the gap check.
+  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'spare 1-1', 'p?word 1-7:gap', 'p?word 1-8:gap', 'word 1-11', 'p?word 1-9:gap', 'p?word 1-10:gap', 'word 1-12', 'word 1-13', 'word 1-14']);
   for (const i of third.items.filter((x) => x.kind === 'card')) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200);
   // A new word beyond the round is still refused.
   const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-15')!;
@@ -206,4 +212,69 @@ test('no new word is ready: the round is practice only; no practice left either:
   const day4 = await l.round();
   expect(day4.items.length).toBe(5);
   expect(day4.canContinue).toBe(true);
+}, 60_000);
+
+// ---- Round 4 (docs/v2/round-4.md A1): a daily cap on new words, then practice only ----
+test('the daily cap: 20 new words a day (first round included), then the next rounds are practice only, Hard first', async () => {
+  const l = await learner(5);
+  const first = await l.round();
+  expect(first).toMatchObject({ newWordsDone: false, wordsMaking: false });
+  // Do every round: swipe new words Got it (the 2nd word of each round Hard), answer every check right.
+  const play = async (r: Round) => {
+    let n = 0;
+    for (const i of r.items) {
+      if (i.kind === 'check') expect((await l.answer(i.check!.id, i.check!.answer)).status).toBe(200);
+      else expect((await l.swipe(i.card.id, n++ === 1 ? 'hard' : 'got_it')).status).toBe(200);
+    }
+  };
+  await play(first);
+  const newOf = (r: Round) => r.items.filter((i) => i.kind === 'card').length;
+  let started = newOf(first);
+  let last = first;
+  for (let k = 0; k < 12 && started < 20; k++) {
+    last = await next(l);
+    started += newOf(last);
+    expect(last.newWordsDone).toBe(started >= 20);
+    await play(last);
+  }
+  expect(started).toBe(20); // never more than the cap
+  expect(last.newWordsDone).toBe(true);
+  expect(last.canContinue).toBe(true); // practice goes on
+  // After the cap: practice only, Hard first.
+  const practice = await next(l);
+  expect(practice.items.length).toBeGreaterThan(0);
+  expect(practice.items.every((i) => i.kind === 'check' && i.practice)).toBe(true);
+  expect(practice.newWordsDone).toBe(true);
+  const hard = (await db.execute(sql`select id from cards where hard and deck_id in (select id from decks where user_id = ${l.sub})`)).rows.map((r) => r.id as string);
+  const firstSoft = practice.items.findIndex((i) => !hard.includes(i.card.id));
+  expect(practice.items.slice(firstSoft).some((i) => hard.includes(i.card.id))).toBe(false);
+  // A new word is still refused beyond the rounds.
+  const beyond = (await l.deckCards(1)).find((c) => c.stage === 0)!;
+  expect((await l.swipe(beyond.id, 'got_it')).status).toBe(409);
+}, 120_000);
+
+test('the cap is 2 x words a day when that is more than 20', async () => {
+  const l = await learner(15);
+  const first = await l.round();
+  expect(first.items.filter((i) => i.kind === 'card').length).toBe(15);
+  expect(first.newWordsDone).toBe(false); // 30 a day
+  for (const i of first.items) if (i.kind === 'check') await l.answer(i.check!.id, i.check!.answer); else await l.swipe(i.card.id, 'got_it');
+  let started = 15;
+  for (let k = 0; k < 10 && started < 30; k++) {
+    const r = await next(l);
+    started += r.items.filter((i) => i.kind === 'card').length;
+    expect(r.newWordsDone).toBe(started >= 30);
+    for (const i of r.items) if (i.kind === 'check') await l.answer(i.check!.id, i.check!.answer); else await l.swipe(i.card.id, 'got_it');
+  }
+  expect(started).toBe(30);
+}, 120_000);
+
+test('nothing ready: wordsMaking says the next deck is being made; a learner with no plan deck left gets wordsMaking false', async () => {
+  const l = await learner(5);
+  await firstRoundDone(l);
+  await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub} and status = 'ready')`);
+  const second = await next(l);
+  expect(second).toMatchObject({ newWordsDone: false, wordsMaking: true }); // decks 4 to 6 are not made yet
+  await db.execute(sql`update decks set removed_at = now() where user_id = ${l.sub} and status <> 'ready'`);
+  expect(await next(l)).toMatchObject({ wordsMaking: false });
 }, 60_000);

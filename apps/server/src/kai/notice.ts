@@ -12,12 +12,16 @@ export const WINDOW = 20;
 export const EASY_MIN = 8; // so many of the 20 were Too easy
 export const HARD_MIN = 10; // so many of the 20 were Hard
 export const QUIET_MS = 7 * 86_400_000;
+// Round 4, flow 2 (docs/v2/round-4.md B2): the question of step 2 is opened at most this often without an answer.
+export const MAX_SHOWS = 3;
 
 export type Kind = 'easy' | 'hard';
 export type Swipe = { kind: string; at: Date }; // a swipe on a new word (the card was at stage 0), oldest first
 // step 1: open (Kai asks) → watching (the learner said yes) → closed. step 2: changing (the job runs) → ready (Kai tells) → closed.
-export type NoticeRow = { id: string; userId: string; kind: Kind; step: 1 | 2; state: 'open' | 'watching' | 'changing' | 'ready' | 'closed'; countFrom: Date; quietUntil: Date | null; planChangeId: string | null };
-export type Action = { do: 'nothing' } | { do: 'ask'; kind: Kind; countFrom: Date } | { do: 'change'; kind: Kind } | { do: 'forget'; countFrom: Date };
+// flow 2 (round 4): step 1 was opened by a flow-2 app, and step 2 starts as a question ('open') before 'changing'.
+// `flow` and `shows` are left out by older callers: then flow 1, 0 shows.
+export type NoticeRow = { id: string; userId: string; kind: Kind; step: 1 | 2; state: 'open' | 'watching' | 'changing' | 'ready' | 'closed'; countFrom: Date; quietUntil: Date | null; planChangeId: string | null; flow?: 1 | 2; shows?: number };
+export type Action = { do: 'nothing' } | { do: 'ask'; kind: Kind; countFrom: Date } | { do: 'change'; kind: Kind } | { do: 'askChange'; kind: Kind } | { do: 'forget'; countFrom: Date };
 
 const TOO_EASY = ['too_easy', 'known'];
 export function signOf(window: Swipe[]): Kind | null {
@@ -33,7 +37,9 @@ export function decide(latest: NoticeRow | null, swipes: Swipe[], now: Date): Ac
   if (latest?.state === 'watching') {
     // The next 20 words after the yes.
     if (swipes.length < WINDOW) return { do: 'nothing' };
-    return signOf(swipes.slice(0, WINDOW)) === latest.kind ? { do: 'change', kind: latest.kind } : { do: 'forget', countFrom: swipes[WINDOW - 1]!.at };
+    // Flow 2: step 2 asks first.
+    if (signOf(swipes.slice(0, WINDOW)) === latest.kind) return latest.flow === 2 ? { do: 'askChange', kind: latest.kind } : { do: 'change', kind: latest.kind };
+    return { do: 'forget', countFrom: swipes[WINDOW - 1]!.at };
   }
   if (latest && latest.state !== 'closed') return { do: 'nothing' }; // Kai is asking, changing or telling
   if (latest?.quietUntil && now < latest.quietUntil) return { do: 'nothing' };
@@ -47,7 +53,7 @@ export function decide(latest: NoticeRow | null, swipes: Swipe[], now: Date): Ac
 
 // ---- Kai's lines: keys of the Kai script (src/kai/script.ts), in the learned language with the learner's own under it ----
 export type Line = { text: string; translation?: string };
-export type Option = { key: 'yes' | 'no'; text: string; translation?: string };
+export type Option = { key: 'yes' | 'no' | 'ok'; text: string; translation?: string };
 type Script = Record<string, string>;
 const fill = (text: string, vars: Record<string, string | number> = {}) => text.replace(/\{([a-z]+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all));
 const line = (key: string, learning: Script, native: Script): Line => {
@@ -67,6 +73,15 @@ export function noticeLines(kind: Kind, step: 1 | 2, learning: Script, native: S
     yes: [line(`notice${k}Watch`, learning, native)],
     no: [line('noticeKeep', learning, native)],
   };
+}
+// Round 4, flow 2: what Kai says in each part. tell: step 1, one OK option. ask: step 2, yes or no. changed: one line.
+export type Part = 'tell' | 'ask' | 'changed';
+export function flow2Lines(kind: Kind, part: Part | 'failed', learning: Script, native: Script): { lines: Line[]; options?: Option[] } {
+  const k = NAME[kind];
+  if (part === 'tell') return { lines: [line(`notice${k}Tell`, learning, native)], options: [{ key: 'ok', ...line('noticeOk', learning, native) }] };
+  if (part === 'ask') return { lines: [line(`notice${k}AskChange`, learning, native)], options: [{ key: 'yes', ...line('noticeChangeYes', learning, native) }, { key: 'no', ...line('noticeChangeNo', learning, native) }] };
+  if (part === 'failed') return { lines: [line('noticeChangeFailed', learning, native)] };
+  return { lines: [line(`notice${k}Changed`, learning, native)] };
 }
 // The lines of the "What changed" card. After "too hard" the decks whose words changed are the easier ones.
 export function changedLines(kind: Kind, summary: ChangeSummary, script: Script): string[] {
@@ -92,10 +107,13 @@ export type NoticeStore = {
   swipes(userId: string, after: Date | null): Promise<Swipe[]>; // swipes on new words that were not taken back, oldest first
   open(row: Pick<NoticeRow, 'userId' | 'kind' | 'countFrom'>, now: Date): Promise<void>; // step 1; nothing when the learner has a notice that is not closed
   // Moves a row from one state to another. false = it was not in that state (another call was first).
-  move(id: string, from: NoticeRow['state'], to: NoticeRow['state'], patch: { countFrom?: Date; quietUntil?: Date | null }, now: Date): Promise<boolean>;
-  // Step 2: closes the watching row, makes the plan change and the row that waits for it. null = the row was not
-  // watching any more, or another plan change runs right now.
-  startChange(watching: NoticeRow, request: string, now: Date): Promise<string | null>;
+  move(id: string, from: NoticeRow['state'], to: NoticeRow['state'], patch: { countFrom?: Date; quietUntil?: Date | null; flow?: 1 | 2 }, now: Date): Promise<boolean>;
+  // Step 2: closes the row (`from`: 'watching' in flow 1, the question 'open' in flow 2), makes the plan change and
+  // the row that waits for it. null = the row was not in that state any more, or another plan change runs right now.
+  startChange(row: NoticeRow, request: string, now: Date, from?: 'watching' | 'open'): Promise<string | null>;
+  // Round 4, flow 2: closes the watching row and opens the question of step 2. false = it was not watching any more.
+  askChange?(watching: NoticeRow, now: Date): Promise<boolean>;
+  shown?(id: string, now: Date): Promise<void>; // flow 2: the question of step 2 was opened once more
 };
 export type NoticeOut = {
   id: string;
@@ -105,13 +123,21 @@ export type NoticeOut = {
   options?: Option[];
   changed?: string[]; // step 2: the lines of the "What changed" card, in the learned language
   changedTranslations?: string[]; // the same lines in the learner's own language; left out when it is the same language
-  planChanged?: { state: 'done'; added: string[]; harder: number; changed: number; removed: string[] }; // step 2: the same shape as in the Kai chat
+  planChanged?: { state: 'done' | 'failed'; added: string[]; harder: number; changed: number; removed: string[] }; // step 2: the same shape as in the Kai chat ('failed' only in flow 2)
+  part?: Part; // flow 2 only
 };
+export type ReplyKey = 'ok' | 'yes' | 'no';
 export type KaiNotices = {
   check(userId: string): Promise<void>; // after a swipe on a new word, and before every read
-  current(userId: string): Promise<NoticeOut | null>;
+  current(userId: string, flow?: 1 | 2): Promise<NoticeOut | null>;
   answer(userId: string, id: string, key: 'yes' | 'no'): Promise<{ lines: Line[] } | 'not_found' | 'closed'>;
   seen(userId: string, id: string): Promise<boolean>; // false = no such notice
+  // Round 4, flow 2: the buttons of the message chat.
+  reply(userId: string, id: string, key: ReplyKey): Promise<{ lines: Line[]; planChange?: { id: string; state: 'working' } } | 'not_found' | 'closed'>;
+  // Round 4 (B3): text typed in the message chat. `said`: what the open message says (for Kai's context); null = not
+  // an open message of the learner. `typed`: after the chat turn; a question of step 2 is then answered.
+  said(userId: string, id: string): Promise<string | null>;
+  typed(userId: string, id: string): Promise<void>;
 };
 export type NoticeDeps = {
   store: NoticeStore;
@@ -135,13 +161,15 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
     if (latest?.state === 'changing') {
       // The plan change ended: Kai tells. It failed: the plan is as it was, Kai says nothing and waits 7 days.
       const change: PlanChange | null = latest.planChangeId && deps.planChanges ? await deps.planChanges.get(userId, latest.planChangeId) : null;
-      if (change?.state === 'done') await deps.store.move(latest.id, 'changing', 'ready', {}, now);
+      // Flow 2: a failed change is told too (the learner said yes and waits for it).
+      if (change?.state === 'done' || (latest.flow === 2 && change?.state === 'failed')) await deps.store.move(latest.id, 'changing', 'ready', {}, now);
       else if (change?.state !== 'working') await deps.store.move(latest.id, 'changing', 'closed', quiet(now), now);
       return;
     }
     const action = decide(latest, await deps.store.swipes(userId, latest ? latest.countFrom : null), now);
     if (action.do === 'ask') await deps.store.open({ userId, kind: action.kind, countFrom: action.countFrom }, now);
     if (action.do === 'forget') await deps.store.move(latest!.id, 'watching', 'closed', { countFrom: action.countFrom }, now);
+    if (action.do === 'askChange') await deps.store.askChange?.(latest!, now);
     if (action.do === 'change') {
       const facts = deps.planChanges ? await deps.planChanges.facts(userId) : null;
       // No plan, or no deck that can still change: there is nothing to do. Kai says nothing and waits 7 days.
@@ -152,20 +180,54 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
     }
   }
 
+  // The card of a plan change: its lines, in both languages, and the shape of the Kai chat.
+  async function card(userId: string, row: NoticeRow, learning: Script, native: Script) {
+    const change = row.planChangeId && deps.planChanges ? await deps.planChanges.get(userId, row.planChangeId) : null;
+    const summary = change?.summary ?? { added: [], harder: [], changed: [], removed: [] };
+    const changed = changedLines(row.kind, summary, learning);
+    const under = changedLines(row.kind, summary, native);
+    return { change, summary, changed, under };
+  }
+
+  // Flow 2 (round 4): tell, ask, or the card after a yes.
+  async function current2(userId: string, row: NoticeRow): Promise<NoticeOut | null> {
+    const now = clock();
+    if (row.step === 2 && row.state === 'open' && (row.shows ?? 0) >= MAX_SHOWS) {
+      await deps.store.move(row.id, 'open', 'closed', quiet(now), now); // opened 3 times, never answered: a no
+      return null;
+    }
+    const [learning, native] = await scripts(userId);
+    const base = { id: row.id, kind: row.kind, step: row.step };
+    if (row.step === 1) return { ...base, part: 'tell', ...flow2Lines(row.kind, 'tell', learning, native) };
+    if (row.state === 'open') return { ...base, part: 'ask', ...flow2Lines(row.kind, 'ask', learning, native) };
+    const { change, summary, changed, under } = await card(userId, row, learning, native);
+    if (change?.state === 'failed') return { ...base, part: 'changed', ...flow2Lines(row.kind, 'failed', learning, native), planChanged: { state: 'failed', added: [], harder: 0, changed: 0, removed: [] } };
+    return {
+      ...base,
+      part: 'changed',
+      ...flow2Lines(row.kind, 'changed', learning, native),
+      changed,
+      ...(under.join('\n') !== changed.join('\n') ? { changedTranslations: under } : {}),
+      planChanged: { state: 'done', added: summary.added, harder: summary.harder.length, changed: summary.changed.length, removed: summary.removed },
+    };
+  }
+
+  // Flow 2, step 1 opened: Kai watches the next 20 words from now. A second time changes nothing.
+  const watch = (row: NoticeRow, now: Date) => (row.step === 1 ? deps.store.move(row.id, 'open', 'watching', { countFrom: now, flow: 2 }, now) : Promise.resolve(false));
+
   return {
     check,
-    async current(userId) {
+    async current(userId, flow = 1) {
       await check(userId);
       const row = await deps.store.latest(userId);
       if (!row || (row.state !== 'open' && row.state !== 'ready')) return null;
+      if (flow === 2) return current2(userId, row);
+      if (row.flow === 2) return null; // a message of flow 2: an older app cannot show it
       const [learning, native] = await scripts(userId);
       const said = noticeLines(row.kind, row.step, learning, native);
       const base = { id: row.id, kind: row.kind, step: row.step, lines: said.lines };
       if (row.step === 1) return { ...base, options: said.options };
-      const change = row.planChangeId && deps.planChanges ? await deps.planChanges.get(userId, row.planChangeId) : null;
-      const summary = change?.summary ?? { added: [], harder: [], changed: [], removed: [] };
-      const changed = changedLines(row.kind, summary, learning);
-      const under = changedLines(row.kind, summary, native);
+      const { summary, changed, under } = await card(userId, row, learning, native);
       return {
         ...base,
         changed,
@@ -188,7 +250,47 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       if (!row) return false;
       const now = clock();
       if (row.step === 2) await deps.store.move(id, 'ready', 'closed', quiet(now), now); // seen twice: the second one changes nothing
+      // Round 4, flow 2. Old apps send `seen` only for step 2 (the card), so these never reach them.
+      if (row.step === 1 && row.state === 'open') await watch(row, now);
+      if (row.step === 2 && row.state === 'open' && row.flow === 2) await deps.store.shown?.(id, now);
       return true;
+    },
+    async reply(userId, id, key) {
+      const row = await deps.store.get(userId, id);
+      if (!row) return 'not_found';
+      const now = clock();
+      if (key === 'ok') {
+        if (row.step !== 1) return 'closed';
+        if (row.state === 'open') await watch(row, now);
+        return { lines: [] };
+      }
+      if (row.step !== 2 || row.state !== 'open' || row.flow !== 2) return 'closed';
+      const [learning, native] = await scripts(userId);
+      const say = (k: string) => [line(k, learning, native)];
+      if (key === 'no') return (await deps.store.move(id, 'open', 'closed', quiet(now), now)) ? { lines: say('noticeKeep') } : 'closed';
+      // Yes: the same job as "Change my plan". Nothing that can change (or the learner's own change runs): Kai says so, quiet for 7 days.
+      const facts = deps.planChanges ? await deps.planChanges.facts(userId) : null;
+      const changeId = facts && facts.canChange > 0 && !facts.limitReached && !facts.working ? await deps.store.startChange(row, REQUEST[row.kind], now, 'open') : null;
+      if (changeId) {
+        await deps.planChanges!.start(changeId);
+        return { lines: say('noticeChanging'), planChange: { id: changeId, state: 'working' } };
+      }
+      return (await deps.store.move(id, 'open', 'closed', quiet(now), now)) ? { lines: say('noticeNoChange') } : 'closed';
+    },
+    async said(userId, id) {
+      const row = await deps.store.get(userId, id);
+      if (!row || (row.state !== 'open' && row.state !== 'watching')) return null;
+      const [learning] = await scripts(userId);
+      const part: Part = row.step === 1 ? 'tell' : 'ask';
+      if (row.step === 2 && row.flow !== 2) return null;
+      return flow2Lines(row.kind, part, learning, learning).lines.map((l) => l.text).join('\n');
+    },
+    async typed(userId, id) {
+      const row = await deps.store.get(userId, id);
+      if (!row) return;
+      const now = clock();
+      if (row.step === 1 && row.state === 'open') await watch(row, now); // the watch goes on
+      if (row.step === 2 && row.state === 'open' && row.flow === 2) await deps.store.move(id, 'open', 'closed', quiet(now), now); // the text is the answer
     },
   };
 }

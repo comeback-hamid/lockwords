@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
@@ -70,7 +70,8 @@ function Typed({ text, shown, style }: { text: string; shown: number; style: obj
 export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; bottomInset: number }) {
   const t = useT();
   const title = t(TEXT[step].head);
-  const line = t(TEXT[step].line);
+  // Android has no lock screen widgets: the Hard step says "home screen", as the stamp does (round 3, part E).
+  const line = t(step === 2 && Platform.OS === 'android' ? 'review.tutorial.hard.lineHome' : TEXT[step].line);
   const titleShown = useTyped(title);
   const lineShown = useTyped(line, title.length * TYPE_MS);
   // A short vibration starts each step.

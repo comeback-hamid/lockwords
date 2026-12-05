@@ -35,6 +35,11 @@ export function sheetSizes(n: number, max = MAX_PER_SHEET): number[] {
 export const ILLUSTRATION_STYLE =
   'Minimal flat line illustration in a clean doodle style. Uniform near-black outlines (#1f2328), medium even weight, rounded line ends, smooth and steady hand-drawn lines; simple closed shapes. Flat fills only: no shading, no gradients, no texture, no shadows. Palette limited to near-black, white and light gray (#e6e9ec, #d1d9e0) on an off-white background (#f6f8fa), plus one green accent in #1f883d / #2da44e / #4ac26b with a very light green (#aceebb) for soft highlights. Green is used sparingly: one key object and 3–5 short dash strokes radiating around it. Simple cartoon people: solid flat black hair, small dot eyes, short eyebrow lines, simple expressive mouths, clothes in flat light gray or white with black outline. Speech bubbles and props drawn with the same outline weight. Generous white space, uncluttered, centered composition. Avoid: photorealism, 3D, gradients, shading, textures, watercolor, extra colors, busy backgrounds, thick cartoon outlines, anime.';
 
+// Who is in a picture (round 3 part I, Hamid 2026-12-05: "use fewer humans, so the deck and card pictures look
+// different from each other"). People only when the item is about people; everything else without them.
+export const PEOPLE_RULE =
+  'People: most pictures have no people at all. Show a person only when the item is about people and cannot be shown without one: two people talking, a job, or a feeling shown on a face. Every other item (food, shops, money, travel, transport, places, home, things, hobbies, sport, health, routines, plans, time, work tasks, technology, weather, nature) shows objects, places, animals, nature, symbols or a scene with no people in it: no people, no faces, no hands.';
+
 // What to draw for one card: the picture idea the word maker wrote, or the word with its translation.
 const subject = (i: PictureItem) => (i.pictureHint?.trim() || `${i.word} (${i.translation})`).replace(/\s+/g, ' ').slice(0, 160);
 
@@ -46,7 +51,7 @@ export function sheetPrompt(items: PictureItem[], grid: Grid): string {
     'No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.',
     `Fill the cells left to right, top to bottom, in this order: ${items.map((item, n) => `${n + 1}. ${subject(item)}`).join(' ')}`,
     ...(empty > 0 ? [`The last ${empty} cell${empty > 1 ? 's' : ''} stay empty.`] : []),
-    `Each picture shows the meaning of its item so a language learner remembers the word: one object, or one or two people doing one thing. Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
+    `Each picture shows the meaning of its item so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 
@@ -55,7 +60,7 @@ export function singlePrompt(item: PictureItem): string {
     `One small, simple picture on a plain off-white (#f6f8fa) background: ${subject(item)}.`,
     'The picture sits in the middle and fills about two thirds of the image, with a wide empty band around it.',
     'No borders, no frames, no numbers, no letters, no words anywhere.',
-    `It shows the meaning so a language learner remembers the word: one object, or one or two people doing one thing. Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
+    `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 

@@ -1,5 +1,5 @@
-import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { memo, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 
@@ -7,17 +7,28 @@ import type { Direction } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
-import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
+import { Confetti } from '@/review/confetti';
+import { FitText, type Steps } from '@/review/fit-text';
 import { Stamp, type CardRole } from '@/review/flashcard';
 import type { QuickCheck } from '@/review/types';
 import { useSwipe } from '@/review/use-swipe';
-import { fontFor } from '@/theme/script-font';
 import { colors, layout, lift, radius, space, type } from '@/theme/theme';
 
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
+const HEAD_RATIO = 0.47;
 const OPTION_HEIGHT = 56;
+const HEAD_TOP = space[24] - space[4];
+const HEAD_BOTTOM = space[24];
+const HEAD_GAP = space[8];
+// Round 3, part F: each text's size and its two smaller theme steps. A text that does not fit takes the next step, at
+// most two, then more lines (src/review/fit-text.tsx). Never `numberOfLines`: a quick check is never cut.
+const SENTENCE: Steps = [type.title, type.headline, type.body];
+const WORD: Steps = [type.wordXL, type.title, type.headline];
+const PROMPT: Steps = [type.callout, type.caption, type.caption];
+const OPTION: Steps = [type.bodyStrong, type.calloutMedium, type.captionStrong];
+const MANY = 99;
 const BLANK = /_{3,}/;
 
 type Props = {
@@ -49,34 +60,47 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
   // Once there is an answer, the blank shows the right words.
   const right = check.options[check.answer] ?? '';
   const sentence = answered ? check.prompt.replace(BLANK, right) : check.prompt;
+  // Sizes for part F: the card's height, the tags' height, and the content's height (it scrolls only when even the
+  // smallest steps need more room than the card has).
+  const [cardHeight, setCardHeight] = useState(0);
+  const [tagsHeight, setTagsHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const headMin = cardHeight * HEAD_RATIO;
+  // The room for the question in the colored part, before it has to grow.
+  const questionRoom = cardHeight && tagsHeight ? headMin - HEAD_TOP - HEAD_BOTTOM - tagsHeight - HEAD_GAP : undefined;
+  const rightAnswer = answered && !wrong && role !== 'under';
 
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]} pointerEvents={top ? 'auto' : 'none'} {...(top ? null : UNREAD)}>
         <View style={styles.inner}>
-          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} disabled={!answered} onPress={onGoOn} style={styles.clip}>
-            <View style={[styles.head, wrong && styles.headWrong]}>
-              <View style={styles.tags}>
+          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} disabled={!answered} onPress={onGoOn} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
+            <ScrollView scrollEnabled={!!cardHeight && contentHeight > cardHeight + 1} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} onContentSizeChange={(_, h) => setContentHeight(h)}>
+            <View style={[styles.head, cardHeight ? { minHeight: headMin } : styles.headShare, wrong && styles.headWrong]}>
+              <View style={styles.tags} onLayout={(e) => setTagsHeight(e.nativeEvent.layout.height)}>
                 <View style={styles.tag}>
                   <Text style={[type.labelTag, styles.white]}>{t('review.check.tag')}</Text>
                 </View>
                 <Text style={[type.labelTag, styles.green]}>{t(check.type === 'gap' ? 'review.check.gap' : 'review.check.meaning')}</Text>
               </View>
-              <View style={styles.grow} />
+              <View style={styles.question}>
               {check.type === 'meaning' && check.word ? (
                 <>
-                  <LangText style={[type.wordXL, styles.ink, directionStyle(check.word)]}>{check.word}</LangText>
+                  <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, directionStyle(check.word)]} />
                   {/* Figma PR2: "What does it mean?" under the word. The server sends the word itself as the prompt of
                       this check (never show the word twice): then the app asks in its own words. */}
                   {check.prompt !== check.word ? (
-                    <LangText style={[type.callout, styles.text2, directionStyle(check.prompt)]}>{check.prompt}</LangText>
+                    <FitText text={check.prompt} steps={PROMPT} maxLines={3} style={[styles.text2, directionStyle(check.prompt)]} />
                   ) : (
-                    <Text style={[type.callout, styles.text2, styles.question]}>{t('review.check.meaningQuestion')}</Text>
+                    <Text style={[type.callout, styles.text2, styles.questionLine]}>{t('review.check.meaningQuestion')}</Text>
                   )}
                 </>
               ) : (
-                <LangText style={[type.title, styles.ink, directionStyle(sentence)]}>{sentence}</LangText>
+                <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence)]} />
               )}
+              </View>
+              {/* Round 3, part H: confetti over the top part on a right answer. */}
+              {rightAnswer ? <Confetti /> : null}
             </View>
             <View style={styles.options}>
               {check.options.map((option, i) => {
@@ -93,9 +117,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
                     onPress={() => onPick(i)}
                     style={({ pressed }) => [styles.option, pressed && styles.optionPressed, isRight && styles.optionRight, isWrong && styles.optionWrong]}
                   >
-                    <Text numberOfLines={2} style={[type.bodyStrong, styles.optionText, fontFor(option, type.bodyStrong), directionStyle(option), answered && styles.muted, isRight && styles.green, isWrong && styles.red]}>
-                      {option}
-                    </Text>
+                    <FitText testID={`check-option-text-${i}`} text={option} steps={OPTION} maxLines={2} style={[styles.optionText, directionStyle(option), answered && styles.muted, isRight && styles.green, isWrong && styles.red]} />
                     {isRight ? (
                       <View testID={`check-right-${i}`}>
                         <Icon name="check" color={colors.greenText} />
@@ -109,6 +131,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
                 );
               })}
             </View>
+            </ScrollView>
           </Pressable>
           {/* One stamp for every direction. Not on a check that has its answer: a swipe then only goes on. */}
           {role === 'under' || answered ? null : (
@@ -129,12 +152,14 @@ const styles = StyleSheet.create({
   card: { ...FILL, left: -layout.sideMargin, right: -layout.sideMargin },
   inner: { ...FILL, left: layout.sideMargin, right: layout.sideMargin, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   clip: { flex: 1, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  head: { height: HEAD_SHARE, padding: space[24] - space[4], paddingBottom: space[24], gap: space[8], backgroundColor: colors.greenBg },
+  scroll: { flexGrow: 1 },
+  head: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP, paddingBottom: HEAD_BOTTOM, gap: HEAD_GAP, backgroundColor: colors.greenBg },
+  headShare: { height: HEAD_SHARE },
   headWrong: { backgroundColor: colors.chip },
   tags: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   tag: { height: space[24], justifyContent: 'center', paddingHorizontal: space[8] + 2, borderRadius: radius.pill, backgroundColor: colors.button },
-  grow: { flex: 1 },
-  question: { textAlign: 'left' }, // under the word, on the word's side
+  question: { flex: 1, justifyContent: 'flex-end', gap: HEAD_GAP },
+  questionLine: { textAlign: 'left' }, // under the word, on the word's side
 
   options: { padding: space[16], gap: space[12] },
   option: { minHeight: OPTION_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], paddingVertical: space[12], borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },

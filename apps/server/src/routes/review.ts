@@ -9,7 +9,7 @@ import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
-import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, roundOut, RoundSchema } from '../review/shapes.js';
+import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, RoundItemSchema, roundOut, RoundSchema } from '../review/shapes.js';
 import type { SpareJobs } from '../review/spare.js';
 import { applySwipe, canSwipe, direction as swipeDirection } from '../review/srs.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
@@ -39,6 +39,10 @@ const SwipeResultSchema = z
     // Too easy only: the spare word that took the place, as a new card at the end of the deck. Its card is being made
     // in the background; it comes into a later round when it is ready. Left out when the deck has no spare word.
     replacement: z.object({ id: z.string(), deckId: z.string(), word: z.string() }).optional(),
+    // Round 3 (Got it only): a practice check of this word. The app puts it into the open round after at least 3
+    // other items (at the end when fewer are left). Left out when the word has no check left today, and in the
+    // learner's very first round. Older builds leave it out: the round's next read lists it at its end.
+    practiceLater: RoundItemSchema.optional(),
   })
   .openapi('SwipeResult');
 const UseItResultSchema = z
@@ -165,7 +169,7 @@ export function reviewRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const today = reviewDay(now, c.req.header('X-Time-Zone'));
       const { deckId, first } = c.req.valid('query');
-      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, canContinue: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
+      if (deckId !== undefined && !isUuid(deckId)) return c.json({ items: [], canLearnMore: false, canContinue: false, newWordsDone: false, wordsMaking: false, cards: [] }, 200); // not a deck id: no such deck, an empty round
       // A deck may have run out of new words: the next one starts by itself, and the decks after it are prepared.
       // A spare word whose card was never made is tried again. The round waits for neither.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
@@ -208,7 +212,10 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
       // A swipe on a new word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
       if (card.stage === 0) void deps.kaiNotices?.check(userId).catch(() => {});
-      return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
+      // Round 3 (part G): a word swiped Got it gets one practice check later in this round.
+      const later = direction === 'got_it' && store.practiceLater ? await store.practiceLater(userId, day, id).catch(() => null) : null;
+      const practiceLater = later ? { kind: 'check' as const, check: checkOut(later.check, later.card), card: cardOut(c, later.card), practice: true as const } : undefined;
+      return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}), ...(practiceLater ? { practiceLater } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {
       const store = need('cards');

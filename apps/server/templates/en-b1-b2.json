@@ -10,7 +10,7 @@
       "situation": "When you meet a friend and want to share news, ask what they have been doing and keep the chat going.",
       "items": [
         {
-          "text": "lately",
+          "text": "nowadays",
           "kind": "word",
           "band": "easy"
         },
@@ -40,7 +40,7 @@
           "band": "easy"
         },
         {
-          "text": "by the way",
+          "text": "before I forget",
           "kind": "phrase",
           "band": "easy"
         },
@@ -55,7 +55,7 @@
           "band": "at_level"
         },
         {
-          "text": "guess what",
+          "text": "You'll never believe this",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -110,7 +110,7 @@
           "band": "at_level"
         },
         {
-          "text": "eventful",
+          "text": "stressful",
           "kind": "word",
           "band": "stretch"
         },
@@ -283,7 +283,7 @@
           "band": "stretch"
         },
         {
-          "text": "double-booked",
+          "text": "available",
           "kind": "word",
           "band": "stretch"
         },
@@ -293,7 +293,7 @@
           "band": "stretch"
         },
         {
-          "text": "bring something forward",
+          "text": "turn up",
           "kind": "phrasal_verb",
           "band": "stretch"
         },
@@ -411,7 +411,7 @@
           "band": "at_level"
         },
         {
-          "text": "medium rare",
+          "text": "well done",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -519,7 +519,7 @@
           "band": "easy"
         },
         {
-          "text": "frozen",
+          "text": "tinned",
           "kind": "word",
           "band": "easy"
         },
@@ -1058,12 +1058,12 @@
           "band": "at_level"
         },
         {
-          "text": "heavy rain",
+          "text": "sunny spells",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "strong wind",
+          "text": "bitterly cold",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -1304,7 +1304,7 @@
       "situation": "When you need someone to do something for you, offer help or politely say no.",
       "items": [
         {
-          "text": "request",
+          "text": "assistance",
           "kind": "word",
           "band": "easy"
         },
@@ -1334,8 +1334,8 @@
           "band": "easy"
         },
         {
-          "text": "appreciate",
-          "kind": "word",
+          "text": "be grateful for",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -1755,7 +1755,7 @@
           "band": "stretch"
         },
         {
-          "text": "come down with a cold",
+          "text": "catch a cold",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -1893,7 +1893,7 @@
           "band": "stretch"
         },
         {
-          "text": "overcharge",
+          "text": "scratched",
           "kind": "word",
           "band": "stretch"
         },
@@ -1908,7 +1908,7 @@
           "band": "stretch"
         },
         {
-          "text": "proof of purchase",
+          "text": "out of order",
           "kind": "collocation",
           "band": "stretch"
         }
@@ -1946,8 +1946,8 @@
           "band": "easy"
         },
         {
-          "text": "personally",
-          "kind": "word",
+          "text": "in my opinion",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -2046,8 +2046,8 @@
           "band": "stretch"
         },
         {
-          "text": "frankly",
-          "kind": "word",
+          "text": "to be honest",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -2239,7 +2239,7 @@
           "band": "stretch"
         },
         {
-          "text": "lay someone off",
+          "text": "take someone on",
           "kind": "phrasal_verb",
           "band": "stretch"
         },
@@ -2277,17 +2277,17 @@
       "situation": "When you try on clothes, ask about sizes and fit, and talk about style.",
       "items": [
         {
-          "text": "tight",
+          "text": "close-fitting",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "loose",
+          "text": "oversized",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "sleeve",
+          "text": "sleeveless",
           "kind": "word",
           "band": "easy"
         },
@@ -2312,7 +2312,7 @@
           "band": "at_level"
         },
         {
-          "text": "plain",
+          "text": "patterned",
           "kind": "word",
           "band": "at_level"
         },
@@ -2450,7 +2450,7 @@
           "band": "easy"
         },
         {
-          "text": "owe",
+          "text": "lend",
           "kind": "word",
           "band": "easy"
         },
@@ -2480,7 +2480,7 @@
           "band": "at_level"
         },
         {
-          "text": "broke",
+          "text": "overdrawn",
           "kind": "word",
           "band": "at_level"
         },
@@ -2698,7 +2698,7 @@
           "band": "stretch"
         },
         {
-          "text": "pay in instalments",
+          "text": "set up a standing order",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -2756,8 +2756,8 @@
           "band": "easy"
         },
         {
-          "text": "twin",
-          "kind": "word",
+          "text": "identical twins",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -2786,7 +2786,7 @@
           "band": "at_level"
         },
         {
-          "text": "widow",
+          "text": "ancestor",
           "kind": "word",
           "band": "at_level"
         },
@@ -2884,7 +2884,7 @@
       "situation": "When you talk about cleaning, laundry and sharing the jobs around the home.",
       "items": [
         {
-          "text": "mess",
+          "text": "messy",
           "kind": "word",
           "band": "easy"
         },
@@ -2984,7 +2984,7 @@
           "band": "stretch"
         },
         {
-          "text": "spotless",
+          "text": "dusty",
           "kind": "word",
           "band": "stretch"
         },
@@ -3047,8 +3047,8 @@
           "band": "easy"
         },
         {
-          "text": "heating",
-          "kind": "word",
+          "text": "central heating",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -3087,8 +3087,8 @@
           "band": "at_level"
         },
         {
-          "text": "balcony",
-          "kind": "word",
+          "text": "storage space",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -3270,7 +3270,7 @@
           "band": "at_level"
         },
         {
-          "text": "fuse",
+          "text": "switch",
           "kind": "word",
           "band": "stretch"
         },
@@ -3333,7 +3333,7 @@
           "band": "easy"
         },
         {
-          "text": "nap",
+          "text": "bedtime story",
           "kind": "word",
           "band": "easy"
         },
@@ -3454,7 +3454,7 @@
           "kind": "word"
         },
         {
-          "text": "grounded",
+          "text": "punish",
           "kind": "word"
         },
         {
@@ -3476,7 +3476,7 @@
       "situation": "When you talk about getting close to people, falling out, making up and staying in touch.",
       "items": [
         {
-          "text": "forgive",
+          "text": "reconcile",
           "kind": "word",
           "band": "easy"
         },
@@ -3496,7 +3496,7 @@
           "band": "easy"
         },
         {
-          "text": "childhood friend",
+          "text": "lifelong friend",
           "kind": "collocation",
           "band": "easy"
         },
@@ -3566,7 +3566,7 @@
           "band": "at_level"
         },
         {
-          "text": "acquaintance",
+          "text": "companion",
           "kind": "word",
           "band": "stretch"
         },
@@ -3629,12 +3629,12 @@
           "band": "easy"
         },
         {
-          "text": "hug",
+          "text": "cuddle",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "romantic",
+          "text": "affectionate",
           "kind": "word",
           "band": "easy"
         },
@@ -3792,7 +3792,7 @@
           "band": "easy"
         },
         {
-          "text": "patient",
+          "text": "thoughtful",
           "kind": "word",
           "band": "easy"
         },
@@ -3897,7 +3897,7 @@
           "band": "stretch"
         },
         {
-          "text": "down-to-earth",
+          "text": "modest",
           "kind": "word",
           "band": "stretch"
         },
@@ -3950,7 +3950,7 @@
           "band": "easy"
         },
         {
-          "text": "abroad",
+          "text": "overseas",
           "kind": "word",
           "band": "easy"
         },
@@ -3970,7 +3970,7 @@
           "band": "easy"
         },
         {
-          "text": "compare prices",
+          "text": "look for a good deal",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -4108,7 +4108,7 @@
       "situation": "When you describe how someone looks, for example to help another person recognise them.",
       "items": [
         {
-          "text": "beard",
+          "text": "clean-shaven",
           "kind": "word",
           "band": "easy"
         },
@@ -4118,7 +4118,7 @@
           "band": "easy"
         },
         {
-          "text": "slim",
+          "text": "skinny",
           "kind": "word",
           "band": "easy"
         },
@@ -4128,7 +4128,7 @@
           "band": "easy"
         },
         {
-          "text": "bald",
+          "text": "fringe",
           "kind": "word",
           "band": "easy"
         },
@@ -4233,8 +4233,8 @@
           "band": "stretch"
         },
         {
-          "text": "scruffy",
-          "kind": "word",
+          "text": "smartly dressed",
+          "kind": "collocation",
           "band": "stretch"
         }
       ],
@@ -4291,7 +4291,7 @@
           "band": "easy"
         },
         {
-          "text": "get lost",
+          "text": "lose your way",
           "kind": "collocation",
           "band": "easy"
         },
@@ -4396,7 +4396,7 @@
           "band": "stretch"
         },
         {
-          "text": "validate your ticket",
+          "text": "top up your card",
           "kind": "collocation",
           "band": "stretch"
         }
@@ -4434,7 +4434,7 @@
           "band": "easy"
         },
         {
-          "text": "statue",
+          "text": "fountain",
           "kind": "word",
           "band": "easy"
         },
@@ -4509,8 +4509,8 @@
           "band": "at_level"
         },
         {
-          "text": "queue",
-          "kind": "word",
+          "text": "entrance fee",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -4559,7 +4559,7 @@
           "band": "stretch"
         },
         {
-          "text": "off the beaten track",
+          "text": "a must-see",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -4717,7 +4717,7 @@
           "band": "stretch"
         },
         {
-          "text": "dent",
+          "text": "scratch",
           "kind": "word",
           "band": "stretch"
         },
@@ -5043,12 +5043,12 @@
           "band": "stretch"
         },
         {
-          "text": "overhead compartment",
+          "text": "aisle seat",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "excess baggage",
+          "text": "lost luggage",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -5206,7 +5206,7 @@
           "band": "stretch"
         },
         {
-          "text": "overrated",
+          "text": "disappointing",
           "kind": "word",
           "band": "stretch"
         },
@@ -5259,17 +5259,17 @@
           "band": "easy"
         },
         {
-          "text": "towel",
+          "text": "toiletries",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "pillow",
+          "text": "pillowcase",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "blanket",
+          "text": "duvet",
           "kind": "word",
           "band": "easy"
         },
@@ -5319,8 +5319,8 @@
           "band": "at_level"
         },
         {
-          "text": "sheet",
-          "kind": "word",
+          "text": "bed linen",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5369,7 +5369,7 @@
           "band": "stretch"
         },
         {
-          "text": "en-suite bathroom",
+          "text": "single room",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -5379,7 +5379,7 @@
           "band": "stretch"
         },
         {
-          "text": "amenities",
+          "text": "reception",
           "kind": "word",
           "band": "stretch"
         }
@@ -5422,7 +5422,7 @@
           "band": "easy"
         },
         {
-          "text": "keep fit",
+          "text": "stay in shape",
           "kind": "collocation",
           "band": "easy"
         },
@@ -5447,7 +5447,7 @@
           "band": "at_level"
         },
         {
-          "text": "How many sets do you do?",
+          "text": "I'm trying to lose weight",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5487,8 +5487,8 @@
           "band": "at_level"
         },
         {
-          "text": "jog",
-          "kind": "word",
+          "text": "cool down",
+          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
@@ -5575,7 +5575,7 @@
       "situation": "When someone is hurt or in danger and you need to get help or explain what happened.",
       "items": [
         {
-          "text": "burn",
+          "text": "scald",
           "kind": "word",
           "band": "easy"
         },
@@ -5595,7 +5595,7 @@
           "band": "easy"
         },
         {
-          "text": "fall over",
+          "text": "come round",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -5705,7 +5705,7 @@
           "band": "stretch"
         },
         {
-          "text": "be in shock",
+          "text": "lose consciousness",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -5798,7 +5798,7 @@
           "band": "at_level"
         },
         {
-          "text": "outdoors",
+          "text": "camping",
           "kind": "word",
           "band": "at_level"
         },
@@ -5848,7 +5848,7 @@
           "band": "at_level"
         },
         {
-          "text": "pastime",
+          "text": "jogging",
           "kind": "word",
           "band": "stretch"
         },
@@ -5873,7 +5873,7 @@
           "band": "stretch"
         },
         {
-          "text": "lose yourself in something",
+          "text": "It helps me relax",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -5916,7 +5916,7 @@
           "band": "easy"
         },
         {
-          "text": "celebrate",
+          "text": "congratulate",
           "kind": "word",
           "band": "easy"
         },
@@ -5926,7 +5926,7 @@
           "band": "easy"
         },
         {
-          "text": "balloon",
+          "text": "candle",
           "kind": "word",
           "band": "easy"
         },
@@ -5936,7 +5936,7 @@
           "band": "easy"
         },
         {
-          "text": "many happy returns",
+          "text": "congratulations on your wedding",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -5976,7 +5976,7 @@
           "band": "at_level"
         },
         {
-          "text": "throw a party",
+          "text": "host a party",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -6084,7 +6084,7 @@
           "band": "easy"
         },
         {
-          "text": "snack",
+          "text": "nibbles",
           "kind": "word",
           "band": "easy"
         },
@@ -6109,7 +6109,7 @@
           "band": "easy"
         },
         {
-          "text": "doorbell",
+          "text": "doormat",
           "kind": "word",
           "band": "at_level"
         },
@@ -6189,13 +6189,13 @@
           "band": "at_level"
         },
         {
-          "text": "hospitality",
+          "text": "housewarming",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "welcoming",
-          "kind": "word",
+          "text": "tidy up",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -6445,7 +6445,7 @@
           "band": "easy"
         },
         {
-          "text": "Have you heard the news?",
+          "text": "Did you see what happened?",
           "kind": "phrase",
           "band": "easy"
         },
@@ -6545,8 +6545,8 @@
           "band": "stretch"
         },
         {
-          "text": "clickbait",
-          "kind": "word",
+          "text": "go online",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -6583,7 +6583,7 @@
       "situation": "When a friend has a problem and you want to comfort them, encourage them or suggest what to do.",
       "items": [
         {
-          "text": "comfort",
+          "text": "encourage",
           "kind": "word",
           "band": "easy"
         },
@@ -6881,7 +6881,7 @@
           "band": "stretch"
         },
         {
-          "text": "residence permit",
+          "text": "appointment",
           "kind": "word",
           "band": "stretch"
         }
@@ -6914,7 +6914,7 @@
       "situation": "When you talk about big decisions, moving, goals for the future and how your life is changing.",
       "items": [
         {
-          "text": "hopefully",
+          "text": "eventually",
           "kind": "word",
           "band": "easy"
         },
@@ -7019,12 +7019,12 @@
           "band": "at_level"
         },
         {
-          "text": "I've set my sights on",
+          "text": "I'm looking forward to it",
           "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "pursue",
+          "text": "achieve",
           "kind": "word",
           "band": "stretch"
         },

@@ -42,12 +42,16 @@ export const LEVEL_CODES = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as const;
 export type LevelCode = (typeof LEVEL_CODES)[number];
 type Levelled = Pick<Profile, 'level' | 'cefr'>;
 
-// Where the learner is now. "Brand new" took no word test; for everyone else the test's level wins over the self-rating.
+// Where the learner is now. "Brand new" took no word test; for everyone else the test's level wins over the self-rating,
+// except when it is two or more levels below it: that is a slip (a page left empty, a wrong tap), not the learner's
+// level. Round 3 (2026-12-05): a learner who said "advanced" left page B empty, the test said A1, and the plan was the
+// A1 → A2 template ("think", "go"). One level below is believed: people often rate themselves a little high.
 export function levelCode(p: Levelled): LevelCode {
   if (p.level === 'brand_new') return 'a0';
+  const said = LEVEL_CODE[p.level] as LevelCode;
   const tested = p.cefr?.trim().toLowerCase();
-  if (tested && (LEVEL_CODES as readonly string[]).includes(tested)) return tested as LevelCode;
-  return LEVEL_CODE[p.level] as LevelCode;
+  if (!tested || !(LEVEL_CODES as readonly string[]).includes(tested)) return said;
+  return LEVEL_CODES.indexOf(said) - LEVEL_CODES.indexOf(tested as LevelCode) >= 2 ? said : (tested as LevelCode);
 }
 // The journey: one level up. A C2 learner gets the top journey.
 export function journey(from: LevelCode): { from: LevelCode; to: LevelCode } {

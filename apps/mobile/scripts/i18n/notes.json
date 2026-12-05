@@ -96,6 +96,8 @@
     "review.done.kai": "A row with Kai's face after a finished round. A tap opens a chat where Kai (our character) tells the learner something.",
     "kai.notice.showPlan": "Tap option in a chat with Kai, after Kai changed the learner's plan of decks: opens the plan.",
     "review.done.counts": "Summary after a round: how many words got each answer (Got it, Hard, Too easy). Small letters.",
+    "review.stamp.gotItNote": "Small line under the stamp 'Got it': this word will come back for review less often now. No number of days.",
+    "review.stamp.hardNoteHome": "Small line under the stamp 'Hard' on Android phones: the word goes to the widget on the phone's home screen.",
     "review.stamp.tooEasyNote": "Small line under the stamp 'Too easy': a harder word will take this word's place.",
     "review.stamp.skip": "Stamp when a quick-check card is swiped away without an answer.",
     "review.stamp.skipNote": "Small line under the stamp 'Skip': skipping changes nothing for this word.",

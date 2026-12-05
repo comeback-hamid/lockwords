@@ -384,6 +384,17 @@ A deck Kai offers in the New words chat has its own size, from 10 to 30 words (K
 - **Checks after the answer:** fewer than N good items left → treat as failed. More → the first N.
 - **Timing:** a deck of 30 takes about three times as long as a deck of 10, so the call's limit is 90 s.
 
+### 2.6 The level check (round 3, 2026-12-05)
+
+Before a learner sees a deck, the server checks every word against the learner's level (`apps/server/src/plan/level.ts`):
+
+1. **Which level.** The word test's level, unless it is two or more levels below the self-rating: then the self-rating (a slip, not the learner's level; the cause of 2026-12-05: "Advanced", page B left empty, the test said A1). One level below is believed.
+2. **Frequency (English).** A single word (after "to", "a", "the") ranked among the most common forms of the FrequencyWords list (the same source as the word test, `src/plan/data/en-ranks.txt`, 8,000 forms) is too easy: A2 top 300, B1 top 1,200, B2 and C1 top 2,000, C2 top 3,000. A0 and A1 have no floor. Simple forms count ("decisions" = "decision").
+3. **A judge model** (the fast Claude model, 12 s at most while a plan is made) reads decks a model wrote for this learner: the tailored first deck, the first three decks of a plan with no template, and up to 6 decks a Kai plan change wrote. It names items the learner surely knows and gives a harder item for the same situation. Never for A0 and A1.
+4. **The swap.** A too-easy word takes the deck's first spare that fits the level, then the judge's word; with neither it leaves the deck. A slow or failed judge never stops the plan: the frequency step still ran.
+- **Templates are checked once, when made:** `npx tsx scripts/level-eval.ts fix` (the judge scores each deck 1 to 5 and names too-easy and too-hard items; the strong model replaces them). At making time a template deck gets the frequency step only.
+- **The eval** (before each release and after every change to how words are made): `npx tsx scripts/level-eval.ts learners [--tailor]` makes plans for test learners A1 to C2 (with no goal, IELTS and work) and scores them; `templates` scores the template files. Bar: average fit 4 of 5 or more, and no single word of a B2+ plan in the 2,000 most common words unless the deck's topic needs it.
+
 ---
 
 ## Part 3 — Porting checklist
