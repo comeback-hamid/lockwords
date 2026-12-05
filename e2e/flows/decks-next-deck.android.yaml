@@ -1,0 +1,36 @@
+# Android twin: a quick check under a word card is still listed by Maestro on Android, so the loop looks for the
+# Skip line (only the check on top has it) instead of "QUICK CHECK" (as review-continue.android.yaml, #152).
+# The next deck starts by itself (docs/product.md 7.2 Review home): when the deck in use has no new word left, the
+# next deck of the plan gives today's new words. The first deck has 20 words: 10 in the first round, then "Continue"
+# twice; the third time the words come from "Meeting and greeting people". Local stack, stand-in AI.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: decks-next-deck
+- runFlow: ../subflows/finish-onboarding.yaml
+# Each Continue round: practice checks (skipped) and 5 new words (Got it)
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- tapOn: "Continue"
+- repeat:
+    times: 15
+    while:
+      notVisible: "Meeting and greeting people"
+    commands:
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: "Meeting and greeting people"
+- stopRecording
