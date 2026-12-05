@@ -115,9 +115,12 @@ export default function KaiNoticeScreen() {
   const shown = !!notice && phase !== 'saying';
   const isChange = !!notice && (notice.part === 'changed' || (!notice.part && notice.step === 2));
   useEffect(() => {
-    if (!shown || !notice || seenSent.current.has(notice.id)) return;
+    // The `changed` message keeps the id of the question it answers: one `seen` per id and part.
+    if (!notice) return;
+    const key = `${notice.id}:${notice.part ?? notice.step}`;
+    if (!shown || seenSent.current.has(key)) return;
     if (!notice.part && notice.step === 1) return; // round 2: step 1 is closed by its answer
-    seenSent.current.add(notice.id);
+    seenSent.current.add(key);
     const done = notice.part !== 'ask';
     void Promise.resolve()
       .then(() => api.seenKaiNotice(notice.id))

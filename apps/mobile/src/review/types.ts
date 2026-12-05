@@ -10,9 +10,8 @@ export type QuickCheck = components['schemas']['QuickCheck'];
 export type RoundItem = components['schemas']['RoundItem'] & { practice?: boolean };
 export type CheckItem = Extract<RoundItem, { kind: 'check' }>;
 // `canContinue` (round 2): "Continue" has something: `POST /v1/review/next` gives a round.
-// `newWordsDone`, `wordsMaking` (round 4, R9; docs/v2/contract.md 5): today's new words are used up / the next deck is
-// still being made. Named here until R9's OpenAPI file is merged; an older server leaves them out.
-export type Round = Omit<components['schemas']['Round'], 'canContinue'> & { canContinue?: boolean; newWordsDone?: boolean; wordsMaking?: boolean };
+// newWordsDone and wordsMaking (round 4, R9): optional here so a round made by the app (tests, kept rounds) needs none.
+export type Round = Omit<components['schemas']['Round'], 'canContinue' | 'newWordsDone' | 'wordsMaking'> & { canContinue?: boolean; newWordsDone?: boolean; wordsMaking?: boolean };
 export type ReviewHome = Omit<components['schemas']['ReviewHome'], 'canContinue'> & { canContinue?: boolean };
 export type CheckResult = components['schemas']['CheckAnswer'];
 
@@ -27,13 +26,13 @@ export type NoticeLine = { text: string; translation?: string };
 export type NoticeOption = { key: 'ok' | 'yes' | 'no'; text: string; translation?: string };
 // Step 2 also brings `planChanged` (the same shape as in the Kai chat: the "What changed" card is drawn from it) and
 // `changedTranslations` (the `changed` lines in the learner's own language).
-// `part` (round 4, flow 2): 'tell' (Kai only tells, step 1), 'ask' (Kai asks, step 2), 'changed' (the plan changed
-// after a yes). Left out by a server from before round 4: then step 1 asks and step 2 is the change (round 2).
+// `part` (round 4, flow 2): 'tell' (Kai only tells), 'ask' (Kai asks), 'changed' (the plan changed after a yes).
+// Left out by a server from before round 4: then step 1 asks and step 2 is the change (round 2).
 export type KaiNotice = {
   id: string;
+  part?: 'tell' | 'ask' | 'changed';
   kind: 'easy' | 'hard';
   step: 1 | 2;
-  part?: 'tell' | 'ask' | 'changed';
   lines: NoticeLine[];
   options?: NoticeOption[];
   changed?: string[];

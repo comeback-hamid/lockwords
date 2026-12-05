@@ -5,6 +5,7 @@ import type { AuthUser } from '../auth.js';
 import type { RandomWordsStore } from '../decks/random-words.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
 import { kaiTurn, readChat, type KaiMessage, type KaiStore } from '../kai/chat.js';
+import type { KaiNotices } from '../kai/notice.js';
 import type { PlanChanges } from '../kai/plan-change.js';
 import type { KaiChat } from '../llm/kai-chat.js';
 import type { VoiceJobs } from '../voice/jobs.js';
@@ -70,7 +71,7 @@ const TurnSchema = z
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
 const TurnBody = z
-  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional() })
+  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional(), noticeId: z.string().max(64).optional() }) // noticeId (round 4): the text was typed in Kai's message chat
   .refine((b) => [b.text, b.open, b.event].filter((v) => v !== undefined).length === 1, 'send one of text, open or event')
   .refine((b) => (b.event === 'plan_changed') === (b.changeId !== undefined), 'changeId comes with plan_changed')
   .refine((b) => (b.event === 'deck_ready' || b.event === 'deck_pictures') === (b.deckId !== undefined), 'deckId comes with a deck event')
@@ -142,7 +143,7 @@ const getChange = createRoute({
 
 const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}) });
 
-type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges };
+type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges; kaiNotices?: KaiNotices };
 
 export function kaiChatRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -168,7 +169,13 @@ export function kaiChatRoutes(deps: Deps) {
       const body = c.req.valid('json');
       const input =
         body.event === 'plan_changed' ? { event: body.event, changeId: body.changeId ?? '' } : body.event && body.deckId ? { event: body.event, deckId: body.deckId } : (body.text ?? null);
-      const result = await kaiTurn(all(), c.get('user').id, input, now());
+      // Round 4 (B3): text typed in Kai's message chat. Kai is told what the message said; after the turn a question
+      // of step 2 counts as answered. A notice that is not open is ignored.
+      const userId = c.get('user').id;
+      const noticeId = typeof input === 'string' && body.noticeId && z.uuid().safeParse(body.noticeId).success ? body.noticeId : null;
+      const said = noticeId && deps.kaiNotices ? await deps.kaiNotices.said(userId, noticeId).catch(() => null) : null;
+      const result = await kaiTurn(all(), userId, input, now(), said ? { said } : {});
+      if (result.ok && said) await deps.kaiNotices!.typed(userId, noticeId!).catch(() => {});
       if (!result.ok) {
         if (result.error === 'not_found') return c.json({ error: result.error }, 404);
         if (result.error === 'no_profile' || result.error === 'deck_not_ready' || result.error === 'change_not_ready') return c.json({ error: result.error }, 409);

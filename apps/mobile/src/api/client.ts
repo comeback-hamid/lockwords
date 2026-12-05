@@ -72,8 +72,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
   async function kaiTurn(body: { text: string; noticeId?: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
     try {
-      // `noticeId` (round 4, docs/v2/contract.md 12b) is not in the OpenAPI file until R9's is merged.
-      const { data, response } = await client.POST('/v1/kai/chat/turns', { body: body as { text: string } });
+      const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
       if (data) return { ok: true, turn: data };
       return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
     } catch {

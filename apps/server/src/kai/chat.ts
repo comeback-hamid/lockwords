@@ -94,7 +94,8 @@ async function ask(kaiChat: KaiChat, ctx: KaiContext): Promise<KaiAnswer | null>
 }
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
-export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date): Promise<TurnResult> {
+// `said` (round 4): the text answers Kai's message (too easy / too hard); Kai is told what that message said.
+export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date, opts: { said?: string } = {}): Promise<TurnResult> {
   const profile = await deps.profiles.get(userId);
   if (!profile) return { ok: false, error: 'no_profile' };
   const opening = input === null;
@@ -135,7 +136,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     goalOther: profile.goalOther,
     interests: profile.interests,
     notes,
-    history: history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks) })),
+    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks) })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
     words: { ...facts.words, sample: facts.words.sample.slice(0, 10) },
     opening,
     firstVisit: opening && history.length === 0,

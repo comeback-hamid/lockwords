@@ -2909,7 +2909,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    flow?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3005,6 +3007,83 @@ export interface paths {
                     };
                 };
                 /** @description The notice was answered before, or it is not a question */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoticeClosed"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/notice/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KaiNoticeReplyKey"];
+                };
+            };
+            responses: {
+                /** @description Kai's answer. After a yes, the plan change that runs (poll GET /v1/kai/plan-changes/{id}) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNoticeReplied"];
+                    };
+                };
+                /** @description The key must be ok, yes or no */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such notice */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+                /** @description The notice was answered before, or the key does not belong to it */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3227,6 +3306,8 @@ export interface components {
             items: components["schemas"]["RoundItem"][];
             canLearnMore: boolean;
             canContinue: boolean;
+            newWordsDone: boolean;
+            wordsMaking: boolean;
             cards: components["schemas"]["ReviewCard"][];
         };
         RoundItem: {
@@ -3583,6 +3664,7 @@ export interface components {
             event?: "deck_ready" | "deck_pictures" | "plan_changed";
             deckId?: string;
             changeId?: string;
+            noticeId?: string;
         };
         KaiPlanChange: {
             id: string;
@@ -3727,10 +3809,12 @@ export interface components {
             /** @enum {string} */
             kind: "easy" | "hard";
             step: 1 | 2;
+            /** @enum {string} */
+            part?: "tell" | "ask" | "changed";
             lines: components["schemas"]["KaiNoticeLine"][];
             options?: {
                 /** @enum {string} */
-                key: "yes" | "no";
+                key: "yes" | "no" | "ok";
                 text: string;
                 translation?: string;
             }[];
@@ -3738,7 +3822,7 @@ export interface components {
             changedTranslations?: string[];
             planChanged?: {
                 /** @enum {string} */
-                state: "done";
+                state: "done" | "failed";
                 added: string[];
                 harder: number;
                 changed: number;
@@ -3759,6 +3843,18 @@ export interface components {
         KaiNoticeAnswer: {
             /** @enum {string} */
             key: "yes" | "no";
+        };
+        KaiNoticeReplied: {
+            lines: components["schemas"]["KaiNoticeLine"][];
+            planChange?: {
+                id: string;
+                /** @enum {string} */
+                state: "working";
+            };
+        };
+        KaiNoticeReplyKey: {
+            /** @enum {string} */
+            key: "ok" | "yes" | "no";
         };
     };
     responses: never;
