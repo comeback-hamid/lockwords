@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 import { Vibration } from 'react-native';
 
 import type { ReviewCard } from '@/api/client';
@@ -77,7 +78,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(screen.getByText('STEP 3 OF 5')).toBeOnTheScreen();
   expect(screen.getByText('Swipe right: Got it')).toBeOnTheScreen();
   expect(screen.getByText('You see it less often.')).toBeOnTheScreen();
-  expect(screen.getByText('2 words left')).toBeOnTheScreen();
+  expect(itemsLeft()).toBe(2);
   await fireEvent.press(screen.getByRole('button', { name: 'Swipe right' }));
 
   // Step 4: swipe up.
@@ -98,7 +99,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   await waitFor(() => expect(screen.queryByText('STEP 5 OF 5')).toBeNull());
   expect(screen.getByTestId('card-front')).toBeOnTheScreen();
   expect(screen.getByText('leave a tip')).toBeOnTheScreen();
-  expect(screen.getByText('2 words left')).toBeOnTheScreen();
+  expect(itemsLeft()).toBe(2);
   expect(screen.getByRole('button', { name: 'Got it' })).toBeOnTheScreen();
   expect(screen.queryByTestId('undo-ring')).toBeNull();
   expect(getRound().index).toBe(0);

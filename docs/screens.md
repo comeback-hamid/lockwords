@@ -47,6 +47,13 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | PR3 | Quick check: any swipe skips it | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1400) |
 | PR4 | **Round 2:** practice in a next round: a quick check for a word of the round before (same look; right changes nothing, wrong counts as Hard) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4027-1162) |
 | A9 | **Round 2:** All cards done: "Continue" (it replaces "Learn 5 more words"), "You finished this round. Continue to practice these words and learn 5 new ones.", and Kai's row "Kai has something to say" when Kai has a notice | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
+| RC1 | **Round 4:** the round card at the end of every round: counts, streak line, "SWIPE TO CONTINUE", confetti | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-1890) |
+| RC2 | **Round 4:** big celebration: first round card of the day with a streak milestone (the number big) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2021) |
+| RC3 | **Round 4:** "That's all the new words for today. Now we practice." | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2198) |
+| RC4a / RC4b | **Round 4:** nothing more today: "Come back soon" · "All done for today" (no swipe) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2330) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2456) |
+| KM1 | **Round 4:** Kai's message on the empty stack between rounds: "Kai has a message for you", "Show message" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2582) |
+| KM2 / KM3 | **Round 4:** Kai's message chat with the text box and the mic: step 1 tells (OK 👍) · step 2 asks (Yes / No) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2734) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2794) |
+| — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Profile
 

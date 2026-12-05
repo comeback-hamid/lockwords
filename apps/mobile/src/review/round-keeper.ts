@@ -2,7 +2,8 @@ import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import type { Round, RoundItem } from '@/review/types';
-import { getOpenInTab, getRound, onOpenInTabChange, onRoundChange, type RoundSource } from '@/review/round-store';
+import type { Done, RoundInfo } from '@/review/rounds';
+import { getOpenInTab, getRound, onOpenInTabChange, onRoundChange, type Phase, type RoundEnd, type RoundSource } from '@/review/round-store';
 import { itemId } from '@/review/types';
 
 // Round 3, part B (docs/v2/round-3.md): a round left in the middle opens where it was. Another tab, the app in the
@@ -11,7 +12,10 @@ import { itemId } from '@/review/types';
 // ends, or a new review day, forgets it. The server stays the truth: see `reopen`.
 
 // What is kept. `day` = the review day it belongs to (a day starts at 04:00 on the phone's clock, like the server's).
-export type Kept = { day: string; source: RoundSource; items: RoundItem[]; index: number };
+// Round 4 (part A5): also the rounds that wait (`rest`), what the server said (`info`), what was done in this round
+// (`log`), and where the tab is between rounds (`phase`, `end`): left on the round card, it opens on the same round card;
+// left on Kai's message, on Kai's message. A file from round 3 has none of them: the round goes on as it was.
+export type Kept = { day: string; source: RoundSource; items: RoundItem[]; index: number; rest?: RoundItem[]; info?: RoundInfo; log?: Done[]; phase?: Phase; end?: RoundEnd | null };
 
 // Where it is kept: a file in the app's own folder on a phone (no size limit like the Keychain's 2 KB), the page's
 // storage in a browser, memory in Jest. Every call may fail: then the round is just not kept.
@@ -66,14 +70,15 @@ let queue: Promise<unknown> = Promise.resolve();
 const run = (work: () => Promise<unknown>) => (queue = queue.then(work).catch(() => {}));
 const forget = () => run(() => shelf.remove());
 
-// Keeps the round while it is open in the Review tab and has items left; forgets it when it ends or leaves the tab.
+// Keeps the round while it is open in the Review tab: with items left, or between rounds (the round card, Kai's
+// message, the widget card). Forgets it when the day's rounds are over or it leaves the tab.
 let wasOpen = false;
 function onChange() {
   const open = getOpenInTab();
-  const { items, index, source } = getRound();
-  const left = index < items.length;
+  const { items, index, source, rest, info, log, phase, end } = getRound();
+  const left = index < items.length || phase !== 'round';
   if (open && left) {
-    const kept: Kept = { day: reviewDayOf(clock()), source, items, index };
+    const kept: Kept = { day: reviewDayOf(clock()), source, items, index, rest, info, log, phase, end };
     const text = JSON.stringify(kept);
     run(() => shelf.write(text));
   } else if (wasOpen || !items.length) forget(); // ended, closed, or emptied (Delete account)
@@ -109,17 +114,23 @@ export async function readKept(): Promise<Kept | null> {
 // word swiped on another phone), and the others come as the server sends them now. Items the server has that are not
 // among them (words made meanwhile, a word whose swipe never reached the server) join at the end.
 // null = nothing to open: the kept round has no item left that the server still has.
-export function reopen(kept: Kept, server: Round): { items: RoundItem[]; index: number } | null {
+// Round 4: the same for the rounds that wait (`rest`): the round on screen is made true first, and what is left after
+// it (with the server's other items) waits. When none of the round's own items is left, the next piece opens.
+export function reopen(kept: Kept, server: Round): { items: RoundItem[]; index: number; rest: RoundItem[] } | null {
   const index = Math.min(kept.index, kept.items.length);
   const now = new Map(server.items.map((i) => [itemId(i), i]));
-  const left = kept.items.slice(index).flatMap((i) => {
-    const fresh = now.get(itemId(i));
-    return fresh ? [fresh] : [];
-  });
-  if (!left.length) return null;
-  const have = new Set(left.map(itemId));
+  const alive = (list: RoundItem[]) =>
+    list.flatMap((i) => {
+      const fresh = now.get(itemId(i));
+      return fresh ? [fresh] : [];
+    });
+  const left = alive(kept.items.slice(index));
+  const waiting = alive(kept.rest ?? []);
+  if (!left.length && !waiting.length) return null;
+  const have = new Set([...left, ...waiting].map(itemId));
   const added = server.items.filter((i) => !have.has(itemId(i)));
-  return { items: [...kept.items.slice(0, index), ...left, ...added], index };
+  if (!left.length) return { items: [...waiting, ...added], index: 0, rest: [] };
+  return { items: [...kept.items.slice(0, index), ...left], index, rest: [...waiting, ...added] };
 }
 
 // Tests only: forget everything this module holds.

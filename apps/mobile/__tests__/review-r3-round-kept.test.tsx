@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
@@ -58,11 +59,13 @@ describe('the review day', () => {
 
 describe('reopen: the kept round made true with the server', () => {
   const kept = (items: RoundItem[], index: number): Kept => ({ day: '2026-12-05', source: 'today', items, index });
-  test('done items stay; items the server no longer has are left out; new words join at the end', () => {
+  // Round 4 (A1): words made meanwhile wait for the next round; the round on screen keeps its size.
+  test('done items stay; items the server no longer has are left out; new words wait for the next round', () => {
     const open = reopen(kept([asCard(1), asCard(2), asCard(3), asCheck(3), asCard(4)], 2), roundOf([asCard(3), asCard(4), asCard(9)]));
     expect(open?.index).toBe(2);
     // c3 and c4 are still there; the check of c3 is gone (answered on another phone); c9 is new.
-    expect(open?.items.map((i) => (i.kind === 'card' ? i.card.id : `check:${i.check.id}`))).toEqual(['c1', 'c2', 'c3', 'c4', 'c9']);
+    expect(open?.items.map((i) => (i.kind === 'card' ? i.card.id : `check:${i.check.id}`))).toEqual(['c1', 'c2', 'c3', 'c4']);
+    expect(open?.rest.map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c9']);
   });
   test('an item to do comes as the server sends it now', () => {
     const fresh = { ...card(3), word: 'new look' };
@@ -119,34 +122,38 @@ describe('the Review tab after a restart', () => {
     keep(3);
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(3), asCheck(3), asCard(4)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(3));
     expect(screen.getByText('w3')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(getRound().index).toBe(3);
     expect(mockApi.nextRound).not.toHaveBeenCalled();
   });
 
-  test('a word gone on the server is left out; a new word joins at the end', async () => {
+  // Round 4 (A1): a new word waits for the next round.
+  test('a word gone on the server is left out; a new word waits for the next round', async () => {
     keep(3);
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(4), asCard(3), asCard(8)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
-    expect(getRound().items.slice(3).map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c3', 'c4', 'c8']);
+    await waitFor(() => expect(itemsLeft()).toBe(2));
+    expect(getRound().items.slice(3).map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c3', 'c4']);
+    expect(getRound().rest.map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c8']);
   });
 
   test('a "Continue" round is read again from Continue, which gives the open round back', async () => {
     keep(3, 'next');
     mockApi.nextRound.mockResolvedValue(roundOf([asCard(3), asCheck(3), asCard(4)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(3));
     expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
   });
 
-  test('the kept round has nothing the server still has: Review home as usual', async () => {
+  // Round 4 (A1): "as usual" is a new round on the stack, no Start screen.
+  test('the kept round has nothing the server still has: a new round as usual', async () => {
     keep(3);
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(7), asCard(8), asCard(9)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen());
+    await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c7', 'c8', 'c9']));
+    expect(itemsLeft()).toBe(3);
   });
 
   test('no connection: Review home says so, as before', async () => {
@@ -161,7 +168,9 @@ describe('the Review tab after a restart', () => {
     keep(3);
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(3), asCheck(3), asCard(4)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen());
+    // Round 4 (A1): no start screen; the onboarding practice opens full screen from the first item.
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/review/round'));
+    expect(getRound().index).toBe(0);
     jest.mocked(isIntroDone).mockResolvedValue(true);
   });
 
@@ -169,8 +178,7 @@ describe('the Review tab after a restart', () => {
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(1), asCard(2), asCard(3)]));
     mockApi.swipeCard.mockResolvedValue({ stage: 2, again: false } as never);
     await render(<ReviewScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Start' }));
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(3)); // round 4 (A1): no Start button
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await act(async () => {});
     expect((await readKept())?.index).toBe(1);

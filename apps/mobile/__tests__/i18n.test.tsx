@@ -24,18 +24,18 @@ describe('t()', () => {
   });
 
   it('picks the plural form by count', () => {
-    expect(t('review.home.new', { count: 1 })).toBe('1 new word');
-    expect(t('review.home.new', { count: 4 })).toBe('4 new words');
-    expect(t('review.home.new', { count: 0 })).toBe('0 new words');
+    expect(t('review.roundCard.streak', { count: 1 })).toBe('🔥 1 day in a row');
+    expect(t('review.roundCard.streak', { count: 4 })).toBe('🔥 4 days in a row');
+    expect(t('review.roundCard.streak', { count: 0 })).toBe('🔥 0 days in a row');
   });
 
   it('uses another language when it is set, and English key by key where that language has no text', () => {
-    addLanguage('es', { 'common.continue': 'Continuar', 'review.home.new_one': '{count} palabra nueva', 'review.home.new_other': '{count} palabras nuevas' });
+    addLanguage('es', { 'common.continue': 'Continuar', 'review.roundCard.streak_one': '{count} día seguido', 'review.roundCard.streak_other': '{count} días seguidos' });
     setLanguage('es');
     expect(t('common.continue')).toBe('Continuar');
-    expect(t('review.home.new', { count: 2 })).toBe('2 palabras nuevas');
+    expect(t('review.roundCard.streak', { count: 2 })).toBe('2 días seguidos');
     expect(t('common.back')).toBe('Back');
-    expect(t('review.round.left', { count: 1 })).toBe('1 word left');
+    expect(t('common.words', { count: 1 })).toBe('1 word');
   });
 
   it("uses the language's own plural rule", () => {

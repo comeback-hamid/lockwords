@@ -69,7 +69,62 @@ function Bit({ piece, t, width, height }: { piece: Piece; t: SharedValue<number>
 
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' },
+  // The round card sits in a stack with its own layers: the rain falls over it (found on the simulator).
+  onTop: { zIndex: 10, elevation: 10 },
   bit: { position: 'absolute', top: 0, left: 0, borderRadius: 1 },
   wide: { width: space[12] - space[4], height: space[4] },
   tall: { width: space[4] + 2, height: space[8] + 2 },
 });
+
+// Round 4, part A3 (docs/v2/round-4.md): every round card comes in with confetti from the top of the screen, bigger
+// than a right answer's: about 1.5 s. A big celebration (the first round of the day, a streak milestone, every 50 words)
+// has more of it. Reduce Motion: none. JS only, like the burst above; it never takes a touch.
+export const ROUND_CONFETTI_MS = 1500;
+const ROUND_PIECES = 36;
+const BIG_PIECES = 90;
+export function makeRain(random: () => number = Math.random, count = ROUND_PIECES): Piece[] {
+  return Array.from({ length: count }, (_, i) => ({
+    x: random(),
+    dx: (random() - 0.5) * 120,
+    up: 0.6 + random() * 0.4, // here: how far down it falls, as a share of the height
+    turn: (random() - 0.5) * 900,
+    color: COLORS[i % COLORS.length]!,
+    wide: random() > 0.5,
+    delay: random() * 0.35,
+  }));
+}
+
+export function RoundConfetti({ big = false }: { big?: boolean }) {
+  const reduce = useReducedMotion();
+  const [pieces] = useState(() => makeRain(Math.random, big ? BIG_PIECES : ROUND_PIECES));
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (!reduce) t.set(withTiming(1, { duration: ROUND_CONFETTI_MS, easing: Easing.out(Easing.quad) }));
+  }, [reduce, t]);
+  if (reduce) return null;
+  return (
+    <View
+      testID={big ? 'round-confetti-big' : 'round-confetti'}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.fill, styles.onTop]}
+      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+    >
+      {size.width ? pieces.map((p, i) => <Drop key={i} piece={p} t={t} width={size.width} height={size.height} />) : null}
+    </View>
+  );
+}
+
+function Drop({ piece, t, width, height }: { piece: Piece; t: SharedValue<number>; width: number; height: number }) {
+  const style = useAnimatedStyle(() => {
+    // Each piece starts a little later, falls from above the top, drifts sideways and fades out at the end.
+    const p = Math.min(1, Math.max(0, (t.get() - piece.delay) / (1 - piece.delay)));
+    return {
+      opacity: p === 0 ? 0 : 1 - p * p * p * p,
+      transform: [{ translateX: piece.x * width + piece.dx * p }, { translateY: -space[16] + piece.up * height * p }, { rotate: `${piece.turn * p}deg` }],
+    };
+  });
+  return <Animated.View style={[styles.bit, piece.wide ? styles.wide : styles.tall, { backgroundColor: piece.color }, style]} />;
+}
