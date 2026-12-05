@@ -1,8 +1,10 @@
-# Android twin: a quick check under a word card is still listed by Maestro on Android, so the loop looks for the
-# Skip line (only the check on top has it) instead of "QUICK CHECK" (as review-continue.android.yaml, #152).
-# The next deck starts by itself (docs/product.md 7.2 Review home): when the deck in use has no new word left, the
-# next deck of the plan gives today's new words. The first deck has 20 words: 10 in the first round, then "Continue"
-# twice; the third time the words come from "Meeting and greeting people". Local stack, stand-in AI.
+# Android twin of decks-next-deck.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
+# on Android Maestro still lists a quick check that lies under a word card (TalkBack skips it), so "QUICK CHECK"
+# is seen while a word is on top. Only the check on top has its Skip line: wait for that (as #152).
+# The next deck starts by itself (docs/product.md 7.2): when the deck in use has no new word left, the next deck of the
+# plan gives the new words. The first deck has 20 words. Round 4 caps new words at 20 a day, or 2 times "words a day"
+# (A1), so the learner first takes 15 words a day (cap 30); then rounds go on from the round card until a word of
+# "Meeting and greeting people" comes. Local stack, stand-in AI.
 appId: com.dailydoses.lockwords
 tags:
   - decks
@@ -12,25 +14,50 @@ tags:
     clearKeychain: true
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
-# Each Continue round: practice checks (skipped) and 5 new words (Got it)
-- runFlow:
-    file: ../subflows/continue-round.yaml
-    env: { ANSWER: "Got it" }
-- runFlow:
-    file: ../subflows/continue-round.yaml
-    env: { ANSWER: "Got it" }
-- tapOn: "Continue"
+- tapOn: "Profile"
+- tapOn: "Words a day, 10"
+- tapOn: "15"
+- extendedWaitUntil:
+    visible: "15 WORDS A DAY"
+    timeout: 10000
+- tapOn: "Review"
+- extendedWaitUntil:
+    visible:
+      id: "round-card"
+    timeout: 15000
+# Round after round (practice skipped, Got it on each word) until the second deck's name is on a word card
 - repeat:
-    times: 15
+    times: 5
     while:
       notVisible: "Meeting and greeting people"
     commands:
-      - runFlow:
-          when:
-            visible: "Skip"
+      - runFlow: ../subflows/next-round.yaml
+      - repeat:
+          times: 30
+          while:
+            notVisible: "Meeting and greeting people|round-card-never"
           commands:
-            - tapOn: "Skip"
-      - waitForAnimationToEnd:
-          timeout: 1500
+            - runFlow:
+                when:
+                  visible:
+                    id: "round-card"
+                commands:
+                  - tapOn:
+                      id: "round-card"
+                  - waitForAnimationToEnd:
+                      timeout: 1500
+            - runFlow:
+                when:
+                  visible: "Skip"
+                commands:
+                  - tapOn: "Skip"
+            - runFlow:
+                when:
+                  visible: "Got it"
+                  notVisible: "Meeting and greeting people"
+                commands:
+                  - tapOn: "Got it"
+            - waitForAnimationToEnd:
+                timeout: 1500
 - assertVisible: "Meeting and greeting people"
 - stopRecording
