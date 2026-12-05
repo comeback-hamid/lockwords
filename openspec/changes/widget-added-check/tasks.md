@@ -3,11 +3,11 @@
 - [ ] 1.2 Add-only migration: `users.widget_added_at`, `users.widget_card_closes`. The route, the store, the card rule.
 
 ## 2. Mobile
-- [ ] 2.1 Tests first: `__tests__/widget-added.test.tsx` (check on return, one call only, Kai's two lines, "Not there yet.", the four tips, the fallback button, the card's come-back). Run them, see them fail.
-- [ ] 2.2 Check on Hamid's iPhone first: a debug build that logs what `getCurrentConfigurations` returns with a lock screen widget and with a home screen widget. If the lock screen widget is not listed: stop, tell Hamid.
+- [ ] 2.1 Tests first: `__tests__/widget-added.test.tsx` (the two facts on return, removed, no answer, one call only, a failed call, no "I set it up", the card's come-back). Run them, see them fail.
+- [ ] 2.2 Check on Hamid's iPhone first: a debug build that logs what `getCurrentConfigurations` returns with a lock screen widget, a home screen widget, both, and after removing one. If a kind is not listed: stop, tell Hamid.
 - [ ] 2.3 iOS part of `modules/lockwords-widget` and `src/widgets/installed.ts`.
 - [ ] 2.4 The check on `AppState` active; `api.widgetAdded()`; the card on Review home.
-- [ ] 2.5 How-to page: Kai's cheer, "Not there yet.", `stuck-sheet.tsx`, the fallback button. 9 text keys in 21 languages.
+- [ ] 2.5 `installed.ts` gives the page the two facts; remove "I set it up" on iOS.
 - [ ] 2.6 Maestro flow `e2e/flows/widget-added-check.yaml` (area tag `widget`, dev hook fakes the answer), records `e2e/videos/widget-added-check.mp4`.
 - [ ] 2.7 Jest, typecheck, lint (app and server).
 
