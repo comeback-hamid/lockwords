@@ -2,6 +2,9 @@
 // A round is the words due today, then today's new words. Some items are a quick check in place of a card.
 export const WORDS_PER_DAY = 10; // a learner with no profile
 export const MORE_WORDS = 5; // "Learn 5 more words"
+// Round 4 (docs/v2/round-4.md A1): new words a day, today's own round included. After it the rounds are practice only.
+export const DAILY_NEW = 20;
+export const dailyCap = (wordsPerDay: number) => Math.max(DAILY_NEW, 2 * wordsPerDay);
 
 // Today's new words: taken in deck order (single-word decks, then the plan) until today's room is used.
 // When a deck has no new word left the next deck goes on by itself. A plan deck that is not prepared yet stops the
@@ -130,6 +133,11 @@ export function fillOf<C extends RoundCard & { hard?: boolean }>(words: C[], che
   });
   const hard = (p: { card: C }) => p.card.hard === true || HARD_KINDS.includes(p.card.lastKind ?? '');
   return [...list.filter(hard), ...list.filter((p) => !hard(p))].slice(0, count);
+}
+// Round 4: Hard words first (a word that is hard now, or whose last swipe or answer was Hard or wrong). Keeps the order otherwise.
+export function hardFirst<C extends RoundCard & { hard?: boolean }>(list: { card: C; check: Check }[]): { card: C; check: Check }[] {
+  const hard = (p: { card: C }) => p.card.hard === true || HARD_KINDS.includes(p.card.lastKind ?? '');
+  return [...list.filter(hard), ...list.filter((p) => !hard(p))];
 }
 // The practice checks that wait in the open round (`later`), as [cardId, type].
 export const waitingOf = (practiced: Practiced): [string, Check['type']][] =>

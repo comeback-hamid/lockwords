@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, NEXT_NEW, nextItems, practiceOf, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { continueHas, fillOf, firstRound, hardFirst, leftOf, MIN_ITEMS, NEXT_NEW, nextItems, practiceOf, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -40,6 +40,8 @@ export const RoundSchema = z
     items: z.array(RoundItemSchema), // the round: the words due today, then today's new words; some come as a quick check
     canLearnMore: z.boolean(), // a prepared new word is waiting beyond today's number: "Learn 5 more words" (the app builds before round 2)
     canContinue: z.boolean(), // when this round is done, "Continue" (POST /v1/review/next) has something: practice or new words
+    newWordsDone: z.boolean(), // round 4: today's new words are used up once this round is done (the daily cap); the next rounds are practice only
+    wordsMaking: z.boolean(), // round 4: no new word is ready because the plan's next deck is still being made (and the cap is not reached)
     cards: z.array(ReviewCardSchema), // V1 field: the card of every item. Stays until the app's V2 Review is merged.
   })
   .openapi('Round');
@@ -104,8 +106,18 @@ export function canContinue(d: DayRound, items: Items): boolean {
   const practiced: Practiced = { ...d.practiced };
   for (const i of items) if (i.kind === 'check') practiced[i.card.id] = { ...practiced[i.card.id], [i.check.type]: i.practice ? 'right' : 'first' };
   const inRound = new Set(items.filter((i) => i.kind === 'card').map((i) => i.card.id));
-  const words = [...d.reviewed, ...items.filter((i) => i.kind === 'card' && !d.reviewed.some((r) => r.id === i.card.id)).map((i) => i.card as RoundCard)];
-  return continueHas({ waiting: d.pool.filter((card) => !inRound.has(card.id)).length, words, checks: d.checks, practiced });
+  // Round 4: after the daily cap no new word comes, and a practice round may be all words seen before.
+  const capped = capLeftAfter(d, items) <= 0;
+  const words = [...d.reviewed, ...items.filter((i) => i.kind === 'card' && !d.reviewed.some((r) => r.id === i.card.id)).map((i) => i.card as RoundCard), ...(capped ? d.seen : [])];
+  return continueHas({ waiting: capped ? 0 : d.pool.filter((card) => !inRound.has(card.id)).length, words, checks: d.checks, practiced });
+}
+// Round 4 (docs/v2/round-4.md A1): new words that may still start today once `items` are done (its new words count as started).
+const capLeftAfter = (d: DayRound, items: Items) => (d.cap ?? Infinity) - (d.newToday ?? 0) - items.filter((i) => i.kind === 'card' && i.card.stage === 0).length;
+// What the round card says after this round: the cap is reached ("Now we practice"), or the next words are still being made.
+export function capFlags(d: DayRound, items: Items): { newWordsDone: boolean; wordsMaking: boolean } {
+  const newWordsDone = capLeftAfter(d, items) <= 0;
+  const inRound = new Set(items.map((i) => i.card.id));
+  return { newWordsDone, wordsMaking: !newWordsDone && d.making === true && d.pool.every((card) => inRound.has(card.id)) };
 }
 // What Review home says (docs/v2/round-2.md 6): after today's own round, both numbers are 0 and `canContinue` decides.
 export function homeOut(d: DayRound) {
@@ -122,13 +134,16 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
     if (!d.next && d.due.length + d.fresh.length > 0) return roundOut(c, store, userId, now, today);
     let items = nextLeft(d);
     if (items.length === 0) {
-      const fresh = sparesFirst(d.pool, new Set(d.spareIds), NEXT_NEW);
+      // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
+      const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
+      const fresh = sparesFirst(d.pool, new Set(d.spareIds), Math.min(NEXT_NEW, capLeft));
       // Practice of the round before (a check that still waited in it comes too). Round 3: fewer than 10 items is
-      // filled up with practice of words seen before, Hard first. Nothing at all stays nothing.
+      // filled up with practice of words seen before, Hard first. Nothing at all stays nothing (round 4: unless the
+      // cap is reached: then practice of words seen before goes on).
       const practice = practiceOf(uniqueById([...d.reviewed, ...d.waiting]), d.checks, d.practiced);
       const base = practice.length + fresh.length;
-      const fill = base > 0 ? fillOf(uniqueById([...d.seen, ...d.reviewed]), d.checks, d.practiced, new Set([...practice.map((p) => p.card.id), ...fresh.map((f) => f.id)]), MIN_ITEMS - base) : [];
-      items = nextItems([...practice, ...fill], fresh);
+      const fill = base > 0 || capLeft === 0 ? fillOf(uniqueById([...d.seen, ...d.reviewed]), d.checks, d.practiced, new Set([...practice.map((p) => p.card.id), ...fresh.map((f) => f.id)]), MIN_ITEMS - base) : [];
+      items = nextItems(capLeft === 0 ? hardFirst([...practice, ...fill]) : [...practice, ...fill], fresh);
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
@@ -136,9 +151,9 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       }
     }
     const out = itemsOut(c, items);
-    return { items: out, canLearnMore: false, canContinue: items.length > 0 && canContinue(d, items), cards: uniqueCards(out) };
+    return { items: out, canLearnMore: false, canContinue: items.length > 0 && canContinue(d, items), ...capFlags(d, items), cards: uniqueCards(out) };
   }
-  return { items: [], canLearnMore: false, canContinue: false, cards: [] };
+  return { items: [], canLearnMore: false, canContinue: false, newWordsDone: false, wordsMaking: false, cards: [] };
 }
 
 const uniqueById = <T extends { id: string }>(list: T[]) => {
@@ -162,6 +177,7 @@ export async function roundOut(c: Context, store: CardsStore, userId: string, no
   let items: Items;
   let canLearnMore = false;
   let more = false;
+  let flags = { newWordsDone: false, wordsMaking: false };
   if (store.day) {
     let d = await store.day(userId, now, today, opts.deckId);
     if (!opts.deckId && (await fillToday(store, userId, today, d))) d = await store.day(userId, now, today);
@@ -170,6 +186,7 @@ export async function roundOut(c: Context, store: CardsStore, userId: string, no
     items = opts.deckId || d.next ? todaysItems(d) : [...todaysItems(d), ...waitingItems(d)];
     canLearnMore = d.more;
     more = homeOut(d).canContinue;
+    if (!opts.deckId) flags = capFlags(d, d.next ? nextLeft(d) : items);
   } else {
     // A store with no history (some tests): every card it gives, as cards.
     items = (await store.round(userId, now, today, opts.deckId)).map((card) => ({ kind: 'card' as const, card }));
@@ -185,5 +202,5 @@ export async function roundOut(c: Context, store: CardsStore, userId: string, no
     }
   }
   // `cards` is the V1 field: the V1 app swipes every card in it, so a practice check's word is left out.
-  return { items: out, canLearnMore, canContinue: more, cards: uniqueCards(out.filter((i) => !('practice' in i && i.practice))) };
+  return { items: out, canLearnMore, canContinue: more, ...flags, cards: uniqueCards(out.filter((i) => !('practice' in i && i.practice))) };
 }
