@@ -159,6 +159,19 @@ test('Kai has a message: the empty stack with Kai; the chat opens; closing it st
   expect(getRound().phase).toBe('round');
 });
 
+test('Kai\'s message answered from the Decks Kai button: back on Review the message is gone and the next round starts (found by the e2e flow kai-notice-no)', async () => {
+  await render(<ReviewScreen />);
+  await finishRound();
+  mockApi.fetchKaiNotice.mockResolvedValue(notice);
+  await fireEvent.press(screen.getByTestId('round-card'));
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Kai has a message for you' })).toBeOnTheScreen());
+  mockApi.fetchKaiNotice.mockResolvedValue(null); // answered in the chat opened from Decks
+  await act(async () => mockFocus()); // the Review tab is in view again
+  await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
+  expect(getRound().phase).toBe('round');
+  expect(screen.queryByRole('header', { name: 'Kai has a message for you' })).toBeNull();
+});
+
 test('the widget card shows after a round while the widget is not set up, once a day; X starts the next round', async () => {
   mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 0, widgetCardOpen: true });
   await render(<ReviewScreen />);
