@@ -21,6 +21,24 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - Undo is a button under the progress bar, on the right. In step 5 a green ring is drawn around it. No extra arrow button.
 - For A0 and A1 the tutorial is in the learner's own language.
 
+## Review is always the stack (round 4, 2026-12-05; app, R10)
+These win over "Review home" and "All cards done" below, which are for the builds that are out.
+- No Start, Done or Continue screen. The tab shows a card. The server's list is cut into rounds: 15 items or fewer is one round, a longer list is cut into rounds of 12, and the last piece is what is left. Words made while a round is open wait for the next round.
+- The last card of a round is the round card. It counts what the learner did in this round, from the app's own log: new words (stage 0 when swiped), words reviewed, practice right of all. Undo takes the last count back; a swipe that could not be saved does not count. The practice row shows only when there was practice.
+- The streak line shows from 2 days. The streak, and whether this is the first round card of the day, come from the server's summary; the phone marks the day (the key `lockwords.streakShown`). No connection: no streak line and the normal confetti.
+- Confetti (36 pieces, 1.5 seconds) on every round card, once: a round card that comes back after a restart has none. A big celebration (90 pieces, Kai's streak pose, a short buzz): the first round card of the day; on that card a streak of 3, 7, 14, 30, 60 or 100 days shows as a big number; and when this round's new words take the learner's learned words (learning + mastered) past a multiple of 50. Reduce Motion: no confetti.
+- A swipe or a tap on the round card goes on. Two fast taps ask once. With nothing more today the card says so and does not move.
+- What comes next: Kai's message (read from the server when the round ends, and again on the swipe), then the widget card (the server says it is open, and it was not shown today: the key `lockwords.widgetCardDay`), then the next round: the next piece of the server's last list, else the server's next round. A next round that cannot be loaded says so with Try again.
+- Kai's message on the empty stack: big Kai, "Kai has a message for you", "Show message". Closing the chat starts the next round (or the widget card first).
+- Nothing at all today: Kai and one line ("Your next words are being made. Come back soon." or "All done for today. See you tomorrow."). When Kai has a message, "Show message" is there too.
+- Kept on the phone (`open-round.json`): the round, the rounds that wait, the log, and where the tab is (in a round, on the round card, Kai's message, the widget card). After a restart: the same place. A round card that says "nothing more today" is not kept: the tab reads the server again.
+- The very first round (the onboarding practice) stays full screen. When it ends, the Review tab shows its round card. Left before its end, the tab opens it again full screen.
+
+## Kai's message chat (round 4, 2026-12-05; app, R10)
+- It has the text box with the mic. Typed or spoken text goes to Kai with the message; on a question it is the answer. A plan change asked for there ends with the "What changed" card, as in the Kai chat.
+- `seen` is sent once each time the message's lines are shown (also for the `changed` message, which has the same id as its question).
+- "OK 👍" closes the chat. "Yes, change them": Kai's line, then Kai waits for the change (every 2 seconds) and shows the `changed` message with its card and "Show my plan". "No, keep them": "OK, we keep going." 409 (closed before): the chat ends quietly.
+
 ## Review home
 - No "Your next 1,000 words" band here. It lives on the Decks tab.
 - The headline says what is waiting as two numbers: "10 new words + 4 to review".
