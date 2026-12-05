@@ -69,6 +69,8 @@ function Bit({ piece, t, width, height }: { piece: Piece; t: SharedValue<number>
 
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' },
+  // The round card sits in a stack with its own layers: the rain falls over it (found on the simulator).
+  onTop: { zIndex: 10, elevation: 10 },
   bit: { position: 'absolute', top: 0, left: 0, borderRadius: 1 },
   wide: { width: space[12] - space[4], height: space[4] },
   tall: { width: space[4] + 2, height: space[8] + 2 },
@@ -107,7 +109,7 @@ export function RoundConfetti({ big = false }: { big?: boolean }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={styles.fill}
+      style={[styles.fill, styles.onTop]}
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
     >
       {size.width ? pieces.map((p, i) => <Drop key={i} piece={p} t={t} width={size.width} height={size.height} />) : null}

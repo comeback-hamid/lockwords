@@ -145,7 +145,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   useEffect(() => {
     const celebrate = () => {
       const { phase: now, end: card } = getRound();
-      if (!live.current || now !== 'end' || !card || card.celebrated) return;
+      // A full-screen round moves to the Review tab at once: the tab's screen celebrates its card (found on the simulator).
+      if (!inTab || !live.current || now !== 'end' || !card || card.celebrated) return;
       setParty((p) => ({ big: card.big, n: (p?.n ?? 0) + 1 }));
       if (card.big) Vibration.vibrate(BUZZ_MS);
       setPhase('end', { ...card, celebrated: true });
@@ -154,7 +155,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     };
     queueMicrotask(celebrate); // a round card that came before this screen (the first round, opened full screen)
     return onRoundChange(celebrate);
-  }, []);
+  }, [inTab]);
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
 
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
@@ -250,7 +251,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     if (picked?.id === it.check.id) return;
     notSavedChecks.current.delete(it.check.id);
     setPicked({ id: it.check.id, choice });
-    record({ key: itemId(it), cardId: it.check.cardId, kind: it.practice ? 'practice' : 'review', right: choice === it.check.answer });
+    record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     sendCheck(it, choice);
     // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 
 import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
+import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
 import { isIntroDone } from '@/review/intro';
 import { clearKaiNotice } from '@/review/kai-notice';
@@ -31,6 +32,7 @@ jest.mock('@/auth/boot', () => ({
     fetchKaiNotice: jest.fn(),
     closeWidgetCard: jest.fn(),
     swipeCard: jest.fn(),
+    answerCheck: jest.fn(),
     undoSwipe: jest.fn(),
     fetchMemory: jest.fn(),
   },
@@ -77,6 +79,7 @@ beforeEach(() => {
   mockApi.fetchKaiNotice.mockResolvedValue(null);
   mockApi.closeWidgetCard.mockResolvedValue(undefined);
   mockApi.swipeCard.mockResolvedValue({ stage: 2, again: false } as never);
+  mockApi.answerCheck.mockResolvedValue({ correct: true, stage: 2 } as never);
   mockApi.fetchMemory.mockResolvedValue({ byStage: [], new: 0, learning: 10, mastered: 0, gapsInDays: [] } as never);
 });
 
@@ -105,6 +108,19 @@ test('the round card: this round’s counts and the streak line; no Undo; a tap 
   await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
   expect(itemsLeft()).toBe(2);
   expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+});
+
+test('the first round (full screen) moves to the tab at once: the confetti falls in the tab, not on the screen that leaves', async () => {
+  setRound(round(2).items);
+  const full = await render(<RoundScreen />);
+  await finishRound();
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
+  expect(screen.queryByTestId('round-confetti', hidden)).toBeNull();
+  expect(getRound().end?.celebrated).toBeFalsy();
+  await full.unmount();
+  await render(<RoundScreen inTab />);
+  await waitFor(() => expect(screen.getByTestId('round-confetti', hidden)).toBeOnTheScreen());
+  expect(getRound().end?.celebrated).toBe(true);
 });
 
 test('the first round card of the day is a big celebration', async () => {
@@ -232,4 +248,17 @@ test('the very first round (the onboarding practice) opens full screen, with no 
   jest.mocked(isIntroDone).mockResolvedValue(false);
   await render(<ReviewScreen />);
   await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/review/round'));
+});
+
+// Found on the simulator: the first round's quick checks of new words were counted nowhere.
+test('every quick check of the round counts in the practice row, right of all', async () => {
+  const c = card(50);
+  const check = { kind: 'check' as const, card: { ...c, stage: 0 }, check: { id: 'k50', cardId: 'c50', type: 'meaning' as const, prompt: 'w50', word: 'w50', options: ['right one', 'wrong one', 'other'], answer: 0, optionsIn: 'native' as const } };
+  mockApi.fetchRoundItems.mockResolvedValue({ items: [{ kind: 'card', card: { ...c, stage: 0 } }, check], canLearnMore: false, cards: [c], canContinue: true } as never);
+  await render(<ReviewScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Got it' }));
+  await fireEvent.press(await screen.findByText('right one'));
+  await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 5000 });
+  expect(screen.getByText('1 of 1')).toBeOnTheScreen();
+  expect(screen.getByText('new word')).toBeOnTheScreen();
 });

@@ -11,8 +11,8 @@ export function cutRound(count: number): number {
 }
 
 // What the learner did in this round, one entry per swipe or answer (Undo takes the last one back).
-// `kind`: a word card swiped while new ('new'), a word card or a quick check of a word seen before ('review'), a
-// practice check ('practice'). `right`: a check's answer. `key` is the item's id (src/review/types.ts, `itemId`).
+// `kind`: a word card swiped while new ('new'), a word card of a word seen before ('review'), any quick check answered
+// ('practice': the round card's "practice right" row counts every check of the round). `right`: a check's answer. `key` is the item's id (src/review/types.ts, `itemId`).
 export type Done = { key: string; cardId: string; kind: 'new' | 'review' | 'practice'; right?: boolean };
 export type RoundCounts = { newWords: number; reviewed: number; practiceRight: number; practiceTotal: number };
 // The round card's numbers: words are counted once (a Hard word that came back, a check of a new word), practice as
