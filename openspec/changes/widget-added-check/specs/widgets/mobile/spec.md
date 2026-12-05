@@ -39,7 +39,7 @@ On iOS the how-to page SHALL NOT show "I set it up" while the check works. When 
 
 #### Scenario: Can't find Add Widgets
 - **WHEN** the learner taps "I can't find Add Widgets"
-- **THEN** the sheet closes and the video jumps to the step where Add Widgets is tapped
+- **THEN** the sheet closes and the page scrolls to step 2
 
 #### Scenario: Not in the list
 - **WHEN** the learner taps "Lockwords is not in the list"

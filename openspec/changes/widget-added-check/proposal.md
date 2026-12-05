@@ -9,11 +9,11 @@ Epic: 6 Widgets (`docs/roadmap.md`).
 - **The app checks by itself.** On iOS, when the app comes back to the front, it asks iOS which Lockwords widgets are on the phone. When it finds one for the first time it tells the server (`POST /v1/widget/added`). The server keeps the time and closes the widget card for good.
 - **Kai celebrates.** If the learner comes back to the how-to page and the widget is there, Kai cheers: "Your hard words are on your lock screen!" and the page closes after 2 seconds. A widget on the home screen counts too, with its own line: "Nice! It's on your home screen. The lock screen shows it more often."
 - **"I set it up" goes away on iOS.** In its place, after a return with no widget found, the page says "Not there yet." with a "Stuck?" link. If iOS cannot answer (the check fails), the old "I set it up" button shows, as today.
-- **"Stuck?" help:** four answers that each show one short tip: I can't find Add Widgets (the video jumps to that step) · Lockwords is not in the list (open Lockwords once, then try again; if still missing, restart the phone) · There is no room (tap the minus on a widget to remove it) · It asks for Face ID (unlock first: iOS needs it to change the lock screen).
+- **"Stuck?" help:** four answers that each show one short tip: I can't find Add Widgets (the page scrolls to step 2) · Lockwords is not in the list (open Lockwords once, then try again; if still missing, restart the phone) · There is no room (tap the minus on a widget to remove it) · It asks for Face ID (unlock first: iOS needs it to change the lock screen).
 - **Ask again once.** The X on the widget card now hides it for 2 days. After 2 days, if there is still no widget, the card comes back once. The second X closes it for good.
 - **A first check on Hamid's iPhone before any build work:** does iOS list lock screen widgets in `getCurrentConfigurations`? If it does not, this change stops and comes back to Hamid.
 
-Out of scope: Android (it gets the same idea later with `AppWidgetManager`), the video (`widget-video-guide`), picture in picture (`widget-pip-guide`), the web.
+Out of scope: Android (it gets the same idea later with `AppWidgetManager`), the step cards (`widget-step-guide`), picture in picture (`widget-pip-guide`), the web.
 
 Analytics events: none (no analytics library yet). The server column `widget_added_at` gives the "Widget added" number.
 
