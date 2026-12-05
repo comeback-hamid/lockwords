@@ -127,9 +127,10 @@ test('new words per day: the first round has today\'s words of the first deck an
   expect(shape((await more.json()) as Round)).toEqual(words(1, 6, 10)); // cards only: the 2 checks belong to the first round
   expect((await l.swipe(sixth.id, 'got_it')).status).toBe(200);
 
-  // The next day: the Hard word is due, then five new words.
+  // The next day: the Hard word is due, then five new words. Round 3 (part C): 6 items are filled up to 10 with
+  // practice of words seen before.
   now = new Date(START.getTime() + DAY);
-  expect(shape(await l.round())).toEqual(['word 1-4', ...words(1, 7, 11)]);
+  expect(shape(await l.round())).toEqual(['word 1-4', ...words(1, 7, 11), '?word 1-1:meaning', '?word 1-2:meaning', '?word 1-3:meaning', '?word 1-5:meaning']);
   expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 1, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
 });
 

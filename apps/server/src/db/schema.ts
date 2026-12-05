@@ -320,7 +320,9 @@ export const reviewDays = pgTable(
     // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
     // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
     next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
-    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip'>>>>().notNull().default({}),
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
+    // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
+    filled: boolean('filled').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );

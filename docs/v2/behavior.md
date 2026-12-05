@@ -38,6 +38,8 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 - A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.
 - A practice check never moves a word up. Right: nothing changes. Wrong: the same as Hard. A skip changes nothing, and the word does not come back as a card.
 - A word is practiced with each of its two checks once a day at most.
+- **Round 3 (2026-12-05):** a round that starts has at least 10 items. Fewer due and new words: practice checks of words seen before fill it, Hard words first. Nothing to practice: the round stays short. A round left in the middle is not filled again.
+- **Round 3:** a word swiped Got it gets one practice check later in the same round, after at least 3 other items (at the end when fewer are left). Not after Hard or Too easy, and not in the learner's very first round. Undo of the Got it swipe takes the practice check away too.
 
 ## Kai notices the level (round 2, 2026-12-03)
 - After 20 new words that were mostly Too easy (8 or more) or mostly Hard (10 or more), Kai asks. Nothing changes yet.

@@ -83,17 +83,22 @@ export const NEXT_NEW = 5; // new words in a next round
 const PRACTICE_RUN = 2; // about 2 practice checks, then a new word
 const TYPES: Check['type'][] = ['meaning', 'gap'];
 // The checks a word had today, by type. `first`: in the normal round (answered or skipped). `right`, `wrong`, `skip`:
-// as practice in a next round.
-export type Practiced = Record<string, Partial<Record<Check['type'], 'first' | 'right' | 'wrong' | 'skip'>>>;
+// as practice. `later` (round 3): a practice check waits in the round that is open now: one for each word swiped
+// Got it (part G), and the practice that fills a short round (part C). Not done yet.
+export type Practiced = Record<string, Partial<Record<Check['type'], 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>;
 // A next round as it is kept for the day: its items in order. `checkId` = a practice check; without it a new word.
 export type NextItem = { cardId: string; checkId?: string; type?: Check['type'] };
 export type NextRound = { n: number; items: NextItem[] }; // n: 2 for the first "Continue" of the day, then 3, …
 
 const HARD_KINDS = ['hard', 'check_wrong'];
-// The check a word can be practiced with now: a type it did not have today, the type of its stage first.
-// None when it had both, when it has no check, or when its practice was skipped today (it then left the rounds).
-function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}): Check | undefined {
+const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
+// The check a word can be practiced with now: a check that waits for it (`later`) first, else a type it did not have
+// today, the type of its stage first. None when it had both, when it has no check, or when its practice was skipped
+// today (it then left the rounds).
+export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}): Check | undefined {
   if (!checks || Object.values(had).includes('skip')) return undefined;
+  const waiting = TYPES.find((t) => had[t] === 'later');
+  if (waiting) return checks.find((c) => c.type === waiting);
   const first = checkType(card.stage);
   return [first, ...TYPES.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
 }
@@ -107,6 +112,28 @@ export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, 
   const hard = (p: { card: C }) => HARD_KINDS.includes(p.card.lastKind ?? '');
   return [...list.filter(hard), ...list.filter((p) => !hard(p))];
 }
+
+// ---- Round 3 (docs/v2/round-3.md C and G) ----
+export const MIN_ITEMS = 10; // a round that starts has at least this many items, filled up with practice
+export const LATER_AFTER = 3; // a word swiped Got it gets its practice check after at least this many other items
+// Practice that fills a short round: words the learner has seen, Hard words first (a word that is hard now, or whose
+// last swipe or answer was Hard or wrong), each with the check it can be practiced with now. `skip`: words already in
+// the round. At most `count`.
+export function fillOf<C extends RoundCard & { hard?: boolean }>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, skip: Set<string>, count: number): { card: C; check: Check }[] {
+  if (count <= 0) return [];
+  const seen = new Set(skip);
+  const list = words.flatMap((card) => {
+    if (seen.has(card.id)) return [];
+    seen.add(card.id);
+    const check = practiceCheck(card, checks.get(card.id), practiced[card.id]);
+    return check ? [{ card, check }] : [];
+  });
+  const hard = (p: { card: C }) => p.card.hard === true || HARD_KINDS.includes(p.card.lastKind ?? '');
+  return [...list.filter(hard), ...list.filter((p) => !hard(p))].slice(0, count);
+}
+// The practice checks that wait in the open round (`later`), as [cardId, type].
+export const waitingOf = (practiced: Practiced): [string, Check['type']][] =>
+  Object.entries(practiced).flatMap(([cardId, had]) => TYPES.filter((t) => had[t] === 'later').map((t) => [cardId, t] as [string, Check['type']]));
 
 // The items of a next round, mixed: 2 practice checks, a new word, and so on. What is left of either comes last.
 export function nextItems<C extends RoundCard, N>(practice: { card: C; check: Check }[], fresh: N[]): Item<C | N>[] {
@@ -127,7 +154,7 @@ export function sparesFirst<T extends { id: string }>(pool: T[], spares: Set<str
 // What is still to do of a kept next round: a practice check that has no answer (or skip) yet, and a new word that
 // is still new. `stillNew`: the round's words that were not swiped yet.
 export function leftOf(next: NextRound, practiced: Practiced, stillNew: Set<string>): NextItem[] {
-  return next.items.filter((i) => (i.checkId && i.type ? !['right', 'wrong', 'skip'].includes(practiced[i.cardId]?.[i.type] ?? '') : stillNew.has(i.cardId)));
+  return next.items.filter((i) => (i.checkId && i.type ? !DONE.includes(practiced[i.cardId]?.[i.type] ?? '') : stillNew.has(i.cardId)));
 }
 
 // Will "Continue" have something: a new word waits, or a word of today can still be practiced.
