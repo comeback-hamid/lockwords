@@ -102,3 +102,11 @@ test('the code check of a skeleton swaps words that are too common for the level
   // Not English: no frequency step.
   expect(checkSkeleton([deck('D', ['think', ...items], ['people', 'a', 'b', 'c', 'd'])], 'c1')[0]!.items[0]!.text).toBe('think');
 });
+
+test('a tailored first deck is judged whole before the frequency step: common spares do not make it fail', () => {
+  const items = Array.from({ length: 20 }, (_, i) => `rare phrase ${i}`);
+  const first = deck('Mine', ['think', ...items], ['people', 'good', 'time', 'scrupulous', 'tenacious']);
+  const decks = checkSkeleton([first], 'c1', { strictFirst: true, english: true });
+  expect(decks[0]!.items[0]!.text).toBe('scrupulous');
+  expect(decks[0]!.spares!.map((s) => s.text)).toEqual(['tenacious']);
+});

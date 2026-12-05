@@ -14,6 +14,10 @@ const key = (text: string) => text.trim().toLocaleLowerCase();
 // `english`: the plan is for a learner of English, so a single word among the most common ones for this level is too
 // easy (src/plan/level.ts, the frequency step of the level check). It takes the deck's first spare that fits.
 export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false, taken = [] as readonly string[], english = false } = {}): SkeletonDeck[] {
+  // A first deck the model wrote is judged whole as the model gave it; the frequency step may then take some of its
+  // spares (round 3: two tailored decks were refused for that in the eval).
+  if (english && strictFirst) checkSkeleton(decks, from, { strictFirst, taken });
+  strictFirst = strictFirst && !english;
   const size = deckSize(from);
   const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
   const fits = (text: string) => !(english && tooCommon(text, from));
