@@ -2293,6 +2293,7 @@
                     "pick",
                     "tailor",
                     "check",
+                    "level",
                     "first_deck",
                     "pictures"
                   ]
@@ -5216,6 +5217,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "level"
+              ]
+            },
+            "required": false,
+            "name": "with",
+            "in": "query"
+          }
+        ],
         "responses": {
           "202": {
             "description": "The plan is being made (or is already there): poll GET /v1/plan/status",
@@ -5294,6 +5308,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "level"
+              ]
+            },
+            "required": false,
+            "name": "with",
+            "in": "query"
           }
         ],
         "responses": {

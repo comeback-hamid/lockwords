@@ -1,3 +1,4 @@
+import { tooCommon } from './level.js';
 import type { LevelCode, SkeletonDeck } from './template.js';
 
 // The code check of a plan skeleton, after the model and before anything is saved: shape, duplicates, level rules.
@@ -10,9 +11,21 @@ const key = (text: string) => text.trim().toLocaleLowerCase();
 
 // `strictFirst`: the first deck was written by the model for this learner, so it must be whole: the right size and 5 spares.
 // `taken`: words the learner already has in decks that are not checked here (stream H: a plan change checks only the decks it touches).
-export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false, taken = [] as readonly string[] } = {}): SkeletonDeck[] {
+// `english`: the plan is for a learner of English, so a single word among the most common ones for this level is too
+// easy (src/plan/level.ts, the frequency step of the level check). It takes the deck's first spare that fits.
+export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false, taken = [] as readonly string[], english = false } = {}): SkeletonDeck[] {
   const size = deckSize(from);
   const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
+  const fits = (text: string) => !(english && tooCommon(text, from));
+  decks = decks.map((deck) => {
+    const spares = (deck.spares ?? []).filter((s) => fits(s.text));
+    const items = deck.items.flatMap((item) => {
+      if (fits(item.text)) return [item];
+      const spare = spares.shift();
+      return spare ? [{ text: spare.text, kind: spare.kind, band: item.band }] : [];
+    });
+    return { ...deck, items, spares };
+  });
   const seen = new Set<string>(taken.map(key));
   // Words first, for the whole plan: a word is learned once, in the first deck that has it.
   const withItems = decks.map((deck) => ({

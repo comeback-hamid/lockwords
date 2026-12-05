@@ -52,11 +52,13 @@ const CardBackSchema = z
 const idParam = z.object({ id: z.string() });
 const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
+// `with=level`: the app knows the step 'level' (round 3). Older builds do not ask and never get it.
+const StepsQuery = z.object({ with: z.enum(['level']).optional() });
 const postPlan = createRoute({
-  method: 'post', path: '/plan', security,
+  method: 'post', path: '/plan', security, request: { query: StepsQuery },
   responses: { 202: json(PlanStatusSchema, 'The plan is being made (or is already there): poll GET /v1/plan/status'), 409: json(NoProfile, 'Save the profile first'), ...unauthorized },
 });
-const getStatus = createRoute({ method: 'get', path: '/plan/status', security, responses: { 200: json(PlanStatusSchema, 'How far the plan is'), 404: json(NoPlan, 'No plan was asked for yet'), ...unauthorized } });
+const getStatus = createRoute({ method: 'get', path: '/plan/status', security, request: { query: StepsQuery }, responses: { 200: json(PlanStatusSchema, 'How far the plan is'), 404: json(NoPlan, 'No plan was asked for yet'), ...unauthorized } });
 const getPlan = createRoute({ method: 'get', path: '/plan', security, responses: { 200: json(PlanSchema, "The learner's plan"), 404: json(NoPlan, 'No plan yet'), ...unauthorized } });
 const putOrder = createRoute({
   method: 'put', path: '/plan/order', security,
@@ -78,7 +80,7 @@ const getCard = createRoute({
   responses: { 200: json(CardBackSchema, 'The back of the card'), 404: json(NotFound, 'No such card'), 409: json(error('card_not_ready', 'CardNotReady'), 'The deck of this word is not prepared yet'), ...unauthorized },
 });
 
-const statusOut = (s: PlanStatus) => ({ state: s.state, steps: PLAN_STEPS.map((key) => ({ key, done: s.steps.includes(key) })) });
+const statusOut = (s: PlanStatus, level = false) => ({ state: s.state, steps: PLAN_STEPS.filter((key) => level || key !== 'level').map((key) => ({ key, done: s.steps.includes(key) })) });
 
 type Deps = { learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; decks?: DecksStore; deckPictures?: PictureLibrary };
 
@@ -116,11 +118,11 @@ export function planRoutes(deps: Deps) {
       const store = need('learnerPlan');
       if (!(await store.learner(userId))) return c.json({ error: 'no_profile' as const }, 409);
       if (await store.begin(userId)) await need('planJobs').start(userId).catch(() => store.end(userId, 'failed'));
-      return c.json(statusOut((await store.status(userId))!), 202);
+      return c.json(statusOut((await store.status(userId))!, c.req.valid('query').with === 'level'), 202);
     })
     .openapi(getStatus, async (c) => {
       const status = await need('learnerPlan').status(c.get('user').id);
-      return status ? c.json(statusOut(status), 200) : c.json({ error: 'no_plan' as const }, 404);
+      return status ? c.json(statusOut(status, c.req.valid('query').with === 'level'), 200) : c.json({ error: 'no_plan' as const }, 404);
     })
     .openapi(getPlan, async (c) => {
       const userId = c.get('user').id;

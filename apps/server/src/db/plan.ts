@@ -14,7 +14,9 @@ import { cardPictures, cards, decks, plans, profiles, quickChecks } from './sche
 
 // The learner's plan in the database (V2, src/plan/). The plan row holds the making status and the sentence;
 // its decks are rows of `decks` with a `position`, their words rows of `cards`.
-export const PLAN_STEPS = ['pick', 'tailor', 'check', 'first_deck', 'pictures'] as const;
+export const PLAN_STEPS = ['pick', 'tailor', 'check', 'level', 'first_deck', 'pictures'] as const;
+// Round 3: 'level' (the level check, src/plan/level.ts). App builds before round 3 do not know it: GET /v1/plan/status
+// sends it only to an app that asks for it (`?with=level`), src/plan/routes.ts.
 export type PlanStep = (typeof PLAN_STEPS)[number];
 export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; sentenceNative: string | null; templateId: string | null };
 export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number };

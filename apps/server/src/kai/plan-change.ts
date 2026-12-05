@@ -5,14 +5,32 @@ import type { PlanChange, PlanChangeStore } from '../db/plan-changes.js';
 import { applyChange, type ChangeResult, type PlanChanger } from '../llm/change-plan.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { goalWords, isStarted, listed, placed, type PlanRow } from '../plan/order.js';
-import { journey, levelCode } from '../plan/template.js';
+import { checkLevel, type LevelJudge } from '../plan/level.js';
+import { journey, learnsEnglish, levelCode, type SkeletonDeck } from '../plan/template.js';
 import { MAX_PLAN_CHANGES_PER_DAY, type PlanFacts } from './abilities/plan.js';
 import { logFailure } from '../log.js';
 
 // Kai changes the learner's plan (stream H, docs/product.md 7.2). The chat turn makes the `plan_changes` row and
 // starts this job; the job makes one strong model call, applies and checks the answer, and saves it. The row's
 // own state tells the app how the job is doing (GET /v1/kai/plan-changes/{id}). Slow AI work is never a web request.
-export type PlanChangeDeps = { changes: PlanChangeStore; plan: LearnerPlanStore; changer: PlanChanger; planJobs?: Pick<PlanJobs, 'keepPrepared'> };
+// `level`: the judge of the level check (round 3, src/plan/level.ts). None = the frequency step only.
+export type PlanChangeDeps = { changes: PlanChangeStore; plan: LearnerPlanStore; changer: PlanChanger; planJobs?: Pick<PlanJobs, 'keepPrepared'>; level?: LevelJudge };
+
+// The decks a change wrote go to the level judge (round 3): the first few in plan order, at the same time. More would
+// make Kai's answer slow; the frequency step already ran on every deck (applyChange).
+const JUDGED = 6;
+async function judgeLevel(result: ChangeResult, o: { judge: LevelJudge; language: string; from: Parameters<typeof checkLevel>[1]['from']; knownWords: number | null; taken: readonly string[] }): Promise<ChangeResult> {
+  const written: { deck: SkeletonDeck; put: (d: SkeletonDeck) => void }[] = [];
+  result.decks.forEach((step, i) => {
+    if (step.kind === 'edit') written.push({ deck: step.deck, put: (deck) => (result.decks[i] = { ...step, deck }) });
+  });
+  result.adds.forEach((add, i) => written.push({ deck: add.deck, put: (deck) => (result.adds[i] = { ...add, deck }) }));
+  const some = written.slice(0, JUDGED);
+  const { decks } = await checkLevel(some.map((w) => w.deck), { language: o.language, from: o.from, knownWords: o.knownWords, judge: o.judge, taken: [...o.taken, ...written.slice(JUDGED).flatMap((w) => w.deck.items.map((i) => i.text))] });
+  // A deck the judge emptied too much keeps its words: a thin deck is worse than a few easy words.
+  decks.forEach((deck, i) => (deck.items.length >= Math.ceil(some[i]!.deck.items.length * 0.7) ? some[i]!.put(deck) : null));
+  return result;
+}
 
 // The decks a change may touch: the plan's own decks that are not started and are not being prepared right now.
 // (A deck the learner made, single words, and every started deck stay as they are.)
@@ -36,13 +54,14 @@ export async function runPlanChange(deps: PlanChangeDeps, changeId: string): Pro
     let lastError: unknown;
     for (let attempt = 0; attempt < 2 && !result; attempt++) {
       try {
-        result = applyChange({ decks, from, taken }, await deps.changer.change({ learner, from, to, request: change.request, decks, fixed }));
+        result = applyChange({ decks, from, taken, english: learnsEnglish(learner.learningLanguage) }, await deps.changer.change({ learner, from, to, request: change.request, decks, fixed }));
       } catch (error) {
         result = null;
         lastError = error;
       }
     }
     if (!result) throw lastError ?? new Error('no change');
+    if (deps.level) result = await judgeLevel(result, { judge: deps.level, language: learner.learningLanguage, from, knownWords: learner.knownWords, taken });
     if (!(await deps.changes.save(change, result))) throw new Error('a deck it changes was started meanwhile');
     // What is now among the deck in use and the next two is prepared (again).
     await deps.planJobs?.keepPrepared(userId).catch(() => {});
