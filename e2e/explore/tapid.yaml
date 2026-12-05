@@ -1,0 +1,6 @@
+appId: com.dailydoses.lockwords
+---
+- tapOn:
+    id: ${T}
+- waitForAnimationToEnd:
+    timeout: 3000

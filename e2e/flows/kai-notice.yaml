@@ -1,7 +1,9 @@
-# Kai notices that the new words are too easy (round 2, docs/v2/round-2.md 7). After 20 swipes on new words with 8 or
-# more Too easy, "All cards done" shows "Kai has something to say" and the Kai button on Decks has a dot. Step 1: Kai
-# asks; "Yes, too easy": Kai watches the next 20 words. Step 2: still easy, the plan is changed and Kai tells with the
-# "What changed" card and "Show my plan". Needs the local stack with the stand-in AI. Dev build.
+# Kai's message, flow 2 (round 4, docs/v2/round-4.md B). After 20 new words with 8 or more Too easy, the round card is
+# followed by the empty stack: Kai, "Kai has a message for you" and "Show message" (no Later; the dot on the Kai button
+# in Decks too). Step 1: Kai only tells ("I see these words are easy… I'm watching your next 20 words"), one option
+# "OK 👍"; closing the chat starts the next round. Step 2, 20 words later and still easy: Kai asks, "Yes, change them"
+# → the plan changes, "What changed" card, "Show my plan". Too easy never uses up the day's new words, so 40 fit in a
+# day. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -14,37 +16,50 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-- assertVisible: "Kai has something to say"
 # The dot on the Kai button in Decks
 - tapOn: "Decks"
 - assertVisible:
     id: "kai-dot"
 - tapOn: "Review"
-# Step 1: Kai asks, nothing changes yet
-- tapOn: "Kai has something to say"
 - extendedWaitUntil:
-    visible: ".*I feel these words are .*easy.* for you.*"
-    timeout: 30000
-- assertVisible: "No, they’re fine"
-- tapOn: "Yes, too easy"
-- extendedWaitUntil:
-    visible: ".*I’ll watch your next .*20.* words.*"
-    timeout: 30000
-- tapOn: "Close"
-- extendedWaitUntil:
-    visible: "All cards done"
+    visible: "Kai has a message for you"
     timeout: 15000
-- assertNotVisible: "Kai has something to say"
+# Step 1: Kai tells, nothing changes
+- tapOn: "Show message"
+- extendedWaitUntil:
+    visible: ".*I see these words are .*easy.* for you.*"
+    timeout: 30000
+- assertNotVisible: "Yes, change them"
+- tapOn: "OK 👍"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible: "Close"
+    commands:
+      - tapOn: "Close"
+# Closing the chat starts the next round
+- extendedWaitUntil:
+    visible: "QUICK CHECK|TAP TO FLIP"
+    timeout: 20000
+- assertNotVisible: "Kai has a message for you"
+- runFlow:
+    file: ../subflows/play-round.yaml
+    env: { ANSWER: "Too easy" }
 # Step 2: the next 20 new words are still easy
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-- tapOn: "Kai has something to say"
+- tapOn: "Show message"
 - extendedWaitUntil:
-    visible: ".*still .*easy.*, so I changed your decks.*"
-    timeout: 60000
-- assertVisible:
-    id: "plan-change-card"
+    visible: ".*still .*easy.* for you.*Shall I.*"
+    timeout: 30000
+- assertVisible: "No, keep them"
+- tapOn: "Yes, change them"
+- extendedWaitUntil:
+    visible:
+      id: "plan-change-card"
+    timeout: 90000
 - tapOn: "Show my plan"
 - extendedWaitUntil:
     visible: "Your next [0-9,]+ words"

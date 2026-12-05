@@ -10,7 +10,7 @@ tags:
     clearKeychain: true
 - startRecording: use-it-rules
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Continue"
+- runFlow: ../subflows/next-round.yaml
 - runFlow:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 11" }

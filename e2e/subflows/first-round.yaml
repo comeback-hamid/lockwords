@@ -1,6 +1,6 @@
-# From the plan box to Review home: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
+# From the plan box to the first round card: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
 # 10 words with the two quick checks (pick the meaning after card 3, answered right; fill the gap after card 7,
-# answered wrong), one Hard. Ends on Review home "All cards done". The stand-in deck's words are "my word 1" to 20.
+# answered wrong), one Hard. Ends on the round card (round 4). The stand-in deck's words are "my word 1" to 20.
 appId: com.dailydoses.lockwords
 ---
 - tapOn: "Let.s practice your first deck"
@@ -81,6 +81,8 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Hard", NEXT: "my word 10" }
 - tapOn: "Got it"
+# Round 4: the round ends with the round card (no "All cards done" screen)
 - extendedWaitUntil:
-    visible: "All cards done"
+    visible:
+      id: "round-card"
     timeout: 20000
