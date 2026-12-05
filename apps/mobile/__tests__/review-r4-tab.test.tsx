@@ -9,6 +9,7 @@ import { clearKaiNotice } from '@/review/kai-notice';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
 import { streakToShow } from '@/review/streak';
 import type { KaiNotice, Round } from '@/review/types';
+import { syncWidget } from '@/widgets/sync';
 import { itemsLeft } from '../test-utils/round';
 
 // Round 4 (docs/v2/round-4.md, part A and B1): the Review tab is always the stack. Rounds of 10 to 15, a round card at
@@ -44,6 +45,7 @@ jest.mock('@/platform/key-store', () => {
   const kept = new Map<string, string>();
   return { getItemAsync: async (k: string) => kept.get(k) ?? null, setItemAsync: async (k: string, v: string) => void kept.set(k, v), deleteItemAsync: async (k: string) => void kept.delete(k), mockClear: () => kept.clear() };
 });
+jest.mock('@/widgets/sync', () => ({ syncWidget: jest.fn(async () => {}), useWidgetUrl: () => null }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -261,4 +263,12 @@ test('every quick check of the round counts in the practice row, right of all', 
   await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 5000 });
   expect(screen.getByText('1 of 1')).toBeOnTheScreen();
   expect(screen.getByText('new word')).toBeOnTheScreen();
+});
+
+test('a round that ends sends the new hard words to the widget: the round card does not wait for a reload (found by the e2e widget flow)', async () => {
+  await render(<ReviewScreen />);
+  await waitFor(() => expect(itemsLeft()).toBe(2));
+  const before = jest.mocked(syncWidget).mock.calls.length;
+  await finishRound();
+  expect(jest.mocked(syncWidget).mock.calls.length).toBeGreaterThan(before);
 });
