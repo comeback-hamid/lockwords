@@ -33,7 +33,8 @@ const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'tmp', 'level-eval');
 
 // Tokens and dollars of every call. Sonnet price per 1,000,000 tokens (in, out); the strong model's from src/templates/models.ts.
-const PRICE: Record<string, [number, number]> = { [FAST_MODEL]: [3, 15], 'claude-fable-5-2': [8, 40] };
+const STRONG = 'claude-fable-5-2'; // the fixer: the strongest model writes words (docs/v2/README.md, "Models")
+const PRICE: Record<string, [number, number]> = { [FAST_MODEL]: [3, 15], [STRONG]: [8, 40] };
 const used = { input: 0, output: 0, dollars: 0, calls: 0 };
 const counting: typeof fetch = async (url, init) => {
   const res = await fetch(url, init);
@@ -193,9 +194,10 @@ if (mode === 'learners') {
       const needs = new Set(s.topicNeeds.map((x) => normalize(x)));
       const common = (text: string) => floor > 0 && (rankOf(text) ?? Infinity) <= floor && !needs.has(normalize(text));
       const inDeck = new Set(deck.items.map((i) => normalize(i.text)));
-      const flagged = [...new Set([...s.tooEasy.filter((x) => !needs.has(normalize(x))), ...s.tooHard, ...deck.items.filter((i) => common(i.text)).map((i) => i.text)].map(normalize))].filter((x) => inDeck.has(x));
+      // A deck that scores 4 or more keeps the judge's small notes; only its too-common single words are swapped.
+      const judged = s.score < 4 ? [...s.tooEasy.filter((x) => !needs.has(normalize(x))), ...s.tooHard] : [];
+      const flagged = [...new Set([...judged, ...deck.items.filter((i) => common(i.text)).map((i) => i.text)].map(normalize))].filter((x) => inDeck.has(x));
       const badSpares = deck.spares.filter((sp) => common(sp.text)).map((sp) => sp.text);
-      if (s.score >= 4 && flagged.length === 0 && badSpares.length === 0) return deck;
       if (flagged.length === 0 && badSpares.length === 0) return deck;
       remade++;
       const asked = [...deck.items.filter((i) => flagged.includes(normalize(i.text))).map((i) => i.text), ...badSpares];
@@ -205,7 +207,7 @@ Spares: ${deck.spares.map((i) => `${i.text} [${i.kind}]`).join('; ')}
 
 A judge found these items too easy or too hard for this learner: ${asked.join('; ')}.
 For each, give one "replacement": a real, useful item in English for the same situation, right for this level (new to this learner, not rare), as a dictionary shows it, at most 60 characters, not already in the deck. Keep the same kind where it fits (${KINDS.join(', ')}). ${['b2', 'c1', 'c2'].includes(t.from) ? 'No single word among the 2,000 most common English words.' : ''}${t.from === 'a0' ? ' No idioms, phrasal verbs or collocations.' : t.from === 'a1' ? ' No idioms.' : ''}`;
-      const answer = await ask<{ swaps: { text: string; replacement: { text: string; kind: string } }[] }>('claude-fable-5-2', 'You fix vocabulary decks of a language-learning app. Every item you write is real, common enough to be useful, and correctly spelled.', prompt, FIX_SCHEMA);
+      const answer = await ask<{ swaps: { text: string; replacement: { text: string; kind: string } }[] }>(STRONG, 'You fix vocabulary decks of a language-learning app. Every item you write is real, common enough to be useful, and correctly spelled.', prompt, FIX_SCHEMA);
       const map = new Map(answer.swaps.map((x) => [normalize(x.text), x.replacement] as const));
       const take = (text: string) => {
         const r = map.get(normalize(text));

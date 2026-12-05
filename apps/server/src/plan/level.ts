@@ -29,19 +29,14 @@ const bare = (text: string) =>
     .replace(/[.!?,]+$/, '');
 
 // How common an English single word is (1 = the most common). null = a phrase, or not among the 8,000 most common forms.
-// The rank of the word's simplest form counts: "decisions" is as easy as "decision".
+// A plural counts as its singular: "decisions" is as easy as "decision". No other stems: "willing", "namely" and "dated"
+// are words of their own, not "will", "name" and "date" (a common form of a word is in the list by itself).
 export function rankOf(text: string): number | null {
   const w = bare(text);
   if (!w || /\s/.test(w)) return null;
   const r = ranks();
-  const forms = [w];
-  if (w.endsWith('ies')) forms.push(`${w.slice(0, -3)}y`);
-  if (w.endsWith('es')) forms.push(w.slice(0, -2));
-  if (w.endsWith('s') && !w.endsWith('ss')) forms.push(w.slice(0, -1));
-  if (w.endsWith('ed')) forms.push(w.slice(0, -2), w.slice(0, -1));
-  if (w.endsWith('ing')) forms.push(w.slice(0, -3), `${w.slice(0, -3)}e`);
-  if (w.endsWith('ly')) forms.push(w.slice(0, -2));
-  const found = forms.map((f) => r.get(f)).filter((n): n is number => n != null);
+  const plural = [w.endsWith('ies') ? `${w.slice(0, -3)}y` : null, w.endsWith('es') ? w.slice(0, -2) : null, w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : null];
+  const found = [w, ...plural].map((f) => (f ? r.get(f) : undefined)).filter((n): n is number => n != null);
   return found.length ? Math.min(...found) : null;
 }
 

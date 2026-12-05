@@ -30,6 +30,9 @@ test('frequency rank: single words only, simple forms count, articles and "to" a
   expect(rankOf('decisions')).toBe(rankOf('decision'));
   expect(rankOf('make a reservation')).toBeNull();
   expect(rankOf('conscientious')).toBeNull();
+  // A word of its own is not its stem: "willing" is not "will", "namely" is not "name".
+  expect(rankOf('willing')).toBeGreaterThan(rankOf('will')!);
+  expect(rankOf('namely')).not.toBe(rankOf('name'));
 });
 
 test('too common: never for beginners, the top 2,000 from B2 up', () => {

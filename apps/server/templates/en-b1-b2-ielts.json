@@ -20,7 +20,7 @@
           "band": "easy"
         },
         {
-          "text": "would rather",
+          "text": "I tend to think that",
           "kind": "phrase",
           "band": "easy"
         },
@@ -75,7 +75,7 @@
           "band": "at_level"
         },
         {
-          "text": "crucial",
+          "text": "subjective",
           "kind": "word",
           "band": "at_level"
         },
@@ -90,7 +90,7 @@
           "band": "at_level"
         },
         {
-          "text": "express an opinion",
+          "text": "voice an opinion",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -130,7 +130,7 @@
           "band": "stretch"
         },
         {
-          "text": "it goes without saying",
+          "text": "see both sides of the argument",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -193,7 +193,7 @@
           "band": "easy"
         },
         {
-          "text": "let me see",
+          "text": "I'm not sure, but I guess",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -263,7 +263,7 @@
           "band": "at_level"
         },
         {
-          "text": "or rather",
+          "text": "I mean",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -336,7 +336,7 @@
           "band": "easy"
         },
         {
-          "text": "peaceful",
+          "text": "tranquil",
           "kind": "word",
           "band": "easy"
         },
@@ -356,7 +356,7 @@
           "band": "at_level"
         },
         {
-          "text": "lively",
+          "text": "vibrant",
           "kind": "word",
           "band": "at_level"
         },
@@ -366,12 +366,12 @@
           "band": "at_level"
         },
         {
-          "text": "convenient",
-          "kind": "word",
+          "text": "well connected",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "scenery",
+          "text": "surroundings",
           "kind": "word",
           "band": "at_level"
         },
@@ -431,8 +431,8 @@
           "band": "stretch"
         },
         {
-          "text": "inhabitant",
-          "kind": "word",
+          "text": "local resident",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -494,13 +494,13 @@
           "band": "easy"
         },
         {
-          "text": "typical",
+          "text": "mundane",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "regularly",
-          "kind": "word",
+          "text": "without fail",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -514,8 +514,8 @@
           "band": "at_level"
         },
         {
-          "text": "rarely",
-          "kind": "word",
+          "text": "hardly ever",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -524,8 +524,8 @@
           "band": "at_level"
         },
         {
-          "text": "exhausted",
-          "kind": "word",
+          "text": "worn out",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -652,12 +652,12 @@
           "band": "easy"
         },
         {
-          "text": "besides",
+          "text": "additionally",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "as well as",
+          "text": "along with",
           "kind": "phrase",
           "band": "easy"
         },
@@ -757,7 +757,7 @@
           "band": "stretch"
         },
         {
-          "text": "having said that",
+          "text": "at the same time",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -767,7 +767,7 @@
           "band": "stretch"
         },
         {
-          "text": "the same is true of",
+          "text": "in the same way",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -810,7 +810,7 @@
           "band": "easy"
         },
         {
-          "text": "pupil",
+          "text": "classmate",
           "kind": "word",
           "band": "easy"
         },
@@ -825,7 +825,7 @@
           "band": "easy"
         },
         {
-          "text": "pay attention",
+          "text": "take notes",
           "kind": "collocation",
           "band": "easy"
         },
@@ -835,7 +835,7 @@
           "band": "at_level"
         },
         {
-          "text": "timetable",
+          "text": "coursework",
           "kind": "word",
           "band": "at_level"
         },
@@ -850,7 +850,7 @@
           "band": "at_level"
         },
         {
-          "text": "concentrate",
+          "text": "memorise",
           "kind": "word",
           "band": "at_level"
         },
@@ -870,7 +870,7 @@
           "band": "at_level"
         },
         {
-          "text": "take notes",
+          "text": "sit an exam",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -973,8 +973,8 @@
           "band": "easy"
         },
         {
-          "text": "employer",
-          "kind": "word",
+          "text": "line manager",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -988,8 +988,8 @@
           "band": "easy"
         },
         {
-          "text": "profession",
-          "kind": "word",
+          "text": "career path",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -1457,7 +1457,7 @@
       "situation": "When you respond to a view in Speaking Part 3 or say how far you agree in an essay.",
       "items": [
         {
-          "text": "fair enough",
+          "text": "you have a point",
           "kind": "phrase",
           "band": "easy"
         },
@@ -1482,17 +1482,17 @@
           "band": "easy"
         },
         {
-          "text": "partly",
+          "text": "partially",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "entirely",
+          "text": "undoubtedly",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "I couldn't agree more",
+          "text": "I agree with you up to a point",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -1640,12 +1640,12 @@
           "band": "easy"
         },
         {
-          "text": "electronic",
+          "text": "wireless",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "invention",
+          "text": "appliance",
           "kind": "word",
           "band": "easy"
         },
@@ -1961,7 +1961,7 @@
           "band": "easy"
         },
         {
-          "text": "generous",
+          "text": "considerate",
           "kind": "word",
           "band": "easy"
         },
@@ -1971,7 +1971,7 @@
           "band": "easy"
         },
         {
-          "text": "good-looking",
+          "text": "elegant",
           "kind": "word",
           "band": "easy"
         },
@@ -1981,7 +1981,7 @@
           "band": "easy"
         },
         {
-          "text": "slim",
+          "text": "well-built",
           "kind": "word",
           "band": "at_level"
         },
@@ -2204,7 +2204,7 @@
           "band": "at_level"
         },
         {
-          "text": "for this reason",
+          "text": "that is why",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -2234,7 +2234,7 @@
           "band": "stretch"
         },
         {
-          "text": "hence",
+          "text": "impact",
           "kind": "word",
           "band": "stretch"
         },
@@ -2312,7 +2312,7 @@
           "band": "easy"
         },
         {
-          "text": "throw away",
+          "text": "use up",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -2633,7 +2633,7 @@
       "situation": "When you compare figures in a Writing Task 1 bar chart or table and say which is higher or lower.",
       "items": [
         {
-          "text": "on average",
+          "text": "in comparison with",
           "kind": "phrase",
           "band": "easy"
         },
@@ -2861,7 +2861,7 @@
           "band": "at_level"
         },
         {
-          "text": "book in advance",
+          "text": "fully booked",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -2896,7 +2896,7 @@
           "band": "at_level"
         },
         {
-          "text": "set off",
+          "text": "look around",
           "kind": "phrasal_verb",
           "band": "at_level"
         },
@@ -2984,7 +2984,7 @@
           "band": "easy"
         },
         {
-          "text": "occasion",
+          "text": "milestone",
           "kind": "word",
           "band": "easy"
         },
@@ -2994,8 +2994,8 @@
           "band": "easy"
         },
         {
-          "text": "afterwards",
-          "kind": "word",
+          "text": "in the meantime",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -3014,7 +3014,7 @@
           "band": "easy"
         },
         {
-          "text": "memorable",
+          "text": "eye-opening",
           "kind": "word",
           "band": "at_level"
         },
@@ -3024,8 +3024,8 @@
           "band": "at_level"
         },
         {
-          "text": "unexpected",
-          "kind": "word",
+          "text": "take by surprise",
+          "kind": "idiom",
           "band": "at_level"
         },
         {
@@ -3177,7 +3177,7 @@
           "band": "easy"
         },
         {
-          "text": "save up",
+          "text": "cut back on",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -3232,7 +3232,7 @@
           "band": "at_level"
         },
         {
-          "text": "pocket money",
+          "text": "spending habits",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3292,7 +3292,7 @@
           "band": "stretch"
         },
         {
-          "text": "live within your means",
+          "text": "tighten your belt",
           "kind": "idiom",
           "band": "stretch"
         }
@@ -3503,12 +3503,12 @@
           "band": "easy"
         },
         {
-          "text": "positive aspect",
+          "text": "major benefit",
           "kind": "collocation",
           "band": "easy"
         },
         {
-          "text": "negative side",
+          "text": "serious drawback",
           "kind": "collocation",
           "band": "easy"
         },
@@ -3613,7 +3613,7 @@
           "band": "stretch"
         },
         {
-          "text": "merit",
+          "text": "advantageous",
           "kind": "word",
           "band": "stretch"
         },
@@ -3681,7 +3681,7 @@
           "band": "easy"
         },
         {
-          "text": "profile",
+          "text": "algorithm",
           "kind": "word",
           "band": "easy"
         },
@@ -3691,7 +3691,7 @@
           "band": "easy"
         },
         {
-          "text": "log in",
+          "text": "scroll through",
           "kind": "phrasal_verb",
           "band": "easy"
         },
@@ -3706,7 +3706,7 @@
           "band": "at_level"
         },
         {
-          "text": "browse",
+          "text": "notification",
           "kind": "word",
           "band": "at_level"
         },
@@ -3716,7 +3716,7 @@
           "band": "at_level"
         },
         {
-          "text": "notification",
+          "text": "time-consuming",
           "kind": "word",
           "band": "at_level"
         },
@@ -3731,7 +3731,7 @@
           "band": "at_level"
         },
         {
-          "text": "post a comment",
+          "text": "keep in touch with",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3741,7 +3741,7 @@
           "band": "at_level"
         },
         {
-          "text": "personal information",
+          "text": "online presence",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -3849,12 +3849,12 @@
           "band": "easy"
         },
         {
-          "text": "a third of",
+          "text": "just under a third of",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "the total number of",
+          "text": "the overall proportion of",
           "kind": "phrase",
           "band": "easy"
         },
@@ -3879,7 +3879,7 @@
           "band": "at_level"
         },
         {
-          "text": "three quarters of",
+          "text": "roughly three quarters of",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -3889,12 +3889,12 @@
           "band": "at_level"
         },
         {
-          "text": "one in five",
+          "text": "approximately one in five",
           "kind": "phrase",
           "band": "at_level"
         },
         {
-          "text": "nearly half of",
+          "text": "well over half of",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -3954,7 +3954,7 @@
           "band": "stretch"
         },
         {
-          "text": "constitute",
+          "text": "proportion",
           "kind": "word",
           "band": "stretch"
         },
@@ -4012,7 +4012,7 @@
           "band": "easy"
         },
         {
-          "text": "lonely",
+          "text": "isolated",
           "kind": "word",
           "band": "easy"
         },
@@ -4092,7 +4092,7 @@
           "band": "at_level"
         },
         {
-          "text": "have an argument",
+          "text": "settle an argument",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -4205,7 +4205,7 @@
           "band": "easy"
         },
         {
-          "text": "full of energy",
+          "text": "a bundle of energy",
           "kind": "phrase",
           "band": "easy"
         },
@@ -4260,7 +4260,7 @@
           "band": "at_level"
         },
         {
-          "text": "in a good mood",
+          "text": "in high spirits",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -4373,18 +4373,18 @@
           "band": "easy"
         },
         {
-          "text": "in fact",
+          "text": "as a matter of fact",
           "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "obviously",
-          "kind": "word",
+          "text": "to give you an idea",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "evidence",
-          "kind": "word",
+          "text": "supporting evidence",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -4413,8 +4413,8 @@
           "band": "at_level"
         },
         {
-          "text": "explanation",
-          "kind": "word",
+          "text": "clear explanation",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -4531,12 +4531,12 @@
           "band": "easy"
         },
         {
-          "text": "passenger",
+          "text": "commuter",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "vehicle",
+          "text": "junction",
           "kind": "word",
           "band": "easy"
         },
@@ -4902,7 +4902,7 @@
           "band": "easy"
         },
         {
-          "text": "celebrity",
+          "text": "editor",
           "kind": "word",
           "band": "easy"
         },
@@ -4942,7 +4942,7 @@
           "band": "at_level"
         },
         {
-          "text": "follow the news",
+          "text": "make the headlines",
           "kind": "collocation",
           "band": "at_level"
         },
@@ -5243,7 +5243,7 @@
           "band": "at_level"
         },
         {
-          "text": "competitive",
+          "text": "challenging",
           "kind": "word",
           "band": "at_level"
         },
@@ -5268,8 +5268,8 @@
           "band": "at_level"
         },
         {
-          "text": "teamwork",
-          "kind": "word",
+          "text": "team spirit",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5376,17 +5376,17 @@
           "band": "easy"
         },
         {
-          "text": "heat up",
+          "text": "cool down",
           "kind": "phrasal_verb",
           "band": "easy"
         },
         {
-          "text": "pour",
+          "text": "mixture",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "container",
+          "text": "package",
           "kind": "word",
           "band": "easy"
         },
@@ -5564,7 +5564,7 @@
           "band": "easy"
         },
         {
-          "text": "I'm planning to",
+          "text": "I have my heart set on",
           "kind": "phrase",
           "band": "easy"
         },
@@ -5644,7 +5644,7 @@
           "band": "at_level"
         },
         {
-          "text": "vocational",
+          "text": "degree",
           "kind": "word",
           "band": "stretch"
         },
@@ -5747,8 +5747,8 @@
           "band": "at_level"
         },
         {
-          "text": "costume",
-          "kind": "word",
+          "text": "traditional dress",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -5797,7 +5797,7 @@
           "band": "at_level"
         },
         {
-          "text": "get together",
+          "text": "hand down",
           "kind": "phrasal_verb",
           "band": "at_level"
         },
@@ -5822,7 +5822,7 @@
           "band": "stretch"
         },
         {
-          "text": "symbolise",
+          "text": "honour",
           "kind": "word",
           "band": "stretch"
         },
@@ -6108,7 +6108,7 @@
           "band": "at_level"
         },
         {
-          "text": "innocent",
+          "text": "suspect",
           "kind": "word",
           "band": "at_level"
         },
@@ -6231,13 +6231,13 @@
           "band": "easy"
         },
         {
-          "text": "gallery",
+          "text": "sculpture",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "exhibition",
-          "kind": "word",
+          "text": "art exhibition",
+          "kind": "collocation",
           "band": "easy"
         },
         {
@@ -6271,12 +6271,12 @@
           "band": "at_level"
         },
         {
-          "text": "imagination",
+          "text": "creativity",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "entertaining",
+          "text": "hilarious",
           "kind": "word",
           "band": "at_level"
         },
@@ -6296,13 +6296,13 @@
           "band": "at_level"
         },
         {
-          "text": "work of art",
+          "text": "box office hit",
           "kind": "collocation",
           "band": "at_level"
         },
         {
-          "text": "come out",
-          "kind": "phrasal_verb",
+          "text": "be released",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -6557,7 +6557,7 @@
           "band": "easy"
         },
         {
-          "text": "possibly",
+          "text": "presumably",
           "kind": "word",
           "band": "easy"
         },
@@ -6657,7 +6657,7 @@
           "band": "at_level"
         },
         {
-          "text": "inevitable",
+          "text": "unavoidable",
           "kind": "word",
           "band": "stretch"
         },
@@ -6835,7 +6835,7 @@
           "band": "stretch"
         },
         {
-          "text": "allocate",
+          "text": "provide",
           "kind": "word",
           "band": "stretch"
         },
@@ -6908,7 +6908,7 @@
           "band": "easy"
         },
         {
-          "text": "behave",
+          "text": "misbehave",
           "kind": "word",
           "band": "easy"
         },
@@ -6918,7 +6918,7 @@
           "band": "easy"
         },
         {
-          "text": "independent",
+          "text": "self-sufficient",
           "kind": "word",
           "band": "easy"
         },
@@ -7033,8 +7033,8 @@
           "band": "stretch"
         },
         {
-          "text": "set in their ways",
-          "kind": "idiom",
+          "text": "old-fashioned",
+          "kind": "word",
           "band": "stretch"
         }
       ],
@@ -7249,7 +7249,7 @@
           "band": "easy"
         },
         {
-          "text": "overseas",
+          "text": "emigrate",
           "kind": "word",
           "band": "easy"
         },

@@ -54,17 +54,17 @@ The first 9 templates: `en-a0-a1`, `en-a1-a2`, `en-a2-b1`, `en-b1-b2`, `en-b2-c1
 
 ## 3. The plan
 ### Make it (end of the onboarding chat)
-`POST /v1/plan` (no body) → `202 PlanStatus`. The server picks the template for the learner's level and goal, tailors it with what the chat learned, and prepares the first deck. Send it **after** `PUT /v1/profile/chat`.
+`POST /v1/plan` (no body; `?with=level` as for the status) → `202 PlanStatus`. The server picks the template for the learner's level and goal, tailors it with what the chat learned, and prepares the first deck. Send it **after** `PUT /v1/profile/chat`.
 - `409 { "error": "no_profile" }` when the profile is not saved yet.
 - Asking again while a plan is being made or is ready makes nothing new and answers with the same status. After `failed`, asking again tries again (the saved decks are kept).
 
-`GET /v1/plan/status` → `PlanStatus`
+`GET /v1/plan/status` (round 3: `?with=level`) → `PlanStatus`
 ```json
 { "state": "making | ready | failed",
-  "steps": [ { "key": "pick | tailor | check | first_deck | pictures", "done": true } ] }
+  "steps": [ { "key": "pick | tailor | check | level | first_deck | pictures", "done": true } ] }
 ```
 The app shows the steps in the "Making your plan" box and polls every second.
-- `steps` always has the five keys, in this order. `404 { "error": "no_plan" }` before the first `POST /v1/plan`.
+- `steps` always has the five keys, in this order, and `level` after `check` when the app asks `?with=level` (round 3: the level check of the plan's decks; app builds before round 3 do not know the key and never get it). `404 { "error": "no_plan" }` before the first `POST /v1/plan`.
 - `ready` comes when the first deck has its words and pictures (about a minute with the real models). The next two decks are prepared after that, in the background: read their `state` from `GET /v1/plan`.
 
 ### Read it

@@ -30,8 +30,8 @@
           "band": "easy"
         },
         {
-          "text": "thanks",
-          "kind": "word",
+          "text": "Good evening",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -125,8 +125,8 @@
           "band": "stretch"
         },
         {
-          "text": "introduce",
-          "kind": "word",
+          "text": "What's your name?",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -396,7 +396,7 @@
           "band": "at_level"
         },
         {
-          "text": "baby",
+          "text": "grandparent",
           "kind": "word",
           "band": "at_level"
         },
@@ -456,7 +456,7 @@
           "band": "stretch"
         },
         {
-          "text": "be born",
+          "text": "live with",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -466,8 +466,8 @@
           "band": "stretch"
         },
         {
-          "text": "grow up",
-          "kind": "phrasal_verb",
+          "text": "have got",
+          "kind": "phrase",
           "band": "stretch"
         }
       ],
@@ -634,7 +634,7 @@
           "band": "stretch"
         },
         {
-          "text": "furniture",
+          "text": "lamp",
           "kind": "word",
           "band": "stretch"
         }
@@ -687,7 +687,7 @@
           "band": "easy"
         },
         {
-          "text": "every",
+          "text": "early",
           "kind": "word",
           "band": "easy"
         },
@@ -1038,17 +1038,17 @@
           "band": "at_level"
         },
         {
-          "text": "apple",
+          "text": "pear",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "banana",
+          "text": "grape",
           "kind": "word",
           "band": "at_level"
         },
         {
-          "text": "orange",
+          "text": "strawberry",
           "kind": "word",
           "band": "at_level"
         },
@@ -1785,7 +1785,7 @@
           "band": "stretch"
         },
         {
-          "text": "timetable",
+          "text": "underground",
           "kind": "word",
           "band": "stretch"
         }
@@ -1918,7 +1918,7 @@
           "band": "stretch"
         },
         {
-          "text": "partner",
+          "text": "people",
           "kind": "word",
           "band": "stretch"
         },
@@ -1976,17 +1976,17 @@
           "band": "easy"
         },
         {
-          "text": "big",
+          "text": "slim",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "good",
+          "text": "pretty",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "nice",
+          "text": "cheerful",
           "kind": "word",
           "band": "easy"
         },
@@ -2071,8 +2071,8 @@
           "band": "at_level"
         },
         {
-          "text": "What is he like?",
-          "kind": "phrase",
+          "text": "good-looking",
+          "kind": "word",
           "band": "at_level"
         },
         {
@@ -2214,8 +2214,8 @@
           "band": "at_level"
         },
         {
-          "text": "hate",
-          "kind": "word",
+          "text": "don't like",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -2244,12 +2244,12 @@
           "band": "at_level"
         },
         {
-          "text": "nervous",
+          "text": "scared",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "upset",
+          "text": "unhappy",
           "kind": "word",
           "band": "stretch"
         },
@@ -2264,8 +2264,8 @@
           "band": "stretch"
         },
         {
-          "text": "calm",
-          "kind": "word",
+          "text": "I'm fine, thanks",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -2427,12 +2427,12 @@
           "band": "stretch"
         },
         {
-          "text": "fog",
+          "text": "ice",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "degree",
+          "text": "rainy",
           "kind": "word",
           "band": "stretch"
         },
@@ -2653,13 +2653,13 @@
           "band": "easy"
         },
         {
-          "text": "both",
-          "kind": "word",
+          "text": "too big",
+          "kind": "phrase",
           "band": "easy"
         },
         {
-          "text": "too",
-          "kind": "word",
+          "text": "too small",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -3187,13 +3187,13 @@
           "band": "at_level"
         },
         {
-          "text": "listen",
-          "kind": "word",
+          "text": "pick up",
+          "kind": "phrasal_verb",
           "band": "at_level"
         },
         {
-          "text": "later",
-          "kind": "word",
+          "text": "missed call",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -3202,8 +3202,8 @@
           "band": "at_level"
         },
         {
-          "text": "wrong",
-          "kind": "word",
+          "text": "wrong number",
+          "kind": "collocation",
           "band": "at_level"
         },
         {
@@ -3262,7 +3262,7 @@
           "band": "stretch"
         },
         {
-          "text": "clearly",
+          "text": "slowly",
           "kind": "word",
           "band": "stretch"
         },
@@ -3272,8 +3272,8 @@
           "band": "stretch"
         },
         {
-          "text": "voicemail",
-          "kind": "word",
+          "text": "speak up",
+          "kind": "phrasal_verb",
           "band": "stretch"
         },
         {
@@ -3478,12 +3478,12 @@
           "band": "easy"
         },
         {
-          "text": "music",
+          "text": "song",
           "kind": "word",
           "band": "easy"
         },
         {
-          "text": "book",
+          "text": "magazine",
           "kind": "word",
           "band": "easy"
         },
@@ -3498,7 +3498,7 @@
           "band": "easy"
         },
         {
-          "text": "fun",
+          "text": "relax",
           "kind": "word",
           "band": "at_level"
         },
@@ -3523,7 +3523,7 @@
           "band": "at_level"
         },
         {
-          "text": "song",
+          "text": "band",
           "kind": "word",
           "band": "at_level"
         },
@@ -3578,7 +3578,7 @@
           "band": "stretch"
         },
         {
-          "text": "instrument",
+          "text": "photo",
           "kind": "word",
           "band": "stretch"
         },
@@ -3588,7 +3588,7 @@
           "band": "stretch"
         },
         {
-          "text": "novel",
+          "text": "book",
           "kind": "word",
           "band": "stretch"
         },
@@ -3741,7 +3741,7 @@
           "band": "stretch"
         },
         {
-          "text": "keep fit",
+          "text": "play football",
           "kind": "collocation",
           "band": "stretch"
         },
@@ -4047,13 +4047,13 @@
           "band": "stretch"
         },
         {
-          "text": "starter",
+          "text": "waitress",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "main course",
-          "kind": "word",
+          "text": "I would like the fish, please",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -4273,7 +4273,7 @@
           "band": "easy"
         },
         {
-          "text": "full",
+          "text": "broom",
           "kind": "word",
           "band": "easy"
         },
@@ -4669,7 +4669,7 @@
           "band": "stretch"
         },
         {
-          "text": "colleague",
+          "text": "worker",
           "kind": "word",
           "band": "stretch"
         },
@@ -4684,8 +4684,8 @@
           "band": "stretch"
         },
         {
-          "text": "interview",
-          "kind": "word",
+          "text": "start work",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -4694,8 +4694,8 @@
           "band": "stretch"
         },
         {
-          "text": "part-time",
-          "kind": "word",
+          "text": "finish work",
+          "kind": "collocation",
           "band": "stretch"
         },
         {
@@ -4857,7 +4857,7 @@
           "band": "stretch"
         },
         {
-          "text": "grammar",
+          "text": "notebook",
           "kind": "word",
           "band": "stretch"
         },
@@ -4915,7 +4915,7 @@
           "band": "easy"
         },
         {
-          "text": "box",
+          "text": "postbox",
           "kind": "word",
           "band": "easy"
         },
@@ -5000,7 +5000,7 @@
           "band": "stretch"
         },
         {
-          "text": "signature",
+          "text": "first name",
           "kind": "word",
           "band": "stretch"
         },
@@ -5168,12 +5168,12 @@
           "band": "stretch"
         },
         {
-          "text": "terminal",
+          "text": "exit",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "customs",
+          "text": "pilot",
           "kind": "word",
           "band": "stretch"
         },
@@ -5241,7 +5241,7 @@
           "band": "easy"
         },
         {
-          "text": "bath",
+          "text": "shower",
           "kind": "word",
           "band": "easy"
         },
@@ -5725,7 +5725,7 @@
           "band": "easy"
         },
         {
-          "text": "trouble",
+          "text": "wrong",
           "kind": "word",
           "band": "at_level"
         },
@@ -5795,8 +5795,8 @@
           "band": "stretch"
         },
         {
-          "text": "stuck",
-          "kind": "word",
+          "text": "I don't understand",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -5810,7 +5810,7 @@
           "band": "stretch"
         },
         {
-          "text": "Don't worry",
+          "text": "I need help",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -5820,7 +5820,7 @@
           "band": "stretch"
         },
         {
-          "text": "out of order",
+          "text": "I'm sorry",
           "kind": "phrase",
           "band": "stretch"
         }
@@ -6194,8 +6194,8 @@
           "band": "easy"
         },
         {
-          "text": "last",
-          "kind": "word",
+          "text": "last month",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -6209,8 +6209,8 @@
           "band": "easy"
         },
         {
-          "text": "tell",
-          "kind": "word",
+          "text": "this morning",
+          "kind": "phrase",
           "band": "easy"
         },
         {
@@ -6269,7 +6269,7 @@
           "band": "at_level"
         },
         {
-          "text": "die",
+          "text": "born",
           "kind": "word",
           "band": "at_level"
         },
@@ -6279,8 +6279,8 @@
           "band": "at_level"
         },
         {
-          "text": "true",
-          "kind": "word",
+          "text": "It was great.",
+          "kind": "phrase",
           "band": "at_level"
         },
         {
@@ -6294,13 +6294,13 @@
           "band": "at_level"
         },
         {
-          "text": "suddenly",
-          "kind": "word",
+          "text": "two days ago",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "finally",
-          "kind": "word",
+          "text": "I stayed at home.",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -6309,12 +6309,12 @@
           "band": "stretch"
         },
         {
-          "text": "at first",
+          "text": "last week",
           "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "in the end",
+          "text": "last year",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -6437,23 +6437,23 @@
           "band": "at_level"
         },
         {
-          "text": "might",
+          "text": "later",
           "kind": "word",
           "band": "stretch"
         },
         {
-          "text": "expect",
-          "kind": "word",
+          "text": "next week",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "improve",
-          "kind": "word",
+          "text": "one day",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
-          "text": "impossible",
-          "kind": "word",
+          "text": "next year",
+          "kind": "phrase",
           "band": "stretch"
         },
         {
@@ -6467,7 +6467,7 @@
           "band": "stretch"
         },
         {
-          "text": "It depends",
+          "text": "I'd like to",
           "kind": "phrase",
           "band": "stretch"
         },
@@ -6525,7 +6525,7 @@
           "band": "easy"
         },
         {
-          "text": "also",
+          "text": "too",
           "kind": "word",
           "band": "easy"
         },
@@ -6570,7 +6570,7 @@
           "band": "at_level"
         },
         {
-          "text": "of course",
+          "text": "I don't think so",
           "kind": "phrase",
           "band": "at_level"
         },
@@ -6585,7 +6585,7 @@
           "band": "at_level"
         },
         {
-          "text": "I'm not sure",
+          "text": "I don't know",
           "kind": "phrase",
           "band": "at_level"
         },
