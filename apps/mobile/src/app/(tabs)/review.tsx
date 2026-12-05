@@ -176,8 +176,12 @@ export default function ReviewScreen() {
       await afterKai();
     })();
   }, [afterKai]);
-  // The round is done: Kai's message is read early, so the swipe on the round card does not wait for it.
-  const onDone = useCallback(() => void loadKaiNotice(), []);
+  // The round is done: Kai's message is read early, so the swipe on the round card does not wait for it. The widget gets
+  // its new plan now: the hard words of this round go to the lock screen without waiting for the app to open again.
+  const onDone = useCallback(() => {
+    void syncWidget();
+    void loadKaiNotice();
+  }, []);
 
   // A tap on the widget: the round opens at once, with the tapped word as the first card. With a round open, on top of it.
   const openOn = useCallback((first: string) => {
