@@ -183,6 +183,7 @@
   "onboarding.plan.stepPick": "내 수준과 목표에 가장 잘 맞는 계획을 골랐어요",
   "onboarding.plan.stepTailor": "나를 위한 단어를 더했어요",
   "onboarding.plan.stepCheck": "모든 단어를 확인했어요",
+  "onboarding.plan.stepLevel": "단어가 내 수준에 맞는지 확인하는 중",
   "onboarding.plan.stepFirstDeck": "첫 번째 덱을 준비하는 중",
   "onboarding.plan.stepPictures": "첫 단어들의 그림",
   "onboarding.plan.title": "다음 단어 {goal}개",

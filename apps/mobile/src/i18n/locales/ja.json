@@ -183,6 +183,7 @@
   "onboarding.plan.stepPick": "レベルと目標にぴったりのプランを選んだよ",
   "onboarding.plan.stepTailor": "あなたのための単語を追加したよ",
   "onboarding.plan.stepCheck": "すべての単語をチェックしたよ",
+  "onboarding.plan.stepLevel": "単語がレベルに合っているか確認中",
   "onboarding.plan.stepFirstDeck": "最初のデッキを準備中",
   "onboarding.plan.stepPictures": "最初の単語の絵",
   "onboarding.plan.title": "次の{goal}語",

@@ -183,6 +183,7 @@
   "onboarding.plan.stepPick": "Đã chọn kế hoạch tốt nhất cho trình độ và mục tiêu của bạn",
   "onboarding.plan.stepTailor": "Đã thêm từ dành cho bạn",
   "onboarding.plan.stepCheck": "Đã kiểm tra từng từ",
+  "onboarding.plan.stepLevel": "Kiểm tra xem các từ có hợp trình độ của bạn không",
   "onboarding.plan.stepFirstDeck": "Đang chuẩn bị bộ thẻ đầu tiên của bạn",
   "onboarding.plan.stepPictures": "Hình ảnh cho những từ đầu tiên",
   "onboarding.plan.title": "{goal} từ tiếp theo của bạn",

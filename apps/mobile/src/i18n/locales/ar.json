@@ -208,6 +208,7 @@
   "onboarding.plan.stepPick": "تم اختيار أفضل خطة لمستواك وهدفك",
   "onboarding.plan.stepTailor": "تمت إضافة كلمات لك",
   "onboarding.plan.stepCheck": "تم فحص كل كلمة",
+  "onboarding.plan.stepLevel": "نتأكد أن الكلمات تناسب مستواك",
   "onboarding.plan.stepFirstDeck": "جارٍ تجهيز مجموعتك الأولى",
   "onboarding.plan.stepPictures": "صور لكلماتك الأولى",
   "onboarding.plan.title": "كلماتك الـ {goal} القادمة",

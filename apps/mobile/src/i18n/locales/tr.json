@@ -188,6 +188,7 @@
   "onboarding.plan.stepPick": "Seviyene ve hedefine en uygun plan seçildi",
   "onboarding.plan.stepTailor": "Sana özel kelimeler eklendi",
   "onboarding.plan.stepCheck": "Her kelime kontrol edildi",
+  "onboarding.plan.stepLevel": "Kelimeler seviyene uygun mu diye bakılıyor",
   "onboarding.plan.stepFirstDeck": "İlk desten hazırlanıyor",
   "onboarding.plan.stepPictures": "İlk kelimelerin için resimler",
   "onboarding.plan.title": "Sıradaki {goal} kelimen",

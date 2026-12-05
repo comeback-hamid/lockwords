@@ -183,6 +183,7 @@
   "onboarding.plan.stepPick": "เลือกแผนที่ดีที่สุดสำหรับระดับและเป้าหมายของคุณแล้ว",
   "onboarding.plan.stepTailor": "เพิ่มคำสำหรับคุณแล้ว",
   "onboarding.plan.stepCheck": "ตรวจทุกคำแล้ว",
+  "onboarding.plan.stepLevel": "กำลังเช็กว่าคำเหมาะกับระดับของคุณ",
   "onboarding.plan.stepFirstDeck": "กำลังเตรียมชุดคำแรกของคุณ",
   "onboarding.plan.stepPictures": "รูปภาพสำหรับคำแรกๆ ของคุณ",
   "onboarding.plan.title": "{goal} คำถัดไปของคุณ",
