@@ -1,8 +1,0 @@
-appId: com.dailydoses.lockwords
----
-- launchApp:
-    clearState: true
-    clearKeychain: true
-    arguments:
-      RCT_jsLocation: "localhost:8095"
-- runFlow: ../subflows/finish-onboarding.yaml
