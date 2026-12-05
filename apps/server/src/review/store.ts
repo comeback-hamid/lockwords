@@ -7,7 +7,7 @@ import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, t
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { checkType, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
+import { checkType, dailyCap, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
 import type { CardState, Today } from './srs.js';
 import type { EventKind } from './summary.js';
 
@@ -36,6 +36,10 @@ export type DayRound = {
   seen: RoundCard[]; // words the learner has seen that are not due today, to fill a short round: Hard first, then the lowest stage, then the longest unseen
   waiting: RoundCard[]; // the words of the practice checks that wait in the open round (`later` in `practiced`) and of the kept next round's checks
   filled: boolean; // today's own round was filled up already (it is filled once, when it starts)
+  // Round 4 (docs/v2/round-4.md A1):
+  newToday?: number; // new words started today (a Too easy word does not count)
+  cap?: number; // the daily cap of new words: 20, or 2 × words a day if that is more
+  making?: boolean; // a deck of the plan is not made yet (its new words come later)
 };
 export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type']; result: 'right' | 'wrong' | 'skip' };
 export type SwipeEvent = { kind: EventKind; day: string; at: Date; before: CardState; after: CardState };
@@ -269,6 +273,9 @@ export function createReviewStore(db: Db): ReviewStore {
       seen,
       waiting: waitingCards,
       filled: kept_.filled,
+      newToday: startedToday(events),
+      cap: dailyCap(kept_.wordsPerDay),
+      making: order.some((d) => d.plan && !d.ready),
     };
   }
 

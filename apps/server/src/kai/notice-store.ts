@@ -11,7 +11,7 @@ type Db = ReturnType<typeof createDb>['db'];
 const SWIPES = ['got_it', 'hard', 'too_easy', 'easy', 'known']; // no quick-check answers, no sentences
 
 export function createNoticeStore(db: Db): NoticeStore {
-  const toRow = (r: typeof kaiNotices.$inferSelect): NoticeRow => ({ id: r.id, userId: r.userId, kind: r.kind as NoticeRow['kind'], step: r.step as 1 | 2, state: r.state as NoticeRow['state'], countFrom: r.countFrom, quietUntil: r.quietUntil, planChangeId: r.planChangeId });
+  const toRow = (r: typeof kaiNotices.$inferSelect): NoticeRow => ({ id: r.id, userId: r.userId, kind: r.kind as NoticeRow['kind'], step: r.step as 1 | 2, state: r.state as NoticeRow['state'], countFrom: r.countFrom, quietUntil: r.quietUntil, planChangeId: r.planChangeId, flow: r.flow === 2 ? 2 : 1, shows: r.shows });
   return {
     async latest(userId) {
       const [row] = await db.select().from(kaiNotices).where(eq(kaiNotices.userId, userId)).orderBy(desc(kaiNotices.createdAt), desc(kaiNotices.step)).limit(1);
@@ -37,19 +37,31 @@ export function createNoticeStore(db: Db): NoticeStore {
       const moved = await db.update(kaiNotices).set({ state: to, ...patch, updatedAt: now }).where(and(eq(kaiNotices.id, id), eq(kaiNotices.state, from))).returning({ id: kaiNotices.id });
       return moved.length > 0;
     },
-    async startChange(watching, request, now) {
+    async startChange(watching, request, now, from = 'watching') {
       const { userId } = watching;
       return db.transaction(async (tx) => {
         // The same lock as a chat turn: one plan change per learner at a time.
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
         const running = await tx.select({ createdAt: planChanges.createdAt }).from(planChanges).where(and(eq(planChanges.userId, userId), eq(planChanges.state, 'working')));
         if (running.some((r) => now.getTime() - r.createdAt.getTime() <= STALE_MS)) return null;
-        const closed = await tx.update(kaiNotices).set({ state: 'closed', updatedAt: now }).where(and(eq(kaiNotices.id, watching.id), eq(kaiNotices.state, 'watching'))).returning({ id: kaiNotices.id });
+        const closed = await tx.update(kaiNotices).set({ state: 'closed', updatedAt: now }).where(and(eq(kaiNotices.id, watching.id), eq(kaiNotices.state, from))).returning({ id: kaiNotices.id });
         if (closed.length === 0) return null;
         const [change] = await tx.insert(planChanges).values({ userId, request, createdAt: now, updatedAt: now }).returning({ id: planChanges.id });
-        await tx.insert(kaiNotices).values({ userId, kind: watching.kind, step: 2, state: 'changing', countFrom: now, planChangeId: change!.id, createdAt: now, updatedAt: now });
+        await tx.insert(kaiNotices).values({ userId, kind: watching.kind, step: 2, state: 'changing', countFrom: now, planChangeId: change!.id, flow: watching.flow ?? 1, createdAt: now, updatedAt: now });
         return change!.id;
       });
+    },
+    async askChange(watching, now) {
+      // Round 4, flow 2: the watching row closes and the question of step 2 opens, together.
+      return db.transaction(async (tx) => {
+        const closed = await tx.update(kaiNotices).set({ state: 'closed', updatedAt: now }).where(and(eq(kaiNotices.id, watching.id), eq(kaiNotices.state, 'watching'))).returning({ id: kaiNotices.id });
+        if (closed.length === 0) return false;
+        await tx.insert(kaiNotices).values({ userId: watching.userId, kind: watching.kind, step: 2, state: 'open', flow: 2, countFrom: now, createdAt: now, updatedAt: now });
+        return true;
+      });
+    },
+    async shown(id, now) {
+      await db.update(kaiNotices).set({ shows: sql`${kaiNotices.shows} + 1`, updatedAt: now }).where(and(eq(kaiNotices.id, id), eq(kaiNotices.state, 'open')));
     },
   };
 }

@@ -10,7 +10,8 @@ export type QuickCheck = components['schemas']['QuickCheck'];
 export type RoundItem = components['schemas']['RoundItem'] & { practice?: boolean };
 export type CheckItem = Extract<RoundItem, { kind: 'check' }>;
 // `canContinue` (round 2): "Continue" has something: `POST /v1/review/next` gives a round.
-export type Round = Omit<components['schemas']['Round'], 'canContinue'> & { canContinue?: boolean };
+// newWordsDone and wordsMaking (round 4, R9): optional here so a round made by the app (tests, kept rounds) needs none.
+export type Round = Omit<components['schemas']['Round'], 'canContinue' | 'newWordsDone' | 'wordsMaking'> & { canContinue?: boolean; newWordsDone?: boolean; wordsMaking?: boolean };
 export type ReviewHome = Omit<components['schemas']['ReviewHome'], 'canContinue'> & { canContinue?: boolean };
 export type CheckResult = components['schemas']['CheckAnswer'];
 
