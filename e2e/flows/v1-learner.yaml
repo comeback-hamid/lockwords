@@ -44,6 +44,6 @@ tags:
 # Its words still count in Review: the new plan's words come as today's new words
 - tapOn: "Review"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|SWIPE TO CONTINUE"
+    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
     timeout: 20000
 - stopRecording

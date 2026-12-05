@@ -56,6 +56,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|SWIPE TO CONTINUE"
+    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
     timeout: 15000
 - stopRecording
