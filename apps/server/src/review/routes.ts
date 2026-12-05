@@ -25,7 +25,7 @@ const HomeSchema = z
     fromDeckTitle: z.string().optional(), // the deck today's first new word comes from; left out with no new word
     fromDeckTitleTranslation: z.string().optional(), // that deck's name in the learner's own language; left out when it has none
     canContinue: z.boolean(), // "Continue" has something (practice or new words). With both numbers 0, Review home shows "Continue" in place of "Start"
-    widgetCardOpen: z.boolean(), // false once the card was closed (POST /v1/widget-card/close)
+    widgetCardOpen: z.boolean(), // false once a widget was added (POST /v1/widget/added), after two closes (POST /v1/widget-card/close), or within 2 days of the first close
   })
   .openapi('ReviewHome');
 const getHome = createRoute({ method: 'get', path: '/review/home', security, responses: { 200: json(HomeSchema, 'What waits in Review today'), ...unauthorized } });
@@ -47,7 +47,15 @@ const postAnswer = createRoute({
   request: { params: z.object({ id: z.string() }), body: { required: true, content: { 'application/json': { schema: z.object({ choice: z.number().int().min(0).nullable() }).openapi('CheckChoice') } } } }, // null = skipped
   responses: { 200: json(AnswerSchema, 'Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes'), 400: json(error('bad_request', 'BadRequest'), 'No such option'), 404: json(error('not_found', 'NotFound'), 'No such check'), ...unauthorized },
 });
-const postCloseWidgetCard = createRoute({ method: 'post', path: '/widget-card/close', security, responses: { 204: { description: 'The widget setup card on Review home stays closed' }, ...unauthorized } });
+const postCloseWidgetCard = createRoute({ method: 'post', path: '/widget-card/close', security, responses: { 204: { description: 'The widget setup card on Review home closes: for 2 days the first time, for good the second time' }, ...unauthorized } });
+const WidgetAddedSchema = z.object({ kinds: z.array(z.enum(['lock', 'home'])).min(1) }).openapi('WidgetAdded'); // which widgets the phone has: lock screen, home screen
+const postWidgetAdded = createRoute({
+  method: 'post',
+  path: '/widget/added',
+  security,
+  request: { body: { required: true, content: { 'application/json': { schema: WidgetAddedSchema } } } },
+  responses: { 204: { description: 'Saved: the widget setup card on Review home stays closed' }, 400: json(error('bad_request', 'BadRequest'), 'kinds must list lock or home'), ...unauthorized },
+});
 
 type Deps = { cards?: CardsStore; widget?: WidgetStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; reviewNow?: () => Date };
 
@@ -67,7 +75,7 @@ export function reviewPlanRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const now = clock();
       const s = store();
-      const [d, widgetCardOpen] = await Promise.all([s.day ? s.day(userId, now, reviewDay(now, c.req.header('X-Time-Zone'))) : null, s.widgetCardOpen ? s.widgetCardOpen(userId) : true]);
+      const [d, widgetCardOpen] = await Promise.all([s.day ? s.day(userId, now, reviewDay(now, c.req.header('X-Time-Zone'))) : null, s.widgetCardOpen ? s.widgetCardOpen(userId, now) : true]);
       keepPrepared(userId);
       const home = d ? homeOut(d) : { newCount: 0, dueCount: 0, canContinue: false };
       const from = home.newCount > 0 ? d : null; // the deck of today's first new word; left out when none waits
@@ -143,7 +151,11 @@ export function reviewPlanRoutes(deps: Deps) {
       return c.json({ correct, stage: after.stage }, 200);
     })
     .openapi(postCloseWidgetCard, async (c) => {
-      await store().closeWidgetCard?.(c.get('user').id);
+      await store().closeWidgetCard?.(c.get('user').id, clock());
+      return c.body(null, 204);
+    })
+    .openapi(postWidgetAdded, async (c) => {
+      await store().widgetAdded?.(c.get('user').id, clock());
       return c.body(null, 204);
     });
 }
