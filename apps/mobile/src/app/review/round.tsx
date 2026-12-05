@@ -23,7 +23,6 @@ import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
 import { advance, cameBack, getRound, leftForUseIt, putBack, replaceCurrent, swiped, undone, useRound } from '@/review/round-store';
-import { loadReviewRules, useEasyDays } from '@/review/rules';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { streakToShow } from '@/review/streak';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
@@ -58,7 +57,6 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   const card = item?.kind === 'card' ? item.card : undefined;
   const check = item?.kind === 'check' ? item.check : undefined;
   useBlockBack(item !== undefined); // Android: Back (and the edge swipe that is Back) does not leave a round
-  const gotItDays = useEasyDays();
   // Which card is flipped (by id), so a new card always starts on its front.
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -95,7 +93,6 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
 
   useEffect(() => {
     live.current = true;
-    void loadReviewRules();
     takeTutorial(); // the flag is for this round only
     const pendingTimers = timers.current;
     return () => {
@@ -285,9 +282,9 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
   };
   const onStreak = streak !== null;
   const left = Math.max(0, items.length - index);
-  // "10 words left" counts words only (Figma O12a: 10, in a round of 10 words and 2 quick checks). A check is a
-  // test of a word, not one more word. While something is on screen the line never says 0.
-  const wordsLeft = Math.max(item ? 1 : 0, items.slice(index).filter((it) => it.kind === 'card').length);
+  // "N words left" counts every item left, words and quick checks, practice included (round 3, part D): one item on
+  // screen = one fewer. The progress bar counts items too, so the two agree.
+  const itemsLeft = left;
   const choiceOn = (it: RoundItem) => (it.kind === 'check' && picked?.id === it.check.id ? picked.choice : null);
   // A real keyboard (the web app): Space flips, the arrows answer, Backspace takes the last swipe back.
   useRoundKeys((action) => {
@@ -326,7 +323,7 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
         </View>
       </View>
       <View style={styles.leftRow}>
-        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: wordsLeft })}</Text>
+        <Text style={[type.caption, styles.muted]}>{t('review.round.left', { count: itemsLeft })}</Text>
         {/* Undo: a button under the progress bar, on the right (Figma O12e). In the tutorial's last step a green ring is around it. */}
         {showUndo ? (
           <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>
@@ -356,7 +353,6 @@ export default function RoundScreen({ inTab = false, onDone }: { inTab?: boolean
               role={s.role}
               flipped={s.flipped}
               sentOff={s.sentOff}
-              gotItDays={gotItDays?.[s.item.card.stage] ?? null}
               lead={lead}
               onFlip={() => flip((s.item as RoundItem & { kind: 'card' }).card.id)}
               canSwipe={!s.item.card.lookOnly && step !== 1}

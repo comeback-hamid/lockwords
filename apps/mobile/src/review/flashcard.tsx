@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { exampleMark } from './example-mark';
 import { memo, useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
@@ -35,8 +35,6 @@ type Props = {
   card: ReviewCard;
   role: CardRole;
   flipped: boolean;
-  // Days until this card comes back after Got it, from the server; null while not known.
-  gotItDays: number | null;
   // Set when the card leaves by a button, not by a swipe: it flies off by itself.
   sentOff?: Direction | null;
   lead: SharedValue<number>;
@@ -50,7 +48,7 @@ type Props = {
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDays, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onUseIt }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onUseIt }: Props) {
   const t = useT();
   const top = role === 'top';
   const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe, only });
@@ -135,8 +133,8 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, gotItDay
           {/* The swipe labels (Figma: Stamp). They are a picture of the drag: opacity follows the finger. */}
           {role === 'under' ? null : (
           <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-            <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={gotItDays === null ? null : t('review.stamp.gotItNote', { count: gotItDays })} color={colors.easy} />
-            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t('review.stamp.hardNote')} color={colors.hard} />
+            <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={t('review.stamp.gotItNote')} color={colors.easy} />
+            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t(Platform.OS === 'android' ? 'review.stamp.hardNoteHome' : 'review.stamp.hardNote')} color={colors.hard} />
             <Stamp testID="stamp-too-easy" style={labelStyles.tooEasy} title={t('review.stamp.tooEasy')} note={t('review.stamp.tooEasyNote')} color={colors.know} filled />
           </View>
           )}
