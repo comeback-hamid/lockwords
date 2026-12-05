@@ -355,6 +355,7 @@
   "review.tutorial.flip.line": "Посмотри, что значит слово.",
   "review.tutorial.hard.title": "Смахни влево: Трудно",
   "review.tutorial.hard.line": "Ты будешь видеть слово чаще. Оно попадёт на экран блокировки.",
+  "review.tutorial.hard.lineHome": "Ты будешь видеть его чаще. Оно попадёт на главный экран.",
   "review.tutorial.hard.do": "Смахни влево",
   "review.tutorial.gotIt.title": "Смахни вправо: Знаю",
   "review.tutorial.gotIt.line": "Ты будешь видеть слово реже.",

@@ -331,6 +331,7 @@
   "review.tutorial.flip.line": "Regarde ce que ça veut dire.",
   "review.tutorial.hard.title": "À gauche : Difficile",
   "review.tutorial.hard.line": "Tu le vois plus souvent. Il va sur ton écran verrouillé.",
+  "review.tutorial.hard.lineHome": "Tu le vois plus souvent. Il va sur ton écran d’accueil.",
   "review.tutorial.hard.do": "Glisse à gauche",
   "review.tutorial.gotIt.title": "Balaie vers la droite : Acquis",
   "review.tutorial.gotIt.line": "Tu le vois moins souvent.",

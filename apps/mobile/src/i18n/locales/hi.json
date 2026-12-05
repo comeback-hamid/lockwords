@@ -331,6 +331,7 @@
   "review.tutorial.flip.line": "देखो इसका मतलब क्या है।",
   "review.tutorial.hard.title": "बाएँ स्वाइप करो: मुश्किल",
   "review.tutorial.hard.line": "यह तुम्हें ज़्यादा बार दिखेगा। यह तुम्हारी लॉक स्क्रीन पर जाएगा।",
+  "review.tutorial.hard.lineHome": "यह तुम्हें ज़्यादा बार दिखेगा। यह तुम्हारी होम स्क्रीन पर जाएगा।",
   "review.tutorial.hard.do": "बाएँ स्वाइप करो",
   "review.tutorial.gotIt.title": "दाएँ स्वाइप करो: याद है",
   "review.tutorial.gotIt.line": "यह तुम्हें कम बार दिखेगा।",
