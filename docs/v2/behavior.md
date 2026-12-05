@@ -55,7 +55,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
 - The question and every option are always shown in full (round 3). A text that does not fit gets one theme type step smaller, then at most a second step (option: 17 → 15 → 13; sentence: 28 → 22 → 17; word: 44 → 28 → 22). Still too long: more lines, the option box grows. Never cut. The same for every language.
-- A right answer (practice or not): a short burst of confetti over the colored top of the card, about 1 second, in the theme's greens, with the green mark. It never takes a touch and never slows the next item. Reduce Motion on: no confetti.
+- A right answer (practice or not): a short burst of confetti over the colored top of the card, 0.7 seconds (it ends before the card moves on), in the theme's greens, with the green mark. It never takes a touch and never slows the next item. Reduce Motion on: no confetti.
 - Among the words due today, 1 in every 3 items is a quick check (round 2; it was 1 in 5). The first round of a new learner keeps its exactly 2 checks.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
 - A practice check (in a next round, a test of a word from the round before) looks like every quick check. When it is skipped it just leaves: its word does not come back as a card. Undo takes a practice answer back like every answer.
