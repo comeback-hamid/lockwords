@@ -49,7 +49,7 @@ Write one flashcard for each item, in the same order:
 - translation: the item in ${native}, 1 to 4 words, the meaning it has in this deck's situation.
 - example: one short sentence in ${language} (at most 12 words) at the learner's level, about the learner ("I", "my") and their life, job or goal where it fits. Wrap the form of the item used in the sentence in single asterisks, like *deadline*.
 - example_translation: that sentence in ${native}, without asterisks.${meaningFor(l) ? `\n- meaning: a short definition of the item in ${language} (not a translation), in simple words, at most 14 words, without using the item itself.` : ''}
-- picture: what to draw for this item, in English, at most 12 words: one simple, concrete object that shows the meaning, or one person doing or feeling it. No background, no text or letters in the picture.
+- picture: what to draw for this item, in English, at most 12 words: one simple, concrete object, place, animal or symbol that shows the meaning. A person only when the word is about people (two people talking, a job, a feeling on a face). No background, no text or letters in the picture.
 Before you answer, check every card: does the example use exactly this item (not a synonym)? Is the translation right for this situation? Is the sentence natural? Fix anything wrong.`;
 }
 

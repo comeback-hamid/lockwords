@@ -7,7 +7,7 @@ import { createApp, type DecksStore, type PicturesStore, type ProfilesStore, typ
 import { inlineDeckJobs, makeDeckCards } from '../../src/decks/jobs.js';
 import { drawDeckPictures, type PictureTodo } from '../../src/decks/pictures.js';
 import { cutLines, cutSheet } from '../../src/decks/cut-sheet.js';
-import { fixtureSheetMaker, gridFor, ILLUSTRATION_STYLE, openaiSheetMaker, SHEET, sheetPrompt, sheetSizes, type SheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureSheetMaker, gridFor, ILLUSTRATION_STYLE, openaiSheetMaker, PEOPLE_RULE, SHEET, sheetPrompt, sheetSizes, singlePrompt, type SheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureDeckMaker } from '../../src/llm/fixture.js';
 import { deckPrompt } from '../../src/llm/make-deck.js';
 import type { Profile } from '../../src/onboarding/profile.js';
@@ -270,4 +270,16 @@ test('a deck from an older store (no picture fields) answers "none", 0 and no im
   const body = (await (await app.request(`/v1/decks/${deck.id}`, { headers: { Authorization: `Bearer ${await t.token()}` } })).json()) as Deck;
   expect(body).toMatchObject({ picturesStatus: 'none', picturesReady: 0 });
   expect(body.cards[0]!.imageUrl).toBeUndefined();
+});
+
+// Round 3 part I: fewer people in pictures. Every prompt (sheet, single word, the word idea) says people only when the item is about people.
+test('every picture prompt shows a person only when the item is about people', () => {
+  expect(PEOPLE_RULE).toContain('Show a person only when the item is about people');
+  expect(PEOPLE_RULE).toContain('most pictures have no people at all');
+  expect(sheetPrompt(items(10), gridFor(10))).toContain(PEOPLE_RULE);
+  expect(singlePrompt({ word: 'tree', translation: 'árbol' })).toContain(PEOPLE_RULE);
+  expect(sheetPrompt(items(10), gridFor(10))).not.toContain('one or two people doing one thing');
+  const words = deckPrompt({ ...profile, cefr: 'A2+', topic: 'Ordering food' });
+  expect(words).toContain('A person only when the word is about people');
+  expect(words).not.toContain('one person doing or feeling it');
 });
