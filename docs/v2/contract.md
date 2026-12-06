@@ -143,7 +143,9 @@ The app shows the steps in the "Making your plan" box and polls every second.
 { "kind": "card", "card": ReviewCard }
 { "kind": "check", "check": QuickCheck, "card": ReviewCard }
 { "kind": "check", "check": QuickCheck, "card": ReviewCard, "practice": true }
+{ "kind": "card", "card": ReviewCard, "practice": true }
 ```
+- **(R11, round 5)** `{ "kind": "card", "practice": true }` is a **word card shown again** in a next round (part D of `docs/v2/round-5.md`): a word swiped in the round before comes back as its card. It is practice: see "Swiped words come back" under `POST /v1/review/next`. An app build that does not know the field shows it as a normal card; its swipe is still taken as practice.
 - **(R1, round 2)** `practice: true` is a check of a next round (see `POST /v1/review/next`). It is left out on every other item.
 - **(R6, round 3)** `practice: true` is also a practice check that **waits in the open round**: the check of a word swiped Got it in this round (see `practiceLater` on the swipe), and the practice that fills a short round. They follow the practice rules of `POST /v1/review/next` (right = no change, wrong = Hard, skip = gone, two check types per word a day). A practice item's identity is its `check.id`: an app that keeps its round (round 3, part B) matches items by it.
 - **(R6, round 3) Never a round of 1 or 2.** When today's own round starts (the first `GET /v1/review` of the day that has an item) with fewer than **10** items, the server adds practice checks of words the learner has seen before and that are not due today, **Hard words first** (hard now, or last swiped Hard or answered wrong), then the lowest stage, then the word seen longest ago, up to 10 items. They come **at the end** of the round. The round is filled **once**: it does not grow again as it gets shorter. A round with no item of its own is not filled; a round with nothing to practice stays short. `?deckId=` rounds are never filled.
@@ -199,6 +201,22 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - `POST /v1/checks/{id}/answer` for a practice check: right → `{ "correct": true, "stage": <unchanged> }`, nothing is saved in the history. Wrong → the same as Hard, `{ "correct": false, "stage": 1 }`. `null` (skip) → `{ "stage": <unchanged> }`, and the word does **not** come back as a card. A second answer to the same practice check changes nothing.
 - Undo works on a practice answer as on every check answer: `check` is that same check, and it is back in its place in the round. **(R6, round 3)** A check that waited in the round waits again (at the end).
 - After a next round was started, `GET /v1/review` has no new words of its own any more that day (`items` is empty unless a word is due): the new words come through `next`.
+
+**(R11, round 5) Swiped words come back** (`docs/v2/round-5.md` part D). This replaces "practice of the round before" and the mix of 2 practice checks and a new word, above.
+- **Which words come back:** every word of the round before that was swiped **Got it** or **Hard** (or answered in a quick check: right counts as Got it, wrong as Hard) comes back **once** in the next round. Too easy words never come back. For the first next round of the day, "the round before" is today's own round: every word swiped or answered in it (a practice check of its fill counts only when it was answered wrong). For a later one, it is the new words of the round before that were swiped Got it or Hard, and its practice items that ended Hard (a word card swiped Hard, a check answered wrong).
+- **How it comes back:**
+  - **Hard** (the word's last swipe or answer today was Hard or wrong): its **word card** (`{ "kind": "card", "practice": true }`), and also a **practice check** when the word has a check type left today. The check comes at least 3 items after the card (at the end when the round is shorter).
+  - **Got it** (or a right answer): a **practice check**, the type it did not have today (the type of its stage first). With no check type left today (or no checks at all), its **word card** comes instead.
+  - A word that had its practice check in the round before (round 3, part G) still comes back.
+- **The order and the size:** the words that come back go **first, Hard first** (each in the order it came). Then the new words (up to 5, a spare word first, as before, within the daily cap). Then the second item of each Hard word (its check). Then the fill of round 3 (practice of words seen before, Hard first) up to **10**. The round holds **at most 15 items**: what does not fit is left out from the end (the fill first, then the Hard words' checks, then new words). The first item of each word that comes back is never left out, so a round can have more than 15 items only when more than 15 words come back. When nothing comes back and no new word is ready (or the cap is reached), the round is practice of today's words and words seen before (Hard first) while one has a check type left; with nothing to practice: `{ "items": [], "canContinue": false }`.
+- **A word card shown again** is practice: it never moves the word up.
+  - Swiped **Hard**: the same as a Hard swipe (stage 1, back tomorrow, on the lock screen, widget looks start at 0). The word comes back once more in the round after.
+  - Swiped **Got it** or **Too easy**: nothing changes (the word was judged today already).
+  - The answer is a normal `SwipeResult` (`200`, never `409 not_due`), with the word's state after the swipe, `backInDays` null when nothing changed, no `replacement` and no `practiceLater`.
+  - Undo takes it back: the card is back in its place in the round (`POST /v1/review/undo` answers with the card, no `check`). After a Hard, the word's stage goes back too.
+- A swipe on a word card that is not a practice item of the open round is judged as before (`409 not_due` for a word already swiped today).
+- `practice: true` checks keep their rules (right = no change, wrong = Hard, skip = gone).
+- `GET /v1/review/summary` counts a Hard on a word card shown again as Hard (the word's last swipe today).
 
 `POST /v1/review/undo` → `{ "card": ReviewCard, "check?": QuickCheck }`. As in V1, and it also takes back a quick-check answer: then `check` is that check, to show again. Undoing a Too easy swipe also takes its spare word out of the deck again. A skipped check is not an action: undo then takes back the swipe before it.
 
@@ -355,3 +373,68 @@ The rules are in `docs/v2/round-4.md` part B. Only an app that asks for it gets 
 **Typed text** (round 4, B3): the message chat sends what the learner types to the Kai chat, `POST /v1/kai/chat/turns` `{ "text": "…", "noticeId": "uuid" }`. The answer is a normal turn (section 10): Kai's lines, and a plan change when the learner asked for one (then `planChange` on the message, and the app goes on as in the Kai chat: poll, then `{ "event": "plan_changed", "changeId" }`). Kai is told what the message said. On an `ask` message the text counts as the answer: the message is closed (quiet for 7 days). On a `tell` message the watch goes on. A `noticeId` that is not the learner's open message is ignored (the turn is a normal turn).
 
 New lines of the Kai script (made like the other notice lines): `noticeEasyTell`, `noticeHardTell`, `noticeOk`, `noticeEasyAskChange`, `noticeHardAskChange`, `noticeChangeYes`, `noticeChangeNo`, `noticeChanging`, `noticeNoChange`, `noticeChangeFailed`.
+
+## 13. The Kai tab (round 5, R11)
+The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src/kai/`). The Kai tab is **one chat**: it reads and writes the same messages as section 10 (`GET /v1/kai/chat`, `POST /v1/kai/chat/turns`). Everything below is added; an app that does not use it (TestFlight builds 2 to 5, the Android APK, V1) gets exactly what it got before, except that the day's opener lines are in the chat it reads (they are normal Kai lines with `choices`).
+
+### 13a. The daily opener
+`POST /v1/kai/opener` (no body; send `X-Time-Zone`) → `KaiOpener`
+```json
+{
+  "opener": { "id": "uuid", "kind": "fun_fact | quiz | praise | sentence | new_word", "day": "2026-12-05", "answered": false, "word?": "postpone", "cardId?": "uuid" },
+  "messages": [ KaiMessage ],
+  "removed": ["uuid"]
+}
+```
+- The app calls it **every time the Kai tab opens** (after or at the same time as `GET /v1/kai/chat`). The **first call of a review day** (04:00 cutoff, the learner's `X-Time-Zone`) makes that day's opener: one fast-model call (Claude Haiku 5.5, about 2 to 4 seconds). Every later call that day gives the same opener back, with no model call.
+- `messages` are the opener's Kai lines (1 or 2), the same rows `GET /v1/kai/chat` shows at their place. Kai's last line has `choices` (2 or 3 tap buttons) and `opener: { "id", "kind" }`. Append them to the chat when they are not in it yet (match by `id`).
+- **One opener at a time.** An opener of an earlier day that was **never answered** is replaced: its lines are removed from the chat for good (`GET /v1/kai/chat` never shows them again) and `removed` lists their message ids, so the app takes those bubbles out. An answered opener stays in the history. `removed` is empty on every other call.
+- `opener: null` (and empty lists) only before `PUT /v1/profile` (no profile). When the model fails, the server still gives an opener: the `new_word` kind from fixed lines of the Kai script. It never answers `502`.
+- `answered`: the learner tapped one of its buttons or typed after it (13b).
+- `word` and `cardId`: the learner's word the opener is about (`fun_fact`, `quiz`, `sentence`; `praise` names two words in its text and has no `cardId`). `new_word` has neither.
+
+**The kinds.** The server picks one per day and turns them in this order, skipping a kind that cannot be made for this learner: `fun_fact` → `quiz` → `praise` → `sentence` → `new_word`. Kai only uses the learner's own words: today's words, Hard words, words of their decks.
+- `fun_fact`: a short fact about one of the learner's words (where it comes from, a funny use). The line carries the word card (`word`, see 13c). Buttons like "Tell me more" · "Quiz me".
+- `quiz`: "Do you know *postpone*?" with **3 meaning buttons**, one right. The server keeps the right one; Kai's reply says if it was right.
+- `praise`: real numbers, **counted by the server**, never by the model: words learned (stage 1 or more, not Too easy) and since when ("in 4 weeks"), and two of those words. A line whose numbers are not the server's is not used (the fixed script line is used then). Needs at least 5 learned words.
+- `sentence`: "Make a sentence with *negotiate*". The word is due today and not reviewed yet when one is (Hard words first), so a good sentence can count. Buttons like "Show me an example" · "Not now". The learner's typed sentence is judged (13b).
+- `new_word`: "Did you hear a new word today? Tell me and I'll add it." Buttons like "Yes, one word" · "Not today".
+
+### 13b. Turns in the Kai tab
+`POST /v1/kai/chat/turns` takes two new fields; the answer keeps the shape of section 10 with some new optional fields.
+```json
+{ "text": "…", "tab": true, "asked?": "add_word | make_deck" }
+```
+- **`tab: true`**: the turn comes from the Kai tab. Only then do the round-5 rules below hold. Without it a turn is exactly as before.
+- **Every reply ends with something to answer**: Kai's last line ends with a question, or the turn has 2 or 3 `choices`. When the model gives neither, the server adds 2 fixed `choices` from the Kai script (`tabMore`, `tabQuiz`). An opening (`open: true`) and events (deck ready, plan changed) keep their own options.
+- **Answering the opener**: when today's opener is not answered and its line is Kai's newest line, the learner's text (a tapped button or typed text) answers it. It is then `answered`, and Kai is told what the opener asked (and, for `quiz`, the right meaning).
+- **`asked`**: the learner tapped "+ Add a word" or "+ Make your own deck" and the app showed its own question at once (fixed app text, no model call). Send the learner's answer with `asked`. The server first saves Kai's question as a Kai line (the Kai script lines `tabAskWord`, `tabAskDeck`, in the learned language with their translation) and then the turn, so the chat reads right after a restart. Kai then adds the word (a word card, 13c) or offers the deck ideas (section 10, "An own deck"), as when the learner asks in their own words.
+- **A sentence that counts as a review**: a Kai line can ask for a sentence with one of the learner's words. It then has `sentence: { "cardId": "uuid", "word": "negotiate" }` (the `sentence` opener has it, and Kai may ask in a reply: "Want to try a sentence?"). The **next typed text** (not a tap on one of the line's `choices`) is judged like Make a sentence (`POST /v1/cards/{id}/use-it`, the same judge and the same Kai lines). The turn then has
+  ```json
+  "review": { "cardId": "uuid", "word": "negotiate", "good": true, "counted": true, "stage": 3 }
+  ```
+  - `good`: the sentence is good. `counted`: it counted as a review, **the same as a Got it swipe in the round** (up one stage, history row `use_it`), only when the word could be swiped today (due today, not swiped or answered yet today), once per word a day. `stage`: the word's stage after it. Kai's lines say what was good or what to fix, and end with something to answer.
+  - A sentence that is not good changes nothing. Asking for an example ("another example") is not judged: Kai gives a new example (section 11).
+  - A good sentence that counted is one of the round's words less: the next `GET /v1/review` leaves it out.
+- New optional fields on a `KaiMessage`: `opener?: { "id", "kind" }` (13a) and `sentence?: { "cardId", "word" }` (above). The turn answer's new optional field: `review?` (above).
+- The daily limit of turns is as today: **200 learner messages in 24 hours** (`429 too_many_messages`). Taps on the opener's buttons count as messages.
+
+### 13c. "+ Add to my words"
+- **Every word Kai explains carries its word card** in the Kai tab: in an answer, a fun fact and an opener. It is the `word` field of section 10 (`word`, `translation`, `example`, `exampleTranslation`, `addToLabel`, `added`, `already`). One word card per Kai line.
+- The app shows "+ Add to my words" under it. A tap is `POST /v1/kai/chat/messages/{id}/add-word` (section 10, unchanged): the word goes to "Random words · <month>" and comes in the next round. The answer has `deckLabel` and `already`.
+- A word the learner already has (in any deck, not removed, not Too easy) comes with `already: true` from the start: the app shows "In My words" and no add button.
+
+### 13d. The dot on the Kai tab
+`GET /v1/kai/dot` (send `X-Time-Zone`) → `{ "dot": true, "opener": "new | waiting | null", "notice": false }`
+- `opener: "new"`: today's opener is not made yet (it is made when the tab opens). `"waiting"`: it was shown and is not answered. `null`: answered, or no profile.
+- `notice`: Kai's message after a round waits (section 12b, `GET /v1/kai/notice?flow=2` has a notice).
+- `dot` = `opener` is not null, or `notice` is true. No model call; cheap to call when the app comes to the front and after each round.
+
+### 13e. Counting (A6)
+`POST /v1/kai/events` `{ "name": "tab_opened" }` → `204`. The app sends it each time the Kai tab is opened. Any other name → `400`.
+- The server counts the rest itself: `opener_shown` (the first time a day's opener is given to the app; with its `kind`), `opener_answered` (with its `kind`, and `tapped` or `typed`), `word_added` (add-word on a Kai line; `fromOpener` when it was the opener's line), `deck_made` (a deck Kai offered in the chat is generated).
+- Kept in the table `kai_events` (learner, name, time, details). Nobody reads them in the app. Read them with `npx tsx scripts/kai-events.ts` (counts per day and per name, all learners).
+- Delete account removes them.
+
+### 13f. New lines of the Kai script
+`tabAskWord` ("Which word do you want to add?"), `tabAskDeck` ("What should your deck be about?"), `tabMore` ("Tell me more"), `tabQuiz` ("Quiz me"), and the fixed `new_word` opener: `openerNewWord`, `openerNewWordYes`, `openerNewWordNo`. They are translated once per language like the others.

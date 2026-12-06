@@ -11,6 +11,7 @@ import { UseItSchema } from '../llm/use-it.js';
 import { reviewDay } from '../review/day.js';
 import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, RoundItemSchema, roundOut, RoundSchema } from '../review/shapes.js';
 import type { SpareJobs } from '../review/spare.js';
+import { leftOf } from '../review/round.js';
 import { applySwipe, canSwipe, direction as swipeDirection } from '../review/srs.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
@@ -199,9 +200,20 @@ export function reviewRoutes(deps: Deps) {
         await afterHard();
         return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200);
       }
+      const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
+      // Round 5 (part D): a word card shown again in the open next round is practice. Hard is a Hard; Got it and Too
+      // easy change nothing (the word was judged today already). Never 409 while it waits in the round.
+      const kept = store.practiceState && store.practice ? await store.practiceState(userId, day) : null;
+      if (kept?.next && leftOf(kept.next, kept.practiced, new Set()).some((i) => i.again && i.cardId === id)) {
+        const hard = direction === 'hard';
+        const saved = await store.practice!(userId, day, { cardId: id, checkId: id, type: 'card', result: hard ? 'wrong' : 'right' }, now, hard ? { kind: 'hard', day, at: now, before, after: next } : undefined);
+        if (!(saved && hard)) return c.json({ id, stage: card.stage, known: card.known, hard: card.hard, backInDays: null, again: false }, 200);
+        await afterHard();
+        void deps.planJobs?.keepPrepared(userId).catch(() => {});
+        return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200);
+      }
       const today = await store.today(userId, id, day);
       if (!canSwipe(card, today, end, direction)) return c.json({ error: 'not_due' as const }, 409); // also: today's new words are used up
-      const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
       // Judged again inside the save: a second send of the same swipe at the same moment is refused, not saved twice.
       if (!(await store.saveSwipe(userId, id, { kind: direction, day, at: now, before, after: next }, (t) => canSwipe(card, t, end, direction)))) return c.json({ error: 'not_due' as const }, 409);
       await afterHard();
