@@ -31,15 +31,20 @@ tags:
 - tapOn: "App language, English"
 - tapOn: "Español"
 - extendedWaitUntil:
-    visible: "Perfil"
+    visible: "Idioma de la app, Español"
     timeout: 10000
-- assertVisible: "Idioma de la app, Español"
+# The tabs follow (round 5: they are under the Profile page, reached with the back arrow)
+- tapOn: "Atrás"
+- assertVisible: "Mazos"
+- tapOn: "Perfil"
 - tapOn: "Idioma de la app, Español"
 - tapOn: "English"
 - extendedWaitUntil:
     visible: "App language, English"
     timeout: 10000
-- assertVisible: "Profile"
+- tapOn: "Back"
+- assertVisible: "Decks"
+- tapOn: "Profile"
 # Translations in chat: off for A2, switch it on
 - tapOn: "Translations in chat, Off"
 - extendedWaitUntil:

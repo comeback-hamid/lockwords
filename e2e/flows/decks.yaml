@@ -50,10 +50,10 @@ tags:
 - tapOn: "Close"
 - assertNotVisible:
     id: "card-popup"
-# Swipe a word left to remove it
+# Swipe a word left to remove it (on the row itself: round 5's framed deck picture moved the list down)
 - swipe:
-    start: "300, 330"
-    end: "60, 330"
+    from: "my word 1.*"
+    direction: LEFT
 - tapOn: "Delete my word 1"
 - extendedWaitUntil:
     notVisible: "my word 1, .*"
@@ -87,8 +87,8 @@ tags:
     text: "Meeting and greeting people, .*"
     below: "Your daily routine, .*"
 - swipe:
-    start: "300, 660"
-    end: "60, 660"
+    from: "Cafés and restaurants, .*"
+    direction: LEFT
 - tapOn: "Delete Cafés and restaurants"
 - assertVisible: "Remove this deck?"
 - tapOn: "Remove"

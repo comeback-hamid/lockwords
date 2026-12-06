@@ -1,6 +1,7 @@
-# Kai changes the plan (docs/product.md 7.2 Kai button, contract 10): the Kai button opens the chat with four
-# options; "Change my plan" → "Harder" → Kai works on it → "What changed" card → "Show my plan" closes the chat on the
-# Decks tab. The stand-in Kai speaks Spanish (src/kai/abilities/plan.ts). Local stack with the stand-in AI. Dev build.
+# Kai changes the plan (docs/product.md 7.2, contract 10), in the Kai tab (round 5: the tab opens with the day's
+# opener, not the old four-option menu, so "Change my plan" is typed). "Cambiar mi plan" → "Harder" → Kai works on it
+# → "What changed" card → "Show my plan" opens the Decks tab. The stand-in Kai speaks Spanish
+# (src/kai/abilities/plan.ts). Local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -10,17 +11,14 @@ tags:
     clearKeychain: true
 - startRecording: kai-plan-change
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Decks"
-- tapOn: "Chat with Kai"
-# The opening: short lines and the four options
+- runFlow: ../subflows/kai-tab.yaml
+# Kai's opener first, then the learner asks
 - extendedWaitUntil:
-    visible: "Cambiar mi plan"
+    visible: "Tell me more"
     timeout: 30000
-- assertVisible: "Hacer mi propio mazo"
-- assertVisible: "Añadir una palabra"
-- assertVisible: "Hacer una pregunta"
-- assertVisible: "Close"
-- tapOn: "Cambiar mi plan"
+- tapOn: "Message.*"
+- inputText: "Cambiar mi plan"
+- tapOn: "Send"
 - extendedWaitUntil:
     visible: "Más difícil"
     timeout: 30000
@@ -41,5 +39,5 @@ tags:
 - extendedWaitUntil:
     visible: "Your next [0-9,]+ words"
     timeout: 15000
-- assertVisible: "Chat with Kai"
+- assertNotVisible: "Chat with Kai.*"
 - stopRecording
