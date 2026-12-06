@@ -1,4 +1,4 @@
-# The Profile tab (docs/product.md 7.2 Profile): you, the goal, words a day, the app language switch, the
+# Profile (docs/product.md 7.2 Profile; round 5: a round button on the Kai tab, docs/v2/round-5.md A1): you, the goal, words a day, the app language switch, the
 # translations switch, the widget how-to, no log in row (guest only for now), and "Your memory" with the number of words at each stop.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -10,6 +10,7 @@ tags:
     clearKeychain: true
 - startRecording: profile
 - runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
 - extendedWaitUntil:
     visible: "Maya"
@@ -32,19 +33,20 @@ tags:
 - extendedWaitUntil:
     visible: "Perfil"
     timeout: 10000
-- assertVisible: "Mazos"
 - assertVisible: "Idioma de la app, Español"
 - tapOn: "Idioma de la app, Español"
 - tapOn: "English"
 - extendedWaitUntil:
-    visible: "Decks"
+    visible: "App language, English"
     timeout: 10000
-- assertVisible: "App language, English"
+- assertVisible: "Profile"
 # Translations in chat: off for A2, switch it on
 - tapOn: "Translations in chat, Off"
 - extendedWaitUntil:
     visible: "Translations in chat, On"
     timeout: 10000
+# Sounds and vibration (round 5, part B): one switch, on at the start
+- assertVisible: "Sounds and vibration, On"
 # The widget how-to page
 - tapOn: "Lock screen widget, How to set it up"
 - extendedWaitUntil:
@@ -69,6 +71,7 @@ tags:
 # A restart keeps the changes
 - stopApp
 - launchApp
+- runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
 - extendedWaitUntil:
     visible: "15 WORDS A DAY"

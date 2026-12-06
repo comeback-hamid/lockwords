@@ -25,7 +25,7 @@ tags:
 - assertVisible: "Edit"
 - assertVisible: "Open deck, For you: Words for my interview"
 - assertVisible: "Open deck, Meeting and greeting people"
-- assertVisible: "Chat with Kai"
+- assertNotVisible: "Chat with Kai.*"
 # Every deck row has a picture (round 2, part 2): no empty picture box
 - assertNotVisible:
     id: "deck-picture-empty"
