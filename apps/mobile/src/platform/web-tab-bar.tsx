@@ -8,7 +8,8 @@ import { WEB } from './web-layout';
 const TABS = {
   decks: { label: 'Decks', icon: require('../../assets/tabs/decks.png') },
   review: { label: 'Review', icon: require('../../assets/tabs/review.png') },
-  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png') },
+  kai: { label: 'Kai', icon: require('../../assets/tabs/kai.png') },
+  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png') }, // a tab until round 5
 } as const;
 export type TabName = keyof typeof TABS;
 

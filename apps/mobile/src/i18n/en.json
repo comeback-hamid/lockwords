@@ -18,6 +18,7 @@
   "tabs.decks": "Decks",
   "tabs.review": "Review",
   "tabs.profile": "Profile",
+  "tabs.kai": "Kai",
 
   "decks.band.title": "Your next {goal} words",
   "decks.band.count": "{learned} OF {goal} WORDS",
@@ -31,7 +32,6 @@
   "decks.edit.moveUp": "Move up",
   "decks.edit.moveDown": "Move down",
   "decks.edit.moveFailed": "Could not move the deck.",
-  "decks.kai.open": "Chat with Kai",
   "decks.loading": "Loading your plan…",
   "decks.loadFailed": "Could not load your plan.",
   "decks.empty.title": "Your next 1,000 words",
@@ -241,6 +241,7 @@
   "newWords.olderSpoken": "Loading older messages",
 
   "kai.composer.placeholder": "Ask Kai anything…",
+  "kai.tab.placeholder": "Ask Kai or add a word…",
   "kai.planChange.title": "WHAT CHANGED",
   "kai.planChange.added_one": "1 new deck: {titles}",
   "kai.planChange.added_other": "{count} new decks: {titles}",

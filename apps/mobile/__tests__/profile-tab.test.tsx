@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import type { Memory, ProfileView } from '@/api/client';
-import ProfileScreen from '@/app/(tabs)/profile';
+import ProfileScreen from '@/app/profile';
 import LoginScreen from '@/app/login';
 import WidgetHowToScreen from '@/app/widget-how-to';
 import { api } from '@/auth/boot';

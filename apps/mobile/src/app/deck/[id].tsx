@@ -12,6 +12,8 @@ import { LevelChain } from '@/components/level-chain';
 import { LoadError, Loading } from '@/components/load-state';
 import { useLoad } from '@/components/use-load';
 import { CardBackPopup } from '@/decks/card-back';
+import { pictureFromParams } from '@/decks/picture-params';
+import { DeckPicture } from '@/decks/plan-view';
 import { squareColor } from '@/decks/square';
 import { SwipeRow } from '@/decks/swipe-row';
 import { useT } from '@/i18n';
@@ -29,7 +31,9 @@ export default function DeckScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   // place, of: "DECK 6 OF 40", given by the Decks tab. A deck opened from somewhere else has none.
-  const { id, place, of } = useLocalSearchParams<{ id: string; place?: string; of?: string }>();
+  // kind, picture: the deck's picture on top (round 5, part E), handed over by the Decks tab.
+  const { id, place, of, kind, picture } = useLocalSearchParams<{ id: string; place?: string; of?: string; kind?: 'plan' | 'own' | 'random'; picture?: string }>();
+  const topPicture = pictureFromParams({ kind, picture });
   const load = useCallback(() => api.fetchDeck(id), [id]);
   const { data: deck, failed, retry } = useLoad(load);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set()); // words removed here; a failed call puts the word back in its place
@@ -74,6 +78,7 @@ export default function DeckScreen() {
         ) : (
           <>
             <View style={styles.head}>
+              {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
               <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
                 {shownTitle(deck)}
               </LangText>
@@ -122,6 +127,8 @@ export default function DeckScreen() {
     </View>
   );
 }
+
+const TOP_PICTURE = 100; // Figma D3 (round 5): the same frame as the Decks list, bigger
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },

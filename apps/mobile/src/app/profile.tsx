@@ -25,7 +25,8 @@ const WORDS_A_DAY = [5, 10, 15] as const;
 const CARD_PAD = space[16] + 1;
 type Open = 'words' | 'appLanguage' | null;
 
-// Profile (Figma P1): you, your goal, settings, account and "Your memory". It replaces the Progress tab.
+// Profile (Figma P1): you, your goal, settings, account and "Your memory". Round 5: a page with a back arrow, opened
+// by the round Profile button on the Kai tab (it was a tab before).
 export default function ProfileScreen() {
   const t = useT();
   const router = useRouter();
@@ -105,10 +106,20 @@ export default function ProfileScreen() {
     }
   }
 
+  // Back to the Kai tab. A page opened by a link has nothing behind it.
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/kai'));
+  const topBar = (
+    <View style={styles.topBar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
+        <Icon name="back" size={24} color={colors.text} />
+      </Pressable>
+    </View>
+  );
   if (!profile)
     return (
-      <View style={[styles.root, styles.center, { paddingTop: insets.top, paddingBottom: layout.tabBarClearance }]}>
-        {failed ? <LoadError withKai message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Loading label={t('profile.loading')} />}
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+        {topBar}
+        <View style={[styles.root, styles.center]}>{failed ? <LoadError withKai message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Loading label={t('profile.loading')} />}</View>
       </View>
     );
 
@@ -117,9 +128,10 @@ export default function ProfileScreen() {
   // Each language in its own letters, so the row can be read in either app language.
   const languageName = { native: ownName(profile.nativeLanguage, profile.nativeName), target: ownName(profile.learningLanguage, profile.learningName) };
   return (
-    // The page scrolls under the tab bar, never under the status bar.
+    // The page scrolls under the home bar, never under the status bar.
     <View style={[styles.root, { paddingTop: insets.top }]}>
-    <ScrollView contentContainerStyle={[styles.content, { paddingTop: space[8], paddingBottom: layout.tabBarClearance + space[24] }]}>
+    {topBar}
+    <ScrollView contentContainerStyle={[styles.content, { paddingTop: space[8], paddingBottom: insets.bottom + space[24] }]}>
       <Text accessibilityRole="header" style={[type.title, styles.ink]}>
         {t('tabs.profile')}
       </Text>
@@ -275,6 +287,8 @@ function Total({ n, label, green = false }: { n: number; label: string; green?: 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   center: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: layout.sideMargin },
+  topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
+  back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: layout.sideMargin, gap: space[16] },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
