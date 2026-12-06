@@ -25,6 +25,9 @@ import { PlanChangeCard } from '@/new-words/plan-change-card';
 import { useDeckPictures } from '@/new-words/pictures';
 import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET_MS, REVIEW_DELAY_MS, SLEEP_MS, TOO_MANY, TOP_PX, typingMs, withDeckStatus, withLine, withOlder, type Line } from '@/new-words/chat';
 import { showReviewDot, useReviewDot } from '@/review/dot';
+import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
+import { ProfileButton } from '@/kai-tab/profile-button';
+import { NoticeLine } from '@/kai-tab/notice-line';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Kai's lines that still wait behind a typing bubble, and what comes after the last one.
@@ -37,8 +40,8 @@ let localId = 0;
 const LOCAL = 'local-'; // a line the app made itself; the server does not know its id
 const local = (from: Line['from'], text: string, tapped = false): Line => ({ id: `${LOCAL}${localId++}`, from, text, translation: null, tapped });
 
-// The Kai chat (V2: Figma K1). It opens full screen from the round Kai button on the Decks tab and closes with the X.
-// The chat itself is the V1 New words chat (Figma N1, N1b, N8): one ongoing chat, Kai's lines come from the server.
+// The Kai tab (round 5, Figma KT1 to KT4): one long chat with Kai that keeps its history. Profile is the round button
+// at the top right. The chat itself is the V1 New words chat (Figma N1, N1b, N8): Kai's lines come from the server.
 // V2 (stream H): it opens with four options (K1), every option shows in one language only, and Kai can change the
 // plan (K5): the chat waits for the change, then Kai says what changed with a card and "Show my plan".
 export default function KaiChatScreen() {
@@ -46,6 +49,8 @@ export default function KaiChatScreen() {
   const router = useRouter();
   const me = useMe();
   const reviewDot = useReviewDot();
+  // Kai's message after a round (round 4) waits: a line on top of the chat opens it.
+  const notice = useKaiNotice();
   const [load, setLoad] = useState<'loading' | 'error' | 'ready'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
@@ -231,6 +236,7 @@ export default function KaiChatScreen() {
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
+      void loadKaiNotice();
       if (ready) void open();
       const stop = ready ? sendPendingAsk() : undefined;
       return () => {
@@ -420,14 +426,13 @@ export default function KaiChatScreen() {
     translation.toggle();
   }
 
-  // Back to the Decks tab. A chat opened by a link has nothing behind it.
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/decks'));
+  // "Show my plan": the Decks tab, which reads the plan again.
+  const showPlan = () => router.navigate('/(tabs)/decks');
   // The options on screen: Kai's own, or the four of the menu. One line each, by the translation switch.
   const offered = options.length ? options : menuOn ? menu : [];
   function pick(label: string) {
     const choice = offered.find((c) => optionLabel(c, translation.on) === label);
-    // "Show my plan": the chat closes and the Decks tab, which reads the plan again, shows.
-    if (choice?.action === 'show_plan') return close();
+    if (choice?.action === 'show_plan') return showPlan();
     void send(label, true);
   }
   const header = (
@@ -436,9 +441,9 @@ export default function KaiChatScreen() {
       playKey={celebrate}
       progress={making ? madeWords / making.wordCount : undefined}
       compact
-      icon="close"
-      onBack={close}
-      right={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}
+      back={false}
+      left={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}
+      right={<ProfileButton onPress={() => router.push('/profile')} />}
     />
   );
 
@@ -482,6 +487,7 @@ export default function KaiChatScreen() {
     <KeyboardAvoidingView style={styles.root} behavior={avoidKeyboard()}>
       {header}
       {devId}
+      {notice ? <NoticeLine onShow={() => router.push('/review/kai-notice')} /> : null}
       <View style={styles.scroll}>
       <ScrollView
         ref={scroll}
@@ -532,7 +538,7 @@ export default function KaiChatScreen() {
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
-        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.composer.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
+        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.tab.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -545,7 +551,8 @@ const styles = StyleSheet.create({
   messages: { paddingHorizontal: layout.sideMargin, paddingVertical: space[16], gap: space[8] },
   older: { position: 'absolute', top: space[8], left: 0, right: 0, alignItems: 'center' },
   olderText: { color: colors.muted, backgroundColor: colors.canvas, paddingHorizontal: space[12], paddingVertical: space[4], borderRadius: radius.pill, overflow: 'hidden' },
-  composer: { paddingBottom: space[24] },
+  // The iOS tab bar floats over the screen: the text box sits above it. With the keyboard up the bar is behind it.
+  composer: { paddingBottom: layout.tabBarClearance + space[8] },
   composerTyping: { paddingBottom: space[12] },
   dev: { color: colors.subtle, textAlign: 'center', paddingTop: space[4] },
 });

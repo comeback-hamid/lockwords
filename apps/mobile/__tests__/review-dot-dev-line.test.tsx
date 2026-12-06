@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react-native';
 
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { clearReviewDot, showReviewDot } from '@/review/dot';
 

@@ -4,7 +4,7 @@ import { AppState, Dimensions } from 'react-native';
 
 import { createApi, type ChatDeck, type Deck, type KaiChat, type KaiMessage, type KaiTurn } from '@/api/client';
 import TabsLayout from '@/app/(tabs)/_layout';
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { DeckCard } from '@/components/chat/deck-card';

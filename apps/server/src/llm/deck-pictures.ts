@@ -31,9 +31,11 @@ export function sheetSizes(n: number, max = MAX_PER_SHEET): number[] {
   return Array.from({ length: sheets }, (_, i) => Math.floor(n / sheets) + (i < n % sheets ? 1 : 0));
 }
 
-// docs/design/ILLUSTRATION-STYLE.md, word for word (a test compares them).
+// docs/design/ILLUSTRATION-STYLE.md, word for word (a test compares them). "Fresh accents" since Hamid chose it on
+// 2026-12-05 (before: black, gray and one GitHub green), to make the pictures more colourful and still minimal.
+export const PICTURE_BACKGROUND = '#fbf7ee';
 export const ILLUSTRATION_STYLE =
-  'Minimal flat line illustration in a clean doodle style. Uniform near-black outlines (#1f2328), medium even weight, rounded line ends, smooth and steady hand-drawn lines; simple closed shapes. Flat fills only: no shading, no gradients, no texture, no shadows. Palette limited to near-black, white and light gray (#e6e9ec, #d1d9e0) on an off-white background (#f6f8fa), plus one green accent in #1f883d / #2da44e / #4ac26b with a very light green (#aceebb) for soft highlights. Green is used sparingly: one key object and 3–5 short dash strokes radiating around it. Simple cartoon people: solid flat black hair, small dot eyes, short eyebrow lines, simple expressive mouths, clothes in flat light gray or white with black outline. Speech bubbles and props drawn with the same outline weight. Generous white space, uncluttered, centered composition. Avoid: photorealism, 3D, gradients, shading, textures, watercolor, extra colors, busy backgrounds, thick cartoon outlines, anime.';
+  'Minimal flat illustration in a clean doodle style, "fresh accents": mostly white, with a few small bright colours. Uniform near-black outlines (#1f2328), medium even weight, rounded line ends, smooth and steady hand-drawn lines; simple closed shapes. Flat fills only: no shading, no gradients, no texture, no shadows. Warm off-white background (#fbf7ee). Most fills are white and light warm gray (#ebe7df); a few bright accents go on the key parts only: fresh green (#2f9e44), sunny yellow (#ffc629), coral (#ff6b5b) and sky blue (#5ab9ee). 3–5 short yellow and green dash strokes radiate around the key object. Simple cartoon people: small dot eyes, short eyebrow lines, simple expressive mouths, hair in flat dark brown or black, tops in coral or sky blue. Speech bubbles and props drawn with the same outline weight. Generous white space, uncluttered, centered composition. Cheerful, but still mostly white. Avoid: photorealism, 3D, gradients, shading, textures, watercolor, dark or muddy colors, big areas of strong color, busy backgrounds, thick cartoon outlines, anime.';
 
 // Who is in a picture (round 3 part I, Hamid 2026-12-05: "use fewer humans, so the deck and card pictures look
 // different from each other"). People only when the item is about people; everything else without them.
@@ -46,21 +48,21 @@ const subject = (i: PictureItem) => (i.pictureHint?.trim() || `${i.word} (${i.tr
 export function sheetPrompt(items: PictureItem[], grid: Grid): string {
   const empty = grid.cols * grid.rows - items.length;
   return [
-    `A sheet of ${items.length} separate small pictures laid out as an exact grid of ${grid.cols} columns and ${grid.rows} rows on one plain off-white (#f6f8fa) background.`,
+    `A sheet of ${items.length} separate small pictures laid out as an exact grid of ${grid.cols} columns and ${grid.rows} rows on one plain warm off-white (${PICTURE_BACKGROUND}) background.`,
     'Every cell has the same size. Each picture is small and simple: it sits in the middle of its own cell and fills about two thirds of it, so there is a wide empty band between neighbours. No picture touches or crosses into another cell.',
     'No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.',
     `Fill the cells left to right, top to bottom, in this order: ${items.map((item, n) => `${n + 1}. ${subject(item)}`).join(' ')}`,
     ...(empty > 0 ? [`The last ${empty} cell${empty > 1 ? 's' : ''} stay empty.`] : []),
-    `Each picture shows the meaning of its item so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
+    `Each picture shows the meaning of its item so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 
 export function singlePrompt(item: PictureItem): string {
   return [
-    `One small, simple picture on a plain off-white (#f6f8fa) background: ${subject(item)}.`,
+    `One small, simple picture on a plain warm off-white (${PICTURE_BACKGROUND}) background: ${subject(item)}.`,
     'The picture sits in the middle and fills about two thirds of the image, with a wide empty band around it.',
     'No borders, no frames, no numbers, no letters, no words anywhere.',
-    `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: only near-black, white, light gray and green. No red, orange, yellow, blue or brown. Style: ${ILLUSTRATION_STYLE}`,
+    `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 
@@ -106,7 +108,7 @@ export function fixtureSheetMaker(delayMs: number | (() => number) = 0): SheetMa
       const size = isSingle(items, grid) ? { width: SINGLE_SIZE, height: SINGLE_SIZE } : SHEET;
       const w = size.width / grid.cols, h = size.height / grid.rows;
       const cells = items.map((_, i) => SHAPES[i % SHAPES.length]!((i % grid.cols) * w + w / 2, Math.floor(i / grid.cols) * h + h / 2, Math.min(w, h) / 4)).join('');
-      return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}"><rect width="100%" height="100%" fill="#f6f8fa"/>${cells}</svg>`)).png().toBuffer();
+      return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}"><rect width="100%" height="100%" fill="${PICTURE_BACKGROUND}"/>${cells}</svg>`)).png().toBuffer();
     },
   };
 }
