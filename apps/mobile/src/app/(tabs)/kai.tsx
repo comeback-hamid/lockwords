@@ -209,6 +209,9 @@ export default function KaiChatScreen() {
     if (!quiet.current) return;
     // "+ New deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
     if (takeKaiStart() === 'deck') return ask('deck');
+    // Kai asked a question of the add row ("+ Add a word", "+ Make your own deck") and waits for the answer: the
+    // opening or the day's opener would come in under it (found on Android, 2026-12-06).
+    if (asked.current) return;
     quiet.current = false;
     // First a plan change that was left half way: still running, or over while the learner was away.
     const change = pendingChange(shown.current, toldChanges.current);

@@ -196,6 +196,33 @@ describe('the add row (Figma KT3, KT4)', () => {
     expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
     expect(takeKaiStart()).toBeNull(); // taken once, not again on the next visit
   });
+
+  // Found on Android (2026-12-06): Kai's normal opening came in under "What should your deck be about?" a few seconds
+  // later, when the tab got focus again. A question of the add row waits for its answer: nothing comes in before it.
+  test('"+ New deck": the question stays the newest line when the tab gets focus again', async () => {
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('¡Hola! ¿Qué hacemos hoy?')]));
+    mockApi.fetchKaiOpener.mockResolvedValue({ opener: null, messages: [kai('Did you hear a new word today?')], removed: [] } as never);
+    startKaiDeck();
+    await tabOpens();
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+    for (const effect of [...mockFocus]) await act(async () => void effect());
+    await settle(5000);
+    await settle(5000);
+    expect(screen.queryByText('¡Hola! ¿Qué hacemos hoy?')).toBeNull();
+    expect(screen.queryByText('Did you hear a new word today?')).toBeNull();
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+  });
+
+  test('"+ Add a word": the question stays the newest line when the tab gets focus again', async () => {
+    await tabOpens();
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('¡Hola! ¿Qué hacemos hoy?')]));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
+    for (const effect of [...mockFocus]) await act(async () => void effect());
+    await settle(5000);
+    await settle(5000);
+    expect(screen.queryByText('¡Hola! ¿Qué hacemos hoy?')).toBeNull();
+    expect(screen.getByText('Which word do you want to add?')).toBeOnTheScreen();
+  });
 });
 
 describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
