@@ -1,5 +1,5 @@
-# Android twin of profile.yaml (e2e/README.md, "Android"). One difference:
-# Android phones have no lock screen widgets, so the widget texts say "home screen" there (PR #134, 2026-12-03).
+# Android twin of profile.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
+# Android phones have no lock screen widgets, so the widget texts say "home screen" there (PR #134).
 # The Profile tab (docs/product.md 7.2 Profile): you, the goal, words a day, the app language switch, the
 # translations switch, the widget how-to, no log in row (guest only for now), and "Your memory" with the number of words at each stop.
 # Needs the local stack with the stand-in AI. Dev build.

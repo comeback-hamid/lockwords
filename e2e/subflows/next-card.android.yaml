@@ -1,0 +1,20 @@
+# Android twin of next-card.yaml (e2e/README.md, "Android"). One difference: on Android Maestro still lists a quick check that
+# lies under a word card (TalkBack skips it), so "QUICK CHECK" is seen while a word is on top and there is no Skip to
+# tap. Only the check on top has its Skip line: look for that (as #152).
+# Round 2 mixes practice quick checks into a round after Continue. Skip every practice check until the word card
+# ${WORD} is on top.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 15
+    while:
+      notVisible: ${WORD}
+    commands:
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: ${WORD}

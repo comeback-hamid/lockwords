@@ -1,0 +1,16 @@
+# Round 4: tap the round card to go on. The first time a day, the widget setup card waits on the empty stack: close it,
+# and the next round starts. (Kai's message between rounds is left to the caller.)
+appId: com.dailydoses.lockwords
+---
+- tapOn:
+    id: "round-card"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
+    commands:
+      - tapOn: "Close"
+      - waitForAnimationToEnd:
+          timeout: 2000

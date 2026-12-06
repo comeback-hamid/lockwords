@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 import { Platform, StyleSheet } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -45,20 +46,21 @@ beforeEach(() => {
 });
 afterEach(() => setRightAnswerMs(usualRightMs));
 
-describe('D: "N words left" counts every item', () => {
+describe('D (round 4): only the bar shows how far the round is; it counts every item', () => {
   test('words, quick checks and practice checks each count as one; one item on screen = one fewer', async () => {
     setRound([asCheck(1, true), asCard(2), asCheck(2), asCard(3), asCheck(3, true)]);
     await render(<RoundScreen />);
-    expect(screen.getByText('5 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(5);
     await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
-    await waitFor(() => expect(screen.getByText('4 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(4));
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(3));
   });
-  test('the last item reads "1 word left"', async () => {
+  test('the last item: one left on the bar, and no "N words left" text', async () => {
     setRound([asCheck(1, true)]);
     await render(<RoundScreen />);
-    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(1);
+    expect(screen.queryByText(/left/)).toBeNull();
   });
 });
 

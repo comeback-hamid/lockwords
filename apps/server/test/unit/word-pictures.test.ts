@@ -15,8 +15,10 @@ test('the single picture prompt: the word with its meaning, no text in the pictu
   const p = singlePrompt(word);
   expect(p).toContain('para llevar (to go (takeaway))');
   expect(p).toContain('No borders, no frames, no numbers, no letters, no words anywhere.');
-  expect(p).toContain('Colours: only near-black, white, light gray and green.');
+  expect(p).toContain('Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue.');
   expect(p).toContain(ILLUSTRATION_STYLE);
+  expect(p).toContain('plain warm off-white (#fbf7ee) background');
+  expect(p).not.toContain('No red, orange, yellow, blue or brown');
   expect(p).not.toContain('grid');
   expect(singlePrompt({ ...word, pictureHint: 'a paper bag with food' })).toContain('a paper bag with food'); // a picture idea wins
 });
@@ -109,11 +111,11 @@ test('the image model fails fast once → one more try; fails again → false, n
   expect(await drawWordPictures({ pictures: broken, sheetMaker: fixtureSheetMaker() }, 'deck', 'a')).toBe(false);
 });
 
-test('older words (no card named): every word of the deck with no picture, on ONE sheet; one word alone gets a single image', async () => {
+test('older words (no card named): every word of the deck with no picture, in sheets of at most 4; one word alone gets a single image', async () => {
   const m = memory(['a', 'b', 'c', 'd', 'e']);
   const { maker, grids } = countingMaker();
   expect(await drawWordPictures({ pictures: m.store, sheetMaker: maker }, 'deck')).toBe(true);
-  expect(grids).toEqual([gridFor(5)]);
+  expect(grids).toEqual([gridFor(3), gridFor(2)]); // five words: two sheets, 2 × 2 each
   expect(m.saved.size).toBe(5);
 
   const one = memory(['a']);

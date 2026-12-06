@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -91,7 +92,7 @@ describe('the round screen', () => {
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(ids()).toContain('check:k1'));
-    expect(screen.getByText('5 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(5);
     for (const word of ['w2', 'w3', 'w4']) {
       await waitFor(() => expect(screen.getByText(word)).toBeOnTheScreen());
       await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));

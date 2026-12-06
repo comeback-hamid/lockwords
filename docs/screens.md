@@ -32,6 +32,7 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | D2 | Edit mode: drag handles, one row slid left to show Delete | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-627) |
 | D3 / D3b | A prepared deck · a tapped word. **Round 2:** the review card's back side, same size and ratio, no "Make a sentence" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=132-1077) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4020-633) |
 | D4 | A deck that is not prepared yet | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-944) |
+| KT1–KT4 / D1 / D3 / TB | **Round 5:** the Kai tab (Profile button, add row, word and deck cards) · Decks with framed pictures and "+ New deck", no Kai button · deck page picture · tab bar Decks · Review · Kai with the dot | page "Kai tab · round 5 (2026-12-05)": [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4057-2217) |
 | K1 / K5 | Kai chat from the Kai button · Change my plan | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2190-1765) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4012-1062) |
 | K6a / K6b / K7 | **Round 2:** Kai's notice. Step 1: "easy for you?" with two options · answered (Kai watches 20 more words) · step 2: the plan changed, "What changed" and "Show my plan" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1422) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1499) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4028-1576) |
 | K2–K4 | Own deck, single word, a normal day (V1 look, unchanged) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=247-1433) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=247-1558) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=2053-868) |
@@ -48,6 +49,13 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | PR3 | Quick check: any swipe skips it | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4010-1400) |
 | PR4 | **Round 2:** practice in a next round: a quick check for a word of the round before (same look; right changes nothing, wrong counts as Hard) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4027-1162) |
 | A9 | **Round 2:** All cards done: "Continue" (it replaces "Learn 5 more words"), "You finished this round. Continue to practice these words and learn 5 new ones.", and Kai's row "Kai has something to say" when Kai has a notice | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=62-1506) |
+| RC1 | **Round 4:** the round card at the end of every round: counts, streak line, "SWIPE TO CONTINUE", confetti | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-1890) |
+| RC2 | **Round 4:** big celebration: first round card of the day with a streak milestone (the number big) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2021) |
+| RC3 | **Round 4:** "That's all the new words for today. Now we practice." | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2198) |
+| RC4a / RC4b | **Round 4:** nothing more today: "Come back soon" · "All done for today" (no swipe) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2330) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2456) |
+| KM1 | **Round 4:** Kai's message on the empty stack between rounds: "Kai has a message for you", "Show message" | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2582) |
+| KM2 / KM3 | **Round 4:** Kai's message chat with the text box and the mic: step 1 tells (OK 👍) · step 2 asks (Yes / No) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2734) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2794) |
+| — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Profile
 

@@ -22,11 +22,15 @@ export const asItems = (list: readonly (ReviewCard | RoundItem)[]): RoundItem[] 
 // Kai's notice (round 2, part 7; docs/v2/round-2.md): Kai saw that the new words are too easy or too hard.
 // Step 1: Kai asks, with two options. Step 2: Kai changed the plan and shows the "What changed" card.
 export type NoticeLine = { text: string; translation?: string };
-export type NoticeOption = { key: 'yes' | 'no'; text: string; translation?: string };
+// Round 4 (flow 2, docs/v2/contract.md 12b): `ok` is the one option of a `tell` message.
+export type NoticeOption = { key: 'ok' | 'yes' | 'no'; text: string; translation?: string };
 // Step 2 also brings `planChanged` (the same shape as in the Kai chat: the "What changed" card is drawn from it) and
 // `changedTranslations` (the `changed` lines in the learner's own language).
+// `part` (round 4, flow 2): 'tell' (Kai only tells), 'ask' (Kai asks), 'changed' (the plan changed after a yes).
+// Left out by a server from before round 4: then step 1 asks and step 2 is the change (round 2).
 export type KaiNotice = {
   id: string;
+  part?: 'tell' | 'ask' | 'changed';
   kind: 'easy' | 'hard';
   step: 1 | 2;
   lines: NoticeLine[];

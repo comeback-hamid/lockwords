@@ -1,0 +1,310 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+
+import { createApp } from '../../src/app.js';
+import { createCardsStore } from '../../src/db/cards.js';
+import { createDb } from '../../src/db/client.js';
+import { createDecksStore } from '../../src/db/decks.js';
+import { createPicturesStore } from '../../src/db/pictures.js';
+import { createKaiStore } from '../../src/db/kai.js';
+import { createLearnerPlanStore } from '../../src/db/plan.js';
+import { createProfilesStore } from '../../src/db/profiles.js';
+import { createUsersStore } from '../../src/db/users.js';
+import { createWidgetStore } from '../../src/db/widget.js';
+import { inlineWordPictureJobs } from '../../src/decks/word-pictures.js';
+import { loadEnv } from '../../src/env.js';
+import { createRandomWordsStore } from '../../src/decks/random-words.js';
+import { createKaiTab } from '../../src/kai/tab.js';
+import { createKaiTabStore } from '../../src/kai/tab-store.js';
+import { scriptReader } from '../../src/kai/script.js';
+import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureDeckMaker, fixtureUseItJudge } from '../../src/llm/fixture.js';
+import { fixtureKaiChat, type KaiChat, type KaiContext } from '../../src/llm/kai-chat.js';
+import { fixtureOpenerWriter, type OpenerInput, type OpenerWriter } from '../../src/llm/kai-opener.js';
+import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
+import { fixturePlanTailor } from '../../src/llm/tailor-plan.js';
+import { fixtureContentMaker } from '../../src/plan/card-content.js';
+import { inlinePlanJobs, type PlanDeps } from '../../src/plan/jobs.js';
+import { readTemplates } from '../../src/plan/template.js';
+import { inlineSpareJobs } from '../../src/review/spare.js';
+import { makeTemplate } from '../fixtures/plan.js';
+import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
+
+// The Kai tab on the real database (docs/v2/round-5.md A, docs/v2/contract.md 13): the daily opener, the dot, turns
+// with `tab: true`, a sentence that counts as a review, and the counting.
+const env = loadEnv({ ...process.env, NODE_ENV: 'test' });
+const { db, pool } = createDb(env.DATABASE_URL);
+const dir = mkdtempSync(`${tmpdir()}/lw-kai-tab-`);
+writeFileSync(`${dir}/en-a2-b1.json`, JSON.stringify(makeTemplate('en-a2-b1', 6, 20)));
+
+const plan = createLearnerPlanStore(db);
+const pictures = createPicturesStore(db);
+const cards = createCardsStore(db);
+const sheetMaker = fixtureSheetMaker();
+const deps: PlanDeps = { plan, pictures, sheetMaker, templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker, tailor: fixturePlanTailor, contentMaker: fixtureContentMaker };
+const wordPictures = inlineWordPictureJobs({ pictures, sheetMaker });
+const inlineSpares = inlineSpareJobs({ plan, cards, contentMaker: fixtureContentMaker, checkMaker: fixtureQuickCheckMaker, wordPictures });
+// The spare's card, then its picture.
+const spareJobs = { ...inlineSpares, idle: async () => (await inlineSpares.idle!(), wordPictures.idle!()) };
+
+const DAY = 86_400_000;
+const START = new Date('2026-12-02T10:00:00Z');
+let now = START;
+type Call = (path: string, method?: string, body?: unknown) => Promise<Response>;
+let signIn: (sub: string) => Promise<Call>;
+
+const kai = createKaiStore(db);
+let written: OpenerInput[] = [];
+let writer: OpenerWriter = fixtureOpenerWriter;
+let seen: KaiContext[] = [];
+let kaiChat: KaiChat = fixtureKaiChat;
+
+beforeAll(async () => {
+  const t = await makeTestKeys();
+  const kaiTab = createKaiTab({ store: createKaiTabStore(db), writer: { write: (i) => (written.push(i), writer.write(i)) }, script: scriptReader({}), cards, useItJudge: fixtureUseItJudge });
+  const app = createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs: inlinePlanJobs(deps), spareJobs, widget: createWidgetStore(db), reviewNow: () => now, kai, kaiChat: { answer: (c) => (seen.push(c), kaiChat.answer(c)) }, kaiNow: () => now, randomWords: createRandomWordsStore(db), kaiTab, deckMaker: fixtureDeckMaker });
+  signIn = async (sub) => {
+    const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json', 'X-Time-Zone': 'UTC' };
+    return async (path, method = 'GET', body) => app.request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  };
+}, 30_000);
+beforeEach(() => {
+  now = START;
+  written = [];
+  seen = [];
+  writer = fixtureOpenerWriter;
+  kaiChat = fixtureKaiChat;
+});
+afterAll(() => pool.end());
+
+type Card = { id: string; deckId: string; word: string; stage: number };
+type Item = { kind: 'card' | 'check'; card: Card; check?: { id: string; answer: number } };
+type Round = { items: Item[] };
+type Plan = { decks: { id: string }[] };
+type Choice = { text: string; translation: string | null; action: string | null };
+type Message = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; word?: { word: string; already: boolean; added: boolean }; opener?: { id: string; kind: string }; sentence?: { cardId: string; word: string } };
+type Opener = { opener: { id: string; kind: string; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: Message[]; removed: string[] };
+type Chat = { messages: Message[]; choices: Choice[] };
+type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
+const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
+const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
+const tick = () => (now = new Date(now.getTime() + 1000));
+
+// A learner with a fresh plan who did their first round: 5 new words, all Got it, the 2 checks right.
+async function learner(opts: { profile?: boolean } = {}) {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub);
+  if (opts.profile === false) return { sub, me, words: [] as Card[] };
+  expect((await me('/v1/profile', 'PUT', { ...profile, wordsPerDay: 5 })).status).toBe(200);
+  expect((await me('/v1/profile/chat', 'PUT', { name: 'Maya' })).status).toBe(200);
+  expect((await me('/v1/plan', 'POST')).status).toBe(202);
+  expect((await json<Plan>(me('/v1/plan'))).decks.length).toBeGreaterThan(0);
+  const first = await json<Round>(me('/v1/review'));
+  for (const i of first.items) {
+    tick();
+    if (i.kind === 'check') expect((await me(`/v1/checks/${i.check!.id}/answer`, 'POST', { choice: i.check!.answer })).status).toBe(200);
+    else expect((await me(`/v1/cards/${i.card.id}/swipe`, 'POST', { direction: 'got_it' })).status).toBe(200);
+  }
+  return { sub, me, words: first.items.filter((i) => i.kind === 'card').map((i) => i.card) };
+}
+const opener = (me: Call) => (tick(), json<Opener>(me('/v1/kai/opener', 'POST')));
+const turn = (me: Call, body: object) => (tick(), json<Turn>(me('/v1/kai/chat/turns', 'POST', body)));
+const events = async (sub: string) => (await db.execute(sql`select name, details from kai_events where user_id = ${sub} order by created_at, id`)).rows as { name: string; details: Record<string, unknown> }[];
+const nextDay = (days = 1) => (now = new Date(now.getTime() + days * DAY));
+
+test('one opener a day, made once with the fast model; an unanswered one is replaced the next day; an answered one stays', async () => {
+  const l = await learner();
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'new', notice: false });
+  const a = await opener(l.me);
+  expect(a.opener).toMatchObject({ kind: 'fun_fact', day: '2026-12-02', answered: false });
+  expect(a.opener!.cardId).toBeDefined();
+  expect(l.words.map((w) => w.word)).toContain(a.opener!.word);
+  expect(a.removed).toEqual([]);
+  expect(a.messages.length).toBeGreaterThanOrEqual(1);
+  const last = a.messages.at(-1)!;
+  expect(last).toMatchObject({ from: 'kai', opener: { id: a.opener!.id, kind: 'fun_fact' } });
+  // The word is the learner's own: "In My words", no add button.
+  expect(last.word).toMatchObject({ word: a.opener!.word, already: true });
+  const chat = await json<Chat>(l.me('/v1/kai/chat'));
+  expect(chat.messages.map((m) => m.id)).toEqual(a.messages.map((m) => m.id));
+  expect(chat.choices.length).toBeGreaterThanOrEqual(2);
+  expect(chat.choices.length).toBeLessThanOrEqual(3);
+  expect(written).toHaveLength(1);
+  // Again the same day: the same opener, no model call.
+  const again = await opener(l.me);
+  expect(again.opener!.id).toBe(a.opener!.id);
+  expect(again.messages.map((m) => m.id)).toEqual(a.messages.map((m) => m.id));
+  expect(written).toHaveLength(1);
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'waiting', notice: false });
+
+  // The next day: not answered, so it is replaced. Its lines leave the chat for good.
+  nextDay();
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'new', notice: false });
+  const b = await opener(l.me);
+  expect(b.opener).toMatchObject({ kind: 'quiz', day: '2026-12-03', answered: false });
+  expect(b.removed.sort()).toEqual(a.messages.map((m) => m.id).sort());
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).messages.map((m) => m.id)).toEqual(b.messages.map((m) => m.id));
+  // A quiz has 3 meaning buttons; the right one is the word's meaning.
+  const quiz = await json<Chat>(l.me('/v1/kai/chat'));
+  expect(quiz.choices).toHaveLength(3);
+  const right = l.words.find((w) => w.word === b.opener!.word)!;
+  const meaning = (await db.execute(sql`select translation from cards where id = ${right.id}`)).rows[0]!.translation as string;
+  expect(quiz.choices.map((c) => c.text)).toContain(meaning);
+
+  // Answer it with a tap: answered, and Kai is told what it asked.
+  seen = [];
+  const t = await turn(l.me, { text: meaning, tab: true });
+  expect(t.userMessage!.text).toBe(meaning);
+  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'quiz', word: b.opener!.word, answer: meaning } });
+  expect((await opener(l.me)).opener).toMatchObject({ id: b.opener!.id, answered: true });
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: null, notice: false });
+
+  // The next day: the answered quiz stays in the history.
+  nextDay();
+  const c = await opener(l.me);
+  expect(c.removed).toEqual([]);
+  expect(c.opener!.kind).not.toBe('quiz');
+  const ids = (await json<Chat>(l.me('/v1/kai/chat'))).messages.map((m) => m.id);
+  for (const m of b.messages) expect(ids).toContain(m.id);
+  expect(written).toHaveLength(3);
+
+  // Counted: shown (once per opener) and answered.
+  const names = (await events(l.sub)).map((e) => e.name);
+  expect(names.filter((n) => n === 'opener_shown')).toHaveLength(3);
+  expect((await events(l.sub)).find((e) => e.name === 'opener_answered')).toMatchObject({ details: { kind: 'quiz', how: 'tapped' } });
+}, 90_000);
+
+test('praise uses the server numbers; a line with other numbers is not used; the model failing gives the new-word opener', async () => {
+  const l = await learner();
+  // Kinds turn: fun fact, quiz, praise. Answer each so the next day has a new one.
+  await opener(l.me);
+  nextDay();
+  await opener(l.me);
+  nextDay();
+  writer = { write: async (i) => ({ lines: [{ text: `You learned **${(i.praise?.learned ?? 0) + 1}** words!`, translation: 'x' }], choices: [{ text: 'Thanks!', translation: 'Gracias' }, { text: 'More', translation: 'Más' }] }) };
+  const p = await opener(l.me);
+  expect(p.opener!.kind).toBe('praise');
+  expect(written.at(-1)!.praise).toMatchObject({ learned: 5 });
+  // The model's number was wrong: the fixed line with the server's numbers.
+  expect(p.messages.map((m) => m.text).join(' ')).toContain('**5**');
+  expect(p.messages.map((m) => m.text).join(' ')).not.toContain('**6**');
+  nextDay();
+  writer = { write: async () => Promise.reject(new Error('down')) };
+  const f = await opener(l.me);
+  expect(f.opener).toMatchObject({ kind: 'new_word' });
+  expect(f.opener).not.toHaveProperty('cardId');
+  expect(f.messages.at(-1)!.text).toBe('Did you hear a new word today? Tell me and I’ll **add** it ✏️');
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Yes, one word', 'Not today']);
+}, 90_000);
+
+test('no profile: no opener, no dot; the events route takes tab_opened only', async () => {
+  const l = await learner({ profile: false });
+  expect(await opener(l.me)).toEqual({ opener: null, messages: [], removed: [] });
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: null, notice: false });
+  const k = await learner();
+  expect((await k.me('/v1/kai/events', 'POST', { name: 'tab_opened' })).status).toBe(204);
+  expect((await k.me('/v1/kai/events', 'POST', { name: 'opener_shown' })).status).toBe(400);
+  expect((await events(k.sub)).map((e) => e.name)).toEqual(['tab_opened']);
+}, 60_000);
+
+test('a tab turn always ends with something to answer; without tab the turn is as before', async () => {
+  const l = await learner();
+  // The stand-in says "How interesting! Tell me more." with one option: not a question, fewer than 2 options.
+  const plain = await turn(l.me, { text: 'I like music' });
+  expect(plain.choices.map((c) => c.text)).toEqual(['Vamos a practicar']);
+  const tab = await turn(l.me, { text: 'I like music', tab: true });
+  expect(tab.choices.map((c) => c.text)).toEqual(['Vamos a practicar', 'Tell me more']);
+  // A question at the end is enough.
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Do you play an **instrument**? 🎸', translation: '¿Tocas un instrumento?' }] }) };
+  expect((await turn(l.me, { text: 'Yes', tab: true })).choices).toEqual([]);
+  // No options and no question: two fixed ones.
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Nice! 🎵', translation: '¡Bien!' }] }) };
+  expect((await turn(l.me, { text: 'Guitar', tab: true })).choices.map((c) => c.text)).toEqual(['Tell me more', 'Quiz me']);
+}, 60_000);
+
+test('"+ Add a word": Kai\'s question is saved before the answer; a word card on an owned word says already; adding a word is counted', async () => {
+  const l = await learner();
+  const t = await turn(l.me, { text: 'How do I say para llevar', tab: true, asked: 'add_word' });
+  expect(t.userMessage!.text).toBe('How do I say para llevar');
+  const chat = await json<Chat>(l.me('/v1/kai/chat'));
+  const at = chat.messages.findIndex((m) => m.id === t.userMessage!.id);
+  expect(chat.messages[at - 1]).toMatchObject({ from: 'kai', text: 'Which word do you want to add? ✏️' });
+  expect(seen.at(-1)!.tab).toMatchObject({ asked: 'add_word' });
+  // The stand-in's card: a new word, can be added.
+  const card = t.messages.find((m) => m.word)!;
+  expect(card.word).toMatchObject({ word: 'para llevar', already: false, added: false });
+  expect((await l.me(`/v1/kai/chat/messages/${card.id}/add-word`, 'POST')).status).toBe(200);
+  expect((await events(l.sub)).find((e) => e.name === 'word_added')).toMatchObject({ details: { fromOpener: false } });
+  // A word the learner has: already from the start.
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => ({ lines: [{ text: `**${own}** means this 🙂`, translation: 'x' }], word: { word: own, translation: 'x', example: `I **${own}**.`, exampleTranslation: 'x' }, options: ['OK', 'Quiz me'] }) };
+  const mine = await turn(l.me, { text: `What does ${own} mean?`, tab: true });
+  expect(mine.messages.at(-1)!.word).toMatchObject({ word: own, already: true, added: false });
+  // "+ Make your own deck" saves its own question; "Generate" on the deck Kai offers is counted.
+  kaiChat = { answer: async () => ({ lines: [{ text: 'A deck about **cooking**? 🍳', translation: 'x' }], decks: [{ topic: 'Cooking', title: 'Cooking', titleTranslation: 'Cocina', reason: 'You like it', wordCount: 10 }] }) };
+  const deck = await turn(l.me, { text: 'Cooking', tab: true, asked: 'make_deck' });
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).messages.some((m) => m.text === 'What should your deck be about? 📚')).toBe(true);
+  const deckId = (deck.messages.at(-1) as Message & { decks: { id: string }[] }).decks[0]!.id;
+  expect((await l.me(`/v1/decks/${deckId}/generate`, 'POST')).status).toBe(200);
+  expect((await events(l.sub)).filter((e) => e.name === 'deck_made')).toHaveLength(1);
+  // A deck the learner made without Kai is not counted.
+  const made = await l.me('/v1/decks', 'POST', { topic: 'Sports' });
+  expect(made.status).toBe(201);
+  const mineDeck = await json<{ id: string }>(made);
+  expect((await l.me(`/v1/decks/${mineDeck.id}/generate`, 'POST')).status).toBe(200);
+  expect((await events(l.sub)).filter((e) => e.name === 'deck_made')).toHaveLength(1);
+}, 60_000);
+
+test('a sentence Kai asks for is judged: a good one counts as a Got it once, only for a word due today; a tap is not judged', async () => {
+  const l = await learner();
+  const w = l.words[0]!;
+  // Day 4: the words of day 1 (stage 2, back in 3 days) are due.
+  nextDay(3);
+  kaiChat = { answer: async () => ({ lines: [{ text: `Want to try a sentence with **${w.word}**? ✍️`, translation: 'x' }], options: ['Not now', 'Show me an example'], sentence: w.word }) };
+  const ask = await turn(l.me, { text: 'Hi', tab: true });
+  expect(ask.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
+  // A tap on one of its options is not a sentence: Kai answers normally.
+  kaiChat = fixtureKaiChat;
+  const tap = await turn(l.me, { text: 'Not now', tab: true });
+  expect(tap).not.toHaveProperty('review');
+  // Ask again, then a bad sentence: nothing changes.
+  kaiChat = { answer: async () => ({ lines: [{ text: `Try a sentence with **${w.word}**? ✍️`, translation: 'x' }], options: ['Not now'], sentence: w.word }) };
+  await turn(l.me, { text: 'OK', tab: true });
+  // A typed ask for an example is not judged; Kai keeps asking.
+  kaiChat = { answer: async () => ({ lines: [{ text: `For example: I **${w.word}**. Now you? ✍️`, translation: 'x' }] }) };
+  const example = await turn(l.me, { text: 'Show me another example', tab: true });
+  expect(example).not.toHaveProperty('review');
+  expect(example.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
+  const bad = await turn(l.me, { text: 'I like tea', tab: true });
+  expect(bad.review).toEqual({ cardId: w.id, word: w.word, good: false, counted: false, stage: 2 });
+  expect(bad.messages[0]!.text).toContain('can’t find');
+  // Kai asks again (the line after a bad sentence keeps asking), and a good one counts.
+  expect(bad.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
+  const good = await turn(l.me, { text: `I use ${w.word} every day`, tab: true });
+  expect(good.review).toEqual({ cardId: w.id, word: w.word, good: true, counted: true, stage: 3 });
+  expect(good.choices.length >= 2 || /[?？؟]\s*$/.test(good.messages.at(-1)!.text)).toBe(true);
+  // Once a day: the word is not due any more; today's round has no card for it (a practice check of the fill may still ask it).
+  expect((await json<Round>(l.me('/v1/review'))).items.filter((i) => i.kind === 'card').map((i) => i.card.id)).not.toContain(w.id);
+  kaiChat = { answer: async () => ({ lines: [{ text: `Again with **${w.word}**? ✍️`, translation: 'x' }], options: ['Not now'], sentence: w.word }) };
+  await turn(l.me, { text: 'More', tab: true });
+  expect((await turn(l.me, { text: `${w.word} again`, tab: true })).review).toMatchObject({ good: true, counted: false, stage: 3 });
+}, 90_000);
+
+test('a word card on a word the learner does not have asks to add it; an owned word and a turn outside the tab keep Kai\'s line', async () => {
+  const l = await learner();
+  const card = (word: string) => ({ lines: [{ text: 'Sure 🙂', translation: 'Claro' }, { text: `Here is your card for **${word}** 🃏`, translation: `Aquí tienes tu tarjeta de ${word}` }], word: { word, translation: 'negociar', example: `We **${word}** a price.`, exampleTranslation: 'Negociamos un precio.' } });
+  kaiChat = { answer: async () => card('negotiate') };
+  const fresh = await turn(l.me, { text: 'What does negotiate mean?', tab: true });
+  expect(fresh.messages.map((m) => m.text)).toEqual(['Sure 🙂', 'Want to add **negotiate** to your words?']);
+  expect(fresh.messages.at(-1)).toMatchObject({ translation: 'Want to add negotiate to your words?', word: { word: 'negotiate', already: false } });
+  // Already in their words: Kai's own line stays.
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => card(own) };
+  expect((await turn(l.me, { text: `What does ${own} mean?`, tab: true })).messages.at(-1)!.text).toBe(`Here is your card for **${own}** 🃏`);
+  // Not in the tab (older app builds): as before.
+  kaiChat = { answer: async () => card('bargain') };
+  expect((await turn(l.me, { text: 'What does bargain mean?' })).messages.at(-1)!.text).toBe('Here is your card for **bargain** 🃏');
+}, 60_000);

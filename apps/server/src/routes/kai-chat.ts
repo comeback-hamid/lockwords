@@ -6,6 +6,8 @@ import type { RandomWordsStore } from '../decks/random-words.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
 import { kaiTurn, readChat, type KaiMessage, type KaiStore } from '../kai/chat.js';
 import type { KaiNotices } from '../kai/notice.js';
+import type { KaiTab } from '../kai/tab.js';
+import type { OpenerKind } from '../kai/tab-store.js';
 import type { PlanChanges } from '../kai/plan-change.js';
 import type { KaiChat } from '../llm/kai-chat.js';
 import type { VoiceJobs } from '../voice/jobs.js';
@@ -36,7 +38,7 @@ const ChatDeckSchema = z
 // A tap option: its text in the learned language, in the learner's own language (null = none), and what a tap does besides sending it.
 const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable() }).openapi('KaiChoice');
 const ChangeState = z.enum(['working', 'done', 'failed']);
-const MessageSchema = z
+export const MessageSchema = z
   .object({
     id: z.string(),
     from: z.enum(['kai', 'user']),
@@ -47,6 +49,8 @@ const MessageSchema = z
     decks: z.array(ChatDeckSchema).optional(), // left out when the line has no deck cards (most lines)
     planChange: z.object({ id: z.string(), state: ChangeState, told: z.boolean() }).optional(), // this line started a plan change
     planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()) }).optional(), // the "What changed" card
+    opener: z.object({ id: z.string(), kind: z.enum(['fun_fact', 'quiz', 'praise', 'sentence', 'new_word']) }).optional(), // round 5: the last line of today's opener in the Kai tab
+    sentence: z.object({ cardId: z.string(), word: z.string() }).optional(), // round 5: this line asks for a sentence with this word; the next typed text is judged
   })
   .openapi('KaiMessage');
 const NotFound = error('not_found', 'KaiNotFound');
@@ -65,15 +69,18 @@ const ChatSchema = z
   })
   .openapi('KaiChat');
 // userMessage is a union, not `.nullable()`: on a named schema that makes a type the app cannot use.
+// review (round 5): the turn was a sentence Kai asked for in the Kai tab, judged. counted = it moved the word like a Got it.
+const ReviewSchema = z.object({ cardId: z.string(), word: z.string(), good: z.boolean(), counted: z.boolean(), stage: z.number().int() }).openapi('KaiSentenceReview');
 const TurnSchema = z
-  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable() })
+  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable(), review: ReviewSchema.optional() })
   .openapi('KaiTurn');
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
 const TurnBody = z
-  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional(), noticeId: z.string().max(64).optional() }) // noticeId (round 4): the text was typed in Kai's message chat
+  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional(), noticeId: z.string().max(64).optional(), tab: z.boolean().optional(), asked: z.enum(['add_word', 'make_deck']).optional() }) // noticeId (round 4): the text was typed in Kai's message chat. tab (round 5): the turn is in the Kai tab; asked: the text answers Kai's question of "+ Add a word" or "+ Make your own deck"
   .refine((b) => [b.text, b.open, b.event].filter((v) => v !== undefined).length === 1, 'send one of text, open or event')
   .refine((b) => (b.event === 'plan_changed') === (b.changeId !== undefined), 'changeId comes with plan_changed')
+  .refine((b) => b.asked === undefined || (b.tab === true && b.text !== undefined), 'asked comes with tab and text')
   .refine((b) => (b.event === 'deck_ready' || b.event === 'deck_pictures') === (b.deckId !== undefined), 'deckId comes with a deck event')
   .openapi('KaiTurnRequest');
 
@@ -141,9 +148,9 @@ const getChange = createRoute({
   },
 });
 
-const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}) });
+export const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}), ...(m.opener ? { opener: { id: m.opener.id, kind: m.opener.kind as OpenerKind } } : {}), ...(m.sentence ? { sentence: m.sentence } : {}) });
 
-type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges; kaiNotices?: KaiNotices };
+type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges; kaiNotices?: KaiNotices; kaiTab?: KaiTab };
 
 export function kaiChatRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -174,7 +181,11 @@ export function kaiChatRoutes(deps: Deps) {
       const userId = c.get('user').id;
       const noticeId = typeof input === 'string' && body.noticeId && z.uuid().safeParse(body.noticeId).success ? body.noticeId : null;
       const said = noticeId && deps.kaiNotices ? await deps.kaiNotices.said(userId, noticeId).catch(() => null) : null;
-      const result = await kaiTurn(all(), userId, input, now(), said ? { said } : {});
+      // Round 5: a text in the Kai tab (src/kai/tab.ts). Older app builds never send `tab`.
+      const result =
+        body.tab && deps.kaiTab && typeof input === 'string' && !said
+          ? await deps.kaiTab.turn(all(), userId, input, now(), { ...(body.asked ? { asked: body.asked } : {}), zone: c.req.header('X-Time-Zone') })
+          : await kaiTurn(all(), userId, input, now(), said ? { said } : {});
       if (result.ok && said) await deps.kaiNotices!.typed(userId, noticeId!).catch(() => {});
       if (!result.ok) {
         if (result.error === 'not_found') return c.json({ error: result.error }, 404);
@@ -182,7 +193,7 @@ export function kaiChatRoutes(deps: Deps) {
         if (result.error === 'too_many_messages') return c.json({ error: result.error }, 429);
         return c.json({ error: result.error }, 502);
       }
-      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action }, 200);
+      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action, ...(result.review ? { review: result.review } : {}) }, 200);
     })
     .openapi(getChange, async (c) => {
       const { id } = c.req.valid('param');
@@ -206,6 +217,8 @@ export function kaiChatRoutes(deps: Deps) {
         if (added.cardId && deps.wordPictures) void Promise.resolve(added.cardId).then((cardId) => deps.wordPictures!.start(deckId, cardId)).catch(() => {});
         // Its sound too (voice/jobs.ts).
         if (added.cardId && deps.voiceJobs) void Promise.resolve(added.cardId).then((cardId) => deps.voiceJobs!.start({ cardId })).catch(() => {});
+        // Round 5 (A6): a word really added is counted, with whether it came from Kai's opener.
+        if (added.cardId && deps.kaiTab) await deps.kaiTab.wordAdded(c.get('user').id, id, now());
         return c.json(added.result, 200);
       }
       return added.error === 'no_word' ? c.json({ error: added.error }, 409) : c.json({ error: added.error }, 404);

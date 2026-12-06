@@ -10,21 +10,21 @@ import { ButtonPrimary } from '@/components/button';
 import { LoadError, Loading } from '@/components/load-state';
 import { takeEditHint } from '@/decks/edit-hint';
 import { EditList } from '@/decks/edit-list';
-import { KaiButton } from '@/decks/kai-button';
 import { canMove, moved, orderIds } from '@/decks/order';
+import { deckPictureParams } from '@/decks/picture-params';
 import { PlanBand, PlanStrip, PlanView } from '@/decks/plan-view';
+import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
-import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
+import { loadKaiNotice } from '@/review/kai-notice';
 import { Kai } from '@/kai/kai';
 import { confirmAction } from '@/platform/dialog';
 import { PLAN_WAIT_MS } from '@/onboarding/kai-questions';
 import { colors, layout, space, type } from '@/theme/theme';
 
 const POLL_MS = 1000; // how often a plan that is being made is asked for
-const KAI_GAP = space[8]; // the Kai button above the tab bar
 
-// Decks (Figma D1, D2): the learner's plan. The green band, the gray strip with Edit, one row per deck, and the round
-// Kai button. Edit mode: drag a row to move it, pull it left to delete it.
+// Decks (Figma D1, D2): the learner's plan. The green band, the gray strip with Edit and one row per deck. Edit mode:
+// drag a row to move it, pull it left to delete it. Round 5: no Kai button here (Kai is a tab now).
 export default function DecksScreen() {
   const t = useT();
   const router = useRouter();
@@ -36,7 +36,6 @@ export default function DecksScreen() {
   const [editing, setEditing] = useState(false);
   const [hintId, setHintId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const notice = useKaiNotice();
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -60,7 +59,7 @@ export default function DecksScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!busy.current) void load();
-      void loadKaiNotice(); // Kai may have something to say (the words look too easy or too hard): the dot on its button
+      void loadKaiNotice(); // Kai may have something to say (the words look too easy or too hard): the dot on the Kai tab
     }, [load]),
   );
 
@@ -169,12 +168,14 @@ export default function DecksScreen() {
       <PlanView
         plan={plan}
         topInset={insets.top}
-        bottomSpace={bottomSpace + 72}
+        bottomSpace={bottomSpace}
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
-        onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length) } })}
+        onNewDeck={() => {
+          startKaiDeck();
+          router.navigate('/kai');
+        }}
+        onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length), ...deckPictureParams(deck) } })}
       />
-      {/* With a notice the button has a dot and opens the chat with that notice; without one, the usual Kai chat. */}
-      <KaiButton bottom={layout.tabBarClearance + KAI_GAP} dot={notice !== null} onPress={() => router.push(notice ? '/review/kai-notice' : '/kai')} />
     </View>
   );
 }

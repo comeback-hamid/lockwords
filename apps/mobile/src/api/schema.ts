@@ -3208,6 +3208,149 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kai/opener": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Today's opener, made the first time the tab is opened that day. Safe to repeat */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiOpener"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/dot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Does the Kai tab show a dot, and why */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiDot"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KaiEvent"];
+                };
+            };
+            responses: {
+                /** @description Counted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Only tab_opened is sent by the app */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiEventBadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3369,6 +3512,8 @@ export interface components {
             /** @enum {string} */
             kind: "card";
             card: components["schemas"]["ReviewCard"];
+            /** @enum {boolean} */
+            practice?: true;
         } | {
             /** @enum {string} */
             kind: "check";
@@ -3650,6 +3795,15 @@ export interface components {
                 changed: number;
                 removed: string[];
             };
+            opener?: {
+                id: string;
+                /** @enum {string} */
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word";
+            };
+            sentence?: {
+                cardId: string;
+                word: string;
+            };
         };
         KaiWord: {
             word: string;
@@ -3689,6 +3843,14 @@ export interface components {
             choices?: components["schemas"]["KaiChoice"][];
             /** @enum {string|null} */
             action: "review" | null;
+            review?: components["schemas"]["KaiSentenceReview"];
+        };
+        KaiSentenceReview: {
+            cardId: string;
+            word: string;
+            good: boolean;
+            counted: boolean;
+            stage: number;
         };
         KaiBadRequest: {
             /** @enum {string} */
@@ -3723,6 +3885,9 @@ export interface components {
             deckId?: string;
             changeId?: string;
             noticeId?: string;
+            tab?: boolean;
+            /** @enum {string} */
+            asked?: "add_word" | "make_deck";
         };
         KaiPlanChange: {
             id: string;
@@ -3913,6 +4078,33 @@ export interface components {
         KaiNoticeReplyKey: {
             /** @enum {string} */
             key: "ok" | "yes" | "no";
+        };
+        KaiOpener: {
+            opener: {
+                id: string;
+                /** @enum {string} */
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word";
+                day: string;
+                answered: boolean;
+                word?: string;
+                cardId?: string;
+            } | null;
+            messages: components["schemas"]["KaiMessage"][];
+            removed: string[];
+        };
+        KaiDot: {
+            dot: boolean;
+            /** @enum {string|null} */
+            opener: "new" | "waiting" | null;
+            notice: boolean;
+        };
+        KaiEventBadRequest: {
+            /** @enum {string} */
+            error: "bad_request";
+        };
+        KaiEvent: {
+            /** @enum {string} */
+            name: "tab_opened";
         };
     };
     responses: never;

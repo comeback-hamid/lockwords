@@ -30,10 +30,11 @@ beforeEach(() => {
   mockFinished = true;
 });
 
-test('V2: three tabs, Decks on the left, Review in the middle, Profile on the right', async () => {
+// Round 5 (Tests replaced): the third tab is Kai; Profile is a button on the Kai tab.
+test('V2: three tabs, Decks on the left, Review in the middle, Kai on the right', async () => {
   await render(<TabsLayout />);
-  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Decks', 'Review', 'Profile']);
-  expect(screen.getAllByTestId('tab').map((n) => n.props.name)).toEqual(['decks', 'review', 'profile']);
+  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Decks', 'Review', 'Kai']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.name)).toEqual(['decks', 'review', 'kai']);
   expect(screen.queryByText('New words')).toBeNull();
   expect(screen.queryByText('Progress')).toBeNull();
 });
@@ -54,9 +55,9 @@ test('the name a screen reader says for each tab follows the app language (found
   const { setLanguage } = jest.requireActual<typeof import('@/i18n')>('@/i18n');
   const { act } = jest.requireActual<typeof import('@testing-library/react-native')>('@testing-library/react-native');
   await render(<TabsLayout />);
-  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Decks', 'Review', 'Profile']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Decks', 'Review', 'Kai']);
   await act(async () => setLanguage('es'));
-  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Mazos', 'Repaso', 'Perfil']);
-  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Mazos', 'Repaso', 'Perfil']);
+  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Mazos', 'Repaso', 'Kai']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Mazos', 'Repaso', 'Kai']);
   await act(async () => setLanguage('en'));
 });

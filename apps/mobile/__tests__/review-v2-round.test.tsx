@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -93,9 +94,9 @@ describe('swipes', () => {
     await render(<RoundScreen />);
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-    await next('2 words left');
+    await waitFor(() => expect(itemsLeft()).toBe(2), { timeout: 3000 });
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
-    await next('3 words left');
+    await waitFor(() => expect(itemsLeft()).toBe(3), { timeout: 3000 });
     expect(screen.getByText('leave a tip')).toBeOnTheScreen();
   });
 });
@@ -109,7 +110,7 @@ describe('quick checks', () => {
     expect(screen.getByText('I will ______ with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'follow up' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'give up' })).toBeOnTheScreen();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen(); // round 3, part D: the check counts as one item, the card as one more
+    expect(itemsLeft()).toBe(2); // round 3, part D: the check counts as one item, the card as one more
     expect(screen.queryByTestId('card-picture')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
     expect(screen.getByText('SWIPE ANY WAY TO SKIP')).toBeOnTheScreen();
@@ -151,7 +152,7 @@ describe('quick checks', () => {
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
     await next('the bill');
-    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(1);
     expect(mockApi.swipeCard).not.toHaveBeenCalled();
   });
 
@@ -191,7 +192,7 @@ describe('quick checks', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
     await waitFor(() => expect(screen.getByTestId('card-front')).toBeOnTheScreen());
     expect(screen.getByLabelText('follow up')).toBeOnTheScreen();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(2);
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Got it' })).toBeOnTheScreen();
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', null));
@@ -204,7 +205,7 @@ describe('quick checks', () => {
     await next('FILL THE GAP');
     await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
     await next('the bill');
-    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(1);
   });
 
   // Round 2 (docs/v2/round-2.md, part 6): a next round tests the words of the round before.
@@ -225,7 +226,7 @@ describe('quick checks', () => {
     await next('the bill');
     expect(screen.queryByLabelText('follow up')).toBeNull();
     expect(getRound().items.filter((i) => i.kind === 'card')).toHaveLength(1);
-    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(1);
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', null));
   });
 

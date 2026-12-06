@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@te
 import { AppState, Keyboard } from 'react-native';
 
 import type { KaiChat, KaiMessage, KaiWord, ReviewCard } from '@/api/client';
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import KaiScreen from '@/app/onboarding/kai';
 import UseItScreen from '@/app/use-it/[id]';
 import { api } from '@/auth/boot';

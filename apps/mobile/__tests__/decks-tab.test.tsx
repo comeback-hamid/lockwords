@@ -6,7 +6,7 @@ import DecksScreen from '@/app/(tabs)/decks';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { EDIT_HINT_KEY, resetEditHintForTests } from '@/decks/edit-hint';
-import { clearKaiNotice } from '@/review/kai-notice';
+import { clearKaiNotice, getKaiNotice } from '@/review/kai-notice';
 import { colors, levelColor } from '@/theme/theme';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
@@ -90,10 +90,10 @@ describe('Decks tab (Figma D1)', () => {
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/deck/[id]', params: { id: 'd', place: '5', of: '5' } });
   });
 
-  test('the round Kai button opens the Kai chat', async () => {
+  // Round 5 (Tests replaced): Kai is a tab, so the Decks tab has no Kai button.
+  test('no Kai button: Kai is a tab now', async () => {
     await shown();
-    await fireEvent.press(screen.getByRole('button', { name: 'Chat with Kai' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/kai');
+    expect(screen.queryByRole('button', { name: /Kai/ })).toBeNull();
   });
 
   // Round 2 (docs/v2/round-2.md, part 5): gray until the first review, then green.
@@ -107,13 +107,12 @@ describe('Decks tab (Figma D1)', () => {
   });
 
   // Part 7: Kai's notice is read when the tab opens.
-  test('Kai has a notice: a dot on the Kai button, and a tap opens the chat with the notice', async () => {
+  // Round 5 (Tests replaced): the notice puts its dot on the Kai tab (kai-tab.test.tsx); Decks only reads it.
+  test('Kai has a notice: it is read when the tab opens, so the Kai tab can show its dot', async () => {
     mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'hard', step: 1, lines: [{ text: 'I feel these words are **hard** for you. Is that right?' }], options: [] });
     await shown();
     expect(mockApi.fetchKaiNotice).toHaveBeenCalled();
-    await waitFor(() => expect(screen.getByTestId('kai-dot')).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole('button', { name: 'Chat with Kai, Kai has something to say' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+    await waitFor(() => expect(getKaiNotice()).not.toBeNull());
   });
 
   test('no notice: no dot', async () => {
@@ -163,14 +162,13 @@ describe('Edit mode (Figma D2)', () => {
     await act(async () => {});
   };
 
-  test('the strip tells how, Done closes it, and the Kai button is away while editing', async () => {
+  // Round 5 (Tests replaced): the Kai button is gone, so only the strip and the rows are checked.
+  test('the strip tells how, and Done closes it', async () => {
     await editing();
     expect(screen.getByText('DRAG TO REORDER · SWIPE LEFT TO REMOVE')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Chat with Kai' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open deck, Travel problems' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Chat with Kai' })).toBeOnTheScreen();
   });
 
   test('a drag handle on every deck that may move; none on a started deck or a single-word deck', async () => {

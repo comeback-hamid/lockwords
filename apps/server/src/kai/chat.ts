@@ -4,6 +4,7 @@ import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import type { Profile } from '../onboarding/profile.js';
+import type { AddWordResult } from '../decks/random-words.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
 import type { PlanChanges } from './plan-change.js';
 import { afterChangeChoices, MENU, toCard, toChoices, type Choice, type PlanChangedCard, type PlanEvent } from './abilities/plan.js';
@@ -15,6 +16,8 @@ export type KaiMessage = { id: string; from: 'kai' | 'user'; text: string; trans
   choices?: Choice[]; // the options with their text in the learner's language; left out = `options` as they are
   planChange?: { id: string; state: 'working' | 'done' | 'failed'; told: boolean }; // this line started a plan change; told = Kai already said how it ended
   planChanged?: PlanChangedCard; // this line says a plan change ended: the "What changed" card
+  opener?: { id: string; kind: string }; // round 5: the last line of Kai's daily opener in the Kai tab
+  sentence?: { cardId: string; word: string }; // round 5: this line asks for a sentence with this word; the next typed text is judged
 }; // word: a word card, decks: the deck cards under this line
 export type KaiFacts = {
   name: string | null;
@@ -23,7 +26,9 @@ export type KaiFacts = {
   decks?: DeckFacts;
 };
 export type KaiTurnToSave = { user: string | null; kai: { text: string; translation: string }[]; options: string[]; opening: boolean; notes: { add: string[]; drop: number };
-  word?: KaiWord | null; // a word card on Kai's last line
+  word?: (KaiWord & { result?: AddWordResult }) | null; // a word card on Kai's last line (result: set up front for a word the learner has)
+  asked?: { text: string; translation: string }; // round 5: Kai's fixed question ("Which word…?"), saved just before the learner's line
+  sentenceCardId?: string; // round 5: Kai's last line asks for a sentence with this card's word
   decks?: { ideas: DeckIdea[]; cefr: string }; // saved as proposed decks and linked to Kai's last line
   picturesDeckId?: string; // this turn tells the learner that this deck's pictures are done (or failed); saved once per deck
   readyDeckId?: string; // this turn tells the learner that this deck is ready; saved once per deck (a second one saves nothing)
@@ -33,7 +38,8 @@ export type KaiTurnToSave = { user: string | null; kai: { text: string; translat
 };
 export type KaiStore = {
   messages(userId: string, limit: number): Promise<KaiMessage[]>; // the newest `limit`, oldest first
-  older?(userId: string, before: string, limit: number): Promise<KaiMessage[] | null>; // the `limit` just before that message, oldest first; null = not a message of this user
+  older?(userId: string, before: string, limit: number): Promise<KaiMessage[] | null>;
+  byIds?(userId: string, ids: string[]): Promise<KaiMessage[]>; // these messages of the user, in chat order // the `limit` just before that message, oldest first; null = not a message of this user
   lastOpeningAt(userId: string): Promise<Date | null>;
   userTurnsSince(userId: string, since: Date): Promise<number>;
   notes(userId: string): Promise<string[]>; // oldest first
@@ -76,8 +82,22 @@ export function defaultTranslationOn(saved: boolean | null, cefr: string | null,
 const languageName = (saved: string) => listedLanguage(saved)?.name ?? saved;
 
 export type TurnResult =
-  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null }
+  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview }
   | { ok: false; error: 'no_profile' | 'too_many_messages' | 'kai_unavailable' | 'not_found' | 'deck_not_ready' | 'change_not_ready' };
+
+// Round 5: a sentence the learner wrote in the Kai tab, judged. counted = it moved the word like a Got it.
+export type SentenceReview = { cardId: string; word: string; good: boolean; counted: boolean; stage: number };
+// Round 5 (src/kai/tab.ts): a turn in the Kai tab. What Kai is told, the question saved before the learner's line, the
+// ending every answer gets, and the lookups for the word card and the sentence ask.
+export type TabTurn = {
+  context: NonNullable<KaiContext['tab']>;
+  asked?: { text: string; translation: string };
+  ending(choices: Choice[], lastLine: string): Choice[];
+  owned(word: string): Promise<AddWordResult | null>;
+  cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
+  addLine(word: string): { text: string; translation: string }; // the line that goes with a word card on a word the learner does not have yet
+  keepAsking?: string; // this card's sentence ask stays on Kai's last line (the learner asked for an example first)
+};
 
 type Deps = { kai: KaiStore; profiles: ProfilesStore; kaiChat: KaiChat; decks?: DecksStore; plans?: PlanStore; planChanges?: PlanChanges };
 const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options: [], choices: [], action: null };
@@ -95,7 +115,7 @@ async function ask(kaiChat: KaiChat, ctx: KaiContext): Promise<KaiAnswer | null>
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
 // `said` (round 4): the text answers Kai's message (too easy / too hard); Kai is told what that message said.
-export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date, opts: { said?: string } = {}): Promise<TurnResult> {
+export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date, opts: { said?: string; tab?: TabTurn } = {}): Promise<TurnResult> {
   const profile = await deps.profiles.get(userId);
   if (!profile) return { ok: false, error: 'no_profile' };
   const opening = input === null;
@@ -146,6 +166,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     ...(ready ? { event: { deckReady: ready } } : {}),
     ...(changed ? { event: { planChanged: changed } } : {}),
     plan: planFacts,
+    ...(opts.tab && text !== null ? { tab: opts.tab.context } : {}),
   };
 
   let answer: KaiAnswer | null;
@@ -161,14 +182,23 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   const ideas = opening || quiet ? undefined : withPlanSize(answer.decks, ctx.planDeck);
   // The options: the opening has its four, the end of a change its two, every other line what Kai gave.
   const choices = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
-  const options = choices.map((c) => c.text);
+  const tab = opts.tab && text !== null ? opts.tab : null;
   // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time, and at most
   // MAX_PLAN_CHANGES_PER_DAY a day (each one is a strong model call and prepares decks again).
   const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working && !planFacts.limitReached ? answer.planChange : undefined;
+  // Round 5: a word the learner has is "in My words" from the start; a sentence ask names one of their words.
+  const owned = tab && answer.word && !quiet ? await tab.owned(answer.word.word).catch(() => null) : null;
+  // A card on a word they do not have shows only "+ Add to my words", so its line asks that, not "here is your card" (Figma KT2).
+  const lines = tab && answer.word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(answer.word.word)] : answer.lines;
+  const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
+  const ended = tab ? tab.ending(choices, lines.at(-1)!.text) : choices;
+  const options = ended.map((c) => c.text);
   const saved = await deps.kai.addTurn(
     userId,
     {
-      user: text, kai: answer.lines, options, choices, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word,
+      user: text, kai: lines, options, choices: ended, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word && { ...answer.word, ...(owned ? { result: owned } : {}) },
+      ...(tab?.asked ? { asked: tab.asked } : {}),
+      ...(asksFor || tab?.keepAsking ? { sentenceCardId: asksFor?.cardId ?? tab!.keepAsking! } : {}),
       ...(ideas && !request ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}),
       ...(event ? (event.event === 'deck_pictures' ? { picturesDeckId: event.deckId } : { readyDeckId: event.deckId }) : {}),
       ...(request ? { planChange: { request } } : {}),
@@ -179,7 +209,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   if ((opening || quiet) && saved.messages.length === 0) return NOTHING; // another request opened, or said it, first
   const started = saved.messages.find((m) => m.planChange)?.planChange?.id;
   if (started) await deps.planChanges?.start(started).catch(() => {});
-  return { ok: true, ...saved, options, choices, action: quiet || request ? null : answer.action };
+  return { ok: true, ...saved, options, choices: ended, action: quiet || request ? null : answer.action };
 }
 
 // The newest 50 messages, or with `before` (a message id) the 50 just before that one. Null: `before` is not a message of this user.

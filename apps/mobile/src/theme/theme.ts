@@ -29,6 +29,10 @@ export const colors = {
 } as const;
 
 // Word level square: New + Stage 1..5.
+// Round 5, part C: the bright confetti colors (Figma variables confetti/*), for the quick check's and the round card's
+// confetti only. Everything else keeps the greens.
+export const confettiColors = ['#2da44e', '#f2c12e', '#fb8f44', '#e85aad', '#54aeff', '#a475f9'] as const;
+
 export const levelColors = ['#eff2f5', '#aceebb', '#6fdd8b', '#4ac26b', '#2da44e', '#116329'] as const;
 // A new word (level 0) on the Progress page: the lightest green, one step under level 1, so the legend, the words map
 // and the meadow tell new from learning (Hamid, 2026-11-25). The level square on a word card stays grey for a new word.

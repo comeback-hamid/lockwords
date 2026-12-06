@@ -18,7 +18,7 @@ export function createAccountStore(db: ReturnType<typeof createDb>['db']): Accou
         // Rows that point at cards go first, then the cards, the decks, and the learner last.
         await tx.execute(sql`delete from quick_checks where card_id in ${theirCards}`);
         await tx.execute(sql`delete from review_events where user_id = ${userId} or card_id in ${theirCards}`);
-        for (const table of ['review_days', 'kai_notices', 'kai_messages', 'kai_notes', 'plan_changes', 'plans', 'widget_plans', 'deck_plans', 'word_test_results'])
+        for (const table of ['review_days', 'kai_notices', 'kai_openers', 'kai_events', 'kai_messages', 'kai_notes', 'plan_changes', 'plans', 'widget_plans', 'deck_plans', 'word_test_results'])
           await tx.execute(sql`delete from ${sql.identifier(table)} where user_id = ${userId}`);
         await tx.execute(sql`delete from cards where deck_id in (select id from decks where user_id = ${userId})`);
         await tx.execute(sql`delete from decks where user_id = ${userId}`);

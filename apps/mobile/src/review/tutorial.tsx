@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icon';
 import { useReduceMotion } from '@/components/use-reduce-motion';
+import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { colors, lift, radius, space, type } from '@/theme/theme';
@@ -29,7 +30,6 @@ const MOVE_ICON: Record<Direction, IconName> = { hard: 'left', got_it: 'right', 
 
 export const PANEL_SHARE = '34%'; // about one third of the screen
 const TYPE_MS = 22; // per letter
-const VIBRATE_MS = 10; // Android; iOS has one fixed short buzz
 const HINT = 56;
 const SLIDE = 36; // how far the hint slides, in points
 const typing = process.env.NODE_ENV !== 'test'; // Jest reads the whole text at once
@@ -74,9 +74,10 @@ export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; botto
   const line = t(step === 2 && Platform.OS === 'android' ? 'review.tutorial.hard.lineHome' : TEXT[step].line);
   const titleShown = useTyped(title);
   const lineShown = useTyped(line, title.length * TYPE_MS);
-  // A short vibration starts each step.
+  // Each step is Kai's new message: a soft tap and the short pop (round 5, part B).
   useEffect(() => {
-    Vibration.vibrate(VIBRATE_MS);
+    tap('soft');
+    play('pop');
   }, [step]);
   return (
     <View testID="tutorial-panel" pointerEvents="none" style={[styles.panel, { paddingBottom: bottomInset + space[16] }]}>

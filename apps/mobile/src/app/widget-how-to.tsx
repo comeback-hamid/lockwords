@@ -35,7 +35,7 @@ function IosGuide() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const installed = useInstalledWidgets(); // null = unknown: both parts show their video
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
@@ -75,7 +75,7 @@ function AndroidHowTo() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const texts = widgetTexts(); // Android: the home screen, not the lock screen
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   const done = () => {
     void Promise.resolve().then(() => api.closeWidgetCard()).catch(() => {}); // not saved: the card shows again next time
     back();

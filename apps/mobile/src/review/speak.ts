@@ -1,6 +1,7 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 
+import { resetAudioMode, setAudioMode } from '@/feel/audio-mode';
 import { getSpeechLanguage } from '@/review/speech-language';
 
 // A word is said in one of two ways (V2, Hamid 2026-12-02: the phone's own voice is too poor):
@@ -41,18 +42,14 @@ function sayWithPhone(word: string) {
 export const VOICES_KEPT = 6;
 const players = new Map<string, AudioPlayer>(); // by address, oldest first
 let playing: AudioPlayer | null = null;
-let modeSet = false;
 
 // Loads a card's sound, so the first tap on its speaker has no delay. A screen calls it when the card shows.
 // The whole file is downloaded first (`downloadFirst`), then it plays from the phone. Never throws.
 export function loadVoice(voiceUrl: string | null | undefined) {
   if (!voiceUrl || players.has(voiceUrl)) return;
   try {
-    if (!modeSet) {
-      modeSet = true;
-      // Heard with the ring switch on silent; other sound (music) gets lower while the word plays, like the phone's voice did.
-      void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => {});
-    }
+    // Heard with the ring switch on silent; other sound (music) gets lower while the word plays, like the phone's voice did.
+    setAudioMode('word');
     players.set(voiceUrl, createAudioPlayer(voiceUrl, { downloadFirst: true }));
     for (const [oldest, player] of players) {
       if (players.size <= VOICES_KEPT) break;
@@ -72,6 +69,7 @@ function playFile(voiceUrl: string): boolean {
   try {
     if (speaking) void Speech.stop();
     if (playing && playing !== player) playing.pause();
+    setAudioMode('word'); // a feedback sound (`@/feel`) may have set the quiet-on-silent mode
     void player.seekTo(0).catch(() => {}); // a second tap starts the word again
     player.play();
     playing = player;
@@ -101,6 +99,6 @@ export function sayWord(word: string, voiceUrl?: string | null) {
 export function resetVoices() {
   players.clear();
   playing = null;
-  modeSet = false;
+  resetAudioMode();
   speaking = false;
 }

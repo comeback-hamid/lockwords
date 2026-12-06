@@ -1,16 +1,18 @@
 import { Redirect, usePathname } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { api } from '@/auth/boot';
 import { useT } from '@/i18n';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
+import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { colors } from '@/theme/theme';
 
-// V2 (Figma Tab bar): Decks on the left, Review in the middle, Profile on the right. The app opens on Review:
-// the start address (src/app/index.tsx) sends the learner there. The app opens on Review:
-// the start address (src/app/index.tsx) sends the learner there.
+// V2 round 5 (Figma TB): Decks on the left, Review in the middle, Kai on the right. Profile is a round button on the
+// Kai tab (src/app/profile.tsx). The app opens on Review: the start address (src/app/index.tsx) sends the learner there.
 export default function TabsLayout() {
   const t = useT();
   // The tabs are the start route. Until onboarding is finished they send the user to O1.
@@ -18,10 +20,31 @@ export default function TabsLayout() {
   // The red dot on Review: new words wait there (a deck or a word was just made in the Kai chat). It goes away when
   // the learner opens the Review tab.
   const dot = useReviewDot();
-  const onReview = usePathname() === '/review';
+  const path = usePathname();
+  const onReview = path === '/review';
   useEffect(() => {
     if (onReview && dot) void clearReviewDot();
   }, [onReview, dot]);
+  // The dot on the Kai tab: Kai's message after a round waits (round 4). Read once when the tabs show; the Review tab
+  // and the Kai tab read it again when it can change.
+  const notice = useKaiNotice();
+  useEffect(() => void loadKaiNotice(), []);
+  // Round 5 (contract 13d): the server also says when Kai has something new (today's opener). Asked when the tab changes
+  // and when the app comes to the front. A server without the route answers nothing: then only the message counts.
+  const [kaiNew, setKaiNew] = useState(false);
+  useEffect(() => {
+    const ask = () =>
+      Promise.resolve()
+        .then(() => api.fetchKaiDot())
+        .then(
+        (d) => setKaiNew(d.dot),
+        () => setKaiNew(false),
+      );
+    void ask();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && void ask());
+    return () => sub.remove();
+  }, [path]);
+  const kaiDot = (notice !== null || kaiNew) && path !== '/kai';
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
@@ -45,9 +68,14 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/review.png')} renderingMode="template" />
         )}
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile" accessibilityLabel={t('tabs.profile')}>
-        <NativeTabs.Trigger.Label>{t('tabs.profile')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/profile.png')} renderingMode="template" />
+      <NativeTabs.Trigger name="kai" accessibilityLabel={kaiDot ? `${t('tabs.kai')}, ${t('review.done.kai')}` : t('tabs.kai')}>
+        <NativeTabs.Trigger.Label>{t('tabs.kai')}</NativeTabs.Trigger.Label>
+        {/* The same small dot as on Review (assets/tabs/kai-dot*.png, Figma TB). */}
+        {kaiDot ? (
+          <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/kai-dot.png')} renderingMode="original" />
+        ) : (
+          <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/kai.png')} renderingMode="template" />
+        )}
       </NativeTabs.Trigger>
     </NativeTabs>
   );

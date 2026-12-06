@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+import type { KaiContext } from '../../llm/kai-chat.js';
+import type { Ability } from './index.js';
+
+// Round 5 (docs/v2/round-5.md A, docs/v2/contract.md 13b): Kai in the Kai tab. Every answer ends with something to
+// answer; Kai may ask for a sentence with one of the learner's words (`sentence`), and the learner's next typed text is
+// then judged by the server (src/kai/tab.ts), not by Kai.
+
+export const MAX_SENTENCE_WORD_CHARS = 60;
+
+export const tabAbility = {
+  answer: {
+    // Extra: anything that is not a short text is dropped, it never fails Kai's lines.
+    sentence: z
+      .unknown()
+      .optional()
+      .transform((s) => (typeof s === 'string' && s.trim() && s.trim().length <= MAX_SENTENCE_WORD_CHARS ? s.replaceAll('**', '').trim() : undefined)),
+  },
+  shape: `"sentence": string | null`,
+  rules: (c: KaiContext) =>
+    c.tab
+      ? [
+          ``,
+          `The Kai tab:`,
+          `- End every answer with a question, or give 2 or 3 "options". The learner must always have something to answer.`,
+          `- You may ask the learner to write one sentence with one of their words, to practice it. Then set "sentence" to that word exactly as in their word list. The app judges their next sentence; you do not. In every other answer "sentence" is null.`,
+        ]
+      : [],
+  facts: (c: KaiContext) => {
+    const o = c.tab?.opener;
+    const lines: string[] = [];
+    if (o) {
+      lines.push(`Your newest line was today's opener (${o.kind.replace('_', ' ')}${o.word ? `, about "${o.word}"` : ''}). The learner now answers it.`);
+      if (o.kind === 'quiz' && o.answer) lines.push(`It was a quiz: the right meaning is "${o.answer}". Say kindly if they were right; if not, give the right meaning.`);
+      if (o.kind === 'new_word') lines.push(`You asked if they heard a new word today. If they name one, give a word card for it.`);
+    }
+    if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);
+    if (c.tab?.asked === 'make_deck') lines.push(`The learner tapped "Make your own deck" and you asked what it should be about. Offer 1 deck idea about what they say.`);
+    return lines;
+  },
+} satisfies Ability;

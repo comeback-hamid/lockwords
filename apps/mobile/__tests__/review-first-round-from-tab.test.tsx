@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 
 import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
@@ -28,11 +28,10 @@ beforeEach(() => {
   mockApi.fetchSummary.mockResolvedValue(null as never);
 });
 
-test('the very first round, started from Review home, opens with the tutorial', async () => {
+// Round 4 (A1): no Start button. The tab opens the very first round full screen by itself.
+test('the very first round, opened from the Review tab, opens with the tutorial', async () => {
   jest.mocked(isIntroDone).mockResolvedValue(false);
   await render(<ReviewScreen />);
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen());
-  await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
   await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/review/round'));
   expect(takeTutorial()).toBe(true);
 });
@@ -40,7 +39,7 @@ test('the very first round, started from Review home, opens with the tutorial', 
 test('any later round has no tutorial', async () => {
   jest.mocked(isIntroDone).mockResolvedValue(true);
   await render(<ReviewScreen />);
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen());
-  await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+  await waitFor(() => expect(screen.getByTestId('round-progress')).toBeOnTheScreen()); // the round opens in the tab
+  expect(mockRouter.push).not.toHaveBeenCalled();
   expect(takeTutorial()).toBe(false);
 });

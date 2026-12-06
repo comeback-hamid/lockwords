@@ -97,7 +97,7 @@ describe('the 20 language files', () => {
       setLanguage(code);
       expect(getLanguage()).toBe(code);
       expect(t('common.continue')).not.toBe('Continue');
-      expect(t('review.round.left', { count: 3 })).toContain('3');
+      expect(t('review.roundCard.streak', { count: 3 })).toContain('3');
     }
   });
 });

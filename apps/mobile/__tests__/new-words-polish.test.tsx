@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, StyleSheet } from 'react-native';
 
 import type { KaiChat, KaiMessage, KaiTurn, KaiWord } from '@/api/client';
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { ChatBubble } from '@/components/chat/chat-bubble';
 import { Composer } from '@/components/chat/composer';
@@ -150,7 +150,7 @@ describe('Kai’s state on the screen', () => {
     mockApi.addKaiWord.mockResolvedValue({ deckId: 'd1', deckTitle: 'Random Words 1', count: 1, already: false });
     const view = await render(<NewWordsScreen />);
     await settle();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to Random Words 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
     await settle();
     expect(kaiState()).toBe('celebrate');
     await view.unmount();
@@ -158,7 +158,7 @@ describe('Kai’s state on the screen', () => {
     mockApi.addKaiWord.mockResolvedValue({ deckId: 'd1', deckTitle: 'Random Words 1', count: 1, already: true });
     await render(<NewWordsScreen />);
     await settle();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to Random Words 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
     await settle();
     expect(kaiState()).toBe('idle');
   });

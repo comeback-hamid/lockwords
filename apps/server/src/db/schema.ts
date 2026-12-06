@@ -210,6 +210,10 @@ export const kaiMessages = pgTable(
     choices: jsonb('choices').$type<{ text: string; translation: string | null; action: 'show_plan' | null }[]>(),
     planChangeId: uuid('plan_change_id'), // set on Kai's "I am changing your plan" line: the change it started
     planChangedId: uuid('plan_changed_id'), // set on Kai's "I changed your plan" line (it shows the card), so Kai says it once per change
+    // Round 5, the Kai tab (src/kai/tab*.ts). openerId: Kai's last line of a daily opener. sentenceCardId: this line asks
+    // for a sentence with this card's word; the next typed text is judged.
+    openerId: uuid('opener_id'),
+    sentenceCardId: uuid('sentence_card_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('kai_messages_user_time').on(t.userId, t.createdAt)],
@@ -321,8 +325,8 @@ export const reviewDays = pgTable(
     lastCheckId: uuid('last_check_id'), // which check that was (round 2: a word has two, and Undo hands the same one back)
     // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
     // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
-    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
-    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
+    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning'; again?: true }[] }>(), // again (round 5): a word card shown again
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning' | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
     // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
     filled: boolean('filled').notNull().default(false),
   },
@@ -366,3 +370,39 @@ export const cardExamples = pgTable('card_examples', {
   example: text('example').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('card_examples_card').on(t.cardId)]);
+
+// Round 5 (docs/v2/round-5.md A3, src/kai/tab*.ts): Kai's daily opener in the Kai tab. One row per learner and review
+// day. An opener of an earlier day that was never answered loses its chat lines when the next one is made.
+export const kaiOpeners = pgTable(
+  'kai_openers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    day: text('day').notNull(), // the review day it was made for ("2026-12-05")
+    kind: text('kind').notNull(), // 'fun_fact' | 'quiz' | 'praise' | 'sentence' | 'new_word'
+    cardId: uuid('card_id'), // the learner's word it is about
+    word: text('word'),
+    answer: text('answer'), // quiz: the right meaning
+    messageIds: uuid('message_ids').array().notNull().default([]), // its lines in kai_messages
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('kai_openers_user_day').on(t.userId, t.day)],
+);
+
+// Round 5 (A6): what learners do in the Kai tab, counted. Read with scripts/kai-events.ts.
+export const kaiEvents = pgTable(
+  'kai_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    name: text('name').notNull(), // tab_opened · opener_shown · opener_answered · word_added · deck_made
+    details: jsonb('details').$type<Record<string, string | number | boolean>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('kai_events_name_time').on(t.name, t.createdAt), index('kai_events_user').on(t.userId)],
+);
