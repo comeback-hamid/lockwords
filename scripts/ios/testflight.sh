@@ -8,16 +8,29 @@ export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 set -a; . ~/.config/lockwords/secrets.env; set +a
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"; OUT=~/apps/lockwords-builds/ios
 ASC="node $ROOT/scripts/ios/asc.mjs"
+# LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.
+NO_UPLOAD=${LOCKWORDS_NO_UPLOAD:-}
 # Each upload needs a build number higher than every earlier one: the last one in App Store Connect + 1.
+if [ -n "${LOCKWORDS_BUILD:-}" ]; then BUILD=$LOCKWORDS_BUILD; else
 LAST=$($ASC GET '/v1/builds?filter[app]=6839986144&sort=-version&limit=1&fields[builds]=version' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("{")));console.log(j.data[0]?.attributes.version||0)})')
-BUILD=$((LAST + 1)); echo "Build number $BUILD"
+BUILD=$((LAST + 1)); fi
+echo "Build number $BUILD"
 cd "$MOBILE" && npx expo prebuild -p ios --no-install && (cd ios && pod install)
 (cd ios && ruby "$ROOT/scripts/ios/manual-signing.rb")
-# The app and the widget must carry the same build number.
+# The app and the widget must carry the same build number. Xcode makes the widget's Info file from the build setting
+# CURRENT_PROJECT_VERSION (GENERATE_INFOPLIST_FILE), so the archive below sets it too; the Info files alone were not
+# enough (builds 4 and 5: app 4 or 5, widget 1).
 for plist in ios/Lockwords/Info.plist ios/ExpoWidgetsTarget/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" "$plist"; done
 rm -rf "$OUT/Lockwords.xcarchive" "$OUT/export"; mkdir -p "$OUT"
 xcodebuild -workspace ios/Lockwords.xcworkspace -scheme Lockwords -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$OUT/Lockwords.xcarchive" archive -quiet
+  -archivePath "$OUT/Lockwords.xcarchive" archive -quiet CURRENT_PROJECT_VERSION="$BUILD"
+APP="$OUT/Lockwords.xcarchive/Products/Applications/Lockwords.app"
+for plist in "$APP/Info.plist" "$APP/PlugIns/ExpoWidgetsTarget.appex/Info.plist"; do
+  got=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$plist")
+  [ "$got" = "$BUILD" ] || { echo "Build number $got in $plist, not $BUILD: stopped before the upload." >&2; exit 1; }
+done
+echo "App and widget both carry build number $BUILD."
+if [ -n "$NO_UPLOAD" ]; then echo "LOCKWORDS_NO_UPLOAD: archive at $OUT/Lockwords.xcarchive, nothing uploaded."; exit 0; fi
 xcodebuild -exportArchive -archivePath "$OUT/Lockwords.xcarchive" -exportPath "$OUT/export" -exportOptionsPlist "$ROOT/scripts/ios/export-options.plist" \
   -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 echo "Uploaded build $BUILD. Apple processes it in 10 to 30 minutes; the internal group gets it by itself."
