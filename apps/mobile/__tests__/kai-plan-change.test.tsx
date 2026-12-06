@@ -179,10 +179,11 @@ describe('the chat', () => {
     expect(screen.queryByTestId('plan-change-card')).toBeNull();
   });
 
-  test('the word card’s button names the deck by its month', async () => {
+  // Round 5 (Figma KT2): the button no longer names the deck; the added card says the word comes in the next round.
+  test('the word’s button says "Add to my words"', async () => {
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('You say **to go**', { word: { word: 'to go', translation: 'para llevar', example: 'A coffee **to go**, please.', exampleTranslation: 'Un café para llevar, por favor.', addTo: 'Random Words 1', addToLabel: 'Random words · December', added: false, already: false } })] }));
     await render(<KaiChatScreen />);
     await settle();
-    expect(screen.getByRole('button', { name: 'Add to Random words · December' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add to my words' })).toBeOnTheScreen();
   });
 });

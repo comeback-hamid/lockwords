@@ -339,11 +339,12 @@ describe('api client', () => {
     return { fetchMock, api: createApi({ baseUrl: 'http://api.test', getToken: async () => 'tok', fetch: fetchMock as unknown as typeof fetch }) };
   };
   beforeEach(() => jest.useRealTimers());
-  test('sendKaiMessage posts the text; openKaiChat posts open', async () => {
+  // Round 5 (contract 13b): a text typed in the Kai tab is a tab turn.
+  test('sendKaiMessage posts the text as a Kai tab turn; openKaiChat posts open', async () => {
     const body = { userMessage: null, messages: [], options: [], action: null };
     const { api: real, fetchMock } = make(200, body);
     expect(await real.sendKaiMessage('Hola')).toEqual({ ok: true, turn: body });
-    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola' });
+    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola', tab: true });
     expect(await real.openKaiChat()).toEqual({ ok: true, turn: body });
     expect(await fetchMock.mock.calls[1]![0].json()).toEqual({ open: true });
     expect(fetchMock.mock.calls[1]![0].url).toBe('http://api.test/v1/kai/chat/turns');

@@ -11,6 +11,7 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { features } from '@/config/features';
+import { useFeelSetting } from '@/feel';
 import { useT } from '@/i18n';
 import { applyAppLanguage, ownName } from '@/i18n/app-language';
 import { startRoute } from '@/onboarding/flow';
@@ -34,6 +35,7 @@ export default function ProfileScreen() {
   const me = useMe();
   const [profile, setProfile] = useState<ProfileView | null>(null);
   const [memory, setMemory] = useState<Memory | null>(null);
+  const [feel, setFeel] = useFeelSetting();
   const [translations, setTranslations] = useState<boolean | null>(null); // null = not known (the chat did not load)
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<Open>(null);
@@ -185,8 +187,9 @@ export default function ProfileScreen() {
           role="switch"
           checked={translations ?? undefined}
           onPress={translations === null ? undefined : () => void toggleTranslations()}
-          last
         />
+        {/* Round 5, part B: the gentle taps and short sounds (R13's src/feel), on at first. */}
+        <Row label={t('profile.settings.feel')} value={feel ? t('profile.settings.on') : t('profile.settings.off')} role="switch" checked={feel} onPress={() => setFeel(!feel)} last />
       </View>
       {problem ? (
         <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>

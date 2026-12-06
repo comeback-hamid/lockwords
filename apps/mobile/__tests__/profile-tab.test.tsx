@@ -171,7 +171,7 @@ describe('Profile (Figma P1)', () => {
   test('the switch could not be read: the row shows no value and a tap changes nothing', async () => {
     mockApi.fetchKaiChat.mockRejectedValue(new Error('down'));
     await shown();
-    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Translations in chat/ })).toBeNull(); // round 5: Sounds and vibration is a switch too
     expect(row(/^Translations in chat$/)).toBeOnTheScreen();
   });
 

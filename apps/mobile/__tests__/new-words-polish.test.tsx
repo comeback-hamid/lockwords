@@ -150,7 +150,7 @@ describe('Kai’s state on the screen', () => {
     mockApi.addKaiWord.mockResolvedValue({ deckId: 'd1', deckTitle: 'Random Words 1', count: 1, already: false });
     const view = await render(<NewWordsScreen />);
     await settle();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to Random Words 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
     await settle();
     expect(kaiState()).toBe('celebrate');
     await view.unmount();
@@ -158,7 +158,7 @@ describe('Kai’s state on the screen', () => {
     mockApi.addKaiWord.mockResolvedValue({ deckId: 'd1', deckTitle: 'Random Words 1', count: 1, already: true });
     await render(<NewWordsScreen />);
     await settle();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to Random Words 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
     await settle();
     expect(kaiState()).toBe('idle');
   });

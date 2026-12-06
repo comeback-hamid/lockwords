@@ -226,6 +226,13 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - A word card on a word you already have says "In My words" from the start.
 - The dot on the tab: today's opener is waiting, or Kai has a message after a round.
 - Counted for us (not shown): tab opened, opener shown, opener answered (tapped or typed), word added (from the opener or not), deck made from Kai's idea. `scripts/kai-events.ts` prints the counts.
+- **In the app (R12, Figma KT1 to KT4, D1):**
+  - Two gray buttons above the text box: **"+ Add a word"** and **"+ Make your own deck"**. A tap shows Kai's question at once ("Which word do you want to add?", "What should your deck be about?"), in the app language, with no wait. The learner's answer goes to Kai with that question.
+  - Under every word Kai explains: **"+ Add to my words"**. Added: a small card with the word, its meaning and "Added to My words. It comes in your next round." A word the learner has: "In My words".
+  - A deck Kai made shows alone as a card: its framed picture place, the name, "20 words · all new" and **Open deck**.
+  - **"+ New deck"** is the last row of Decks (a dashed green frame, "Make your own deck with Kai"). It opens the Kai tab with "Make your own deck" started.
+  - A sentence that counted shows a green line under Kai's answer: "negotiate counts as today's review".
+  - Each new Kai bubble comes with a soft tap and a short pop, in every chat. **Profile → "Sounds and vibration"** turns both off.
 
 ### 7.4 Widgets (Figma page "Widgets", v1 frames; iOS, and the home screen widget on Android)
 **Changed 2026-11-25 (Hamid).** What iOS allows: `docs/widget-limits.md`.
