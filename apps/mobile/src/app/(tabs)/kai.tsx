@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Fragment, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import type { ChatDeck, KaiChoice, KaiTurnResult } from '@/api/client';
+import type { ChatDeck, KaiAsked, KaiChoice, KaiSentenceReview, KaiTurnResult } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
@@ -16,8 +16,8 @@ import { ReplyOptions } from '@/components/chat/reply-options';
 import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
-import { WordCard } from '@/components/chat/word-card';
 import { LoadError } from '@/components/load-state';
+import { play, prepareSounds, tap } from '@/feel';
 import { useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
 import { asChoices, CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS, optionLabel, pendingChange } from '@/new-words/plan-change';
@@ -28,6 +28,12 @@ import { showReviewDot, useReviewDot } from '@/review/dot';
 import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
 import { NoticeLine } from '@/kai-tab/notice-line';
+import { AddRow } from '@/kai-tab/add-row';
+import { MadeDeckCard } from '@/kai-tab/made-deck-card';
+import { withOpener } from '@/kai-tab/opener';
+import { ReviewLine } from '@/kai-tab/review-line';
+import { takeKaiStart } from '@/kai-tab/start';
+import { WordAdd } from '@/kai-tab/word-add';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 // Kai's lines that still wait behind a typing bubble, and what comes after the last one.
@@ -63,6 +69,10 @@ export default function KaiChatScreen() {
   const [changing, setChanging] = useState<string | null>(null);
   const toldChanges = useRef(new Set<string>());
   const [busy, setBusy] = useState(false); // waiting for the server
+  // Round 5: the app asked Kai's question itself ("+ Add a word", "+ Make your own deck"); the next text answers it.
+  const asked = useRef<KaiAsked | null>(null);
+  // Round 5: a sentence that counted as a review, shown under the last Kai line of its turn (line id → word).
+  const [reviews, setReviews] = useState<Record<string, string>>({});
   const [greeting, setGreeting] = useState(false);
   const [failed, setFailed] = useState<string | null>(null); // the text of a turn that did not go through
   const [draft, setDraft] = useState({ key: 0, text: '' }); // a new key puts `text` back in the composer
@@ -114,6 +124,9 @@ export default function KaiChatScreen() {
   const take = useCallback((result: KaiTurnResult) => {
     if (!result.ok || result.turn.messages.length === 0) return false;
     const { messages, options: next, choices, action } = result.turn;
+    const review = (result.turn as { review?: KaiSentenceReview }).review;
+    const last = messages.at(-1);
+    if (review?.counted && last) setReviews((r) => ({ ...r, [last.id]: review.word }));
     setComing({ lines: messages, options: asChoices(choices, next), action, changeId: messages.find((m) => m.planChange?.state === 'working')?.planChange?.id });
     return true;
   }, []);
@@ -170,8 +183,27 @@ export default function KaiChatScreen() {
     void makeDeck(deck);
   }
 
+  // Round 5 (Figma KT3, KT4): "+ Add a word" and "+ Make your own deck". Kai asks at once, with the app's own line
+  // (no wait, no model); the server saves the same question when the answer comes (`asked`, contract 13b).
+  const ask = useCallback(
+    (kind: 'word' | 'deck') => {
+      if (!quiet.current) return;
+      touch();
+      tap('light');
+      asked.current = kind === 'word' ? 'add_word' : 'make_deck';
+      setOptions([]);
+      setMenuOn(false);
+      setGreeting(false);
+      setLines((all) => [...all, local('kai', t(kind === 'word' ? 'kai.tab.askWord' : 'kai.tab.askDeck'))]);
+      tap('soft');
+      play('pop');
+    },
+    [t, touch],
+  );
   const open = useCallback(async () => {
     if (!quiet.current) return;
+    // "+ New deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
+    if (takeKaiStart() === 'deck') return ask('deck');
     quiet.current = false;
     // First a plan change that was left half way: still running, or over while the learner was away.
     const change = pendingChange(shown.current, toldChanges.current);
@@ -181,6 +213,22 @@ export default function KaiChatScreen() {
     if (pending?.status === 'generating') return void makeDeck(pending);
     if (pending && (await sayReady(pending.id, false))) return;
     setBusy(true);
+    // Round 5 (contract 13a): the day's opener. Lines of an old opener that was never answered go; new lines are Kai's
+    // opening. With nothing new (or a server from before round 5) Kai opens the chat as before.
+    try {
+      const day = await api.fetchKaiOpener();
+      const next = withOpener(shown.current, day);
+      if (day.removed.length) setLines(next.lines);
+      if (next.fresh.length) {
+        setBusy(false);
+        setOptions([]);
+        setGreeting(true);
+        setComing({ lines: next.fresh, options: next.choices, action: null });
+        return;
+      }
+    } catch {
+      // no opener today: the opening below
+    }
     const opening = await api.openKaiChat();
     setBusy(false);
     // A failed opening is quiet: the learner can still write, and Kai opens next time.
@@ -191,7 +239,7 @@ export default function KaiChatScreen() {
     } else {
       quiet.current = true;
     }
-  }, [take, makeDeck, sayReady]);
+  }, [take, makeDeck, sayReady, ask]);
 
   useEffect(() => {
     let live = true;
@@ -233,6 +281,15 @@ export default function KaiChatScreen() {
     }, 500);
     return () => clearInterval(timer);
   }, []);
+  // Round 5: each time the tab shows, the sounds are made ready and the server counts it (contract 13e).
+  useFocusEffect(
+    useCallback(() => {
+      prepareSounds();
+      void Promise.resolve()
+        .then(() => api.kaiTabOpened())
+        .catch(() => {});
+    }, []),
+  );
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
@@ -259,6 +316,8 @@ export default function KaiChatScreen() {
     const timer = setTimeout(() => {
       setLines((all) => withLine(all, next));
       setComing((c) => ({ ...c, lines: rest }));
+      tap('soft'); // round 5: each new Kai bubble comes with a soft tap and a pop
+      play('pop');
       if (rest.length === 0) {
         if (!coming.keepOptions) setOptions(coming.options);
         if (coming.changeId) setChanging(coming.changeId); // the turn is not over: Kai is changing the plan
@@ -388,7 +447,9 @@ export default function KaiChatScreen() {
     setGreeting(false);
     setCelebrate(0);
     setBusy(true);
-    const result = await api.sendKaiMessage(text);
+    const answering = asked.current;
+    asked.current = null;
+    const result = answering ? await api.sendKaiAsked(text, answering) : await api.sendKaiMessage(text);
     setBusy(false);
     if (result.ok) {
       // The composer cleared itself on send. After a retry the text was put back by us, so take it out again.
@@ -402,6 +463,7 @@ export default function KaiChatScreen() {
     if (result.error === 'too_many_messages') return setComing({ lines: [local('kai', TOO_MANY)], options: [], action: null });
     // Nothing was saved: take the bubble back, and give the learner their text and the options again.
     quiet.current = true;
+    asked.current = answering;
     setLines((all) => all.filter((l) => l.id !== mine.id));
     setOptions(before);
     setFailed(text);
@@ -413,6 +475,7 @@ export default function KaiChatScreen() {
   // The Add button of a word card. A new word is waiting in Review, so its tab gets the red dot.
   async function addWord(messageId: string) {
     touch();
+    tap('light');
     const { already } = await api.addKaiWord(messageId);
     if (!already) {
       void showReviewDot();
@@ -426,6 +489,7 @@ export default function KaiChatScreen() {
     translation.toggle();
   }
 
+  const madeDeck = (decks: ChatDeck[]) => decks.find((d) => d.status === 'ready' && drawing?.id !== d.id);
   // "Show my plan": the Decks tab, which reads the plan again.
   const showPlan = () => router.navigate('/(tabs)/decks');
   // The options on screen: Kai's own, or the four of the menu. One line each, by the translation switch.
@@ -518,10 +582,17 @@ export default function KaiChatScreen() {
             )}
             {l.planChanged?.state === 'done' ? <PlanChangeCard card={l.planChanged} /> : null}
             {/* The button names the deck as the Decks tab does: "Random words · December". */}
-            {l.word ? <WordCard word={l.word.addToLabel ? { ...l.word, addTo: l.word.addToLabel } : l.word} onAdd={() => addWord(l.id)} /> : null}
+            {/* Round 5 (Figma KT2, KT3): "+ Add to my words" under every word Kai explains. */}
+            {l.word ? <WordAdd word={l.word} onAdd={() => addWord(l.id)} /> : null}
+            {/* Figma KT4: a made deck shows alone, as a card with Open deck (while its pictures are drawn: the ideas card). */}
             {l.decks?.length ? (
-              <DeckIdeas decks={l.decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
+              madeDeck(l.decks) ? (
+                <MadeDeckCard deck={madeDeck(l.decks)!} onOpen={() => router.push(`/deck/${madeDeck(l.decks!)!.id}`)} />
+              ) : (
+                <DeckIdeas decks={l.decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
+              )
             ) : null}
+            {reviews[l.id] ? <ReviewLine word={reviews[l.id]!} /> : null}
           </Fragment>
         ))}
         {typing ? <TypingBubble /> : null}
@@ -538,6 +609,7 @@ export default function KaiChatScreen() {
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
+        <AddRow disabled={typing || making !== null} onAddWord={() => ask('word')} onMakeDeck={() => ask('deck')} />
         <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.tab.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>

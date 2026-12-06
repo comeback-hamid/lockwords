@@ -1,7 +1,9 @@
 import { Redirect, usePathname } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { api } from '@/auth/boot';
 import { useT } from '@/i18n';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
@@ -27,7 +29,22 @@ export default function TabsLayout() {
   // and the Kai tab read it again when it can change.
   const notice = useKaiNotice();
   useEffect(() => void loadKaiNotice(), []);
-  const kaiDot = notice !== null && path !== '/kai';
+  // Round 5 (contract 13d): the server also says when Kai has something new (today's opener). Asked when the tab changes
+  // and when the app comes to the front. A server without the route answers nothing: then only the message counts.
+  const [kaiNew, setKaiNew] = useState(false);
+  useEffect(() => {
+    const ask = () =>
+      Promise.resolve()
+        .then(() => api.fetchKaiDot())
+        .then(
+        (d) => setKaiNew(d.dot),
+        () => setKaiNew(false),
+      );
+    void ask();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && void ask());
+    return () => sub.remove();
+  }, [path]);
+  const kaiDot = (notice !== null || kaiNew) && path !== '/kai';
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the

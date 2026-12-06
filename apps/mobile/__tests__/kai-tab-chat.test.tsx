@@ -1,0 +1,286 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { AppState } from 'react-native';
+
+import type { KaiChat, KaiMessage } from '@/api/client';
+import KaiTab from '@/app/(tabs)/kai';
+import TabsLayout from '@/app/(tabs)/_layout';
+import { api } from '@/auth/boot';
+import { play, tap } from '@/feel';
+import { startKaiDeck, takeKaiStart } from '@/kai-tab/start';
+import { clearKaiNotice } from '@/review/kai-notice';
+
+// Round 5, part A (Figma KT1 to KT4, docs/v2/contract.md 13): what the Kai tab adds to the chat.
+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
+let mockPath = '/kai';
+const mockFocus = new Set<() => (() => void) | void>(); // every focus effect of the screen
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  usePathname: () => mockPath,
+  useLocalSearchParams: () => ({}),
+  Redirect: () => null,
+  useFocusEffect: (effect: () => (() => void) | void) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(() => {
+      mockFocus.add(effect);
+      const stop = effect();
+      return () => {
+        mockFocus.delete(effect);
+        stop?.();
+      };
+    }, [effect]);
+  },
+}));
+jest.mock('expo-router/native-tabs', () => {
+  const { View, Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  const part = (testID: string) => (props: Record<string, unknown>) => <View testID={testID} {...props} />;
+  const Trigger = Object.assign(part('tab'), {
+    Label: ({ children }: { children: string }) => <Text testID="tab-label">{children}</Text>,
+    Icon: ({ src }: { src: unknown }) => <View testID="tab-icon" accessibilityHint={JSON.stringify(src)} />,
+  });
+  return { NativeTabs: Object.assign(part('tabs'), { Trigger }) };
+});
+jest.mock('@/feel', () => ({ tap: jest.fn(), play: jest.fn(), prepareSounds: jest.fn(), useFeelSetting: () => [true, jest.fn()] }));
+jest.mock('@/onboarding/finished', () => ({ useOnboardingFinished: () => true }));
+jest.mock('@/review/dot', () => ({ useReviewDot: () => false, clearReviewDot: jest.fn(), showReviewDot: jest.fn() }));
+jest.mock('@/auth/me-store', () => ({ useMe: () => ({ id: 'user-1', isGuest: true, createdAt: '' }) }));
+jest.mock('@/auth/boot', () => ({
+  api: {
+    fetchKaiChat: jest.fn(),
+    openKaiChat: jest.fn(),
+    sendKaiMessage: jest.fn(),
+    sendKaiAsked: jest.fn(),
+    fetchKaiOpener: jest.fn(),
+    fetchKaiDot: jest.fn(),
+    kaiTabOpened: jest.fn(),
+    addKaiWord: jest.fn(),
+    setKaiTranslation: jest.fn(),
+    fetchKaiNotice: jest.fn(),
+    deckReady: jest.fn(),
+  },
+}));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+
+const mockApi = jest.mocked(api);
+const chat = (over: Partial<KaiChat> = {}): KaiChat => ({ messages: [], options: [], translationOn: false, nativeLanguage: 'es', ...over });
+let n = 0;
+const kai = (text: string, over: Record<string, unknown> = {}) => ({ id: `m${n++}`, from: 'kai', text, translation: null, createdAt: '2026-12-05T10:00:00Z', ...over }) as KaiMessage;
+const turn = (messages: KaiMessage[], over: Record<string, unknown> = {}) => ({ ok: true as const, turn: { userMessage: null, messages, options: [], action: null, ...over } as never });
+const NO_OPENER = { opener: null, messages: [], removed: [] };
+const WORD = { word: 'negotiate', translation: 'negociar', example: 'We **negotiated** a better price.', exampleTranslation: 'Negociamos un mejor precio.', addTo: 'Random words', addToLabel: 'Random words · December', added: false, already: false };
+const settle = async (ms = 10) => {
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+};
+const tabOpens = async () => {
+  await render(<KaiTab />);
+  await settle(5000); // the chat loads, the opener comes, Kai types its lines
+  await settle(5000); // each line waits for the one before it
+};
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  mockPath = '/kai';
+  n = 0;
+  clearKaiNotice();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }) as never);
+  mockApi.fetchKaiChat.mockResolvedValue(chat());
+  mockApi.openKaiChat.mockResolvedValue(turn([]));
+  mockApi.deckReady.mockResolvedValue(turn([]));
+  mockApi.fetchKaiOpener.mockResolvedValue(NO_OPENER as never);
+  mockApi.kaiTabOpened.mockResolvedValue();
+  mockApi.fetchKaiNotice.mockResolvedValue(null);
+  mockApi.fetchKaiDot.mockResolvedValue({ dot: false, opener: null, notice: false });
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('the daily opener (contract 13a)', () => {
+  test('when the tab opens, Kai says the day’s opener and its buttons show', async () => {
+    const line = kai('Did you know **deadline** comes from prisons?', { opener: { id: 'o1', kind: 'fun_fact' }, choices: [{ text: 'Tell me more', translation: null, action: null }, { text: 'Quiz me', translation: null, action: null }] });
+    mockApi.fetchKaiOpener.mockResolvedValue({ opener: { id: 'o1', kind: 'fun_fact', day: '2026-12-05', answered: false }, messages: [line], removed: [] } as never);
+    await tabOpens();
+    expect(screen.getByText(/comes from prisons/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tell me more' })).toBeOnTheScreen();
+    expect(mockApi.openKaiChat).not.toHaveBeenCalled(); // the opener is Kai's opening
+  });
+
+  test('an opener already in the chat is not shown twice', async () => {
+    const line = kai('Make a sentence with **negotiate**.', { opener: { id: 'o1', kind: 'sentence' } });
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [line] }));
+    mockApi.fetchKaiOpener.mockResolvedValue({ opener: { id: 'o1', kind: 'sentence', day: '2026-12-05', answered: false }, messages: [line], removed: [] } as never);
+    await tabOpens();
+    expect(screen.getAllByText(/Make a sentence with/)).toHaveLength(1);
+  });
+
+  test('yesterday’s opener that was never answered is taken out', async () => {
+    const old = kai('Do you know **postpone**?', { opener: { id: 'o0', kind: 'quiz' } });
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Hello again'), old] }));
+    mockApi.fetchKaiOpener.mockResolvedValue({ opener: { id: 'o1', kind: 'new_word', day: '2026-12-05', answered: false }, messages: [kai('Did you hear a new word today?')], removed: [old.id] } as never);
+    await tabOpens();
+    expect(screen.queryByText(/Do you know/)).toBeNull();
+    expect(screen.getByText('Hello again')).toBeOnTheScreen();
+    expect(screen.getByText('Did you hear a new word today?')).toBeOnTheScreen();
+  });
+
+  test('no opener (or it fails): Kai opens the chat as before', async () => {
+    mockApi.fetchKaiOpener.mockRejectedValue(new Error('404'));
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('Hi Maya!')]));
+    await tabOpens();
+    expect(screen.getByText('Hi Maya!')).toBeOnTheScreen();
+  });
+
+  test('every time the tab opens, the app says so (tab_opened)', async () => {
+    await tabOpens();
+    expect(mockApi.kaiTabOpened).toHaveBeenCalledTimes(1);
+    await act(async () => void [...mockFocus].forEach((f) => f()));
+    await settle();
+    expect(mockApi.kaiTabOpened).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the add row (Figma KT3, KT4)', () => {
+  test('"+ Add a word": Kai asks at once, and the answer goes with asked add_word', async () => {
+    mockApi.sendKaiAsked.mockResolvedValue(turn([kai('**Negotiate** means to talk to reach an agreement.', { word: WORD })]));
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
+    expect(screen.getByText('Which word do you want to add?')).toBeOnTheScreen(); // no wait, no server call
+    expect(mockApi.sendKaiAsked).not.toHaveBeenCalled();
+    expect(tap).toHaveBeenCalledWith('light');
+    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'negotiate');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await settle(5000);
+    expect(mockApi.sendKaiAsked).toHaveBeenCalledWith('negotiate', 'add_word');
+  });
+
+  test('"+ Make your own deck": Kai asks at once, and the answer goes with asked make_deck', async () => {
+    mockApi.sendKaiAsked.mockResolvedValue(turn([kai('Here are some ideas.')]));
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'football with my team');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await settle(5000);
+    expect(mockApi.sendKaiAsked).toHaveBeenCalledWith('football with my team', 'make_deck');
+  });
+
+  test('a plain message is a Kai tab turn with nothing asked (the client adds tab: true)', async () => {
+    mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Sure!')]));
+    await tabOpens();
+    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'hello');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await settle(5000);
+    expect(mockApi.sendKaiMessage).toHaveBeenCalledWith('hello');
+    expect(mockApi.sendKaiAsked).not.toHaveBeenCalled();
+  });
+
+  test('"+ New deck" on Decks opens the tab with "Make your own deck" started', async () => {
+    startKaiDeck();
+    await tabOpens();
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+    expect(takeKaiStart()).toBeNull(); // taken once, not again on the next visit
+  });
+});
+
+describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
+  test('a word Kai explains has the button; a tap adds it and shows the added card', async () => {
+    const line = kai('“**Deadline**” is the last day to finish something.', { word: { ...WORD, word: 'deadline', translation: 'fecha límite' } });
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [line] }));
+    mockApi.addKaiWord.mockResolvedValue({ deckId: 'r', deckTitle: 'Random words', deckLabel: 'Random words · December', count: 3, already: false });
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
+    await settle();
+    expect(mockApi.addKaiWord).toHaveBeenCalledWith(line.id);
+    const card = screen.getByTestId('added-word-card');
+    expect(within(card).getByText('deadline')).toBeOnTheScreen();
+    expect(within(card).getByText('fecha límite')).toBeOnTheScreen();
+    expect(within(card).getByText('Added to My words. It comes in your next round.')).toBeOnTheScreen();
+    expect(tap).toHaveBeenCalledWith('light');
+  });
+
+  test('a word the learner already has says "In My words" and has no button', async () => {
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('**Meeting** is…', { word: { ...WORD, word: 'meeting', already: true } })] }));
+    await tabOpens();
+    expect(screen.getByText('In My words')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add to my words' })).toBeNull();
+  });
+
+  test('a word added before shows its added card', async () => {
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('**Deadline**…', { word: { ...WORD, word: 'deadline', added: true } })] }));
+    await tabOpens();
+    expect(screen.getByTestId('added-word-card')).toBeOnTheScreen();
+  });
+});
+
+describe('the deck card (Figma KT4)', () => {
+  test('a made deck shows as a card with Open deck', async () => {
+    const deck = { id: 'd1', title: 'Football with my team', titleTranslation: null, reason: '', cefr: 'A2', wordCount: 20, status: 'ready', current: true };
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Your deck is ready.', { decks: [deck] })] }));
+    await tabOpens();
+    const card = screen.getByTestId('made-deck-card');
+    expect(within(card).getByText('Football with my team')).toBeOnTheScreen();
+    expect(within(card).getByText('20 words · all new')).toBeOnTheScreen();
+    await fireEvent.press(within(card).getByRole('button', { name: 'Open deck' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/deck/d1');
+  });
+});
+
+describe('a sentence that counts (contract 13b)', () => {
+  test('a good sentence that counted says so under Kai’s answer', async () => {
+    mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Great sentence!')], { review: { cardId: 'c1', word: 'negotiate', good: true, counted: true, stage: 3 } }));
+    await tabOpens();
+    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'We negotiated the price.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await settle(5000);
+    expect(screen.getByText('negotiate counts as today’s review')).toBeOnTheScreen();
+  });
+
+  test('a sentence that did not count shows no line', async () => {
+    mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Almost!')], { review: { cardId: 'c1', word: 'negotiate', good: false, counted: false, stage: 2 } }));
+    await tabOpens();
+    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'negotiate bad');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await settle(5000);
+    expect(screen.queryByText(/counts as today/)).toBeNull();
+  });
+});
+
+describe('the feel (round 5 part B, R13’s src/feel)', () => {
+  test('each new Kai bubble comes with a soft tap and a pop', async () => {
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('Hi Maya!'), kai('What do you need today?')]));
+    await tabOpens();
+    expect(jest.mocked(tap).mock.calls.filter(([k]) => k === 'soft')).toHaveLength(2);
+    expect(jest.mocked(play).mock.calls.filter(([s]) => s === 'pop')).toHaveLength(2);
+  });
+
+  test('old messages that load with the chat make no sound', async () => {
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Old line'), kai('Older line')] }));
+    await tabOpens();
+    expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe('the dot on the Kai tab (contract 13d)', () => {
+  test('the server says Kai has something new: the dot shows, also with no message after a round', async () => {
+    mockPath = '/review';
+    mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: false });
+    await render(<TabsLayout />);
+    await settle();
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+  });
+
+  test('the dot route fails (an older server): the message after a round still gives the dot', async () => {
+    mockPath = '/review';
+    mockApi.fetchKaiDot.mockRejectedValue(new Error('404'));
+    await render(<TabsLayout />);
+    await settle();
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).not.toMatch(/kai-dot/);
+    mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never);
+    await render(<TabsLayout />);
+    await settle();
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+  });
+});

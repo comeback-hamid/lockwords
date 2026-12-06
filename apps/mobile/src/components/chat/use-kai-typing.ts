@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
+// R13's src/feel, loaded when the first Kai bubble shows and not when this file loads (jest.setup loads this file
+// before every test, and src/feel reads its saved setting as it loads).
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded late on purpose (above)
+const feel = () => require('@/feel') as typeof import('@/feel');
+
 // Kai types: every Kai bubble waits behind a dots bubble for about a second, one bubble after another.
 // Every chat screen uses this hook, so every chat types the same way.
 const MIN_MS = 800;
@@ -29,7 +34,14 @@ export function useKaiTyping<M>(typedText: (m: M) => string | null, initial: () 
   useEffect(() => {
     if (head === undefined) return;
     const t = setTimeout(
-      () => setChat((c) => (c.queue[0] === head ? { shown: [...c.shown, head], queue: c.queue.slice(1) } : c)),
+      () => {
+        setChat((c) => (c.queue[0] === head ? { shown: [...c.shown, head], queue: c.queue.slice(1) } : c));
+        // Round 5 (R13's src/feel): a Kai bubble that was typed shows with a soft tap and a pop.
+        if (headText != null) {
+          feel().tap('soft');
+          feel().play('pop');
+        }
+      },
       headText == null ? 0 : typingMs(headText),
     );
     return () => clearTimeout(t);

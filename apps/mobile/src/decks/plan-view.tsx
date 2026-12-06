@@ -150,11 +150,12 @@ type Props = {
   bottomSpace?: number; // room under the last row (a floating tab bar, a button)
   onOpenDeck?: (deck: PlanDeck) => void; // left out: the rows open nothing (the onboarding pop-up)
   onEdit?: () => void; // left out: no Edit in the strip
+  onNewDeck?: () => void; // round 5 (Figma D1): the last row, "+ New deck"; left out in the onboarding pop-up
 };
 
 // The learner's plan as a picture of data (Figma D1): band, strip, rows. It knows nothing about navigation or the
 // server: the Decks tab and the onboarding pop-up both give it a `Plan`.
-export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEdit }: Props) {
+export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEdit, onNewDeck }: Props) {
   const t = useT();
   return (
     <View style={styles.root}>
@@ -164,13 +165,31 @@ export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEd
         {plan.decks.map((deck) => (
           <DeckRow key={deck.id} deck={deck} onPress={onOpenDeck ? () => onOpenDeck(deck) : undefined} />
         ))}
+        {onNewDeck ? <NewDeckRow onPress={onNewDeck} /> : null}
       </ScrollView>
     </View>
   );
 }
 
+// Figma D1: the last row of Decks. A dashed green frame with a plus, "New deck" and "Make your own deck with Kai".
+function NewDeckRow({ onPress }: { onPress(): void }) {
+  const t = useT();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('decks.newDeck.title')} accessibilityHint={t('decks.newDeck.line')} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      <View style={[styles.newFrame, { width: FRAME_ROW, height: FRAME_ROW }]}>
+        <Icon name="plus" size={24} color={colors.greenText} />
+      </View>
+      <View style={styles.texts}>
+        <Text style={[type.bodyStrong, styles.green]}>{t('decks.newDeck.title')}</Text>
+        <Text style={[type.caption, styles.muted]}>{t('decks.newDeck.line')}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
+  newFrame: { marginLeft: space[12], alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: colors.button, borderRadius: radius.sheet, backgroundColor: colors.greenBg },
   ink: { color: colors.text },
   muted: { color: colors.muted },
   green: { color: colors.greenText },

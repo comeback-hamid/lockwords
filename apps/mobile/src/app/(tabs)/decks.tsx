@@ -13,6 +13,7 @@ import { EditList } from '@/decks/edit-list';
 import { canMove, moved, orderIds } from '@/decks/order';
 import { deckPictureParams } from '@/decks/picture-params';
 import { PlanBand, PlanStrip, PlanView } from '@/decks/plan-view';
+import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
 import { loadKaiNotice } from '@/review/kai-notice';
 import { Kai } from '@/kai/kai';
@@ -169,6 +170,10 @@ export default function DecksScreen() {
         topInset={insets.top}
         bottomSpace={bottomSpace}
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
+        onNewDeck={() => {
+          startKaiDeck();
+          router.navigate('/kai');
+        }}
         onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length), ...deckPictureParams(deck) } })}
       />
     </View>
