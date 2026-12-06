@@ -54,6 +54,7 @@ These win over "Review home" and "All cards done" below, which are for the build
 
 ## Continue and practice (round 2, 2026-12-03)
 - A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.
+- **Round 5 (2026-12-05), replaces the line above:** a next round starts with the words of the round before (Hard first): a Hard word as its card (`practice: true` on a card item), a Got it word as a check (its card when no check type is left). Then the new words, then the fill. A swipe on a card shown again: Hard is a Hard, Got it and Too easy change nothing; Undo takes it back.
 - A practice check never moves a word up. Right: nothing changes. Wrong: the same as Hard. A skip changes nothing, and the word does not come back as a card.
 - A word is practiced with each of its two checks once a day at most.
 - **Round 3 (2026-12-05):** a round that starts has at least 10 items. Fewer due and new words: practice checks of words seen before fill it, Hard words first. Nothing to practice: the round stays short. A round left in the middle is not filled again.

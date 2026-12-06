@@ -319,8 +319,8 @@ export const reviewDays = pgTable(
     lastCheckId: uuid('last_check_id'), // which check that was (round 2: a word has two, and Undo hands the same one back)
     // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
     // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
-    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' }[] }>(),
-    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
+    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning'; again?: true }[] }>(), // again (round 5): a word card shown again
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning' | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
     // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
     filled: boolean('filled').notNull().default(false),
   },
