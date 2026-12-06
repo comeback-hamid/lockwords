@@ -84,6 +84,15 @@ export default function KaiChatScreen() {
   // Decks (Figma N2–N5): the deck being made now, how Kai feels about the last one, and the decks Kai was asked to speak about.
   const [making, setMaking] = useState<ChatDeck | null>(null);
   const [celebrate, setCelebrate] = useState(0); // 0 = no; a new number plays it again (a deck is ready, a word was added)
+  // Round 5 (A5, "a clear result"): a deck Kai just made stays in view. The chat scrolls to its card and stops there,
+  // also when Kai's lines and buttons come in under it (with the keyboard up they pushed it above the chat: found on the
+  // simulator, 2026-12-06). Anything the learner does next lets the chat follow the newest line again.
+  const [pinDeck, setPinDeck] = useState<string | null>(null);
+  const [pinY, setPinY] = useState<number | null>(null);
+  const unpin = useCallback(() => {
+    setPinDeck(null);
+    setPinY(null);
+  }, []);
   const madeWords = useTimedCount(making !== null, making?.wordCount ?? 10);
   const told = useRef(new Set<string>());
   const shown = useRef<Line[]>([]);
@@ -172,6 +181,8 @@ export default function KaiChatScreen() {
       }
       setLines((all) => withDeckStatus(all, deck.id, 'ready'));
       setMaking(null);
+      setPinY(null);
+      setPinDeck(deck.id);
       void draw(made); // the pictures come after the words: the card counts them, and Kai says when they are done
       if (!(await sayReady(deck.id, true))) quiet.current = true;
     },
@@ -190,6 +201,7 @@ export default function KaiChatScreen() {
     (kind: 'word' | 'deck') => {
       if (!quiet.current) return;
       touch();
+      unpin();
       tap('light');
       asked.current = kind === 'word' ? 'add_word' : 'make_deck';
       setOptions([]);
@@ -203,7 +215,7 @@ export default function KaiChatScreen() {
       tap('soft');
       play('pop');
     },
-    [t, touch],
+    [t, touch, unpin],
   );
   const open = useCallback(async () => {
     if (!quiet.current) return;
@@ -403,8 +415,9 @@ export default function KaiChatScreen() {
   // A new line at the bottom scrolls the chat down. Older messages joining at the top do not.
   const newest = lines.at(-1)?.id;
   useEffect(() => {
+    if (pinY !== null) return void scroll.current?.scrollTo({ y: Math.max(0, pinY - space[8]), animated: true });
     scrollChatToEnd(scroll, !typing && !making && (options.length > 0 || (menuOn && menu.length > 0)));
-  }, [newest, typing, options, failed, making, menuOn, menu]);
+  }, [newest, typing, options, failed, making, menuOn, menu, pinY]);
 
   // The learner's turn and nothing happens: Kai waits after 20 seconds and sleeps after 2 minutes.
   // `moment` changes with anything that happens, and a rest only counts for the moment it started in.
@@ -454,6 +467,7 @@ export default function KaiChatScreen() {
   async function send(text: string, tapped = false) {
     if (!quiet.current) return; // Kai is still answering; the composer keeps the text
     quiet.current = false;
+    unpin();
     touch();
     const retry = failed !== null;
     const before = options;
@@ -582,6 +596,7 @@ export default function KaiChatScreen() {
         onScroll={onScroll}
         onScrollBeginDrag={() => {
           dragged.current = true;
+          unpin();
           touch();
           closeKeyboard(); // any scroll of the messages closes the keyboard
         }}
@@ -605,7 +620,9 @@ export default function KaiChatScreen() {
             {/* Figma KT4: a made deck shows alone, as a card with Open deck (while its pictures are drawn: the ideas card). */}
             {l.decks?.length ? (
               madeDeck(l.decks) ? (
-                <MadeDeckCard deck={madeDeck(l.decks)!} onOpen={() => router.push(`/deck/${madeDeck(l.decks!)!.id}`)} />
+                <View testID="made-deck-place" onLayout={(e) => madeDeck(l.decks!)!.id === pinDeck && setPinY(e.nativeEvent.layout.y)}>
+                  <MadeDeckCard deck={madeDeck(l.decks)!} onOpen={() => router.push(`/deck/${madeDeck(l.decks!)!.id}`)} />
+                </View>
               ) : (
                 <DeckIdeas decks={l.decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
               )
