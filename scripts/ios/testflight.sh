@@ -6,7 +6,7 @@
 set -euo pipefail
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 set -a; . ~/.config/lockwords/secrets.env; set +a
-ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"; OUT=~/apps/lockwords-builds/ios
+ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"
 ASC="node $ROOT/scripts/ios/asc.mjs"
 # LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.
 NO_UPLOAD=${LOCKWORDS_NO_UPLOAD:-}
@@ -15,6 +15,9 @@ if [ -n "${LOCKWORDS_BUILD:-}" ]; then BUILD=$LOCKWORDS_BUILD; else
 LAST=$($ASC GET '/v1/builds?filter[app]=6839986144&sort=-version&limit=1&fields[builds]=version' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("{")));console.log(j.data[0]?.attributes.version||0)})')
 BUILD=$((LAST + 1)); fi
 echo "Build number $BUILD"
+# Each build gets its own folder: many sessions share this Mac, and one shared folder let one session's archive be
+# uploaded by another (build 6, 2026-12-06).
+OUT=~/apps/lockwords-builds/ios/build-$BUILD
 # A TestFlight build must talk to the cloud. Expo bakes EXPO_PUBLIC_* values from the shell and from apps/mobile/.env*
 # into the app; the local stack (`npm run dev:up`) writes them to .env.local. Build 6 shipped with localhost in it, so
 # the word test could not load on a phone. Stop here if any of them is set.
