@@ -398,12 +398,13 @@ test('the picture sheet of the first deck fails: the plan is ready all the same,
   await settle(mid);
   expect(calls).toBe(mid);
   expect((await me(`/v1/decks/${first.id}`)).status).toBe(200);
-  await settle(mid + 2);
-  expect(calls).toBe(mid + 2);
+  const RUN = 10; // one run of the 20-word deck: 5 sheets of 4 (Hamid, 2026-12-05), each tried twice (a fast failure)
+  await settle(mid + RUN);
+  expect(calls).toBe(mid + RUN);
   expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 5, drawn: 0 });
   await me(`/v1/decks/${first.id}`); // again within the hour: nothing
-  await settle(mid + 2);
-  expect(calls).toBe(mid + 2);
+  await settle(mid + RUN);
+  expect(calls).toBe(mid + RUN);
 
   // The model works again: the next open draws every picture, and the deck page has them.
   sheetMaker = goodSheets;
