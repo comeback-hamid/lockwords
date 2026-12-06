@@ -108,6 +108,7 @@ export type CardsStore = {
   practiceLater?: ReviewStore['practiceLater']; // round 3
   widgetCardOpen?: ReviewStore['widgetCardOpen'];
   closeWidgetCard?: ReviewStore['closeWidgetCard'];
+  widgetAdded?: ReviewStore['widgetAdded'];
   // What the learner did with this card today, for the "is it in today's round" check. Stores without history leave both out.
   today?(userId: string, cardId: string, day: string): Promise<Today>;
   // Saves the card and its history row together.

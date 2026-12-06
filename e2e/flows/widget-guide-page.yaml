@@ -1,0 +1,70 @@
+# The iOS widget how-to page (openspec widget-guide-page, widget-added-check): two parts, lock screen and home screen,
+# each a step video with a Set up button; the button starts picture in picture and says the next move. A widget on the
+# phone turns its part into a green box; with both, two boxes and no video. Then the widget card on Review home is gone.
+# Maestro cannot add a real widget: the dev-only address lockwords://dev-widgets fakes iOS's answer. Dev build, local stack.
+appId: com.dailydoses.lockwords
+tags:
+  - widget
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: widget-guide-page
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Set up the widget"
+- extendedWaitUntil:
+    visible: "Set up lock screen widget"
+    timeout: 15000
+- assertVisible: "Lock screen widget"
+- assertVisible:
+    id: "guide-video-lock"
+- assertNotVisible: "I set it up"
+- assertNotVisible: "Hold your lock screen, then tap Customize."
+# The lock screen button: the video floats (or, with no picture in picture, the line says to watch first)
+- tapOn: "Set up lock screen widget"
+- extendedWaitUntil:
+    visible: ".*press the side button.*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Set up home screen widget"
+    direction: DOWN
+- assertVisible:
+    id: "guide-video-home"
+- tapOn: "Set up home screen widget"
+- extendedWaitUntil:
+    visible: ".*(then hold an empty spot|swipe up to go home).*"
+    timeout: 10000
+# The lock screen widget is on the phone: its part is a green box, the home part stays
+- openLink: lockwords://dev-widgets?set=lock
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Lock screen widget is set up"
+    timeout: 15000
+- assertNotVisible: "Set up lock screen widget"
+- assertVisible: "Set up home screen widget"
+# Both: two green boxes, no video
+- openLink: lockwords://dev-widgets?set=both
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Home screen widget is set up"
+    timeout: 15000
+- assertVisible: "Lock screen widget is set up"
+- assertNotVisible:
+    id: "guide-video-lock"
+- assertNotVisible:
+    id: "guide-video-home"
+# Review home: the widget card is gone
+- tapOn: "Back"
+- extendedWaitUntil:
+    notVisible:
+      id: "widget-card"
+    timeout: 10000
+- openLink: lockwords://dev-widgets?set=real
+- tapOn:
+    text: "Open"
+    optional: true
+- stopRecording

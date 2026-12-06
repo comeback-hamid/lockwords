@@ -80,7 +80,8 @@
             }
           ]
         }
-      ]
+      ],
+      ["expo-video", { "supportsPictureInPicture": true }]
     ],
     "experiments": {
       "typedRoutes": true,
