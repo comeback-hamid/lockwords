@@ -101,6 +101,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "मैं Kai हूँ,\nLockwords में तुम्हारा स्वागत है",
   "onboarding.intro.lockTitle": "तुम्हारे शब्द,\nतुम्हारी लॉक स्क्रीन पर।",
+  "onboarding.intro.lockTitleHome": "तुम्हारे शब्द,\nतुम्हारी होम स्क्रीन पर।",
   "onboarding.intro.lockLine": "हर बार फ़ोन अनलॉक करते ही एक शब्द सीखो।",
   "onboarding.intro.decksTitle": "तुम्हारे लिए\nबने डेक।",
   "onboarding.intro.decksLine": "तुम्हारे अगले 1,000 शब्दों का प्लान, तुम्हारे लेवल और लक्ष्य के हिसाब से बना।",

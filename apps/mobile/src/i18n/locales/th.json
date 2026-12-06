@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "ฉันชื่อ Kai\nยินดีต้อนรับสู่ Lockwords",
   "onboarding.intro.lockTitle": "คำของคุณ\nบนหน้าจอล็อค",
+  "onboarding.intro.lockTitleHome": "คำของคุณ\nอยู่บนหน้าจอโฮม",
   "onboarding.intro.lockLine": "เรียนหนึ่งคำทุกครั้งที่ปลดล็อค",
   "onboarding.intro.decksTitle": "ชุดคำที่ทำมา\nเพื่อคุณ",
   "onboarding.intro.decksLine": "แผนสำหรับ 1,000 คำถัดไปของคุณ สร้างให้เหมาะกับระดับและเป้าหมายของคุณ",

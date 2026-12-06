@@ -117,6 +117,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "أنا Kai،\nأهلًا بك في Lockwords",
   "onboarding.intro.lockTitle": "كلماتك،\nعلى شاشة القفل.",
+  "onboarding.intro.lockTitleHome": "كلماتك،\nعلى شاشتك الرئيسية.",
   "onboarding.intro.lockLine": "تعلّم كلمة كلما فتحت قفل هاتفك.",
   "onboarding.intro.decksTitle": "مجموعات مصمّمة\nلك.",
   "onboarding.intro.decksLine": "خطة لكلماتك الـ 1,000 القادمة، تناسب مستواك وهدفك.",

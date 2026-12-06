@@ -109,6 +109,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Я Kai,\nдобро пожаловать в Lockwords",
   "onboarding.intro.lockTitle": "Твои слова —\nна экране блокировки.",
+  "onboarding.intro.lockTitleHome": "Твои слова —\nна главном экране.",
   "onboarding.intro.lockLine": "Учи слово каждый раз, когда разблокируешь телефон.",
   "onboarding.intro.decksTitle": "Колоды\nспециально для тебя.",
   "onboarding.intro.decksLine": "План на твои следующие 1000 слов — под твой уровень и твою цель.",

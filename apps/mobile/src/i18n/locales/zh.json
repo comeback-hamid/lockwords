@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "我是 Kai，\n欢迎来到 Lockwords",
   "onboarding.intro.lockTitle": "你的单词，\n就在锁定屏幕上。",
+  "onboarding.intro.lockTitleHome": "你的单词，\n就在主屏幕上。",
   "onboarding.intro.lockLine": "每次解锁，学一个单词。",
   "onboarding.intro.decksTitle": "为你定制的\n卡组。",
   "onboarding.intro.decksLine": "一份学会接下来 1,000 个单词的计划，按你的水平和目标定制。",

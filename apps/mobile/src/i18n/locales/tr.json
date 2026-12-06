@@ -101,6 +101,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Ben Kai,\nLockwords’e hoş geldin",
   "onboarding.intro.lockTitle": "Kelimelerin,\nkilitli ekranında.",
+  "onboarding.intro.lockTitleHome": "Kelimelerin,\nana ekranında.",
   "onboarding.intro.lockLine": "Kilidi her açtığında bir kelime öğren.",
   "onboarding.intro.decksTitle": "Sana özel\ndesteler.",
   "onboarding.intro.decksLine": "Sıradaki 1.000 kelimen için, seviyene ve hedefine göre hazırlanmış bir plan.",

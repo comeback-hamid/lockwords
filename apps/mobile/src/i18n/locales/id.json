@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Aku Kai,\nselamat datang di Lockwords",
   "onboarding.intro.lockTitle": "Kata-katamu,\ndi Layar Terkunci.",
+  "onboarding.intro.lockTitleHome": "Kata-katamu,\ndi layar utamamu.",
   "onboarding.intro.lockLine": "Belajar satu kata setiap kali kamu membuka kunci.",
   "onboarding.intro.decksTitle": "Dek yang dibuat\nuntukmu.",
   "onboarding.intro.decksLine": "Rencana untuk 1.000 kata berikutnya, dibuat sesuai level dan tujuanmu.",

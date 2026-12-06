@@ -101,6 +101,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "من Kai هستم،\nبه Lockwords خوش آمدی",
   "onboarding.intro.lockTitle": "کلمه‌هایت،\nروی صفحه قفل.",
+  "onboarding.intro.lockTitleHome": "کلمه‌هایت،\nروی صفحه اصلی.",
   "onboarding.intro.lockLine": "هر بار که قفل گوشی را باز می‌کنی، یک کلمه یاد بگیر.",
   "onboarding.intro.decksTitle": "دسته‌هایی که\nبرای تو ساخته شده.",
   "onboarding.intro.decksLine": "برنامه‌ای برای 1000 کلمهٔ بعدی‌ات، مناسب سطح و هدف خودت.",

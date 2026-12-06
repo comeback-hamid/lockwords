@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
+import IntroScreen from '@/app/onboarding/intro';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
+jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn() } }));
+jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 // Android has no lock screen widgets: the HARD stamp on intro card 4 says "home screen" there, as the stamp on the
 // real card (review.stamp.hardNoteHome) and the tutorial's Hard step (#159) do (found on the round-4 Android run,
@@ -19,4 +26,18 @@ test('iOS: the intro HARD stamp still says lock screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   await render(<SwipeDemo />);
   expect(screen.getByText('MORE REVIEW · ON YOUR LOCK SCREEN', all)).toBeTruthy();
+});
+
+// Intro card 2's title (O0b) follows the same rule (round 3, part E): Android says home screen where iOS says lock screen.
+test('Android: the intro card title says home screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(<IntroScreen />);
+  expect(screen.getByText('Your words,\non your home screen.', all)).toBeTruthy();
+  expect(screen.queryByText('Your words,\non your lock screen.', all)).toBeNull();
+});
+
+test('iOS: the intro card title still says lock screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await render(<IntroScreen />);
+  expect(screen.getByText('Your words,\non your lock screen.', all)).toBeTruthy();
 });
