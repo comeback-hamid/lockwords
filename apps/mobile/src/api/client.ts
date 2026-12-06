@@ -42,12 +42,11 @@ export type KaiOnboardingReply = components['schemas']['KaiOnboardingReply'];
 export type KaiOnboardingTurn = components['schemas']['KaiOnboardingRequest']['turns'][number];
 // A Kai turn can fail in two ways the screen treats differently, so it does not throw.
 export type KaiTurnResult = { ok: true; turn: KaiTurn } | { ok: false; error: 'too_many_messages' | 'failed' };
-// Round 5, the Kai tab (docs/v2/contract.md 13). Not in the server's OpenAPI file yet (R11 builds it), so named here.
-export type KaiOpenerKind = 'fun_fact' | 'quiz' | 'praise' | 'sentence' | 'new_word';
-export type KaiOpener = { opener: { id: string; kind: KaiOpenerKind; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: KaiMessage[]; removed: string[] };
-export type KaiAsked = 'add_word' | 'make_deck';
-export type KaiSentenceReview = { cardId: string; word: string; good: boolean; counted: boolean; stage: number };
-export type KaiDot = { dot: boolean; opener: 'new' | 'waiting' | null; notice: boolean };
+// Round 5, the Kai tab (docs/v2/contract.md 13).
+export type KaiOpener = components['schemas']['KaiOpener'];
+export type KaiAsked = NonNullable<components['schemas']['KaiTurnRequest']['asked']>;
+export type KaiSentenceReview = components['schemas']['KaiSentenceReview'];
+export type KaiDot = components['schemas']['KaiDot'];
 
 type Options = { baseUrl: string; getToken(): Promise<string | null>; fetch?: typeof fetch; deckPollMs?: number };
 
@@ -85,11 +84,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return { ok: false, error: 'failed' };
     }
   }
-  // Round 5 (contract 13b): a Kai tab turn. `tab` and `asked` are not in the OpenAPI file yet (R11 builds them); a server
-  // from before round 5 drops them and answers as before. The turn may carry `review` (a sentence that counted).
+  // Round 5 (contract 13b): a Kai tab turn. The turn may carry `review` (a sentence that counted).
   async function kaiTabTurn(body: { text: string; tab: true; asked?: KaiAsked }): Promise<KaiTurnResult> {
     try {
-      const { data, response } = await round2.POST<KaiTurn & { review?: KaiSentenceReview }>('/v1/kai/chat/turns', { body });
+      const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
       if (data) return { ok: true, turn: data };
       return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
     } catch {
@@ -221,16 +219,16 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     sendKaiAsked: (text: string, asked: KaiAsked) => kaiTabTurn({ text, tab: true, asked }),
     // Round 5 (contract 13a): the day's opener, each time the Kai tab opens.
     async fetchKaiOpener(): Promise<KaiOpener> {
-      return unwrap(await round2.POST<KaiOpener>('/v1/kai/opener'));
+      return unwrap(await client.POST('/v1/kai/opener'));
     },
     // Round 5 (contract 13d): whether the Kai tab has a dot. No model call.
     async fetchKaiDot(): Promise<KaiDot> {
-      return unwrap(await round2.GET<KaiDot>('/v1/kai/dot'));
+      return unwrap(await client.GET('/v1/kai/dot'));
     },
     // Round 5 (contract 13e): counted by the server. A failure is quiet.
     async kaiTabOpened(): Promise<void> {
       try {
-        await round2.POST('/v1/kai/events', { body: { name: 'tab_opened' } });
+        await client.POST('/v1/kai/events', { body: { name: 'tab_opened' } });
       } catch {
         // not counted this time
       }

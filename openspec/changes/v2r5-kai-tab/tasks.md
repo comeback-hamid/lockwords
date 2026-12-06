@@ -6,4 +6,5 @@
 - [x] 1.5 Text in 20 languages; docs.
 
 ## 2. PR B: the Kai tab's new parts
-- [ ] 2.1 Not done: opener, add row, "+ Add to my words", cards, "+ New deck", events, dot route, taps and pops, sounds row. Why: they need R11's server code and R13's `src/feel/`; they come in PR B.
+- [x] 2.1 Tests first: opener, add row, "+ Add to my words", cards, "+ New deck", sentence review, dot, events, feel, sounds row.
+- [x] 2.2 Client calls from R11's contract (13) and the new `schema.ts`; Kai tab, Decks and Profile parts; text in 20 languages; docs.

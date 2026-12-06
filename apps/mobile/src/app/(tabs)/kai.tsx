@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Fragment, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import type { ChatDeck, KaiAsked, KaiChoice, KaiSentenceReview, KaiTurnResult } from '@/api/client';
+import type { ChatDeck, KaiAsked, KaiChoice, KaiTurnResult } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
@@ -124,7 +124,7 @@ export default function KaiChatScreen() {
   const take = useCallback((result: KaiTurnResult) => {
     if (!result.ok || result.turn.messages.length === 0) return false;
     const { messages, options: next, choices, action } = result.turn;
-    const review = (result.turn as { review?: KaiSentenceReview }).review;
+    const review = result.turn.review;
     const last = messages.at(-1);
     if (review?.counted && last) setReviews((r) => ({ ...r, [last.id]: review.word }));
     setComing({ lines: messages, options: asChoices(choices, next), action, changeId: messages.find((m) => m.planChange?.state === 'working')?.planChange?.id });
@@ -220,10 +220,20 @@ export default function KaiChatScreen() {
       const next = withOpener(shown.current, day);
       if (day.removed.length) setLines(next.lines);
       if (next.fresh.length) {
+        // The buttons of Kai's newest line come with the chat (`choices`), so the chat is read once more for them.
+        let buttons = next.choices;
+        if (!buttons.length) {
+          try {
+            const now = await api.fetchKaiChat();
+            buttons = asChoices(now.choices, now.options);
+          } catch {
+            // no buttons: the learner can still write
+          }
+        }
         setBusy(false);
         setOptions([]);
         setGreeting(true);
-        setComing({ lines: next.fresh, options: next.choices, action: null });
+        setComing({ lines: next.fresh, options: buttons, action: null });
         return;
       }
     } catch {

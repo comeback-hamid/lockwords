@@ -100,7 +100,10 @@ afterEach(() => {
 
 describe('the daily opener (contract 13a)', () => {
   test('when the tab opens, Kai says the day’s opener and its buttons show', async () => {
-    const line = kai('Did you know **deadline** comes from prisons?', { opener: { id: 'o1', kind: 'fun_fact' }, choices: [{ text: 'Tell me more', translation: null, action: null }, { text: 'Quiz me', translation: null, action: null }] });
+    // The server gives the buttons of the newest line with the chat (`choices`), not on the opener's lines.
+    const line = kai('Did you know **deadline** comes from prisons?', { opener: { id: 'o1', kind: 'fun_fact' } });
+    const buttons = [{ text: 'Tell me more', translation: null, action: null }, { text: 'Quiz me', translation: null, action: null }];
+    mockApi.fetchKaiChat.mockResolvedValueOnce(chat()).mockResolvedValue(chat({ messages: [line], choices: buttons, options: ['Tell me more', 'Quiz me'] }));
     mockApi.fetchKaiOpener.mockResolvedValue({ opener: { id: 'o1', kind: 'fun_fact', day: '2026-12-05', answered: false }, messages: [line], removed: [] } as never);
     await tabOpens();
     expect(screen.getByText(/comes from prisons/)).toBeOnTheScreen();
