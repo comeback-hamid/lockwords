@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { continueHas, fillOf, firstRound, hardFirst, leftOf, MIN_ITEMS, NEXT_NEW, nextItems, practiceOf, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { backItems, comeBackRound, comingBack, continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -30,7 +30,8 @@ export const QuickCheckSchema = z
 // A check item also carries its word's card: after a skip the app shows that card.
 export const RoundItemSchema = z
   .union([
-    z.object({ kind: z.literal('card'), card: ReviewCardSchema }),
+    // practice (round 5, part D): a word card shown again in a next round. A Hard swipe is a Hard; Got it and Too easy change nothing.
+    z.object({ kind: z.literal('card'), card: ReviewCardSchema, practice: z.literal(true).optional() }),
     // practice: a check of a next round ("Continue"). A right answer changes nothing, a wrong one is a Hard, and after a skip the word does not come back as a card.
     z.object({ kind: z.literal('check'), check: QuickCheckSchema, card: ReviewCardSchema, practice: z.literal(true).optional() }),
   ])
@@ -82,7 +83,7 @@ function nextLeft(d: DayRound): Items {
   const kept = openNext(d);
   return [...kept, ...waitingItems(d, new Set(kept.flatMap((i) => (i.kind === 'check' ? [i.check.id] : []))))];
 }
-const itemsOut = (c: Context, items: Items) => items.map((i) => (i.kind === 'check' ? { kind: i.kind, check: checkOut(i.check, i.card), card: cardOut(c, i.card), ...(i.practice ? { practice: true as const } : {}) } : { kind: i.kind, card: cardOut(c, i.card) }));
+const itemsOut = (c: Context, items: Items) => items.map((i) => (i.kind === 'check' ? { kind: i.kind, check: checkOut(i.check, i.card), card: cardOut(c, i.card), ...(i.practice ? { practice: true as const } : {}) } : { kind: i.kind, card: cardOut(c, i.card), ...(i.practice ? { practice: true as const } : {}) }));
 const uniqueCards = <T extends { card: { id: string } }>(out: T[]) => {
   const seen = new Set<string>();
   return out.map((i) => i.card).filter((card) => !seen.has(card.id) && seen.add(card.id)) as T['card'][];
@@ -94,6 +95,10 @@ function openNext(d: DayRound): Items {
   const pool = new Map(d.pool.map((card) => [card.id, card]));
   const words = new Map([...d.waiting, ...d.reviewed].map((card) => [card.id, card]));
   return leftOf(d.next, d.practiced, new Set(pool.keys())).flatMap((i): Items => {
+    if (i.again) {
+      const card = words.get(i.cardId);
+      return card ? [{ kind: 'card', card, practice: true }] : [];
+    }
     if (!i.checkId) return [{ kind: 'card', card: pool.get(i.cardId)! }];
     const card = words.get(i.cardId);
     const check = d.checks.get(i.cardId)?.find((k) => k.id === i.checkId);
@@ -105,6 +110,8 @@ function openNext(d: DayRound): Items {
 export function canContinue(d: DayRound, items: Items): boolean {
   const practiced: Practiced = { ...d.practiced };
   for (const i of items) if (i.kind === 'check') practiced[i.card.id] = { ...practiced[i.card.id], [i.check.type]: i.practice ? 'right' : 'first' };
+  // Round 5 (part D): a word of this round that is swiped comes back in the next one.
+  if (items.some((i) => i.kind === 'card' && !i.practice)) return true;
   const inRound = new Set(items.filter((i) => i.kind === 'card').map((i) => i.card.id));
   // Round 4: after the daily cap no new word comes, and a practice round may be all words seen before.
   const capped = capLeftAfter(d, items) <= 0;
@@ -137,17 +144,19 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
       const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
       const fresh = sparesFirst(d.pool, new Set(d.spareIds), Math.min(NEXT_NEW, capLeft));
-      // Practice of the round before (a check that still waited in it comes too). Round 3: fewer than 10 items is
-      // filled up with practice of words seen before, Hard first. Nothing at all stays nothing (round 4: unless the
-      // cap is reached: then practice of words seen before goes on).
-      const practice = practiceOf(uniqueById([...d.reviewed, ...d.waiting]), d.checks, d.practiced);
-      const base = practice.length + fresh.length;
-      const fill = base > 0 || capLeft === 0 ? fillOf(uniqueById([...d.seen, ...d.reviewed]), d.checks, d.practiced, new Set([...practice.map((p) => p.card.id), ...fresh.map((f) => f.id)]), MIN_ITEMS - base) : [];
-      items = nextItems(capLeft === 0 ? hardFirst([...practice, ...fill]) : [...practice, ...fill], fresh);
+      // Round 5 (part D): the words of the round before come back first (Hard first), then the new words, then (round
+      // 3) the fill of practice of words seen before up to 10, at most 15 in all.
+      const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced);
+      const base = back.first.length + fresh.length + back.extra.length;
+      const taken = new Set([...back.first.map((i) => i.card.id), ...fresh.map((f) => f.id)]);
+      // Nothing comes back and no new word: practice of today's words goes on while one has a check type left.
+      const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1).length > 0;
+      const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base) : [];
+      items = comeBackRound(back.first, fresh, back.extra, fill);
       if (items.length > 0) {
-        const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : { cardId: i.card.id })) };
+        const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
-        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, fresh.length - d.room)))) continue;
+        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room)))) continue;
       }
     }
     const out = itemsOut(c, items);

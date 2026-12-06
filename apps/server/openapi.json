@@ -747,6 +747,12 @@
               },
               "card": {
                 "$ref": "#/components/schemas/ReviewCard"
+              },
+              "practice": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               }
             },
             "required": [
