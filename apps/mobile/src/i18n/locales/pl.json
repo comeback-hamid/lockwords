@@ -120,6 +120,7 @@
   "onboarding.intro.gotItNote": "MNIEJ POWTÓREK",
   "onboarding.intro.hard": "TRUDNE",
   "onboarding.intro.hardNote": "WIĘCEJ POWTÓREK · NA EKRANIE BLOKADY",
+  "onboarding.intro.hardNoteHome": "WIĘCEJ POWTÓREK · NA EKRANIE POCZĄTKOWYM",
   "onboarding.intro.page": "Strona {page} z {total}",
   "onboarding.intro.next": "Dalej",
   "onboarding.intro.start": "Zaczynamy",

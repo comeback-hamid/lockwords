@@ -108,6 +108,7 @@
   "onboarding.intro.gotItNote": "복습이 줄어요",
   "onboarding.intro.hard": "어려워요",
   "onboarding.intro.hardNote": "복습이 늘어요 · 잠금 화면에 나와요",
+  "onboarding.intro.hardNoteHome": "복습 더 많이 · 홈 화면에서",
   "onboarding.intro.page": "{total}페이지 중 {page}페이지",
   "onboarding.intro.next": "다음",
   "onboarding.intro.start": "시작하기",

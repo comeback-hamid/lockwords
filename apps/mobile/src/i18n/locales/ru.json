@@ -120,6 +120,7 @@
   "onboarding.intro.gotItNote": "МЕНЬШЕ ПОВТОРЕНИЙ",
   "onboarding.intro.hard": "ТРУДНО",
   "onboarding.intro.hardNote": "БОЛЬШЕ ПОВТОРЕНИЙ · НА ЭКРАНЕ БЛОКИРОВКИ",
+  "onboarding.intro.hardNoteHome": "БОЛЬШЕ ПОВТОРЕНИЙ · НА ГЛАВНОМ ЭКРАНЕ",
   "onboarding.intro.page": "Страница {page} из {total}",
   "onboarding.intro.next": "Далее",
   "onboarding.intro.start": "Начать",

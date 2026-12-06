@@ -108,6 +108,7 @@
   "onboarding.intro.gotItNote": "ทบทวนน้อยลง",
   "onboarding.intro.hard": "ยาก",
   "onboarding.intro.hardNote": "ทบทวนมากขึ้น · บนหน้าจอล็อค",
+  "onboarding.intro.hardNoteHome": "ทบทวนเพิ่ม · บนหน้าจอโฮม",
   "onboarding.intro.page": "หน้า {page} จาก {total}",
   "onboarding.intro.next": "ถัดไป",
   "onboarding.intro.start": "เริ่มเลย",

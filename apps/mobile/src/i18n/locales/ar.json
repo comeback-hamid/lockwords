@@ -128,6 +128,7 @@
   "onboarding.intro.gotItNote": "مراجعة أقل",
   "onboarding.intro.hard": "صعبة",
   "onboarding.intro.hardNote": "مراجعة أكثر · على شاشة القفل",
+  "onboarding.intro.hardNoteHome": "مراجعة أكثر · على الشاشة الرئيسية",
   "onboarding.intro.page": "الصفحة {page} من {total}",
   "onboarding.intro.next": "التالي",
   "onboarding.intro.start": "هيا نبدأ",
