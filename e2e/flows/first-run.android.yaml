@@ -42,7 +42,8 @@ tags:
 - assertVisible: "SWIPE TO CONTINUE"
 - assertNotVisible: ".* words? left"
 - assertVisible: "Decks"
-- assertVisible: "Profile"
+- assertVisible: "Kai"
+# Round 5: the tabs are Decks · Review · Kai (Profile is a button on the Kai tab)
 # A restart: still in the app, on the same round card (A5)
 - stopApp
 - launchApp
