@@ -17,13 +17,21 @@ const profile: Profile = { learningLanguage: 'es', nativeLanguage: 'en', level: 
 const items = (n: number): PictureTodo[] => Array.from({ length: n }, (_, i) => ({ cardId: `c${i}`, word: `word ${i}`, translation: `meaning ${i}`, pictureHint: i % 2 ? `a thing number ${i}` : null }));
 
 test('the grid: 10 → 4 × 3, 20 → 5 × 4, 30 → 6 × 5, and one sheet per deck', () => {
+  expect(gridFor(2)).toEqual({ cols: 2, rows: 2 });
+  expect(gridFor(4)).toEqual({ cols: 2, rows: 2 });
+  expect(gridFor(5)).toEqual({ cols: 4, rows: 3 });
   expect(gridFor(10)).toEqual({ cols: 4, rows: 3 });
   expect(gridFor(12)).toEqual({ cols: 4, rows: 3 });
   expect(gridFor(13)).toEqual({ cols: 5, rows: 4 });
   expect(gridFor(20)).toEqual({ cols: 5, rows: 4 });
   expect(gridFor(21)).toEqual({ cols: 6, rows: 5 });
   expect(gridFor(30)).toEqual({ cols: 6, rows: 5 });
-  for (const n of [10, 20, 30]) expect(sheetSizes(n)).toEqual([n]);
+  // At most 4 words a sheet (Hamid, 2026-12-05: sharper pictures), as even as they can be.
+  expect(sheetSizes(4)).toEqual([4]);
+  expect(sheetSizes(5)).toEqual([3, 2]);
+  expect(sheetSizes(10)).toEqual([4, 3, 3]);
+  expect(sheetSizes(30)).toEqual([4, 4, 4, 4, 4, 4, 3, 3]);
+  for (const n of [10, 20, 30]) expect(sheetSizes(n, 30)).toEqual([n]); // deck pictures pass their own maximum
 });
 
 test('the style is the one in docs/design/ILLUSTRATION-STYLE.md, word for word', () => {
@@ -142,28 +150,42 @@ function memory(n: number) {
 }
 const okMaker: SheetMaker = { sheet: async (_items, grid) => graySheet(grid.cols, grid.rows) };
 
-test('drawing: one sheet, a picture for every card, then ready', async () => {
+test('drawing: sheets of at most 4 words, all drawn at the same time, a picture for every card, then ready', async () => {
   const m = memory(20);
-  let sheets = 0;
-  await drawDeckPictures({ pictures: m.store, sheetMaker: { sheet: (i, g) => (sheets++, okMaker.sheet(i, g)) } }, 'deck');
-  expect(sheets).toBe(1);
+  let sheets = 0, open = 0, most = 0;
+  const maker: SheetMaker = {
+    sheet: async (i, g) => {
+      sheets++;
+      most = Math.max(most, ++open);
+      await new Promise((r) => setTimeout(r, 20));
+      open--;
+      // cells far apart in gray (20, 90, 160, 230), so every cut follows its cell
+      const w = SHEET.width / g.cols, h = SHEET.height / g.rows;
+      const cells = [20, 90, 160, 230].map((v, k) => `<rect x="${(k % g.cols) * w}" y="${Math.floor(k / g.cols) * h}" width="${w}" height="${h}" fill="rgb(${v},${v},${v})"/>`).join('');
+      return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET.width}" height="${SHEET.height}">${cells}</svg>`)).png().toBuffer();
+    },
+  };
+  await drawDeckPictures({ pictures: m.store, sheetMaker: maker }, 'deck');
+  expect(sheets).toBe(5); // 20 words: 5 sheets of 4 (Hamid, 2026-12-05: sharper pictures)
+  expect(most).toBe(5); // all at the same time, so a deck takes about as long as one sheet
   expect(m.saved.size).toBe(20);
-  expect(m.log).toEqual(['save 20', 'ready']);
-  // card 7 got cell 7
-  expect(Math.abs((await sharp(m.saved.get('c7')!).stats()).channels[0]!.mean - 80)).toBeLessThan(3);
+  expect(m.log).toEqual(['save 4', 'save 4', 'save 4', 'save 4', 'save 4', 'ready']);
+  // card 7 is the 4th word of the 2nd sheet, so it got that sheet's 4th cell
+  expect(Math.abs((await sharp(m.saved.get('c7')!).stats()).channels[0]!.mean - 230)).toBeLessThan(3);
 });
 
-test('drawing fails fast once → one more try; fails again → "failed", nothing thrown, nothing saved', async () => {
-  const m = memory(10);
+test('drawing fails fast once → one more try for that sheet; fails again → "failed", nothing thrown, nothing saved', async () => {
+  const m = memory(10); // 3 sheets: 4, 3, 3
   let tries = 0;
   await drawDeckPictures({ pictures: m.store, sheetMaker: { sheet: async (i, g) => (++tries === 1 ? Promise.reject(new Error('busy')) : okMaker.sheet(i, g)) } }, 'deck');
-  expect(tries).toBe(2);
-  expect(m.log).toEqual(['save 10', 'ready']);
+  expect(tries).toBe(4);
+  expect(m.saved.size).toBe(10);
+  expect(m.log.at(-1)).toBe('ready');
 
   const bad = memory(10);
   tries = 0;
   await expect(drawDeckPictures({ pictures: bad.store, sheetMaker: { sheet: async () => (tries++, Promise.reject(new Error('down'))) } }, 'deck')).resolves.toBeUndefined();
-  expect(tries).toBe(2);
+  expect(tries).toBe(6); // each of the 3 sheets: one try, one more
   expect(bad.log).toEqual(['failed']);
 });
 
@@ -171,7 +193,7 @@ test('a slow failure is not tried again (the learner already waited)', async () 
   const m = memory(10);
   let tries = 0, clock = 0;
   await drawDeckPictures({ pictures: m.store, sheetMaker: { sheet: async () => (tries++, (clock += 30_000), Promise.reject(new Error('timeout'))) }, now: () => clock }, 'deck');
-  expect(tries).toBe(1);
+  expect(tries).toBe(3); // each sheet once
   expect(m.log).toEqual(['failed']);
 });
 

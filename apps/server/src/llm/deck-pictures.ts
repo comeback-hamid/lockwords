@@ -12,8 +12,12 @@ export type SheetMaker = { sheet(items: PictureItem[], grid: Grid): Promise<Buff
 export const SHEET = { width: 1536, height: 1024 } as const;
 // One sheet holds a whole deck (the biggest deck has 30 words): decided by Hamid on 2026-11-23, for the cost. A lower
 // number means more, smaller sheets made at the same time: sharper pictures and progress in steps, for more money.
-export const MAX_PER_SHEET = 30;
-const GRIDS: Grid[] = [{ cols: 4, rows: 3 }, { cols: 5, rows: 4 }, { cols: 6, rows: 5 }];
+// Hamid, 2026-12-05: at most 4 words a sheet (2 × 2), for sharper pictures. With 30 on a sheet a card picture was
+// about 256 × 205 pixels, stretched about 4 times on a phone; with 4 it is about 640 × 512. A 30-word deck is now 8
+// sheets, all drawn at the same time (decks/pictures.ts), so it takes about as long as one sheet; it costs about 8 times
+// as much. The bigger grids stay for deck pictures (plan/own-pictures.ts draws up to 20 small deck pictures a sheet).
+export const MAX_PER_SHEET = 4;
+const GRIDS: Grid[] = [{ cols: 2, rows: 2 }, { cols: 4, rows: 3 }, { cols: 5, rows: 4 }, { cols: 6, rows: 5 }];
 
 // One word alone (a single word kept in a "Random Words N" deck): no sheet, one small square image. The smallest size
 // and the lowest quality the image API has. Tried against the real API on 2026-11-25: 13 s, the same look as a deck picture.

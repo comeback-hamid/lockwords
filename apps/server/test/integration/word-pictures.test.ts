@@ -162,7 +162,7 @@ test('the image model is down: the word stays, with no picture; the next word st
   expect((await read(added.deckId)).cards.find((c) => c.word === 'la cuenta')!.imageUrl ?? null).toBeNull(); // only its own word
 }, 60_000);
 
-test('older words: the list names Random Words decks with words that have no picture, and one job per deck draws them on one sheet', async () => {
+test('older words: the list names Random Words decks with words that have no picture, and one job per deck draws them in sheets of at most 4', async () => {
   const { sub, me, keep, read, fill } = await learner();
   const { deckId } = await keep('uno');
   await pictured(read, deckId, 'uno');
@@ -185,13 +185,13 @@ test('older words: the list names Random Words decks with words that have no pic
   const before = sheets;
   await jobs.start(deckId);
   for (const card of (await read(deckId)).cards) await pictured(read, deckId, card.word);
-  expect(sheets).toBe(before + 1); // five words, one sheet
+  expect(sheets).toBe(before + 2); // five words: two sheets (4 at most each), drawn at the same time
   expect(await mine()).toEqual([]);
   expect(new Set((await read(deckId)).cards.map((c) => c.imageUrl)).size).toBe(6);
   // Again: nothing left to draw.
   await jobs.start(deckId);
   await new Promise((r) => setTimeout(r, 1500));
-  expect(sheets).toBe(before + 1);
+  expect(sheets).toBe(before + 2);
 }, 60_000);
 
 // ---- The 30 rule ----
