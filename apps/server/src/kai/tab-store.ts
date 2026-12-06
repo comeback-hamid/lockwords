@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql } fro
 
 import type { createDb } from '../db/client.js';
 import { cards, decks, kaiEvents, kaiMessages, kaiOpeners, profiles, reviewEvents } from '../db/schema.js';
-import { randomDeckLabel, type AddWordResult } from '../decks/random-words.js';
+import { randomDeckLabel, studiedDeck, type AddWordResult } from '../decks/random-words.js';
 import type { KaiWord } from './abilities/words.js';
 import type { Choice } from './abilities/plan.js';
 
@@ -36,7 +36,7 @@ export function createKaiTabStore(db: Db) {
       .select({ deckId: decks.id, deckTitle: decks.title, kind: decks.kind })
       .from(cards)
       .innerJoin(decks, eq(cards.deckId, decks.id))
-      .where(and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), sql`lower(${cards.word}) = lower(${word})`))
+      .where(and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), studiedDeck, sql`lower(${cards.word}) = lower(${word})`))
       .limit(1);
     if (!have) return null;
     const [count] = await q.select({ n: sql<number>`count(*)::int` }).from(cards).where(and(eq(cards.deckId, have.deckId), isNull(cards.removedAt)));
