@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AppState, ScrollView } from 'react-native';
+import { AppState, Keyboard, ScrollView } from 'react-native';
 
 import type { KaiChat, KaiMessage } from '@/api/client';
 import KaiTab from '@/app/(tabs)/kai';
@@ -348,5 +348,18 @@ describe('the dot on the Kai tab (contract 13d)', () => {
     await render(<TabsLayout />);
     await settle();
     expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+  });
+});
+
+// Found on iOS (2026-12-06): the learner typed a deck topic, opened the deck (or Profile) and came back; the keyboard
+// came back too and hid the tab bar. Leaving the Kai tab closes the keyboard.
+describe('leaving the Kai tab', () => {
+  test('closes the keyboard', async () => {
+    await tabOpens();
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    const stops = [...mockFocus].map((f) => f());
+    await act(async () => void stops.forEach((stop) => stop?.()));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
   });
 });

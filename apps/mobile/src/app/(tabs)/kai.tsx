@@ -328,6 +328,7 @@ export default function KaiChatScreen() {
       const stop = ready ? sendPendingAsk() : undefined;
       return () => {
         focused.current = false;
+        closeKeyboard(); // else iOS brings it back with the tab, over the tab bar
         stop?.();
       };
     }, [ready, open, sendPendingAsk]),
