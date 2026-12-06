@@ -1,0 +1,29 @@
+# Android twin of play-round.yaml (e2e/README.md, "Android"). One difference: on Android Maestro still lists a quick check that
+# lies under a word card (TalkBack skips it), so "QUICK CHECK" is seen while a word is on top and there is no Skip to
+# tap. Only the check on top has its Skip line: look for that (as #152).
+# Round 4: go through the round on screen until its round card: every quick check is skipped with its Skip line, every
+# word card gets ${ANSWER} ("Got it", "Hard" or "Too easy").
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "round-card"
+    commands:
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: ${ANSWER}
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: "round-card"
+    timeout: 20000
