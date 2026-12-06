@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { itemsLeft } from "../test-utils/round";
-import { Vibration } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -21,6 +21,8 @@ jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) })
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
+// Round 5, part B: each step is Kai's new message, with a soft tap (it was a short `Vibration.vibrate`).
+const softTaps = () => jest.mocked(Haptics.impactAsync).mock.calls.filter(([style]) => style === Haptics.ImpactFeedbackStyle.Soft).length;
 const mockApi = jest.mocked(api);
 const card = (i: number, word: string): ReviewCard => ({ id: `c${i}`, deckId: 'd1', deckTopic: 'Eating out', word, translation: `t${i}`, example: 'e', exampleTranslation: 'et', stage: 0, canUseIt: true });
 const two = [card(1, 'leave a tip'), card(2, 'the bill')];
@@ -31,7 +33,6 @@ beforeEach(async () => {
   mockParams = {};
   resetSaves();
   takeTutorial(); // forget a flag left by another test
-  jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
   mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false });
   mockApi.fetchRoundItems.mockResolvedValue({ items: two.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards: two });
@@ -57,7 +58,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(screen.getByText('Tap the card')).toBeOnTheScreen();
   expect(screen.getByText('See what it means.')).toBeOnTheScreen();
   expect(screen.getByText('Kai waits until you do it')).toBeOnTheScreen();
-  expect(Vibration.vibrate).toHaveBeenCalledTimes(1);
+  expect(softTaps()).toBe(1);
   expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   await fireEvent.press(screen.getByTestId('review-card'));
@@ -66,7 +67,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
   expect(screen.getByText('Swipe left: Hard')).toBeOnTheScreen();
   expect(screen.getByText('You see it more often. It goes to your lock screen.')).toBeOnTheScreen();
-  expect(Vibration.vibrate).toHaveBeenCalledTimes(2);
+  expect(softTaps()).toBe(2);
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
   expect(screen.getByTestId('card-back')).toBeOnTheScreen();
@@ -92,7 +93,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(screen.getByText('Tap Undo')).toBeOnTheScreen();
   expect(screen.getByText('It brings the last card back. Try it now.')).toBeOnTheScreen();
   expect(screen.getByTestId('undo-ring')).toBeOnTheScreen();
-  expect(Vibration.vibrate).toHaveBeenCalledTimes(5);
+  expect(softTaps()).toBe(5);
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
 
   // The tutorial is over: the first card is the current card, on its front, with the normal hint row.

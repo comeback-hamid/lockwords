@@ -156,6 +156,11 @@ Screen details are in Figma. Behavior details go in `openspec/` when we build ea
 
 **Review (Figma page "Review"):** the main tab. One round: the words due today, then today's new words.
 - **V2 changes (2026-12-02), they win over older lines below:**
+- **Round 5 (Hamid, 2026-12-05; docs/v2/round-5.md parts B and C). This wins over the older lines on confetti, buzzes and sounds:**
+  - **Gentle feedback.** A swipe: a light tap, no sound. A right quick-check answer: a success tap and a short bright sound. A wrong answer: a soft warning tap, no sound. The round card: a medium tap and a short chime; a big celebration: a success tap and a longer chime. Kai's new message (in every chat, and each tutorial step): a very light tap and a soft "pop". A button that adds something: a light tap. Only gentle taps (iOS light and soft), never a long buzz. Our own short sounds (under 0.4 s); no sound when the phone is on silent (the word's own sound is still heard on silent).
+  - **Profile → "Sounds and vibration":** one switch, on by default, kept on the phone. Off: no taps and no sounds. Reduce Motion does not turn them off.
+  - **A right quick-check answer: confetti over the whole screen** (Figma PR5b), about 0.8 s, in six bright colors (green, yellow, orange, pink, blue, purple; Figma variables `confetti/*`). It never takes a touch and never slows the next item. Reduce Motion: none. The round card's confetti uses the same colors.
+  - **A play button on every quick check** (Figma PR5), the word card's speaker (the server's sound, the phone's voice as a fallback). Pick the meaning: next to the word, from the start. Fill the gap: the word is the answer, so the button shows only after the answer, in the right option's row.
 - **Round 4 (Hamid, 2026-12-05; docs/v2/round-4.md part A), the round-4 app. This wins over every older line in this section:**
   - **Review is always the stack.** No Start screen, no "All cards done" screen, no Continue button. Opening the tab shows a card. The server's list is cut into **rounds of 10 to 15** items (a list of 15 or fewer is one round; a longer one is cut into as few rounds as can be, of even size; only 16 to 19 items give two rounds of 8 to 10). A practice check that a Got it adds can make a round one or two items longer. Words made while a round is open wait for the next round.
   - **The round card** is the last card of every round (Figma RC1 to RC4b): Kai, "Round done", what this round did as the app counted it (new words, words reviewed, practice right of all; the practice row only when there was practice), the streak line from 2 days ("🔥 4 days in a row"), and "SWIPE TO CONTINUE". A swipe in any direction or a tap goes on. No Undo on it. With nothing more today it says "Your next words are being made. Come back soon." or "All done for today. See you tomorrow." and cannot be swiped. On the round that used up today's new words it says "That's all the new words for today. Now we practice."
@@ -316,7 +321,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 
 ## 11. Look and feel
 "Paper & Ink, GitHub greens". Full set (variables, text styles, components): Figma pages Foundations and Components. In code: `apps/mobile/src/theme/theme.ts`.
-- Calm and flat: white cards on a light gray page, 1px lines, green for actions and for how well you know a word. No gradients, no confetti.
+- Calm and flat: white cards on a light gray page, 1px lines, green for actions and for how well you know a word. No gradients. Confetti only for a celebration (a right quick-check answer, the round card), in the six bright `confetti/*` colors (round 5).
 - Colors: canvas `#f6f8fa` · surface `#ffffff` · chip `#eff2f5` · line `#d1d9e0` · text `#1f2328` · muted `#59636e` · **button `#1f883d`** · green-text `#116329` · green-bg `#dafbe1` · Hard/error `#d1242f` · Know it `#116329`.
 - Word levels (one **level square**, shaded by stage): New `#eff2f5` · S1 `#aceebb` · S2 `#6fdd8b` · S3 `#4ac26b` · S4 `#2da44e` · S5 `#116329`.
 - Type: **Mona Sans** (400/500/600). Mono only for numbers and small caps labels.

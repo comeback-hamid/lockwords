@@ -1,6 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -12,9 +12,10 @@ import { api } from '@/auth/boot';
 import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
+import { play, prepareSounds, tap } from '@/feel';
 import { useBlockBack } from '@/platform/back';
 import { rightAnswerMs } from '@/review/check-timing';
-import { ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
+import { CONFETTI_MS, Confetti, ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
@@ -33,7 +34,6 @@ import { syncWidget } from '@/widgets/sync';
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
-const BUZZ_MS = 20; // a big celebration's short buzz (Android; iOS has one fixed short buzz)
 
 // `picked`: a quick check's answer, kept with the copy that leaves so its marks stay while it flies off.
 type Leaving = { key: string; item: RoundItem; flipped: boolean; picked: number | null; sentOff: Direction | null };
@@ -87,6 +87,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [practiceGone, setPracticeGone] = useState(false);
   // The round card's confetti (A3): once, when the card first comes. A round card that opens again has none.
   const [party, setParty] = useState<{ big: boolean; n: number } | null>(null);
+  // A right quick-check answer: confetti over the whole screen (round 5, part C). The number starts a new burst.
+  const [burst, setBurst] = useState(0);
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    prepareSounds(); // so the first sound of the round has no delay
+    return () => void (burstTimer.current && clearTimeout(burstTimer.current));
+  }, []);
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
   // Quick checks whose answer could not be saved: their "next item" timer must not move the round on.
@@ -142,7 +149,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       on = false;
     };
   }, [done, router, onDone, inTab]);
-  // The round card came: its confetti once (and a short buzz for a big celebration). Marked at once, so the same card
+  // The round card came: its confetti once, with a medium tap and a short chime (a big celebration: a success tap and the
+  // longer chime; round 5, part B). Marked at once, so the same card
   // after a restart has none; the confetti stays drawn for its 1.5 s.
   const partyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -151,7 +159,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       // A full-screen round moves to the Review tab at once: the tab's screen celebrates its card (found on the simulator).
       if (!inTab || !live.current || now !== 'end' || !card || card.celebrated) return;
       setParty((p) => ({ big: card.big, n: (p?.n ?? 0) + 1 }));
-      if (card.big) Vibration.vibrate(BUZZ_MS);
+      tap(card.big ? 'success' : 'medium');
+      play(card.big ? 'big' : 'round');
       setPhase('end', { ...card, celebrated: true });
       if (partyTimer.current) clearTimeout(partyTimer.current);
       partyTimer.current = setTimeout(() => live.current && setParty(null), ROUND_CONFETTI_MS + 100);
@@ -198,12 +207,14 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         // The tutorial: only the step's own move counts, and it is practice. The same card comes back for the next
         // step; after step 4 it stays away until Undo (step 5) brings it back.
         if (direction !== STEP_MOVE[step]) return;
+        tap('light');
         leave(key, current, true, null, byButton ? direction : null);
         setPractice((n) => n + 1);
         if (step === 4) setPracticeGone(true);
         setStep((step + 1) as TutorialStep);
         return;
       }
+      tap('light'); // a swipe: a light tap, no sound (swipes are fast)
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
       record({ key: itemId(current), cardId: current.card.id, kind: current.card.stage === 0 ? 'new' : 'review' });
       swiped();
@@ -257,6 +268,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     sendCheck(it, choice);
+    if (choice === it.check.answer) {
+      tap('success');
+      play('right');
+      setBurst((n) => n + 1);
+      if (burstTimer.current) clearTimeout(burstTimer.current);
+      burstTimer.current = setTimeout(() => live.current && setBurst(0), CONFETTI_MS + 100);
+    } else tap('warning'); // a wrong answer: a soft warning, no sound
     // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.
     if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), rightAnswerMs()));
   };
@@ -396,6 +414,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
             <QuickCheckCard
               key={s.key}
               check={s.item.check}
+              card={s.item.card}
               role={s.role}
               picked={s.picked}
               sentOff={s.sentOff}
@@ -452,6 +471,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       {step || !card ? null : <KeyHints />}
       {step ? <TutorialPanel step={step} bottomInset={insets.bottom} /> : null}
       {party ? party.big ? <RoundConfetti key={party.n} big /> : <RoundConfetti key={party.n} /> : null}
+      {burst ? <Confetti key={burst} /> : null}
     </GestureHandlerRootView>
   );
 }
