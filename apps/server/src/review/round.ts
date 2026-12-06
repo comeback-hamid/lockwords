@@ -29,7 +29,8 @@ export function pickNew<T>(decks: { ready: boolean; plan: boolean; cards: T[] }[
 }
 
 export type Check = { id: string; cardId: string; type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
-export type Item<C> = { kind: 'card'; card: C } | { kind: 'check'; card: C; check: Check; practice?: true }; // practice: a check of a next round ("Continue")
+// practice: a check of a next round ("Continue"); on a card (round 5, part D), a word card shown again: it never moves the word up.
+export type Item<C> = { kind: 'card'; card: C; practice?: true } | { kind: 'check'; card: C; check: Check; practice?: true };
 type RoundCard = { id: string; stage: number; lastKind?: string | null };
 
 // Decided (B2, 2026-12-02): pick the meaning while the word is young (stage 1 and 2), fill the gap from stage 3.
@@ -88,9 +89,12 @@ const TYPES: Check['type'][] = ['meaning', 'gap'];
 // The checks a word had today, by type. `first`: in the normal round (answered or skipped). `right`, `wrong`, `skip`:
 // as practice. `later` (round 3): a practice check waits in the round that is open now: one for each word swiped
 // Got it (part G), and the practice that fills a short round (part C). Not done yet.
-export type Practiced = Record<string, Partial<Record<Check['type'], 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>;
-// A next round as it is kept for the day: its items in order. `checkId` = a practice check; without it a new word.
-export type NextItem = { cardId: string; checkId?: string; type?: Check['type'] };
+// Round 5 (part D): `card` = the word card shown again in a next round: `right` (Got it or Too easy, nothing changed)
+// or `wrong` (Hard).
+export type Practiced = Record<string, Partial<Record<Check['type'] | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>;
+// A next round as it is kept for the day: its items in order. `checkId` = a practice check; `again` = a word card shown
+// again (round 5); with neither a new word.
+export type NextItem = { cardId: string; checkId?: string; type?: Check['type']; again?: true };
 export type NextRound = { n: number; items: NextItem[] }; // n: 2 for the first "Continue" of the day, then 3, …
 
 const HARD_KINDS = ['hard', 'check_wrong'];
@@ -162,10 +166,65 @@ export function sparesFirst<T extends { id: string }>(pool: T[], spares: Set<str
 // What is still to do of a kept next round: a practice check that has no answer (or skip) yet, and a new word that
 // is still new. `stillNew`: the round's words that were not swiped yet.
 export function leftOf(next: NextRound, practiced: Practiced, stillNew: Set<string>): NextItem[] {
-  return next.items.filter((i) => (i.checkId && i.type ? !DONE.includes(practiced[i.cardId]?.[i.type] ?? '') : stillNew.has(i.cardId)));
+  return next.items.filter((i) => (i.again ? !DONE.includes(practiced[i.cardId]?.card ?? '') : i.checkId && i.type ? !DONE.includes(practiced[i.cardId]?.[i.type] ?? '') : stillNew.has(i.cardId)));
 }
 
 // Will "Continue" have something: a new word waits, or a word of today can still be practiced.
 export function continueHas(d: { waiting: number; words: RoundCard[]; checks: Map<string, Check[]>; practiced: Practiced }): boolean {
   return d.waiting > 0 || practiceOf(d.words, d.checks, d.practiced).length > 0;
+}
+
+// ---- Round 5 (docs/v2/round-5.md D): swiped words come back in the next round ----
+export const MAX_ITEMS = 15; // a round holds at most this many items (round 4: 10 to 15)
+const isHard = (c: RoundCard & { hard?: boolean }) => HARD_KINDS.includes(c.lastKind ?? '');
+
+// The words of the round before that come back, in the order they came. Today's first next round: every word of
+// today's own round that was swiped Got it or Hard, or answered (`reviewed`). A later one: the new words of the round
+// before that were swiped (they are in `reviewed` now), and its practice items that ended Hard (a card swiped Hard, a
+// check answered wrong). Too easy words are not in `reviewed` (they left their deck).
+export function comingBack<C extends RoundCard>(reviewed: C[], before: NextRound | null, practiced: Practiced): C[] {
+  if (!before) return reviewed;
+  const ids = new Set(
+    before.items
+      .filter((i) => (i.again ? practiced[i.cardId]?.card === 'wrong' : i.checkId && i.type ? practiced[i.cardId]?.[i.type] === 'wrong' : true))
+      .map((i) => i.cardId),
+  );
+  return reviewed.filter((c) => ids.has(c.id));
+}
+
+// How each word comes back. Hard: its word card again, and a practice check (`extra`) when it has a type left today.
+// Got it: a practice check, or its word card when no check type is left. Hard words first, each in the order it came.
+export function backItems<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced): { first: Item<C>[]; extra: { card: C; check: Check }[] } {
+  const first: Item<C>[] = [];
+  const extra: { card: C; check: Check }[] = [];
+  for (const card of [...words.filter(isHard), ...words.filter((c) => !isHard(c))]) {
+    const check = practiceCheck(card, checks.get(card.id), practiced[card.id]);
+    if (isHard(card)) {
+      first.push({ kind: 'card', card, practice: true });
+      if (check) extra.push({ card, check });
+    } else first.push(check ? { kind: 'check', card, check, practice: true } : { kind: 'card', card, practice: true });
+  }
+  return { first, extra };
+}
+
+// The next round, in order: the words that come back, the new words, then the fill; each Hard word's check goes at
+// least LATER_AFTER items after its card (at the end when the round is shorter), never before the new words.
+// At most MAX_ITEMS: what does not fit is left out in this order: the fill, the Hard words' checks, the new words.
+// The first item of each word that comes back is always in.
+export function comeBackRound<C extends RoundCard, N>(first: Item<C>[], fresh: N[], extra: { card: C; check: Check }[], fill: { card: C; check: Check }[]): Item<C | N>[] {
+  let room = Math.max(MAX_ITEMS, first.length) - first.length;
+  const take = <T>(list: T[]) => {
+    const kept = list.slice(0, Math.max(0, room));
+    room -= kept.length;
+    return kept;
+  };
+  const freshIn = take(fresh), extraIn = take(extra), fillIn = take(fill);
+  const items: Item<C | N>[] = [...first, ...freshIn.map((card) => ({ kind: 'card' as const, card })), ...fillIn.map((f) => ({ kind: 'check' as const, card: f.card, check: f.check, practice: true as const }))];
+  const notBefore = first.length + freshIn.length;
+  for (const e of extraIn) {
+    const at = items.findIndex((i) => i.kind === 'card' && i.card === e.card);
+    const spot = Math.min(items.length, Math.max(notBefore, at + LATER_AFTER + 1));
+    items.splice(spot, 0, { kind: 'check', card: e.card, check: e.check, practice: true });
+  }
+  return items;
 }

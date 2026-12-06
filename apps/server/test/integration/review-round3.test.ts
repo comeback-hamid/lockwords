@@ -69,7 +69,7 @@ type Swiped = { stage: number; practiceLater?: Item };
 type Plan = { learnedWords: number; decks: { id: string; title: string; state: string; wordCount: number }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
-const shape = (r: Round) => r.items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.word}:${i.check!.type}` : i.card.word));
+const shape = (r: Round) => r.items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.word}:${i.check!.type}` : `${i.practice ? 'p:' : ''}${i.card.word}`)); // p: = a word card shown again (round 5)
 const tick = () => (now = new Date(now.getTime() + 1000));
 
 // A learner with a fresh plan: 6 decks of 20 words, the first three ready.
@@ -117,8 +117,9 @@ test('part G: a word swiped Got it gets one practice check later in the same rou
   await undo(l);
   await firstRoundDone(l);
   const second = await next(l);
-  expect(shape(second)).toEqual(['p?word 1-4:meaning', 'p?word 1-1:meaning', 'word 1-6', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'word 1-7', 'p?word 1-5:meaning', 'word 1-8', 'word 1-9', 'word 1-10']);
-  const n6 = second.items[2]!, n7 = second.items[5]!;
+  // Round 5 (part D): the words of the round before first (w4 Hard: its card, its check last), then the new words.
+  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'word 1-6', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-4:meaning']);
+  const n6 = second.items[5]!, n7 = second.items[6]!;
 
   const got = await json<Swiped>(l.swipe(n6.card.id, 'got_it'));
   expect(got.practiceLater).toMatchObject({ kind: 'check', practice: true, card: { id: n6.card.id, word: 'word 1-6', stage: 2 }, check: { cardId: n6.card.id, type: 'meaning', word: 'word 1-6' } });
@@ -155,6 +156,7 @@ test('part G: a practice check that waits is done before the next Continue round
   const second = await next(l);
   for (const i of second.items) {
     if (i.kind === 'check') await l.answer(i.check!.id, i.check!.answer);
+    else if (i.practice) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200); // round 5: w4's card shown again; it changes nothing
     else expect((await json<Swiped>(l.swipe(i.card.id, 'got_it'))).practiceLater).toBeDefined();
   }
   // The round is not done: the 5 Got it words wait for their practice.
@@ -163,8 +165,9 @@ test('part G: a practice check that waits is done before the next Continue round
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
   for (const i of rest.items) await l.answer(i.check!.id, i.check!.answer);
   const third = await next(l);
-  // w1, w3, w5 and w6–w10 still have their gap check today (w2 and w4 had both). The 5 new words of the third round.
-  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'word 1-11', 'p?word 1-5:gap', 'p?word 1-6:gap', 'word 1-12', 'p?word 1-7:gap', 'p?word 1-8:gap', 'word 1-13', 'p?word 1-9:gap', 'p?word 1-10:gap', 'word 1-14', 'word 1-15']);
+  // Round 5 (part D): the words swiped in round 2 (w6–w10) come back with the type they did not have today. w1, w3,
+  // w5 ended right in round 2 and w4's card was Got it: they do not come back. Then the 5 new words: 10 items, no fill.
+  expect(shape(third)).toEqual(['p?word 1-6:gap', 'p?word 1-7:gap', 'p?word 1-8:gap', 'p?word 1-9:gap', 'p?word 1-10:gap', 'word 1-11', 'word 1-12', 'word 1-13', 'word 1-14', 'word 1-15']);
 }, 60_000);
 
 test('part C: a round that starts with fewer than 10 items is filled with practice of words seen before, Hard first, once', async () => {
@@ -203,7 +206,8 @@ test('part C: a Continue round with fewer than 10 items is filled with practice 
   // No new word is ready.
   await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub})`);
   const second = await next(l);
-  // Practice of the round before (5), then 5 words seen before, the one seen longest ago first.
-  expect(shape(second)).toEqual(['p?word 1-4:meaning', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'p?word 1-11:meaning', 'p?word 1-12:meaning', 'p?word 1-13:meaning', 'p?word 1-14:meaning', 'p?word 1-15:meaning']);
+  // Round 5 (part D): the words of the round before (w4 Hard: its card, then its check), then 4 words seen before,
+  // the one seen longest ago first, to make 10.
+  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'p?word 1-4:meaning', 'p?word 1-11:meaning', 'p?word 1-12:meaning', 'p?word 1-13:meaning', 'p?word 1-14:meaning']);
   expect(shape(await next(l))).toEqual(shape(second)); // asked again: the same round
 }, 60_000);

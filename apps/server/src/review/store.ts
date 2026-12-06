@@ -41,7 +41,8 @@ export type DayRound = {
   cap?: number; // the daily cap of new words: 20, or 2 × words a day if that is more
   making?: boolean; // a deck of the plan is not made yet (its new words come later)
 };
-export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type']; result: 'right' | 'wrong' | 'skip' };
+// Round 5 (part D): `type: 'card'` = a word card shown again (`checkId` is then the card's own id, so Undo knows it).
+export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type'] | 'card'; result: 'right' | 'wrong' | 'skip' };
 export type SwipeEvent = { kind: EventKind; day: string; at: Date; before: CardState; after: CardState };
 export type Replacement = { id: string; deckId: string; word: string };
 export type SpareWork = { deckId: string; word: string; kind: string | null; others: string[] };
@@ -237,7 +238,7 @@ export function createReviewStore(db: Db): ReviewStore {
             .limit(SEEN_MAX)
         : [];
     // (The words of a kept next round's practice checks too: a word seen before that fills it is not in `reviewed`.)
-    const waitIds = [...new Set([...waitingOf(kept_.practiced).map(([id]) => id), ...(kept_.next?.items ?? []).filter((i) => i.checkId).map((i) => i.cardId)])];
+    const waitIds = [...new Set([...waitingOf(kept_.practiced).map(([id]) => id), ...(kept_.next?.items ?? []).filter((i) => i.checkId || i.again).map((i) => i.cardId)])];
     const waitRows = waitIds.length
       ? await db
           .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
@@ -321,6 +322,11 @@ export function createReviewStore(db: Db): ReviewStore {
           const checkedId = days.lastCheckCardId;
           const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, checkedId)));
           if (!row) return null;
+          // Round 5 (part D): a word card shown again, swiped Got it or Too easy (no history row): it is back in its round.
+          if (days.lastCheckId === checkedId) {
+            await tx.update(reviewDays).set({ practiced: dropPracticed(checkedId, 'card'), lastCheckCardId: null, lastCheckAt: null, lastCheckId: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
+            return toCard(row);
+          }
           const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, checkedId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
           const check = checks.find((c) => c.id === days.lastCheckId) ?? checks.find((c) => c.type === checkType(row.card.stage)) ?? checks[0];
           await tx.update(reviewDays).set(unchecked(days, checkedId, check)).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
@@ -341,6 +347,10 @@ export function createReviewStore(db: Db): ReviewStore {
             await tx.update(cards).set({ removedAt: new Date() }).where(eq(cards.id, spare.id));
             await tx.update(decks).set({ spares: sql`${JSON.stringify([{ text: spare.word, kind: spare.kind ?? 'word' }])}::jsonb || coalesce(${decks.spares}, '[]'::jsonb)`, wordCount: wordCount(spare.deckId) }).where(eq(decks.id, spare.deckId));
           }
+        }
+        // Round 5 (part D): a Hard on a word card shown again: the card is back in its round.
+        if (days && days.lastCheckId === last.cardId && days.lastCheckCardId === last.cardId && days.practiced[last.cardId]?.card) {
+          await tx.update(reviewDays).set({ practiced: dropPracticed(last.cardId, 'card'), lastCheckCardId: null, lastCheckAt: null, lastCheckId: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         }
         // Round 3: a Got it swipe taken back takes back the practice check that waited for its word.
         const waits = days?.practiced[last.cardId];
