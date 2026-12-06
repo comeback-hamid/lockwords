@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AppState } from 'react-native';
+import { AppState, Keyboard, ScrollView } from 'react-native';
 
 import type { KaiChat, KaiMessage } from '@/api/client';
 import KaiTab from '@/app/(tabs)/kai';
@@ -56,8 +56,11 @@ jest.mock('@/auth/boot', () => ({
     setKaiTranslation: jest.fn(),
     fetchKaiNotice: jest.fn(),
     deckReady: jest.fn(),
+    generateDeck: jest.fn(),
   },
 }));
+const mockPictures = { drawing: null, draw: jest.fn() };
+jest.mock('@/new-words/pictures', () => ({ useDeckPictures: () => mockPictures }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
@@ -196,6 +199,33 @@ describe('the add row (Figma KT3, KT4)', () => {
     expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
     expect(takeKaiStart()).toBeNull(); // taken once, not again on the next visit
   });
+
+  // Found on Android (2026-12-06): Kai's normal opening came in under "What should your deck be about?" a few seconds
+  // later, when the tab got focus again. A question of the add row waits for its answer: nothing comes in before it.
+  test('"+ New deck": the question stays the newest line when the tab gets focus again', async () => {
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('¡Hola! ¿Qué hacemos hoy?')]));
+    mockApi.fetchKaiOpener.mockResolvedValue({ opener: null, messages: [kai('Did you hear a new word today?')], removed: [] } as never);
+    startKaiDeck();
+    await tabOpens();
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+    for (const effect of [...mockFocus]) await act(async () => void effect());
+    await settle(5000);
+    await settle(5000);
+    expect(screen.queryByText('¡Hola! ¿Qué hacemos hoy?')).toBeNull();
+    expect(screen.queryByText('Did you hear a new word today?')).toBeNull();
+    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
+  });
+
+  test('"+ Add a word": the question stays the newest line when the tab gets focus again', async () => {
+    await tabOpens();
+    mockApi.openKaiChat.mockResolvedValue(turn([kai('¡Hola! ¿Qué hacemos hoy?')]));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
+    for (const effect of [...mockFocus]) await act(async () => void effect());
+    await settle(5000);
+    await settle(5000);
+    expect(screen.queryByText('¡Hola! ¿Qué hacemos hoy?')).toBeNull();
+    expect(screen.getByText('Which word do you want to add?')).toBeOnTheScreen();
+  });
 });
 
 describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
@@ -238,6 +268,55 @@ describe('the deck card (Figma KT4)', () => {
     expect(within(card).getByText('20 words · all new')).toBeOnTheScreen();
     await fireEvent.press(within(card).getByRole('button', { name: 'Open deck' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/deck/d1');
+  });
+});
+
+// Found on the simulator (2026-12-06): with the keyboard up, Kai's lines and buttons after a made deck pushed its card
+// (and Open deck) above the chat; the learner had to scroll up to find it. The chat now stops at the card.
+describe('a deck Kai just made stays in view (round 5, A5 "a clear result")', () => {
+  test('the chat scrolls to the deck card, not past it, when Kai’s lines after it come in', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype as never as { scrollTo(o: unknown): void }, 'scrollTo').mockImplementation(() => {});
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as never as { scrollToEnd(o: unknown): void }, 'scrollToEnd').mockImplementation(() => {});
+    const idea = { id: 'd1', title: 'Coffee', titleTranslation: null, reason: '', cefr: 'A2', wordCount: 12, status: 'proposed', current: true };
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('A deck about coffee?', { decks: [idea] })] }));
+    mockApi.generateDeck.mockResolvedValue({ id: 'd1', title: 'Coffee', cards: [] } as never);
+    mockApi.deckReady.mockResolvedValue(turn([kai('Your deck is ready! 🎉'), kai('Shall we practice? 💪')], { options: ['Let’s practice', 'Another deck'] }));
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Generate' }));
+    await settle(5000);
+    await fireEvent(screen.getByTestId('made-deck-place'), 'layout', { nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 175 } } });
+    scrollTo.mockClear();
+    scrollToEnd.mockClear();
+    await settle(5000); // Kai's next line and the buttons come in
+    expect(screen.getByText('Shall we practice? 💪')).toBeOnTheScreen();
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 392 }));
+    expect(scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  // Found on iOS (2026-12-06): when "the pictures are ready" named the deck again, its card moved above that line
+  // as the ideas card ("A2 · 12 WORDS · JUST NOW"), not the made-deck card, and the chat scrolled past it.
+  test('when a later line names the deck again, it is still the made-deck card, and stays in view', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype as never as { scrollTo(o: unknown): void }, 'scrollTo').mockImplementation(() => {});
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as never as { scrollToEnd(o: unknown): void }, 'scrollToEnd').mockImplementation(() => {});
+    const idea = { id: 'd1', title: 'Coffee', titleTranslation: null, reason: '', cefr: 'A2', wordCount: 12, status: 'proposed', current: true };
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('A deck about coffee?', { decks: [idea] })] }));
+    mockApi.generateDeck.mockResolvedValue({ id: 'd1', title: 'Coffee', cards: [] } as never);
+    mockApi.deckReady.mockResolvedValue(
+      turn([kai('Your deck is ready! 🎉'), kai('The pictures are ready!', { decks: [{ ...idea, status: 'ready' }] }), kai('Shall we practice? 💪')], { options: ['Let’s practice', 'Another deck'] }),
+    );
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Generate' }));
+    await settle(5000);
+    await settle(5000);
+    expect(screen.getAllByTestId('made-deck-card')).toHaveLength(1);
+    await fireEvent(screen.getByTestId('made-deck-place'), 'layout', { nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 175 } } });
+    scrollTo.mockClear();
+    scrollToEnd.mockClear();
+    await settle(5000);
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 392 }));
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+    scrollToEnd.mockRestore();
   });
 });
 
@@ -295,5 +374,18 @@ describe('the dot on the Kai tab (contract 13d)', () => {
     await render(<TabsLayout />);
     await settle();
     expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+  });
+});
+
+// Found on iOS (2026-12-06): the learner typed a deck topic, opened the deck (or Profile) and came back; the keyboard
+// came back too and hid the tab bar. Leaving the Kai tab closes the keyboard.
+describe('leaving the Kai tab', () => {
+  test('closes the keyboard', async () => {
+    await tabOpens();
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    const stops = [...mockFocus].map((f) => f());
+    await act(async () => void stops.forEach((stop) => stop?.()));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
   });
 });

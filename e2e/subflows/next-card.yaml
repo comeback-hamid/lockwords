@@ -1,5 +1,6 @@
 # Round 2 mixes practice quick checks into a round after Continue. Skip every practice check until the word card
-# ${WORD} is on top.
+# ${WORD} is on top. Round 5 (part D): the next round starts with the words swiped in the round before, coming back as
+# their word card or a practice check; a word card of another word is passed with Got it.
 appId: com.dailydoses.lockwords
 ---
 - repeat:
@@ -12,6 +13,12 @@ appId: com.dailydoses.lockwords
             visible: "QUICK CHECK"
           commands:
             - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+            notVisible: ${WORD}
+          commands:
+            - tapOn: "Got it"
       - waitForAnimationToEnd:
           timeout: 1500
 - assertVisible: ${WORD}

@@ -5,8 +5,11 @@ import type { CheckResult } from '@/review/types';
 
 // Swipes and quick-check answers are saved in the background, one after another, in the order they were made (the
 // server's Undo depends on the order). A failed save is tried again before the item is given back.
-const TRIES = 3;
-const RETRY_MS = process.env.NODE_ENV === 'test' ? 0 : 700;
+// The waits between tries: 15.7 s in all, so a server restarting for a deploy or a network blip does not give the card
+// back (found on Android, 2026-12-06: three tries in about 2 s gave up). Saves are in order, so the ones after wait too.
+export const RETRY_WAITS_MS = [700, 2000, 5000, 8000];
+const TRIES = RETRY_WAITS_MS.length + 1;
+const retryWait = (attempt: number) => (process.env.NODE_ENV === 'test' ? 0 : RETRY_WAITS_MS[attempt - 1]!);
 const TIMEOUT_MS = 10_000; // a save that hangs counts as failed, so it cannot block the saves after it
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -25,7 +28,7 @@ function save<T>(send: () => Promise<T>): Promise<Saved<T>> {
         return await Promise.race([send(), wait(TIMEOUT_MS).then(() => Promise.reject(new Error('timeout')))]);
       } catch (error) {
         if (error instanceof Refused && error.status < 500) return DONE.includes(error.status) ? 'saved' : null;
-        if (attempt < TRIES) await wait(RETRY_MS * attempt);
+        if (attempt < TRIES) await wait(retryWait(attempt));
       }
     }
     return null; // not saved

@@ -20,13 +20,12 @@ tags:
     id: "dev-user-id"
 - stopApp
 - launchApp
-# After the restart the same guest: its id shows in the Kai chat (Review may be in a round, where no id shows)
+# After the restart the same guest: its id shows on the Kai tab (Review may be in a round, where no id shows)
 - extendedWaitUntil:
     visible: "Decks"
     timeout: 20000
-- assertVisible: "Profile"
-- tapOn: "Decks"
-- tapOn: "Chat with Kai"
+- assertNotVisible: "Profile"
+- runFlow: ../subflows/kai-tab.yaml
 - extendedWaitUntil:
     visible: ${maestro.copiedText}
     timeout: 20000

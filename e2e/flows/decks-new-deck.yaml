@@ -1,0 +1,44 @@
+# "+ New deck" on Decks (round 5, docs/v2/round-5.md A5): the last row of the list opens the Kai tab with "Make your own
+# deck" started: Kai's question shows at once and stays the newest line (Kai's opening never comes in under it: found
+# on Android, 2026-12-06). Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: decks-new-deck
+- runFlow: ../subflows/finish-onboarding.yaml
+- tapOn: "Decks"
+- scrollUntilVisible:
+    element: "New deck"
+    direction: DOWN
+    timeout: 120000
+    speed: 80
+# (Its line "Make your own deck with Kai" is the row's spoken hint, not a separate text for Maestro.)
+- tapOn: "New deck"
+- extendedWaitUntil:
+    visible: 'Kai: What should your deck be about\?'
+    timeout: 20000
+# A few seconds later the question is still there and nothing came in under it
+- waitForAnimationToEnd:
+    timeout: 8000
+- assertVisible: 'Kai: What should your deck be about\?'
+- assertNotVisible: "Tell me more"
+- assertNotVisible: "Quiz me"
+# Leaving and coming back keeps it
+- tapOn: "Review"
+- runFlow: ../subflows/kai-tab.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: 'Kai: What should your deck be about\?'
+- assertNotVisible: "Tell me more"
+- tapOn: "Message.*"
+- inputText: "Un mazo sobre el café"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Generate"
+    timeout: 30000
+- stopRecording
