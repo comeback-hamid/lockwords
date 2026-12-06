@@ -1,5 +1,7 @@
 package com.dailydoses.lockwords.widget
 
+import android.content.Context
+import android.media.AudioManager
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -22,6 +24,14 @@ class LockwordsWidgetModule : Module() {
       val context = appContext.reactContext ?: return@Function null
       val e = WidgetPlan.current(WidgetPlan.parse(WidgetStore.load(context)), System.currentTimeMillis())
       org.json.JSONObject().put("kind", e.kind).put("word", e.word).put("meaning", e.meaning).put("look", e.look).put("url", e.url).toString()
+    }
+
+    // Is the phone on silent or vibrate? The app's short sounds stay quiet then (round 5, part B; src/feel/silent.ts).
+    // iOS does this with its audio mode; Android has none, so the app asks here before each sound.
+    Function("ringerSilent") {
+      val context = appContext.reactContext ?: return@Function false
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@Function false
+      audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
     }
 
     // How many Lockwords widgets are on the home screen.
