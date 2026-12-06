@@ -13,7 +13,10 @@ tags:
     clearKeychain: true
 - startRecording: profile
 - runFlow: ../subflows/finish-onboarding.yaml
-- tapOn: "Kai"
+- tapOn:
+    # the Kai tab, not Kai on the screen (also named "Kai" for screen readers)
+    id: ".*navigation_bar_item_small_label_view"
+    text: "Kai"
 - tapOn: "Profile"
 - extendedWaitUntil:
     visible: "Maya"
@@ -79,7 +82,10 @@ tags:
 # A restart keeps the changes
 - stopApp
 - launchApp
-- tapOn: "Kai"
+- tapOn:
+    # the Kai tab, not Kai on the screen (also named "Kai" for screen readers)
+    id: ".*navigation_bar_item_small_label_view"
+    text: "Kai"
 - tapOn: "Profile"
 - extendedWaitUntil:
     visible: "15 WORDS A DAY"

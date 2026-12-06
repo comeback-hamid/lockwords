@@ -15,7 +15,10 @@ tags:
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
 # Round 5: Profile is the round button on the Kai tab, a page with a back arrow
-- tapOn: "Kai"
+- tapOn:
+    # the Kai tab, not Kai on the screen (also named "Kai" for screen readers)
+    id: ".*navigation_bar_item_small_label_view"
+    text: "Kai"
 - tapOn: "Profile"
 - tapOn: "Words a day, 10"
 - tapOn: "15"
