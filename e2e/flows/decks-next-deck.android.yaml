@@ -1,4 +1,4 @@
-# Android twin of decks-next-deck.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
+# Android twin of decks-next-deck.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168), and for round 5 (Profile behind the Kai tab). One difference:
 # on Android Maestro still lists a quick check that lies under a word card (TalkBack skips it), so "QUICK CHECK"
 # is seen while a word is on top. Only the check on top has its Skip line: wait for that (as #152).
 # The next deck starts by itself (docs/product.md 7.2): when the deck in use has no new word left, the next deck of the
@@ -14,12 +14,15 @@ tags:
     clearKeychain: true
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
+# Round 5: Profile is the round button on the Kai tab, a page with a back arrow
+- tapOn: "Kai"
 - tapOn: "Profile"
 - tapOn: "Words a day, 10"
 - tapOn: "15"
 - extendedWaitUntil:
     visible: "15 WORDS A DAY"
     timeout: 10000
+- tapOn: "Back"
 - tapOn: "Review"
 - extendedWaitUntil:
     visible:
