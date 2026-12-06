@@ -523,6 +523,17 @@ export default function KaiChatScreen() {
   }
 
   const madeDeck = (decks: ChatDeck[]) => decks.find((d) => d.status === 'ready' && drawing?.id !== d.id);
+  // Figma KT4: a made deck shows alone, as a card with Open deck (while its pictures are drawn: the ideas card). The
+  // same on the line that offered it and on a later line that names it again ("the pictures are ready").
+  const deckCards = (decks: ChatDeck[]) => {
+    const made = madeDeck(decks);
+    if (!made) return <DeckIdeas decks={decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />;
+    return (
+      <View testID="made-deck-place" onLayout={(e) => made.id === pinDeck && setPinY(e.nativeEvent.layout.y)}>
+        <MadeDeckCard deck={made} onOpen={() => router.push(`/deck/${made.id}`)} />
+      </View>
+    );
+  };
   // "Show my plan": the Decks tab, which reads the plan again.
   const showPlan = () => router.navigate('/(tabs)/decks');
   // The options on screen: Kai's own, or the four of the menu. One line each, by the translation switch.
@@ -604,9 +615,7 @@ export default function KaiChatScreen() {
       >
         {newestCards(lines).map((l) => (
           <Fragment key={l.id}>
-            {l.decksAbove?.length ? (
-              <DeckIdeas decks={l.decksAbove} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
-            ) : null}
+            {l.decksAbove?.length ? deckCards(l.decksAbove) : null}
             {l.tapped ? (
               <RiseIn>
                 <ChatBubble from={l.from} text={l.text} />
@@ -618,16 +627,7 @@ export default function KaiChatScreen() {
             {/* The button names the deck as the Decks tab does: "Random words · December". */}
             {/* Round 5 (Figma KT2, KT3): "+ Add to my words" under every word Kai explains. */}
             {l.word ? <WordAdd word={l.word} onAdd={() => addWord(l.id)} /> : null}
-            {/* Figma KT4: a made deck shows alone, as a card with Open deck (while its pictures are drawn: the ideas card). */}
-            {l.decks?.length ? (
-              madeDeck(l.decks) ? (
-                <View testID="made-deck-place" onLayout={(e) => madeDeck(l.decks!)!.id === pinDeck && setPinY(e.nativeEvent.layout.y)}>
-                  <MadeDeckCard deck={madeDeck(l.decks)!} onOpen={() => router.push(`/deck/${madeDeck(l.decks!)!.id}`)} />
-                </View>
-              ) : (
-                <DeckIdeas decks={l.decks} showTranslation={translation.on} making={making?.id ?? null} locked={typing || making !== null} count={madeWords} drawing={drawing} onGenerate={generate} onOpen={(d) => router.push(`/deck/${d.id}`)} />
-              )
-            ) : null}
+            {l.decks?.length ? deckCards(l.decks) : null}
             {reviews[l.id] ? <ReviewLine word={reviews[l.id]!} /> : null}
           </Fragment>
         ))}

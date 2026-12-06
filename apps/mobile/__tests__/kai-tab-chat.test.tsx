@@ -292,6 +292,32 @@ describe('a deck Kai just made stays in view (round 5, A5 "a clear result")', ()
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 392 }));
     expect(scrollToEnd).not.toHaveBeenCalled();
   });
+
+  // Found on iOS (2026-12-06): when "the pictures are ready" named the deck again, its card moved above that line
+  // as the ideas card ("A2 · 12 WORDS · JUST NOW"), not the made-deck card, and the chat scrolled past it.
+  test('when a later line names the deck again, it is still the made-deck card, and stays in view', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype as never as { scrollTo(o: unknown): void }, 'scrollTo').mockImplementation(() => {});
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as never as { scrollToEnd(o: unknown): void }, 'scrollToEnd').mockImplementation(() => {});
+    const idea = { id: 'd1', title: 'Coffee', titleTranslation: null, reason: '', cefr: 'A2', wordCount: 12, status: 'proposed', current: true };
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('A deck about coffee?', { decks: [idea] })] }));
+    mockApi.generateDeck.mockResolvedValue({ id: 'd1', title: 'Coffee', cards: [] } as never);
+    mockApi.deckReady.mockResolvedValue(
+      turn([kai('Your deck is ready! 🎉'), kai('The pictures are ready!', { decks: [{ ...idea, status: 'ready' }] }), kai('Shall we practice? 💪')], { options: ['Let’s practice', 'Another deck'] }),
+    );
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Generate' }));
+    await settle(5000);
+    await settle(5000);
+    expect(screen.getAllByTestId('made-deck-card')).toHaveLength(1);
+    await fireEvent(screen.getByTestId('made-deck-place'), 'layout', { nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 175 } } });
+    scrollTo.mockClear();
+    scrollToEnd.mockClear();
+    await settle(5000);
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 392 }));
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+    scrollToEnd.mockRestore();
+  });
 });
 
 describe('a sentence that counts (contract 13b)', () => {
