@@ -6,7 +6,7 @@
 set -euo pipefail
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 set -a; . ~/.config/lockwords/secrets.env; set +a
-ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"; OUT=~/apps/lockwords-builds/ios
+ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"
 ASC="node $ROOT/scripts/ios/asc.mjs"
 # LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.
 NO_UPLOAD=${LOCKWORDS_NO_UPLOAD:-}
@@ -15,6 +15,20 @@ if [ -n "${LOCKWORDS_BUILD:-}" ]; then BUILD=$LOCKWORDS_BUILD; else
 LAST=$($ASC GET '/v1/builds?filter[app]=6839986144&sort=-version&limit=1&fields[builds]=version' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("{")));console.log(j.data[0]?.attributes.version||0)})')
 BUILD=$((LAST + 1)); fi
 echo "Build number $BUILD"
+# Each build gets its own folder: many sessions share this Mac, and one shared folder let one session's archive be
+# uploaded by another (build 6, 2026-12-06).
+OUT=~/apps/lockwords-builds/ios/build-$BUILD
+# A TestFlight build must talk to the cloud. Expo bakes EXPO_PUBLIC_* values from the shell and from apps/mobile/.env*
+# into the app; the local stack (`npm run dev:up`) writes them to .env.local. Build 6 shipped with localhost in it, so
+# the word test could not load on a phone. Stop here if any of them is set.
+for v in EXPO_PUBLIC_API_URL EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY; do
+  [ -z "${!v:-}" ] || { echo "$v is set in this shell: a TestFlight build must use the cloud. Unset it and run again." >&2; exit 1; }
+done
+for f in "$MOBILE"/.env "$MOBILE"/.env.local "$MOBILE"/.env.production "$MOBILE"/.env.production.local; do
+  if [ -f "$f" ] && grep -Eq '^[[:space:]]*(export[[:space:]]+)?EXPO_PUBLIC_(API_URL|SUPABASE_URL|SUPABASE_ANON_KEY)=' "$f"; then
+    echo "$f points the app at another server (EXPO_PUBLIC_*). Build from a folder without it, or move it aside." >&2; exit 1
+  fi
+done
 cd "$MOBILE" && npx expo prebuild -p ios --no-install && (cd ios && pod install)
 (cd ios && ruby "$ROOT/scripts/ios/manual-signing.rb")
 # The app and the widget must carry the same build number. Xcode makes the widget's Info file from the build setting
@@ -30,6 +44,11 @@ for plist in "$APP/Info.plist" "$APP/PlugIns/ExpoWidgetsTarget.appex/Info.plist"
   [ "$got" = "$BUILD" ] || { echo "Build number $got in $plist, not $BUILD: stopped before the upload." >&2; exit 1; }
 done
 echo "App and widget both carry build number $BUILD."
+# Second check, on the built app itself: the local login service (port 54321) must not be inside it.
+if strings "$APP/main.jsbundle" | grep -Eq '(localhost|127\.0\.0\.1):54321'; then
+  echo "The built app points at a local server (port 54321): stopped before the upload." >&2; exit 1
+fi
+echo "The app talks to the cloud server."
 if [ -n "$NO_UPLOAD" ]; then echo "LOCKWORDS_NO_UPLOAD: archive at $OUT/Lockwords.xcarchive, nothing uploaded."; exit 0; fi
 xcodebuild -exportArchive -archivePath "$OUT/Lockwords.xcarchive" -exportPath "$OUT/export" -exportOptionsPlist "$ROOT/scripts/ios/export-options.plist" \
   -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
