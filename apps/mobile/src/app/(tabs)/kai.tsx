@@ -71,6 +71,7 @@ export default function KaiChatScreen() {
   const [busy, setBusy] = useState(false); // waiting for the server
   // Round 5: the app asked Kai's question itself ("+ Add a word", "+ Make your own deck"); the next text answers it.
   const asked = useRef<KaiAsked | null>(null);
+  const askLine = useRef<string | null>(null); // the line of that question, while it is the newest
   // Round 5: a sentence that counted as a review, shown under the last Kai line of its turn (line id → word).
   const [reviews, setReviews] = useState<Record<string, string>>({});
   const [greeting, setGreeting] = useState(false);
@@ -194,7 +195,11 @@ export default function KaiChatScreen() {
       setOptions([]);
       setMenuOn(false);
       setGreeting(false);
-      setLines((all) => [...all, local('kai', t(kind === 'word' ? 'kai.tab.askWord' : 'kai.tab.askDeck'))]);
+      // A second tap before the answer changes the question instead of adding another.
+      const question = local('kai', t(kind === 'word' ? 'kai.tab.askWord' : 'kai.tab.askDeck'));
+      const before = askLine.current;
+      askLine.current = question.id;
+      setLines((all) => (before !== null && all.at(-1)?.id === before ? [...all.slice(0, -1), question] : [...all, question]));
       tap('soft');
       play('pop');
     },

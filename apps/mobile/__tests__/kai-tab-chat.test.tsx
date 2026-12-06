@@ -170,6 +170,16 @@ describe('the add row (Figma KT3, KT4)', () => {
     expect(mockApi.sendKaiAsked).toHaveBeenCalledWith('football with my team', 'make_deck');
   });
 
+  test('a second tap before answering changes Kai’s question, and does not add another', async () => {
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
+    expect(screen.getAllByText('What should your deck be about?')).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
+    expect(screen.queryByText('What should your deck be about?')).toBeNull();
+    expect(screen.getAllByText('Which word do you want to add?')).toHaveLength(1);
+  });
+
   test('a plain message is a Kai tab turn with nothing asked (the client adds tab: true)', async () => {
     mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Sure!')]));
     await tabOpens();
