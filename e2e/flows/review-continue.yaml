@@ -1,6 +1,8 @@
-# Continue (round 2, docs/v2/round-2.md 6): "All cards done" has one main button, Continue. A next round holds a
-# practice quick check for the words of the round before and 5 new words. Practice never moves a word up; a wrong
-# practice answer is the same as Hard. Continue works again and again. Needs the local stack with the stand-in AI.
+# Endless review (round 4, docs/v2/round-4.md A1, A2): the Review tab is always the card stack. Each round ends with the
+# round card (what this round did); a tap or swipe on it starts the next round: practice checks of the round before
+# (Hard words first) mixed with new words. A wrong practice answer turns red (it counts as Hard on the server), and the
+# round card counts practice right ("0 of N"). Round after round, no Start, Done or Continue screen.
+# Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -10,15 +12,15 @@ tags:
     clearKeychain: true
 - startRecording: review-continue
 - runFlow: ../subflows/finish-onboarding.yaml
-- assertVisible: "9 got it, 1 hard, 0 too easy"
+- assertVisible: "Round done.*10 new words.*"
+- assertNotVisible: "Continue"
 - assertNotVisible: "Learn 5 more words"
 # Round 2: practice for the words of the first round, Hard words first (my word 9): skip that one, then answer the
 # next practice check wrong (a word that was Got it).
-- tapOn: "Continue"
+- runFlow: ../subflows/next-round.yaml
 - extendedWaitUntil:
     visible: "QUICK CHECK"
     timeout: 20000
-- assertVisible: ".* left"
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
@@ -38,67 +40,17 @@ tags:
 - assertVisible:
     id: "check-wrong-.*"
 - tapOn: "Go on"
-# The rest of the round: skip the practice, Got it on each new word
-- repeat:
-    times: 30
-    while:
-      notVisible: "All cards done"
-    commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "Got it"
-          commands:
-            - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- extendedWaitUntil:
-    visible: "All cards done"
-    timeout: 20000
-# Today's numbers count words: the word answered wrong in practice is Hard now (it was Got it), plus 5 new Got it
-- assertVisible: "13 got it, 2 hard, 0 too easy"
-# Round 3: practice of round 2's words, then 5 more new words
-- tapOn: "Continue"
-- extendedWaitUntil:
-    visible: "QUICK CHECK"
-    timeout: 20000
-- tapOn: "Skip"
-- repeat:
-    times: 30
-    while:
-      notVisible: "All cards done"
-    commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "Got it"
-          commands:
-            - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- extendedWaitUntil:
-    visible: "All cards done"
-    timeout: 20000
-- assertVisible: "18 got it, 2 hard, 0 too easy"
-- assertVisible: "Continue"
-# The next day: the word answered wrong is due (stage 1, back tomorrow), next to my word 9 (Hard)
-- runScript:
-    file: ../scripts/clock.js
-    env: { DAYS: "1" }
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: ".* \\+ 2 to review"
-    timeout: 20000
-- runScript:
-    file: ../scripts/clock.js
-    env: { DAYS: "0" }
+# The rest of the round: practice skipped, Got it on each new word, up to the round card
+- runFlow:
+    file: ../subflows/play-round.yaml
+    env: { ANSWER: "Got it" }
+- assertVisible: "Round done.*new words?.*practice right.*"
+- assertVisible: "0 of \\d+"
+# Round 3: again from the round card, and again a round card at its end
+- runFlow:
+    file: ../subflows/continue-round.yaml
+    env: { ANSWER: "Got it" }
+- assertVisible: "Round done.*"
+- assertNotVisible: ".* words? left"
+- assertNotVisible: "All cards done"
 - stopRecording

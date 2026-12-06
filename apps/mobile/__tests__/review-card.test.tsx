@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 import { StyleSheet } from 'react-native';
 
 import type { ReviewCard, SwipeResult } from '@/api/client';
@@ -130,7 +131,7 @@ describe('swipe', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     // No waiting: the save is still open.
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(2);
     expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'got_it');
     await act(async () => answer(saved()));
     expect(screen.getByText('la cuenta')).toBeOnTheScreen();
@@ -180,7 +181,7 @@ describe('saving fails', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(mockApi.swipeCard).toHaveBeenCalledTimes(2));
     expect(screen.queryByText('Could not save. Try again.')).toBeNull();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(2);
   });
 
   test('still failing: the card comes back as the next card, with a message; nothing is lost', async () => {
@@ -190,7 +191,7 @@ describe('saving fails', () => {
     expect(screen.getByText('la cuenta')).toBeOnTheScreen(); // moved on at once
     await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
     expect(screen.getByText('la propina')).toBeOnTheScreen();
-    expect(screen.getByText('3 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(3);
     expect(getRound().cards.map((c) => c.word)).toEqual(['la propina', 'la cuenta', 'pedir']);
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     // The next good swipe clears the message.
@@ -220,7 +221,7 @@ describe('saving fails', () => {
     expect(mockApi.undoSwipe).not.toHaveBeenCalled();
     await act(async () => answer(saved()));
     await waitFor(() => expect(mockApi.undoSwipe).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByText('3 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(3));
     expect(screen.getByText('la propina')).toBeOnTheScreen();
   });
 });

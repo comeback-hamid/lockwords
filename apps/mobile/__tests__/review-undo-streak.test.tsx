@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
@@ -31,9 +32,9 @@ test('no Undo before the first swipe; after a swipe Undo brings the card back', 
   await render(<RoundScreen />);
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
-  await next('3 words left');
+  await waitFor(() => expect(itemsLeft()).toBe(3), { timeout: 3000 });
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
-  await next('4 words left');
+  await waitFor(() => expect(itemsLeft()).toBe(4), { timeout: 3000 });
   expect(screen.getByText('la propina')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // one step only
 });
@@ -46,7 +47,7 @@ test('Undo after Hard also removes the copy that was added to the end', async ()
   await next('la cuenta');
   expect(getRound().cards).toHaveLength(5);
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
-  await next('4 words left');
+  await waitFor(() => expect(itemsLeft()).toBe(4), { timeout: 3000 });
   expect(getRound().cards.map((c) => c.word)).toEqual(['la propina', 'la cuenta', 'pedir', 'pagar']);
 });
 
@@ -54,34 +55,29 @@ test('Undo refused by the server: nothing changes and the button goes away', asy
   mockApi.undoSwipe.mockRejectedValue(new Error('nothing_to_undo'));
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-  await next('3 words left');
+  await waitFor(() => expect(itemsLeft()).toBe(3), { timeout: 3000 });
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
-  expect(screen.getByText('3 words left')).toBeOnTheScreen();
+  expect(itemsLeft()).toBe(3);
 });
 
-test('streak card after half of the round; a tap goes on; the swipe buttons are hidden on it', async () => {
-  jest.mocked(streakToShow).mockResolvedValue(13);
+// Round 4 (A2, A4): the mid-round streak card is gone; the streak is a line on the round card at the end.
+test('no streak card in the middle of the round, even with a streak; the streak is on the round card', async () => {
+  jest.mocked(streakToShow).mockResolvedValue({ days: 13, firstToday: false });
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-  await next('3 words left');
-  expect(screen.queryByText('day streak 🔥')).toBeNull(); // not yet: 1 of 4
+  await waitFor(() => expect(itemsLeft()).toBe(3), { timeout: 3000 });
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-  await next('day streak 🔥');
-  expect(screen.getByText('13')).toBeOnTheScreen();
-  expect(screen.getByText('You came back 13 days in a row. Keep it going!')).toBeOnTheScreen();
-  expect(screen.getByText('SWIPE TO CONTINUE')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
-  expect(mockApi.swipeCard).toHaveBeenCalledTimes(2);
-  await fireEvent.press(screen.getByTestId('streak-card'));
   await next('pedir');
-  expect(mockApi.swipeCard).toHaveBeenCalledTimes(2); // the streak card sends nothing
+  expect(screen.queryByText('day streak 🔥')).toBeNull();
+  expect(screen.queryByTestId('streak-card')).toBeNull();
+  expect(mockApi.swipeCard).toHaveBeenCalledTimes(2);
 });
 
 test('no streak card when there is none to show (shown today already, or a streak of 1)', async () => {
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-  await next('3 words left');
+  await waitFor(() => expect(itemsLeft()).toBe(3), { timeout: 3000 });
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await next('pedir');
   expect(screen.queryByText('day streak 🔥')).toBeNull();

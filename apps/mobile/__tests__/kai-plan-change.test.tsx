@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
 import type { KaiChat, KaiChoice, KaiMessage, KaiTurn } from '@/api/client';
-import KaiChatScreen from '@/app/kai';
+import KaiChatScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { asChoices, optionLabel, pendingChange, titleList } from '@/new-words/plan-change';
 import { PlanChangeCard } from '@/new-words/plan-change-card';
@@ -126,7 +126,8 @@ describe('the chat', () => {
     expect(screen.queryByRole('button', { name: 'Cambiar mi plan' })).toBeNull();
   });
 
-  test('a plan change: the chat waits for it, then Kai says what changed with the card; "Show my plan" closes the chat', async () => {
+  // Round 5 (Tests replaced): the chat is a tab, so "Show my plan" opens the Decks tab instead of closing the chat.
+  test('a plan change: the chat waits for it, then Kai says what changed with the card; "Show my plan" opens the Decks tab', async () => {
     mockApi.sendKaiMessage.mockResolvedValue(turn({ messages: [kai('On it! I am changing your plan…', { planChange: { id: 'c1', state: 'working', told: false } })] }));
     mockApi.planChanged.mockResolvedValue(turn({ messages: [kai('Done ✅ I changed your plan.', { planChanged: CARD }), kai('Want to see it?')], options: ['Change something else', 'Show my plan'], choices: [choice('Change something else', 'Cambiar otra cosa'), choice('Show my plan', 'Ver mi plan', 'show_plan')] }));
     await render(<KaiChatScreen />);
@@ -153,7 +154,7 @@ describe('the chat', () => {
     expect(mockApi.planChanged).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(option('Ver mi plan'));
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/decks');
     expect(mockApi.sendKaiMessage).toHaveBeenCalledTimes(1); // "Show my plan" is not sent to Kai
   });
 
@@ -178,10 +179,11 @@ describe('the chat', () => {
     expect(screen.queryByTestId('plan-change-card')).toBeNull();
   });
 
-  test('the word card’s button names the deck by its month', async () => {
+  // Round 5 (Figma KT2): the button no longer names the deck; the added card says the word comes in the next round.
+  test('the word’s button says "Add to my words"', async () => {
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('You say **to go**', { word: { word: 'to go', translation: 'para llevar', example: 'A coffee **to go**, please.', exampleTranslation: 'Un café para llevar, por favor.', addTo: 'Random Words 1', addToLabel: 'Random words · December', added: false, already: false } })] }));
     await render(<KaiChatScreen />);
     await settle();
-    expect(screen.getByRole('button', { name: 'Add to Random words · December' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add to my words' })).toBeOnTheScreen();
   });
 });

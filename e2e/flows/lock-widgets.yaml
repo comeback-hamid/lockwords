@@ -1,4 +1,5 @@
-# The app side of the lock screen widget (docs/product.md 7.4): the widget card on Review home opens the how-to page
+# The app side of the lock screen widget (docs/product.md 7.4): the widget card on the empty stack after a round card
+# (round 4, A6) opens the how-to page
 # with the widget's look (a sample word), the three steps and "I set it up" (the card goes away); the address a widget tap opens starts Review on that word, as a
 # look card (not due today: flip and Next, no swipe). Needs the local stack. Dev build (the address shows in dev builds).
 appId: com.dailydoses.lockwords
@@ -10,7 +11,19 @@ tags:
     clearKeychain: true
 - startRecording: lock-widgets
 - runFlow: ../subflows/finish-onboarding.yaml
-# The hard word: my word 9 (the first round's wrong quick check changes no level)
+# The hard word: my word 9 (the first round's wrong quick check changes no level). Round 4 (A6): after the round card
+# the widget setup card waits on the empty stack. The round's end already sent the hard word to the widget.
+- tapOn:
+    id: "round-card"
+- extendedWaitUntil:
+    visible:
+      id: "widget-card"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "lockwords://review\\?first=.*"
+    timeout: 15000
+- copyTextFrom:
+    id: "dev-widget-url"
 - tapOn: "Set up the widget"
 - extendedWaitUntil:
     visible: "I set it up"
@@ -20,29 +33,21 @@ tags:
 - assertVisible: "Look 1 of 5"
 - assertVisible: "Hold your lock screen, then tap Customize."
 - assertVisible: "Pick Lockwords and tap Done."
-# "I set it up" closes the widget card on Review home
+# "I set it up": the card goes away and the next round starts
 - tapOn: "I set it up"
 - extendedWaitUntil:
-    notVisible:
-      id: "widget-card"
-    timeout: 10000
-- extendedWaitUntil:
-    visible: "All cards done"
-    timeout: 15000
-- extendedWaitUntil:
-    visible:
-      id: "dev-widget-url"
-    timeout: 15000
-- copyTextFrom:
-    id: "dev-widget-url"
+    visible: "QUICK CHECK|TAP TO FLIP"
+    timeout: 20000
+- assertNotVisible:
+    id: "widget-card"
+# A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
 - tapOn:
     text: "Open"
     optional: true
 - extendedWaitUntil:
-    visible: "1 word left"
+    visible: "my word 9"
     timeout: 15000
-- assertVisible: "my word 9"
 - assertVisible: "NEXT"
 - assertNotVisible: "GOT IT"
 - tapOn:
@@ -51,6 +56,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "All cards done"
+    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
     timeout: 15000
 - stopRecording

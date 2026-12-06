@@ -23,7 +23,7 @@ export default function LoginScreen() {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
       <View style={styles.topBar}>

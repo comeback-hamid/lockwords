@@ -1,6 +1,35 @@
 # V2 end-to-end test report (iOS)
 
-Kept by the End-to-end tests session. Round 2 first (2026-12-03), then the first night (2026-12-02).
+Kept by the End-to-end tests session. Newest round first: round 4 (2026-12-05), round 2 (2026-12-03), then the first night (2026-12-02).
+
+## Round 4 (2026-12-05): the endless Review stack (`docs/v2/round-4.md`, #165)
+
+### In short
+- **First full pass on the round-4 app: 19 of 26 iOS flows green.** The 7 that failed: 2 real app bugs (fixed in #167), and 5 flows that still used the old screens (updated). **Then a fresh full pass on `v2` at `0fa418c` (with #166, #167, #168): 26 of 26 green, in one run.** Jest 880/880, server unit 557/557, database 197/197, typecheck and lint clean on the same head.
+- 26 flows run, 1 quarantined (`review-next-day`, below).
+- TestFlight build 5 from the `v2` head: **build 5**, from `0fa418c`, uploaded 2026-12-05. Internal group `dailydoses` only.
+- Video: `/private/tmp/lockwords-r4-videos/r4-endless-review-kai-message.mp4` (2 min 39 s): a whole round, the round card with confetti, a swipe into the next round, Kai's message → chat → back into the next round.
+
+### Found and fixed
+- **The widget did not get its hard words when a round ended** (flow `lock-widgets`). Rounds inside the Review tab: #166. The first round, which runs full screen: #167.
+- **Kai's message answered from the Decks Kai button stayed on Review** (flow `kai-notice-no`). Back on Review the tab still said "Kai has a message for you", with nothing behind it. Fixed in #167: Review reads the message again when it comes into view, and starts the next round when it is gone.
+
+### What the flows check now
+| Rule | Flow |
+|---|---|
+| No Start, Done or Continue screens, no "N words left"; the round card ("Round done", counts, SWIPE TO CONTINUE) ends each round | `first-run`, `review-round`, `review-continue`, `onboarding-resume-plan-box` |
+| A tap or swipe on the round card starts the next round, again and again | `review-continue`, `decks-next-deck`, `use-it-rules` |
+| The widget card waits on the empty stack once a day; "I set it up" starts the next round | `first-run`, `lock-widgets` |
+| The round's hard word is on the widget right after the round | `lock-widgets` |
+| Kai's message on the empty stack ("Show message", no Later); step 1 tells, step 2 asks; Yes changes the plan | `kai-notice` |
+| Step 2 answered No from the Decks Kai button: "OK, we keep going.", no dot, no message left on Review | `kai-notice-no` |
+| The dev user id is on the empty stack (not on the round card) | `delete-account`, `guest-login`, `v1-learner` |
+
+### Not tested in round 4
+- `review-next-day` (quarantined): round 4 keeps the open round on the phone per phone day. The flow moves only the server's clock, so the phone still sees the same day. The next-day rules are covered by the server tests.
+- The Android flows (`*.android.yaml`): the Android session updates them.
+- The upload warns that the widget's build number (`CFBundleVersion` 1) does not match the app's (5). Build 4 had the same warning; `docs/testflight.md` says the script sets both. TestFlight takes the build.
+- Maestro does not always list the "SWIPE TO CONTINUE" line inside the labelled round card. `review-round` reads the card's label ("… Next round") instead; `first-run` still checks the line.
 
 ## Round 2 (2026-12-03): Hamid's changes after build 2
 

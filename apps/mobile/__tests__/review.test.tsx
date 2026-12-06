@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { itemsLeft } from "../test-utils/round";
 import * as Speech from 'expo-speech';
 
 import type { ReviewCard } from '@/api/client';
@@ -44,32 +45,30 @@ beforeEach(() => {
   jest.mocked(isIntroDone).mockResolvedValue(true);
 });
 
+// Round 4 (docs/v2/round-4.md, A1): the tab is always the stack. "N cards due today", Start and "All cards done" are gone.
 describe('Review tab', () => {
-  test('loading, then “N cards due today” and Let’s start opens the round', async () => {
+  test('loading, then the round opens on the stack by itself, with no Start button', async () => {
     let answer!: (c: ReviewCard[]) => void;
     mockApi.fetchRound.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<ReviewScreen />);
     expect(screen.getByText('Loading your cards…')).toBeOnTheScreen();
     await act(async () => answer(two));
-    await waitFor(() => expect(screen.getByRole('header', { name: '2 to review' })).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
-    // Changed 2026-11-20 (review-round-screens): the round opens inside the tab, so the tab bar stays (Figma A3).
-    await waitFor(() => expect(screen.getByText('2 words left')).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(2));
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(getRound().cards).toEqual(two);
   });
 
-  test('one card is singular', async () => {
+  test('one card: a round of one', async () => {
     mockApi.fetchRound.mockResolvedValue([two[0]!]);
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('header', { name: '1 to review' })).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(1));
   });
 
-  // Changed 2026-11-20 (review-round-screens): the done screen is Figma A9, "All cards done".
-  test('nothing to review → All cards done, no start button', async () => {
-    mockApi.fetchRound.mockResolvedValue([]);
+  test('nothing to review and nothing more today → Kai says so, no button', async () => {
+    mockApi.fetchRoundItems.mockResolvedValue({ items: [], canLearnMore: false, cards: [], canContinue: false });
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('header', { name: 'All cards done' })).toBeOnTheScreen());
-    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('header', { name: 'All done for today. See you tomorrow.' })).toBeOnTheScreen());
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   test('error → Try again', async () => {
@@ -77,7 +76,7 @@ describe('Review tab', () => {
     await render(<ReviewScreen />);
     await waitFor(() => expect(screen.getByText('Could not load your cards.')).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(screen.getByRole('header', { name: '2 to review' })).toBeOnTheScreen());
+    await waitFor(() => expect(itemsLeft()).toBe(2));
   });
 });
 
@@ -86,7 +85,7 @@ describe('Card round', () => {
 
   test('front, flip to the back, speaker', async () => {
     await render(<RoundScreen />);
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(2);
     expect(screen.getByText('Ordering food')).toBeOnTheScreen();
     expect(screen.getByText('la propina')).toBeOnTheScreen();
     expect(screen.getByText('TAP TO FLIP')).toBeOnTheScreen();
@@ -107,7 +106,7 @@ describe('Card round', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     expect(mockApi.swipeCard).toHaveBeenCalledWith('c1', 'got_it');
     await waitFor(() => expect(screen.getByText('la cuenta')).toBeOnTheScreen());
-    expect(screen.getByText('1 word left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(1);
   });
 
   // Changed 2026-11-23 (word-card-flip-swipe, Hamid's OK): the labels no longer wait for the server. They are on
@@ -143,7 +142,7 @@ describe('Card round', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen());
     expect(screen.getByText('la propina')).toBeOnTheScreen();
-    expect(screen.getByText('2 words left')).toBeOnTheScreen();
+    expect(itemsLeft()).toBe(2);
   });
 
   test('end of a later round → Review tab', async () => {

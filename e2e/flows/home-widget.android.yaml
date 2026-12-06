@@ -1,9 +1,8 @@
-# Android only (the iOS flow is lock-widgets.yaml; Android phones have no lock screen widgets).
-# The app side of the Android home screen widget: the one-time screen says how to add it, the plan reaches the
-# widget's own code, and the address a widget tap opens (lockwords://review?first=<id>) starts Review on that hard
-# word. The address on the Review tab's dev-only line is read back from the widget's native code, so it proves the
-# whole way: app → stored plan → the widget's pick for "now".
-# Needs the local stack: `npm run dev:up`. Dev build with the widget module (modules/lockwords-widget).
+# Android only, redone for round 4 from lock-widgets.yaml (#168); Android phones have no lock screen widgets, so this is
+# the app side of the home screen widget. The widget card on the empty stack after a round card (round 4, A6) opens the
+# how-to page with the widget's look (a sample word), the three home screen steps and "I set it up" (the card goes away).
+# The address on the dev-only line (dev-widget-url) is read back from the widget's native code, and a tap on the widget
+# opens it: Review starts on that word, as a look card (flip and Next, no swipe). Needs the local stack. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - widget
@@ -13,56 +12,51 @@ tags:
     clearKeychain: true
 - startRecording: android-home-widget
 - runFlow: ../subflows/finish-onboarding.yaml
-- extendedWaitUntil:
-    visible: "10 cards due today"
-    timeout: 20000
-- tapOn: "Let’s start"
-- assertVisible: "la cuenta"
-# One hard word, the rest easy
-- tapOn: "Hard"
-- extendedWaitUntil:
-    visible: "9 words left"
-    timeout: 15000
-- repeat:
-    times: 9
-    commands:
-      - tapOn: "Easy"
-      - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: "I set it up"
-    timeout: 15000
-# O14: the phone shows the word as the widget shows it, and how to add the widget on Android
-- assertVisible:
-    id: "lock-widget"
-- assertVisible: "Look 1 of 5"
-- assertVisible: "Hold your home screen, tap Widgets, then add Lockwords."
-- assertVisible: "YOUR HARD WORDS · 1"
-- tapOn: "Continue"
-- tapOn: "Continue"
-- tapOn: "Close"
-- tapOn: "Review"
-- extendedWaitUntil:
-    visible: "All cards done"
-    timeout: 15000
-# The widget now shows the hard word. A tap on it opens this address.
+# The hard word: my word 9 (the first round's wrong quick check changes no level). Round 4 (A6): after the round card
+# the widget setup card waits on the empty stack. The round's end already sent the hard word to the widget.
+- tapOn:
+    id: "round-card"
 - extendedWaitUntil:
     visible:
-      id: "dev-widget-url"
+      id: "widget-card"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "lockwords://review\\?first=.*"
     timeout: 15000
 - copyTextFrom:
     id: "dev-widget-url"
-- openLink: ${maestro.copiedText}
-# Review opens inside the round on that word. It was swiped today, so it is a look card: Next, no swipes.
+- tapOn: "Set up the widget"
 - extendedWaitUntil:
-    visible: "1 word left"
+    visible: "I set it up"
     timeout: 15000
-- assertVisible: "la cuenta"
+- assertVisible:
+    id: "lock-widget"
+- assertVisible: "Look 1 of 5"
+- assertVisible: "Hold an empty place on your home screen."
+- assertVisible: "Hold the widget and drag it to your home screen."
+# "I set it up": the card goes away and the next round starts
+- tapOn: "I set it up"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|TAP TO FLIP"
+    timeout: 20000
+- assertNotVisible:
+    id: "widget-card"
+# A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
+- openLink: ${maestro.copiedText}
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "my word 9"
+    timeout: 15000
 - assertVisible: "NEXT"
-- assertNotVisible: "EASY"
-- tapOn: "la cuenta"
-- assertVisible: "the bill"
+- assertNotVisible: "GOT IT"
+- tapOn:
+    id: "card-front"
+- assertVisible:
+    id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "All cards done"
+    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
     timeout: 15000
 - stopRecording

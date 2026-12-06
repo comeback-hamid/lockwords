@@ -50,6 +50,18 @@ const LINES = {
   noticeChanging: 'OK! I’m changing your decks now. It takes about half a minute.',
   noticeNoChange: 'There are no decks I can change right now. We keep going.',
   noticeChangeFailed: 'I could not change your decks this time 😔 Your plan is as it was.',
+  // Round 5, the Kai tab (docs/v2/round-5.md A, src/kai/tab.ts): the add row's questions, the fixed replies that keep the
+  // talk going, and the openers made without the model.
+  tabAskWord: 'Which word do you want to add? ✏️',
+  tabAskDeck: 'What should your deck be about? 📚',
+  tabMore: 'Tell me more',
+  tabQuiz: 'Quiz me',
+  tabAddWord: 'Want to add **{word}** to your words?', // the line with a word card on a word the learner does not have yet
+  openerNewWord: 'Did you hear a new word today? Tell me and I’ll **add** it ✏️',
+  openerNewWordYes: 'Yes, one word',
+  openerNewWordNo: 'Not today',
+  openerPraise: 'You learned **{count}** words so far, like **{first}** and **{second}** 🎉',
+  openerPraiseTry: 'Try a sentence',
 } as const;
 
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };

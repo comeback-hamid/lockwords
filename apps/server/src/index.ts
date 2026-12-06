@@ -51,6 +51,9 @@ import { createKaiNotices } from './kai/notice.js';
 import { createNoticeStore } from './kai/notice-store.js';
 import { createPlanChanges, createQueuedPlanChangeJobs } from './kai/plan-change.js';
 import { scriptReader } from './kai/script.js';
+import { createKaiTab } from './kai/tab.js';
+import { createKaiTabStore } from './kai/tab-store.js';
+import { claudeOpenerWriter, fixtureOpenerWriter } from './llm/kai-opener.js';
 import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
 import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
@@ -160,6 +163,14 @@ const app = createApp({
   scriptTranslator,
   kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
+  // Round 5: the Kai tab. The daily opener is written by the fast model; a sentence Kai asks for is judged like Use it.
+  kaiTab: createKaiTab({
+    store: createKaiTabStore(db),
+    writer: env.ANTHROPIC_API_KEY ? watch('kai_opener', HAIKU, claudeOpenerWriter(env.ANTHROPIC_API_KEY)) : fixtureOpenerWriter,
+    script: scriptReader({ kaiScripts, scriptTranslator }),
+    cards,
+    useItJudge: env.ANTHROPIC_API_KEY ? watch('use_it_feedback', SONNET, claudeUseItJudge(env.ANTHROPIC_API_KEY)) : fixtureUseItJudge,
+  }),
   randomWords: createRandomWordsStore(db),
   // A single word kept from the chat gets its picture in a job (no image model = no job, no picture).
   wordPictures,

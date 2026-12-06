@@ -15,11 +15,39 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 ## First review tutorial
 - Five steps: tap to flip, Hard, Got it, Too easy, Undo.
 - The panel takes about one third of the screen, with large text.
-- The text types in, letter by letter. A short vibration starts each step.
+- The text types in, letter by letter. Each step starts with a soft tap and the short "pop" (round 5; it was a short vibration).
 - Each step waits for the right move. Everything else is off during the tutorial, also "Make a sentence".
 - The gesture hint moves (the arrow slides the way the card should go).
 - Undo is a button under the progress bar, on the right. In step 5 a green ring is drawn around it. No extra arrow button.
 - For A0 and A1 the tutorial is in the learner's own language.
+
+## Review is always the stack (round 4, 2026-12-05; app, R10)
+These win over "Review home" and "All cards done" below, which are for the builds that are out.
+- No Start, Done or Continue screen. The tab shows a card. The server's list is cut into rounds: 15 items or fewer is one round, a longer list is cut into as few rounds as can be, of even size (20 items: 10 + 10; 31: 11 + 10 + 10). 16 to 19 items give two rounds of 8 to 10: no cut can do better. Words made while a round is open wait for the next round.
+- The last card of a round is the round card. It counts what the learner did in this round, from the app's own log: new words (stage 0 when swiped), words reviewed, practice right of all. Undo takes the last count back; a swipe that could not be saved does not count. The practice row shows only when there was practice.
+- The streak line shows from 2 days. The streak, and whether this is the first round card of the day, come from the server's summary; the phone marks the day (the key `lockwords.streakShown`). No connection: no streak line and the normal confetti.
+- Confetti (36 pieces, 1.5 seconds, the six `confetti/*` colors) on every round card, once, with a medium tap and a short chime: a round card that comes back after a restart has none. A big celebration (90 pieces, Kai's streak pose, a success tap and the longer chime; round 5): the first round card of the day; on that card a streak of 3, 7, 14, 30, 60 or 100 days shows as a big number; and when this round's new words take the learner's learned words (learning + mastered) past a multiple of 50. Reduce Motion: no confetti.
+- A swipe or a tap on the round card goes on. Two fast taps ask once. With nothing more today the card says so and does not move.
+- What comes next: Kai's message (read from the server when the round ends, and again on the swipe), then the widget card (the server says it is open, and it was not shown today: the key `lockwords.widgetCardDay`), then the next round: the next piece of the server's last list, else the server's next round. A next round that cannot be loaded says so with Try again.
+- Kai's message on the empty stack: big Kai, "Kai has a message for you", "Show message". Closing the chat starts the next round (or the widget card first).
+- Nothing at all today: Kai and one line ("Your next words are being made. Come back soon." or "All done for today. See you tomorrow."). When Kai has a message, "Show message" is there too.
+- Kept on the phone (`open-round.json`): the round, the rounds that wait, the log, and where the tab is (in a round, on the round card, Kai's message, the widget card). After a restart: the same place. A round card that says "nothing more today" is not kept: the tab reads the server again.
+- The very first round (the onboarding practice) stays full screen. When it ends, the Review tab shows its round card. Left before its end, the tab opens it again full screen.
+
+## Kai's message chat (round 4, 2026-12-05; app, R10)
+- It has the text box with the mic. Typed or spoken text goes to Kai with the message; on a question it is the answer. A plan change asked for there ends with the "What changed" card, as in the Kai chat.
+- `seen` is sent once each time the message's lines are shown (also for the `changed` message, which has the same id as its question).
+- "OK 👍" closes the chat. "Yes, change them": Kai's line, then Kai waits for the change (every 2 seconds) and shows the `changed` message with its card and "Show my plan". "No, keep them": "OK, we keep going." 409 (closed before): the chat ends quietly.
+
+## The Kai tab (round 5, 2026-12-05; server, R11)
+- The opener is made by the first `POST /v1/kai/opener` of a review day; later calls that day give it back with no model call. Two calls at once make one opener.
+- The kinds turn after the last opener's kind, even when that one was never answered. The opener avoids the word of the last opener when it has another.
+- A word card on a word the learner does not have yet: its line is "Want to add **word** to your words?" (the card shows only "+ Add to my words", Figma KT2). A word they have keeps Kai's line. (Lead, 2026-12-05.)
+- A quiz has no word card (it would show the answer). The fun fact and sentence openers carry the word card.
+- Praise: the model's line is used only when its numbers are the server's (words learned, weeks since the first review, at least 1). Any other number gives the fixed line "You learned **N** words so far, like **a** and **b** 🎉".
+- A text answers the opener only when the opener's line is Kai's newest line. A tap = the text is one of that line's buttons.
+- A sentence turn calls the Use it judge, not Kai: Kai's lines are the judge's lines. Good: the judge's follow-up question as a button, then "Tell me more" / "Quiz me" to make 2. Not good: "Show me an example" / "Skip this word", and the line keeps asking for the sentence. A typed ask for an example is not judged: Kai answers and keeps asking.
+- A good sentence that counted saves a `use_it` row (like Make a sentence). The word's card leaves today's round; a practice check of the round's fill may still ask it.
 
 ## Review home
 - No "Your next 1,000 words" band here. It lives on the Decks tab.
@@ -36,6 +64,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 
 ## Continue and practice (round 2, 2026-12-03)
 - A next round mixes practice checks of the round before (Hard words first) with 5 new words: about 2 checks, then a new word.
+- **Round 5 (2026-12-05), replaces the line above:** a next round starts with the words of the round before (Hard first): a Hard word as its card (`practice: true` on a card item), a Got it word as a check (its card when no check type is left). Then the new words, then the fill. A swipe on a card shown again: Hard is a Hard, Got it and Too easy change nothing; Undo takes it back.
 - A practice check never moves a word up. Right: nothing changes. Wrong: the same as Hard. A skip changes nothing, and the word does not come back as a card.
 - A word is practiced with each of its two checks once a day at most.
 - **Round 3 (2026-12-05):** a round that starts has at least 10 items. Fewer due and new words: practice checks of words seen before fill it, Hard words first. Nothing to practice: the round stays short. A round left in the middle is not filled again.
@@ -59,7 +88,9 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 ## Quick checks
 - Any swipe on a quick check skips it. The stamp says SKIP in every direction.
 - The question and every option are always shown in full (round 3). A text that does not fit gets one theme type step smaller, then at most a second step (option: 17 → 15 → 13; sentence: 28 → 22 → 17; word: 44 → 28 → 22). Still too long: more lines, the option box grows. Never cut. The same for every language.
-- A right answer (practice or not): a short burst of confetti over the colored top of the card, 0.45 seconds (it ends before the card moves on), in the theme's greens, with the green mark. It never takes a touch and never slows the next item. Reduce Motion on: no confetti.
+- A right answer (practice or not), round 5: confetti over the whole screen (60 pieces from the card's answers up to the screen's edges, then down), 0.8 seconds, in the six `confetti/*` colors, with the green mark, a success tap and the short bright sound. A wrong answer: a soft warning tap, no sound, no confetti. The confetti never takes a touch and never slows the next item. Reduce Motion on: no confetti (the tap and sound still come).
+- The play button (round 5): pick the meaning has it next to the word from the start; fill the gap shows it only after the answer, in the right option's row (on a wrong pick too). A tap on it says the word and does not go on.
+- A swipe on a word card: a light tap, no sound. The Sounds and vibration switch off: no taps and no sounds anywhere.
 - Among the words due today, 1 in every 3 items is a quick check (round 2; it was 1 in 5). The first round of a new learner keeps its exactly 2 checks.
 - After an answer Kai says nothing. The right option turns green, a wrong one red, then the next card comes.
 - A practice check (in a next round, a test of a word from the round before) looks like every quick check. When it is skipped it just leaves: its word does not come back as a card. Undo takes a practice answer back like every answer.

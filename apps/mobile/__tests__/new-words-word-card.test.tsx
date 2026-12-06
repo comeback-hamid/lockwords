@@ -5,7 +5,7 @@ import { AppState, StyleSheet } from 'react-native';
 
 import { createApi, type KaiChat, type KaiMessage, type KaiTurn, type KaiWord } from '@/api/client';
 import TabsLayout from '@/app/(tabs)/_layout';
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { WordCard } from '@/components/chat/word-card';
@@ -164,31 +164,33 @@ describe('Word card', () => {
   });
 });
 
+// Round 5 (Figma KT2, KT3): in the Kai tab a word Kai explains has "+ Add to my words" under it; added, it is a small
+// card with the word, its meaning and "Added to My words. It comes in your next round."
 describe('New words screen with a word', () => {
-  test('Kai answers with a word: the card comes with Kai’s line, under the bubble', async () => {
+  const addButton = () => screen.getByRole('button', { name: 'Add to my words' });
+  test('Kai answers with a word: "+ Add to my words" comes with Kai’s line, under the bubble', async () => {
     mockApi.sendKaiMessage.mockResolvedValue(turn({ userMessage: user('How do I say to go?'), messages: [kai('Se dice **para llevar** 🥡', word())], options: ['Otra forma de decirlo'] }));
     await render(<NewWordsScreen />);
     await settle();
     await fireEvent.changeText(screen.getByLabelText('Message'), 'How do I say to go?');
     await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
     await settle();
-    expect(screen.queryByRole('button', { name: 'Add to Random Words 1' })).toBeNull(); // Kai is still typing
+    expect(screen.queryByRole('button', { name: 'Add to my words' })).toBeNull(); // Kai is still typing
     await settle(1200);
     expect(screen.getByLabelText('Kai: Se dice para llevar 🥡')).toBeOnTheScreen();
     expect(addButton()).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Otra forma de decirlo' })).toBeOnTheScreen();
   });
 
-  test('the meaning and the example’s translation show also when translations are off', async () => {
-    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Se dice **para llevar**', word())], translationOn: false }));
+  test('the added card shows the meaning also when translations are off', async () => {
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Se dice **para llevar**', word({ added: true }))], translationOn: false }));
     await render(<NewWordsScreen />);
     await settle();
     expect(screen.queryByText('EN: Se dice **para llevar**')).toBeNull();
     expect(screen.getByText('to go (takeaway)')).toBeOnTheScreen();
-    expect(screen.getByText('A coffee to go, please.')).toBeOnTheScreen();
   });
 
-  test('Add: the server gets the message, the button says "Added" and the Review tab gets its dot', async () => {
+  test('Add: the server gets the message, the added card shows and the Review tab gets its dot', async () => {
     const message = kai('Se dice **para llevar**', word());
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [message] }));
     mockApi.addKaiWord.mockResolvedValue({ deckId: 'd1', deckTitle: 'Random Words 1', count: 1, already: false });
@@ -203,11 +205,12 @@ describe('New words screen with a word', () => {
     await fireEvent.press(addButton());
     await settle();
     expect(mockApi.addKaiWord).toHaveBeenCalledWith(message.id);
-    expect(screen.getByRole('button', { name: 'Added' })).toBeDisabled();
+    expect(screen.getByText('Added to My words. It comes in your next round.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add to my words' })).toBeNull();
     expect(screen.getByTestId('tab-badge')).toBeOnTheScreen();
   });
 
-  test('already in the words: the button says so and there is no dot; a failed add shows the try-again line', async () => {
+  test('already in the words: "In My words" and there is no dot; a failed add shows the try-again line', async () => {
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Se dice **para llevar**', word())] }));
     mockApi.addKaiWord.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ deckId: 'd0', deckTitle: 'Order food', count: 10, already: true });
     await render(
@@ -222,15 +225,15 @@ describe('New words screen with a word', () => {
     expect(screen.getByText('Couldn’t add it. Try again.')).toBeOnTheScreen();
     await fireEvent.press(addButton());
     await settle();
-    expect(screen.getByRole('button', { name: 'Already in your words' })).toBeDisabled();
+    expect(screen.getByText('In My words')).toBeOnTheScreen();
     expect(screen.queryByTestId('tab-badge')).toBeNull();
   });
 
-  test('after a restart the card still says "Added"', async () => {
+  test('after a restart the word still shows as added', async () => {
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Se dice **para llevar**', word({ added: true }))] }));
     await render(<NewWordsScreen />);
     await settle();
-    expect(screen.getByRole('button', { name: 'Added' })).toBeDisabled();
+    expect(screen.getByTestId('added-word-card')).toBeOnTheScreen();
   });
 });
 

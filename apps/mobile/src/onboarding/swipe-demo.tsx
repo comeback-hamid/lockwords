@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
@@ -69,7 +69,8 @@ export function SwipeDemo() {
         </Animated.View>
         <Animated.View testID="demo-stamp-hard" style={[styles.stamp, styles.stampHard, hard]}>
           <Text style={[type.headline, styles.stampWord, styles.red]}>{t('onboarding.intro.hard')}</Text>
-          <Text style={[type.labelTag, styles.red, styles.center]}>{t('onboarding.intro.hardNote')}</Text>
+          {/* Android has no lock screen widgets: the stamp says home screen there, as on the real card (round 4 Android run). */}
+          <Text style={[type.labelTag, styles.red, styles.center]}>{t(Platform.OS === 'android' ? 'onboarding.intro.hardNoteHome' : 'onboarding.intro.hardNote')}</Text>
         </Animated.View>
       </Animated.View>
     </View>

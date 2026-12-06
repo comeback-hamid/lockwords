@@ -3,17 +3,17 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 
-import type { Direction } from '@/api/client';
+import type { Direction, ReviewCard } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
-import { Confetti } from '@/review/confetti';
 import { FitText, type Steps } from '@/review/fit-text';
 import { Stamp, type CardRole } from '@/review/flashcard';
+import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
 import { useSwipe } from '@/review/use-swipe';
-import { colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { card as cardTokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
 
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
@@ -33,6 +33,9 @@ const BLANK = /_{3,}/;
 
 type Props = {
   check: QuickCheck;
+  // The check's word card: its word and sound for the play button (round 5, part C). With none, the check's own word
+  // (or the gap's answer) is said by the phone's voice.
+  card?: Pick<ReviewCard, 'word' | 'voiceUrl'>;
   role: CardRole;
   // The option the learner tapped, or null while there is no answer.
   picked: number | null;
@@ -47,7 +50,10 @@ type Props = {
 // A quick check (Figma PR1 to PR3): a test inside the round, not a word card. Fill the gap: a sentence with a blank
 // and two options. Pick the meaning: the word and three options. No picture. After an answer the right option is
 // green and a wrong pick is red; Kai says nothing. Any swipe before an answer skips it (the stamp says SKIP).
-export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked, sentOff = null, lead, onPick, onSkip, onGoOn }: Props) {
+// Round 5, part C (Figma PR5, PR5b): a play button says the word, as on the word card (the server's sound, the phone's
+// voice as a fallback). Pick the meaning: next to the word, from the start. Fill the gap: the word is the answer, so the
+// button shows only after the answer, in the right option's row. The confetti of a right answer is the round screen's.
+export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, picked, sentOff = null, lead, onPick, onSkip, onGoOn }: Props) {
   const t = useT();
   const top = role === 'top';
   const answered = picked !== null;
@@ -56,6 +62,18 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
   useEffect(() => {
     if (role === 'leaving' && sentOff) flyFromButton(sentOff);
   }, [role, sentOff, flyFromButton]);
+  // The word's sound file is loaded when the check is drawn, so the first tap has no delay (as on the word card).
+  const voiceUrl = card?.voiceUrl;
+  useEffect(() => loadVoice(voiceUrl), [voiceUrl]);
+  useEffect(() => {
+    if (top) warmUpSpeech();
+  }, [top]);
+  const say = () => sayWord(card?.word ?? check.word ?? check.options[check.answer] ?? '', voiceUrl);
+  const speaker = (size: number) => (
+    <Pressable testID="check-say" accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} hitSlop={space[8]} style={({ pressed }) => [styles.speaker, { width: size, height: size }, pressed && styles.speakerPressed]}>
+      <Icon name="speaker" color={colors.text2} />
+    </Pressable>
+  );
 
   // Once there is an answer, the blank shows the right words.
   const right = check.options[check.answer] ?? '';
@@ -68,7 +86,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
   const headMin = cardHeight * HEAD_RATIO;
   // The room for the question in the colored part, before it has to grow.
   const questionRoom = cardHeight && tagsHeight ? headMin - HEAD_TOP - HEAD_BOTTOM - tagsHeight - HEAD_GAP : undefined;
-  const rightAnswer = answered && !wrong && role !== 'under';
 
   return (
     <GestureDetector gesture={pan}>
@@ -86,7 +103,12 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
               <View style={styles.question}>
               {check.type === 'meaning' && check.word ? (
                 <>
-                  <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, directionStyle(check.word)]} />
+                  <View style={styles.wordRow}>
+                    <View style={styles.wordText}>
+                      <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, directionStyle(check.word)]} />
+                    </View>
+                    {speaker(cardTokens.speakerFront)}
+                  </View>
                   {/* Figma PR2: "What does it mean?" under the word. The server sends the word itself as the prompt of
                       this check (never show the word twice): then the app asks in its own words. */}
                   {check.prompt !== check.word ? (
@@ -99,8 +121,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
                 <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence)]} />
               )}
               </View>
-              {/* Round 3, part H: confetti over the top part on a right answer. */}
-              {rightAnswer ? <Confetti /> : null}
             </View>
             <View style={styles.options}>
               {check.options.map((option, i) => {
@@ -118,6 +138,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, role, picked
                     style={({ pressed }) => [styles.option, pressed && styles.optionPressed, isRight && styles.optionRight, isWrong && styles.optionWrong]}
                   >
                     <FitText testID={`check-option-text-${i}`} text={option} steps={OPTION} maxLines={2} style={[styles.optionText, directionStyle(option), answered && styles.muted, isRight && styles.green, isWrong && styles.red]} />
+                    {isRight && check.type === 'gap' ? speaker(cardTokens.speakerBack) : null}
                     {isRight ? (
                       <View testID={`check-right-${i}`}>
                         <Icon name="check" color={colors.greenText} />
@@ -160,6 +181,10 @@ const styles = StyleSheet.create({
   tag: { height: space[24], justifyContent: 'center', paddingHorizontal: space[8] + 2, borderRadius: radius.pill, backgroundColor: colors.button },
   question: { flex: 1, justifyContent: 'flex-end', gap: HEAD_GAP },
   questionLine: { textAlign: 'left' }, // under the word, on the word's side
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  wordText: { flex: 1 },
+  speaker: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
+  speakerPressed: { backgroundColor: colors.line }, // darker while the finger is on it, as on the word card
 
   options: { padding: space[16], gap: space[12] },
   option: { minHeight: OPTION_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], paddingVertical: space[12], borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },

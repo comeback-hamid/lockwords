@@ -4,7 +4,7 @@ import { AppState, Dimensions } from 'react-native';
 
 import { createApi, type ChatDeck, type Deck, type KaiChat, type KaiMessage, type KaiTurn } from '@/api/client';
 import TabsLayout from '@/app/(tabs)/_layout';
-import NewWordsScreen from '@/app/kai';
+import NewWordsScreen from '@/app/(tabs)/kai';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { DeckCard } from '@/components/chat/deck-card';
@@ -256,7 +256,7 @@ describe('New words screen with decks', () => {
 
     await act(async () => finish(made('d2')));
     await settle();
-    expect(screen.getByText('20 WORDS · IN YOUR WORD LIST')).toBeOnTheScreen();
+    expect(screen.getByText('20 words · all new')).toBeOnTheScreen(); // round 5 (Figma KT4): the made deck card
     expect(mockApi.deckReady).toHaveBeenCalledWith('d2');
     expect(mockStore.get(REVIEW_DOT_KEY)).toBe('1');
     await settle(1300);
@@ -283,7 +283,7 @@ describe('New words screen with decks', () => {
     mockApi.generateDeck.mockResolvedValue(made('d1', 12));
     await fireEvent.press(generateButtons()[0]!);
     await settle();
-    expect(screen.getByText('12 WORDS · IN YOUR WORD LIST')).toBeOnTheScreen();
+    expect(screen.getByText('12 words · all new')).toBeOnTheScreen(); // round 5 (Figma KT4): the made deck card
   });
 
   test('came back later, the deck is ready: the card shows as ready and Kai’s ready lines show once', async () => {
@@ -291,7 +291,7 @@ describe('New words screen with decks', () => {
     mockApi.deckReady.mockResolvedValueOnce(READY);
     await render(<NewWordsScreen />);
     await settle(2600);
-    expect(screen.getByText('20 WORDS · IN YOUR WORD LIST')).toBeOnTheScreen();
+    expect(screen.getByText('20 words · all new')).toBeOnTheScreen(); // round 5 (Figma KT4): the made deck card
     expect(mockApi.deckReady).toHaveBeenCalledTimes(1);
     expect(mockApi.deckReady).toHaveBeenCalledWith('d2');
     expect(kaiSays('¡Tu mazo está listo! Ya está en Review.')).toBeOnTheScreen();
@@ -328,7 +328,7 @@ describe('New words screen with decks', () => {
     await act(async () => finish(made('d2')));
     await settle(1300);
     await settle(1300);
-    expect(screen.getByText('20 WORDS · IN YOUR WORD LIST')).toBeOnTheScreen();
+    expect(screen.getByText('20 words · all new')).toBeOnTheScreen(); // round 5 (Figma KT4): the made deck card
     expect(kaiSays('¿Practicamos ahora?')).toBeOnTheScreen();
   });
 

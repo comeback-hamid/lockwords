@@ -1,6 +1,6 @@
 # The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → words a day →
 # Kai's chat → making the plan → the plan box → the plan pop-up → the first round (5 tutorial steps, 2 quick checks)
-# → Review home. Needs the local stack with the stand-in AI (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`). Dev build.
+# → the round card → the next round (round 4). Needs the local stack with the stand-in AI (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`). Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - onboarding
@@ -33,18 +33,30 @@ tags:
     id: "plan-sheet"
 # O11: the first round, full screen, with the tutorial and the two quick checks
 - runFlow: ../subflows/first-round.yaml
-# O12: Review home. Onboarding ends here: the tabs, today's numbers, the widget card, Continue.
-- assertVisible: "9 got it, 1 hard, 0 too easy"
+# The round card (round 4, A2): what this round did, no "words left", swipe or tap to continue
 - assertVisible:
-    id: "widget-card"
-- assertVisible: "Put your hard words on your lock screen"
-- assertVisible: "Continue"
+    id: "round-card"
+- assertVisible: "Round done.*10 new words.*"
+- assertVisible: "SWIPE TO CONTINUE"
+- assertNotVisible: ".* words? left"
 - assertVisible: "Decks"
 - assertVisible: "Profile"
-# A restart: still in the app, on Review home
+# A restart: still in the app, on the same round card (A5)
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "All cards done"
+    visible:
+      id: "round-card"
     timeout: 20000
+# Go on: the widget setup card waits on the empty stack once (A6); closing it starts the next round
+- tapOn:
+    id: "round-card"
+- extendedWaitUntil:
+    visible: "Put your hard words on your lock screen"
+    timeout: 15000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|TAP TO FLIP"
+    timeout: 20000
+- assertNotVisible: "Start"
 - stopRecording

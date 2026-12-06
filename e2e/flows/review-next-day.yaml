@@ -31,6 +31,25 @@ tags:
 - extendedWaitUntil:
     visible: "my word 11"
     timeout: 10000
+# Finish day 2's round first: a round left open comes back where it was on the same day (round 3, part B), and this
+# flow moves only the server's clock, not the phone's, so the phone would still see "today".
+- repeat:
+    times: 40
+    while:
+      notVisible: "All cards done"
+    commands:
+      - runFlow:
+          when:
+            visible: "QUICK CHECK"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
 # Day 4: the words swiped Got it on day 1 are due (back in 3 days). Some of them come as quick checks.
 - runScript:
     file: ../scripts/clock.js
