@@ -30,6 +30,8 @@ A change in app code only (no native change) will later reach phones by Expo upd
 - The team can have only 3 "Apple Distribution" certificates. On 2026-11-27 it had 3 from other Macs. Hamid said to revoke the one that ended 2026-12-15 (`CBMLFRJ2ZV`) so this Mac could have one.
 - A profile does not change when an app ID gets a new app group later. Make the app group first, then the profiles.
 - The app and the widget carry the same build number (`CFBundleVersion`). The script sets both Info files and the build setting `CURRENT_PROJECT_VERSION` for the archive (Xcode makes the widget's Info file from it). It checks both numbers in the archive and stops before the upload when they differ. Builds 4 and 5 went up with the widget at 1.
+- A TestFlight build must talk to the cloud server. Expo bakes `EXPO_PUBLIC_*` values from the shell and from `apps/mobile/.env*` into the app, and the local stack writes them to `.env.local`. Build 6 (2026-12-06) shipped with `localhost` in it, so the word test could not load on a phone. The script now stops before building when one of them is set, and stops before the upload when the built app holds the local login address (port 54321).
+- Each build is archived in its own folder, `~/apps/lockwords-builds/ios/build-<n>`. Before 2026-12-06 all sessions shared one folder, so one session could upload or overwrite another's archive.
 - To check a build here with no upload: `LOCKWORDS_NO_UPLOAD=1 LOCKWORDS_BUILD=<n> npm run ios:testflight`.
 - A TestFlight build stops working after 90 days.
 - `ITSAppUsesNonExemptEncryption: false` in `app.json` answers Apple's encryption question for every build.
