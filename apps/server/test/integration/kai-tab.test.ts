@@ -292,3 +292,19 @@ test('a sentence Kai asks for is judged: a good one counts as a Got it once, onl
   await turn(l.me, { text: 'More', tab: true });
   expect((await turn(l.me, { text: `${w.word} again`, tab: true })).review).toMatchObject({ good: true, counted: false, stage: 3 });
 }, 90_000);
+
+test('a word card on a word the learner does not have asks to add it; an owned word and a turn outside the tab keep Kai\'s line', async () => {
+  const l = await learner();
+  const card = (word: string) => ({ lines: [{ text: 'Sure 🙂', translation: 'Claro' }, { text: `Here is your card for **${word}** 🃏`, translation: `Aquí tienes tu tarjeta de ${word}` }], word: { word, translation: 'negociar', example: `We **${word}** a price.`, exampleTranslation: 'Negociamos un precio.' } });
+  kaiChat = { answer: async () => card('negotiate') };
+  const fresh = await turn(l.me, { text: 'What does negotiate mean?', tab: true });
+  expect(fresh.messages.map((m) => m.text)).toEqual(['Sure 🙂', 'Want to add **negotiate** to your words?']);
+  expect(fresh.messages.at(-1)).toMatchObject({ translation: 'Want to add negotiate to your words?', word: { word: 'negotiate', already: false } });
+  // Already in their words: Kai's own line stays.
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => card(own) };
+  expect((await turn(l.me, { text: `What does ${own} mean?`, tab: true })).messages.at(-1)!.text).toBe(`Here is your card for **${own}** 🃏`);
+  // Not in the tab (older app builds): as before.
+  kaiChat = { answer: async () => card('bargain') };
+  expect((await turn(l.me, { text: 'What does bargain mean?' })).messages.at(-1)!.text).toBe('Here is your card for **bargain** 🃏');
+}, 60_000);

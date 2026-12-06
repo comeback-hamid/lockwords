@@ -95,6 +95,7 @@ export type TabTurn = {
   ending(choices: Choice[], lastLine: string): Choice[];
   owned(word: string): Promise<AddWordResult | null>;
   cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
+  addLine(word: string): { text: string; translation: string }; // the line that goes with a word card on a word the learner does not have yet
   keepAsking?: string; // this card's sentence ask stays on Kai's last line (the learner asked for an example first)
 };
 
@@ -182,18 +183,20 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // The options: the opening has its four, the end of a change its two, every other line what Kai gave.
   const choices = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
   const tab = opts.tab && text !== null ? opts.tab : null;
-  const ended = tab ? tab.ending(choices, answer.lines.at(-1)!.text) : choices;
-  const options = ended.map((c) => c.text);
-  // Round 5: a word the learner has is "in My words" from the start; a sentence ask names one of their words.
-  const owned = tab && answer.word && !quiet ? await tab.owned(answer.word.word).catch(() => null) : null;
-  const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
   // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time, and at most
   // MAX_PLAN_CHANGES_PER_DAY a day (each one is a strong model call and prepares decks again).
   const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working && !planFacts.limitReached ? answer.planChange : undefined;
+  // Round 5: a word the learner has is "in My words" from the start; a sentence ask names one of their words.
+  const owned = tab && answer.word && !quiet ? await tab.owned(answer.word.word).catch(() => null) : null;
+  // A card on a word they do not have shows only "+ Add to my words", so its line asks that, not "here is your card" (Figma KT2).
+  const lines = tab && answer.word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(answer.word.word)] : answer.lines;
+  const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
+  const ended = tab ? tab.ending(choices, lines.at(-1)!.text) : choices;
+  const options = ended.map((c) => c.text);
   const saved = await deps.kai.addTurn(
     userId,
     {
-      user: text, kai: answer.lines, options, choices: ended, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word && { ...answer.word, ...(owned ? { result: owned } : {}) },
+      user: text, kai: lines, options, choices: ended, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word && { ...answer.word, ...(owned ? { result: owned } : {}) },
       ...(tab?.asked ? { asked: tab.asked } : {}),
       ...(asksFor || tab?.keepAsking ? { sentenceCardId: asksFor?.cardId ?? tab!.keepAsking! } : {}),
       ...(ideas && !request ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}),
