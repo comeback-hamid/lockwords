@@ -1,4 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+
+import type { KaiTab } from '../kai/tab.js';
 import type { Context } from 'hono';
 
 import type { CardsStore, DecksStore, ProfilesStore } from '../app.js';
@@ -109,7 +111,7 @@ const deleteCard = createRoute({
   responses: { 204: { description: 'The card is removed' }, 404: json(NotFound, 'No such card'), ...unauthorized },
 });
 
-type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number; learnerPlan?: LearnerPlanStore; planJobs?: Pick<PlanJobs, 'openDeck'> };
+type Deps = { profiles?: ProfilesStore; decks?: DecksStore; cards?: CardsStore; deckMaker?: DeckMaker; deckJobs?: DeckJobs; deckWaitMs?: number; learnerPlan?: LearnerPlanStore; planJobs?: Pick<PlanJobs, 'openDeck'>; kaiTab?: Pick<KaiTab, 'deckMade'>; kaiNow?: () => Date };
 
 const POLL_MS = 300;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -176,6 +178,8 @@ export function deckRoutes(deps: Deps) {
         const jobs = deps.deckJobs ?? inlineDeckJobs({ profiles: need('profiles'), decks: need('decks'), deckMaker: need('deckMaker') });
         const outcome = await jobs.start(userId, id).catch(() => 'failed' as const);
         if (outcome === 'failed') return failed();
+        // Round 5 (A6): "Generate" on a deck Kai offered in the chat is counted.
+        await deps.kaiTab?.deckMade(userId, id, deps.kaiNow ? deps.kaiNow() : new Date());
       }
       // A worker is making the words. Wait a short while, so a fast job still answers in one call.
       const until = Date.now() + (deps.deckWaitMs ?? 20_000);

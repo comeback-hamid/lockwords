@@ -27,6 +27,9 @@ export type KaiContext = {
   // Something happened in the app that Kai speaks about (no learner text). deckReady: ability "decks". planChanged: ability "plan".
   event?: { deckReady?: DeckReady; planChanged?: PlanChangedCard };
   plan?: PlanFacts | null; // ability "plan": the learner's plan and what can change
+  // Round 5, ability "tab": the turn is in the Kai tab. opener: the learner answers today's opener (quiz: `answer` is the
+  // right meaning). asked: the learner tapped "+ Add a word" or "+ Make your own deck" and Kai asked its fixed question.
+  tab?: { opener?: { kind: string; word?: string; answer?: string }; asked?: 'add_word' | 'make_deck' };
 };
 
 export const MAX_LINES = 3;

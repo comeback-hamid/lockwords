@@ -41,11 +41,13 @@ async function rowsOf(userId: string) {
     kaiMessages: await n('kai_messages'),
     kaiNotes: await n('kai_notes'),
     kaiNotices: await n('kai_notices'),
+    kaiOpeners: await n('kai_openers'),
+    kaiEvents: await n('kai_events'),
     widgetPlans: await n('widget_plans'),
     wordTests: await n('word_test_results'),
   };
 }
-const NOTHING = { users: 0, profiles: 0, plans: 0, planChanges: 0, deckPlans: 0, decks: 0, cards: 0, quickChecks: 0, reviewEvents: 0, reviewDays: 0, kaiMessages: 0, kaiNotes: 0, kaiNotices: 0, widgetPlans: 0, wordTests: 0 };
+const NOTHING = { users: 0, profiles: 0, plans: 0, planChanges: 0, deckPlans: 0, decks: 0, cards: 0, quickChecks: 0, reviewEvents: 0, reviewDays: 0, kaiMessages: 0, kaiNotes: 0, kaiNotices: 0, kaiOpeners: 0, kaiEvents: 0, widgetPlans: 0, wordTests: 0 };
 
 // A learner with a row in every table. `sharedPicture` is on one of their cards next to a picture of their own.
 async function learner(sharedPicture: string) {
@@ -68,6 +70,8 @@ async function learner(sharedPicture: string) {
   await db.execute(sql`insert into kai_messages (user_id, role, text) values (${userId}, 'user', 'hello')`);
   await db.execute(sql`insert into kai_notes (user_id, text) values (${userId}, 'likes food')`);
   await db.execute(sql`insert into kai_notices (user_id, kind, step, state, count_from) values (${userId}, 'easy', 1, 'open', now())`);
+  await db.execute(sql`insert into kai_openers (user_id, day, kind) values (${userId}, '2026-12-01', 'new_word')`);
+  await db.execute(sql`insert into kai_events (user_id, name) values (${userId}, 'tab_opened')`);
   await db.execute(sql`insert into widget_plans (user_id, slots, looks, counted_until) values (${userId}, '[]', '{}', now())`);
   await db.execute(sql`insert into word_test_results (user_id, language, version, words, raw, lo, hi, r50, g, real_known, fakes, fn, pages, reliable, ticks) values (${userId}, 'en', 4, 1, 1, 1, 1, 1, 0, 1, 0, 0, 'A', true, 'A:1')`);
   return { userId, ownPicture };
