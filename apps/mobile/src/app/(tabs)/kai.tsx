@@ -320,6 +320,9 @@ export default function KaiChatScreen() {
         .catch(() => {});
     }, []),
   );
+  // Leaving the tab closes the keyboard, else iOS brings it back with the tab, over the tab bar. Its own effect with no
+  // inputs: it runs only when the tab loses focus, never while the learner types.
+  useFocusEffect(useCallback(() => closeKeyboard, []));
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
@@ -328,7 +331,6 @@ export default function KaiChatScreen() {
       const stop = ready ? sendPendingAsk() : undefined;
       return () => {
         focused.current = false;
-        closeKeyboard(); // else iOS brings it back with the tab, over the tab bar
         stop?.();
       };
     }, [ready, open, sendPendingAsk]),
