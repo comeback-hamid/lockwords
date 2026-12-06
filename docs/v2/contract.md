@@ -424,6 +424,7 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 - **Every word Kai explains carries its word card** in the Kai tab: in an answer, and on the `fun_fact` and `sentence` openers (not on a `quiz`: the card would show the answer). It is the `word` field of section 10 (`word`, `translation`, `example`, `exampleTranslation`, `addToLabel`, `added`, `already`). One word card per Kai line.
 - The app shows "+ Add to my words" under it. A tap is `POST /v1/kai/chat/messages/{id}/add-word` (section 10, unchanged): the word goes to "Random words · <month>" and comes in the next round. The answer has `deckLabel` and `already`.
 - A word the learner already has (in any deck, not removed, not Too easy) comes with `already: true` from the start: the app shows "In My words" and no add button.
+- In a tab turn, the line that carries a card on a word the learner does **not** have yet is the script line `tabAddWord` ("Want to add **negotiate** to your words?"), in place of Kai's own line for the card. A card on a word they have keeps Kai's line. Turns without `tab` are as before.
 
 ### 13d. The dot on the Kai tab
 `GET /v1/kai/dot` (send `X-Time-Zone`) → `{ "dot": true, "opener": "new | waiting | null", "notice": false }`
@@ -438,4 +439,4 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 - Delete account removes them.
 
 ### 13f. New lines of the Kai script
-`tabAskWord` ("Which word do you want to add?"), `tabAskDeck` ("What should your deck be about?"), `tabMore` ("Tell me more"), `tabQuiz` ("Quiz me"), the fixed `new_word` opener: `openerNewWord`, `openerNewWordYes`, `openerNewWordNo`, and the fixed praise line used when the model's numbers are wrong: `openerPraise` ("You learned **{count}** words so far, like **{first}** and **{second}** 🎉"), `openerPraiseTry` ("Try a sentence"). They are translated once per language like the others. The server writes these lines itself; the app only needs `tabAskWord` and `tabAskDeck` (its own question before the learner types, 13b).
+`tabAskWord` ("Which word do you want to add?"), `tabAskDeck` ("What should your deck be about?"), `tabMore` ("Tell me more"), `tabQuiz` ("Quiz me"), `tabAddWord` ("Want to add **{word}** to your words?", 13c), the fixed `new_word` opener: `openerNewWord`, `openerNewWordYes`, `openerNewWordNo`, and the fixed praise line used when the model's numbers are wrong: `openerPraise` ("You learned **{count}** words so far, like **{first}** and **{second}** 🎉"), `openerPraiseTry` ("Try a sentence"). They are translated once per language like the others. The server writes these lines itself; the app only needs `tabAskWord` and `tabAskDeck` (its own question before the learner types, 13b).

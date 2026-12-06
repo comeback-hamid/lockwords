@@ -56,6 +56,7 @@ const LINES = {
   tabAskDeck: 'What should your deck be about? 📚',
   tabMore: 'Tell me more',
   tabQuiz: 'Quiz me',
+  tabAddWord: 'Want to add **{word}** to your words?', // the line with a word card on a word the learner does not have yet
   openerNewWord: 'Did you hear a new word today? Tell me and I’ll **add** it ✏️',
   openerNewWordYes: 'Yes, one word',
   openerNewWordNo: 'Not today',

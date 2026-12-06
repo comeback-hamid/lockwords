@@ -42,6 +42,7 @@ These win over "Review home" and "All cards done" below, which are for the build
 ## The Kai tab (round 5, 2026-12-05; server, R11)
 - The opener is made by the first `POST /v1/kai/opener` of a review day; later calls that day give it back with no model call. Two calls at once make one opener.
 - The kinds turn after the last opener's kind, even when that one was never answered. The opener avoids the word of the last opener when it has another.
+- A word card on a word the learner does not have yet: its line is "Want to add **word** to your words?" (the card shows only "+ Add to my words", Figma KT2). A word they have keeps Kai's line. (Lead, 2026-12-05.)
 - A quiz has no word card (it would show the answer). The fun fact and sentence openers carry the word card.
 - Praise: the model's line is used only when its numbers are the server's (words learned, weeks since the first review, at least 1). Any other number gives the fixed line "You learned **N** words so far, like **a** and **b** 🎉".
 - A text answers the opener only when the opener's line is Kai's newest line. A tap = the text is one of that line's buttons.

@@ -181,6 +181,7 @@ export function createKaiTab(deps: KaiTabDeps) {
             ...(asked ? { asked } : {}),
             ending: ending(s),
             owned: (word) => store.owned(userId, word),
+            addLine: (word) => s.line('tabAddWord', { word }),
             cardOf: (word) => store.cardOf(userId, word),
           },
         });
@@ -198,7 +199,7 @@ export function createKaiTab(deps: KaiTabDeps) {
     // No such card any more: a normal turn. A typed ask for an example ("another example") is not a try: Kai answers
     // it and keeps asking for the sentence.
     const asksExample = card ? asksForExample(text, card.word) : false;
-    if (!card || asksExample) return kaiTurn(chat, userId, text, now, { tab: { context: {}, ending: ending(s), owned: (w) => store.owned(userId, w), cardOf: (w) => store.cardOf(userId, w), ...(asksExample ? { keepAsking: cardId } : {}) } });
+    if (!card || asksExample) return kaiTurn(chat, userId, text, now, { tab: { context: {}, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), cardOf: (w) => store.cardOf(userId, w), ...(asksExample ? { keepAsking: cardId } : {}) } });
     let verdict;
     try {
       const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);
