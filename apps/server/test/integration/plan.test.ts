@@ -204,8 +204,16 @@ test('remove a deck: it leaves the plan and the next one is prepared; a finished
   await db.execute(sql`update cards set stage = 1, last_reviewed_at = now(), due_at = now() + interval '1 day' where deck_id = ${p.decks[0]!.id}`);
   const next = await json<{ cards: { id: string }[] }>(me(`/v1/decks/${p.decks[1]!.id}`));
   expect((await me(`/v1/cards/${next.cards[0]!.id}/swipe`, 'POST', { direction: 'hard' })).status).toBe(200);
-  await new Promise((r) => setTimeout(r, 300)); // the swipe does not wait for the preparation
-  expect(states(await json<Plan>(me('/v1/plan')))).toEqual(['ready', 'ready', 'ready', 'ready', 'skeleton']);
+  // The swipe does not wait for the preparation. Wait for it up to 5 s: the pictures of the other decks are drawn in the
+  // background at the same time (since 2026-12-05 in sheets of 4, so more work), which can make it slower in CI.
+  const want = ['ready', 'ready', 'ready', 'ready', 'skeleton'];
+  let now: string[] = [];
+  for (let i = 0; i < 50; i++) {
+    now = states(await json<Plan>(me('/v1/plan')));
+    if (JSON.stringify(now) === JSON.stringify(want)) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  expect(now).toEqual(want);
 });
 
 test('single-word decks come first, named by month; an own deck goes right after the deck in use', async () => {
@@ -353,7 +361,7 @@ test('placing an own deck while deck names are saved never deadlocks (a V1 learn
     const results = await Promise.allSettled([plan.decks(sub), plan.saveTexts(sub, { sentenceNative: null, titles }), plan.decks(sub)]);
     expect(results.filter((r) => r.status === 'rejected').map((r) => String((r as PromiseRejectedResult).reason?.cause ?? (r as PromiseRejectedResult).reason))).toEqual([]);
   }
-});
+}, 30_000); // 6 learners, each with a plan whose pictures are drawn in the background (sheets of 4 since 2026-12-05)
 
 // docs/product.md 7.7 "Limits": the pictures of a deck that failed are drawn again by themselves.
 test('the picture sheet of the first deck fails: the plan is ready all the same, and the pictures are drawn again later, with growing waits and an end', async () => {
