@@ -112,6 +112,7 @@
   "onboarding.intro.gotItNote": "DAHA AZ TEKRAR",
   "onboarding.intro.hard": "ZOR",
   "onboarding.intro.hardNote": "DAHA ÇOK TEKRAR · KİLİTLİ EKRANINDA",
+  "onboarding.intro.hardNoteHome": "DAHA ÇOK TEKRAR · ANA EKRANINDA",
   "onboarding.intro.page": "Sayfa {page} / {total}",
   "onboarding.intro.next": "İleri",
   "onboarding.intro.start": "Hadi başlayalım",

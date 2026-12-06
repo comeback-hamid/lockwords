@@ -120,6 +120,7 @@
   "onboarding.intro.gotItNote": "МЕНШЕ ПОВТОРЕНЬ",
   "onboarding.intro.hard": "ВАЖКО",
   "onboarding.intro.hardNote": "БІЛЬШЕ ПОВТОРЕНЬ · НА ЗАМКНЕНОМУ ЕКРАНІ",
+  "onboarding.intro.hardNoteHome": "БІЛЬШЕ ПОВТОРЕННЯ · НА ПОЧАТКОВОМУ ЕКРАНІ",
   "onboarding.intro.page": "Сторінка {page} з {total}",
   "onboarding.intro.next": "Далі",
   "onboarding.intro.start": "Почнімо",

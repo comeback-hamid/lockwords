@@ -108,6 +108,7 @@
   "onboarding.intro.gotItNote": "LEBIH JARANG DIULANG",
   "onboarding.intro.hard": "SULIT",
   "onboarding.intro.hardNote": "LEBIH SERING DIULANG · DI LAYAR TERKUNCI",
+  "onboarding.intro.hardNoteHome": "ULANG LEBIH SERING · DI LAYAR UTAMA",
   "onboarding.intro.page": "Halaman {page} dari {total}",
   "onboarding.intro.next": "Berikutnya",
   "onboarding.intro.start": "Mulai",

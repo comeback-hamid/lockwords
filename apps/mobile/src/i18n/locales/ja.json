@@ -108,6 +108,7 @@
   "onboarding.intro.gotItNote": "復習は少なめ",
   "onboarding.intro.hard": "むずかしい",
   "onboarding.intro.hardNote": "復習は多め · ロック画面に表示",
+  "onboarding.intro.hardNoteHome": "もっと復習 · ホーム画面で",
   "onboarding.intro.page": "{total}ページ中{page}ページ目",
   "onboarding.intro.next": "次へ",
   "onboarding.intro.start": "はじめる",

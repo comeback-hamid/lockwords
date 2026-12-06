@@ -118,6 +118,7 @@
   "onboarding.intro.gotItNote": "LESS REVIEW",
   "onboarding.intro.hard": "HARD",
   "onboarding.intro.hardNote": "MORE REVIEW · ON YOUR LOCK SCREEN",
+  "onboarding.intro.hardNoteHome": "MORE REVIEW · ON YOUR HOME SCREEN",
   "onboarding.intro.page": "Page {page} of {total}",
   "onboarding.intro.next": "Next",
   "onboarding.intro.start": "Get started",

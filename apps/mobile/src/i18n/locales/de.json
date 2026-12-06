@@ -112,6 +112,7 @@
   "onboarding.intro.gotItNote": "WENIGER WIEDERHOLEN",
   "onboarding.intro.hard": "SCHWER",
   "onboarding.intro.hardNote": "MEHR WIEDERHOLEN · AUF DEINEM SPERRBILDSCHIRM",
+  "onboarding.intro.hardNoteHome": "MEHR WIEDERHOLEN · AUF DEINEM STARTBILDSCHIRM",
   "onboarding.intro.page": "Seite {page} von {total}",
   "onboarding.intro.next": "Weiter",
   "onboarding.intro.start": "Los geht’s",

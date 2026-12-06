@@ -108,6 +108,7 @@
   "onboarding.intro.gotItNote": "少复习",
   "onboarding.intro.hard": "难",
   "onboarding.intro.hardNote": "多复习 · 显示在锁定屏幕",
+  "onboarding.intro.hardNoteHome": "多复习 · 就在主屏幕上",
   "onboarding.intro.page": "第 {page} 页，共 {total} 页",
   "onboarding.intro.next": "下一步",
   "onboarding.intro.start": "开始使用",
