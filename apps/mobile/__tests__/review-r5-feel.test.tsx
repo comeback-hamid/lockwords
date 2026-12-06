@@ -10,7 +10,7 @@ import { setFeelOn } from '@/feel';
 import { resetFeel } from '@/feel/setting';
 import { play, prepareSounds } from '@/feel/sounds';
 import { setRightAnswerMs } from '@/review/check-timing';
-import { CONFETTI_MS, makePieces } from '@/review/confetti';
+import { burstPoint, CONFETTI_MS, makePieces } from '@/review/confetti';
 import { getRound, setPhase, setRound, type RoundEnd } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
 import type { QuickCheck, RoundItem } from '@/review/types';
@@ -138,6 +138,19 @@ describe('C: confetti over the whole screen', () => {
     expect(new Set(confettiColors).size).toBeGreaterThanOrEqual(5);
     const colors = new Set(makePieces().map((p) => p.color));
     expect([...colors].sort()).toEqual([...confettiColors].sort());
+  });
+
+  test('the pieces reach the whole screen: near the top, past both sides, and down past the bottom (found on the simulator)', () => {
+    const W = 393;
+    const H = 700;
+    const pieces = makePieces();
+    const steps = Array.from({ length: 41 }, (_, i) => i / 40);
+    const highest = Math.min(...pieces.flatMap((pc) => steps.map((p) => burstPoint(pc, p, W, H).y)));
+    expect(highest).toBeLessThan(H * 0.15);
+    const ends = pieces.map((pc) => burstPoint(pc, 1, W, H));
+    expect(Math.min(...ends.map((e) => e.x))).toBeLessThan(0);
+    expect(Math.max(...ends.map((e) => e.x))).toBeGreaterThan(W);
+    expect(ends.filter((e) => e.y > H * 0.85).length).toBeGreaterThan(pieces.length / 2);
   });
 });
 
