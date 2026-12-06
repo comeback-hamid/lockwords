@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Mình là Kai,\nchào mừng bạn đến với Lockwords",
   "onboarding.intro.lockTitle": "Từ của bạn,\nngay trên màn hình khóa.",
+  "onboarding.intro.lockTitleHome": "Từ của bạn,\nngay trên màn hình chính.",
   "onboarding.intro.lockLine": "Học một từ mỗi lần bạn mở khóa.",
   "onboarding.intro.decksTitle": "Bộ thẻ dành\nriêng cho bạn.",
   "onboarding.intro.decksLine": "Kế hoạch cho 1.000 từ tiếp theo, hợp với trình độ và mục tiêu của bạn.",

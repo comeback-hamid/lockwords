@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Kaiだよ。\nLockwordsへようこそ",
   "onboarding.intro.lockTitle": "あなたの単語を、\nロック画面に。",
+  "onboarding.intro.lockTitleHome": "あなたの単語を、\nホーム画面に。",
   "onboarding.intro.lockLine": "ロックを解除するたびに、単語をひとつ覚えよう。",
   "onboarding.intro.decksTitle": "あなたのための\nデッキ。",
   "onboarding.intro.decksLine": "次の1,000語のプラン。あなたのレベルと目標に合わせて作るよ。",

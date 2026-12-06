@@ -97,6 +97,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "저는 Kai예요,\nLockwords에 온 걸 환영해요",
   "onboarding.intro.lockTitle": "내 단어를,\n잠금 화면에서.",
+  "onboarding.intro.lockTitleHome": "내 단어를,\n홈 화면에서.",
   "onboarding.intro.lockLine": "잠금을 풀 때마다 단어 하나를 배워요.",
   "onboarding.intro.decksTitle": "나를 위해\n만든 덱.",
   "onboarding.intro.decksLine": "내 수준과 목표에 맞춰 만든, 다음 단어 1,000개 계획이에요.",

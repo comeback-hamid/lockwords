@@ -101,6 +101,7 @@
   "onboarding.step": "{step}/{total}",
   "onboarding.intro.helloTitle": "Soy Kai,\nte doy la bienvenida a Lockwords",
   "onboarding.intro.lockTitle": "Tus palabras,\nen tu pantalla de bloqueo.",
+  "onboarding.intro.lockTitleHome": "Tus palabras,\nen tu pantalla de inicio.",
   "onboarding.intro.lockLine": "Aprende una palabra cada vez que desbloqueas.",
   "onboarding.intro.decksTitle": "Mazos hechos\npara ti.",
   "onboarding.intro.decksLine": "Un plan para tus próximas 1000 palabras, hecho para tu nivel y tu meta.",

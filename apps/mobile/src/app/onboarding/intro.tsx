@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
@@ -18,9 +18,11 @@ import { colors, layout, levelColors, radius, space, type } from '@/theme/theme'
 
 const CARDS = 4;
 type Copy = { head: TextKey; line?: TextKey };
-const COPY: Copy[] = [
+// A function, so the platform is read when the screen draws.
+const copies = (): Copy[] => [
   { head: 'onboarding.intro.helloTitle' },
-  { head: 'onboarding.intro.lockTitle', line: 'onboarding.intro.lockLine' },
+  // Android has no lock screen widgets: this card says home screen there (round 3, part E).
+  { head: Platform.OS === 'android' ? 'onboarding.intro.lockTitleHome' : 'onboarding.intro.lockTitle', line: 'onboarding.intro.lockLine' },
   { head: 'onboarding.intro.decksTitle', line: 'onboarding.intro.decksLine' },
   { head: 'onboarding.intro.swipeTitle', line: 'onboarding.intro.swipeLine' },
 ];
@@ -102,7 +104,7 @@ export default function IntroScreen() {
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onMomentumScrollEnd={onScrollEnd}
         style={styles.pages}>
-        {COPY.map((copy, i) => (
+        {copies().map((copy, i) => (
           <View key={copy.head} testID={`intro-card-${i + 1}`} style={[styles.page, { width: width || layout.frameWidth }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
             <View style={styles.picture}>{pictures[i]}</View>
             <View style={styles.copy}>
@@ -115,7 +117,7 @@ export default function IntroScreen() {
         ))}
       </ScrollView>
       <View style={styles.dots} accessible accessibilityLabel={t('onboarding.intro.page', { page: page + 1, total: CARDS })}>
-        {COPY.map((copy, i) => (
+        {copies().map((copy, i) => (
           <View key={copy.head} testID={i === page ? 'intro-dot-on' : 'intro-dot'} style={[styles.dot, i === page && styles.dotOn]} />
         ))}
       </View>
