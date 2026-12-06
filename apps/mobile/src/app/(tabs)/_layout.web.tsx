@@ -39,7 +39,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="decks" options={{ title: 'Decks' }} />
       {/* The word card keeps a card's shape: Review gets the narrower column. */}
       <Tabs.Screen name="review" options={{ title: 'Review', sceneStyle: [styles.scene, { paddingHorizontal: Math.max(0, (room - contentWidth(width, true)) / 2) }] }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="kai" options={{ title: 'Kai' }} />
     </Tabs>
   );
 }

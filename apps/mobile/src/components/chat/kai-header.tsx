@@ -16,10 +16,11 @@ const KAI_WIDTH = 150;
 const COMPACT_KAI = 84;
 const COMPACT_HEIGHT = 80;
 
-// `right` is a small control at the top right, next to Kai (the translation button on New words).
+// `right` is a small control at the top right, next to Kai (the translation button on New words); `left` one at the top
+// left when there is no back button (the Kai tab: the translation button left, Profile right).
 // talking / listening: Kai speaks or listens right now (see `Kai`); they show over a resting pose only.
 // progress (0 to 1) feeds Kai's `making` state while a deck is made. A new playKey plays the same state again.
-export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon = 'back', onBack, right, progress, playKey, compact = false }: { compact?: boolean; pose?: KaiState; talking?: boolean; listening?: boolean; back?: boolean; icon?: 'back' | 'close'; onBack?: () => void; right?: ReactNode; progress?: number; playKey?: number }) {
+export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon = 'back', onBack, left, right, progress, playKey, compact = false }: { compact?: boolean; pose?: KaiState; talking?: boolean; listening?: boolean; back?: boolean; icon?: 'back' | 'close'; onBack?: () => void; left?: ReactNode; right?: ReactNode; progress?: number; playKey?: number }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -33,6 +34,7 @@ export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon
           </View>
         </Pressable>
       ) : null}
+      {!back && left ? <View style={[styles.left, { top: insets.top + space[8] }]}>{left}</View> : null}
       {right ? <View style={[styles.right, { top: insets.top + space[8] }]}>{right}</View> : null}
       <Kai state={pose} talking={talking} listening={listening} size={compact ? COMPACT_KAI : KAI_WIDTH} progress={progress} playKey={playKey} />
     </View>
@@ -42,6 +44,7 @@ export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon
 const styles = StyleSheet.create({
   header: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas, zIndex: 1, ...lift, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   right: { position: 'absolute', right: layout.sideMargin },
+  left: { position: 'absolute', left: layout.sideMargin },
   backCompact: { left: space[12], marginTop: space[4] },
   circle: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
   back: { position: 'absolute', left: 2, width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },

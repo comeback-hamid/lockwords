@@ -11,7 +11,10 @@ import { squareColor } from '@/decks/square';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
 
-export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"; the picture is a square of the same size
+export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"
+// Round 5, part E (Figma D1, D3): every deck picture sits in a round-cornered frame: a thin line, a little padding.
+const FRAME_ROW = DECK_ROW_HEIGHT - 14; // the frame in a row, picture and padding together
+const FRAME_PAD = space[4];
 const SQUARE = 8;
 
 // "1,000": the same grouping in every phone language, as in Figma.
@@ -69,14 +72,24 @@ export function useDeckLine() {
   };
 }
 
-// The deck's square picture, flush to the row's left edge. Single-word decks have our own drawing; a deck with no
-// picture yet (a skeleton) shows the deck icon.
-export function DeckPicture({ deck }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'> }) {
-  if (deck.kind === 'random') return <Image source={require('../../assets/decks/random-words.png')} style={styles.picture} contentFit="cover" />;
-  if (deck.pictureUrl) return <Image source={{ uri: deck.pictureUrl }} style={styles.picture} contentFit="cover" transition={150} />;
+// The deck's square picture in its round frame (round 5, part E). Single-word decks have our own drawing; a deck with
+// no picture yet (a skeleton) shows the deck icon. `size` is the whole frame; `inRow` keeps it off the row's left edge.
+export function DeckPicture({ deck, size = FRAME_ROW, inRow = true }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'>; size?: number; inRow?: boolean }) {
+  const side = size - 2 * (FRAME_PAD + 1); // inside the frame's line and padding
+  const box = { width: side, height: side };
+  const picture =
+    deck.kind === 'random' ? (
+      <Image source={require('../../assets/decks/random-words.png')} style={[styles.picture, box]} contentFit="cover" />
+    ) : deck.pictureUrl ? (
+      <Image source={{ uri: deck.pictureUrl }} style={[styles.picture, box]} contentFit="cover" transition={150} />
+    ) : (
+      <View testID="deck-picture-empty" style={[styles.picture, box, styles.pictureEmpty]}>
+        <Icon name="deck" size={24} color={colors.subtle} />
+      </View>
+    );
   return (
-    <View testID="deck-picture-empty" style={[styles.picture, styles.pictureEmpty]}>
-      <Icon name="deck" size={24} color={colors.subtle} />
+    <View testID="deck-picture-frame" style={[styles.frame, { width: size, height: size }, inRow && styles.frameInRow]}>
+      {picture}
     </View>
   );
 }
@@ -171,7 +184,9 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   row: { height: DECK_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.divider },
   rowPressed: { backgroundColor: colors.canvas },
-  picture: { width: DECK_ROW_HEIGHT, height: DECK_ROW_HEIGHT - 1, backgroundColor: colors.canvas },
+  frame: { padding: FRAME_PAD, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface },
+  frameInRow: { marginLeft: space[12] },
+  picture: { borderRadius: radius.control, overflow: 'hidden', backgroundColor: colors.canvas },
   pictureEmpty: { alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, paddingLeft: space[12] + 2, paddingRight: space[12], gap: 2 },
   // Under the deck's name, on the same edge as the name and the squares, in every app language.
