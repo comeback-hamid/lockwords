@@ -32,6 +32,14 @@ jest.mock('expo-audio', () => ({
   useAudioRecorder: () => ({ prepareToRecordAsync: jest.fn(async () => {}), record: jest.fn(), stop: jest.fn(async () => {}), uri: 'file:///voice.m4a', getStatus: () => ({ isRecording: true, durationMillis: 0, metering: -20 }) }),
 }));
 
+// Taps (src/feel/haptics.ts) are native: a stand-in that records them. `__tests__/feel.test.tsx` checks the kinds.
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(async () => {}),
+  notificationAsync: jest.fn(async () => {}),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+
 // The widget package is native (WidgetKit). Tests get a stand-in: a widget whose timeline calls do nothing.
 jest.mock('expo-widgets', () => ({
   createWidget: () => ({ updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn() }),
