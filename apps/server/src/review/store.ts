@@ -76,8 +76,10 @@ export type ReviewStore = {
   // A word swiped Got it gets a practice check later in the same round. null = none: no check type left today, or
   // the learner's very first round (it keeps its 2 checks).
   practiceLater(userId: string, day: string, cardId: string): Promise<{ check: Check; card: RoundCard } | null>;
-  widgetCardOpen(userId: string): Promise<boolean>;
-  closeWidgetCard(userId: string): Promise<void>;
+  // The widget card: open until a widget is added or it was closed twice; one close hides it for WIDGET_CARD_BACK_MS.
+  widgetCardOpen(userId: string, now?: Date): Promise<boolean>;
+  closeWidgetCard(userId: string, now?: Date): Promise<void>;
+  widgetAdded(userId: string, now?: Date): Promise<void>; // keeps the first time only
 };
 
 // Cards joined to their deck. Every query also filters decks.user_id, so a user only reaches their own cards.
@@ -108,6 +110,14 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
 });
 const toState = (c: CardState): ReviewEventState => ({ stage: c.stage, known: c.known, hard: c.hard, dueAt: c.dueAt ? c.dueAt.toISOString() : null });
 const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
+export const WIDGET_CARD_BACK_MS = 2 * 86_400_000; // a widget card closed once comes back this long after (product.md 7.2)
+// The widget card rule. closes 0 with closedAt set = a row from before the count: one close.
+export function widgetCardOpenRule(row: { closedAt: Date | null; closes: number; addedAt: Date | null }, now: Date): boolean {
+  if (row.addedAt) return false;
+  if (!row.closedAt) return true;
+  const closes = Math.max(row.closes, 1);
+  return closes === 1 && now.getTime() - row.closedAt.getTime() > WIDGET_CARD_BACK_MS;
+}
 export const SPARE_RETRY_MS = 30 * 60_000; // a spare card whose content failed is tried again at most this often
 const TOO_EASY = ['too_easy', 'known'];
 const CHECK_KINDS = ['check_right', 'check_wrong'];
@@ -513,12 +523,20 @@ export function createReviewStore(db: Db): ReviewStore {
         return { check, card };
       });
     },
-    async widgetCardOpen(userId) {
-      const [row] = await db.select({ closedAt: users.widgetCardClosedAt }).from(users).where(eq(users.id, userId));
-      return !row?.closedAt;
+    async widgetCardOpen(userId, now = new Date()) {
+      const [row] = await db.select({ closedAt: users.widgetCardClosedAt, closes: users.widgetCardCloses, addedAt: users.widgetAddedAt }).from(users).where(eq(users.id, userId));
+      if (!row) return true;
+      return widgetCardOpenRule(row, now);
     },
-    async closeWidgetCard(userId) {
-      await db.update(users).set({ widgetCardClosedAt: new Date() }).where(and(eq(users.id, userId), isNull(users.widgetCardClosedAt)));
+    async closeWidgetCard(userId, now = new Date()) {
+      // A row from before the count has closedAt set and 0 closes: that close counts as the first.
+      await db
+        .update(users)
+        .set({ widgetCardClosedAt: now, widgetCardCloses: sql`case when ${users.widgetCardClosedAt} is not null and ${users.widgetCardCloses} = 0 then 2 else ${users.widgetCardCloses} + 1 end` })
+        .where(eq(users.id, userId));
+    },
+    async widgetAdded(userId, now = new Date()) {
+      await db.update(users).set({ widgetAddedAt: now }).where(and(eq(users.id, userId), isNull(users.widgetAddedAt)));
     },
   };
 }
