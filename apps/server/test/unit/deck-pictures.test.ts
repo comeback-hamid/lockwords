@@ -41,8 +41,10 @@ test('the sheet prompt: grid, every item in order, empty cells, no text, the sty
   expect(p).toContain('The last 2 cells stay empty.');
   expect(p).toContain('No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.');
   expect(p).toContain(ILLUSTRATION_STYLE);
+  expect(p).toContain('plain warm off-white (#fbf7ee) background');
+  expect(p).not.toContain('No red, orange, yellow, blue or brown');
   expect(p).toContain('fills about two thirds of it');
-  expect(p).toContain('Colours: only near-black, white, light gray and green.');
+  expect(p).toContain('Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue.');
   expect(sheetPrompt(items(30), gridFor(30))).not.toContain('stay empty');
 });
 
