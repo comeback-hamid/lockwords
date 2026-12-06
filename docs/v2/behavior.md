@@ -39,6 +39,15 @@ These win over "Review home" and "All cards done" below, which are for the build
 - `seen` is sent once each time the message's lines are shown (also for the `changed` message, which has the same id as its question).
 - "OK 👍" closes the chat. "Yes, change them": Kai's line, then Kai waits for the change (every 2 seconds) and shows the `changed` message with its card and "Show my plan". "No, keep them": "OK, we keep going." 409 (closed before): the chat ends quietly.
 
+## The Kai tab (round 5, 2026-12-05; server, R11)
+- The opener is made by the first `POST /v1/kai/opener` of a review day; later calls that day give it back with no model call. Two calls at once make one opener.
+- The kinds turn after the last opener's kind, even when that one was never answered. The opener avoids the word of the last opener when it has another.
+- A quiz has no word card (it would show the answer). The fun fact and sentence openers carry the word card.
+- Praise: the model's line is used only when its numbers are the server's (words learned, weeks since the first review, at least 1). Any other number gives the fixed line "You learned **N** words so far, like **a** and **b** 🎉".
+- A text answers the opener only when the opener's line is Kai's newest line. A tap = the text is one of that line's buttons.
+- A sentence turn calls the Use it judge, not Kai: Kai's lines are the judge's lines. Good: the judge's follow-up question as a button, then "Tell me more" / "Quiz me" to make 2. Not good: "Show me an example" / "Skip this word", and the line keeps asking for the sentence. A typed ask for an example is not judged: Kai answers and keeps asking.
+- A good sentence that counted saves a `use_it` row (like Make a sentence). The word's card leaves today's round; a practice check of the round's fill may still ask it.
+
 ## Review home
 - No "Your next 1,000 words" band here. It lives on the Decks tab.
 - The headline says what is waiting as two numbers: "10 new words + 4 to review".

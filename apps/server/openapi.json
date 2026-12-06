@@ -1906,6 +1906,43 @@
               "changed",
               "removed"
             ]
+          },
+          "opener": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "fun_fact",
+                  "quiz",
+                  "praise",
+                  "sentence",
+                  "new_word"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ]
+          },
+          "sentence": {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId",
+              "word"
+            ]
           }
         },
         "required": [
@@ -2084,6 +2121,9 @@
               "review",
               null
             ]
+          },
+          "review": {
+            "$ref": "#/components/schemas/KaiSentenceReview"
           }
         },
         "required": [
@@ -2091,6 +2131,33 @@
           "messages",
           "options",
           "action"
+        ]
+      },
+      "KaiSentenceReview": {
+        "type": "object",
+        "properties": {
+          "cardId": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "good": {
+            "type": "boolean"
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "stage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cardId",
+          "word",
+          "good",
+          "counted",
+          "stage"
         ]
       },
       "KaiBadRequest": {
@@ -2212,6 +2279,16 @@
           "noticeId": {
             "type": "string",
             "maxLength": 64
+          },
+          "tab": {
+            "type": "boolean"
+          },
+          "asked": {
+            "type": "string",
+            "enum": [
+              "add_word",
+              "make_deck"
+            ]
           }
         }
       },
@@ -3045,6 +3122,122 @@
         },
         "required": [
           "key"
+        ]
+      },
+      "KaiOpener": {
+        "type": "object",
+        "properties": {
+          "opener": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "fun_fact",
+                  "quiz",
+                  "praise",
+                  "sentence",
+                  "new_word"
+                ]
+              },
+              "day": {
+                "type": "string"
+              },
+              "answered": {
+                "type": "boolean"
+              },
+              "word": {
+                "type": "string"
+              },
+              "cardId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "day",
+              "answered"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiMessage"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "opener",
+          "messages",
+          "removed"
+        ]
+      },
+      "KaiDot": {
+        "type": "object",
+        "properties": {
+          "dot": {
+            "type": "boolean"
+          },
+          "opener": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "new",
+              "waiting",
+              null
+            ]
+          },
+          "notice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dot",
+          "opener",
+          "notice"
+        ]
+      },
+      "KaiEventBadRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "KaiEvent": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "tab_opened"
+            ]
+          }
+        },
+        "required": [
+          "name"
         ]
       }
     },
@@ -6016,6 +6209,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/opener": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Today's opener, made the first time the tab is opened that day. Safe to repeat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiOpener"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/dot": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Does the Kai tab show a dot, and why",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiDot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/events": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaiEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted"
+          },
+          "400": {
+            "description": "Only tab_opened is sent by the app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiEventBadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
                 }
               }
             }

@@ -214,6 +214,16 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - When the choices are fixed, show **tap answers** (stacked on the right, above the text box) with the hint "Tap an option, or type your own". Free questions (like the name) are typed.
 - Deck flow: deck card + Generate → same card while generating → deck widget (tap to open the words; Kai does not print the word list) → "Shall we practice?".
 
+### 7.3a The Kai tab (round 5, 2026-12-05; server part built by R11)
+Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
+- **Kai speaks first, once a day.** The first time the tab opens on a review day, Kai writes one opener with the fast model. The kinds take turns: a fun fact about one of your words → a quiz (3 meaning buttons) → praise with real numbers (needs 5 learned words) → "make a sentence with …" (a word due today, Hard first) → "did you hear a new word today?". A kind that cannot be made is skipped. If the model fails, the last kind is used from fixed lines.
+- An opener that was never answered is gone the next day (its lines leave the chat). An answered one stays.
+- **Every Kai reply in the tab ends with a question or 2 to 3 buttons.** When the model gives neither, "Tell me more" and "Quiz me" are added.
+- **A sentence Kai asks for counts like a Got it**: once a word a day, only for a word that could be swiped today. A tap on a button is not judged. A bad sentence changes nothing, and Kai asks again.
+- A word card on a word you already have says "In My words" from the start.
+- The dot on the tab: today's opener is waiting, or Kai has a message after a round.
+- Counted for us (not shown): tab opened, opener shown, opener answered (tapped or typed), word added (from the opener or not), deck made from Kai's idea. `scripts/kai-events.ts` prints the counts.
+
 ### 7.4 Widgets (Figma page "Widgets", v1 frames; iOS, and the home screen widget on Android)
 **Changed 2026-11-25 (Hamid).** What iOS allows: `docs/widget-limits.md`.
 - **The widget has one job: show the learner their hard words.** Nothing else is on it: no other words, no number of cards.

@@ -60,6 +60,16 @@ export const LINES = {
   noticeChanging: 'OK! I’m changing your decks now. It takes about half a minute.',
   noticeNoChange: 'There are no decks I can change right now. We keep going.',
   noticeChangeFailed: 'I could not change your decks this time 😔 Your plan is as it was.',
+  // Round 5, the Kai tab (server: src/kai/tab.ts). The app shows tabAskWord / tabAskDeck itself; the rest are written by the server.
+  tabAskWord: 'Which word do you want to add? ✏️',
+  tabAskDeck: 'What should your deck be about? 📚',
+  tabMore: 'Tell me more',
+  tabQuiz: 'Quiz me',
+  openerNewWord: 'Did you hear a new word today? Tell me and I’ll **add** it ✏️',
+  openerNewWordYes: 'Yes, one word',
+  openerNewWordNo: 'Not today',
+  openerPraise: 'You learned **{count}** words so far, like **{first}** and **{second}** 🎉',
+  openerPraiseTry: 'Try a sentence',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

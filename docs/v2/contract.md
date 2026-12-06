@@ -415,12 +415,13 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
   ```
   - `good`: the sentence is good. `counted`: it counted as a review, **the same as a Got it swipe in the round** (up one stage, history row `use_it`), only when the word could be swiped today (due today, not swiped or answered yet today), once per word a day. `stage`: the word's stage after it. Kai's lines say what was good or what to fix, and end with something to answer.
   - A sentence that is not good changes nothing. Asking for an example ("another example") is not judged: Kai gives a new example (section 11).
-  - A good sentence that counted is one of the round's words less: the next `GET /v1/review` leaves it out.
+  - A good sentence that counted is one of the round's words less: the next `GET /v1/review` has no card for it (a practice check of the round's fill may still ask it).
+  - After a sentence that is not good, Kai's last line keeps `sentence`, with the buttons "Show me an example" · "Skip this word" (script `replyExample`, `replySkip`). After a good one: the judge's follow-up question as a button, then `tabMore` / `tabQuiz` to make 2.
 - New optional fields on a `KaiMessage`: `opener?: { "id", "kind" }` (13a) and `sentence?: { "cardId", "word" }` (above). The turn answer's new optional field: `review?` (above).
 - The daily limit of turns is as today: **200 learner messages in 24 hours** (`429 too_many_messages`). Taps on the opener's buttons count as messages.
 
 ### 13c. "+ Add to my words"
-- **Every word Kai explains carries its word card** in the Kai tab: in an answer, a fun fact and an opener. It is the `word` field of section 10 (`word`, `translation`, `example`, `exampleTranslation`, `addToLabel`, `added`, `already`). One word card per Kai line.
+- **Every word Kai explains carries its word card** in the Kai tab: in an answer, and on the `fun_fact` and `sentence` openers (not on a `quiz`: the card would show the answer). It is the `word` field of section 10 (`word`, `translation`, `example`, `exampleTranslation`, `addToLabel`, `added`, `already`). One word card per Kai line.
 - The app shows "+ Add to my words" under it. A tap is `POST /v1/kai/chat/messages/{id}/add-word` (section 10, unchanged): the word goes to "Random words · <month>" and comes in the next round. The answer has `deckLabel` and `already`.
 - A word the learner already has (in any deck, not removed, not Too easy) comes with `already: true` from the start: the app shows "In My words" and no add button.
 
@@ -433,8 +434,8 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 ### 13e. Counting (A6)
 `POST /v1/kai/events` `{ "name": "tab_opened" }` → `204`. The app sends it each time the Kai tab is opened. Any other name → `400`.
 - The server counts the rest itself: `opener_shown` (the first time a day's opener is given to the app; with its `kind`), `opener_answered` (with its `kind`, and `tapped` or `typed`), `word_added` (add-word on a Kai line; `fromOpener` when it was the opener's line), `deck_made` (a deck Kai offered in the chat is generated).
-- Kept in the table `kai_events` (learner, name, time, details). Nobody reads them in the app. Read them with `npx tsx scripts/kai-events.ts` (counts per day and per name, all learners).
+- Kept in the table `kai_events` (learner, name, time, details). Nobody reads them in the app. Read them with `npx tsx scripts/kai-events.ts [--days 7]` (per name and details: how many times, by how many learners).
 - Delete account removes them.
 
 ### 13f. New lines of the Kai script
-`tabAskWord` ("Which word do you want to add?"), `tabAskDeck` ("What should your deck be about?"), `tabMore` ("Tell me more"), `tabQuiz` ("Quiz me"), and the fixed `new_word` opener: `openerNewWord`, `openerNewWordYes`, `openerNewWordNo`. They are translated once per language like the others.
+`tabAskWord` ("Which word do you want to add?"), `tabAskDeck` ("What should your deck be about?"), `tabMore` ("Tell me more"), `tabQuiz` ("Quiz me"), the fixed `new_word` opener: `openerNewWord`, `openerNewWordYes`, `openerNewWordNo`, and the fixed praise line used when the model's numbers are wrong: `openerPraise` ("You learned **{count}** words so far, like **{first}** and **{second}** 🎉"), `openerPraiseTry` ("Try a sentence"). They are translated once per language like the others. The server writes these lines itself; the app only needs `tabAskWord` and `tabAskDeck` (its own question before the learner types, 13b).
