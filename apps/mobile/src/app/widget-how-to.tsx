@@ -46,8 +46,8 @@ function IosGuide() {
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, space[24]) }]}>
         <View style={styles.head}>
           <View style={styles.title}>
-            <Text accessibilityRole="header" style={[type.title, styles.ink]}>
-              {t('review.widgetCard.title')}
+            <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[type.title, styles.ink]}>
+              {t('profile.widget.pageTitle')}
             </Text>
             <Text style={[type.body, styles.muted]}>{t('review.widgetCard.line')}</Text>
           </View>
