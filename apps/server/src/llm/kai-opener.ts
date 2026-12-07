@@ -35,8 +35,9 @@ export const OpenerSchema = z.object({
   lines: z.array(Line).min(1).max(3),
   choices: z.array(z.object({ text: z.string().transform((t) => t.replaceAll('**', '').trim()).pipe(z.string().min(1).max(40)), translation: z.string().transform((t) => t.replaceAll('**', '').trim()).pipe(z.string().max(80)) })).max(3).default([]),
   // which_right: the two sentences, the right one and the one with a mistake (the server makes them the buttons).
-  right: z.string().trim().min(1).max(60).nullish(),
-  wrong: z.string().trim().min(1).max(60).nullish(),
+  // Extra: a bad or long one is dropped, it never fails the opener (the model sometimes sends long ones for other kinds).
+  right: z.unknown().optional().transform((t) => (typeof t === 'string' && t.trim() && t.trim().length <= 60 ? t.trim() : undefined)),
+  wrong: z.unknown().optional().transform((t) => (typeof t === 'string' && t.trim() && t.trim().length <= 60 ? t.trim() : undefined)),
 });
 export type OpenerAnswer = z.infer<typeof OpenerSchema>;
 export type OpenerWriter = { write(input: OpenerInput): Promise<unknown> };

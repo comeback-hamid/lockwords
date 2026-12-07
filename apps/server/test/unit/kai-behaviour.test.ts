@@ -54,3 +54,9 @@ test('a long opener line is cut, not thrown away (a real C1 culture opener had 2
   const o = OpenerSchema.parse({ lines: [{ text: long, translation: 'x' }] });
   expect(o.lines[0]!.text.length).toBeLessThanOrEqual(240);
 });
+
+test('a long "right" the model adds to another kind never fails the opener (2 of 147 in the eval)', () => {
+  const o = OpenerSchema.parse({ lines: [{ text: 'x', translation: 'y' }], right: 'r'.repeat(80), wrong: null });
+  expect(o.right).toBeUndefined();
+  expect(o.wrong).toBeUndefined();
+});
