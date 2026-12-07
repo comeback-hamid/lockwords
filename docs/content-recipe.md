@@ -1,7 +1,7 @@
 # Content recipe: how we should make word content
 
 From round 1 of the content eval (`docs/content-eval.md`), run on 2026-12-07.
-**This is a recommendation. The app does not change until Hamid says yes.**
+**In the app since 2026-12-07 (#199, with Hamid's yes): the rules in `docs/product.md` 7.8, gpt-6.2-astra for all word content (also for Arabic, Hamid's choice).**
 
 ## The short answer
 1. **Best writer: OpenAI `gpt-6.2-astra`, recipe A** (one call makes the plan and the 20 cards).
