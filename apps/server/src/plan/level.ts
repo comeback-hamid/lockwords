@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { askJson, FAST_MODEL, list, obj, str, type Fetch } from './model.js';
+import { askJson, JUDGE_MODEL, list, obj, str, type Fetch } from './model.js';
 import { ITEM_KINDS, type LevelCode, type SkeletonDeck, type SkeletonItem } from './template.js';
 
 // The level check (docs/v2/round-3.md part A): before a learner sees a deck, every word is checked against their level.
@@ -83,7 +83,7 @@ const JUDGE_SCHEMA = obj({ tooEasy: list(obj({ text: str, replacement: obj({ tex
 export function claudeLevelJudge(apiKey: string, fetchFn: Fetch = fetch, timeoutMs = 20_000): LevelJudge {
   return {
     async judge(input) {
-      const raw = (await askJson({ apiKey, fetchFn, model: FAST_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown };
+      const raw = (await askJson({ apiKey, fetchFn, model: JUDGE_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown };
       if (!Array.isArray(raw.tooEasy)) throw new Error('judge answer has no list');
       return raw.tooEasy.flatMap((x): LevelVerdict[] => {
         const v = x as { text?: unknown; replacement?: { text?: unknown; kind?: unknown } };

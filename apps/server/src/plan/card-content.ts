@@ -53,14 +53,21 @@ Write one flashcard for each item, in the same order:
 Before you answer, check every card: does the example use exactly this item (not a synonym)? Is the translation right for this situation? Is the sentence natural? Fix anything wrong.`;
 }
 
+const SPLIT_OVER = 15;
 const CONTENT_SCHEMA = (withMeaning: boolean) => obj({ cards: list(obj({ word: str, translation: str, example: str, example_translation: str, picture: str, ...(withMeaning ? { meaning: str } : {}) })) });
 const Answer = z.object({ cards: z.array(z.record(z.string(), z.unknown())) });
 
-export function claudeContentMaker(apiKey: string, fetchFn: Fetch = fetch): CardContentMaker {
+export function claudeContentMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): CardContentMaker {
   return {
     async content(learner, deck, words) {
-      const raw = await askJson({ apiKey, fetchFn, model: FAST_MODEL, system: DECK_SYSTEM_PROMPT, prompt: contentPrompt(learner, deck, words), schema: CONTENT_SCHEMA(meaningFor(learner)), maxTokens: 16000, timeoutMs: 90_000 });
-      return Answer.parse(raw).cards as RawContent[];
+      const one = async (part: PlanWord[]) => {
+        const raw = await askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: DECK_SYSTEM_PROMPT, prompt: contentPrompt(learner, deck, part), schema: CONTENT_SCHEMA(meaningFor(learner)), maxTokens: 16000, timeoutMs: 90_000 });
+        return Answer.parse(raw).cards as RawContent[];
+      };
+      // A big deck is written in two halves at the same time: one answer of 25 cards took about 50 s (2026-12-07).
+      if (words.length <= SPLIT_OVER) return one(words);
+      const half = Math.ceil(words.length / 2);
+      return (await Promise.all([one(words.slice(0, half)), one(words.slice(half))])).flat();
     },
   };
 }
