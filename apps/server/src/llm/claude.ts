@@ -13,6 +13,7 @@ import { UseItSchema, type UseItJudge } from './use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { marks } from '../kai/script.js';
 import { nameRule } from './name.js';
+import { askJson } from '../plan/model.js';
 
 const MODEL = 'claude-sonnet-5-5';
 const TIMEOUT_MS = 30_000;
@@ -59,11 +60,17 @@ const deckSchema = (withMeaning: boolean) => ({
     },
   },
 });
+const PROPOSAL_JSON = { type: 'object', additionalProperties: false, required: ['title', 'titleTranslation', 'reason'], properties: { title: { type: 'string' }, titleTranslation: { type: 'string' }, reason: { type: 'string' } } };
 const DeckAnswer = zod.object({
   cards: zod.array(zod.object({ word: zod.string().nullish(), translation: zod.string().nullish(), example: zod.string().nullish(), example_translation: zod.string().nullish(), exampleTranslation: zod.string().nullish(), meaning: zod.string().nullish(), picture: zod.string().nullish() })),
 });
 
-async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput) {
+// gpt-6.2-astra writes when the server has an OpenAI key (docs/content-recipe.md); the Claude call below is the backup.
+async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput, openaiKey?: string) {
+  if (openaiKey) {
+    const raw = await askJson({ apiKey, openaiKey, fetchFn, model: MODEL, system: DECK_SYSTEM_PROMPT, prompt: deckPrompt(i), schema: deckSchema(wantsMeaning(i)), maxTokens: 16000, timeoutMs: DECK_TIMEOUT_MS, effort: 'low' });
+    return deckCards(raw, i);
+  }
   const res = await fetchFn('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -80,12 +87,15 @@ async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput) {
   const body = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
   if (body.stop_reason === 'refusal') throw new Error('model refused');
   const text = body.content?.find((c) => c.type === 'text')?.text ?? '';
-  const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
-  const { cards } = DeckAnswer.parse(JSON.parse(json));
+  return deckCards(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)), i);
+}
+
+function deckCards(raw: unknown, i: DeckInput) {
+  const { cards } = DeckAnswer.parse(raw);
   return checkCards(cards.map((c) => ({ word: c.word, translation: c.translation, example: c.example, exampleTranslation: c.example_translation ?? c.exampleTranslation, meaning: c.meaning, pictureHint: c.picture })), i.wordCount);
 }
 
-export function claudeDeckMaker(apiKey: string, fetchFn: Fetch = fetch): DeckMaker {
+export function claudeDeckMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): DeckMaker {
   const ask = asker(apiKey, fetchFn);
 
   // A deck is always in the language being learned: title and reason too. The learner's own language is only the translation under it.
@@ -101,10 +111,12 @@ Answer with JSON only: {"title": string, "titleTranslation": string, "reason": s
 
   return {
     propose: async (i) => {
-      const { title, titleTranslation, reason } = await ask(propose(i), ProposalSchema);
+      const { title, titleTranslation, reason } = openaiKey
+        ? ProposalSchema.parse(await askJson({ apiKey, openaiKey, fetchFn, model: MODEL, system: DECK_SYSTEM_PROMPT, prompt: propose(i), schema: PROPOSAL_JSON, maxTokens: 2000, timeoutMs: TIMEOUT_MS, effort: 'low' }))
+        : await ask(propose(i), ProposalSchema);
       return { title, reason, ...(titleTranslation ? { titleTranslation } : {}) };
     },
-    cards: (i) => askDeck(apiKey, fetchFn, i),
+    cards: (i) => askDeck(apiKey, fetchFn, i, openaiKey),
   };
 }
 

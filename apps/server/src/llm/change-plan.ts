@@ -6,6 +6,7 @@ import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '.
 import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
+import { bandRule, CONTENT_RULES, mixText, sparesRule } from '../plan/content-rules.js';
 
 // AI task: change a learner's plan when they ask Kai for it (docs/product.md 7.2, stream H). One strong model call
 // gets the decks that can still change (not started) and the learner's request, and says what to do: decks to remove,
@@ -109,7 +110,7 @@ export function applyChange({ decks, from, taken, english = false }: { decks: Ch
 }
 
 export const CHANGE_SYSTEM =
-  'You plan vocabulary for one learner of a language-learning app. The learner has a plan: a list of decks with their words. They asked their tutor to change it. You say exactly what to change, and you change only what the request needs. You are careful: every word you add is real, common and correctly spelled, and fits the learner’s level.';
+  'You plan vocabulary for one learner of a language-learning app. The learner has a plan: a list of decks with their words. They asked their tutor to change it. You say exactly what to change, and you change only what the request needs. You are careful: every word you add is real, common and correctly spelled, and fits the learner’s level.\n\n' + CONTENT_RULES;
 
 const marked = (d: ChangeDeck) => d.items.map((item) => `${item.text}${item.band === 'easy' ? ' [easy]' : item.band === 'stretch' ? ' [stretch]' : ''}`).join('; ');
 const itemRules = (from: LevelCode, language: string) =>
@@ -175,7 +176,7 @@ Words the plan already teaches. Never use one of them again: ${input.decks.flatM
 Write the words of these ${outline.length} new decks, in this order:
 ${outline.map((d) => `- ${d.title} (${d.situation})`).join('\n')}
 
-Each deck has ${size.max} items (never fewer than ${size.min}). ${itemRules(from, language)} About a quarter easy, half at_level, a quarter stretch, easiest first. Each deck also has exactly 5 "spares": harder items for the same situation, not among its items. Do not use a word that clearly belongs to another deck of the plan.`;
+Each deck has ${size.max} items (never fewer than ${size.min}). ${itemRules(from, language)} ${mixText(from, size.max)} ${bandRule(from)} Each deck also has ${sparesRule(from)} Do not use a word that clearly belongs to another deck of the plan.`;
 }
 
 const ITEM = obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS }, band: { type: 'string', enum: BANDS } });
@@ -200,8 +201,8 @@ export const MAX_NEW_DECKS = 6;
 
 // One strong call for what changes, then the words in parallel with the fast model. A word call that fails loses only
 // its own decks: they stay as they are. The answer has the shape `applyChange` reads.
-export function claudePlanChanger(apiKey: string, fetchFn: Fetch = fetch): PlanChanger {
-  const ask = (model: string, prompt: string, schema: object, maxTokens: number, timeoutMs: number) => askJson({ apiKey, fetchFn, model, system: CHANGE_SYSTEM, prompt, schema, maxTokens, timeoutMs, effort: 'low' });
+export function claudePlanChanger(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): PlanChanger {
+  const ask = (model: string, prompt: string, schema: object, maxTokens: number, timeoutMs: number) => askJson({ apiKey, openaiKey, fetchFn, model, system: CHANGE_SYSTEM, prompt, schema, maxTokens, timeoutMs, effort: 'low' });
   return {
     async change(input) {
       const outline = OutlineSchema.parse(await ask(STRONG_MODEL, changePrompt(input), OUTLINE_SCHEMA, 4000, 120_000));
