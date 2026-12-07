@@ -46,13 +46,18 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
 
 const SCHEMA = obj({ lines: list(obj({ text: str, translation: str })), choices: list(obj({ text: str, translation: str })) });
 const OPENER_MODEL = 'claude-haiku-5-5'; // fast: the learner waits when the tab opens
-const OPENER_TIMEOUT_MS = 8_000;
+// The model thinks first (400 to 600 tokens): with 800, 9 of 21 fun facts were cut off and fell back to "new word"
+// (docs/v2/kai-chat-review-2026-12-07.md). The answer itself is under 300 tokens. With room to think a fun fact takes
+// about 5 s and up to 7.6 s (21 real calls, 2026-12-07), so 8 s was too tight. Thinking off was faster (3.5 s) but
+// its word facts were wrong more often, so it stays on.
+export const OPENER_TIMEOUT_MS = 12_000;
+const OPENER_MAX_TOKENS = 2_000;
 
 export function claudeOpenerWriter(apiKey: string, fetchFn: Fetch = fetch): OpenerWriter {
   return {
     write: (i) => {
       const { system, prompt } = openerPrompt(i);
-      return askJson({ apiKey, fetchFn, model: OPENER_MODEL, system, prompt, schema: SCHEMA, maxTokens: 800, timeoutMs: OPENER_TIMEOUT_MS, effort: 'low' });
+      return askJson({ apiKey, fetchFn, model: OPENER_MODEL, system, prompt, schema: SCHEMA, maxTokens: OPENER_MAX_TOKENS, timeoutMs: OPENER_TIMEOUT_MS, effort: 'low' });
     },
   };
 }

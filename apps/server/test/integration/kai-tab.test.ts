@@ -88,7 +88,7 @@ type Choice = { text: string; translation: string | null; action: string | null 
 type Message = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; word?: { word: string; already: boolean; added: boolean }; opener?: { id: string; kind: string }; sentence?: { cardId: string; word: string } };
 type Opener = { opener: { id: string; kind: string; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: Message[]; removed: string[] };
 type Chat = { messages: Message[]; choices: Choice[] };
-type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
+type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; action?: string | null; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
 const tick = () => (now = new Date(now.getTime() + 1000));
@@ -337,4 +337,31 @@ test('a word only in a not-started plan deck is not "already": adding it moves i
   kaiChat = { answer: async () => ({ lines: [{ text: `**${own}** 🙂`, translation: 'x' }], word: { word: own, translation: 'x', example: `I **${own}**.`, exampleTranslation: 'x' } }) };
   const mine = await turn(l.me, { text: own, tab: true, asked: 'add_word' });
   expect(mine.messages.at(-1)!.word).toMatchObject({ word: own, already: true });
+}, 60_000);
+
+// The Kai chat test of 2026-12-07 (docs/v2/kai-chat-review-2026-12-07.md): "hi again" after a sentence ask was judged
+// as the sentence, and "Tell me more" and "Quiz me" were added where they did not fit.
+test('after a sentence ask, a greeting or a "later" is not judged: Kai answers and keeps asking', async () => {
+  const l = await learner();
+  const w = l.words[0]!;
+  kaiChat = { answer: async () => ({ lines: [{ text: `Write a sentence with **${w.word}** ✍️`, translation: 'x' }], sentence: w.word }) };
+  const ask = await turn(l.me, { text: 'Hi', tab: true });
+  // A sentence ask with no question and no options gets "Show me an example" and "Skip this word", not "Tell me more".
+  expect(ask.choices.map((c) => c.text)).toEqual(['Show me an example', 'Skip this word']);
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Hi again! 👋 Ready for your sentence?', translation: 'x' }] }) };
+  for (const text of ['hi again', 'cool, thanks', '👍']) {
+    const t = await turn(l.me, { text, tab: true });
+    expect(t).not.toHaveProperty('review');
+    expect(t.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
+  }
+  // A real try is still judged.
+  expect((await turn(l.me, { text: `I use ${w.word} every day`, tab: true })).review).toMatchObject({ good: true });
+}, 60_000);
+
+test('when Kai takes the learner to Review, no buttons are added (the app leaves the chat)', async () => {
+  const l = await learner();
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Great! Taking you to **Review** 🚀', translation: 'x' }], action: 'review' }) };
+  const t = await turn(l.me, { text: 'Quiz me', tab: true });
+  expect(t.action).toBe('review');
+  expect(t.choices).toEqual([]);
 }, 60_000);

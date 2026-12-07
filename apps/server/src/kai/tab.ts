@@ -6,9 +6,10 @@ import { listedLanguage } from '../onboarding/languages.js';
 import { reviewDay } from '../review/day.js';
 import { applySwipe, canSwipe } from '../review/srs.js';
 import type { Choice } from './abilities/plan.js';
-import { kaiTurn, MAX_TURNS_PER_DAY, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
+import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
 import type { KaiNotices } from './notice.js';
 import type { ScriptReader } from './script.js';
+import { isSentenceTry } from './sentence-try.js';
 import type { EventName, KaiTabStore, OpenerKind, OpenerRow, OpenerToSave, TabWord } from './tab-store.js';
 
 // Round 5: the Kai tab (docs/v2/round-5.md A, docs/v2/contract.md 13). The daily opener, the dot, turns that always end
@@ -49,11 +50,14 @@ export function createKaiTab(deps: KaiTabDeps) {
     return { line, choice };
   };
   type Scripts = Awaited<ReturnType<typeof scripts>>;
-  // Every Kai tab answer ends with a question, or 2 or more options: the fixed "Tell me more" and "Quiz me" fill up.
-  const ending = (s: Scripts) => (choices: Choice[], last: string) => {
-    if (asks(last) || choices.length >= 2) return choices;
+  // Every Kai tab answer ends with a question, or 2 or more options: fixed ones fill up. After a sentence ask they are
+  // "Show me an example" and "Skip this word"; else "Tell me more" and "Quiz me". `moves`: the app leaves the chat (Review)
+  // or a plan change starts, so nothing is added.
+  const ending = (s: Scripts) => (choices: Choice[], last: string, mode: EndingMode = 'talk') => {
+    if (mode === 'moves' || asks(last) || choices.length >= 2) return choices;
     const out = [...choices];
-    for (const c of [s.choice('tabMore'), s.choice('tabQuiz')]) if (out.length < 2 && !out.some((o) => same(o.text, c.text))) out.push(c);
+    const fill = mode === 'sentence' ? [s.choice('replyExample'), s.choice('replySkip')] : [s.choice('tabMore'), s.choice('tabQuiz')];
+    for (const c of fill) if (out.length < 2 && !out.some((o) => same(o.text, c.text))) out.push(c);
     return out;
   };
   const count = (userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date) => store.event(userId, name, details, now).catch(() => {});
@@ -104,7 +108,7 @@ export function createKaiTab(deps: KaiTabDeps) {
       }
     }
     if (kind === 'quiz') choices = quiz;
-    else if (choices.length < 2) choices = ending(c.s)(choices, '');
+    else if (choices.length < 2) choices = ending(c.s)(choices, '', kind === 'sentence' ? 'sentence' : 'talk');
     return { ...base, word: word ?? null, answer, lines, choices: choices.slice(0, 3), card: kind === 'fun_fact' || kind === 'sentence', sentence: kind === 'sentence' };
   }
 
@@ -196,10 +200,10 @@ export function createKaiTab(deps: KaiTabDeps) {
   async function judge(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, now: Date, zone?: string): Promise<TurnResult> {
     if ((await chat.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) return { ok: false, error: 'too_many_messages' };
     const card = await deps.cards.get(userId, cardId);
-    // No such card any more: a normal turn. A typed ask for an example ("another example") is not a try: Kai answers
-    // it and keeps asking for the sentence.
-    const asksExample = card ? asksForExample(text, card.word) : false;
-    if (!card || asksExample) return kaiTurn(chat, userId, text, now, { tab: { context: {}, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), cardOf: (w) => store.cardOf(userId, w), ...(asksExample ? { keepAsking: cardId } : {}) } });
+    // No such card any more: a normal turn. A typed ask for an example ("another example") is not a try, nor is a
+    // greeting, a thanks or a "later" (isSentenceTry): Kai answers it and keeps asking for the sentence.
+    const notATry = card ? asksForExample(text, card.word) || !isSentenceTry(text, card.word) : false;
+    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: {}, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
     let verdict;
     try {
       const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);

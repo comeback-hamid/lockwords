@@ -226,8 +226,9 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - **Kai speaks first, once a day.** The first time the tab opens on a review day, Kai writes one opener with the fast model. The kinds take turns: a fun fact about one of your words → a quiz (3 meaning buttons) → praise with real numbers (needs 5 learned words) → "make a sentence with …" (a word due today, Hard first) → "did you hear a new word today?". A kind that cannot be made is skipped. If the model fails, the last kind is used from fixed lines.
 - An opener that was never answered is gone the next day (its lines leave the chat). An answered one stays.
-- **Every Kai reply in the tab ends with a question or 2 to 3 buttons.** When the model gives neither, "Tell me more" and "Quiz me" are added.
+- **Every Kai reply in the tab ends with a question or 2 to 3 buttons.** When the model gives neither, "Tell me more" and "Quiz me" are added. When Kai asks for a sentence, the added buttons are "Show me an example" and "Skip this word". When Kai takes the learner to Review or starts a plan change, nothing is added: the app moves on (Hamid, 2026-12-07, after the Kai chat review).
 - **A sentence Kai asks for counts like a Got it**: once a word a day, only for a word that could be swiped today. A tap on a button is not judged. A bad sentence changes nothing, and Kai asks again.
+  - Only a **try** is judged: the text has the word (or a form of it), or 3 words or more in the language being learned. A greeting, a thanks, "later", an emoji or a line in the learner's own language gets a normal answer, and Kai keeps asking (Hamid, 2026-12-07).
 - A word card on a word you already have says "In My words" from the start.
   - "Have" means a deck the learner can study now. A word that is only in a later deck of the plan (not started yet) does not count: adding it moves it. It goes to Random words now and leaves that plan deck, which is one word shorter (no refill). So a word is never learned twice. (Lead, 2026-12-06.)
 - The dot on the tab: today's opener is waiting, or Kai has a message after a round.
