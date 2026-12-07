@@ -28,6 +28,7 @@ So, for V2 only, until the integrated build is in his hand:
 
 ## Decisions for the build (made by the lead session, Hamid left them open)
 - **Models:** the strongest Claude and OpenAI models. Templates are written by Claude (`claude-fable-5-2`) and judged by a second Claude call and an OpenAI model. No Gemini or Grok for now.
+- **Word content (Hamid, 2026-12-07):** OpenAI `gpt-6.2-astra` writes the plan, the decks, the cards, the quick checks and the plan's texts when the server has `OPENAI_API_KEY`; the Claude model of each task is the backup when OpenAI fails; Claude Fable does the level check. One place: `askJson` in `apps/server/src/plan/model.ts`. Why: `docs/content-recipe.md`.
 - **Per-learner content, no shared word copy yet.** Each learner's decks hold their own meanings, pictures and quick checks. A shared copy per word comes after launch. Keep the code that makes a card's content in one place, so that step is easy later.
 - **English first.** Templates exist only for learners of English. Every other learned language keeps the V1 way (Kai makes decks), behind the same plan screens: the plan is then made by the model for that learner.
 - **Everything is free.** No paywall screens and no weekly limits in V2. The paywall code stays in the repo, unused.

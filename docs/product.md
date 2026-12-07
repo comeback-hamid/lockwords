@@ -308,6 +308,27 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - **Word sound:** made once on the server with a good voice and kept. The phone's own voice is only the fallback.
 - **Limits** (so no learner can make the server call a model again and again; code review 2026-12-02): one plan is made at a time, and it is made again only after a failed try. A deck is prepared once; a failed try waits 10 minutes before the next one, and a deck left half-prepared for 15 minutes is prepared again. Kai changes a plan at most 10 times in 24 hours, one change at a time. "Too easy" then Undo then "Too easy" brings back the same spare word, never a new one. A spare word whose card failed is tried again at most every 30 minutes. **Pictures that failed** (the deck is ready all the same, its words just have no picture yet) are drawn again by themselves after 1, 5 and 30 minutes; after that only when the learner opens the deck or starts a round, at most once an hour; after 8 runs in all, never again. A run that died while drawing is taken again after 15 minutes. **A deck's own picture** (the picture on its row, for a deck that is only this learner's) is drawn at most 3 times, with 10 minutes between two tries; all of a learner's decks that need one are drawn together, 20 on one sheet. After that the closest picture stays.
 
+### 7.8 What goes in a deck (the content recipe, Hamid 2026-12-07)
+Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). Every deck, in every language and every way it is made (the plan, Kai's changes, "Make your own deck"), follows these rules:
+- **Right for the level:** every item is new and useful for this learner. Not too easy, not too hard.
+- **Daily-life language:** what people really say and read today. No rare, bookish or show-off words.
+- **Four kinds:** word ("tired"), collocation ("make a decision"; a phrasal verb counts as one), phrase ("How much is it?"), idiom ("a piece of cake").
+- **The mix per 20 items** (other sizes keep the same shares):
+
+| Level | Words | Collocations | Phrases | Idioms |
+|---|---|---|---|---|
+| A0–A1 | 14 | 2 | 4 | 0 |
+| A2 | 12 | 4 | 4 | 0 |
+| B1 | 9 | 5 | 5 | 1 |
+| B2 | 7 | 6 | 5 | 2 |
+| C1 | 5 | 7 | 6 | 2 |
+| C2 | 4 | 8 | 6 | 2 |
+
+- **Beginners (A0–A2):** short, very common words and survival phrases. No idioms, no long items, no "stretch" items. "la compra", "hacer la compra" and "¿Cuánto cuesta?" are good; "la cesta de la compra" is not.
+- **Advanced (C1–C2):** mostly collocations, useful phrases and advanced words that are common in talk and the news ("weigh up the options", "on the face of it"). Never show-off words ("perspicacious") or basic words they know.
+- **Correct:** right meaning, a natural example of at most 12 words that contains the item, a right and natural translation.
+- **Who writes:** OpenAI **gpt-6.2-astra** writes all word content (plans, decks, cards, quick checks, the plan's texts) for every language. If OpenAI fails, the Claude model that did the job before writes it, so the learner never waits on an error. **Claude Fable checks the level**: the checker is always from another company than the writer. Kai's chat lines are not word content and stay with Claude. The English templates were written before this rule (by Claude Fable, judged by two models); they stay until they are made again.
+
 ---
 
 ## 8. Accounts
@@ -343,7 +364,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 
 ## 10. AI quality
 1. Every word is checked against a dictionary / frequency list, plus a second AI check before it is saved.
-2. Level must match. A beginner never gets C2 words.
+2. Level must match. A beginner never gets C2 words. The rules and the mix are in 7.8.
 3. Every word has pronunciation, in every language.
 4. Filter adult and offensive topics unless the user asks.
 5. AI keys live only on the server.

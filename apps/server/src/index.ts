@@ -1,4 +1,5 @@
 import { fixtureTranscriber, openaiTranscriber } from './llm/transcribe.js';
+import { JUDGE_MODEL, WRITER_MODEL } from './plan/model.js';
 import { serve } from '@hono/node-server';
 import { createRemoteJWKSet } from 'jose';
 import { PgBoss } from 'pg-boss';
@@ -67,11 +68,13 @@ const { watch } = monitoring;
 const SONNET = 'claude-sonnet-5-5';
 const HAIKU = 'claude-haiku-5-5';
 const STRONG = 'claude-fable-5-2';
+// Word content (plans, decks, cards, checks): gpt-6.2-astra with an OpenAI key, the Claude model as backup (docs/content-recipe.md).
+const WRITER = env.OPENAI_API_KEY ? WRITER_MODEL : SONNET;
 const { db } = createDb(env.DATABASE_URL);
 const profiles = createProfilesStore(db);
 const decks = createDecksStore(db);
 // No key (local runs) = the fixture deck for every topic.
-const deckMaker = env.ANTHROPIC_API_KEY ? watch('make_deck', SONNET, claudeDeckMaker(env.ANTHROPIC_API_KEY)) : fixtureDeckMaker;
+const deckMaker = env.ANTHROPIC_API_KEY ? watch('make_deck', WRITER, claudeDeckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureDeckMaker;
 // Deck pictures: the real image model with a key; without one a stand-in sheet (never in production: no pictures there).
 const pictures = createPicturesStore(db);
 // The stand-in's wait can be changed while the server runs (`POST /dev/fixture-picture-ms`, test runs only; see below).
@@ -94,17 +97,17 @@ const learnerPlan = createLearnerPlanStore(db);
 // A picture on every deck: the library ships as files (templates/pictures). A deck that is only one learner's gets its
 // own picture drawn, with the real image model only: the stand-in's plain shapes would be worse than the closest picture.
 const deckPictures = readLibrary();
-const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', SONNET, claudeContentMaker(env.ANTHROPIC_API_KEY)) : fixtureContentMaker;
-const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', SONNET, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY)) : fixtureQuickCheckMaker;
+const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', WRITER, claudeContentMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureContentMaker;
+const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', WRITER, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureQuickCheckMaker;
 // Round 3: the judge of the level check (src/plan/level.ts). At most 12 s while a plan is made: then the frequency step alone.
-const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', SONNET, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
+const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', JUDGE_MODEL, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   templates: readTemplates(),
-  tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', STRONG, claudePlanTailor(env.ANTHROPIC_API_KEY)) : fixturePlanTailor,
+  tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', WRITER, claudePlanTailor(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTailor,
   level: levelJudge, // round 3: the level check of decks a model wrote for this learner
-  sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', STRONG, claudeSentenceWriter(env.ANTHROPIC_API_KEY)) : fixtureSentenceWriter,
-  texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', SONNET, claudePlanTexts(env.ANTHROPIC_API_KEY)) : fixturePlanTexts,
+  sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', WRITER, claudeSentenceWriter(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureSentenceWriter,
+  texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', WRITER, claudePlanTexts(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTexts,
   contentMaker,
   checkMaker,
   pictures,
@@ -115,7 +118,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
 });
 
 // V2, stream H: Kai changes the plan in a background job (one strong model call).
-const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? watch('change_plan', STRONG, claudePlanChanger(env.ANTHROPIC_API_KEY)) : fixturePlanChanger, planJobs, level: levelJudge };
+const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? watch('change_plan', WRITER, claudePlanChanger(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanChanger, planJobs, level: levelJudge };
 const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChangeJobs(boss, planChangeDeps));
 
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
