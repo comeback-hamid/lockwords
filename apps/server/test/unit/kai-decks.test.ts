@@ -182,16 +182,15 @@ test('checks use the deck size: fewer good cards than the size fails, more keeps
   expect(checkCards(cards)).toHaveLength(10); // no size given: the first deck's 10
 });
 
-test('deck prompt asks for exactly the deck size and scales the easy / at-level / stretch mix', () => {
+test('deck prompt asks for exactly the deck size and scales the mix of kinds (the content recipe, 2026-12-07)', () => {
   const p10 = deckPrompt(input);
   expect(p10).toContain('exactly 10 different words');
-  expect(p10).toContain('about 3 easy items');
+  expect(p10).toContain('The mix for 10 items: 6 words, 2 collocations, 2 phrases, no idioms.');
   const p20 = deckPrompt({ ...input, wordCount: 20 });
   expect(p20).toContain('exactly 20 different words');
-  expect(p20).toContain('about 5 easy items');
-  expect(p20).toContain('about 10 items right at their level');
-  expect(p20).toContain('about 5 stretch items');
-  expect(p20).not.toContain('about 3 easy items');
+  expect(p20).toContain('The mix for 20 items: 12 words, 4 collocations, 4 phrases, no idioms.');
+  expect(p20).not.toContain('stretch');
+  // deckMix (vocab-engine 2.2, the old shares) is no longer in a deck prompt; its own rule is still checked here:
   // 25 % easy, 50 % at level, 25 % stretch, and the parts add up to the size.
   for (let size = 10; size <= 30; size++) {
     const m = /about (\d+) easy items .* about (\d+) items right at their level .* about (\d+) stretch items/.exec(deckMix(2, null, size))!;

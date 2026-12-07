@@ -16,7 +16,7 @@ Source of truth for the code (if this file and the code ever disagree, the code 
 1. The learner taps the words they know on 2–4 short pages of real words mixed with a few **made-up words**.
 2. Each real word has a **frequency rank** (how common it is). A small statistics model finds the rank where the learner knows about half the words, and turns that into **"≈ N of the 5,000 most common words"** plus a **CEFR level** (A1–C2).
 3. Made-up words catch guessing: each one ticked lowers the result. Many ticked → offer a redo.
-4. The number picks a **deck band** (5 bands). The AI then builds each deck for that band: about **25 % easy, 50 % new at their level, 25 % stretch**, with more collocations and phrases at higher levels.
+4. The number picks a **deck band** (5 bands). The AI then builds each deck for that band: the **mix of kinds for its level** (words, collocations, phrases, idioms; see 2.2), with more collocations and phrases at higher levels. *(Changed 2026-12-07, the content recipe: before, the mix was 25 % easy, 50 % at level, 25 % stretch.)*
 
 ---
 
@@ -307,6 +307,8 @@ export function deckBand(level, est) {
 The test result always wins over the self-rating. (People rate themselves wrong both ways.)
 
 ### 2.2 What each band gets
+
+> **Changed 2026-12-07 (Hamid, the content recipe; `docs/product.md` 7.8, `docs/content-recipe.md`).** Every deck prompt now gets the content rules (`CONTENT_RULES` in `apps/server/src/plan/content-rules.ts`) and the **mix of kinds as counts** for the level (`mixText`: A0–A1 14 words, 2 collocations, 4 phrases, 0 idioms per 20 items … C2 4 / 8 / 6 / 2). The "easy / at level / stretch" shares and "replace any item they surely know" below are **no longer sent**: they pushed beginner decks to long, rare items like "la cesta de la compra". The band's first sentence still names the level; the measured size is still added from band 3. Plan decks keep a `band` label, but beginners (A0–A2) get no "stretch" item and at most 2 from B1. The text below is kept for history.
 
 **The rule (the owner's, very important):** every deck fits the learner's **level, goal and interests**. About **25 % easy** (a quick win, they may know them), **50 % right at their level and new to them**, **25 % stretch** (a bit above). So about half the deck is new. Never far too easy, never far too hard. Higher levels get mostly **collocations, useful phrases and idiomatic expressions**; beginners get basic, concrete words.
 

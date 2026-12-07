@@ -5,6 +5,7 @@ import type { Learner } from '../plan/learner.js';
 import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
 import { languageName } from './make-deck.js';
+import { bandRule, CONTENT_RULES, mixText, sparesRule } from '../plan/content-rules.js';
 
 // AI task: tailor a plan skeleton to one learner (docs/product.md 7.1 step 8, 7.7). One strong model call gets the
 // template and the learner's answers and says what to change: a first deck made for this learner, the order of the
@@ -63,11 +64,11 @@ export function learnerLines(l: Learner, from: LevelCode, to: LevelCode): string
 
 const deckRules = (from: LevelCode, language: string) => {
   const size = deckSize(from);
-  return `A deck has ${size.min} to ${size.max} items in ${language}: practical language (useful words, phrases, phrasal verbs, collocations and expressions people really say), not rare words${from === 'a0' ? '; no idioms' : ''}. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}) and "band" (${BANDS.join(', ')}: about a quarter easy, half at_level, a quarter stretch, easiest first). A deck also has exactly 5 "spares": harder items for the same situation, not among its items. "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
+  return `A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, Math.round((size.min + size.max) / 2))} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
 };
 
 export const TAILOR_SYSTEM =
-  'You plan vocabulary for one learner of a language-learning app. You get a ready plan (a list of decks with their words) and what the learner told us. You change the plan so it fits this learner, and you change as little as needed. You are careful: every word you add is real, common and correctly spelled.';
+  'You plan vocabulary for one learner of a language-learning app. You get a ready plan (a list of decks with their words) and what the learner told us. You change the plan so it fits this learner, and you change as little as needed. You are careful: every word you add is real, common and correctly spelled.\n\n' + CONTENT_RULES;
 
 export function tailorPrompt({ learner, from, to, template }: TailorInput): string {
   const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
@@ -90,21 +91,22 @@ const TAILOR_SCHEMA = obj({ firstDeck: { anyOf: [DECK_SCHEMA, { type: 'null' }] 
 // No template (any learned language but English): the model makes the skeleton. First the deck names, then the words
 // of a few decks per call, at the same time, so no single answer is very long.
 const DECKS = 40;
-const PER_CALL = 8;
+const PER_CALL = 4;
 const OUTLINE_SCHEMA = obj({ decks: list(obj({ title: str, titleTranslation: str, situation: str })) });
 const WORDS_SCHEMA = obj({ decks: list(obj({ items: DECK_SCHEMA.properties.items!, spares: DECK_SCHEMA.properties.spares! })) });
 const OutlineSchema = z.object({ sentence: z.string().nullish(), sentenceTranslation: z.string().nullish(), decks: z.array(z.object({ title: z.string(), titleTranslation: z.string().nullish(), situation: z.string().nullish() })).min(4) });
 const WordsSchema = z.object({ decks: z.array(z.object({ items: z.array(z.unknown()), spares: z.array(z.unknown()).nullish() })) });
 
-export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch): PlanTailor {
+// `openaiKey`: gpt-6.2-astra writes, the Claude model of each call is the backup (docs/content-recipe.md).
+export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): PlanTailor {
   return {
-    tailor: (input) => askJson({ apiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, prompt: tailorPrompt(input), schema: TAILOR_SCHEMA, maxTokens: 8000, timeoutMs: 120_000, effort: 'low' }),
+    tailor: (input) => askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, prompt: tailorPrompt(input), schema: TAILOR_SCHEMA, maxTokens: 8000, timeoutMs: 120_000, effort: 'low' }),
     async skeleton({ learner, from, to }) {
       const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
       const who = `The learner:\n${learnerLines(learner, from, to)}`;
       const outline = OutlineSchema.parse(
         await askJson({
-          apiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: OUTLINE_SCHEMA, maxTokens: 6000, timeoutMs: 120_000,
+          apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: OUTLINE_SCHEMA, maxTokens: 6000, timeoutMs: 120_000,
           prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}), "titleTranslation" (the title in ${native}), "situation" (one line in English: when the learner needs these words).`,
         }),
       );
@@ -114,7 +116,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch): PlanTa
         groups.map(async (group) => {
           const { decks } = WordsSchema.parse(
             await askJson({
-              apiKey, fetchFn, model: FAST_MODEL, system: TAILOR_SYSTEM, schema: WORDS_SCHEMA, maxTokens: 16000, timeoutMs: 150_000,
+              apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: TAILOR_SYSTEM, schema: WORDS_SCHEMA, maxTokens: 16000, timeoutMs: 150_000,
               prompt: `${who}\n\nTheir plan has these decks (all of them, so you know what the other decks teach):\n${outline.decks.map((d, i) => `${i + 1}. ${d.title}`).join('\n')}\n\nWrite the words of these ${group.length} decks only, in this order:\n${group.map((d) => `- ${d.title} (${d.situation ?? ''})`).join('\n')}\n${deckRules(from, language)} Leave "title" and "situation" out: send "items" and "spares" for each deck. Do not use a word that clearly belongs to another deck of the plan.`,
             }),
           );

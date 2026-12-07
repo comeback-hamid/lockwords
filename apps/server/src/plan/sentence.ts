@@ -87,11 +87,11 @@ export async function writeSentence(writer: PlanSentenceWriter | undefined, lear
 
 const SCHEMA = obj({ sentence: str, sentenceTranslation: str });
 // One short call to the strongest model, at the same time as the tailoring call, so the plan is not made any slower.
-export function claudeSentenceWriter(apiKey: string, fetchFn: Fetch = fetch): PlanSentenceWriter {
+export function claudeSentenceWriter(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): PlanSentenceWriter {
   return {
     write: (input) => {
       const { system, prompt } = sentencePrompt(input);
-      return askJson({ apiKey, fetchFn, model: STRONG_MODEL, system, prompt, schema: SCHEMA, maxTokens: 400, timeoutMs: 30_000, effort: 'low' });
+      return askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system, prompt, schema: SCHEMA, maxTokens: 400, timeoutMs: 30_000, effort: 'low' });
     },
   };
 }
