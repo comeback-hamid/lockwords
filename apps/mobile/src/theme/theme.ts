@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 export const colors = {
   canvas: '#f6f8fa',
+  pictureBackground: '#fbf7ee', // the warm off-white of every word picture (PICTURE_BACKGROUND on the server)
   surface: '#ffffff',
   chip: '#eff2f5',
   line: '#d1d9e0',
