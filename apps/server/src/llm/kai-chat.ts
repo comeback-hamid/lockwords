@@ -29,11 +29,25 @@ export type KaiContext = {
   plan?: PlanFacts | null; // ability "plan": the learner's plan and what can change
   // Round 5, ability "tab": the turn is in the Kai tab. opener: the learner answers today's opener (quiz: `answer` is the
   // right meaning). asked: the learner tapped "+ Add a word" or "+ Make your own deck" and Kai asked its fixed question.
-  tab?: { opener?: { kind: string; word?: string; answer?: string }; asked?: 'add_word' | 'make_deck' };
+  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck' };
 };
 
 export const MAX_LINES = 3;
-export const MAX_LINE_CHARS = 160;
+export const MAX_LINE_CHARS = 160; // what Kai is asked for up to B1
+export const MAX_LINE_CHARS_HIGH = 220; // what Kai is asked for from B2: deep answers need longer lines
+// The most a line may have. A longer line is cut at the end of a sentence, never thrown away: one long line made the
+// whole answer fail, and 4 of 14 C1/C2 chats ended with "Kai is not available" (docs/v2/kai-chat-review-2026-12-07.md).
+export const MAX_LINE_HARD = 240;
+export function fitLine(text: string): string {
+  const t = text.trim();
+  if (t.length <= MAX_LINE_HARD) return t;
+  const head = t.slice(0, MAX_LINE_HARD);
+  const end = Math.max(...[...head.matchAll(/[.!?…。！？؟।](?=\s|$)/gu)].map((m) => m.index! + 1), 0);
+  if (end >= 40) return head.slice(0, end).trim();
+  const space = head.lastIndexOf(' ', MAX_LINE_HARD - 1);
+  return `${head.slice(0, space > 40 ? space : MAX_LINE_HARD - 1).trim()}…`;
+}
+const highLevel = (cefr: string | null) => cefr !== null && /^(B2|C)/.test(cefr);
 export const MAX_OPTIONS = 3; // what Kai is asked for in a normal answer
 export const MAX_MENU_OPTIONS = 4; // the opening has four (Figma K1)
 export const MAX_OPTION_CHARS = 30;
@@ -44,7 +58,7 @@ export const MAX_TRANSLATION_CHARS = 300;
 export const KaiAnswerSchema = z.object({
   lines: z
     .array(z.object({
-        text: z.string().trim().min(1).max(MAX_LINE_CHARS),
+        text: z.string().trim().min(1).transform(fitLine),
         // Shown as small plain text, so bold marks the model adds anyway are taken out.
         translation: z
           .string()
@@ -96,12 +110,14 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `The learner speaks ${N} and is learning ${L}. Their level is CEFR ${level}.`,
     ``,
     `How you write:`,
-    `- 1 to ${MAX_LINES} short lines. Each line is its own chat bubble and has at most ${MAX_LINE_CHARS} characters. Be brief: most answers need 1 or 2 lines.`,
+    `- 1 to ${MAX_LINES} short lines. Each line is its own chat bubble and has at most ${highLevel(c.cefr) ? MAX_LINE_CHARS_HIGH : MAX_LINE_CHARS} characters. Be brief: most answers need 1 or 2 lines.`,
     `- Write in ${L}, with words and grammar a CEFR ${level} learner can read. For A1 and A2 use very simple, short sentences.`,
     `- Use an emoji in most lines and put the key words in **bold** (markdown).`,
     `- Give every line a "translation": the same line in ${N}, plain text, no markdown.`,
     `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,
-    `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate", "Review" and "Random Words".`,
+    `- Write only in ${L} or ${N}, never in a third language, even when the learner seems to say yes to one.`,
+    `- Write the learner's name in the letters of the language of the line (in a ${L} line, in ${L}'s letters).`,
+    `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate" and "Random Words". Never write the English word "Review" inside a line in another language: say "practice" in ${L} (the app's button says Review).`,
     `- Be warm and friendly, like a good friend who teaches. Use the learner's name now and then, not in every line.`,
     ``,
     `What you do:`,
@@ -110,8 +126,10 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- Never ask the learner what their goal is. You may guess it from what they say.`,
     `- Do not offer decks or new word lists on every visit.`,
     `- "options": 0 to ${MAX_OPTIONS} short replies the learner can tap (at most ${MAX_OPTION_CHARS} characters each, in ${L}, written as the learner would say them). Give options only when they help. Give none for an open question (like asking a name) or when the learner should just type.`,
-    `- "action": "review" makes the app leave this chat and open the Review tab by itself. Set it, and say in one line that you take them to Review, ONLY when the learner clearly asks to practice or review now, or says yes to your own offer to practice in your last message. In every other case "action" is null.`,
+    `- "action": "review" makes the app leave this chat and open the Review tab by itself. Set it, and say in one line that you take them to practice, ONLY when the learner clearly asks to practice or review now, or says yes to your own offer to practice in your last message. In every other case "action" is null.`,
     `- A greeting, small talk or a question is never a reason to go to Review, even when words are due. Answer it normally. You may offer practice as a question or as an option, with "action" null, and wait for their answer.`,
+    `- Offer practice at most once in a chat: if you already offered it in the chat so far, do not offer it again; the learner will ask.`,
+    `- You cannot add words, change settings or do anything in the app yourself. Never say you added a word: a word card has a button, so say "Tap **+ Add to my words**" (in ${L}).`,
     `- "remember": short notes in English (at most ${MAX_NOTE_CHARS} characters each) about new facts the learner told you about themselves: a goal, a plan, an interest, a preference (for example that they asked you to speak ${N}). Only new facts the learner said in this chat that are not in your notes yet. Never save what you were already given below (name, level, goal, interests, word counts). Usually this is empty.`,
     ...abilities.flatMap((a) => a.rules(c)),
     ``,

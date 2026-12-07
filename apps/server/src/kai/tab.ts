@@ -37,6 +37,8 @@ const plain = (t: string) => t.replaceAll('**', '').trim();
 const fill = (line: string, values: Record<string, string | number>) => line.replace(/\{(\w+)\}/g, (all, k: string) => (k in values ? String(values[k]) : all));
 // The end of a line without its emoji and marks: does it ask something?
 const asks = (line: string) => /[?？؟]$/.test(line.replace(/[\s*\p{Extended_Pictographic}\u{FE0F}\u{200D}]+$/u, ''));
+// Persian (۰–۹) and Arabic (٠–٩) digits read as 0 to 9: a Persian praise line wrote ۴۲۰ and always fell back.
+export const westernDigits = (t: string) => t.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 // A steady order from a text, so a quiz's buttons do not move when it is read again.
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -56,7 +58,7 @@ export function createKaiTab(deps: KaiTabDeps) {
   const ending = (s: Scripts) => (choices: Choice[], last: string, mode: EndingMode = 'talk') => {
     if (mode === 'moves' || asks(last) || choices.length >= 2) return choices;
     const out = [...choices];
-    const fill = mode === 'sentence' ? [s.choice('replyExample'), s.choice('replySkip')] : [s.choice('tabMore'), s.choice('tabQuiz')];
+    const fill = mode === 'sentence' ? [s.choice('replyExample'), s.choice('replySkip')] : mode === 'word' ? [s.choice('tabUseIt'), s.choice('tabQuiz')] : [s.choice('tabMore'), s.choice('tabQuiz')];
     for (const c of fill) if (out.length < 2 && !out.some((o) => same(o.text, c.text))) out.push(c);
     return out;
   };
@@ -101,7 +103,7 @@ export function createKaiTab(deps: KaiTabDeps) {
     if (praise) {
       // The model's numbers must be the server's: any other number, or no count at all, and the fixed line is used.
       const allowed = new Set([String(praise.learned), String(praise.weeks)]);
-      const numbers = lines.flatMap((l) => l.text.match(/\d+/g) ?? []);
+      const numbers = lines.flatMap((l) => westernDigits(l.text).match(/\d+/g) ?? []);
       if (!numbers.includes(String(praise.learned)) || numbers.some((n) => !allowed.has(n))) {
         lines = [c.s.line('openerPraise', { count: praise.learned, first: praise.words[0], second: praise.words[1] })];
         choices = [c.s.choice('openerPraiseTry'), c.s.choice('tabQuiz')];
@@ -174,14 +176,16 @@ export function createKaiTab(deps: KaiTabDeps) {
       const tapped = kaiLine ? kaiLine.options.some((o) => same(o, text)) : false;
       const opener = kaiLine?.openerId ? await store.openerById(userId, kaiLine.openerId) : null;
       const answering = opener && !opener.answered && !opts.asked ? opener : null;
+      // A sentence ask ends with the day: the next day's "hi" is a new talk, not an answer to it.
+      const askToday = kaiLine?.sentenceCardId && reviewDay(kaiLine.createdAt, opts.zone).day === reviewDay(now, opts.zone).day ? kaiLine.sentenceCardId : null;
 
       let result: TurnResult;
-      if (kaiLine?.sentenceCardId && !tapped && !opts.asked) result = await judge(chat, s, userId, kaiLine.sentenceCardId, text, now, opts.zone);
+      if (askToday && !tapped && !opts.asked) result = await judge(chat, s, userId, askToday, text, now, opts.zone);
       else {
         const asked = opts.asked ? s.line(opts.asked === 'add_word' ? 'tabAskWord' : 'tabAskDeck') : undefined;
         result = await kaiTurn(chat, userId, text, now, {
           tab: {
-            context: { ...(answering ? { opener: { kind: answering.kind, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}) },
+            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}) },
             ...(asked ? { asked } : {}),
             ending: ending(s),
             owned: (word) => store.owned(userId, word),

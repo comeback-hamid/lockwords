@@ -365,3 +365,40 @@ test('when Kai takes the learner to Review, no buttons are added (the app leaves
   expect(t.action).toBe('review');
   expect(t.choices).toEqual([]);
 }, 60_000);
+
+// The Kai chat test of 2026-12-07, proposals 2, 4, 8, 9 (docs/v2/kai-chat-review-2026-12-07.md).
+test('a sentence ask ends with the day: the next day a 3-word hello is not judged', async () => {
+  const l = await learner();
+  const w = l.words[0]!;
+  kaiChat = { answer: async () => ({ lines: [{ text: `Write a sentence with **${w.word}** ✍️`, translation: 'x' }], sentence: w.word }) };
+  await turn(l.me, { text: 'Hi', tab: true });
+  nextDay();
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Hi again! 👋 How was your day?', translation: 'x' }] }) };
+  const t = await turn(l.me, { text: 'hi again Kai', tab: true });
+  expect(t).not.toHaveProperty('review');
+  expect(t.messages.at(-1)!.sentence).toBeUndefined();
+}, 60_000);
+
+test('a word card ends with "Use it in a sentence" and "Quiz me" (a new word\'s card asks to add it instead)', async () => {
+  const l = await learner();
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => ({ lines: [{ text: `That is **${own}** 🙂`, translation: 'x' }], word: { word: own, translation: 'x', example: `I **${own}**.`, exampleTranslation: 'x' } }) };
+  const t = await turn(l.me, { text: `what does ${own} mean`, tab: true });
+  expect(t.choices.map((c) => c.text)).toEqual(['Use it in a sentence', 'Quiz me']);
+}, 60_000);
+
+test('praise with Persian digits is kept; a quiz answered with 👍 tells Kai no meaning was tapped', async () => {
+  const l = await learner();
+  await opener(l.me);
+  nextDay();
+  const q = await opener(l.me);
+  expect(q.opener!.kind).toBe('quiz');
+  seen = [];
+  await turn(l.me, { text: '👍', tab: true });
+  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'quiz', tapped: false } });
+  nextDay();
+  writer = { write: async (i) => ({ lines: [{ text: `آفرین! **${String(i.praise!.learned).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)}** کلمه 🎉`, translation: 'x' }], choices: [{ text: 'مرسی', translation: 'Gracias' }, { text: 'بیشتر', translation: 'Más' }] }) };
+  const p = await opener(l.me);
+  expect(p.opener!.kind).toBe('praise');
+  expect(p.messages.at(-1)!.text).toContain('آفرین');
+}, 90_000);

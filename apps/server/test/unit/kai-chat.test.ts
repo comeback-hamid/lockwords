@@ -33,7 +33,8 @@ test('answer shape: 1 to 3 lines with text and translation, at most 4 options, d
   expect(ok).toEqual({ lines: [line('¡Hola!')], options: [], remember: [], action: null });
   expect(KaiAnswerSchema.safeParse({ lines: [] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [1, 2, 3, 4, 5].map((n) => line(`l${n}`)) }).success).toBe(false);
-  expect(KaiAnswerSchema.safeParse({ lines: [line('a'.repeat(300))] }).success).toBe(false);
+  // 2026-12-07 (Hamid: apply the Kai chat review): a long line is cut to 240, no longer a failed answer.
+  expect(KaiAnswerSchema.parse({ lines: [line('a'.repeat(300))] }).lines[0]!.text.length).toBeLessThanOrEqual(240);
   expect(KaiAnswerSchema.safeParse({ lines: [{ text: 'no translation' }] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4', '5'] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4'] }).success).toBe(true);

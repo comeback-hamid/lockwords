@@ -24,6 +24,7 @@ export const tabAbility = {
           ``,
           `The Kai tab:`,
           `- End every answer with a question, or give 2 or 3 "options". The learner must always have something to answer.`,
+          `- When the learner wants to use a word in a sentence ("Use it in a sentence"), ask them for one sentence with it.`,
           `- You may ask the learner to write one sentence with one of their words, to practice it. Then set "sentence" to that word exactly as in their word list. The app judges their next sentence; you do not. In every other answer "sentence" is null.`,
         ]
       : [],
@@ -32,7 +33,8 @@ export const tabAbility = {
     const lines: string[] = [];
     if (o) {
       lines.push(`Your newest line was today's opener (${o.kind.replace('_', ' ')}${o.word ? `, about "${o.word}"` : ''}). The learner now answers it.`);
-      if (o.kind === 'quiz' && o.answer) lines.push(`It was a quiz: the right meaning is "${o.answer}". Say kindly if they were right; if not, give the right meaning.`);
+      if (o.kind === 'quiz' && o.answer && o.tapped === false) lines.push(`It was a quiz: the right meaning is "${o.answer}". The learner did not tap a meaning, they wrote something else: never say they were right. Answer what they wrote, then give the right meaning kindly.`);
+      else if (o.kind === 'quiz' && o.answer) lines.push(`It was a quiz: the right meaning is "${o.answer}". Say kindly if they were right; if not, give the right meaning.`);
       if (o.kind === 'new_word') lines.push(`You asked if they heard a new word today. If they name one, give a word card for it.`);
     }
     if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);

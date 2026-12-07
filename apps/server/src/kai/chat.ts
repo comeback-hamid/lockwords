@@ -91,7 +91,8 @@ export type SentenceReview = { cardId: string; word: string; good: boolean; coun
 // ending every answer gets, and the lookups for the word card and the sentence ask.
 // How a tab answer ends: 'talk' (fill with "Tell me more", "Quiz me"), 'sentence' (Kai asks for a sentence: "Show me an
 // example", "Skip this word"), 'moves' (the app leaves the chat for Review, or a plan change starts: nothing added).
-export type EndingMode = 'talk' | 'sentence' | 'moves';
+// 'word' (a word card: "Use it in a sentence", "Quiz me").
+export type EndingMode = 'talk' | 'sentence' | 'moves' | 'word';
 export type TabTurn = {
   context: NonNullable<KaiContext['tab']>;
   asked?: { text: string; translation: string };
@@ -195,7 +196,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   const lines = tab && answer.word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(answer.word.word)] : answer.lines;
   const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
   const moves = !!request || (answer.action === 'review' && !quiet);
-  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : 'talk') : choices;
+  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : answer.word && !quiet && !request ? 'word' : 'talk') : choices;
   const options = ended.map((c) => c.text);
   const saved = await deps.kai.addTurn(
     userId,

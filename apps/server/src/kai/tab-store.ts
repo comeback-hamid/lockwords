@@ -23,7 +23,7 @@ export type OpenerToSave = {
   card: boolean; // the word card goes on the last line
   sentence: boolean; // the last line asks for a sentence with the word
 };
-export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null };
+export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null; createdAt: Date };
 export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made';
 
 export type KaiTabStore = ReturnType<typeof createKaiTabStore>;
@@ -144,12 +144,12 @@ export function createKaiTabStore(db: Db) {
     // The newest line of the chat.
     async newest(userId: string): Promise<NewestLine | null> {
       const [r] = await db
-        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId })
+        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, createdAt: kaiMessages.createdAt })
         .from(kaiMessages)
         .where(eq(kaiMessages.userId, userId))
         .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.seq))
         .limit(1);
-      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, openerId: r.openerId, sentenceCardId: r.sentenceCardId } : null;
+      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, openerId: r.openerId, sentenceCardId: r.sentenceCardId, createdAt: r.createdAt } : null;
     },
     // The opener of a chat line (a word card added from it), or null.
     async openerOfMessage(userId: string, messageId: string): Promise<string | null> {
