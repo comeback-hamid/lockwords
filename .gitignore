@@ -29,3 +29,6 @@ e2e/videos/*
 *.orig.*
 apps/mobile/build/
 apps/mobile/modules/*/android/build/
+
+# Local output of scripts (content eval cache and reports)
+apps/server/tmp/
