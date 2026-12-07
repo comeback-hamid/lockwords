@@ -1,3 +1,4 @@
+/* global process, console, fetch, AbortSignal, setTimeout, structuredClone */
 // Content eval (docs/content-eval.md): which model, and which way of asking, makes the best word content
 // for each language and level? Runs apart from the app: no database, no server. Plain Node 22, no packages.
 //
@@ -82,7 +83,7 @@ For ${L.name}, write nouns with their article where the language uses one (Spani
   };
 }
 
-const sys = (b) => `You make vocabulary content for Lockwords, a flashcard app.\n\n${RULES}\n\nAnswer with JSON only, no other text.`;
+const sys = () => `You make vocabulary content for Lockwords, a flashcard app.\n\n${RULES}\n\nAnswer with JSON only, no other text.`;
 
 function promptOneShot(b) {
   return `${b.learner}\n\nMake:\n${b.task}\n\nJSON shape:\n{"skeleton": [{"title": "...", "goal": "..."}], "deck": [${itemShape.replaceAll('NATIVE', b.native).replaceAll('TARGET', b.target)}]}`;
