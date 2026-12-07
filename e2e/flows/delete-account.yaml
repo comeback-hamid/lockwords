@@ -18,6 +18,7 @@ tags:
     timeout: 20000
 - copyTextFrom:
     id: "dev-user-id"
+- runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
 - scrollUntilVisible:
     element: "Delete account"

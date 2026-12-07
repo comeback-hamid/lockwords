@@ -2,6 +2,7 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 
 import { setAudioMode } from '@/feel/audio-mode';
 import { feelOn, loadFeel } from '@/feel/setting';
+import { phoneSilent } from '@/feel/silent';
 
 // Short soft sounds (round 5, part B), made by `scripts/gen-sounds.sh` (sine tones, all under 0.4 s).
 // pop: Kai's message comes in · right: a right answer · round: the round card · big: a big celebration
@@ -32,7 +33,7 @@ export function prepareSounds() {
 }
 
 export function play(name: SoundName) {
-  if (!feelOn()) return;
+  if (!feelOn() || phoneSilent()) return; // Android: the ringer on silent or vibrate (iOS: the audio mode does it)
   prepareSounds();
   const player = players.get(name);
   if (!player) return;

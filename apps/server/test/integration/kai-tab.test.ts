@@ -308,3 +308,33 @@ test('a word card on a word the learner does not have asks to add it; an owned w
   kaiChat = { answer: async () => card('bargain') };
   expect((await turn(l.me, { text: 'What does bargain mean?' })).messages.at(-1)!.text).toBe('Here is your card for **bargain** 🃏');
 }, 60_000);
+
+// Found on Android (2026-12-06): a new word typed after "+ Add a word" said "In My words" and could not be added,
+// because a later deck of the plan (a skeleton, not started) already listed it. Only words in decks the learner can
+// study now count as theirs. Such a word moves: it goes to Random words now and leaves the not-started plan deck
+// (the deck is one word shorter, with no refill), so it is never learned twice.
+test('a word only in a not-started plan deck is not "already": adding it moves it out of that deck', async () => {
+  const l = await learner();
+  const [later] = (
+    await db.execute(sql`select c.id, c.word, c.deck_id as "deckId" from cards c join decks d on d.id = c.deck_id
+      where d.user_id = ${l.sub} and d.plan_state = 'skeleton' and c.removed_at is null order by d.position, c.position limit 1`)
+  ).rows as { id: string; word: string; deckId: string }[];
+  expect(later).toBeDefined();
+  const count = async () => ((await db.execute(sql`select count(*)::int as n from cards where deck_id = ${later!.deckId} and removed_at is null`)).rows[0] as { n: number }).n;
+  const before = await count();
+  kaiChat = { answer: async () => ({ lines: [{ text: `You say **${later!.word}** 🙂`, translation: 'x' }], word: { word: later!.word, translation: 'x', example: `I **${later!.word}**.`, exampleTranslation: 'x' } }) };
+  const t = await turn(l.me, { text: later!.word, tab: true, asked: 'add_word' });
+  const card = t.messages.find((m) => m.word)!;
+  expect(card.word).toMatchObject({ word: later!.word, already: false, added: false });
+  const added = await json<{ deckTitle: string; already: boolean }>(l.me(`/v1/kai/chat/messages/${card.id}/add-word`, 'POST'));
+  expect(added).toMatchObject({ already: false, deckTitle: 'Random Words 1' });
+  // The plan deck no longer has it; the learner has it once, in Random words.
+  expect(await count()).toBe(before - 1);
+  const copies = (await db.execute(sql`select d.kind from cards c join decks d on d.id = c.deck_id where d.user_id = ${l.sub} and lower(c.word) = lower(${later!.word}) and c.removed_at is null`)).rows as { kind: string }[];
+  expect(copies).toEqual([{ kind: 'random' }]);
+  // A word of a deck the learner studies now (today's round) is still "already".
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => ({ lines: [{ text: `**${own}** 🙂`, translation: 'x' }], word: { word: own, translation: 'x', example: `I **${own}**.`, exampleTranslation: 'x' } }) };
+  const mine = await turn(l.me, { text: own, tab: true, asked: 'add_word' });
+  expect(mine.messages.at(-1)!.word).toMatchObject({ word: own, already: true });
+}, 60_000);

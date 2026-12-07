@@ -3,7 +3,7 @@
 One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split).
 Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.
 
-**Last updated: 2026-12-05 (`perf/four-per-sheet`, into `v2`: sharper card pictures, 4 words a sheet, server only, in review; the "Fresh accents" picture style is merged, #178. `v2` is not merged into `main`).**
+**Last updated: 2026-12-06 (`fix/testflight-no-local-server`, into `v2`: the TestFlight script stops a build that points at a local server; build 6 did, so the word test could not load. `v2` is not merged into `main`).**
 **v1 target launch: 2026-11-23** (App Store submission + web app). **v1 tabs: New words · Review · Progress.** No Speak in v1 (decided 2026-11-16).
 
 ## V2: a plan for your next 1,000 words (branch `v2`)
