@@ -229,6 +229,7 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - **Every Kai reply in the tab ends with a question or 2 to 3 buttons.** When the model gives neither, "Tell me more" and "Quiz me" are added.
 - **A sentence Kai asks for counts like a Got it**: once a word a day, only for a word that could be swiped today. A tap on a button is not judged. A bad sentence changes nothing, and Kai asks again.
 - A word card on a word you already have says "In My words" from the start.
+  - "Have" means a deck the learner can study now. A word that is only in a later deck of the plan (not started yet) does not count: adding it moves it. It goes to Random words now and leaves that plan deck, which is one word shorter (no refill). So a word is never learned twice. (Lead, 2026-12-06.)
 - The dot on the tab: today's opener is waiting, or Kai has a message after a round.
 - Counted for us (not shown): tab opened, opener shown, opener answered (tapped or typed), word added (from the opener or not), deck made from Kai's idea. `scripts/kai-events.ts` prints the counts.
 - **In the app (R12, Figma KT1 to KT4, D1):**

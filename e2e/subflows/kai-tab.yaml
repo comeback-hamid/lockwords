@@ -1,0 +1,13 @@
+# Round 5: open the Kai tab (Decks · Review · Kai). Its label is "Kai", or "Kai, Kai has something to say" while the
+# dot shows. Ends when the chat is there: the add row ("+ Add a word", "+ Make your own deck") sits above the text box.
+appId: com.dailydoses.lockwords
+---
+# The tab, not Kai's picture (also named "Kai", on the Review screen): the one inside the tab bar.
+- tapOn:
+    text: "Kai(, Kai has something to say)?"
+    childOf:
+      text: "Tab Bar"
+- extendedWaitUntil:
+    visible:
+      id: "kai-add-row"
+    timeout: 20000

@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
 import { cards, decks, kaiMessages, profiles } from '../db/schema.js';
@@ -7,6 +7,12 @@ import { randomTitles, type PlanRow } from '../plan/order.js';
 
 // "Random Words N": decks for single words the learner keeps from the chat. The server makes them; the learner never picks one.
 // A word goes to the newest Random Words deck with room. When there is none, a new one starts with the next number.
+
+// A word is the learner's ("In My words") only in a deck they can study now: not a later deck of the plan that is still
+// a skeleton or being prepared. Those decks list words the learner has not met (found on Android, 2026-12-06).
+export const studiedDeck = or(isNull(decks.planState), eq(decks.planState, 'ready'));
+// A later plan deck, not started: its card of a word the learner adds now leaves it (the word moves to Random words).
+const laterPlanDeck = inArray(decks.planState, ['skeleton', 'preparing']);
 
 export const RANDOM_DECK_SIZE = 30;
 export const randomDeckTitle = (n: number) => `Random Words ${n}`;
@@ -80,10 +86,18 @@ export function createRandomWordsStore(db: Db): RandomWordsStore {
           .select({ deckId: decks.id, deckTitle: decks.title, kind: decks.kind })
           .from(cards)
           .innerJoin(decks, eq(cards.deckId, decks.id))
-          .where(and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), sql`lower(${cards.word}) = lower(${word.word})`))
+          .where(and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), studiedDeck, sql`lower(${cards.word}) = lower(${word.word})`))
           .limit(1);
         if (have) return save({ deckId: have.deckId, deckTitle: have.deckTitle, deckLabel: have.kind === 'random' ? await randomDeckLabel(tx, userId, have.deckId) : have.deckTitle, count: await countIn(have.deckId), already: true });
 
+        // The word moves: a later plan deck that lists it, not started, loses that card (one word shorter, no refill).
+        // Only a card nobody reviewed: never stage 1 or more, never swiped.
+        const later = await tx
+          .select({ id: cards.id })
+          .from(cards)
+          .innerJoin(decks, eq(cards.deckId, decks.id))
+          .where(and(eq(decks.userId, userId), isNull(decks.removedAt), laterPlanDeck, isNull(cards.removedAt), eq(cards.stage, 0), isNull(cards.lastReviewedAt), eq(cards.known, false), sql`lower(${cards.word}) = lower(${word.word})`));
+        if (later.length) await tx.update(cards).set({ removedAt: new Date() }).where(inArray(cards.id, later.map((c) => c.id)));
         const target = pickRandomDeck(await randomDecksOf(tx, userId));
         const title = randomDeckTitle(target.number);
         let deckId = target.id;

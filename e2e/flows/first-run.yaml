@@ -40,7 +40,8 @@ tags:
 - assertVisible: "SWIPE TO CONTINUE"
 - assertNotVisible: ".* words? left"
 - assertVisible: "Decks"
-- assertVisible: "Profile"
+- assertVisible: "Kai"
+- assertNotVisible: "Profile"
 # A restart: still in the app, on the same round card (A5)
 - stopApp
 - launchApp

@@ -8,7 +8,7 @@ A local Expo module: Expo links it by itself because it lives in `apps/mobile/mo
 into the app.
 
 - `LockwordsWidgetModule.kt`: what the app can call: `setEntries(json)` hands over the plan, `shown()` and
-  `count()` are for checks.
+  `count()` are for checks. `ringerSilent()` says whether the phone is on silent or vibrate (the app's short sounds stay quiet then; `src/feel/silent.ts`).
 - `WidgetPlan.kt`: which entry shows at a given time (plain Kotlin, no Android).
 - `HardWordsWidget.kt`: draws the widget, opens `lockwords://review?first=<id>` on a tap, and wakes at the next slot.
 - `res/`: the two layouts (small, medium), colors for light and dark, Kai's poses (copies of

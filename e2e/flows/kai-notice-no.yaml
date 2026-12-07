@@ -1,6 +1,6 @@
 # Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2): Kai tells (step 1, "OK 👍"), 20 words
 # later asks; "No, keep them" → "OK, we keep going.", nothing changes, the dot goes away, the next round starts.
-# The step-2 message is opened from the Kai button in Decks. Needs the local stack with the stand-in AI. Dev build.
+# The step-2 message is opened from the line on top of the Kai tab (round 5). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -34,9 +34,11 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-# Step 2 from the Kai button in Decks (the second way in)
-- tapOn: "Decks"
-- tapOn: "Chat with Kai, .*"
+# Step 2 from the Kai tab (round 5: the second way in is the line on top of the tab)
+- runFlow: ../subflows/kai-tab.yaml
+- assertVisible:
+    id: "kai-notice-line"
+- tapOn: "Show message"
 - extendedWaitUntil:
     visible: ".*still .*easy.* for you.*Shall I.*"
     timeout: 30000
@@ -44,12 +46,10 @@ tags:
 - extendedWaitUntil:
     visible: ".*OK, we keep going.*"
     timeout: 30000
-- tapOn: "Close"
-- extendedWaitUntil:
-    visible: "Your next [0-9,]+ words"
-    timeout: 15000
+- tapOn: "Close|Back"
+- runFlow: ../subflows/kai-tab.yaml
 - assertNotVisible:
-    id: "kai-dot"
+    id: "kai-notice-line"
 - tapOn: "Review"
 - assertNotVisible: "Kai has a message for you"
 - stopRecording

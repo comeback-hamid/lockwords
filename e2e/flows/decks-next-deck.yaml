@@ -11,12 +11,14 @@ tags:
     clearKeychain: true
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
 - tapOn: "Words a day, 10"
 - tapOn: "15"
 - extendedWaitUntil:
     visible: "15 WORDS A DAY"
     timeout: 10000
+- tapOn: "Back"
 - tapOn: "Review"
 - extendedWaitUntil:
     visible:
