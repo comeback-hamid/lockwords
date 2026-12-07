@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import type { Memory, ProfileView } from '@/api/client';
 import ProfileScreen from '@/app/profile';
 import LoginScreen from '@/app/login';
-import WidgetHowToScreen from '@/app/widget-how-to';
 import { api } from '@/auth/boot';
 import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
@@ -304,22 +303,4 @@ describe('Log in (Figma P3)', () => {
   });
 });
 
-describe('Lock screen widget: how to set it up', () => {
-  test('the words of Review home\'s card, the phone picture and the three steps', async () => {
-    await render(<WidgetHowToScreen />);
-    // V2: the page says what the card on Review home says (Figma R1b), not the V1 line.
-    expect(screen.getByRole('header', { name: 'Put your hard words on your lock screen' })).toBeOnTheScreen();
-    expect(screen.getByText('It takes 1 minute.')).toBeOnTheScreen();
-    expect(screen.getByTestId('lock-widget')).toBeOnTheScreen();
-    expect(screen.getByText('Hold your lock screen, then tap Customize.')).toBeOnTheScreen();
-    expect(screen.getByText('Pick Lockwords and tap Done.')).toBeOnTheScreen();
-  });
-
-  test('"I set it up" closes the card on Review home and goes back', async () => {
-    mockApi.closeWidgetCard.mockResolvedValue(undefined);
-    await render(<WidgetHowToScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'I set it up' }));
-    expect(mockApi.closeWidgetCard).toHaveBeenCalledTimes(1);
-    expect(mockRouter.back).toHaveBeenCalled();
-  });
-});
+// The widget how-to page itself (videos, picture in picture, green boxes) is tested in widget-how-to.test.tsx.
