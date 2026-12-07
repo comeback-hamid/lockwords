@@ -1292,6 +1292,25 @@
           "choice"
         ]
       },
+      "WidgetAdded": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lock",
+                "home"
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "kinds"
+        ]
+      },
       "Transcript": {
         "type": "object",
         "properties": {
@@ -4825,7 +4844,51 @@
         ],
         "responses": {
           "204": {
-            "description": "The widget setup card on Review home stays closed"
+            "description": "The widget setup card on Review home closes: for 2 days the first time, for good the second time"
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/widget/added": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WidgetAdded"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved: the widget setup card on Review home stays closed"
+          },
+          "400": {
+            "description": "kinds must list lock or home",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
           },
           "401": {
             "description": "No valid login token",
