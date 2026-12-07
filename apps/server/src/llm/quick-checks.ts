@@ -65,10 +65,10 @@ For each item, in the same order:
 const CHECKS_SCHEMA = obj({ checks: list(obj({ word: str, gap_sentence: str, gap_answer: str, gap_wrong: str, meaning_wrong: list(str) })) });
 const Answer = z.object({ checks: z.array(z.record(z.string(), z.unknown())) });
 
-export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch): QuickCheckMaker {
+export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): QuickCheckMaker {
   return {
     async checks(learner, words, optionsIn) {
-      const raw = await askJson({ apiKey, fetchFn, model: FAST_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
+      const raw = await askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
       return Answer.parse(raw).checks as RawCheck[];
     },
   };
