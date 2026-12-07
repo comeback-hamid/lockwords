@@ -253,7 +253,7 @@ test('what Kai is told: profile, notes, word facts with at most 10 words, and on
   expect(c.words).toMatchObject({ total: 30, reviewedLastDay: 12, dueNow: 5 });
   expect(c.words.sample.length).toBeLessThanOrEqual(10);
   expect(c.history).toHaveLength(20);
-  expect(c.history.at(-1)).toEqual({ from: 'kai', text: 'msg 59' });
+  expect(c.history.at(-1)).toMatchObject({ from: 'kai', text: 'msg 59' }); // plus its day (2026-12-07: Kai sees a new day)
 });
 
 test('Kai is told language names, also when the profile keeps codes', async () => {

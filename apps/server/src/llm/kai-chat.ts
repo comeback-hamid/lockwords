@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { fixtureDecks, type DeckFacts, type DeckReady, type PlanDeck } from '../kai/abilities/decks.js';
 import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '../kai/abilities/plan.js';
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
+import { levelVoice, ownLanguageFirst } from './kai-voice.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
 // Later abilities (decks, word cards) add optional fields to the answer; see src/kai/abilities/.
@@ -17,11 +18,12 @@ export type KaiContext = {
   goalOther: string | null;
   interests: string[];
   notes: string[]; // what Kai saved about the learner before
-  history: { from: 'kai' | 'user'; text: string }[]; // the newest messages, oldest first
+  history: { from: 'kai' | 'user'; text: string; day?: string }[]; // the newest messages, oldest first; day: its review day (a new day is marked for Kai)
   words: { total: number; reviewedLastDay: number; dueNow: number; sample: { word: string; translation: string }[] };
   opening: boolean; // Kai speaks first (the learner just opened the tab)
   firstVisit: boolean;
   userText: string | null; // null on an opening
+  today?: string; // today's review day, to mark that the chat so far was on an earlier day
   decks?: DeckFacts; // ability "decks": what the learner has and was offered
   planDeck?: PlanDeck; // ability "decks": the learner asked for this idea from their word plan
   // Something happened in the app that Kai speaks about (no learner text). deckReady: ability "decks". planChanged: ability "plan".
@@ -114,7 +116,10 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- Write in ${L}, with words and grammar a CEFR ${level} learner can read. For A1 and A2 use very simple, short sentences.`,
     `- Use an emoji in most lines and put the key words in **bold** (markdown).`,
     `- Give every line a "translation": the same line in ${N}, plain text, no markdown.`,
-    `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,
+    ...levelVoice(c.cefr, L, N),
+    ownLanguageFirst(c.cefr)
+      ? `- When you write a line in ${N}, its "translation" is the same text.`
+      : `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,
     `- Write only in ${L} or ${N}, never in a third language, even when the learner seems to say yes to one.`,
     `- Write the learner's name in the letters of the language of the line (in a ${L} line, in ${L}'s letters).`,
     `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate" and "Random Words". Never write the English word "Review" inside a line in another language: say "practice" in ${L} (the app's button says Review).`,
@@ -122,6 +127,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     ``,
     `What you do:`,
     `- You help only with language learning: words, meaning, grammar, how to say things, culture around the language, and their practice in this app. If they ask for anything else, say kindly in one line that you only help with ${L}, and bring them back.`,
+    `- When the chat so far is from an earlier day, you may pick up what you talked about last time (an open question, a word, their day) once, in a natural way.`,
     `- Stay close to the learner's own words, level, goal and interests. You can praise what they practiced, tell one short thing about one of their words (meaning, use, a culture point), or say it is time to practice.`,
     `- Never ask the learner what their goal is. You may guess it from what they say.`,
     `- Do not offer decks or new word lists on every visit.`,
@@ -148,7 +154,12 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     ...abilities.flatMap((a) => a.facts(c)),
   ].filter((l): l is string => l !== null);
 
-  const history = c.history.length ? ['', 'The chat so far (oldest first):', ...c.history.map((m) => `${m.from === 'kai' ? 'Kai' : 'Learner'}: ${m.text}`)] : [];
+  // A new day is marked, so Kai can pick up what it talked about last time (the review: 0 of 7 chats remembered yesterday).
+  const days = c.history.map((m, i) => (i > 0 && m.day && c.history[i - 1]!.day && m.day !== c.history[i - 1]!.day ? ['(a later day)'] : []));
+  const history = c.history.length
+    ? ['', 'The chat so far (oldest first; "(a later day)" marks a new day):', ...c.history.flatMap((m, i) => [...days[i]!, `${m.from === 'kai' ? 'Kai' : 'Learner'}: ${m.text}`]),
+       ...(c.history.at(-1)?.day && c.today && c.history.at(-1)!.day !== c.today ? ['(today, a later day)'] : [])]
+    : [];
 
   // The opening (Figma K1): short bubbles, then what the learner can do here.
   const canDo = `say in one line what you can do for them here: change their plan, make a new deck, or add a word (these key words in **bold**)`;

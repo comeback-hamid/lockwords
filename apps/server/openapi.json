@@ -1945,7 +1945,13 @@
                   "quiz",
                   "praise",
                   "sentence",
-                  "new_word"
+                  "new_word",
+                  "about_day",
+                  "which_right",
+                  "culture",
+                  "fill_gap",
+                  "yesterday",
+                  "streak"
                 ]
               }
             },
@@ -3168,7 +3174,13 @@
                   "quiz",
                   "praise",
                   "sentence",
-                  "new_word"
+                  "new_word",
+                  "about_day",
+                  "which_right",
+                  "culture",
+                  "fill_gap",
+                  "yesterday",
+                  "streak"
                 ]
               },
               "day": {

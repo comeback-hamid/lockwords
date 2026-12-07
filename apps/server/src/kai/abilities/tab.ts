@@ -35,7 +35,14 @@ export const tabAbility = {
       lines.push(`Your newest line was today's opener (${o.kind.replace('_', ' ')}${o.word ? `, about "${o.word}"` : ''}). The learner now answers it.`);
       if (o.kind === 'quiz' && o.answer && o.tapped === false) lines.push(`It was a quiz: the right meaning is "${o.answer}". The learner did not tap a meaning, they wrote something else: never say they were right. Answer what they wrote, then give the right meaning kindly.`);
       else if (o.kind === 'quiz' && o.answer) lines.push(`It was a quiz: the right meaning is "${o.answer}". Say kindly if they were right; if not, give the right meaning.`);
-      if (o.kind === 'new_word') lines.push(`You asked if they heard a new word today. If they name one, give a word card for it.`);
+      if (o.kind === 'new_word') lines.push(`You asked if they heard a new word today. If they name one, give a word card for it. If they ask for a word for their job, give a word card with a useful word for their job.`);
+      const games: Record<string, string> = { which_right: 'a "Which is right?" game: the right sentence is', fill_gap: 'a gap to fill: the right word is' };
+      if (games[o.kind] && o.answer) {
+        if (o.tapped === false) lines.push(`It was ${games[o.kind]} "${o.answer}". The learner did not tap an answer, they wrote something else: never say they were right. Answer what they wrote, then give the right answer kindly.`);
+        else lines.push(`It was ${games[o.kind]} "${o.answer}". Say kindly if they were right; if not, give the right one and say why in a few words.`);
+      }
+      if (o.kind === 'yesterday') lines.push(`It picked up your last talk. Go on with it naturally.`);
+      if (o.kind === 'streak') lines.push(`It celebrated their streak. If they want to keep going, offer to practice.`);
     }
     if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);
     if (c.tab?.asked === 'make_deck') lines.push(`The learner tapped "Make your own deck" and you asked what it should be about. Offer 1 deck idea about what they say.`);

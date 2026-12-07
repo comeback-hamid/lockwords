@@ -32,3 +32,4 @@ apps/mobile/modules/*/android/build/
 
 # Local output of scripts (content eval cache and reports)
 apps/server/tmp/
+apps/server/scripts/kai-eval/out/

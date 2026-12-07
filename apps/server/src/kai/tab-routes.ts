@@ -7,13 +7,14 @@ import { UnauthorizedSchema } from '../routes/me.js';
 import type { KaiStore } from './chat.js';
 import type { KaiNotices } from './notice.js';
 import type { KaiTab } from './tab.js';
+import { ALL_OPENER_KINDS } from './tab-store.js';
 
 // Round 5, the Kai tab (docs/v2/round-5.md A, docs/v2/contract.md 13a, 13d, 13e): today's opener, the tab's dot, and
 // the one event the app sends. Turns in the tab are POST /v1/kai/chat/turns with `tab: true` (src/routes/kai-chat.ts).
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const unauthorized = { 401: json(UnauthorizedSchema, 'No valid login token') };
 const security = [{ bearer: [] }];
-const Kind = z.enum(['fun_fact', 'quiz', 'praise', 'sentence', 'new_word']);
+const Kind = z.enum(ALL_OPENER_KINDS);
 
 const OpenerSchema = z
   .object({

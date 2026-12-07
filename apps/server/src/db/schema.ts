@@ -214,6 +214,8 @@ export const kaiMessages = pgTable(
     // for a sentence with this card's word; the next typed text is judged.
     openerId: uuid('opener_id'),
     sentenceCardId: uuid('sentence_card_id'),
+    // A quiz Kai made in the chat ("Quiz me"): the card whose meaning is the right button. The tap is answered by the server.
+    quizCardId: uuid('quiz_card_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('kai_messages_user_time').on(t.userId, t.createdAt)],
