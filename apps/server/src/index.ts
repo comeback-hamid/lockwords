@@ -31,7 +31,7 @@ import { devV1LearnerRoutes } from './routes/dev-v1-learner.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
 import { createQueuedVoiceJobs } from './voice/jobs.js';
-import { openaiSpeechMaker, SPEECH_MODEL } from './voice/speech.js';
+import { ELEVENLABS_MODEL, elevenLabsSpeechMaker, openaiSpeechMaker, SPEECH_MODEL, speechFor } from './voice/speech.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
@@ -87,7 +87,13 @@ boss.on('error', (e) => {
 await boss.start();
 // Word sounds: made by the audio model in a queue of their own. No key = no sounds (the app uses the phone's voice).
 const voices = createVoiceStore(db);
-const voiceJobs = env.OPENAI_API_KEY ? await createQueuedVoiceJobs(boss, { voices, speech: watch('word_sound', env.OPENAI_SPEECH_MODEL ?? SPEECH_MODEL, openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL)) }) : undefined;
+// ElevenLabs says the languages in ELEVENLABS_LANGUAGES when its key is set (src/voice/speech.ts, `speechFor`).
+const speech = speechFor({
+  ...(env.OPENAI_API_KEY ? { openai: watch('word_sound', env.OPENAI_SPEECH_MODEL ?? SPEECH_MODEL, openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL)) } : {}),
+  ...(env.ELEVENLABS_API_KEY ? { elevenlabs: watch('word_sound', env.ELEVENLABS_MODEL ?? ELEVENLABS_MODEL, elevenLabsSpeechMaker(env.ELEVENLABS_API_KEY, fetch, { ...(env.ELEVENLABS_VOICE_ID ? { voiceId: env.ELEVENLABS_VOICE_ID } : {}), ...(env.ELEVENLABS_MODEL ? { model: env.ELEVENLABS_MODEL } : {}) })) } : {}),
+  elevenLanguages: env.ELEVENLABS_LANGUAGES,
+});
+const voiceJobs = speech ? await createQueuedVoiceJobs(boss, { voices, speech }) : undefined;
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);

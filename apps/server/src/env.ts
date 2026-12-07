@@ -14,6 +14,16 @@ const schema = z.object({
   OPENAI_IMAGE_MODEL: z.string().min(1).optional(),
   // Optional: another audio model for word sounds (default in src/voice/speech.ts). The key is OPENAI_API_KEY.
   OPENAI_SPEECH_MODEL: z.string().min(1).optional(),
+  // Optional (2026-12-07): word sounds of some languages from ElevenLabs (src/voice/speech.ts). Off without the key.
+  ELEVENLABS_API_KEY: z.string().min(1).optional(),
+  ELEVENLABS_VOICE_ID: z.string().min(1).optional(),
+  ELEVENLABS_MODEL: z.string().min(1).optional(),
+  // The learned languages ElevenLabs says, comma separated, as the profile keeps them ("ar,fa"). Default: Arabic.
+  ELEVENLABS_LANGUAGES: z
+    .string()
+    .default('ar')
+    .transform((list) => list.split(',').map((l) => l.trim().toLowerCase()).filter(Boolean))
+    .transform((list) => (list.length ? list : ['ar'])), // empty = the default
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.
