@@ -261,6 +261,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       const { response } = await client.POST('/v1/widget-card/close');
       if (!response.ok) throw new Error('request failed');
     },
+    // A Lockwords widget is on the phone (lock screen, home screen). The widget card on Review home then stays closed.
+    async widgetAdded(kinds: ('lock' | 'home')[]): Promise<void> {
+      const { response } = await client.POST('/v1/widget/added', { body: { kinds } });
+      if (!response.ok) throw new Error('request failed');
+    },
     // The hard words for the widget, one per 30-minute slot. The server decides the words, the order and the looks.
     async fetchWidgetPlan(): Promise<WidgetPlan> {
       return unwrap(await client.GET('/v1/widget/plan'));

@@ -20,6 +20,7 @@ import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keep
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { colors, layout, radius, space, type } from "@/theme/theme";
 import { widgetTexts } from "@/widgets/how-to";
+import { getInstalled } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
@@ -68,10 +69,12 @@ async function reopenKept(): Promise<boolean> {
 
 // The widget setup card shows between rounds when the server says the widget is not set up and it was not shown
 // today. Asking marks today.
-async function widgetCardDue(): Promise<boolean> {
+export async function widgetCardDue(): Promise<boolean> {
   try {
     const home = await api.fetchReviewHome();
     if (!home.widgetCardOpen) return false;
+    const found = getInstalled(); // a widget found on the phone: no card, before the server knows
+    if (found?.lock || found?.home) return false;
     const day = reviewDayOf(new Date());
     if ((await KeyStore.getItemAsync(WIDGET_CARD_DAY)) === day) return false;
     await KeyStore.setItemAsync(WIDGET_CARD_DAY, day);

@@ -1,6 +1,9 @@
 {
-  "platforms": ["android"],
+  "platforms": ["android", "apple"],
   "android": {
     "modules": ["com.dailydoses.lockwords.widget.LockwordsWidgetModule"]
+  },
+  "apple": {
+    "modules": ["LockwordsWidgetInfoModule"]
   }
 }

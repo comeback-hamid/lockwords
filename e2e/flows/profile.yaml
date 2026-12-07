@@ -55,7 +55,7 @@ tags:
 # The widget how-to page
 - tapOn: "Lock screen widget, How to set it up"
 - extendedWaitUntil:
-    visible: "I set it up"
+    visible: "Set up lock screen widget"
     timeout: 10000
 - tapOn: "Back"
 # Guest only for now (docs/product.md 8): no "Save your progress" row, so nothing opens the log in page. Delete account is there.

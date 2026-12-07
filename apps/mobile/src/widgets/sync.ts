@@ -5,6 +5,7 @@ import { api } from '@/auth/boot';
 import { getMe } from '@/auth/me-store';
 
 import * as kaiPictures from './kai-files';
+import { checkWidgets } from './installed';
 import widget from './lockwords-widget';
 import { savePictures } from './pictures';
 import { toTimeline, type KaiFiles } from './timeline';
@@ -56,10 +57,14 @@ export function useWidgetUrl() {
 }
 
 // Called once from the root layout, after the session is there.
+// It also asks iOS which widgets are on the phone (src/widgets/installed.ts).
 export function startWidgetSync(): () => void {
   void syncWidget();
+  void checkWidgets();
   const sub = AppState.addEventListener('change', (state) => {
-    if (state === 'active') void syncWidget();
+    if (state !== 'active') return;
+    void syncWidget();
+    void checkWidgets();
   });
   return () => sub.remove();
 }

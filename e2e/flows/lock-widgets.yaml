@@ -1,6 +1,6 @@
 # The app side of the lock screen widget (docs/product.md 7.4): the widget card on the empty stack after a round card
 # (round 4, A6) opens the how-to page
-# with the widget's look (a sample word), the three steps and "I set it up" (the card goes away); the address a widget tap opens starts Review on that word, as a
+# (widget-guide-page.yaml checks that page); a widget found on the phone makes the card go away; the address a widget tap opens starts Review on that word, as a
 # look card (not due today: flip and Next, no swipe; the round first answers it, since round 5 brings it back). Needs the local stack. Dev build (the address shows in dev builds).
 appId: com.dailydoses.lockwords
 tags:
@@ -26,15 +26,18 @@ tags:
     id: "dev-widget-url"
 - tapOn: "Set up the widget"
 - extendedWaitUntil:
-    visible: "I set it up"
+    visible: "Set up lock screen widget"
     timeout: 15000
-- assertVisible:
-    id: "lock-widget"
-- assertVisible: "Look 1 of 5"
-- assertVisible: "Hold your lock screen, then tap Customize."
-- assertVisible: "Pick Lockwords and tap Done."
-# "I set it up": the card goes away and the next round starts
-- tapOn: "I set it up"
+# The page itself is checked in widget-guide-page.yaml. Here: a lock screen widget is found (faked: Maestro cannot add a
+# real one), so the card goes away and the next round starts.
+- openLink: lockwords://dev-widgets?set=lock
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Lock screen widget is set up"
+    timeout: 15000
+- tapOn: "Back"
 - extendedWaitUntil:
     visible: "QUICK CHECK|TAP TO FLIP"
     timeout: 20000
@@ -68,3 +71,8 @@ tags:
     visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
     timeout: 15000
 - stopRecording
+# Back to iOS's real answer for the next flows
+- openLink: lockwords://dev-widgets?set=real
+- tapOn:
+    text: "Open"
+    optional: true
