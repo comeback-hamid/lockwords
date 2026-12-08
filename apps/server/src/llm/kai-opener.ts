@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { askJson, list, obj, str, type Fetch } from '../plan/model.js';
+import { nameRule } from './name.js';
 
 // AI task: Kai's daily opener in the Kai tab (docs/v2/round-5.md A3, docs/v2/contract.md 13a). One fast call a day per
 // learner, made when the tab is first opened that day. The server picks the kind and the word and counts the numbers;
@@ -43,7 +44,7 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
     `Never invent numbers. Use the learner's name at most once, written in ${i.learningLanguage}'s letters in a ${i.learningLanguage} line. Use digits 0 to 9 for numbers.`,
     `Answer with JSON only: {"lines": [{"text": string, "translation": string}], "choices": [{"text": string, "translation": string}]}`,
   ].join('\n');
-  return { system, prompt: `${i.name ? `The learner's name: ${i.name}.\n` : ''}${ASK[i.kind](i)}` };
+  return { system, prompt: `${i.name ? `${nameRule(i.name)}\n` : ''}${ASK[i.kind](i)}` };
 }
 
 const SCHEMA = obj({ lines: list(obj({ text: str, translation: str })), choices: list(obj({ text: str, translation: str })) });

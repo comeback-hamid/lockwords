@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { fixtureDecks, type DeckFacts, type DeckReady, type PlanDeck } from '../kai/abilities/decks.js';
 import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '../kai/abilities/plan.js';
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
+import { nameRule } from './name.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
 // Later abilities (decks, word cards) add optional fields to the answer; see src/kai/abilities/.
@@ -140,6 +141,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
   ].join('\n');
 
   const who = [
+    nameRule(c.name) || null,
     `Learner: ${c.name ?? '(name not known)'}. Goal: ${c.goal}${c.goalOther ? ` (${c.goalOther})` : ''}. Interests: ${c.interests.join(', ') || 'none saved'}.`,
     c.knownWords === null ? null : `They know about ${c.knownWords} ${L} words.`,
     `Your notes about them: ${c.notes.length ? c.notes.map((n) => `\n- ${n}`).join('') : 'none yet.'}`,

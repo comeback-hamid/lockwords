@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { languageName } from '../llm/make-deck.js';
+import { nameRule } from '../llm/name.js';
 import type { Learner } from '../plan/learner.js';
 import { levelCode } from '../plan/template.js';
 
@@ -103,7 +104,7 @@ export function onboardingPrompt(input: OnboardingInput): { system: string; prom
   return {
     system: ONBOARDING_SYSTEM,
     prompt: `What we know:
-- Name: ${l.name?.trim() || 'not given'}.
+- Name: ${l.name?.trim() || 'not given'}.${l.name?.trim() ? ` ${nameRule(l.name)}` : ''}
 - They learn ${language}. Their own language is ${native}.
 - Why they learn: ${goal}.
 - Their level (for your wording and your options only, never say it): ${levelCode(l).toUpperCase()}.
