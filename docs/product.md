@@ -125,7 +125,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - Kai sits **on top in a header**, animated, with the translation switch. **No Kai icon beside messages** (like Telegram).
 - **At most 3 tap answers**, right-aligned above the text box, in **their own color** (not Kai's bubble color). The learner can always type their own.
 - **A new Kai message comes with a sound and a gentle vibration** (the Profile switch turns them off).
-- **Kai's conversation must be engaging, natural and smooth.** How exactly: (open), more work needed.
+- **Kai's conversation must be engaging, natural and smooth.** Batch 0 did a first step (see "Kai chat, V3 batch 0" in 7.2, the Kai tab): react first, one question, no lists, no hello mid-talk. More: (open).
 - **The Kai tab opens with no typing dots.** Kai's opener is made before the tab opens (preloaded), so the learner sees it at once.
 
 **Review screen layout** (all review pages, practice included, light and dark)
@@ -155,7 +155,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Too easy and too hard**
 - **"All words are hard"**: Kai asks if it should make them easier, the same way as for "too easy".
 - **"Too easy" after round 1:** a friendlier message. Kai is watching and will adjust **the next 10 cards** (never "10 words" or "20 words"). The learner's answer is casual: "Cool, I'll keep swiping", not just "OK".
-- **The plan is not changed.** Only the cards get easier or harder. Content is **a bit easier** in general. (How this fits Kai's two-step notice in 7.2: the next 10 cards change, not the decks; the exact rule is (open) until it is specced.)
+- **The plan is not changed.** Only the cards get easier or harder. Content is **a bit easier** in general. (Batch 0, built: see "Kai notices the level" in 7.2. The numbers there, one round of 10 new words with 4 Too easy or 5 Hard, are the build's pick for Hamid to confirm. Which cards come easier or harder is the card picker's rule.)
 
 **Decks tab** (copy and behavior from this file; the V3 picture shows the look)
 - **Top band:** title **"Your plan"**, and the goal line big and in a nice font at the end of the text ("Ready for your interview on January 20"). "Your next 1,000 words" goes. Nothing takes 2 lines. Under the progress bar: the plants with their counts and the legend (New · Learning · Mastered).
