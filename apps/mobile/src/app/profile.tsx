@@ -23,7 +23,7 @@ import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 import { widgetTexts } from '@/widgets/how-to';
 
-const WORDS_A_DAY = [5, 10, 15] as const;
+const WORDS_A_DAY = [5, 10, 15, 20] as const;
 const CARD_PAD = space[16] + 1;
 type Open = 'words' | 'appLanguage' | null;
 
