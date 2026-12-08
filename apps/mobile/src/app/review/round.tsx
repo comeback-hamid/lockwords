@@ -426,7 +426,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           ),
         )}
         {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
-        {atEnd && end ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
+        {atEnd && end ? <RoundCard end={end} onGoOn={() => onGoOn?.()} onDone={inTab ? () => router.replace('/(tabs)/decks') : undefined} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}

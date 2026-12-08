@@ -232,6 +232,18 @@ describe('O3 Level', () => {
     expect(getAnswers().level).toBe('some_basics');
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/word-test?page=A');
   });
+
+  // UX review 2026-12-07, #2: the app switched to Spanish after "Intermediate" with no word about it.
+  test('a level that changes the app language says so under the levels, before Continue', async () => {
+    setAnswers({ speaks: { code: 'en', name: 'English' } });
+    await render(<LevelScreen />);
+    const note = 'From the next page on, the app is in Spanish, to help you learn. You can change this any time in Profile → App language.';
+    expect(screen.queryByText(note)).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Brand new' })); // the app stays in English
+    expect(screen.queryByText(note)).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Intermediate' }));
+    expect(screen.getByText(note)).toBeOnTheScreen();
+  });
 });
 
 // O4–O7 (word test and estimate) are tested in word-test-screens.test.tsx (vocab engine, 2026-11-17).

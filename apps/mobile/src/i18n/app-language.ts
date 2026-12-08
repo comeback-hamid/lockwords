@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { useAnswers } from '@/onboarding/store';
 import * as KeyStore from '@/platform/key-store';
+import { phoneLanguage } from '@/platform/phone-language';
 
 import { getLanguage, hasLanguage, setLanguage } from './index';
 import languages from './languages.json';
@@ -10,7 +11,8 @@ import languages from './languages.json';
 // - the profile's choice (Profile → App language) wins: 'native' = their own language, 'target' = the one they learn;
 // - no choice: their own language for Brand new and Beginner (A0, A1), the learned language for everyone else;
 // - a language we have no file for is shown in English;
-// - English until the own language and the level are both known (the first onboarding pages).
+// - before the level is known (the first onboarding pages): the own language once it is picked, else the phone's
+//   language, else English (UX review 2026-12-07, #1: a Persian beginner saw six English pages first).
 
 const KEY = 'lockwords.appLanguage'; // listed in SECURE_KEYS, so a fresh install clears it
 const OWN_KEY = 'lockwords.appLanguageOwn'; // '1' = the app is in the learner's own language (also in SECURE_KEYS)
@@ -36,8 +38,13 @@ export function ownName(value: string | null | undefined, fallback: string): str
 
 export const whichAppLanguage = (p: Pick<Learner, 'level' | 'appLanguage'>): 'native' | 'target' => p.appLanguage ?? (BEGINNER.includes(p.level ?? '') ? 'native' : 'target');
 
+const withFile = (value: string | null | undefined) => {
+  const code = languageCode(value);
+  return code !== null && hasLanguage(code) ? code : null;
+};
+
 export function appLanguageFor(p: Learner): string {
-  if (!p.nativeLanguage || !p.level) return 'en';
+  if (!p.nativeLanguage || !p.level) return withFile(p.nativeLanguage) ?? withFile(phoneLanguage()) ?? 'en';
   const code = languageCode(whichAppLanguage(p) === 'native' ? p.nativeLanguage : p.learningLanguage);
   return code !== null && hasLanguage(code) ? code : 'en';
 }
@@ -66,7 +73,7 @@ export const shownTitle = (deck: { title: string; titleTranslation?: string | nu
 export async function loadAppLanguage() {
   const [code, isOwn] = await Promise.all([KeyStore.getItemAsync(KEY).catch(() => null), KeyStore.getItemAsync(OWN_KEY).catch(() => null)]);
   own = isOwn === '1';
-  setLanguage(code && hasLanguage(code) ? code : 'en');
+  setLanguage(code && hasLanguage(code) ? code : appLanguageFor({})); // nothing kept: a fresh install, the phone's language
 }
 
 // At app start, after sign-in: the profile is the truth (it may have been changed on another phone, or this is a
@@ -75,14 +82,14 @@ export async function syncAppLanguage(fetchProfile: () => Promise<Learner>) {
   await fetchProfile().then(applyAppLanguage, () => {});
 }
 
-// Onboarding: the answers are only in memory until the profile is saved. As soon as the learner's own language and
-// level are both picked, the app switches. No answers (onboarding is over, or not started) changes nothing.
+// Onboarding: the answers are only in memory until the profile is saved. The app switches to the learner's own language
+// as soon as it is picked, and follows the level once that is picked. No answers (onboarding is over, or not started)
+// changes nothing.
 export function useOnboardingLanguage() {
   const { speaks, learning, level } = useAnswers();
   const native = speaks ? (speaks.code ?? speaks.name) : null;
   const target = learning ? (learning.code ?? learning.name) : null;
   useEffect(() => {
-    if (native && level) applyAppLanguage({ nativeLanguage: native, learningLanguage: target, level });
-    else if (native || target) applyAppLanguage({}); // back on the first pages: English again
+    if (native || target) applyAppLanguage({ nativeLanguage: native, learningLanguage: target, level });
   }, [native, target, level]);
 }

@@ -25,7 +25,8 @@ type Card = Deck['cards'][number];
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
 // The level square of a word that was never reviewed is gray; it is green from the first review.
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
-// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit.
+// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. One line
+// under the name says so.
 export default function DeckScreen() {
   const t = useT();
   const router = useRouter();
@@ -84,6 +85,8 @@ export default function DeckScreen() {
               </LangText>
               <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
               <LevelChain start oneLine colorOf={squareColor} stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
+              {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
+              {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
             {problem ? (
               <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>

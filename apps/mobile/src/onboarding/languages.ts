@@ -1,3 +1,8 @@
+import { languageCode } from '@/i18n/app-language';
+import { phoneLanguage } from '@/platform/phone-language';
+
+import type { LanguageChoice } from './store';
+
 // The 13 languages on O1 and O1c (they have engine word files). The server has the same list.
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -14,3 +19,11 @@ export const LANGUAGES = [
   { code: 'zh', name: 'Chinese' },
   { code: 'ko', name: 'Korean' },
 ];
+
+// "What language do you speak?" starts with the phone's language picked (UX review 2026-12-07, #1), when it is one of
+// the listed languages and not the one being learned.
+export function phoneChoice(learning: LanguageChoice | null): LanguageChoice | null {
+  const code = languageCode(phoneLanguage());
+  const listed = LANGUAGES.find((l) => l.code === code);
+  return listed && listed.code !== learning?.code ? { ...listed } : null;
+}

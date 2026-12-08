@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 
 import { useT } from '@/i18n';
 import { stepFor } from '@/onboarding/flow';
+import { phoneChoice } from '@/onboarding/languages';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers, type LanguageChoice } from '@/onboarding/store';
 import { warmKaiScript } from '@/onboarding/warm-script';
@@ -19,7 +20,7 @@ export default function SpeaksScreen() {
       title={t('onboarding.speaks.title')}
       step={stepFor('speaks')}
       back
-      initial={getAnswers().speaks}
+      initial={getAnswers().speaks ?? phoneChoice(learning)}
       blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: learning.name }) : null)}
       onContinue={(speaks) => {
         setAnswers({ speaks });
