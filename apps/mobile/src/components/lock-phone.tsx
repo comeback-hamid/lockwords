@@ -2,8 +2,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
+import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
-import { colors, levelColors, lift, radius, space, type } from '@/theme/theme';
+import { colors, lift, radius, space, type } from '@/theme/theme';
 
 // A drawn phone top with a lock-screen word card (O2 Welcome, O14 Hard words).
 export function LockPhone({ word, translation, highlight = false, height = 270 }: { word: string; translation: string; highlight?: boolean; height?: number }) {
@@ -14,19 +15,17 @@ export function LockPhone({ word, translation, highlight = false, height = 270 }
         <View style={styles.island} />
         <Text style={[type.callout, styles.date]}>{t('lockPhone.date')}</Text>
         <Text style={[type.lockClock, styles.ink]}>9:41</Text>
-        {/* The lock screen widget as it looks on a phone (Figma "Widgets", v1): word, meaning, five squares for the looks. */}
+        {/* The lock screen widget as it looks on a phone (Figma W1, V3): the word with its plant stage next to it, then the meaning. No squares. */}
         <View testID="lock-widget" style={[styles.card, highlight && styles.cardOn]}>
-          <LangText style={[type.headline, styles.ink]} numberOfLines={1} adjustsFontSizeToFit>
-            {word}
-          </LangText>
+          <View style={styles.wordRow}>
+            <LangText style={[type.headline, styles.ink, styles.word]} numberOfLines={1} adjustsFontSizeToFit>
+              {word}
+            </LangText>
+            <PlantStage stage={1} size={20} testID="lock-plant" />
+          </View>
           <LangText style={[type.callout, styles.muted]} numberOfLines={1}>
             {translation}
           </LangText>
-          <View accessible accessibilityLabel={t('lockPhone.look')} style={styles.looks}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <View key={n} style={[styles.look, n === 1 && styles.lookOn]} />
-            ))}
-          </View>
         </View>
       </View>
       <View style={styles.ground} />
@@ -42,8 +41,7 @@ const styles = StyleSheet.create({
   date: { color: colors.text2 },
   card: { alignSelf: 'stretch', marginHorizontal: space[16], marginTop: space[12], padding: space[12], gap: space[4], borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.08 },
   cardOn: { borderWidth: 2, borderColor: colors.button },
-  looks: { flexDirection: 'row', gap: space[4], marginTop: space[4] },
-  look: { width: 10, height: 10, borderRadius: 3, backgroundColor: colors.chip },
-  lookOn: { backgroundColor: levelColors[1] },
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  word: { flexShrink: 1 },
   ground: { height: 1, backgroundColor: colors.line },
 });
