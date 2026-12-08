@@ -3,7 +3,7 @@
 One epic = a few OpenSpec changes. One change = one branch = one PR (about a day; more than ~10 tasks → split).
 Status: ⬜ not started · 🟨 in progress · ✅ done. Order follows the dev guide, section 12.
 
-**Last updated: 2026-12-07 (`fix/v2-ux-quick-fixes`, into `v2`: the 5 quick fixes of the UX review `docs/v2/ux-review-2026-12-07.md`, Hamid: "Build all 5". The night QA fixes #193 to #197 still wait for Hamid's yes. `v2` is not merged into `main`; also merged meanwhile: #203 and #201, Kai's new behaviour).**
+**Last updated: 2026-12-07 (`fix/v2-ux-quick-fixes`, into `v2`: the 5 quick fixes of the UX review `docs/v2/ux-review-2026-12-07.md`, Hamid: "Build all 5". The night QA fixes (#193 to #197) are merged. `v2` is not merged into `main`; also merged meanwhile: #203 and #201, Kai's new behaviour).**
 **v1 target launch: 2026-11-23** (App Store submission + web app). **v1 tabs: New words · Review · Progress.** No Speak in v1 (decided 2026-11-16).
 
 ## V2: a plan for your next 1,000 words (branch `v2`)
