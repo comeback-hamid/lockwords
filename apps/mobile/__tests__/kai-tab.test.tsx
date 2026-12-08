@@ -8,7 +8,7 @@ import ProfileScreen from '@/app/profile';
 import { api } from '@/auth/boot';
 import { DeckRow } from '@/decks/plan-view';
 import { clearKaiNotice } from '@/review/kai-notice';
-import { colors } from '@/theme/theme';
+import { decksLook } from '@/theme/theme';
 
 // Round 5, part A (Figma KT1, TB): the Kai tab. Decks · Review · Kai; Profile is a round button on the Kai tab.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
@@ -147,14 +147,17 @@ describe('Profile (opened from the Kai tab)', () => {
   });
 });
 
-describe('the deck picture frame (part E, Figma D1)', () => {
+// V3 batch 4 (Hamid's yes, 2026-12-08): in a deck row (Figma "Deck row") the picture is a plain 60 point square with
+// round corners, no frame line. The thin frame stays for the deck page and a deck made in the chat.
+describe('the deck picture (part E, Figma D1)', () => {
   const deck: PlanDeck = { id: 'a', position: 0, title: 'Your job interview', titleTranslation: null, kind: 'plan', wordCount: 20, state: 'ready', pictureUrl: 'https://x/p.png', stages: [], started: false };
-  test('each deck picture sits in a round-cornered frame with the line color', async () => {
+  test('each deck picture in a row is a round-cornered 60 point square with no frame line', async () => {
     await render(<DeckRow deck={deck} onPress={() => {}} />);
     const frame = screen.getByTestId('deck-picture-frame');
     const style = [frame.props.style].flat(3).reduce((all, s) => ({ ...all, ...s }), {});
-    expect(style.borderColor).toBe(colors.line);
-    expect(style.borderWidth).toBe(1);
-    expect(style.borderRadius).toBeGreaterThan(0);
+    expect(style.width).toBe(decksLook.rowPicture);
+    expect(style.borderRadius).toBe(decksLook.rowPictureRadius);
+    expect(style.borderWidth).toBeUndefined();
+    expect(screen.getByTestId('deck-picture').props.source).toEqual([{ uri: 'https://x/p.png' }]);
   });
 });

@@ -13,6 +13,4 @@ export const roundFrame = {
   cardTop: space[12],
   cardBottom: space[24],
   actions: layout.minTapTarget,
-  // V2 only: the old room above the deck page's card. Only an old test reads it; it goes when that test is rewritten (batch 4).
-  bar: space[32],
 } as const;
