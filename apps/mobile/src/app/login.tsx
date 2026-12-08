@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT, type TextKey } from '@/i18n';
-import { colors, layout, radius, space, type } from '@/theme/theme';
+import { colors, layout, pure, radius, scheme, space, type } from '@/theme/theme';
 
 const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'apple', text: 'login.apple' },
@@ -43,7 +43,7 @@ export default function LoginScreen() {
           <View key={key} accessible accessibilityRole="button" accessibilityLabel={t(text)} accessibilityState={{ disabled: true }} style={[styles.button, key === 'apple' && styles.apple]}>
             {/* Figma P3: each way has its mark in front of the words. */}
             {key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" />}
-            <Text style={[type.button, key === 'apple' ? styles.white : styles.ink]}>{t(text)}</Text>
+            <Text style={[type.button, key === 'apple' ? styles.appleText : styles.ink]}>{t(text)}</Text>
           </View>
         ))}
         <Text style={[type.caption, styles.muted, styles.centerText]}>{t('login.soon')}</Text>
@@ -61,10 +61,11 @@ const styles = StyleSheet.create({
   buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
   button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   mark: { width: 20, height: 20 },
-  apple: { backgroundColor: colors.black, borderColor: colors.black },
+  // Sign in with Apple stays black with white text in both modes; on dark it gets the line so it stands off the page.
+  apple: { backgroundColor: pure.black, borderColor: scheme === 'dark' ? colors.lineStrong : pure.black },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
   muted: { color: colors.muted },
-  white: { color: colors.white },
+  appleText: { color: pure.white },
   centerText: { textAlign: 'center', paddingTop: space[4] },
 });

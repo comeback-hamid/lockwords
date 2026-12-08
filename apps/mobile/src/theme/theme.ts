@@ -1,23 +1,44 @@
 // Design tokens. Source: Figma V3 file r8NCAP58oDg6gIE0vaaFjl, page Foundations, variable collection "Paper notebook",
-// Light mode (read 2026-12-08). The V3 look is plain paper: no notebook lines.
+// modes Light (6004:0) and Dark (6058:0), read 2026-12-08. The V3 look is plain paper: no notebook lines.
 // Rule: screens use these values only. No raw colors or sizes in components.
-import { Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
+
+// Dark mode (V3 batch 7) follows the phone. The colors are picked once, when the app starts; when the phone setting
+// changes while the app is open, the app starts again in the new colors (src/theme/follow-phone.ts). So every screen's
+// StyleSheet stays as it is. The browser stays light for now: its pages are drawn ahead of time, in light.
+export type Scheme = 'light' | 'dark';
+export const scheme: Scheme = Platform.OS !== 'web' && Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+const dark = scheme === 'dark';
 
 // The V3 palette, by its Figma names. The older token names below point into it, so every screen gets the new look.
 export const paper = {
-  page: '#f4eddc', // the screen behind everything
-  sheet: '#fffdf7', // cards, bars, buttons on paper
-  sunk: '#ebe3d0', // a pressed-in area: the progress track, the round speaker on a card
-  line: '#e2d9c4',
-  edge: '#d4c8ae', // a stronger line (not in Figma: one step darker than paper/line)
-} as const;
-export const ink = { primary: '#2a2a22', secondary: '#4e4c42', tertiary: '#66625a', quiet: '#8a8676', onGreen: '#fffdf7' } as const;
-export const green = { forest: '#356d31', deep: '#24512a', leaf: '#7bb661', pale: '#d7e8c4', mint: '#eaf2df' } as const;
-export const terra = { terracotta: '#c2532d', deep: '#a8431f', soft: '#f6dccd' } as const;
-export const ochre = { ochre: '#e9b83a', butter: '#f6e3ad', deep: '#7a5a0c' } as const;
-export const sky = { drop: '#9cc8dc' } as const;
-// The streak flame (Figma Review top bar): outer and inner flame.
+  page: dark ? '#1b1d17' : '#f4eddc', // the screen behind everything
+  sheet: dark ? '#25281f' : '#fffdf7', // cards, bars, buttons on paper
+  sunk: dark ? '#15170f' : '#ebe3d0', // a pressed-in area: the progress track, the round speaker on a card
+  line: dark ? '#383a2e' : '#e2d9c4',
+  edge: dark ? '#4a4c3e' : '#d4c8ae', // a stronger line (not in Figma: one step past paper/line)
+};
+export const ink = {
+  primary: dark ? '#f2ede0' : '#2a2a22',
+  secondary: dark ? '#cbc5b4' : '#4e4c42',
+  tertiary: dark ? '#a39e8f' : '#66625a',
+  quiet: dark ? '#827d70' : '#8a8676', // not in Figma: between tertiary and line
+  onGreen: dark ? '#13200f' : '#fffdf7',
+};
+export const green = {
+  forest: dark ? '#7dbb6f' : '#356d31',
+  deep: dark ? '#a9d69c' : '#24512a',
+  leaf: dark ? '#8cc873' : '#7bb661',
+  pale: dark ? '#2f4229' : '#d7e8c4',
+  mint: dark ? '#232f1e' : '#eaf2df',
+};
+export const terra = { terracotta: dark ? '#e07a55' : '#c2532d', deep: dark ? '#f09b79' : '#a8431f', soft: dark ? '#4a2e24' : '#f6dccd' };
+export const ochre = { ochre: '#e9b83a', butter: dark ? '#4a3d1c' : '#f6e3ad', deep: dark ? '#f2cf73' : '#7a5a0c' };
+export const sky = { drop: dark ? '#7fb4cc' : '#9cc8dc' };
+// The streak flame (Figma Review top bar): outer and inner flame. The same in both modes.
 export const flame = { outer: '#e07a3e', inner: '#f2c14e' } as const;
+// A shadow: ink on paper, black on dark (a light shadow would glow).
+const shadowInk = dark ? '#000000' : ink.primary;
 
 export const colors = {
   canvas: paper.page,
@@ -43,10 +64,12 @@ export const colors = {
   tooEasy: ochre.deep, // Too easy (V3: ochre, Figma swipe stamp)
   tooEasyTint: ochre.butter,
   streak: terra.deep, // the streak number
-  buttonEdge: 'rgba(42,42,34,0.15)',
-  white: '#ffffff',
+  buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
+  white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
-} as const;
+};
+// Colors that never change with the mode (the Sign in with Apple button, the drawn phone's island).
+export const pure = { white: '#ffffff', black: '#000000' } as const;
 
 // Word level square: New + Stage 1..5.
 // Round 5, part C: the bright confetti colors (Figma variables confetti/*), for the quick check's and the round card's
@@ -55,7 +78,7 @@ export const confettiColors = ['#2da44e', '#f2c12e', '#fb8f44', '#e85aad', '#54a
 
 // V3: the plant stages (src/components/plant-stage.tsx) replace the level squares. These greens stay for the few
 // accents that used them (badges, marks), in V3 greens.
-export const levelColors = [paper.sunk, green.pale, '#a9cf8f', green.leaf, green.forest, green.deep] as const;
+export const levelColors = [paper.sunk, green.pale, dark ? '#4f7a43' : '#a9cf8f', green.leaf, green.forest, green.deep] as const;
 // A new word (level 0) on the Progress page: the lightest green, one step under level 1, so the legend, the words map
 // and the meadow tell new from learning (Hamid, 2026-11-25). The level square on a word card stays grey for a new word.
 export const levelNew = green.mint;
@@ -113,8 +136,8 @@ export const card = {
 // Figma V3 card shadow (card · front: 0 14 blur 30, 15 %, and a 0 2 edge, 10 %): only on cards and sheets.
 // Everything else uses a 1px line. React Native has one shadow; its radius is half of Figma's blur.
 export const lift = {
-  shadowColor: ink.primary,
-  shadowOpacity: 0.15,
+  shadowColor: shadowInk,
+  shadowOpacity: dark ? 0.35 : 0.15,
   shadowRadius: 15,
   shadowOffset: { width: 0, height: 14 },
 } as const;
@@ -180,6 +203,6 @@ export const decksLook = {
   shrinkOver: 80, // and over how many points it fades in
 } as const;
 // Figma Paper/Sheet: a deck row's soft shadow (0 1.5 blur 1.5, 14 %, and 0 3 blur 5, 8 %; RN has one shadow).
-export const sheetShadow = { shadowColor: ink.primary, shadowOpacity: 0.12, shadowRadius: 2.5, shadowOffset: { width: 0, height: 2 }, elevation: 2 } as const;
+export const sheetShadow = { shadowColor: shadowInk, shadowOpacity: dark ? 0.3 : 0.12, shadowRadius: 2.5, shadowOffset: { width: 0, height: 2 }, elevation: 2 } as const;
 // Figma: the goal line in the hand font (Caveat Bold 28 / 32).
 export const goalType = { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 32 } as const;

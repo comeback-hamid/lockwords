@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lockwords",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": {
         "light": "./assets/images/icon.png",
@@ -46,6 +46,10 @@
           "backgroundColor": "#f6f8fa",
           "image": "./assets/images/splash.png",
           "imageWidth": 240,
+          "dark": {
+            "backgroundColor": "#1b1d17",
+            "image": "./assets/images/splash.png"
+          },
           "android": {
             "image": "./assets/images/splash-android.png",
             "imageWidth": 288

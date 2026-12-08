@@ -14,7 +14,9 @@ import { installPageStyle } from '@/platform/page-style';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
 import { loadSpeechLanguage } from '@/review/speech-language';
+import { useFollowPhoneScheme } from '@/theme/follow-phone';
 import { fonts } from '@/theme/fonts';
+import { scheme } from '@/theme/theme';
 import { startWidgetSync } from '@/widgets/sync';
 import { firstFromUrl, tapped } from '@/widgets/tapped';
 
@@ -29,6 +31,7 @@ export default function RootLayout() {
   // On a font error we still open the app (system font) instead of a stuck splash screen.
   // Web is server-rendered: waiting here would break hydration, and the browser swaps fonts in by itself.
   const onboardingKnown = useOnboardingFinished() !== null;
+  useFollowPhoneScheme(scheme); // light or dark, as the phone; a change starts the app again in the new colors
   useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
   const ready = (Platform.OS === 'web' || loaded || error !== null) && onboardingKnown;
 
@@ -71,12 +74,12 @@ export default function RootLayout() {
       <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
     </Stack>
   );
-  // Android draws the app under the status bar and picks white icons by itself: the app is always light, so ask for dark ones.
+  // Android draws the app under the status bar and picks its icon color by itself: ask for the one that reads on our page.
   if (Platform.OS !== 'web')
     return (
       <>
         {stack}
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       </>
     );
   // In a browser the page lays the app out for the window (phone, tablet, desktop): `WebFrame`.
