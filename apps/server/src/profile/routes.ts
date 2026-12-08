@@ -35,7 +35,7 @@ const ProfileViewSchema = z
     targetNote: z.string().nullable(),
   })
   .openapi('ProfileView');
-const WordsPerDaySchema = z.object({ wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15)]) }).openapi('WordsPerDay');
+const WordsPerDaySchema = z.object({ wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20)]) }).openapi('WordsPerDay');
 const AppLanguageSchema = z.object({ appLanguage: z.enum(['native', 'target']) }).openapi('AppLanguage');
 const NoProfile = z.object({ error: z.literal('no_profile') }).openapi('NoProfile');
 const BadRequest = z.object({ error: z.literal('bad_request') }).openapi('BadRequest');

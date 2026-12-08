@@ -62,13 +62,14 @@ test('GET /v1/profile before onboarding → 404 no_profile', async () => {
   expect(await res.json()).toEqual({ error: 'no_profile' });
 });
 
-test('words a day: 5, 10 or 15 is saved, anything else is refused', async () => {
+// V3 batch 2 (Hamid's yes, 2026-12-08): 20 joins 5, 10 and 15 (docs/product.md 7.0, "Words a day").
+test('words a day: 5, 10, 15 or 20 is saved, anything else is refused', async () => {
   const s = store(maya);
-  const ok = await call(s, '/v1/profile/words-per-day', 'PUT', { wordsPerDay: 15 });
+  const ok = await call(s, '/v1/profile/words-per-day', 'PUT', { wordsPerDay: 20 });
   expect(ok.status).toBe(200);
-  expect(await ok.json()).toMatchObject({ wordsPerDay: 15, name: 'Maya' });
-  expect((await call(s, '/v1/profile/words-per-day', 'PUT', { wordsPerDay: 20 })).status).toBe(400);
-  expect((await s.view(''))!.wordsPerDay).toBe(15);
+  expect(await ok.json()).toMatchObject({ wordsPerDay: 20, name: 'Maya' });
+  expect((await call(s, '/v1/profile/words-per-day', 'PUT', { wordsPerDay: 25 })).status).toBe(400);
+  expect((await s.view(''))!.wordsPerDay).toBe(20);
 });
 
 test('app language: native or target is saved; with no profile → 404', async () => {

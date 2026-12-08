@@ -14,18 +14,20 @@ import { canMove, moved, orderIds } from '@/decks/order';
 import { deckPictureParams } from '@/decks/picture-params';
 import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { PlanBand, PlanStrip, PlanView, preloadDeckPictures } from '@/decks/plan-view';
+import { tap } from '@/feel';
 import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
 import { loadKaiNotice } from '@/review/kai-notice';
 import { Kai } from '@/kai/kai';
 import { confirmAction } from '@/platform/dialog';
 import { PLAN_WAIT_MS } from '@/onboarding/kai-questions';
-import { colors, layout, space, type } from '@/theme/theme';
+import { colors, decksLook, layout, space, type } from '@/theme/theme';
 
 const POLL_MS = 1000; // how often a plan that is being made is asked for
 
-// Decks (Figma D1, D2): the learner's plan. The green band, the gray strip with Edit and one row per deck. Edit mode:
-// drag a row to move it, pull it left to delete it. Round 5: no Kai button here (Kai is a tab now).
+// Decks (Figma D1, D1c, D2): the learner's plan. V3: the plan band (goal line, bar, garden) shrinks to a small bar on
+// scroll; "Add your own deck" opens Kai; "N decks · Edit"; one card per deck. Edit mode: drag a row to move it, pull
+// it left to delete it.
 export default function DecksScreen() {
   const t = useT();
   const router = useRouter();
@@ -191,7 +193,9 @@ export default function DecksScreen() {
     return (
       <View style={styles.plan}>
         <PlanBand plan={plan} topInset={insets.top} />
-        <PlanStrip label={t('decks.strip.editHint')} action={t('decks.strip.done')} onAction={closeEdit} />
+        <View style={styles.editHead}>
+          <PlanStrip editing label={t('decks.strip.editHint')} action={t('decks.strip.done')} onAction={closeEdit} />
+        </View>
         {note}
         <EditList decks={plan.decks} bottomSpace={bottomSpace} hintId={hintId} onMove={move} onDelete={remove} />
       </View>
@@ -202,8 +206,10 @@ export default function DecksScreen() {
         plan={plan}
         topInset={insets.top}
         bottomSpace={bottomSpace}
+        shrink
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
         onNewDeck={() => {
+          tap('light');
           startKaiDeck();
           router.navigate('/kai');
         }}
@@ -215,7 +221,8 @@ export default function DecksScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.sideMargin },
-  plan: { flex: 1, backgroundColor: colors.surface },
+  plan: { flex: 1, backgroundColor: colors.canvas },
+  editHead: { paddingHorizontal: decksLook.listSide, paddingVertical: space[16] },
   center: { alignItems: 'center', justifyContent: 'center' },
   empty: { alignSelf: 'stretch', alignItems: 'stretch', gap: space[12] },
   centerText: { textAlign: 'center' },
