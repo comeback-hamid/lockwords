@@ -169,6 +169,13 @@ describe('quick checks', () => {
     expect(mockApi.answerCheck).toHaveBeenCalledTimes(1);
   });
 
+  test('before an answer the options can be pressed: the card around them is not marked disabled (found by the web test)', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    // In a browser a disabled card turns every option in it off for screen readers and test tools.
+    expect(screen.getByRole('button', { name: 'give up' })).toBeEnabled();
+  });
+
   test('after a wrong answer a tap on the card goes on too', async () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);
