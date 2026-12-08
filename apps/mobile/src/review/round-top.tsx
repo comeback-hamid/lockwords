@@ -30,10 +30,10 @@ function useStreakDays() {
   return days;
 }
 
-// The flame of Figma's top bar (two colors, 22 × 22).
-function Flame() {
+// The flame of Figma's top bar (two colors, 22 × 22). The Day 1 card draws it big (`size`).
+export function Flame({ size = roundFrame.flame }: { size?: number }) {
   return (
-    <Svg width={roundFrame.flame} height={roundFrame.flame} viewBox="0 0 22 22" {...HIDDEN}>
+    <Svg width={size} height={size} viewBox="0 0 22 22" {...HIDDEN}>
       <Path d="M11 1.5C12.5 5 17.5 7.5 17.5 13A6.5 6.5 0 0 1 4.5 13C4.5 10 6 8.5 7.5 7.5C7.5 9.5 8.5 10.5 9.5 10.5C9 7 10 4 11 1.5Z" fill={flame.outer} />
       <Path d="M11 10C12 12 14 13 14 15.2A3 3 0 0 1 8 15.2C8 13.5 9.5 12.5 11 10Z" fill={flame.inner} />
     </Svg>

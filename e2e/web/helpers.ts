@@ -9,8 +9,8 @@ export const tap = (page: Page, t: string | RegExp, exact = false) => text(page,
 export const see = (page: Page, t: string | RegExp, timeout = 20_000) => expect(text(page, t)).toBeVisible({ timeout });
 export const box = (page: Page) => shown(page.locator('textarea'));
 // A button by its name, pressed once it can be (Continue is off until an answer is picked).
-export async function press(page: Page, name: string) {
-  const button = shown(page.getByRole('button', { name, exact: true }));
+export async function press(page: Page, name: string | RegExp) {
+  const button = shown(page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name }));
   await expect(button).toBeEnabled();
   await button.click();
 }
@@ -37,56 +37,88 @@ export async function drag(page: Page, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-// A new learner from the Hello screen into the first round: the first deck is made and its first card shows (10 words left).
+// V3 (batch 2): the first screen is the welcome ("Hello, I'm Kai"); "Let's start" opens the four intro cards.
+export const WELCOME = 'Hello, I’m Kai';
+export async function throughIntro(page: Page) {
+  await see(page, WELCOME, 60_000);
+  await press(page, 'Let’s start');
+  await see(page, 'Learn a word every time you unlock.');
+  for (const next of ['A plan for your next 1,000 words', 'Review by swiping.', 'Each word comes back just before you forget it.']) {
+    await press(page, 'Next');
+    await see(page, next);
+  }
+  await press(page, 'Get started');
+  await see(page, 'What do you want to learn?');
+}
+
+// A new learner from the welcome into the first round, as the phone's `to-plan` and `first-round` flows (V2 onboarding,
+// V3 start): English for a Spanish speaker, Intermediate, the word test at A2, Work, 10 words a day, Kai's chat with the
+// stand-in AI, the plan, then the first round's 5 tutorial steps. Ends on the first word card of the round.
 export async function finishOnboarding(page: Page) {
-  await test.step('onboarding: Hello to the estimate', async () => {
+  await test.step('onboarding: welcome, intro cards, languages, level', async () => {
     await page.goto('/');
-    await see(page, 'welcome to Lockwords', 60_000);
-    await tap(page, 'Start', true);
-    await see(page, 'What do you want to learn?');
-    await tap(page, 'Spanish', true);
-    await press(page, 'Continue');
-    await see(page, 'What language do you speak?');
+    await throughIntro(page);
     await tap(page, 'English', true);
     await press(page, 'Continue');
-    await see(page, 'Learn a word every time you unlock.');
-    await tap(page, 'Get started', true);
-    await see(page, 'Your Spanish level');
-    await tap(page, 'Some basics', true);
-    await press(page, 'Continue');
+    await see(page, 'What language do you speak?');
+    await tap(page, 'Spanish', true);
+    // The app speaks the learner's own language (Spanish) until the level is known (docs/product.md 7.6).
+    await press(page, /^(Continue|Continuar)$/);
+    await see(page, /Your English level|Tu nivel de English/);
+    await tap(page, /^(Intermediate|Intermedio)$/);
+    await press(page, /^(Continue|Continuar)$/);
+  });
+
+  await test.step('the word test (A2)', async () => {
     await see(page, 'BASIC WORDS');
-    for (const w of ['la casa', 'la noche', 'comer', 'la familia', 'la mano']) await tap(page, w, true);
-    await see(page, '5 SELECTED');
+    for (const w of ['friend', 'beautiful', 'hungry', 'night', 'money', 'wait', 'city', 'rich', 'house', 'door', 'busy', 'buy', 'water', 'book', 'love', 'song', 'car', 'open', 'room', 'time']) await tap(page, w, true);
+    await see(page, '20 SELECTED');
     if (await text(page, 'See all words').isVisible()) await tap(page, 'See all words');
     await press(page, 'Continue');
     await see(page, 'INTERMEDIATE WORDS');
-    await tap(page, 'el reloj', true);
+    for (const w of ['tender', 'exam', 'vacation', 'tooth', 'bath', 'farm', 'bright', 'arrive', 'sugar', 'river']) await tap(page, w, true);
+    await see(page, '10 SELECTED');
     if (await text(page, 'See all words').isVisible()) await tap(page, 'See all words');
     await press(page, 'Continue');
-    await see(page, 'About level A1');
+    await see(page, 'ADVANCED WORDS');
+    await tap(page, /I don.t know any of these/);
+    await see(page, 'About level A2');
   });
 
-  await test.step('goal, interests, and Kai makes the first deck with pictures', async () => {
+  await test.step('goal, words a day, Kai\'s chat and the plan', async () => {
     await press(page, 'Continue');
     await see(page, 'Why are you learning?');
-    await tap(page, 'Travel', true);
+    await tap(page, 'Work', true);
     await press(page, 'Continue');
-    await see(page, 'What are you into?');
-    await tap(page, 'Food', true);
-    await tap(page, 'Music', true);
+    await see(page, 'How many new words a day?');
+    await tap(page, '10 words', true);
     await press(page, 'Continue');
-    await see(page, 'your name');
-    await say(page, 'Maya'); // Enter sends
-    await see(page, 'Nice to meet you, Maya');
+    await see(page, /What.s your name/, 30_000);
+    await say(page, 'Maya');
+    // Kai's lines come one by one behind typing dots: answer only once the question is on screen and the dots are gone.
+    await see(page, 'Nice to meet you, Maya', 30_000);
+    await see(page, 'What do you do?', 30_000);
     await page.waitForTimeout(2500);
-    await tap(page, 'English', true);
-    await see(page, 'Ordering food');
-    await tap(page, 'Ordering food', true);
-    await see(page, 'Tap Generate', 30_000);
-    await tap(page, 'Generate', true);
-    await see(page, 'Shall we practice them now', 90_000);
-    await tap(page, 'OK, let’s practice!');
-    await see(page, '10 cards due today');
-    await tap(page, 'Let’s start');
+    await say(page, 'I am a product designer');
+    await see(page, 'A job interview', 30_000);
+    await tap(page, 'A job interview', true);
+    await see(page, 'Words for my interview', 30_000);
+    await tap(page, 'Words for my interview', true);
+    await see(page, /Let.s practice your first deck/, 90_000);
+    await tap(page, /Let.s practice your first deck/);
+  });
+
+  await test.step('the first round\'s tutorial (5 steps; V3: more / less review)', async () => {
+    await see(page, 'Tap the card', 30_000);
+    await card(page).click();
+    await see(page, 'Swipe left: more review');
+    await press(page, 'Swipe left');
+    await see(page, 'Swipe right: less review');
+    await press(page, 'Swipe right');
+    await see(page, 'Swipe up: Too easy');
+    await press(page, 'Swipe up');
+    await see(page, 'Tap Undo');
+    await press(page, 'Undo');
+    await see(page, 'my word 1');
   });
 }
