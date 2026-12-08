@@ -6,16 +6,19 @@ import { streakToShow } from '@/review/streak';
 // Round 4 (docs/v2/round-4.md, A2 and A3): the round on screen is done and every swipe is saved. The round card is made
 // from the app's own count (the round's log) and what the server said with the round. The streak and the words learned
 // so far are extras: without them the card still shows, with no streak line and the normal confetti.
+// The extras get this long (batch 0, 2026-12-08): with no limit a slow network kept the screen blank after the last swipe.
+export const EXTRAS_WAIT_MS = 1500;
+function inTime<T>(work: Promise<T>): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), EXTRAS_WAIT_MS)));
+  return Promise.race([work.catch(() => null), late]).finally(() => clearTimeout(timer));
+}
+
 export async function makeRoundEnd(): Promise<RoundEnd> {
   const { log, rest, info } = getRound();
   const counts = countRound(log);
   const kind = endKind(info, rest.length);
-  const [streak, memory] = await Promise.all([
-    streakToShow(),
-    Promise.resolve()
-      .then(() => api.fetchMemory())
-      .catch(() => null),
-  ]);
+  const [streak, memory] = await Promise.all([inTime(Promise.resolve().then(() => streakToShow())), inTime(Promise.resolve().then(() => api.fetchMemory()))]);
   const firstToday = streak?.firstToday ?? false;
   const learnedNow = memory ? memory.learning + memory.mastered : 0;
   return {
@@ -32,6 +35,10 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
 }
 
 // The round card comes on screen (the same card again after a restart: `celebrated` stays as it was).
+// Undo while the card was being made brings a card back: then the round goes on and no round card comes.
 export async function showRoundEnd(): Promise<void> {
-  setPhase('end', await makeRoundEnd());
+  const end = await makeRoundEnd();
+  const now = getRound();
+  if (now.index < now.items.length || now.phase !== 'round') return;
+  setPhase('end', end);
 }

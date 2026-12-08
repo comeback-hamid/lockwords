@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { bandForProfile, bandText, measuredSize } from '../decks/band.js';
-import { CONTENT_RULES, mixText } from '../plan/content-rules.js';
+import { CONTENT_RULES, mixText, scriptRule } from '../plan/content-rules.js';
 import type { LevelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 
@@ -121,7 +121,7 @@ Deck they asked for (their words): "${i.topic}"
 The request above may be written in ${native} or any other language. The deck is still in ${language}: every word and every example is in ${language}, never in ${native}. Only "translation" and "example_translation" are in ${native}.
 Make a deck of exactly ${size} different words or short phrases in ${language} that fit the request, the learner's level, their goal and their interests.
 What to put in this deck for this learner's level: ${levelLine(band, i.knownWords, size)}
-${CONTENT_RULES}
+${CONTENT_RULES}${scriptRule(i.learningLanguage) ? `\n${scriptRule(i.learningLanguage)}` : ''}
 For each item:
 - word: in ${language}, standard spelling, usual script. Nouns with the article learners normally see where the language has one (e.g. Spanish "la propina", German "das Trinkgeld", French "le pourboire"); verbs in dictionary form.
 - translation: the word in ${native}, 1 to 4 words.

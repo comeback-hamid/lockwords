@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Plan, PlanDeck } from '@/api/client';
@@ -77,21 +77,42 @@ export function useDeckLine() {
 export function DeckPicture({ deck, size = FRAME_ROW, inRow = true }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'>; size?: number; inRow?: boolean }) {
   const side = size - 2 * (FRAME_PAD + 1); // inside the frame's line and padding
   const box = { width: side, height: side };
+  // Batch 0 (2026-12-08): a slow or broken picture left the frame empty for ever. The deck icon waits under the
+  // picture until it is there, and stays when it cannot be loaded.
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string | null>(null);
+  const url = deck.kind !== 'random' && deck.pictureUrl && deck.pictureUrl !== broken ? deck.pictureUrl : null;
+  const icon = (testID: string) => (
+    <View testID={testID} style={[styles.picture, box, styles.pictureEmpty, url ? styles.pictureUnder : null]}>
+      <Icon name="deck" size={24} color={colors.subtle} />
+    </View>
+  );
   const picture =
     deck.kind === 'random' ? (
       <Image source={require('../../assets/decks/random-words.png')} style={[styles.picture, box]} contentFit="cover" />
-    ) : deck.pictureUrl ? (
-      <Image source={{ uri: deck.pictureUrl }} style={[styles.picture, box]} contentFit="cover" transition={150} />
+    ) : url ? (
+      <>
+        {loaded !== url ? icon('deck-picture-loading') : null}
+        <Image testID="deck-picture" source={{ uri: url }} style={[styles.picture, box]} contentFit="cover" transition={150} cachePolicy="memory-disk" recyclingKey={url} onLoad={() => setLoaded(url)} onError={() => setBroken(url)} />
+      </>
     ) : (
-      <View testID="deck-picture-empty" style={[styles.picture, box, styles.pictureEmpty]}>
-        <Icon name="deck" size={24} color={colors.subtle} />
-      </View>
+      icon('deck-picture-empty')
     );
   return (
     <View testID="deck-picture-frame" style={[styles.frame, { width: size, height: size }, inRow && styles.frameInRow]}>
       {picture}
     </View>
   );
+}
+
+// The pictures a plan's rows show (the random deck has its own drawing in the app), each once. The Decks tab loads
+// them ahead, so a row never waits for its picture.
+export function picturesOf(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]): string[] {
+  return [...new Set(decks.flatMap((d) => (d.kind !== 'random' && d.pictureUrl ? [d.pictureUrl] : [])))];
+}
+export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]) {
+  const urls = picturesOf(decks);
+  if (urls.length) void Image.prefetch(urls, 'memory-disk').catch(() => false);
 }
 
 // The name, the line under it and the chain of level squares: one per word, darkest first. A word that was never
@@ -207,6 +228,7 @@ const styles = StyleSheet.create({
   frameInRow: { marginLeft: space[12] },
   picture: { borderRadius: radius.control, overflow: 'hidden', backgroundColor: colors.canvas },
   pictureEmpty: { alignItems: 'center', justifyContent: 'center' },
+  pictureUnder: { position: 'absolute', top: FRAME_PAD, left: FRAME_PAD }, // under the picture that loads, in the same place
   texts: { flex: 1, paddingLeft: space[12] + 2, paddingRight: space[12], gap: 2 },
   // Under the deck's name, on the same edge as the name and the squares, in every app language.
   line: { textAlign: 'left' },

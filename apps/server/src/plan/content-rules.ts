@@ -9,15 +9,38 @@ export const CONTENT_RULES = `What good content is:
 - The right mix of item kinds:
   word = one word ("tired", "receipt").
   collocation = words that usually go together ("make a decision", "heavy rain"). A phrasal verb counts as a collocation.
-  phrase = a ready sentence or chunk people use ("How much is it?", "I'm running late").
+  phrase = a short fixed chunk people use ("How much is it?", "thank you", "I'm running late").
   idiom = the meaning is not the words ("a piece of cake").
+- An item is a word or a short phrase, never a whole sentence made to show a word: "This is my mother." is not an item;
+  "mother" or "my mother" is. No full stop at the end. A question phrase keeps its question mark.
+- A bit easy is better than a bit hard: when two items fit, take the easier one (more common, shorter, more concrete).
 - Beginners (A0–A2) learn mostly short, very common words and survival phrases. No idioms. No long compounds:
   for a Spanish A1 learner "la cesta de la compra" is a bad item; "la compra", "hacer la compra" and "¿Cuánto cuesta?" are good.
 - Advanced learners (C1–C2) learn mostly collocations, useful phrases and advanced words that are common in speaking
   and reading: "weigh up the options", "on the face of it", "a foregone conclusion", "to play devil's advocate".
   Bad C2 items are rare show-off words like "perspicacious" or "sesquipedalian", and basic words the learner already knows.
 - Correct: the meaning is right, the example is natural and shows the item in use, the translation is right and natural.
-- Examples are short (at most 12 words), in the language being learned, and contain the item (a changed form is fine).`;
+- Examples are short (at most 12 words), in the language being learned, and contain the item (a changed form is fine).
+  Every other word of an example is easier than the item, so the item is the only new thing in it.`;
+
+// V3 batch 0 (Hamid, 2026-12-08, screenshot 6-arabic-card.png): Arabic cards came without their vowel marks, which a
+// learner needs to read a word (LOCKWORDS-V1.md: "Arabic: vowel marks (harakat) shown"). Given to every prompt that
+// writes words or sentences in the learned language. Empty for a language that needs nothing.
+const isArabic = (language: string) => ['ar', 'arabic'].includes(language.trim().toLowerCase());
+export const scriptRule = (language: string) =>
+  isArabic(language) ? 'Write all Arabic (items, examples, sentences, options) with full vowel marks (harakat), as in a learner\'s book: صَبَاحُ الْخَيْرِ, not صباح الخير.' : '';
+
+// V3 batch 0: a whole sentence came as a card ("این مادرم است."). Caught by code too, not only by the prompt: an item
+// that ends with a full stop (one word with a dot, like "etc.", is an abbreviation), or that has more words than a
+// short phrase (6 for A0–A2, 8 from B1, as the template rules say).
+const SENTENCE_END = /[.。۔]$/u;
+export function looksLikeSentence(text: string, level?: LevelCode): boolean {
+  const t = text.trim();
+  const words = t.split(/\s+/u).filter(Boolean).length;
+  if (/[。۔]$/u.test(t) || (SENTENCE_END.test(t) && words > 1)) return true;
+  return words > (level && beginnerLevel(level) ? 6 : 8);
+}
+const beginnerLevel = (level: LevelCode) => level === 'a0' || level === 'a1' || level === 'a2';
 
 export type Mix = { word: number; collocation: number; phrase: number; idiom: number };
 const KINDS = ['word', 'collocation', 'phrase', 'idiom'] as const;

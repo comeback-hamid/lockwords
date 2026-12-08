@@ -9,7 +9,6 @@ import { api } from '@/auth/boot';
 import { setFeelOn } from '@/feel';
 import { resetFeel } from '@/feel/setting';
 import { play, prepareSounds } from '@/feel/sounds';
-import { setRightAnswerMs } from '@/review/check-timing';
 import { burstPoint, CONFETTI_MS, makePieces } from '@/review/confetti';
 import { getRound, setPhase, setRound, type RoundEnd } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
@@ -43,16 +42,13 @@ const check = (q: QuickCheck): RoundItem => ({ kind: 'check', check: q, card: ca
 const hidden = { includeHiddenElements: true };
 const end = (big: boolean): RoundEnd => ({ counts: { newWords: 1, reviewed: 2, practiceRight: 0, practiceTotal: 0 } as RoundEnd['counts'], kind: 'more', streakDays: null, big, bigStreak: false, practiceLine: false, celebrated: false });
 
-let usualRightMs = 0;
 beforeEach(() => {
   jest.clearAllMocks();
   resetSaves();
   resetFeel();
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false } as never);
   mockApi.answerCheck.mockResolvedValue({ correct: true, stage: 2 });
-  usualRightMs = setRightAnswerMs(60_000);
 });
-afterEach(() => setRightAnswerMs(usualRightMs));
 
 describe('B: taps and sounds in Review', () => {
   test('the round screen loads the sounds when it shows', async () => {

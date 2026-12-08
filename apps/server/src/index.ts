@@ -59,6 +59,8 @@ import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
 import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
+import { createQueuedNextCards } from './review/next-cards.js';
+import { claudeNextWordsMaker, fixtureNextWordsMaker } from './llm/next-words.js';
 
 const env = loadEnv();
 // Errors and failed AI calls: a log line always, Sentry when SENTRY_DSN is set.
@@ -135,12 +137,26 @@ const cards = createCardsStore(db);
 const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
 
+// Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
+const clock = devClock();
+
+// V3 batch 0: "too easy" / "too hard" swaps only the next 10 new words (src/review/next-cards.ts), never the plan.
+// Kai's notice calls `nextCards.adjust` when a notice starts watching (createKaiNotices below).
+export const nextCards = await createQueuedNextCards(boss, {
+  plan: learnerPlan,
+  cards,
+  wordsMaker: env.ANTHROPIC_API_KEY ? watch('next_words', WRITER, claudeNextWordsMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureNextWordsMaker,
+  contentMaker,
+  checkMaker,
+  wordPictures,
+  voices: voiceJobs,
+  now: standInPictures ? clock.now : undefined,
+});
+
 // Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
 const kaiScripts = createKaiScriptStore(db);
 const scriptTranslator = env.ANTHROPIC_API_KEY ? watch('translate_script', STRONG, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator;
 
-// Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
-const clock = devClock();
 const app = createApp({
   monitoring,
   reviewNow: standInPictures ? clock.now : undefined,
@@ -173,7 +189,7 @@ const app = createApp({
   widget: createWidgetStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', STRONG, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
-  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
+  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), nextCards, now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   // Round 5: the Kai tab. The daily opener is written by the fast model; a sentence Kai asks for is judged like Use it.
   kaiTab: createKaiTab({

@@ -1,3 +1,4 @@
+import { looksLikeSentence } from './content-rules.js';
 import { tooCommon } from './level.js';
 import type { LevelCode, SkeletonDeck } from './template.js';
 
@@ -20,7 +21,8 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
   strictFirst = strictFirst && !english;
   const size = deckSize(from);
   const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
-  const fits = (text: string) => !(english && tooCommon(text, from));
+  // V3 batch 0: a whole sentence is never a card; it is swapped for a spare like a word that is too easy.
+  const fits = (text: string) => !(english && tooCommon(text, from)) && !looksLikeSentence(text, from);
   decks = decks.map((deck) => {
     const spares = (deck.spares ?? []).filter((s) => fits(s.text));
     const items = deck.items.flatMap((item) => {
