@@ -10,6 +10,8 @@ import type { Profile } from '../onboarding/profile.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
 import { dailyCap, GAP_FROM, gapFrom, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
+import type { NewCheck } from '../llm/quick-checks.js';
+import type { CardContent } from '../plan/card-content.js';
 import type { CardState, Today } from './srs.js';
 import type { EventKind } from './summary.js';
 
@@ -83,6 +85,13 @@ export type ReviewStore = {
   widgetCardOpen(userId: string, now?: Date): Promise<boolean>;
   closeWidgetCard(userId: string, now?: Date): Promise<void>;
   widgetAdded(userId: string, now?: Date): Promise<void>; // keeps the first time only
+  // V3 batch 0, too easy / too hard (src/review/next-cards.ts). `nextNew`: the next new words in plan order that the
+  // learner has not met, after today's own new words (those may be on the phone already). `planWords`: every word of
+  // the learner's decks. `swapWord`: the card gets another word with its new content and checks, in one go; false =
+  // the card was met, removed or swiped meanwhile (nothing changes).
+  nextNew(userId: string, now: Date, count: number): Promise<{ id: string; deckId: string; word: string; kind: string | null }[]>;
+  planWords(userId: string): Promise<string[]>;
+  swapWord(userId: string, cardId: string, word: { text: string; kind: string }, content: CardContent, checks: NewCheck[]): Promise<boolean>;
 };
 
 // Cards joined to their deck. Every query also filters decks.user_id, so a user only reaches their own cards.
@@ -541,6 +550,34 @@ export function createReviewStore(db: Db): ReviewStore {
         .update(users)
         .set({ widgetCardClosedAt: now, widgetCardCloses: sql`case when ${users.widgetCardClosedAt} is not null and ${users.widgetCardCloses} = 0 then 2 else ${users.widgetCardCloses} + 1 end` })
         .where(eq(users.id, userId));
+    },
+    async nextNew(userId, now, count) {
+      const d = await day(userId, now);
+      const today = new Set(d.fresh.map((c) => c.id));
+      const next = d.pool.filter((c) => !today.has(c.id) && !c.known).slice(0, count);
+      if (next.length === 0) return [];
+      const kinds = await db.select({ id: cards.id, kind: cards.kind }).from(cards).where(inArray(cards.id, next.map((c) => c.id)));
+      return next.map((c) => ({ id: c.id, deckId: c.deckId, word: c.word, kind: kinds.find((k) => k.id === c.id)?.kind ?? null }));
+    },
+    async planWords(userId) {
+      const rows = await db.select({ word: cards.word }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id)).where(and(eq(decks.userId, userId), isNull(cards.removedAt)));
+      return rows.map((r) => r.word);
+    },
+    async swapWord(userId, cardId, word, content, checks) {
+      return db.transaction(async (tx) => {
+        const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, cardId), eq(cards.stage, 0), eq(cards.known, false), isNull(cards.lastReviewedAt)));
+        if (!row) return false;
+        const [met] = await tx.select({ id: reviewEvents.id }).from(reviewEvents).where(and(eq(reviewEvents.cardId, cardId), isNull(reviewEvents.undoneAt))).limit(1);
+        if (met) return false;
+        // The old picture and sound belong to the old word: the new ones are made after this (next-cards.ts).
+        await tx
+          .update(cards)
+          .set({ word: word.text, kind: word.kind, translation: content.translation, example: content.example, exampleTranslation: content.exampleTranslation, meaning: content.meaning ?? null, pictureHint: content.pictureHint ?? null, pictureId: null, voiceId: null })
+          .where(eq(cards.id, cardId));
+        await tx.delete(quickChecks).where(eq(quickChecks.cardId, cardId));
+        if (checks.length) await tx.insert(quickChecks).values(checks.map((c) => ({ ...c, cardId })));
+        return true;
+      });
     },
     async widgetAdded(userId, now = new Date()) {
       await db.update(users).set({ widgetAddedAt: now }).where(and(eq(users.id, userId), isNull(users.widgetAddedAt)));
