@@ -207,4 +207,7 @@ export const decksLook = {
 // Figma Paper/Sheet: a deck row's soft shadow (0 1.5 blur 1.5, 14 %, and 0 3 blur 5, 8 %; RN has one shadow).
 export const sheetShadow = { shadowColor: shadowInk, shadowOpacity: dark ? 0.3 : 0.12, shadowRadius: 2.5, shadowOffset: { width: 0, height: 2 }, elevation: 2 } as const;
 // Figma: the goal line in the hand font (Caveat Bold 28 / 32).
+// Caveat leans right past its own box, and iOS cuts what is outside: a hand-font text gets this much of its size as room
+// on both sides (src/components/app-text.tsx).
+export const handLean = 0.15;
 export const goalType = { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 32 } as const;
