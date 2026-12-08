@@ -1,12 +1,12 @@
 // The V3 Kai: the sprout in a terracotta pot (Figma r8NCAP58oDg6gIE0vaaFjl, "Kai · character").
 import { act, render, screen } from '@testing-library/react-native';
 
-import spec from '@/kai/character-spec.json';
 import { KaiFigure } from '@/kai/v3/kai-figure';
-import { kaiAfter, kaiLook } from '@/kai/v3/moods';
+import { KAI_STATES, kaiAfter, kaiLook } from '@/kai/v3/moods';
 import { KAI_BASE, KAI_MOODS } from '@/kai/v3/parts';
 
-const STATES = Object.keys(spec.chat.states);
+const STATES = KAI_STATES;
+const GREETING_MS = 2000; // the wave plays 2 s
 
 describe('Kai moods', () => {
   test('the ten Figma moods are all there, each with a sprout, a head, a face and two arms', () => {
@@ -27,6 +27,7 @@ describe('Kai moods', () => {
   });
 
   test('every chat state shows a Figma mood', () => {
+    expect(STATES).toHaveLength(39); // every state the old Kai had: no screen loses one
     for (const s of STATES) expect(Object.keys(KAI_MOODS)).toContain(kaiLook(s).mood);
     expect(kaiLook('not-a-state')).toEqual(kaiLook('idle'));
   });
@@ -42,9 +43,9 @@ describe('Kai moods', () => {
     expect(kaiLook('oops').mood).toBe('hardWord');
   });
 
-  test('a one-shot state returns after its hold time from the spec; a looping state stays', () => {
-    expect(kaiAfter('greeting')).toEqual({ afterMs: spec.chat.states.greeting.holdMs, next: 'idle' });
-    expect(kaiAfter('oops')).toEqual({ afterMs: spec.chat.states.oops.holdMs, next: 'thinking' });
+  test('a one-shot state returns after its hold time; a looping state stays', () => {
+    expect(kaiAfter('greeting')).toEqual({ afterMs: GREETING_MS, next: 'idle' });
+    expect(kaiAfter('oops')).toEqual({ afterMs: 1200, next: 'thinking' });
     expect(kaiAfter('cheer')?.next).toBe('idle'); // "previous" goes back to idle
     expect(kaiAfter('thinking')).toBeNull();
     expect(kaiAfter('idle')).toBeNull();
@@ -72,7 +73,7 @@ describe('Kai figure', () => {
     try {
       await render(<KaiFigure state="greeting" playKey={0} still={false} width={150} />);
       expect(mood()).toBe('hello');
-      await act(async () => jest.advanceTimersByTime(spec.chat.states.greeting.holdMs + 50));
+      await act(async () => jest.advanceTimersByTime(GREETING_MS + 50));
       expect(mood()).toBe('idle');
     } finally {
       jest.useRealTimers();
@@ -83,12 +84,22 @@ describe('Kai figure', () => {
     jest.useFakeTimers();
     try {
       await render(<KaiFigure state="greeting" playKey={0} still={false} width={150} />);
-      await act(async () => jest.advanceTimersByTime(spec.chat.states.greeting.holdMs + 50));
+      await act(async () => jest.advanceTimersByTime(GREETING_MS + 50));
       expect(mood()).toBe('idle');
       await screen.rerender(<KaiFigure state="greeting" playKey={1} still={false} width={150} />);
       expect(mood()).toBe('hello');
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('Kai in a browser', () => {
+  test('the web canvas draws the same V3 figure, marked kai-live for the browser tests', async () => {
+    // Jest loads the browser file by its full name (Metro picks it on the web).
+    const { KaiCanvas: WebKai } = jest.requireActual('../src/kai/kai-canvas.web') as typeof import('../src/kai/kai-canvas.web');
+    await render(<WebKai state="celebrate" playKey={0} still width={168} />);
+    expect(screen.getByTestId('kai-live')).toBeTruthy();
+    expect(screen.getByTestId('kai-mood-celebrate')).toBeTruthy();
   });
 });

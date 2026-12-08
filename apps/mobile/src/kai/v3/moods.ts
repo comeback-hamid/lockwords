@@ -1,4 +1,3 @@
-import spec from '../character-spec.json';
 import type { KaiMood } from './parts';
 
 /** How Kai moves in a mood. Figma "Kai · character": idle breathes and blinks, hello waves, happy hops, thinking ponders. */
@@ -7,7 +6,7 @@ export type KaiMotion = 'breathe' | 'wave' | 'hop' | 'think' | 'sleep';
 export type KaiLook = { mood: KaiMood; motion: KaiMotion };
 
 // Every chat state shows one of the ten Figma moods. A state not named here looks like idle.
-const LOOKS: Record<string, KaiLook> = {
+const LOOKS = {
   idle: { mood: 'idle', motion: 'breathe' },
   waiting: { mood: 'idle', motion: 'breathe' },
   curious: { mood: 'listening', motion: 'breathe' },
@@ -53,22 +52,45 @@ const LOOKS: Record<string, KaiLook> = {
   sleeping: { mood: 'sleepy', motion: 'sleep' },
   goodnight: { mood: 'sleepy', motion: 'sleep' },
   offline: { mood: 'sleepy', motion: 'sleep' },
-};
+} satisfies Record<string, KaiLook>;
+
+/** Every state Kai can be in (idle, greeting, listening, thinking, speaking, making, celebrate, waiting, oops, …). */
+export type KaiState = keyof typeof LOOKS;
+export const KAI_STATES = Object.keys(LOOKS) as KaiState[];
 
 export function kaiLook(state: string): KaiLook {
-  return LOOKS[state] ?? LOOKS.idle!;
+  return (LOOKS as Record<string, KaiLook>)[state] ?? LOOKS.idle;
 }
 
-type SpecState = { holdMs?: number; returnsTo?: string };
-const STATES = spec.chat.states as Record<string, SpecState>;
+// One-shot states: how long they play (ms), then the state they return to. "previous" and "hidden" go back to idle.
+const ONE_SHOT: Partial<Record<KaiState, [number, string]>> = {
+  greeting: [2000, 'idle'],
+  wordUsed: [1400, 'previous'],
+  gentleNo: [1200, 'speaking'],
+  celebrate: [2400, 'idle'],
+  levelUp: [1100, 'previous'],
+  streak: [1500, 'idle'],
+  deckDone: [2600, 'idle'],
+  milestone: [3000, 'idle'],
+  cheer: [1000, 'previous'],
+  planting: [1700, 'idle'],
+  sendHard: [1500, 'previous'],
+  idea: [1000, 'speaking'],
+  yes: [800, 'previous'],
+  wink: [900, 'previous'],
+  shy: [1800, 'idle'],
+  oops: [1200, 'thinking'],
+  poke: [520, 'previous'],
+  enter: [1000, 'idle'],
+  leave: [1100, 'hidden'],
+  wake: [2000, 'idle'],
+  goodnight: [2400, 'sleeping'],
+};
 
-/**
- * A one-shot state (a wave, a hop…) plays for its hold time from the spec, then Kai shows the state it returns to.
- * "previous" and "hidden" go back to idle. A state that loops returns null.
- */
+/** A one-shot state (a wave, a hop…) plays for its hold time, then Kai shows the state it returns to. A state that loops returns null. */
 export function kaiAfter(state: string): { afterMs: number; next: string } | null {
-  const s = STATES[state];
-  if (!s?.holdMs || !s.returnsTo) return null;
-  const next = s.returnsTo === 'previous' || s.returnsTo === 'hidden' ? 'idle' : s.returnsTo;
-  return { afterMs: s.holdMs, next };
+  const s = ONE_SHOT[state as KaiState];
+  if (!s) return null;
+  const next = s[1] === 'previous' || s[1] === 'hidden' ? 'idle' : s[1];
+  return { afterMs: s[0], next };
 }
