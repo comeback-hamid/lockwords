@@ -1,63 +1,115 @@
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import type { Plan, PlanDeck } from '@/api/client';
 import { Text } from '@/components/app-text';
+import { Garden, gardenCounts, grouped } from '@/components/garden';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
-import { PlantStage } from '@/components/plant-stage';
-import { colors, layout, radius, space, type } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
+import { Kai } from '@/kai/kai';
+import { colors, decksLook, goalType, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
-export const DECK_ROW_HEIGHT = 84; // Figma D1 "Deck row · edge to edge"
-// Round 5, part E (Figma D1, D3): every deck picture sits in a round-cornered frame: a thin line, a little padding.
-const FRAME_ROW = DECK_ROW_HEIGHT - 14; // the frame in a row, picture and padding together
+// V3 (Figma "Deck row"): a deck is a card. Its height, with the gap under it, is one step of the Edit list's drag.
+export const DECK_ROW_HEIGHT = decksLook.rowPicture + 2 * space[12];
+export const DECK_ROW_STEP = DECK_ROW_HEIGHT + decksLook.rowGap;
+// V2 round 5, part E: a deck picture in a thin round frame (the deck page, a deck made in the Kai chat).
+const FRAME_ROW = 70;
 const FRAME_PAD = space[4];
-const SQUARE = 8;
 
-// "1,000": the same grouping in every phone language, as in Figma.
-const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const share = (part: number, whole: number) => (whole > 0 ? Math.max(0, Math.min(1, part / whole)) : 0);
 
-// The green band on top of the plan (Figma "Plan header · green band"): what the plan is, how far the learner is,
-// and the one sentence the server wrote for this learner. `topInset` = the status bar, when the band is the top of a screen.
-export function PlanBand({ plan, topInset = 0 }: { plan: Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'>; topInset?: number }) {
-  const t = useT();
-  const share = plan.goalWords > 0 ? Math.max(0, Math.min(1, plan.learnedWords / plan.goalWords)) : 0;
+type BandPlan = Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'> & { decks?: Pick<PlanDeck, 'stages'>[] };
+
+function PlanBar({ plan, testID = 'plan-bar', style }: { plan: BandPlan; testID?: string; style?: object }) {
   return (
-    <View style={[styles.band, { paddingTop: topInset + space[8] }]}>
-      <View style={styles.bandTitle}>
-        <Text accessibilityRole="header" style={[type.bodyStrong, styles.ink]}>
-          {t('decks.band.title', { goal: count(plan.goalWords) })}
-        </Text>
-        <Text style={[type.label, styles.green]}>{t('decks.band.count', { learned: count(plan.learnedWords), goal: count(plan.goalWords) })}</Text>
+    <View testID={testID} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: plan.goalWords, now: plan.learnedWords }} style={[styles.bar, style]}>
+      <View testID={`${testID}-fill`} style={[styles.barFill, { width: `${Math.round(share(plan.learnedWords, plan.goalWords) * 100)}%` }]} />
+    </View>
+  );
+}
+
+// The plan band on top of Decks (Figma D1 "plan band"): "YOUR PLAN", the goal line in the hand font, Kai, the bar,
+// "360 of 1,000 words", and the garden: how many words of the plan sit at each plant stage.
+// `topInset` = the status bar, when the band is the top of a screen.
+export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: number }) {
+  const t = useT();
+  return (
+    <View style={[styles.band, { paddingTop: topInset + space[16] }]}>
+      <View style={styles.bandTop}>
+        <View style={styles.bandTexts}>
+          {/* Not a header: the onboarding pop-up has its own "Your plan" title. */}
+          <Text style={[type.label, styles.forest]}>
+            {t('decks.band.plan').toUpperCase()}
+          </Text>
+          {plan.sentence ? (
+            <LangText testID="plan-sentence" numberOfLines={3} style={[goalType, styles.ink]}>
+              {plan.sentence}
+            </LangText>
+          ) : null}
+        </View>
+        <View style={styles.bandKai} pointerEvents="none">
+          <Kai size={decksLook.kai} />
+        </View>
       </View>
-      <View testID="plan-bar" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: plan.goalWords, now: plan.learnedWords }} style={styles.bar}>
-        <View testID="plan-bar-fill" style={[styles.barFill, { width: `${Math.round(share * 100)}%` }]} />
+      <View style={styles.bandProgress}>
+        <PlanBar plan={plan} style={styles.bandBar} />
+        <Text style={[type.caption, styles.text2]}>{t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) })}</Text>
       </View>
-      {plan.sentence ? (
-        <LangText testID="plan-sentence" style={[type.calloutMedium, styles.green]}>
-          {plan.sentence}
-        </LangText>
+      {plan.decks ? (
+        <View style={styles.garden}>
+          <Garden counts={gardenCounts(plan.decks.map((d) => d.stages))} />
+        </View>
       ) : null}
     </View>
   );
 }
 
-// The gray strip between the band and the list (Figma "Strip · your decks + Edit"): a small label and one text button.
-export function PlanStrip({ label, action, onAction }: { label: string; action?: string; onAction?: () => void }) {
+// The small bar the band shrinks to when the list scrolls (Figma D1c): "Your plan", the bar, the count, a small Kai.
+function PlanSmall({ plan, topInset }: { plan: BandPlan; topInset: number }) {
+  const t = useT();
+  return (
+    <View testID="plan-small" style={[styles.small, { paddingTop: topInset + space[12] }]}>
+      <View style={styles.smallTexts}>
+        <Text accessibilityRole="header" style={[type.heading, styles.ink]}>
+          {t('decks.band.plan')}
+        </Text>
+        <PlanBar plan={plan} testID="plan-small-bar" />
+        <Text style={[type.caption, styles.text2]}>{t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) })}</Text>
+      </View>
+      <View pointerEvents="none">
+        <Kai size={decksLook.kaiSmall} />
+      </View>
+    </View>
+  );
+}
+
+// The row over the list: "40 decks" and Edit (Figma D1 "decks + edit"), or in Edit mode the how-to line and Done (D2).
+export function PlanStrip({ label, action, onAction, editing = false }: { label: string; action?: string; onAction?: () => void; editing?: boolean }) {
   return (
     <View style={styles.strip}>
-      <Text style={[type.label, styles.muted, styles.stripLabel]} numberOfLines={1}>
+      <Text style={[editing ? type.label : type.headlineSmall, editing ? styles.muted : styles.ink, styles.stripLabel]} numberOfLines={1}>
         {label}
       </Text>
       {action && onAction ? (
         <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} hitSlop={space[12]} style={styles.stripAction}>
-          <Text style={[type.calloutMedium, styles.green]}>{action}</Text>
+          <Text style={editing ? [type.headlineSmall, styles.forest] : [type.smallStrong, styles.muted]}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+// "Add your own deck" (Figma D1): full width, green, opens the Kai chat with a new deck started.
+function AddDeckButton({ onPress }: { onPress(): void }) {
+  const t = useT();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('decks.addDeck')} onPress={onPress} style={({ pressed }) => [styles.add, pressed && styles.addPressed]}>
+      <Icon name="plus" size={16} color={colors.surface} />
+      <Text style={[type.calloutMedium, styles.onGreen]}>{t('decks.addDeck')}</Text>
+    </Pressable>
   );
 }
 
@@ -72,34 +124,38 @@ export function useDeckLine() {
   };
 }
 
-// The deck's square picture in its round frame (round 5, part E). Single-word decks have our own drawing; a deck with
-// no picture yet (a skeleton) shows the deck icon. `size` is the whole frame; `inRow` keeps it off the row's left edge.
-export function DeckPicture({ deck, size = FRAME_ROW, inRow = true }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'>; size?: number; inRow?: boolean }) {
-  const side = size - 2 * (FRAME_PAD + 1); // inside the frame's line and padding
+// The deck's square picture. Single-word decks have our own drawing; a deck with no picture yet (a skeleton) shows
+// the deck icon. In a deck row (V3, Figma "Deck row") it is a plain round-cornered square; `framed` puts it in the thin
+// frame of V2 round 5 (the deck page, a deck made in the chat). `size` is the whole square or frame.
+export function DeckPicture({ deck, size, inRow = true }: { deck: Pick<PlanDeck, 'kind' | 'pictureUrl'>; size?: number; inRow?: boolean }) {
+  const framed = !inRow;
+  const whole = size ?? (framed ? FRAME_ROW : decksLook.rowPicture);
+  const side = framed ? whole - 2 * (FRAME_PAD + 1) : whole; // inside the frame's line and padding
   const box = { width: side, height: side };
+  const corner = framed ? styles.pictureFramed : styles.pictureRow;
   // Batch 0 (2026-12-08): a slow or broken picture left the frame empty for ever. The deck icon waits under the
   // picture until it is there, and stays when it cannot be loaded.
   const [loaded, setLoaded] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
   const url = deck.kind !== 'random' && deck.pictureUrl && deck.pictureUrl !== broken ? deck.pictureUrl : null;
   const icon = (testID: string) => (
-    <View testID={testID} style={[styles.picture, box, styles.pictureEmpty, url ? styles.pictureUnder : null]}>
+    <View testID={testID} style={[styles.picture, corner, box, styles.pictureEmpty, url ? (framed ? styles.pictureUnderFramed : styles.pictureUnder) : null]}>
       <Icon name="deck" size={24} color={colors.subtle} />
     </View>
   );
   const picture =
     deck.kind === 'random' ? (
-      <Image source={require('../../assets/decks/random-words.png')} style={[styles.picture, box]} contentFit="cover" />
+      <Image source={require('../../assets/decks/random-words.png')} style={[styles.picture, corner, box]} contentFit="cover" />
     ) : url ? (
       <>
         {loaded !== url ? icon('deck-picture-loading') : null}
-        <Image testID="deck-picture" source={{ uri: url }} style={[styles.picture, box]} contentFit="cover" transition={150} cachePolicy="memory-disk" recyclingKey={url} onLoad={() => setLoaded(url)} onError={() => setBroken(url)} />
+        <Image testID="deck-picture" source={{ uri: url }} style={[styles.picture, corner, box]} contentFit="cover" transition={150} cachePolicy="memory-disk" recyclingKey={url} onLoad={() => setLoaded(url)} onError={() => setBroken(url)} />
       </>
     ) : (
       icon('deck-picture-empty')
     );
   return (
-    <View testID="deck-picture-frame" style={[styles.frame, { width: size, height: size }, inRow && styles.frameInRow]}>
+    <View testID="deck-picture-frame" style={[framed ? styles.frame : styles.rowPicture, { width: whole, height: whole }]}>
       {picture}
     </View>
   );
@@ -119,32 +175,28 @@ export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>
   } catch {}
 }
 
-// The name, the line under it and a row of plants (V3 plant stages): one per word, the most grown first. A word that was never
-// reviewed is gray, so a deck that is not started is all gray.
+// The name, the line under it and, only for a deck the learner started (a word met), a bar: the share of its words met.
 export function DeckTexts({ deck }: { deck: PlanDeck }) {
   const line = useDeckLine();
+  const met = deck.stages.filter((stage) => stage > 0).length;
   return (
     <View style={styles.texts}>
-      <LangText style={[type.bodyStrong, styles.ink]} numberOfLines={1}>
+      <LangText style={[type.headlineSmall, styles.ink]} numberOfLines={1}>
         {shownTitle(deck)}
       </LangText>
-      <Text style={[type.caption, styles.muted, styles.line]} numberOfLines={1}>
+      <Text style={[type.caption, styles.text2, styles.line]} numberOfLines={1}>
         {line(deck)}
       </Text>
-      <View style={styles.chain}>
-        {[...deck.stages]
-          .sort((a, b) => b - a)
-          .map((stage, i) => (
-            <View key={i} style={styles.square}>
-              <PlantStage stage={stage} size={SQUARE} testID="level-square" hidden />
-            </View>
-          ))}
-      </View>
+      {met > 0 ? (
+        <View testID="deck-progress" style={styles.rowBar}>
+          <View testID="deck-progress-fill" style={[styles.rowBarFill, { width: `${Math.round(share(met, deck.stages.length || deck.wordCount) * 100)}%` }]} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-// One deck of the plan (Figma "Deck row · edge to edge"). `trailing` replaces the arrow (the drag handle in edit mode).
+// One deck of the plan (Figma "Deck row"): a card. `trailing` replaces the arrow (the drag handle in edit mode).
 export function DeckRow({ deck, onPress, trailing }: { deck: PlanDeck; onPress?: () => void; trailing?: ReactNode }) {
   const t = useT();
   const line = useDeckLine();
@@ -164,9 +216,7 @@ export function DeckRow({ deck, onPress, trailing }: { deck: PlanDeck; onPress?:
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('deck.card.openNamed', { title: shownTitle(deck) })} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       {body}
-      <View style={styles.arrow}>
-        <Icon name="next" size={16} color={colors.muted} />
-      </View>
+      <Icon name="next" size={16} color={colors.muted} />
     </Pressable>
   );
 }
@@ -176,69 +226,101 @@ type Props = {
   topInset?: number; // the status bar, when the band is the top of the screen
   bottomSpace?: number; // room under the last row (a floating tab bar, a button)
   onOpenDeck?: (deck: PlanDeck) => void; // left out: the rows open nothing (the onboarding pop-up)
-  onEdit?: () => void; // left out: no Edit in the strip
-  onNewDeck?: () => void; // round 5 (Figma D1): the last row, "+ New deck"; left out in the onboarding pop-up
+  onEdit?: () => void; // left out: no Edit
+  onNewDeck?: () => void; // left out: no "Add your own deck" (the onboarding pop-up)
+  shrink?: boolean; // the Decks tab: the band shrinks to the small bar on scroll (Figma D1c)
 };
 
-// The learner's plan as a picture of data (Figma D1): band, strip, rows. It knows nothing about navigation or the
-// server: the Decks tab and the onboarding pop-up both give it a `Plan`.
-export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEdit, onNewDeck }: Props) {
+// The learner's plan as a picture of data (Figma D1): band, "Add your own deck", "N decks · Edit", rows. It knows
+// nothing about navigation or the server: the Decks tab and the onboarding pop-up both give it a `Plan`.
+export function PlanView({ plan, topInset = 0, bottomSpace = 0, onOpenDeck, onEdit, onNewDeck, shrink = false }: Props) {
   const t = useT();
+  const [y] = useState(() => new Animated.Value(0));
+  // The small bar fades in over the band as it leaves; while it is not there, screen readers and taps skip it.
+  const [small, setSmall] = useState(false);
+  // Made once: the scroll moves `y` on the UI thread; the listener only flips `small` (React skips an equal value).
+  const [onScroll] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { y } } }], {
+      useNativeDriver: true,
+      listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => setSmall(e.nativeEvent.contentOffset.y > decksLook.shrinkAt + decksLook.shrinkOver / 2),
+    }),
+  );
+  const opacity = y.interpolate({ inputRange: [decksLook.shrinkAt, decksLook.shrinkAt + decksLook.shrinkOver], outputRange: [0, 1], extrapolate: 'clamp' });
+  const lift = y.interpolate({ inputRange: [decksLook.shrinkAt, decksLook.shrinkAt + decksLook.shrinkOver], outputRange: [-space[16], 0], extrapolate: 'clamp' });
   return (
     <View style={styles.root}>
-      <PlanBand plan={plan} topInset={topInset} />
-      <PlanStrip label={t('decks.strip.title', { count: plan.decks.length })} action={onEdit ? t('decks.strip.edit') : undefined} onAction={onEdit} />
-      <ScrollView testID="plan-rows" style={styles.list} contentContainerStyle={{ paddingBottom: bottomSpace }}>
-        {plan.decks.map((deck) => (
-          <DeckRow key={deck.id} deck={deck} onPress={onOpenDeck ? () => onOpenDeck(deck) : undefined} />
-        ))}
-        {onNewDeck ? <NewDeckRow onPress={onNewDeck} /> : null}
-      </ScrollView>
+      <Animated.ScrollView
+        testID="plan-rows"
+        style={styles.list}
+        contentContainerStyle={{ paddingBottom: bottomSpace }}
+        scrollEventThrottle={16}
+        onScroll={shrink ? onScroll : undefined}
+      >
+        <PlanBand plan={plan} topInset={topInset} />
+        <View style={styles.head}>
+          {onNewDeck ? <AddDeckButton onPress={onNewDeck} /> : null}
+          <PlanStrip label={t('decks.count', { count: plan.decks.length })} action={onEdit ? t('decks.strip.edit') : undefined} onAction={onEdit} />
+        </View>
+        <View style={styles.rows}>
+          {plan.decks.map((deck) => (
+            <DeckRow key={deck.id} deck={deck} onPress={onOpenDeck ? () => onOpenDeck(deck) : undefined} />
+          ))}
+        </View>
+      </Animated.ScrollView>
+      {shrink ? (
+        <Animated.View
+          pointerEvents={small ? 'auto' : 'none'}
+          accessibilityElementsHidden={!small}
+          importantForAccessibility={small ? 'auto' : 'no-hide-descendants'}
+          style={[styles.smallWrap, { opacity, transform: [{ translateY: lift }] }]}
+        >
+          <PlanSmall plan={plan} topInset={topInset} />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
 
-// Figma D1: the last row of Decks. A dashed green frame with a plus, "New deck" and "Make your own deck with Kai".
-function NewDeckRow({ onPress }: { onPress(): void }) {
-  const t = useT();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('decks.newDeck.title')} accessibilityHint={t('decks.newDeck.line')} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-      <View style={[styles.newFrame, { width: FRAME_ROW, height: FRAME_ROW }]}>
-        <Icon name="plus" size={24} color={colors.greenText} />
-      </View>
-      <View style={styles.texts}>
-        <Text style={[type.bodyStrong, styles.green]}>{t('decks.newDeck.title')}</Text>
-        <Text style={[type.caption, styles.muted]}>{t('decks.newDeck.line')}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
-  newFrame: { marginLeft: space[12], alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: colors.button, borderRadius: radius.sheet, backgroundColor: colors.greenBg },
-  ink: { color: colors.text },
-  muted: { color: colors.muted },
-  green: { color: colors.greenText },
-  band: { backgroundColor: colors.greenBg, paddingHorizontal: layout.sideMargin, paddingBottom: space[12] + 2, gap: space[8] },
-  bandTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[8] },
-  bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, overflow: 'hidden' },
-  barFill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.button },
-  strip: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12], paddingHorizontal: layout.sideMargin, backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  stripLabel: { flexShrink: 1 },
-  stripAction: { height: 44, justifyContent: 'center' },
+  root: { flex: 1, backgroundColor: colors.canvas },
   list: { flex: 1 },
-  row: { height: DECK_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  ink: { color: colors.text },
+  text2: { color: colors.text2 },
+  muted: { color: colors.muted },
+  forest: { color: colors.button },
+  onGreen: { color: colors.surface },
+  band: { backgroundColor: colors.greenBg, paddingHorizontal: decksLook.bandSide, paddingBottom: space[16] + 4, borderBottomLeftRadius: decksLook.bandRadius, borderBottomRightRadius: decksLook.bandRadius, overflow: 'hidden' },
+  bandTop: { flexDirection: 'row', alignItems: 'flex-start' },
+  bandTexts: { flex: 1, maxWidth: decksLook.goalWidth, gap: space[4] + 2 },
+  bandKai: { marginLeft: 'auto', marginRight: -space[16] },
+  bandProgress: { gap: space[8], marginTop: -space[4] },
+  bandBar: { width: decksLook.rowBarWidth + 2 },
+  bar: { height: decksLook.bar, borderRadius: decksLook.bar / 2, backgroundColor: colors.chip, overflow: 'hidden' },
+  barFill: { height: decksLook.bar, borderRadius: decksLook.bar / 2, backgroundColor: colors.button },
+  garden: { marginTop: space[16], backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: decksLook.gardenRadius, paddingHorizontal: space[12] + 2, paddingVertical: space[12] },
+  small: { flexDirection: 'row', alignItems: 'center', gap: space[16], backgroundColor: colors.greenBg, paddingHorizontal: decksLook.bandSide, paddingBottom: space[12], borderBottomLeftRadius: decksLook.smallRadius, borderBottomRightRadius: decksLook.smallRadius, ...sheetShadow },
+  smallTexts: { flex: 1, gap: space[4] },
+  smallWrap: { position: 'absolute', top: 0, left: 0, right: 0 },
+  head: { paddingHorizontal: decksLook.listSide, paddingTop: space[16], gap: space[16] },
+  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: layout.minTapTarget - 3, borderRadius: decksLook.addRadius, backgroundColor: colors.button },
+  addPressed: { backgroundColor: colors.buttonPressed },
+  strip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12], minHeight: 24 },
+  stripLabel: { flexShrink: 1 },
+  stripAction: { minHeight: 24, justifyContent: 'center' },
+  rows: { paddingHorizontal: decksLook.listSide, paddingTop: space[12], gap: decksLook.rowGap },
+  row: { height: DECK_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space[12] + 2, paddingLeft: space[12], paddingRight: space[12] + 2, backgroundColor: colors.surface, borderRadius: decksLook.rowRadius, ...sheetShadow },
   rowPressed: { backgroundColor: colors.canvas },
+  rowPicture: { borderRadius: decksLook.rowPictureRadius },
   frame: { padding: FRAME_PAD, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface },
-  frameInRow: { marginLeft: space[12] },
-  picture: { borderRadius: radius.control, overflow: 'hidden', backgroundColor: colors.canvas },
+  picture: { overflow: 'hidden', backgroundColor: colors.greenBg },
+  pictureRow: { borderRadius: decksLook.rowPictureRadius },
+  pictureFramed: { borderRadius: radius.control },
   pictureEmpty: { alignItems: 'center', justifyContent: 'center' },
-  pictureUnder: { position: 'absolute', top: FRAME_PAD, left: FRAME_PAD }, // under the picture that loads, in the same place
-  texts: { flex: 1, paddingLeft: space[12] + 2, paddingRight: space[12], gap: 2 },
-  // Under the deck's name, on the same edge as the name and the squares, in every app language.
+  pictureUnder: { position: 'absolute', top: 0, left: 0 }, // under the picture that loads, in the same place
+  pictureUnderFramed: { position: 'absolute', top: FRAME_PAD, left: FRAME_PAD },
+  texts: { flex: 1, gap: 3 },
+  // Under the deck's name, on the same edge as the name, in every app language.
   line: { textAlign: 'left' },
-  chain: { flexDirection: 'row', gap: 3, paddingTop: space[4], height: SQUARE + space[4], overflow: 'hidden' },
-  square: { width: SQUARE, height: SQUARE, flexShrink: 1 },
-  arrow: { width: 16 + layout.sideMargin, alignItems: 'flex-start' },
+  rowBar: { width: '100%', maxWidth: decksLook.rowBarWidth, height: decksLook.rowBar, borderRadius: decksLook.rowBar / 2, backgroundColor: colors.chip, overflow: 'hidden' },
+  rowBarFill: { height: decksLook.rowBar, borderRadius: decksLook.rowBar / 2, backgroundColor: colors.button },
 });
