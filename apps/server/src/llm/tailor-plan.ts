@@ -92,8 +92,8 @@ const TAILOR_SCHEMA = obj({ firstDeck: { anyOf: [DECK_SCHEMA, { type: 'null' }] 
 // No template (any learned language but English): the model makes the skeleton. First the deck names, then the words
 // of a few decks per call, at the same time, so no single answer is very long.
 const DECKS = 40;
-const PER_CALL = 4;
-const OUTLINE_SCHEMA = obj({ decks: list(obj({ title: str, titleTranslation: str, situation: str })) });
+const PER_CALL = 2;
+const OUTLINE_SCHEMA = obj({ decks: list(obj({ title: str, situation: str })) });
 const WORDS_SCHEMA = obj({ decks: list(obj({ items: DECK_SCHEMA.properties.items!, spares: DECK_SCHEMA.properties.spares! })) });
 const OutlineSchema = z.object({ sentence: z.string().nullish(), sentenceTranslation: z.string().nullish(), decks: z.array(z.object({ title: z.string(), titleTranslation: z.string().nullish(), situation: z.string().nullish() })).min(4) });
 const WordsSchema = z.object({ decks: z.array(z.object({ items: z.array(z.unknown()), spares: z.array(z.unknown()).nullish() })) });
@@ -103,12 +103,12 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
   return {
     tailor: (input) => askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, prompt: tailorPrompt(input), schema: TAILOR_SCHEMA, maxTokens: 8000, timeoutMs: 120_000, effort: 'low' }),
     async skeleton({ learner, from, to }) {
-      const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
+      const language = languageName(learner.learningLanguage);
       const who = `The learner:\n${learnerLines(learner, from, to)}`;
       const outline = OutlineSchema.parse(
         await askJson({
           apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: OUTLINE_SCHEMA, maxTokens: 6000, timeoutMs: 120_000,
-          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}), "titleTranslation" (the title in ${native}), "situation" (one line in English: when the learner needs these words).`,
+          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}) and "situation" (at most 8 words in English: when the learner needs these words).`,
         }),
       );
       const groups: (typeof outline.decks)[] = [];
