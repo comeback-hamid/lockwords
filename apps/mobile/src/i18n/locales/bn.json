@@ -272,6 +272,8 @@
   "newWords.olderSpoken": "পুরোনো মেসেজ লোড হচ্ছে",
   "kai.composer.placeholder": "Kai-কে যা খুশি জিজ্ঞেস করো…",
   "kai.tab.placeholder": "Kai-কে জিজ্ঞেস করো বা শব্দ যোগ করো…",
+  "kai.day.today": "আজ",
+  "kai.day.yesterday": "গতকাল",
   "kai.tab.addWord": "শব্দ যোগ করো",
   "kai.tab.makeDeck": "নিজের ডেক বানাও",
   "kai.tab.askWord": "কোন শব্দটি যোগ করতে চাও?",

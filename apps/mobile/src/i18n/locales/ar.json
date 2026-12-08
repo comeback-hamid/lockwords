@@ -284,6 +284,8 @@
   "newWords.olderSpoken": "جارٍ تحميل الرسائل الأقدم",
   "kai.composer.placeholder": "اسأل Kai عن أي شيء…",
   "kai.tab.placeholder": "اسأل Kai أو أضف كلمة…",
+  "kai.day.today": "اليوم",
+  "kai.day.yesterday": "أمس",
   "kai.tab.addWord": "أضف كلمة",
   "kai.tab.makeDeck": "كوّن مجموعتك الخاصة",
   "kai.tab.askWord": "أي كلمة تريد إضافتها؟",

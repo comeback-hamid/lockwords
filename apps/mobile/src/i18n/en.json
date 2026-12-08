@@ -272,6 +272,8 @@
   "newWords.olderSpoken": "Loading older messages",
   "kai.composer.placeholder": "Ask Kai anything…",
   "kai.tab.placeholder": "Ask Kai or add a word…",
+  "kai.day.today": "Today",
+  "kai.day.yesterday": "Yesterday",
   "kai.tab.addWord": "Add a word",
   "kai.tab.makeDeck": "Make your own deck",
   "kai.tab.askWord": "Which word do you want to add?",

@@ -269,6 +269,8 @@
   "newWords.olderSpoken": "이전 메시지 불러오는 중",
   "kai.composer.placeholder": "Kai에게 뭐든 물어보세요…",
   "kai.tab.placeholder": "Kai에게 묻거나 단어를 추가해 보세요…",
+  "kai.day.today": "오늘",
+  "kai.day.yesterday": "어제",
   "kai.tab.addWord": "단어 추가",
   "kai.tab.makeDeck": "나만의 덱 만들기",
   "kai.tab.askWord": "어떤 단어를 추가할까요?",

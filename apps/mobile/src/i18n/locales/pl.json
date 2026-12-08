@@ -278,6 +278,8 @@
   "newWords.olderSpoken": "Wczytywanie starszych wiadomości",
   "kai.composer.placeholder": "Zapytaj Kai o cokolwiek…",
   "kai.tab.placeholder": "Zapytaj Kai lub dodaj słowo…",
+  "kai.day.today": "Dzisiaj",
+  "kai.day.yesterday": "Wczoraj",
   "kai.tab.addWord": "Dodaj słowo",
   "kai.tab.makeDeck": "Stwórz własną talię",
   "kai.tab.askWord": "Jakie słowo chcesz dodać?",

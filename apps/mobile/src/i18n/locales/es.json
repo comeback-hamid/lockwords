@@ -272,6 +272,8 @@
   "newWords.olderSpoken": "Cargando mensajes anteriores",
   "kai.composer.placeholder": "Pregúntale a Kai lo que quieras…",
   "kai.tab.placeholder": "Pregunta a Kai o añade una palabra…",
+  "kai.day.today": "Hoy",
+  "kai.day.yesterday": "Ayer",
   "kai.tab.addWord": "Añadir una palabra",
   "kai.tab.makeDeck": "Crear tu propio mazo",
   "kai.tab.askWord": "¿Qué palabra quieres añadir?",

@@ -272,6 +272,8 @@
   "newWords.olderSpoken": "Eski mesajlar yükleniyor",
   "kai.composer.placeholder": "Kai'ye istediğini sor…",
   "kai.tab.placeholder": "Kai'ye sor veya kelime ekle…",
+  "kai.day.today": "Bugün",
+  "kai.day.yesterday": "Dün",
   "kai.tab.addWord": "Kelime ekle",
   "kai.tab.makeDeck": "Kendi desteni oluştur",
   "kai.tab.askWord": "Hangi kelimeyi eklemek istiyorsun?",
