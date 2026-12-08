@@ -8,10 +8,10 @@ const native = requireOptionalNativeModule<Native>('LockwordsWidget'); // null i
 
 // One thing the widget shows from a time on (the Kotlin side: Entry in WidgetPlan.kt). Kai's pose is not sent:
 // the widget picks it from the look, with the same rule as iOS.
-export type AndroidEntry = { at: number; kind: WidgetProps['kind']; word: string; meaning: string; look: number; url: string; example: string };
+export type AndroidEntry = { at: number; kind: WidgetProps['kind']; word: string; meaning: string; look: number; url: string; example: string; stage?: number };
 
 export const androidEntries = (entries: TimelineEntry[]): AndroidEntry[] =>
-  entries.map(({ date, props }) => ({ at: date.getTime(), kind: props.kind, word: props.word, meaning: props.meaning, look: props.look, url: props.url, example: props.example ?? '' }));
+  entries.map(({ date, props }) => ({ at: date.getTime(), kind: props.kind, word: props.word, meaning: props.meaning, look: props.look, url: props.url, example: props.example ?? '', ...(props.stage !== undefined ? { stage: props.stage } : {}) }));
 
 // Hands the entries to the widget. It keeps them and draws itself again, also while the app is closed.
 export function handToAndroidWidget(entries: TimelineEntry[]): void {

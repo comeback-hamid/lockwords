@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +11,7 @@ import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { colors, layout, space, type } from '@/theme/theme';
 import { GuideVideo, type WidgetKind } from '@/widgets/guide-video';
-import { widgetTexts } from '@/widgets/how-to';
+import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
 import { useInstalledWidgets } from '@/widgets/installed';
 import { WidgetDoneBox } from '@/widgets/widget-done-box';
 
@@ -22,6 +22,7 @@ import { WidgetDoneBox } from '@/widgets/widget-done-box';
 // videos. No "I set it up": the app finds the widget itself (src/widgets/installed.ts).
 // Android: a drawn phone and the three home screen steps; "I set it up" tells the server, so the card goes away.
 export default function WidgetHowToScreen() {
+  if (!widgetSetupShown()) return <Redirect href="/profile" />; // web: no widgets (an old link lands on Profile)
   return Platform.OS === 'ios' ? <IosGuide /> : <AndroidHowTo />;
 }
 

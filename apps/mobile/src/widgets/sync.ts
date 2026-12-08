@@ -8,6 +8,7 @@ import * as kaiPictures from './kai-files';
 import { checkWidgets } from './installed';
 import widget from './lockwords-widget';
 import { savedPictures, savePictures } from './pictures';
+import { plantFiles } from './plant-files';
 import { toTimeline, type KaiFiles, type TimelineEntry } from './timeline';
 
 const NO_KAI: KaiFiles = { greeting: '', idle: '', thinking: '', speaking: '', celebrate: '' };
@@ -37,13 +38,15 @@ export async function syncWidget(now = new Date()): Promise<void> {
     const kai = await kaiPictures.kaiFiles().catch(() => NO_KAI);
     // The home screen widgets: Kai in color and the word pictures. Without them the words still go out.
     const color = await Promise.resolve().then(() => kaiPictures.kaiColorFiles()).catch(() => undefined);
+    // V3: the plant stage icons. Without them the words still go out, with no plant.
+    const plants = await Promise.resolve().then(() => plantFiles()).catch(() => undefined);
     const saving = Promise.resolve().then(() => savePictures(plan.slots)).catch(() => null);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<'late'>((r) => (timer = setTimeout(() => r('late'), PICTURE_WAIT_MS)));
     const first = await Promise.race([saving, late]);
     clearTimeout(timer);
     if (first !== 'late') {
-      write(toTimeline(plan, now, kai, { color, pictures: first ?? {} }), now);
+      write(toTimeline(plan, now, kai, { color, plants, pictures: first ?? {} }), now);
       return;
     }
     // Slow downloads: the words now, with the pictures on the phone already; the rest when they are saved.
@@ -53,9 +56,9 @@ export async function syncWidget(now = new Date()): Promise<void> {
     } catch {
       // No pictures this time.
     }
-    write(toTimeline(plan, now, kai, { color, pictures: onPhone }), now);
+    write(toTimeline(plan, now, kai, { color, plants, pictures: onPhone }), now);
     void saving.then((pictures) => {
-      if (pictures) write(toTimeline(plan, now, kai, { color, pictures }), now);
+      if (pictures) write(toTimeline(plan, now, kai, { color, plants, pictures }), now);
     });
   } catch {
     // The widget keeps its last timeline.
