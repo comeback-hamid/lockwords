@@ -64,6 +64,8 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       if (token) request.headers.set('Authorization', `Bearer ${token}`);
       // The server counts review days on the learner's clock (a day starts at 04:00 there).
       request.headers.set('X-Time-Zone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+      // V3 batch 3: this app knows Spell it and Make a sentence, so the server may put them in the round.
+      request.headers.set('X-Practice', '3');
       return request;
     },
   });
@@ -204,9 +206,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchReviewHome(): Promise<ReviewHome> {
       return unwrap(await client.GET('/v1/review/home'));
     },
-    // A quick-check answer. `choice` null = skipped.
-    async answerCheck(id: string, choice: number | null): Promise<CheckResult> {
-      const { data, response } = await client.POST('/v1/checks/{id}/answer', { params: { path: { id } }, body: { choice } });
+    // A quick-check answer. `choice` null = skipped. `text` (V3 batch 3): the answer of Spell it and Make a sentence.
+    async answerCheck(id: string, choice: number | null, text?: string): Promise<CheckResult> {
+      const body = text === undefined ? { choice } : { choice, text };
+      const { data, response } = await client.POST('/v1/checks/{id}/answer', { params: { path: { id } }, body });
       if (data === undefined) throw new Refused(response.status); // the saver needs the status (src/review/saver.ts)
       return data;
     },

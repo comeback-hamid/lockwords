@@ -14,6 +14,8 @@ export type CheckItem = Extract<RoundItem, { kind: 'check' }>;
 export type Round = Omit<components['schemas']['Round'], 'canContinue' | 'newWordsDone' | 'wordsMaking'> & { canContinue?: boolean; newWordsDone?: boolean; wordsMaking?: boolean };
 export type ReviewHome = Omit<components['schemas']['ReviewHome'], 'canContinue'> & { canContinue?: boolean };
 export type CheckResult = components['schemas']['CheckAnswer'];
+// V3 batch 3: Kai's short verdict on a Make a sentence check, and the better sentence when one is needed.
+export type SentenceFeedback = components['schemas']['SentenceFeedback'];
 
 // One name per item of a round: a card and a check of the same word are two items.
 export const itemId = (item: RoundItem) => (item.kind === 'card' ? item.card.id : `check:${item.check.id}`);

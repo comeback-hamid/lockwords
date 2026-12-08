@@ -28,6 +28,7 @@ import { claudeDeckMaker, claudeDeckPlanner, claudeKaiChat, claudeKaiReplier, cl
 import { fixtureDeckMaker, fixtureDeckPlanner, fixtureKaiReplier, fixtureScriptTranslator, fixtureUseItJudge, fixtureWordAsker } from './llm/fixture.js';
 import { fixtureSheetMaker, IMAGE_MODEL, openaiSheetMaker } from './llm/deck-pictures.js';
 import { devClock, devClockRoutes } from './routes/dev-clock.js';
+import { devPracticeReadyRoutes } from './routes/dev-practice-ready.js';
 import { devV1LearnerRoutes } from './routes/dev-v1-learner.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
@@ -217,6 +218,7 @@ if (standInPictures) {
   app.route('/', devPictureRoutes(fixtureDelay));
   app.route('/', devClockRoutes(clock));
   app.route('/', devV1LearnerRoutes(db));
+  app.route('/', devPracticeReadyRoutes(db));
 }
 serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`server on http://localhost:${info.port}`);

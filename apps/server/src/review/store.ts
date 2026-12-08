@@ -9,7 +9,7 @@ import { levelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { dailyCap, GAP_FROM, gapFrom, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type NextRound, type Practiced } from './round.js';
+import { dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
 import type { CardState, Today } from './srs.js';
@@ -44,7 +44,7 @@ export type DayRound = {
   newToday?: number; // new words started today (a Too easy word does not count)
   cap?: number; // the daily cap of new words: 20, or 2 × words a day if that is more
   making?: boolean; // a deck of the plan is not made yet (its new words come later)
-  gapFrom?: number; // V3 batch 0: the stage where fill the gap starts, by the learner's level (round.ts gapFrom)
+  gapFrom?: From; // V3 batch 0: the stage where fill the gap starts, by the learner's level (round.ts gapFrom); V3 batch 3: the level's ladder for an app that shows Spell it and Make a sentence
 };
 // Round 5 (part D): `type: 'card'` = a word card shown again (`checkId` is then the card's own id, so Undo knows it).
 export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type'] | 'card'; result: 'right' | 'wrong' | 'skip' };
@@ -85,6 +85,7 @@ export type ReviewStore = {
   widgetCardOpen(userId: string, now?: Date): Promise<boolean>;
   closeWidgetCard(userId: string, now?: Date): Promise<void>;
   widgetAdded(userId: string, now?: Date): Promise<void>; // keeps the first time only
+  practiceV3?(userId: string): Promise<void>; // V3 batch 3: the app shows Spell it and Make a sentence (shapes.ts notePractice)
   // V3 batch 0, too easy / too hard (src/review/next-cards.ts). `nextNew`: the next new words in plan order that the
   // learner has not met, after today's own new words (those may be on the phone already). `planWords`: every word of
   // the learner's decks. `swapWord`: the card gets another word with its new content and checks, in one go; false =
@@ -158,16 +159,34 @@ export function createReviewStore(db: Db): ReviewStore {
   // New words that started today. A Too easy word left the deck: it does not use up one of today's new words.
   const startedToday = (events: { cardId: string; kind: string; before: ReviewEventState }[]) => new Set(events.filter((e) => e.before.stage === 0 && !TOO_EASY.includes(e.kind)).map((e) => e.cardId)).size;
   async function dayRow(userId: string, day: string | undefined, q: Q = db) {
-    const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay, level: profiles.level, cefr: profiles.cefr }).from(profiles).where(eq(profiles.userId, userId));
+    const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay, level: profiles.level, cefr: profiles.cefr, v3: users.practiceV3 }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(eq(profiles.userId, userId));
     const [row] = day ? await q.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [];
-    // V3 batch 0: the practice type fits the level. No profile: the rule before (A2).
-    const from = profile ? gapFrom(levelCode({ level: profile.level as Profile['level'], cefr: profile.cefr })) : GAP_FROM;
+    // V3 batch 0: the practice type fits the level. No profile: the rule before (A2). V3 batch 3: an app that shows
+    // Spell it and Make a sentence gets the level's ladder.
+    const level = profile ? levelCode({ level: profile.level as Profile['level'], cefr: profile.cefr }) : null;
+    const from: From = level ? (profile!.v3 ? practiceLadder(level) : gapFrom(level)) : GAP_FROM;
     return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, gapFrom: from, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced, filled: row?.filled ?? false };
   }
-  const checksOf = async (cardIds: string[]) => {
+  // The quick checks of these words, only of the types of the learner's ladder (an older app never sees a V3 type).
+  // V3 batch 3: Spell it and Make a sentence need no model: their check is the word itself. A word that has none yet
+  // gets one here, the first time a round needs it.
+  const checksOf = async (cardIds: string[], from: From = GAP_FROM) => {
     const map = new Map<string, Check[]>();
     if (cardIds.length === 0) return map;
-    for (const q of await db.select().from(quickChecks).where(inArray(quickChecks.cardId, cardIds)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q)]);
+    const types = ladderOf(from).map((t) => t.type);
+    const read = async () => db.select().from(quickChecks).where(and(inArray(quickChecks.cardId, cardIds), inArray(quickChecks.type, types))).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id));
+    let rows = await read();
+    const plain = types.filter((t) => t === 'spell' || t === 'sentence');
+    const missing = plain.flatMap((type) => cardIds.filter((id) => !rows.some((r) => r.cardId === id && r.type === type)).map((cardId) => ({ cardId, type })));
+    if (missing.length) {
+      const words = new Map((await db.select({ id: cards.id, word: cards.word }).from(cards).where(inArray(cards.id, [...new Set(missing.map((m) => m.cardId))]))).map((c) => [c.id, c.word]));
+      const made = missing.filter((m) => words.get(m.cardId)).map((m) => ({ cardId: m.cardId, type: m.type, prompt: words.get(m.cardId)!, options: [], answer: 0, optionsIn: 'target' }));
+      if (made.length) {
+        await db.insert(quickChecks).values(made);
+        rows = await read();
+      }
+    }
+    for (const q of rows) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q)]);
     return map;
   };
   const reviewedBefore = async (userId: string, day: string) => {
@@ -286,7 +305,7 @@ export function createReviewStore(db: Db): ReviewStore {
       more: picked.more,
       ...(from ? { fromDeckTitle: randomTitles(rows).get(from.id) ?? from.title } : {}),
       ...(from?.titleTranslation ? { fromDeckTitleTranslation: from.titleTranslation } : {}),
-      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...seen, ...waitingCards, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))]),
+      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...seen, ...waitingCards, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))], kept_.gapFrom),
       checked: kept_.checked,
       first,
       next: kept_.next,
@@ -581,6 +600,9 @@ export function createReviewStore(db: Db): ReviewStore {
         if (checks.length) await tx.insert(quickChecks).values(checks.map((c) => ({ ...c, cardId })));
         return true;
       });
+    },
+    async practiceV3(userId) {
+      await db.update(users).set({ practiceV3: true }).where(and(eq(users.id, userId), eq(users.practiceV3, false)));
     },
     async widgetAdded(userId, now = new Date()) {
       await db.update(users).set({ widgetAddedAt: now }).where(and(eq(users.id, userId), isNull(users.widgetAddedAt)));

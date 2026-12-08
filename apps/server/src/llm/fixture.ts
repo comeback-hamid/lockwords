@@ -81,6 +81,15 @@ export const fixtureUseItJudge: UseItJudge = {
     // Chat in the learned language: the stand-in's "translation" is the line with a mark in front.
     return chat === 'target' ? { ...answer, translations: answer.lines.map(standInTranslation) } : answer;
   },
+  // V3 batch 3. Good = the word is in it; a sentence without a capital letter gets one small fix (the stand-in's way
+  // to show the "fix" box).
+  short: async ({ word, sentence }) => {
+    const bare = word.replace(ARTICLE, '').toLowerCase();
+    const text = sentence.trim();
+    if (!text.toLowerCase().includes(bare)) return { good: false, verdict: 'Use the word, try again 🙂', fix: null };
+    if (text[0] !== text[0]!.toUpperCase()) return { good: true, verdict: 'Nice try! One small fix:', fix: text[0]!.toUpperCase() + text.slice(1) };
+    return { good: true, verdict: 'Amazing sentence! 👍', fix: null };
+  },
 };
 
 // The word plan: the stand-in takes the fixed first-deck ideas of the goal that the learner does not have yet.
