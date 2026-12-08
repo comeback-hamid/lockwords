@@ -18,3 +18,7 @@ npm run kai:eval -- A0-es-fa   # one learner, about $1
 ```
 
 The first full run (2026-12-07, before the fixes) scored 3.7 of 5 overall. Compare the new numbers with it.
+
+`models.ts` compares chat models instead: one middle model per company answers the same 56 chat moments with Kai's real
+prompt, and three judges score them blind (never their own company). Report of the first run:
+`docs/v2/kai-chat-models-2026-12-08.md`.
