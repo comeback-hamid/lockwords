@@ -41,7 +41,7 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
     `The learner speaks ${i.nativeLanguage} and is learning ${i.learningLanguage} (CEFR ${i.cefr ?? 'A1'}).`,
     `Write 1 or 2 short lines (at most ${MAX_OPENER_LINE} characters each) in ${i.learningLanguage}, in words a CEFR ${i.cefr ?? 'A1'} learner can read. Use one emoji per line and put the key word in **bold**.`,
     `Give every line a "translation" in ${i.nativeLanguage} (plain text). Buttons ("choices") are short replies the learner taps (at most 40 characters), in ${i.learningLanguage}, each with its "translation".`,
-    `Never invent numbers. Use the learner's name at most once, written in ${i.learningLanguage}'s letters in a ${i.learningLanguage} line. Use digits 0 to 9 for numbers.`,
+    `Never invent numbers. Use the learner's name at most once. Use digits 0 to 9 for numbers.`,
     `Answer with JSON only: {"lines": [{"text": string, "translation": string}], "choices": [{"text": string, "translation": string}]}`,
   ].join('\n');
   return { system, prompt: `${i.name ? `${nameRule(i.name)}\n` : ''}${ASK[i.kind](i)}` };
