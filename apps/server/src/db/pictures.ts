@@ -47,3 +47,33 @@ export async function missingWordPictures(db: ReturnType<typeof createDb>['db'])
     .groupBy(decks.id, decks.userId, decks.createdAt)
     .orderBy(asc(decks.createdAt), asc(decks.id));
 }
+
+// The V3 fresh start (Hamid, 2026-12-08: "remove old data, start fresh with the new pictures"; docs/design/ILLUSTRATION-STYLE.md).
+// `countPictures`: what is stored. `clearAllPictures`: deletes every stored picture (cards' and decks' own), in one
+// transaction, and sets every deck that had a drawing run to "failed" with all its tries back, so the next look at the
+// plan draws it again in the new style (src/plan/pictures.ts, src/plan/own-pictures.ts). "Random Words" decks are drawn
+// by scripts/word-pictures-backfill.ts. Users, decks, words and progress are not touched. Run by scripts/pictures-fresh-start.ts.
+type Db = ReturnType<typeof createDb>['db'];
+export async function countPictures(db: Db): Promise<{ pictures: number; cards: number; decks: number }> {
+  const [[p], [c], [d]] = await Promise.all([
+    db.select({ n: sql<number>`count(*)::int` }).from(cardPictures),
+    db.select({ n: sql<number>`count(*)::int` }).from(cards).where(sql`${cards.pictureId} is not null`),
+    db.select({ n: sql<number>`count(*)::int` }).from(decks).where(sql`${decks.pictureId} is not null`),
+  ]);
+  return { pictures: p!.n, cards: c!.n, decks: d!.n };
+}
+
+export async function clearAllPictures(db: Db): Promise<{ pictures: number; cards: number; decks: number; redraw: number }> {
+  return db.transaction(async (tx) => {
+    const c = await tx.update(cards).set({ pictureId: null }).where(sql`${cards.pictureId} is not null`).returning({ id: cards.id });
+    const d = await tx.update(decks).set({ pictureId: null }).where(sql`${decks.pictureId} is not null`).returning({ id: decks.id });
+    const redraw = await tx
+      .update(decks)
+      .set({ picturesStatus: 'failed', picturesTries: 0, picturesTriedAt: null })
+      .where(sql`${decks.picturesStatus} <> 'none'`)
+      .returning({ id: decks.id });
+    await tx.update(decks).set({ pictureTries: 0, pictureTriedAt: null }).where(sql`${decks.pictureTries} > 0 or ${decks.pictureTriedAt} is not null`);
+    const p = await tx.delete(cardPictures).returning({ id: cardPictures.id });
+    return { pictures: p.length, cards: c.length, decks: d.length, redraw: redraw.length };
+  });
+}
