@@ -62,15 +62,17 @@ beforeEach(() => {
 });
 
 describe('Decks tab (Figma D1)', () => {
-  test('loading, then the band, the strip with Edit and one row per deck', async () => {
+  // V3 batch 4 (Hamid's yes, 2026-12-08): "YOUR PLAN", the goal line, "360 of 1,000 words"; "5 decks" with Edit.
+  test('loading, then the band, the decks row with Edit and one row per deck', async () => {
     let answer!: (p: Plan) => void;
     mockApi.fetchPlan.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<DecksScreen />);
     expect(screen.getByText('Loading your plan…')).toBeOnTheScreen();
     await act(async () => answer(plan()));
-    expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen();
-    expect(screen.getByText('360 OF 1,000 WORDS')).toBeOnTheScreen();
-    expect(screen.getByText('YOUR DECKS · 5')).toBeOnTheScreen();
+    expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
+    expect(screen.getByText('Ready for your interview on 20 January.')).toBeOnTheScreen();
+    expect(screen.getByText('360 of 1,000 words')).toBeOnTheScreen();
+    expect(screen.getByText('5 decks')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
     expect(titles()).toEqual(['Random words · December', 'Your job interview', 'Food and eating out', 'Everyday routines', 'Travel problems']);
   });
@@ -80,7 +82,7 @@ describe('Decks tab (Figma D1)', () => {
     await render(<DecksScreen />);
     await waitFor(() => expect(screen.getByText('Could not load your plan.')).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(screen.getByText('YOUR DECKS · 5')).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText('5 decks')).toBeOnTheScreen());
   });
 
   test('a tap on a row opens that deck, with its place in the plan', async () => {
@@ -97,12 +99,16 @@ describe('Decks tab (Figma D1)', () => {
 
   // Round 2 (docs/v2/round-2.md, part 5): gray until the first review, then green.
   // V3 batch 1 (Hamid's yes, 2026-12-08): the level squares became plant stages (a seed = never reviewed).
-  test('a word never reviewed is a seed; a reviewed word is a plant of its stage', async () => {
+  // V3 batch 4 (Hamid's yes, 2026-12-08): the plants left the deck rows for the garden on the band; a row shows a
+  // progress bar (the share of its words met) only when the deck was started.
+  test('a word never reviewed is a seed; a reviewed word is a plant of its stage; a bar only on a started deck', async () => {
     await shown(plan([deck('a', 'Your job interview', { started: true, state: 'ready', wordCount: 5, stages: [0, 2, 0, 1, 0] }), deck('b', 'Food and eating out', { wordCount: 3, stages: [0, 0, 0] })]));
-    const stageOf = (n: { props: Record<string, unknown> }) => Number(/stage-(\d)/.exec(JSON.stringify(n.props.source))?.[1]);
-    const plants = screen.getAllByTestId('level-square', { includeHiddenElements: true }).map(stageOf);
-    // Most grown first, then the seeds; the deck that is not started is all seeds.
-    expect(plants).toEqual([2, 1, 0, 0, 0, 0, 0, 0]);
+    // seeds: 3 of the first deck + 3 of the second; one sprout, one young plant.
+    expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['6', '1', '1', '0', '0', '0']);
+    const bars = screen.getAllByTestId('deck-progress-fill');
+    expect(bars).toHaveLength(1); // the deck that is not started has none
+    expect([bars[0]!.props.style].flat(3).reduce((all: object, s: object) => ({ ...all, ...s }), {})).toMatchObject({ width: '40%' }); // 2 of 5 met
+    expect(screen.queryByTestId('level-square', { includeHiddenElements: true })).toBeNull();
   });
 
   // Part 7: Kai's notice is read when the tab opens.
@@ -122,7 +128,7 @@ describe('Decks tab (Figma D1)', () => {
 
   test('a plan with no decks yet has no Edit', async () => {
     await shown(plan([]));
-    expect(screen.getByText('YOUR DECKS · 0')).toBeOnTheScreen();
+    expect(screen.getByText('0 decks')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
   });
 });
@@ -141,7 +147,7 @@ describe('No plan yet (a learner from before V2)', () => {
     await act(async () => jest.advanceTimersByTimeAsync(1000));
     expect(screen.getByText('Making your plan…')).toBeOnTheScreen();
     await act(async () => jest.advanceTimersByTimeAsync(1000));
-    expect(screen.getByText('YOUR DECKS · 5')).toBeOnTheScreen();
+    expect(screen.getByText('5 decks')).toBeOnTheScreen();
     jest.useRealTimers();
   });
 
@@ -214,7 +220,7 @@ describe('Edit mode (Figma D2)', () => {
     expect(mockApi.removePlanDeck).toHaveBeenCalledWith('c');
     expect(screen.queryByText('Everyday routines')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('YOUR DECKS · 4')).toBeOnTheScreen();
+    expect(screen.getByText('4 decks')).toBeOnTheScreen();
   });
 
   test('any deck can be removed, also a started one; the red button is hidden until the row is pulled open', async () => {
