@@ -26,6 +26,7 @@ export const card = (page: Page) => shown(page.getByTestId('review-card'));
 
 // A mouse drag of the top card, in small steps like a hand. It stays inside the window.
 export async function drag(page: Page, dx: number, dy: number) {
+  await page.waitForTimeout(500); // the card that just came to the top settles first
   const b = (await card(page).boundingBox())!;
   const x = b.x + b.width / 2, y = b.y + b.height * 0.3; // on the picture: Firefox must not start its own picture drag
   await page.mouse.move(x, y);
@@ -108,17 +109,49 @@ export async function finishOnboarding(page: Page) {
     await tap(page, /Let.s practice your first deck/);
   });
 
-  await test.step('the first round\'s tutorial (5 steps; V3: more / less review)', async () => {
-    await see(page, 'Tap the card', 30_000);
-    await card(page).click();
-    await see(page, 'Swipe left: more review');
-    await press(page, 'Swipe left');
-    await see(page, 'Swipe right: less review');
-    await press(page, 'Swipe right');
-    await see(page, 'Swipe up: Too easy');
-    await press(page, 'Swipe up');
-    await see(page, 'Tap Undo');
-    await press(page, 'Undo');
-    await see(page, 'my word 1');
-  });
+  await test.step('the first round\'s tutorial (5 steps; V3: more / less review)', () => throughTutorial(page));
+}
+
+// The first round's tutorial (O12a to O12e): tap, left, right, up, Undo. Ends on the first word card of the round.
+export async function throughTutorial(page: Page, first = 'my word 1') {
+  await see(page, 'Tap the card', 30_000);
+  await card(page).click();
+  await see(page, 'Swipe left: more review');
+  await press(page, 'Swipe left');
+  await see(page, 'Swipe right: less review');
+  await press(page, 'Swipe right');
+  await see(page, 'Swipe up: Too easy');
+  await press(page, 'Swipe up');
+  await see(page, 'Tap Undo');
+  await press(page, 'Undo');
+  await onTop(page, first);
+}
+
+// The round's top item: a word card (`review-card`) or a quick check (`quick-check`). Only the top one has its testID.
+export const check = (page: Page) => shown(page.getByTestId('quick-check'));
+// The word card on top shows this word (exact: "my word 1" is not "my word 10").
+export const onTop = (page: Page, word: string, timeout = 20_000) => expect(card(page).getByText(word, { exact: true }).locator('visible=true').first()).toBeVisible({ timeout });
+const button = (page: Page, name: string) => shown(page.getByRole('button', { name, exact: true }));
+// As the phone's `next-card` subflow: skip every quick check and pass every other word card with Got it, until the
+// word card of `word` is on top.
+export async function skipTo(page: Page, word: string) {
+  for (let i = 0; i < 30; i++) {
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 20_000 });
+    if (await check(page).isVisible()) await button(page, 'Skip').click();
+    else if (await card(page).getByText(word, { exact: true }).locator('visible=true').count()) return;
+    else await button(page, 'Got it').click();
+    await page.waitForTimeout(600);
+  }
+  await onTop(page, word, 1);
+}
+// As the phone's `play-round` subflow: every check skipped, every word card answered, until the round card.
+export async function playRound(page: Page, answer: 'Got it' | 'Hard' | 'Too easy') {
+  const end = shown(page.getByTestId('round-card'));
+  for (let i = 0; i < 40 && !(await end.isVisible()); i++) {
+    await expect(card(page).or(check(page)).or(end)).toBeVisible({ timeout: 20_000 });
+    if (await check(page).isVisible()) await button(page, 'Skip').click();
+    else if (await card(page).isVisible()) await button(page, answer).click();
+    await page.waitForTimeout(600);
+  }
+  await expect(end).toBeVisible();
 }

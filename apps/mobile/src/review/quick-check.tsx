@@ -91,7 +91,8 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]} pointerEvents={top ? 'auto' : 'none'} {...(top ? null : UNREAD)}>
         <View style={styles.inner}>
-          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} disabled={!answered} onPress={onGoOn} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
+          {/* No `disabled` before an answer: in a browser it would mark every option inside as disabled. A tap does nothing then. */}
+          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} onPress={answered ? onGoOn : undefined} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
             <ScrollView scrollEnabled={!!cardHeight && contentHeight > cardHeight + 1} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} onContentSizeChange={(_, h) => setContentHeight(h)}>
             <View style={[styles.head, cardHeight ? { minHeight: headMin } : styles.headShare, wrong && styles.headWrong]}>
               <View style={styles.tags} onLayout={(e) => setTagsHeight(e.nativeEvent.layout.height)}>
