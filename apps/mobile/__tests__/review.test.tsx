@@ -67,7 +67,8 @@ describe('Review tab', () => {
   test('nothing to review and nothing more today → Kai says so, no button', async () => {
     mockApi.fetchRoundItems.mockResolvedValue({ items: [], canLearnMore: false, cards: [], canContinue: false });
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('header', { name: 'All done for today. See you tomorrow.' })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole('header', { name: 'All done for today.' })).toBeOnTheScreen()); // V3 RC4b: a title and a line
+    expect(screen.getByText('See you tomorrow.')).toBeOnTheScreen();
     expect(screen.queryByRole('button')).toBeNull();
   });
 

@@ -14,17 +14,18 @@ test("today's new words are used up: Done for today, a line, a button to Decks, 
   const onDone = jest.fn();
   const onGoOn = jest.fn();
   await show(<RoundCard end={end()} onGoOn={onGoOn} onDone={onDone} />);
-  expect(screen.getByRole('header', { name: 'Done for today ✅' })).toBeOnTheScreen();
+  // V3 batch 3 (Figma RC; Hamid's yes, 2026-12-08): the title is "Great job!" and "Swipe to practice more" is drawn by
+  // the round screen under the card.
+  expect(screen.getByRole('header', { name: 'Great job!' })).toBeOnTheScreen();
   expect(screen.getByText('You learned all your new words for today. Practice more if you like.')).toBeOnTheScreen();
-  expect(screen.getByText('SWIPE TO PRACTICE MORE')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Done for today' }));
   expect(onDone).toHaveBeenCalledTimes(1);
   expect(onGoOn).not.toHaveBeenCalled();
 });
 
-test('any other round card: Round done, no Done for today button', async () => {
+test('any other round card: Great job, no Done for today button, no practice line', async () => {
   await show(<RoundCard end={end({ practiceLine: false })} onGoOn={jest.fn()} onDone={jest.fn()} />);
-  expect(screen.getByRole('header', { name: 'Round done' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Great job!' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Done for today' })).toBeNull();
-  expect(screen.getByText('SWIPE TO CONTINUE')).toBeOnTheScreen();
+  expect(screen.queryByText('You learned all your new words for today. Practice more if you like.')).toBeNull();
 });

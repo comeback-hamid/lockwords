@@ -150,30 +150,31 @@ describe('C: confetti over the whole screen', () => {
   });
 });
 
-describe('C: the play button on every quick check', () => {
-  test('pick the meaning: the button is there before the answer and says the word', async () => {
+// V3 batch 3 (Figma PR2b, docs/product.md 7.0; it was round 5's play button): no speaker on a quick check, before or
+// after the answer. Tests changed with Hamid's yes, 2026-12-08.
+describe('C: no play button on a quick check (V3)', () => {
+  test('pick the meaning: no button before or after the answer', async () => {
     setRound([check(meaning(1)), asCard(2)]);
     await render(<RoundScreen />);
-    const say = within(screen.getByTestId('quick-check')).getByRole('button', { name: 'Say the word' });
-    await fireEvent.press(say);
-    expect(Speech.speak).toHaveBeenLastCalledWith('w1', expect.anything());
+    expect(within(screen.getByTestId('quick-check')).queryByRole('button', { name: 'Say the word' })).toBeNull();
+    await fireEvent.press(within(screen.getByTestId('quick-check')).getAllByRole('button')[0]!);
+    expect(within(screen.getByTestId('quick-check')).queryByRole('button', { name: 'Say the word' })).toBeNull();
   });
 
-  test('fill the gap: no button before the answer (it would give it away); after the answer it says the word', async () => {
+  test('fill the gap: no button before or after the answer', async () => {
     setRound([check(gap(1)), asCard(2)]);
     await render(<RoundScreen />);
     expect(within(screen.getByTestId('quick-check')).queryByRole('button', { name: 'Say the word' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'w1' }));
-    await fireEvent.press(within(screen.getByTestId('quick-check')).getByRole('button', { name: 'Say the word' }));
-    expect(Speech.speak).toHaveBeenLastCalledWith('w1', expect.anything());
-    expect(screen.getByTestId('quick-check')).toBeOnTheScreen(); // the tap on the speaker does not go on
+    expect(within(screen.getByTestId('quick-check')).queryByRole('button', { name: 'Say the word' })).toBeNull();
+    expect(screen.getByTestId('quick-check')).toBeOnTheScreen(); // the answer waits for the learner
   });
 
-  test('a wrong pick on a gap check shows the button too', async () => {
+  test('a wrong pick on a gap check shows no button either', async () => {
     mockApi.answerCheck.mockResolvedValue({ correct: false, stage: 1 });
     setRound([check(gap(1)), asCard(2)]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'nope' }));
-    expect(within(screen.getByTestId('quick-check')).getByRole('button', { name: 'Say the word' })).toBeOnTheScreen();
+    expect(within(screen.getByTestId('quick-check')).queryByRole('button', { name: 'Say the word' })).toBeNull();
   });
 });
