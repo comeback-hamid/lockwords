@@ -52,7 +52,7 @@ test('the sheet prompt: grid, every item in order, empty cells, no text, the sty
   expect(p).toContain('plain warm off-white (#fbf7ee) background');
   expect(p).not.toContain('No red, orange, yellow, blue or brown');
   expect(p).toContain('fills about two thirds of it');
-  expect(p).toContain('Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue.');
+  expect(p).toContain('Colours: warm paper cream, forest green and terracotta, with ochre and butter yellow highlights; sky blue only for water and sky.');
   expect(sheetPrompt(items(30), gridFor(30))).not.toContain('stay empty');
 });
 
