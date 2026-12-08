@@ -23,14 +23,17 @@ export function inlineVoiceJobs(deps: VoiceDeps): VoiceJobs {
 
 export const VOICE_QUEUE = 'word-voice';
 // If the server stops mid-job, pg-boss runs the job again when it is back: cards that have their sound are skipped.
-const SEND = { retryLimit: 2, expireInSeconds: 300 } as const;
+// A sound that could not be made fails the job, so it is tried again later, waiting longer each time (30 s, 1 min,
+// 2 min, 4 min, 8 min): a card never stays silent because of one bad minute (2026-12-08).
+const SEND = { retryLimit: 5, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 } as const;
 export const sendVoiceJob = (boss: PgBoss, target: VoiceTarget) => boss.send(VOICE_QUEUE, target, SEND);
 
 // The real queue (pg-boss, in our Postgres). Starts the worker and returns the way to add jobs.
 export async function createQueuedVoiceJobs(boss: PgBoss, deps: VoiceDeps): Promise<VoiceJobs> {
   await boss.createQueue(VOICE_QUEUE);
   await boss.work<VoiceTarget>(VOICE_QUEUE, { pollingIntervalSeconds: 0.5, batchSize: 2 }, async (jobs) => {
-    await Promise.all(jobs.map((job) => run(deps, job.data)));
+    const made = await Promise.all(jobs.map((job) => run(deps, job.data)));
+    if (made.includes(false)) throw new Error('a word sound is missing'); // the queue tries the job again
   });
   return { start: async (target) => void (await sendVoiceJob(boss, target)) };
 }
