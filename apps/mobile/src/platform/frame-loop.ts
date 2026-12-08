@@ -1,5 +1,4 @@
-// One animation loop for a canvas in the browser (live Kai, the meadow). The phone draws with Skia on the UI thread
-// and never uses this.
+// One animation loop for a canvas in the browser (the meadow). The phone never uses this.
 type Loop = {
   draw(ms: number): void; // ms = the time this canvas has really been drawn, so a paused picture continues where it was
   isShown(): boolean; // false = on a screen under another screen, or not in the page

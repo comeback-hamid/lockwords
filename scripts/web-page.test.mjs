@@ -12,7 +12,7 @@ test('the page keeps what Expo fills in, and says what the app is', () => {
   for (const mark of ['%LANG_ISO_CODE%', '%WEB_TITLE%', '<div id="root"></div>', 'id="expo-reset"']) assert.ok(html.includes(mark), mark);
   assert.match(html, /<meta name="description" content="[^"]{40,160}"/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1/);
-  assert.match(html, /<meta name="theme-color" content="#f6f8fa"/);
+  assert.match(html, /<meta name="theme-color" content="#f4eddc"/); // the V3 canvas, paper.page (was the V2 #f6f8fa)
   assert.match(html, /<link rel="manifest" href="\/manifest\.json"/);
   assert.match(html, /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png"/);
 });
@@ -27,7 +27,7 @@ test('the manifest names the app, opens it at the start, and its icons are real 
   assert.equal(m.name, 'Lockwords');
   assert.equal(m.start_url, '/');
   assert.equal(m.display, 'standalone');
-  assert.equal(m.background_color, '#f6f8fa');
+  assert.equal(m.background_color, '#f4eddc'); // the V3 canvas (was the V2 #f6f8fa)
   assert.deepEqual(m.icons.map((i) => i.sizes).sort(), ['192x192', '512x512']);
   for (const icon of m.icons) assert.ok(existsSync(new URL('.' + icon.src, pub)), icon.src);
   assert.ok(existsSync(new URL('icons/apple-touch-icon.png', pub)));

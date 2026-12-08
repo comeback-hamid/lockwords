@@ -8,7 +8,6 @@
     "@expo-google-fonts/mona-sans": "^0.4.1",
     "@expo-google-fonts/vazirmatn": "^0.4.1",
     "@expo/ui": "~58.0.29",
-    "@shopify/react-native-skia": "2.14.0",
     "@supabase/supabase-js": "^2.119.0",
     "expo": "~58.0.25",
     "expo-asset": "~58.0.21",
@@ -69,6 +68,7 @@
     "icons:gen": "node scripts/gen-icons.mjs",
     "icons:v3": "node scripts/gen-v3-icons.mjs",
     "android-icon:gen": "node scripts/gen-android-icon.mjs",
+    "splash:gen": "node --experimental-strip-types --no-warnings scripts/gen-splash.mjs",
     "i18n:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs",
     "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs --check"
   },
