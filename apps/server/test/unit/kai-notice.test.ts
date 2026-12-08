@@ -12,24 +12,25 @@ const swipes = (tooEasy: number, hard: number, total = 20, from = 0): Swipe[] =>
 const row = (over: Partial<NoticeRow>): NoticeRow => ({ id: 'n1', userId: 'u1', kind: 'easy', step: 1, state: 'closed', countFrom: T0, quietUntil: null, planChangeId: null, ...over });
 const DAY = 86_400_000;
 
-test('the signs: 8 or more of 20 Too easy = easy; 10 or more of 20 Hard = hard', () => {
-  expect(signOf(swipes(8, 0))).toBe('easy');
-  expect(signOf(swipes(7, 0))).toBe(null);
-  expect(signOf(swipes(0, 10))).toBe('hard');
-  expect(signOf(swipes(0, 9))).toBe(null);
-  expect(signOf(swipes(8, 10))).toBe('hard'); // both: the bigger one
-  expect(signOf(swipes(10, 10))).toBe('hard');
-  expect(signOf([{ kind: 'known', at: at(1) }, ...swipes(7, 0, 19)])).toBe('easy'); // the V1 name of Too easy
+// Batch 0 (Hamid, 2026-12-08): the window is one round, 10 new words (it was 20; the numbers below were halved).
+test('the signs: 4 or more of 10 Too easy = easy; 5 or more of 10 Hard = hard', () => {
+  expect(signOf(swipes(4, 0, 10))).toBe('easy');
+  expect(signOf(swipes(3, 0, 10))).toBe(null);
+  expect(signOf(swipes(0, 5, 10))).toBe('hard');
+  expect(signOf(swipes(0, 4, 10))).toBe(null);
+  expect(signOf(swipes(4, 5, 10))).toBe('hard'); // both: the bigger one
+  expect(signOf(swipes(5, 5, 10))).toBe('hard');
+  expect(signOf([{ kind: 'known', at: at(1) }, ...swipes(3, 0, 9)])).toBe('easy'); // the V1 name of Too easy
 });
 
-test('step 1: after a full window of 20 new words with a sign Kai asks; before that, or with no sign, nothing', () => {
-  expect(decide(null, swipes(8, 0, 19), T0)).toEqual({ do: 'nothing' });
-  expect(decide(null, swipes(8, 0), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
-  expect(decide(null, swipes(0, 12), T0)).toEqual({ do: 'ask', kind: 'hard', countFrom: at(20) });
-  expect(decide(null, swipes(3, 3), T0)).toEqual({ do: 'nothing' });
-  // Windows of 20: the newest full window counts. 20 easy ones, then 20 normal ones: no sign any more.
-  expect(decide(null, [...swipes(10, 0), ...swipes(0, 0, 20, 20)], T0)).toEqual({ do: 'nothing' });
-  expect(decide(null, [...swipes(0, 0), ...swipes(9, 0, 25, 20)], T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(40) });
+test('step 1: after a full window of 10 new words with a sign Kai asks; before that, or with no sign, nothing', () => {
+  expect(decide(null, swipes(4, 0, 9), T0)).toEqual({ do: 'nothing' });
+  expect(decide(null, swipes(4, 0, 10), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(10) });
+  expect(decide(null, swipes(0, 6, 10), T0)).toEqual({ do: 'ask', kind: 'hard', countFrom: at(10) });
+  expect(decide(null, swipes(1, 1, 10), T0)).toEqual({ do: 'nothing' });
+  // Windows of 10: the newest full window counts. 10 easy ones, then 10 normal ones: no sign any more.
+  expect(decide(null, [...swipes(5, 0, 10), ...swipes(0, 0, 10, 10)], T0)).toEqual({ do: 'nothing' });
+  expect(decide(null, [...swipes(0, 0, 10), ...swipes(4, 0, 12, 10)], T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
 });
 
 test('while Kai asks or tells, nothing new starts', () => {
@@ -44,13 +45,14 @@ test('after a no or a change Kai is quiet for 7 days', () => {
   expect(decide(quiet, swipes(20, 0), new Date(T0.getTime() + 7 * DAY))).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
 });
 
-test('step 2: the next 20 words after a yes. The same sign: change the plan. The sign is gone: the count starts again, Kai says nothing', () => {
+// Batch 0 (Hamid, 2026-12-08): the plan never changes. After the next 10 cards the watch just ends.
+test('after a yes: the next 10 cards. The same sign: the watch ends, no plan change. The sign is gone: the count starts again', () => {
   const watching = row({ state: 'watching', kind: 'easy' });
-  expect(decide(watching, swipes(20, 0, 19), T0)).toEqual({ do: 'nothing' });
-  expect(decide(watching, swipes(8, 0), T0)).toEqual({ do: 'change', kind: 'easy' });
-  expect(decide(watching, swipes(2, 0), T0)).toEqual({ do: 'forget', countFrom: at(20) });
-  expect(decide(watching, swipes(0, 12), T0)).toEqual({ do: 'forget', countFrom: at(20) }); // another sign is not "still easy"
-  expect(decide(row({ state: 'watching', kind: 'hard' }), swipes(0, 10), T0)).toEqual({ do: 'change', kind: 'hard' });
+  expect(decide(watching, swipes(10, 0, 9), T0)).toEqual({ do: 'nothing' });
+  expect(decide(watching, swipes(4, 0, 10), T0)).toEqual({ do: 'done', countFrom: at(10) });
+  expect(decide(watching, swipes(1, 0, 10), T0)).toEqual({ do: 'forget', countFrom: at(10) });
+  expect(decide(watching, swipes(0, 6, 10), T0)).toEqual({ do: 'forget', countFrom: at(10) }); // another sign is not "still easy"
+  expect(decide(row({ state: 'watching', kind: 'hard' }), swipes(0, 5, 10), T0)).toEqual({ do: 'done', countFrom: at(10) });
 });
 
 test("Kai's fixed lines are keys of the Kai script, with a translation under them when the learner has another language", () => {

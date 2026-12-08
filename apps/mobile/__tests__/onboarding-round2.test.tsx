@@ -84,7 +84,7 @@ describe('part 1: one line, never two', () => {
     expect(box().getAllByTestId(/^plan-step(-done)?$/)).toHaveLength(5); // one line per step
     // Kai's spoken bubble keeps both: the line and its translation under it.
     expect(kaiSays('Perfect. I’m making your plan now… ✨')).toBeOnTheScreen();
-    expect(screen.getByText('FA Perfect. I’m making your plan now… ✨')).toBeOnTheScreen();
+    expect(screen.getByText('FA Perfect. I’m making your plan now…')).toBeOnTheScreen(); // batch 0 (2026-12-08): the translation line shows no emojis (they are on the line above)
   });
 
   test('a brand-new learner (the switch starts on) sees "Making your plan" in their own language; turning the switch off shows the learned language', async () => {

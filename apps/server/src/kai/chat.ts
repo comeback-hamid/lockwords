@@ -144,8 +144,11 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   }
 
   if (opening) {
-    const last = await deps.kai.lastOpeningAt(userId);
-    if (last && now.getTime() - last.getTime() < OPENING_GAP_MS) return NOTHING;
+    // Kai says hello at most once in 12 hours, and never in the middle of a talk: a chat with any message in the last
+    // 12 hours gets no hello (batch 0, 2026-12-08: "Hello Hamid! Today you practiced 10 words" came after a talk).
+    const [last, newest] = await Promise.all([deps.kai.lastOpeningAt(userId), deps.kai.messages(userId, 1)]);
+    const recent = (d: Date | null | undefined) => !!d && now.getTime() - d.getTime() < OPENING_GAP_MS;
+    if (recent(last) || recent(newest.at(-1)?.createdAt)) return NOTHING;
   } else if (text !== null && (await deps.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) {
     return { ok: false, error: 'too_many_messages' };
   }
