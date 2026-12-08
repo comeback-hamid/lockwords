@@ -5,6 +5,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { api } from '@/auth/boot';
 import { useT } from '@/i18n';
+import { preloadKai } from '@/kai-tab/preload';
 import { loadOpenerSeen, markOpenerSeen, openerSeenToday, useOpenerSeenDay } from '@/kai-tab/opener-seen';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
@@ -41,8 +42,15 @@ export default function TabsLayout() {
         (d) => setKaiNew(d.dot),
         () => setKaiNew(false),
       );
+    // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
+    const ahead = () => path !== '/kai' && void preloadKai();
     void ask();
-    const sub = AppState.addEventListener('change', (state) => state === 'active' && void ask());
+    ahead();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void ask();
+      ahead();
+    });
     return () => sub.remove();
   }, [path]);
   // Opening the Kai tab is enough for today's opener: its dot stays away for the rest of the review day (UX review

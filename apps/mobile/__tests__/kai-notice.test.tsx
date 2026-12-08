@@ -56,13 +56,13 @@ describe('step 1: Kai asks', () => {
     await open(easy, true);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sí, demasiado fáciles' })).toBeOnTheScreen());
     expect(screen.queryByRole('button', { name: 'Yes, too easy' })).toBeNull();
-    expect(screen.getByText('Miré tus últimas 20 palabras. 👀')).toBeOnTheScreen();
+    expect(screen.getByText('Miré tus últimas 20 palabras.')).toBeOnTheScreen(); // batch 0 (2026-12-08): the translation line shows no emojis (they are on the line above)
     expect(screen.getByRole('switch', { name: 'Translation, on' })).toBeOnTheScreen();
     // Off: the lines lose their translation and the options are in the language being learned.
     await fireEvent.press(screen.getByRole('switch'));
     expect(screen.getByRole('button', { name: 'Yes, too easy' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Sí, demasiado fáciles' })).toBeNull();
-    expect(screen.queryByText('Miré tus últimas 20 palabras. 👀')).toBeNull();
+    expect(screen.queryByText('Miré tus últimas 20 palabras.')).toBeNull();
   });
 
   test('Yes: the answer is the learner’s bubble, the server is told, Kai says it will watch; then nothing is left to tap', async () => {

@@ -14,6 +14,7 @@ import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
 import { LoadError } from '@/components/load-state';
+import { play, tap } from '@/feel';
 import { useT } from '@/i18n';
 import { typingMs } from '@/new-words/chat';
 import { CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS } from '@/new-words/plan-change';
@@ -105,6 +106,8 @@ export default function KaiNoticeScreen() {
     const timer = setTimeout(() => {
       setBubbles((all) => [...all, { id: nextId.current++, from: 'kai', text: next.text, translation: next.translation }]);
       setComing(rest);
+      tap('soft'); // batch 0 (G30): each new Kai bubble comes with a gentle tap and a soft pop, as in the Kai tab
+      play('pop');
       if (rest.length === 0) setPhase((now) => (now === 'saying' ? 'asking' : 'done'));
     }, typingMs(next.text));
     return () => clearTimeout(timer);

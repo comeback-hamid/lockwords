@@ -15,7 +15,8 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
   const t = useT();
   const plain = plainText(text);
   // A line Kai already says in the learner's own language comes with the same text as its translation: shown once.
-  const translated = from === 'kai' && showTranslation && translation && plainText(translation).trim() !== plain.trim() ? translation : null;
+  const under = translation ? withoutEmoji(translation) : '';
+  const translated = from === 'kai' && showTranslation && under && plainText(under) !== withoutEmoji(plain) ? under : null;
   return (
     <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
       <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
@@ -28,6 +29,15 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
     </View>
   );
 }
+
+// Batch 0 (2026-12-08): the translation line under a bubble shows the words only. The emojis are already on the line
+// above, and twice looked like a mistake.
+export const withoutEmoji = (text: string) =>
+  text
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([.,!?;:])/g, '$1')
+    .trim();
 
 // Kai is typing: a Kai bubble with three gray dots that rise in turn. Reduce Motion: still dots.
 const DOT_MS = 300; // up, then down

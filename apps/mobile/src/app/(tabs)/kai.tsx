@@ -32,6 +32,7 @@ import { AddRow } from '@/kai-tab/add-row';
 import { MadeDeckCard } from '@/kai-tab/made-deck-card';
 import { withOpener } from '@/kai-tab/opener';
 import { ReviewLine } from '@/kai-tab/review-line';
+import { takePreloadedChat, takePreloadedOpener } from '@/kai-tab/preload';
 import { takeKaiStart } from '@/kai-tab/start';
 import { WordAdd } from '@/kai-tab/word-add';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -57,13 +58,15 @@ export default function KaiChatScreen() {
   const reviewDot = useReviewDot();
   // Kai's message after a round (round 4) waits: a line on top of the chat opens it.
   const notice = useKaiNotice();
-  const [load, setLoad] = useState<'loading' | 'error' | 'ready'>('loading');
+  // Batch 0 (G27): the chat read ahead by the tabs (`preloadKai`) shows at once; the tab reads it itself only without one.
+  const [preloaded] = useState(() => takePreloadedChat());
+  const [load, setLoad] = useState<'loading' | 'error' | 'ready'>(preloaded ? 'ready' : 'loading');
   const [attempt, setAttempt] = useState(0);
-  const [lines, setLines] = useState<Line[]>([]);
+  const [lines, setLines] = useState<Line[]>(() => preloaded?.messages ?? []);
   const [coming, setComing] = useState<Coming>(NONE);
-  const [options, setOptions] = useState<KaiChoice[]>([]);
+  const [options, setOptions] = useState<KaiChoice[]>(() => (preloaded ? asChoices(preloaded.choices, preloaded.options) : []));
   // The four things the chat offers (K1). They show when the chat opens and Kai's newest line has no options of its own.
-  const [menu, setMenu] = useState<KaiChoice[]>([]);
+  const [menu, setMenu] = useState<KaiChoice[]>(() => preloaded?.menu ?? []);
   const [menuOn, setMenuOn] = useState(true);
   // A plan change that is running on the server: Kai works, nothing can be sent.
   const [changing, setChanging] = useState<string | null>(null);
@@ -232,33 +235,46 @@ export default function KaiChatScreen() {
     const pending = pendingDeck(shown.current, told.current);
     if (pending?.status === 'generating') return void makeDeck(pending);
     if (pending && (await sayReady(pending.id, false))) return;
-    setBusy(true);
     // Round 5 (contract 13a): the day's opener. Lines of an old opener that was never answered go; new lines are Kai's
-    // opening. With nothing new (or a server from before round 5) Kai opens the chat as before.
+    // opening. Batch 0 (2026-12-08): the opener is usually read ahead (`preloadKai`), and its lines show at once, with no
+    // typing dots. Once the server has an opener for today, Kai never opens the chat a second time: that put "Hello
+    // Hamid! Today you practiced 10 words" in the middle of a talk. With no opener (or a server from before round 5)
+    // Kai opens the chat as before.
+    let day: Awaited<ReturnType<typeof api.fetchKaiOpener>> | null = await takePreloadedOpener();
+    if (!day) setBusy(true);
     try {
-      const day = await api.fetchKaiOpener();
+      day ??= await api.fetchKaiOpener();
+    } catch {
+      day = null; // no opener today: the opening below
+    }
+    if (day?.opener) {
       const next = withOpener(shown.current, day);
       if (day.removed.length) setLines(next.lines);
-      if (next.fresh.length) {
-        // The buttons of Kai's newest line come with the chat (`choices`), so the chat is read once more for them.
-        let buttons = next.choices;
-        if (!buttons.length) {
-          try {
-            const now = await api.fetchKaiChat();
-            buttons = asChoices(now.choices, now.options);
-          } catch {
-            // no buttons: the learner can still write
-          }
-        }
+      if (!next.fresh.length) {
         setBusy(false);
-        setOptions([]);
-        setGreeting(true);
-        setComing({ lines: next.fresh, options: buttons, action: null });
+        quiet.current = true;
         return;
       }
-    } catch {
-      // no opener today: the opening below
+      // The buttons of Kai's newest line come with the chat (`choices`), so the chat is read once more for them.
+      let buttons = next.choices;
+      if (!buttons.length) {
+        try {
+          const now = await api.fetchKaiChat();
+          buttons = asChoices(now.choices, now.options);
+        } catch {
+          // no buttons: the learner can still write
+        }
+      }
+      setBusy(false);
+      setGreeting(true);
+      setLines((all) => next.fresh.reduce(withLine, all));
+      setOptions(buttons);
+      tap('soft');
+      play('pop');
+      quiet.current = true;
+      return;
     }
+    setBusy(true);
     const opening = await api.openKaiChat();
     setBusy(false);
     // A failed opening is quiet: the learner can still write, and Kai opens next time.
@@ -271,11 +287,14 @@ export default function KaiChatScreen() {
     }
   }, [take, makeDeck, sayReady, ask]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
     let live = true;
+    const kept = firstLoad.current ? preloaded : null;
+    firstLoad.current = false;
     void (async () => {
       try {
-        const chat = await api.fetchKaiChat();
+        const chat = kept ?? (await api.fetchKaiChat());
         if (!live) return;
         setLines(chat.messages);
         setHasMore(chat.hasMore === true);
@@ -290,7 +309,7 @@ export default function KaiChatScreen() {
     return () => {
       live = false;
     };
-  }, [attempt, startTranslation]);
+  }, [attempt, startTranslation, preloaded]);
 
   const ready = load === 'ready';
   // A deck idea tapped in the word plan (Progress tab) waits for this chat: it is sent once the tab is open and Kai is
