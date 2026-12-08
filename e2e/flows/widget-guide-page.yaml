@@ -11,6 +11,13 @@ tags:
     clearKeychain: true
 - startRecording: widget-guide-page
 - runFlow: ../subflows/finish-onboarding.yaml
+# Round 4: the widget card comes between rounds, after the round card is swiped (not on the round card itself)
+- swipe:
+    id: round-card
+    direction: LEFT
+- extendedWaitUntil:
+    visible: "Set up the widget"
+    timeout: 20000
 - tapOn: "Set up the widget"
 - extendedWaitUntil:
     visible: "Set up lock screen widget"
