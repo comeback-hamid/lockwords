@@ -5,7 +5,7 @@ import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 
 import { Text } from '@/components/app-text';
 import { addLanguage, setLanguage, useT } from '@/i18n';
-import { type } from '@/theme/theme';
+import { handLean, type } from '@/theme/theme';
 
 afterEach(async () => {
   await act(async () => setLanguage('en'));
@@ -75,5 +75,24 @@ describe('screens', () => {
       .filter((file) => !SKIP.some((skip) => skip.test(file)))
       .filter((file) => /import \{[^}]*\bText\b[^}]*\} from ['"]react-native['"]/.test(readFileSync(file, 'utf8')));
     expect(wrong.map((file) => file.split('/src/')[1])).toEqual([]);
+  });
+});
+
+describe('Text in the hand font (Caveat)', () => {
+  // Caveat leans right: iOS cut the last letter of "Day 1 done!" and "Keep it going?" (walkthrough 2026-12-08).
+  it('gives a hand-font text room on both sides, so its last letter is not cut and centering stays', async () => {
+    await render(<Text style={type.handTitle}>Day 1 done!</Text>);
+    const style = styleOf('Day 1 done!');
+    expect(style.paddingHorizontal).toBe(Math.ceil(40 * handLean));
+  });
+
+  it('keeps a hand-font text’s own padding', async () => {
+    await render(<Text style={[type.hand, { paddingHorizontal: 32 }]}>Hi</Text>);
+    expect(styleOf('Hi').paddingHorizontal).toBe(32);
+  });
+
+  it('adds nothing to other fonts', async () => {
+    await render(<Text style={type.title}>Plain</Text>);
+    expect(styleOf('Plain').paddingHorizontal).toBeUndefined();
   });
 });
