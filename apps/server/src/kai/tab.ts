@@ -1,21 +1,25 @@
 import type { CardsStore, ProfilesStore } from '../app.js';
 import { asksForExample } from '../llm/examples.js';
-import { OpenerSchema, type OpenerInput, type OpenerWriter } from '../llm/kai-opener.js';
+import { GAP, OpenerSchema, type AboutLearner, type OpenerInput, type OpenerWriter } from '../llm/kai-opener.js';
 import { UseItSchema, type UseItJudge } from '../llm/use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { reviewDay } from '../review/day.js';
 import { applySwipe, canSwipe } from '../review/srs.js';
+import { streakDays } from '../review/summary.js';
 import type { Choice } from './abilities/plan.js';
 import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
 import type { KaiNotices } from './notice.js';
-import type { ScriptReader } from './script.js';
+import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
 import { isSentenceTry } from './sentence-try.js';
 import type { EventName, KaiTabStore, OpenerKind, OpenerRow, OpenerToSave, TabWord } from './tab-store.js';
 
 // Round 5: the Kai tab (docs/v2/round-5.md A, docs/v2/contract.md 13). The daily opener, the dot, turns that always end
 // with something to answer, a sentence Kai asked for that counts as a review, and the counting (A6).
 
-export const OPENER_KINDS: readonly OpenerKind[] = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word'];
+// The kinds take turns in this order (the Kai chat review, 2026-12-07, proposal 10: more kinds, most fun first).
+// `streak` is not in the turn: it comes on day 7, 30, 100, 200 and 365 of a streak, in place of the day's kind.
+export const OPENER_KINDS: readonly OpenerKind[] = ['fun_fact', 'quiz', 'praise', 'about_day', 'which_right', 'culture', 'sentence', 'fill_gap', 'yesterday', 'new_word'];
+export const STREAK_DAYS = [7, 30, 100, 200, 365];
 export const PRAISE_MIN_WORDS = 5;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +33,7 @@ export type KaiTabDeps = {
   store: KaiTabStore;
   writer: OpenerWriter;
   script: ScriptReader;
-  cards: Pick<CardsStore, 'get' | 'today' | 'saveSwipe' | 'languages'>;
+  cards: Pick<CardsStore, 'get' | 'today' | 'saveSwipe' | 'languages' | 'history'>;
   useItJudge: UseItJudge;
 };
 
@@ -42,6 +46,19 @@ export const westernDigits = (t: string) => t.replace(/[۰-۹]/g, (d) => String(
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 // A steady order from a text, so a quiz's buttons do not move when it is read again.
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const turnBy = <T>(list: T[], key: string) => {
+  const n = hash(key) % list.length;
+  return [...list.slice(n), ...list.slice(0, n)];
+};
+// A 3-meaning quiz on one of the words (the first that has 2 other meanings), with buttons in a steady order.
+function quizOf(words: TabWord[], pool: TabWord[], key: string): { word: TabWord; choices: Choice[] } | null {
+  for (const w of pool) {
+    const wrong = [...new Set(words.filter((o) => o.cardId !== w.cardId && !same(o.translation, w.translation)).map((o) => o.translation))].slice(0, 2);
+    if (wrong.length < 2) continue;
+    return { word: w, choices: turnBy([w.translation, ...wrong], `${key}${w.cardId}`).map((text) => ({ text, translation: null, action: null })) };
+  }
+  return null;
+}
 
 export function createKaiTab(deps: KaiTabDeps) {
   const { store } = deps;
@@ -65,28 +82,48 @@ export function createKaiTab(deps: KaiTabDeps) {
   const count = (userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date) => store.event(userId, name, details, now).catch(() => {});
 
   // The opener of one kind, or null when it cannot be made for this learner (then the next kind is tried).
-  async function make(kind: OpenerKind, c: { userId: string; s: Scripts; input: Omit<OpenerInput, 'kind'>; words: TabWord[]; last: OpenerRow | null; day: string; now: Date }): Promise<OpenerToSave | null> {
+  type MakeCtx = { userId: string; s: Scripts; input: Omit<OpenerInput, 'kind'>; words: TabWord[]; last: OpenerRow | null; day: string; now: Date; about: AboutLearner; streak: number; job: string | null };
+  // The fixed new-word opener; a learner with a job also gets "A word for my job".
+  const newWord = (c: MakeCtx): OpenerToSave => ({
+    day: c.day, kind: 'new_word', answer: null, card: false, sentence: false, word: null,
+    lines: [c.s.line('openerNewWord')],
+    choices: [c.s.choice('openerNewWordYes'), ...(c.job ? [c.s.choice('openerNewWordJob')] : []), c.s.choice('openerNewWordNo')],
+  });
+  // When the model fails: a quiz the server makes with no model call, or the new-word opener when there is no quiz.
+  const fallback = (c: MakeCtx): OpenerToSave => {
+    const q = quizOf(c.words, c.words, c.day);
+    if (!q) return newWord(c);
+    return { day: c.day, kind: 'quiz', word: q.word, answer: q.word.translation, lines: [c.s.line('tabQuizAsk', { word: q.word.word })], choices: q.choices, card: false, sentence: false };
+  };
+
+  // The opener of one kind, or null when it cannot be made for this learner (then the next kind is tried).
+  async function make(kind: OpenerKind, c: MakeCtx): Promise<OpenerToSave | null> {
     const base = { day: c.day, kind, answer: null as string | null, card: false, sentence: false };
-    if (kind === 'new_word') return { ...base, word: null, lines: [c.s.line('openerNewWord')], choices: [c.s.choice('openerNewWordYes'), c.s.choice('openerNewWordNo')] };
+    if (kind === 'new_word') return newWord(c);
     // A word not used by the last opener, when there is another.
     const fresh = c.words.filter((w) => !c.last?.cardId || w.cardId !== c.last.cardId);
     const pool = fresh.length ? fresh : c.words;
+    const due = pool.find((w) => w.due) ?? pool[0]; // due today when possible, Hard first (the order of `words`)
     let word: TabWord | undefined;
     let answer: string | null = null;
-    let quiz: Choice[] = [];
+    let fixed: Choice[] = []; // buttons the server makes (quiz, which_right, fill_gap)
     let praise: OpenerInput['praise'];
-    if (kind === 'fun_fact') word = pool[0];
-    if (kind === 'sentence') word = pool.find((w) => w.due) ?? pool[0]; // due today when possible, Hard first (the order of `words`)
+    if (kind === 'fun_fact' || kind === 'culture' || kind === 'about_day') word = pool[0];
+    if (kind === 'sentence' || kind === 'which_right') word = due;
     if (kind === 'quiz') {
-      for (const w of pool) {
-        const wrong = [...new Set(c.words.filter((o) => o.cardId !== w.cardId && !same(o.translation, w.translation)).map((o) => o.translation))].slice(0, 2);
-        if (wrong.length < 2) continue;
-        word = w;
-        answer = w.translation;
-        const all = [w.translation, ...wrong];
-        const turn = hash(`${c.day}${w.cardId}`) % 3;
-        quiz = [...all.slice(turn), ...all.slice(0, turn)].map((text) => ({ text, translation: null, action: null }));
-        break;
+      const q = quizOf(c.words, pool, c.day);
+      if (q) {
+        word = q.word;
+        fixed = q.choices;
+        answer = q.word.translation;
+      }
+    }
+    if (kind === 'fill_gap' && due) {
+      const others = [...new Set(c.words.filter((o) => o.cardId !== due.cardId && !same(o.word, due.word)).map((o) => o.word))].slice(0, 2);
+      if (others.length === 2) {
+        word = due;
+        answer = due.word;
+        fixed = turnBy([due.word, ...others], `${c.day}${due.cardId}`).map((text) => ({ text, translation: null, action: null }));
       }
     }
     if (kind === 'praise') {
@@ -95,23 +132,38 @@ export function createKaiTab(deps: KaiTabDeps) {
       const weeks = Math.max(1, Math.ceil((c.now.getTime() - (p.since ?? c.now).getTime()) / WEEK_MS));
       praise = { learned: p.learned, weeks, words: [c.words[0]!.word, c.words[1]!.word] };
     }
-    if (kind !== 'praise' && !word) return null;
-    const input: OpenerInput = { ...c.input, kind, ...(word ? { word: { word: word.word, translation: word.translation, example: word.example } } : {}), ...(praise ? { praise } : {}) };
+    if (kind === 'yesterday' && !c.about.lastTalk?.some((m) => m.from === 'user')) return null;
+    if (kind === 'streak' && !c.streak) return null;
+    const wordless = kind === 'praise' || kind === 'yesterday' || kind === 'streak';
+    if (!wordless && !word) return null;
+    const input: OpenerInput = { ...c.input, kind, about: c.about, ...(word ? { word: { word: word.word, translation: word.translation, example: word.example } } : {}), ...(praise ? { praise } : {}), ...(kind === 'streak' ? { streak: c.streak } : {}) };
     const written = OpenerSchema.parse(await deps.writer.write(input)); // a failed call or a wrong shape: the caller falls back
     let lines = written.lines;
     let choices: Choice[] = written.choices.map((x) => ({ text: x.text, translation: x.translation || null, action: null }));
+    // The model's numbers must be the server's: any other number, or no count at all, and the fixed line is used.
+    // Numbers the learner gave us ("IELTS 7.5" in the goal) may be named too.
+    const theirs = [c.about.goal, c.about.job, ...(c.about.notes ?? [])].flatMap((t) => (t ? (westernDigits(t).match(/\d+/g) ?? []) : []));
+    const numbers = () => lines.flatMap((l) => westernDigits(l.text).match(/\d+/g) ?? []).filter((n) => !theirs.includes(n));
     if (praise) {
-      // The model's numbers must be the server's: any other number, or no count at all, and the fixed line is used.
       const allowed = new Set([String(praise.learned), String(praise.weeks)]);
-      const numbers = lines.flatMap((l) => westernDigits(l.text).match(/\d+/g) ?? []);
-      if (!numbers.includes(String(praise.learned)) || numbers.some((n) => !allowed.has(n))) {
+      if (!numbers().includes(String(praise.learned)) || numbers().some((n) => !allowed.has(n))) {
         lines = [c.s.line('openerPraise', { count: praise.learned, first: praise.words[0], second: praise.words[1] })];
         choices = [c.s.choice('openerPraiseTry'), c.s.choice('tabQuiz')];
       }
     }
-    if (kind === 'quiz') choices = quiz;
+    if (kind === 'streak' && (!numbers().includes(String(c.streak)) || numbers().some((n) => n !== String(c.streak)))) throw new Error('streak: wrong number');
+    if (kind === 'which_right') {
+      const right = written.right?.replaceAll('**', '').trim();
+      const wrong = written.wrong?.replaceAll('**', '').trim();
+      if (!right || !wrong || same(right, wrong) || right.length > 40 || wrong.length > 40) throw new Error('which_right: no two sentences');
+      answer = right;
+      fixed = turnBy([right, wrong], `${c.day}${word!.cardId}`).map((text) => ({ text, translation: null, action: null }));
+    }
+    // A gap opener must have the gap and must not give the word away.
+    if (kind === 'fill_gap' && (!lines.some((l) => l.text.includes(GAP)) || lines.some((l) => plain(l.text).toLowerCase().includes(word!.word.toLowerCase())))) throw new Error('fill_gap: no gap');
+    if (fixed.length) choices = fixed;
     else if (choices.length < 2) choices = ending(c.s)(choices, '', kind === 'sentence' ? 'sentence' : 'talk');
-    return { ...base, word: word ?? null, answer, lines, choices: choices.slice(0, 3), card: kind === 'fun_fact' || kind === 'sentence', sentence: kind === 'sentence' };
+    return { ...base, word: word ?? null, answer, lines, choices: choices.slice(0, 3), card: kind === 'fun_fact' || kind === 'sentence' || kind === 'culture' || kind === 'about_day', sentence: kind === 'sentence' };
   }
 
   return {
@@ -123,20 +175,38 @@ export function createKaiTab(deps: KaiTabDeps) {
       let row = await store.opener(userId, day);
       let removed: string[] = [];
       if (!row) {
-        const [s, words, last, name] = await Promise.all([scripts(profile.learningLanguage, profile.nativeLanguage), store.words(userId, end, day), store.lastBefore(userId, day), store.name(userId)]);
-        const c = {
-          userId, s, words, last, day, now,
-          input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: profile.cefr, name },
+        const dayStart = new Date(end.getTime() - DAY_MS);
+        const [s, words, last, name, known, history] = await Promise.all([
+          scripts(profile.learningLanguage, profile.nativeLanguage), store.words(userId, end, day), store.lastBefore(userId, day), store.name(userId),
+          store.about(userId, dayStart).catch(() => ({ occupation: null, notes: [], lastTalk: [] })),
+          deps.cards.history ? deps.cards.history(userId, day).catch(() => null) : null,
+        ]);
+        const streak = history ? streakDays(history.days, day) : 0;
+        const about: AboutLearner = {
+          goal: profile.goalOther || profile.goal,
+          ...(known.occupation ? { job: known.occupation } : {}),
+          ...(profile.interests.length ? { interests: profile.interests } : {}),
+          ...(known.notes.length ? { notes: known.notes } : {}),
+          ...(known.lastTalk.length ? { lastTalk: known.lastTalk } : {}),
         };
-        // The kinds take turns after the last one; a kind that cannot be made is skipped. The model failing gives new_word.
+        // The name every other day only: openers all started "Hola, NAME" (the Kai chat review).
+        const withName = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS) % 2 === 0;
+        const c = {
+          userId, s, words, last, day, now, about, job: known.occupation,
+          streak: STREAK_DAYS.includes(streak) ? streak : 0,
+          input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: profile.cefr, name: withName ? name : null },
+        };
+        // A streak day (7, 30, 100…) comes first. Else the kinds take turns after the last one; a kind that cannot be
+        // made is skipped. The model failing gives a quiz the server makes (or, with no quiz, the new-word opener).
         const from = last ? OPENER_KINDS.indexOf(last.kind) + 1 : 0;
+        const kinds = [...(c.streak && last?.kind !== 'streak' ? ['streak' as const] : []), ...OPENER_KINDS.map((_, i) => OPENER_KINDS[(from + i) % OPENER_KINDS.length]!)];
         let made: OpenerToSave | null = null;
-        for (let i = 0; i < OPENER_KINDS.length && !made; i++) {
-          const kind = OPENER_KINDS[(from + i) % OPENER_KINDS.length]!;
+        for (const kind of kinds) {
+          if (made) break;
           try {
             made = await make(kind, c);
           } catch {
-            made = await make('new_word', c); // the model failed or wrote a wrong shape: the fixed lines
+            made = fallback(c); // the model failed or wrote a wrong shape
           }
         }
         const saved = await store.save(userId, made!, now);
@@ -179,8 +249,16 @@ export function createKaiTab(deps: KaiTabDeps) {
       // A sentence ask ends with the day: the next day's "hi" is a new talk, not an answer to it.
       const askToday = kaiLine?.sentenceCardId && reviewDay(kaiLine.createdAt, opts.zone).day === reviewDay(now, opts.zone).day ? kaiLine.sentenceCardId : null;
 
-      let result: TurnResult;
-      if (askToday && !tapped && !opts.asked) result = await judge(chat, s, userId, askToday, text, now, opts.zone);
+      // "Quiz me" is a quiz in the chat, made and answered by the server with no model call; "Practice in Review"
+      // goes to Review (the Kai chat review, proposal 3: "Quiz me" opened Review 17 of 17 times).
+      const says = (...keys: string[]) => keys.some((k) => same(text, s.choice(k).text) || same(text, ENGLISH_SCRIPT[k] ?? ''));
+      let result: TurnResult | null = null;
+      if (!opts.asked && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, now);
+      else if (!opts.asked && says('tabQuiz', 'tabQuizAgain')) result = await chatQuiz(chat, s, userId, text, now, opts.zone);
+      else if (!opts.asked && says('tabPractice')) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
+      if (result) {
+        /* the server answered */
+      } else if (askToday && !tapped && !opts.asked) result = await judge(chat, s, userId, askToday, text, now, opts.zone);
       else {
         const asked = opts.asked ? s.line(opts.asked === 'add_word' ? 'tabAskWord' : 'tabAskDeck') : undefined;
         result = await kaiTurn(chat, userId, text, now, {
@@ -198,6 +276,30 @@ export function createKaiTab(deps: KaiTabDeps) {
       return result;
     },
   };
+
+  // A turn the server writes itself (no model): saved like any turn.
+  async function fixedTurn(chat: ChatDeps, userId: string, text: string, now: Date, lines: { text: string; translation: string }[], choices: Choice[], action: 'review' | null, quizCardId?: string): Promise<TurnResult> {
+    if ((await chat.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) return { ok: false, error: 'too_many_messages' };
+    const options = choices.map((c) => c.text);
+    const saved = await chat.kai.addTurn(userId, { user: text, kai: lines, options, choices, opening: false, notes: { add: [], drop: 0 }, word: null, ...(quizCardId ? { quizCardId } : {}) }, now);
+    return { ok: true, ...saved, options, choices, action };
+  }
+  // "Quiz me": 3 meanings of one of the learner's words (due first), a different word each time. Null: too few words.
+  async function chatQuiz(chat: ChatDeps, s: Scripts, userId: string, text: string, now: Date, zone?: string): Promise<TurnResult | null> {
+    const { day, end } = reviewDay(now, zone);
+    const words = await store.words(userId, end, day);
+    const due = [...words.filter((w) => w.due), ...words.filter((w) => !w.due)];
+    const q = quizOf(words, turnBy(due.slice(0, 8), now.toISOString()), now.toISOString());
+    if (!q) return null;
+    return fixedTurn(chat, userId, text, now, [s.line('tabQuizAsk', { word: q.word.word })], q.choices, null, q.word.cardId);
+  }
+  // A tap on a meaning of the chat quiz: right or not, the meaning, then "Another quiz" and "Practice in Review".
+  async function quizAnswer(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, now: Date): Promise<TurnResult | null> {
+    const card = await deps.cards.get(userId, cardId);
+    if (!card) return null;
+    const line = s.line(same(text, card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
+    return fixedTurn(chat, userId, text, now, [line], [s.choice('tabQuizAgain'), s.choice('tabPractice')], null);
+  }
 
   // The learner's sentence with the word Kai asked for. A good one counts like a Got it: once a day, only for a word
   // of today's round (the same rule as Use it in Review). A bad one keeps asking.

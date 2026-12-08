@@ -226,7 +226,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
           ...(turn.asked && turn.user !== null ? [{ role: 'kai', text: turn.asked.text, translation: turn.asked.translation as string | null, options: [] as string[], word: null }] : []),
           ...(turn.user === null ? [] : [{ role: 'user', text: turn.user, translation: null as string | null, options: [] as string[], word: null }]),
           ...turn.kai.map((l, i) => ({ role: 'kai', text: l.text, translation: l.translation as string | null, options: i === turn.kai.length - 1 ? turn.options : [], word: i === turn.kai.length - 1 ? (turn.word ?? null) : null })),
-        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null, choices: null as KaiMessage['choices'] | null, planChangeId: null as string | null, planChangedId: null as string | null, sentenceCardId: null as string | null }));
+        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null, choices: null as KaiMessage['choices'] | null, planChangeId: null as string | null, planChangedId: null as string | null, sentenceCardId: null as string | null, quizCardId: null as string | null }));
         // Kai's last line carries the turn's deck cards and the "ready" mark.
         const last = values.at(-1)!;
         last.deckIds = deckIds;
@@ -238,6 +238,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         if (last.role === 'kai' && turn.choices?.length) last.choices = turn.choices;
         last.planChangeId = planChangeId;
         last.sentenceCardId = turn.sentenceCardId ?? null;
+        last.quizCardId = turn.quizCardId ?? null;
         // "I changed your plan": the card goes under Kai's first line of the turn (Figma K5).
         if (turn.planChangedId) values.find((v) => v.role === 'kai')!.planChangedId = turn.planChangedId;
         const rows = await withDecks(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.seq - b.seq));

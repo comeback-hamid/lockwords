@@ -225,6 +225,13 @@
       "when": 1796548211313,
       "tag": "0031_widget_added",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796684659780,
+      "tag": "0032_kai_chat_quiz",
+      "breakpoints": true
     }
   ]
 }

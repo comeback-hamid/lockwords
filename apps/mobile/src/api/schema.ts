@@ -3798,7 +3798,7 @@ export interface components {
             opener?: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak";
             };
             sentence?: {
                 cardId: string;
@@ -4083,7 +4083,7 @@ export interface components {
             opener: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak";
                 day: string;
                 answered: boolean;
                 word?: string;

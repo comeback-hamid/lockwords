@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
+import { reviewDay } from '../review/day.js';
 import type { Profile } from '../onboarding/profile.js';
 import type { AddWordResult } from '../decks/random-words.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
@@ -29,6 +30,7 @@ export type KaiTurnToSave = { user: string | null; kai: { text: string; translat
   word?: (KaiWord & { result?: AddWordResult }) | null; // a word card on Kai's last line (result: set up front for a word the learner has)
   asked?: { text: string; translation: string }; // round 5: Kai's fixed question ("Which word…?"), saved just before the learner's line
   sentenceCardId?: string; // round 5: Kai's last line asks for a sentence with this card's word
+  quizCardId?: string; // Kai's last line is a quiz on this card's meaning ("Quiz me" in the Kai tab)
   decks?: { ideas: DeckIdea[]; cefr: string }; // saved as proposed decks and linked to Kai's last line
   picturesDeckId?: string; // this turn tells the learner that this deck's pictures are done (or failed); saved once per deck
   readyDeckId?: string; // this turn tells the learner that this deck is ready; saved once per deck (a second one saves nothing)
@@ -160,11 +162,12 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     goalOther: profile.goalOther,
     interests: profile.interests,
     notes,
-    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks) })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
+    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks), day: reviewDay(m.createdAt).day })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
     words: { ...facts.words, sample: facts.words.sample.slice(0, 10) },
     opening,
     firstVisit: opening && history.length === 0,
     userText: text,
+    today: reviewDay(now).day,
     decks: facts.decks ?? NO_DECK_FACTS,
     ...(planDeck ? { planDeck } : {}),
     ...(ready ? { event: { deckReady: ready } } : {}),

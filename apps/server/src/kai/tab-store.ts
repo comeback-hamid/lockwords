@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
-import { cards, decks, kaiEvents, kaiMessages, kaiOpeners, profiles, reviewEvents } from '../db/schema.js';
+import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, profiles, reviewEvents } from '../db/schema.js';
 import { randomDeckLabel, studiedDeck, type AddWordResult } from '../decks/random-words.js';
 import type { KaiWord } from './abilities/words.js';
 import type { Choice } from './abilities/plan.js';
@@ -9,7 +9,8 @@ import type { Choice } from './abilities/plan.js';
 // The Kai tab's database part (docs/v2/round-5.md A, docs/v2/contract.md 13): the daily opener, its words, the counting.
 
 type Db = ReturnType<typeof createDb>['db'];
-export type OpenerKind = 'fun_fact' | 'quiz' | 'praise' | 'sentence' | 'new_word';
+export const ALL_OPENER_KINDS = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word', 'about_day', 'which_right', 'culture', 'fill_gap', 'yesterday', 'streak'] as const;
+export type OpenerKind = (typeof ALL_OPENER_KINDS)[number];
 export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean };
 export type TabWord = { cardId: string; word: string; translation: string; example: string; exampleTranslation: string; hard: boolean; due: boolean; reviewedToday: boolean };
 // One line of an opener to save. The last line carries the buttons, the word card and the sentence ask.
@@ -23,7 +24,9 @@ export type OpenerToSave = {
   card: boolean; // the word card goes on the last line
   sentence: boolean; // the last line asks for a sentence with the word
 };
-export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null; createdAt: Date };
+export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
+// What an opener may be about (the Kai chat review, 2026-12-07: openers were the same every day, personal 1.9 of 5).
+export type AboutLearner = { occupation: string | null; notes: string[]; lastTalk: { from: 'kai' | 'user'; text: string }[] };
 export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made';
 
 export type KaiTabStore = ReturnType<typeof createKaiTabStore>;
@@ -82,6 +85,15 @@ export function createKaiTabStore(db: Db) {
       return { learned: n?.n ?? 0, since: first?.at ? new Date(first.at) : null };
     },
     owned: (userId: string, word: string) => ownedIn(db, userId, word),
+    // The job, Kai's 3 newest notes, and the last 6 lines of the chat before `before` (the start of today).
+    async about(userId: string, before: Date): Promise<AboutLearner> {
+      const [[p], notes, talk] = await Promise.all([
+        db.select({ occupation: profiles.occupation }).from(profiles).where(eq(profiles.userId, userId)),
+        db.select({ text: kaiNotes.text }).from(kaiNotes).where(eq(kaiNotes.userId, userId)).orderBy(desc(kaiNotes.createdAt), desc(kaiNotes.id)).limit(3),
+        db.select({ role: kaiMessages.role, text: kaiMessages.text }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), sql`${kaiMessages.createdAt} < ${before}`)).orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.seq)).limit(6),
+      ]);
+      return { occupation: p?.occupation?.trim() || null, notes: notes.map((n) => n.text).reverse(), lastTalk: talk.reverse().map((m) => ({ from: m.role === 'user' ? 'user' : 'kai', text: m.text })) };
+    },
     async name(userId: string): Promise<string | null> {
       const [r] = await db.select({ name: profiles.name }).from(profiles).where(eq(profiles.userId, userId));
       return r?.name ?? null;
@@ -144,12 +156,12 @@ export function createKaiTabStore(db: Db) {
     // The newest line of the chat.
     async newest(userId: string): Promise<NewestLine | null> {
       const [r] = await db
-        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, createdAt: kaiMessages.createdAt })
+        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, quizCardId: kaiMessages.quizCardId, createdAt: kaiMessages.createdAt })
         .from(kaiMessages)
         .where(eq(kaiMessages.userId, userId))
         .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.seq))
         .limit(1);
-      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, openerId: r.openerId, sentenceCardId: r.sentenceCardId, createdAt: r.createdAt } : null;
+      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, openerId: r.openerId, sentenceCardId: r.sentenceCardId, quizCardId: r.quizCardId, createdAt: r.createdAt } : null;
     },
     // The opener of a chat line (a word card added from it), or null.
     async openerOfMessage(userId: string, messageId: string): Promise<string | null> {

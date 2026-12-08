@@ -177,7 +177,7 @@ test('one opener a day, made once with the fast model; an unanswered one is repl
   expect((await events(l.sub)).find((e) => e.name === 'opener_answered')).toMatchObject({ details: { kind: 'quiz', how: 'tapped' } });
 }, 90_000);
 
-test('praise uses the server numbers; a line with other numbers is not used; the model failing gives the new-word opener', async () => {
+test('praise uses the server numbers; a line with other numbers is not used; the model failing gives a quiz the server makes', async () => {
   const l = await learner();
   // Kinds turn: fun fact, quiz, praise. Answer each so the next day has a new one.
   await opener(l.me);
@@ -192,12 +192,12 @@ test('praise uses the server numbers; a line with other numbers is not used; the
   expect(p.messages.map((m) => m.text).join(' ')).toContain('**5**');
   expect(p.messages.map((m) => m.text).join(' ')).not.toContain('**6**');
   nextDay();
+  // 2026-12-07 (Hamid: apply the Kai chat review, proposal 10): the fixed new-word opener is no longer the fallback.
   writer = { write: async () => Promise.reject(new Error('down')) };
   const f = await opener(l.me);
-  expect(f.opener).toMatchObject({ kind: 'new_word' });
-  expect(f.opener).not.toHaveProperty('cardId');
-  expect(f.messages.at(-1)!.text).toBe('Did you hear a new word today? Tell me and I’ll **add** it ✏️');
-  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Yes, one word', 'Not today']);
+  expect(f.opener).toMatchObject({ kind: 'quiz' });
+  expect(f.messages.at(-1)!.text).toBe(`Do you know **${f.opener!.word}**? Tap its meaning 🤔`);
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices).toHaveLength(3);
 }, 90_000);
 
 test('no profile: no opener, no dot; the events route takes tab_opened only', async () => {
@@ -361,7 +361,7 @@ test('after a sentence ask, a greeting or a "later" is not judged: Kai answers a
 test('when Kai takes the learner to Review, no buttons are added (the app leaves the chat)', async () => {
   const l = await learner();
   kaiChat = { answer: async () => ({ lines: [{ text: 'Great! Taking you to **Review** 🚀', translation: 'x' }], action: 'review' }) };
-  const t = await turn(l.me, { text: 'Quiz me', tab: true });
+  const t = await turn(l.me, { text: 'Let us practice now', tab: true });
   expect(t.action).toBe('review');
   expect(t.choices).toEqual([]);
 }, 60_000);
@@ -402,3 +402,77 @@ test('praise with Persian digits is kept; a quiz answered with 👍 tells Kai no
   expect(p.opener!.kind).toBe('praise');
   expect(p.messages.at(-1)!.text).toContain('آفرین');
 }, 90_000);
+
+// The Kai chat review, proposals 3, 5, 10, 11 (Hamid: apply all of them, 2026-12-07).
+test('"Quiz me" is a quiz in the chat, answered by the server; "Practice in Review" goes to Review', async () => {
+  const l = await learner();
+  seen = [];
+  const q = await turn(l.me, { text: 'Quiz me', tab: true });
+  expect(seen).toHaveLength(0); // no model call
+  expect(q.action).toBeNull();
+  expect(q.messages.at(-1)!.text).toMatch(/^Do you know \*\*.+\*\*\? Tap its meaning 🤔$/);
+  expect(q.choices).toHaveLength(3);
+  const word = q.messages.at(-1)!.text.match(/\*\*(.+)\*\*/)![1]!;
+  const meaning = (await db.execute(sql`select c.translation from cards c join decks d on d.id = c.deck_id where d.user_id = ${l.sub} and c.word = ${word} limit 1`)).rows[0]!.translation as string;
+  const wrong = q.choices.find((c) => c.text !== meaning)!.text;
+  const no = await turn(l.me, { text: wrong, tab: true });
+  expect(no.messages.at(-1)!.text).toBe(`Not quite 🙂 **${word}** = ${meaning}`);
+  expect(no.choices.map((c) => c.text)).toEqual(['Another quiz', 'Practice in Review']);
+  const again = await turn(l.me, { text: 'Another quiz', tab: true });
+  expect(again.choices).toHaveLength(3);
+  const word2 = again.messages.at(-1)!.text.match(/\*\*(.+)\*\*/)![1]!;
+  const meaning2 = (await db.execute(sql`select c.translation from cards c join decks d on d.id = c.deck_id where d.user_id = ${l.sub} and c.word = ${word2} limit 1`)).rows[0]!.translation as string;
+  expect((await turn(l.me, { text: meaning2, tab: true })).messages.at(-1)!.text).toBe(`Right! ✅ **${word2}** = ${meaning2}`);
+  const go = await turn(l.me, { text: 'Practice in Review', tab: true });
+  expect(go.action).toBe('review');
+  expect(go.choices).toEqual([]);
+  expect(seen).toHaveLength(0);
+}, 60_000);
+
+test('the opener knows the learner: job, last talk, the name every other day; new kinds take turns', async () => {
+  const l = await learner();
+  await db.execute(sql`update profiles set occupation = 'nurse' where user_id = ${l.sub}`);
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Long shift today? 😴', translation: 'x' }] }) };
+  await turn(l.me, { text: 'I am so tired after work', tab: true });
+  nextDay();
+  writer = fixtureOpenerWriter;
+  const kinds: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const o = await opener(l.me);
+    kinds.push(o.opener!.kind);
+    const input = written.at(-1);
+    if (input) {
+      expect(input.about).toMatchObject({ job: 'nurse', goal: 'travel' });
+      if (i === 0) expect(input.about!.lastTalk!.map((m) => m.text)).toContain('I am so tired after work');
+    }
+    await turn(l.me, { text: 'ok', tab: true }); // answered, so the next day has a new one
+    nextDay();
+  }
+  for (const k of ['fun_fact', 'quiz', 'praise', 'about_day', 'which_right', 'culture', 'sentence', 'fill_gap']) expect(kinds).toContain(k);
+  // The name is given on about half the days, not every day.
+  const named = written.filter((w) => w.name).length;
+  expect(named).toBeGreaterThan(0);
+  expect(named).toBeLessThan(written.length);
+}, 120_000);
+
+test('a "Which is right?" or gap opener with a wrong shape falls back; a new-word opener offers a word for the job', async () => {
+  const l = await learner();
+  await db.execute(sql`update profiles set occupation = 'nurse' where user_id = ${l.sub}`);
+  // Day 1 fun_fact … day 5 which_right: the model writes no sentences, so the server quiz comes.
+  for (let i = 0; i < 4; i++) {
+    await opener(l.me);
+    await turn(l.me, { text: 'ok', tab: true });
+    nextDay();
+  }
+  writer = { write: async (i) => (i.kind === 'which_right' ? { lines: [{ text: 'Which is right? 🤔', translation: 'x' }] } : fixtureOpenerWriter.write(i)) };
+  const w = await opener(l.me);
+  expect(written.at(-1)!.kind).toBe('which_right');
+  expect(w.opener!.kind).toBe('quiz');
+  // The new-word opener (no model) with a job has "A word for my job".
+  await db.execute(sql`delete from kai_openers where user_id = ${l.sub}`);
+  writer = { write: async () => Promise.reject(new Error('down')) };
+  await db.execute(sql`update cards set stage = 0 where deck_id in (select id from decks where user_id = ${l.sub})`);
+  const n = await opener(l.me);
+  expect(n.opener!.kind).toBe('new_word');
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Yes, one word', 'A word for my job', 'Not today']);
+}, 120_000);

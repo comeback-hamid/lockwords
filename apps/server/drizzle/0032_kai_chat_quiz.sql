@@ -1,0 +1,1 @@
+ALTER TABLE "kai_messages" ADD COLUMN "quiz_card_id" uuid;
