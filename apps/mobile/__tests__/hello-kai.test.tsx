@@ -96,12 +96,22 @@ describe('Use it: Kai moves with the chat', () => {
   });
 });
 
+type Splash = { image: string; imageWidth: number; backgroundColor: string; dark?: { image: string; backgroundColor: string } };
+
 describe('splash screen', () => {
   test('the app config has a splash picture that exists, on the app canvas color', () => {
-    const plugin = appConfig.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, { image: string; imageWidth: number; backgroundColor: string }];
+    const plugin = appConfig.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, Splash];
     expect(plugin[1].image).toBe('./assets/images/splash.png');
     expect(existsSync(join(__dirname, '..', plugin[1].image))).toBe(true);
     expect(plugin[1].imageWidth).toBeGreaterThanOrEqual(200);
-    expect(plugin[1].backgroundColor).toBe('#f6f8fa');
+    // V3: the canvas is the Figma "Paper notebook" page color (was the V2 canvas #f6f8fa).
+    expect(plugin[1].backgroundColor).toBe('#f4eddc');
+  });
+
+  test('a phone in dark mode gets its own splash picture (a light name), on the dark canvas', () => {
+    const plugin = appConfig.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, Splash];
+    expect(plugin[1].dark?.backgroundColor).toBe('#1b1d17');
+    expect(plugin[1].dark?.image).toBe('./assets/images/splash-dark.png');
+    expect(existsSync(join(__dirname, '..', plugin[1].dark!.image))).toBe(true);
   });
 });
