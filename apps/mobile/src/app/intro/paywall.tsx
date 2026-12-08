@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,6 +9,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Radio } from '@/components/option-box';
 import { markIntroDone } from '@/review/intro';
 import { colors, layout, levelColors, radius, space, type } from '@/theme/theme';
+import { Kai } from '@/kai/kai';
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'home', title: 'Hard words on your lock screen', text: 'Review every time you unlock' },
@@ -43,7 +43,9 @@ export default function PaywallScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.head}>
-          <Image source={require('../../../assets/kai/kai-celebrate.svg')} style={styles.kai} contentFit="contain" accessibilityLabel="Kai" />
+          <View style={styles.kai}>
+          <Kai state="celebrate" size={styles.kai.width} />
+        </View>
           <Text style={[type.label, styles.green]}>LOCKWORDS PRO</Text>
           <Text accessibilityRole="header" style={[type.title, styles.ink]}>
             Keep your words growing
