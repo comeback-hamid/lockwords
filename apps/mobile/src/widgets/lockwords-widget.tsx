@@ -16,7 +16,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     return <Text modifiers={[widgetURL(props.url)]}>{isWord ? `${props.word} · ${props.meaning}` : props.word}</Text>;
   }
   // Persian, Arabic and Hebrew start at the right.
-  const side = (t: string) => (/[֐-ࣿיִ-ﻼ]/.test(t) ? 'trailing' : 'leading');
+  const side = (t: string) => (/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(t) ? 'trailing' : 'leading');
   const wide = (t: string) => [frame({ maxWidth: 10000, alignment: side(t) }), multilineTextAlignment(side(t))];
   // V3 (Figma W1, W3): the word's plant stage icon next to the word.
   const plant = (size: number, accented: boolean) =>

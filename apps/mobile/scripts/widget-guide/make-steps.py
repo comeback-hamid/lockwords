@@ -14,9 +14,9 @@ SHADOW = (212,200,174)
 # last two: crop width and crop center y (None = around the tap)
 D = SRC  # folder of screenshots
 shots = [(1,'Hold your lock screen','1a',603,1500,1206,1000),(1,'Tap Customize','1b',603,2433,900,None),
-         (2,'Tap Add Widgets','2',603,2067,900,None),(3,'Tap Lockwords','3',411,2313,900,None),(4,'Tap the widget','4',723,1944,900,None),
+         (2,'Tap Add Widgets','2',603,2067,900,None),(3,'Tap Lockwords','3',411,2313,900,None),(4,'Tap the widget','4',604,1941,900,None),
          (5,'Tap the X','5a',1089,1263,1206,None),(5,'Tap above the list','5b',603,360,1206,700),(5,'Tap Done','5c',987,120,900,None),
-         (None,'Done!','6',603,2100,1206,1900)]
+         (None,'Done!','6',603,2100,1206,1950)]
 WHERE = 'lock'
 # Android (Pixel emulator, 1344x2992 screenshots): filled in by `android-shots.json` next to the screenshots.
 import json
