@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Plan, PlanDeck } from '@/api/client';
+import type { Plan, PlanDeck, PlanStatus } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
@@ -12,6 +12,7 @@ import { takeEditHint } from '@/decks/edit-hint';
 import { EditList } from '@/decks/edit-list';
 import { canMove, moved, orderIds } from '@/decks/order';
 import { deckPictureParams } from '@/decks/picture-params';
+import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { PlanBand, PlanStrip, PlanView, preloadDeckPictures } from '@/decks/plan-view';
 import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
@@ -44,6 +45,8 @@ export default function DecksScreen() {
     };
   }, []);
 
+  const [reads, setReads] = useState(0);
+  const waiting = useRef(false); // a plan is being made and this screen waits for it
   const load = useCallback(async () => {
     try {
       const next = await api.fetchPlan();
@@ -51,24 +54,51 @@ export default function DecksScreen() {
       if (next) preloadDeckPictures(next.decks); // the rows below the screen too, so none waits for its picture
       setPlan(next);
       setFailed(false);
+      setReads((n) => n + 1); // a new read, even when the plan did not change: the refresh below counts on it
+      // Batch 0: no plan yet may mean the server is still making it (a new account whose onboarding stopped waiting).
+      // Then this screen waits for it too, instead of offering to make another one.
+      if (next === null && !waiting.current) {
+        const status = await Promise.resolve()
+          .then(() => api.fetchPlanStatus())
+          .catch(() => null); // only a check: a failed one leaves the Make my plan button
+        if (live.current && status?.state === 'making') void makePlan(false);
+      }
     } catch {
       if (live.current) setFailed(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- makePlan only uses refs, setters and load itself
   }, []);
   // Every time the tab shows: decks get prepared in the background, and a round moves the level squares.
   const busy = useRef(false); // an order or a delete is being saved: its answer is the newest plan
+  const [focused, setFocused] = useState(false);
+  const refreshUntil = useRef(0);
   useFocusEffect(
     useCallback(() => {
       if (!busy.current) void load();
       void loadKaiNotice(); // Kai may have something to say (the words look too easy or too hard): the dot on the Kai tab
+      refreshUntil.current = Date.now() + REFRESH_FOR_MS;
+      setFocused(true);
+      return () => setFocused(false);
     }, [load]),
   );
+  // Batch 0 (2026-12-08): a deck the server is making (its cards, then its picture) stayed as it was until the tab
+  // showed again. While one is being made and the tab is on screen, read the plan again every few seconds.
+  const deckInWork = !!plan?.decks.some((d) => d.state === 'preparing');
+  useEffect(() => {
+    if (!focused || !deckInWork || editing || Date.now() >= refreshUntil.current) return;
+    const timer = setTimeout(() => {
+      if (!busy.current) void load();
+    }, REFRESH_MS);
+    return () => clearTimeout(timer);
+  }, [reads, focused, deckInWork, editing, load]);
 
   // A learner from before V2 has no plan: one tap makes it. The server says when it is ready.
-  async function makePlan() {
+  // `start` false: the server is already making it, so only wait.
+  async function makePlan(start = true) {
     setMaking('yes');
+    waiting.current = true;
     try {
-      let status = await api.startPlan();
+      let status: PlanStatus = start ? await api.startPlan() : { state: 'making', steps: [] }; // false: the server said making
       // Not for ever: a plan job that died leaves "making" on the server. After the wait the learner sees Try again.
       const until = Date.now() + PLAN_WAIT_MS;
       while (status.state === 'making' && live.current && Date.now() < until) {
@@ -81,6 +111,8 @@ export default function DecksScreen() {
       setMaking('no');
     } catch {
       if (live.current) setMaking('failed');
+    } finally {
+      waiting.current = false;
     }
   }
 
