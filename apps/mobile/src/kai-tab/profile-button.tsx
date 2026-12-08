@@ -5,7 +5,7 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { api } from '@/auth/boot';
 import { useT } from '@/i18n';
-import { colors, layout, radius, terra, type } from '@/theme/theme';
+import { colors, layout, radius, sheetShadow, terra, type } from '@/theme/theme';
 
 // The round Profile button at the top right of the Kai tab (V3 Figma "Profile button" 6007:212): a terracotta circle
 // with the first letter of the learner's name. No name yet (or the profile does not load): the people icon.
@@ -47,7 +47,7 @@ const SIZE = 40; // with hitSlop it is a full tap target
 const styles = StyleSheet.create({
   button: { width: SIZE, height: SIZE, minWidth: SIZE, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: (layout.minTapTarget - SIZE) / 2 },
   plain: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  letter: { borderWidth: 2.5, borderColor: colors.surface, backgroundColor: terra.terracotta },
+  letter: { borderWidth: 2.5, borderColor: colors.surface, backgroundColor: terra.terracotta, ...sheetShadow },
   pressed: { opacity: 0.85 },
   initial: { color: colors.surface },
 });
