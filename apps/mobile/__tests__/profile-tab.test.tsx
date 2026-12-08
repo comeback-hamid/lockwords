@@ -102,15 +102,17 @@ describe('Profile (Figma P1)', () => {
     expect(screen.queryByText(/subscription/i)).toBeNull();
   });
 
-  test('Words a day: the three choices open under the row; a pick is saved and shown', async () => {
+  // V3 batch 2 (Hamid's overnight go-ahead, 2026-12-08; docs/product.md 7.0): 20 joins 5, 10 and 15, as in onboarding.
+  test('Words a day: the four choices (5, 10, 15, 20) open under the row; a pick is saved and shown', async () => {
     await shown();
-    mockApi.saveWordsPerDay.mockResolvedValue({ ...maya, wordsPerDay: 15 });
+    mockApi.saveWordsPerDay.mockResolvedValue({ ...maya, wordsPerDay: 20 });
     await fireEvent.press(row(/^Words a day, 10$/));
     expect(screen.getByRole('button', { name: '10' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('button', { name: '15' }));
-    expect(mockApi.saveWordsPerDay).toHaveBeenCalledWith(15);
-    await waitFor(() => expect(row(/^Words a day, 15$/)).toBeOnTheScreen());
-    expect(screen.getByText('15 WORDS A DAY')).toBeOnTheScreen();
+    for (const n of ['5', '15']) expect(screen.getByRole('button', { name: n })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '20' }));
+    expect(mockApi.saveWordsPerDay).toHaveBeenCalledWith(20);
+    await waitFor(() => expect(row(/^Words a day, 20$/)).toBeOnTheScreen());
+    expect(screen.getByText('20 WORDS A DAY')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: '5' })).toBeNull(); // the choices close
   });
 
