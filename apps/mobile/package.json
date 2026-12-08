@@ -64,7 +64,7 @@
     "start:cloud": "EXPO_PUBLIC_API_URL= EXPO_PUBLIC_SUPABASE_URL= EXPO_PUBLIC_SUPABASE_ANON_KEY= expo start --dev-client",
     "test": "jest",
     "api:gen": "npx -y openapi-typescript@7 ../server/openapi.json -o src/api/schema.ts",
-    "widget:kai": "node scripts/gen-widget-kai.mjs",
+    "widget:kai": "node --experimental-strip-types scripts/gen-widget-kai.mjs",
     "icon:app": "node scripts/gen-app-icon.mjs",
     "icons:gen": "node scripts/gen-icons.mjs",
     "icons:v3": "node scripts/gen-v3-icons.mjs",
