@@ -5,7 +5,7 @@
 //
 //   set -a; . ~/.config/ai-keys/keys.env; set +a          # ANTHROPIC_, OPENAI_ (GEMINI_) API_KEY; never print them
 //   npx tsx scripts/template-vs-live.ts make [profile ...]   both plans per learner + the cards of their first 3 decks
-//   npx tsx scripts/template-vs-live.ts judge [profile ...] [--judges fable,astra]  two blind judges score and pick
+//   npx tsx scripts/template-vs-live.ts judge [profile ...] [--judges fable,carbon]  blind judges score and pick
 //   npx tsx scripts/template-vs-live.ts report               tmp/template-vs-live/report.md and results.json (no AI)
 //
 // Every answer is saved under tmp/template-vs-live/ (plans by learner, judge calls by the hash of their input), so a
@@ -156,11 +156,9 @@ const CRITERIA_TEXT = `1. structure (lesson structure): the decks follow a clear
 3. levelFit (level fit): the items are new and right for the level, and the mix of words / collocations / phrases / idioms matches the level table below.
 4. usefulness: real daily-life language people say and read today; no rare, bookish or showy items.
 5. correctness: the meanings, examples and translations are right and natural.`;
-// The brief asked for Claude Fable and a judge from a third company. On 2026-12-08 both third companies' accounts had no
-// credits (Gemini: 402, xAI: permission-denied). So the second judge is OpenAI astra. The templates were written by
-// Claude and the live plans by OpenAI, so each judge's possible home bias pulls the other way; the report shows both.
-// Gemini stays here for a later rerun (`--judges fable,carbon`). `opus` (Claude Opus 5.5) was added as a check after
-// OpenAI's credit also ran out in the middle of the run: it is from the company that wrote the templates.
+// The rule pair (the brief: Claude Fable and a judge from a third company) is fable + carbon (Gemini): templates are
+// Claude-written, live plans OpenAI-written, so Gemini has no stake in either. astra and opus are checks: on the first
+// run of 2026-12-08 Gemini had no credit and astra was the second judge; opus is from the company of the templates.
 const JUDGES = { fable: { company: 'anthropic', id: 'claude-fable-5-2' }, astra: { company: 'openai', id: 'gpt-6.2-astra' }, opus: { company: 'anthropic', id: 'claude-opus-5-5' }, carbon: { company: 'google', id: 'gemini-4-carbon' } } as const;
 type JudgeKey = keyof typeof JUDGES;
 type Scored = Record<Criterion, { score: number; reason: string }>;
@@ -293,7 +291,7 @@ async function pool<T, R>(items: T[], n: number, run: (x: T) => Promise<R>): Pro
   return out;
 }
 const flagAt = only.indexOf('--judges');
-const USED = (flagAt >= 0 ? only.splice(flagAt, 2)[1]!.split(',') : ['fable', 'astra']) as JudgeKey[];
+const USED = (flagAt >= 0 ? only.splice(flagAt, 2)[1]!.split(',') : ['fable', 'carbon']) as JudgeKey[];
 const chosen = PROFILES.filter((p) => only.length === 0 || only.includes(p.id));
 
 if (mode === 'make') {

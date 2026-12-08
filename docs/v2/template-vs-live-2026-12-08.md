@@ -55,66 +55,64 @@ Hamid leans to templates because they give structure. So:
 - Otherwise (a tie) = templates.
 
 ## The judges
-The brief asked for Claude Fable and one non-OpenAI judge. On 2026-12-08 **both other companies' accounts had no
-credit** (Gemini: "prepayment credits are depleted"; xAI: "used all available credits"). So the second judge is
-**OpenAI `gpt-6.2-astra`**. This pair is balanced on purpose: the templates were written by Claude, the live plans by
-OpenAI. If a judge likes its own company's writing, Fable leans to templates and astra leans to live. Both judges are
-shown apart below. (The cards in both arms are written by astra.)
+The brief asked for **Claude Fable and one non-OpenAI judge**. That pair is **Fable + Gemini 4 Carbon** (Google), and it
+is the pair the decision rule uses. Templates were written by Claude, live plans and all cards by OpenAI, so Gemini is
+the one judge with no stake in either arm.
 
-A third judge was added after the run as a check: **Claude Opus 5.5**, blind in the same way. It is from the company
-that wrote the templates, so if it is biased, it leans to templates. It is **not** part of the decision rule (the rule
-was written for two judges); it is shown as a check.
+Two more judges were run as checks, blind in the same way, and are shown apart:
+- **OpenAI `gpt-6.2-astra`.** On the morning of 2026-12-08 Gemini and xAI had no credit, so the first run used astra as the second judge. Its company wrote the live plans.
+- **Claude Opus 5.5.** Its company wrote the templates, so if it is biased, it leans to templates.
 
 ## Results
 
 ### The short answer
-**Live plans win clearly, on 4 of the 5 criteria, with all three judges.** Templates win only on correctness, by a little.
+**Live plans win clearly. Every judge gives live the higher total.** Live wins lesson structure, personalization,
+level fit and usefulness; correctness is a tie.
 
-| Criterion (1–5) | Template | Live | Live − template | Fable T / L | astra T / L | Opus (check) T / L |
-|---|---|---|---|---|---|---|
-| Lesson structure | 2.74 | 3.84 | **+1.11** | 2.70 / 3.80 | 2.78 / 3.89 | 2.50 / 3.60 |
-| Personalization | 2.68 | 4.53 | **+1.84** | 2.20 / 4.60 | 3.22 / 4.44 | 2.40 / 4.10 |
-| Level fit | 2.58 | 3.84 | **+1.26** | 2.50 / 3.90 | 2.67 / 3.78 | 2.20 / 2.90 |
-| Usefulness | 3.53 | 4.37 | **+0.84** | 3.30 / 4.20 | 3.78 / 4.56 | 3.10 / 3.70 |
-| Correctness | 4.05 | 3.79 | −0.26 | 4.00 / 3.80 | 4.11 / 3.78 | 3.80 / 3.70 |
-| **Total (mean of 5)** | **3.12** | **4.07** | **+0.96** | 2.94 / 4.06 | 3.31 / 4.09 | 2.80 / 3.60 |
+| Criterion (1–5) | Template | Live | Live − template | Fable T / L | Gemini T / L | astra (check) T / L | Opus (check) T / L |
+|---|---|---|---|---|---|---|---|
+| Lesson structure | 2.55 | 3.95 | **+1.40** | 2.80 / 3.90 | 2.30 / 4.00 | 2.80 / 3.90 | 2.50 / 3.70 |
+| Personalization | 2.20 | 4.40 | **+2.20** | 2.20 / 4.70 | 2.20 / 4.10 | 3.10 / 4.50 | 2.40 / 4.10 |
+| Level fit | 2.45 | 3.85 | **+1.40** | 2.60 / 4.00 | 2.30 / 3.70 | 2.70 / 4.00 | 2.10 / 3.00 |
+| Usefulness | 3.45 | 4.45 | **+1.00** | 3.40 / 4.20 | 3.50 / 4.70 | 3.70 / 4.60 | 3.10 / 3.80 |
+| Correctness | 4.05 | 4.05 | 0.00 | 4.00 / 3.90 | 4.10 / 4.20 | 4.10 / 3.90 | 3.80 / 3.70 |
+| **Total (mean of 5)** | **2.94** | **4.14** | **+1.20** | 3.00 / 4.14 | 2.88 / 4.14 | 3.28 / 4.18 | 2.78 / 3.66 |
 
-The first four columns are the two rule judges (Fable and astra). Every judge gives live the higher total, including
-Fable and Opus, whose company wrote the templates.
+The Template, Live and difference columns are the rule pair (Fable and Gemini). All four judges together: template
+2.98, live 4.03 (+1.04); correctness 4.00 vs 3.92.
 
 ### Per learner
-| Learner | Template | Live | Fable prefers | astra prefers | Together (rule) | Opus (check) |
-|---|---|---|---|---|---|---|
-| A0 travel | 3.10 | 4.10 | live | live | **live** | live |
-| A1 shopping | 3.30 | 4.10 | live | template | split | live |
-| A2 daily life | 3.30 | 4.20 | live | live | **live** | live |
-| B1 nurse at work | 2.80 | 4.40 | live | live | **live** | live |
-| B1 IELTS | 3.50 | 4.10 | live | live | **live** | live |
-| B2 software engineer | 3.00 | 4.20 | live | – (no credit) | **live** | live |
-| B2 general | 3.20 | 4.00 | live | live | **live** | live |
-| C1 lawyer | 2.60 | 4.20 | live | live | **live** | live |
-| C1 general | 2.90 | 4.10 | live | live | **live** | live |
-| C2 general | 3.40 | 3.40 | live | template | split | template |
+| Learner | Template | Live | Fable prefers | Gemini prefers | Together (rule) | astra (check) | Opus (check) |
+|---|---|---|---|---|---|---|---|
+| A0 travel | 2.80 | 4.40 | live | live | **live** | live | live |
+| A1 shopping | 2.70 | 4.00 | live | live | **live** | template | live |
+| A2 daily life | 3.10 | 4.20 | live | live | **live** | live | live |
+| B1 nurse at work | 2.80 | 4.20 | live | live | **live** | live | live |
+| B1 IELTS | 3.40 | 4.40 | live | live | **live** | live | live |
+| B2 software engineer | 2.80 | 4.10 | live | live | **live** | live | live |
+| B2 general | 2.70 | 3.80 | live | live | **live** | live | live |
+| C1 lawyer | 2.50 | 4.50 | live | live | **live** | live | live |
+| C1 general | 3.30 | 4.10 | live | live | **live** | live | live |
+| C2 general | 3.30 | 3.70 | live | template | split | live | live |
 
-Totals are the mean of Fable and astra. **Live is preferred in 8 of 10 learners, templates in 0, split in 2.**
-With Opus as well: live 9, template 1. Position did not drive the picks: each judge chose the plan shown first about
-half the time (Fable 6 of 10, astra 6 of 9, Opus 5 of 10).
+Totals are the mean of Fable and Gemini. **Live is preferred in 9 of 10 learners, templates in 0, split in 1.**
+Counting all four judges by majority, live wins all 10. Of the 40 blind picks, 38 are live. Position did not drive the
+picks: each judge chose the plan shown first about half the time (Fable 6 of 10, Gemini 5, astra 5, Opus 4).
 
 ### Applying the decision rule
-- Live's mean total is **0.96 higher** (bar: 0.3). ✅
-- The judges prefer live in **8 of 10** learners (bar: 7). ✅
-- So: **live wins.** The "template + stronger tailoring" branch does not apply (templates do not win on structure; they lose on it).
+- Live's mean total is **1.20 higher** (bar: 0.3). ✅
+- The judges prefer live in **9 of 10** learners (bar: 7). ✅
+- So: **live wins.** The "template + stronger tailoring" branch does not apply: templates do not win on structure, they lose on it.
 
-How safe is the 8 of 10? Two learners have a weak spot (see "Caveats": astra could not judge B2 software engineer, and
-part of the C1 general live plan was written by the backup model). If both were counted against live, it would be 6 of
-10. Opus, judging all 10, says 9 of 10. On the 8 learners with no weak spot at all, live leads by 1.05 (3.11 vs 4.16).
+The rule holds with every pair of judges tried: Fable + astra gives +1.02 and 9 of 10; all four
+together give +1.04 and 10 of 10.
 
 ### Why the judges picked live (their reasons, short)
-- **Templates are generic after deck 1.** Tailoring adds one personal deck and changes the order; the other ~43 decks are the journey's general course. All three judges say this for nearly every learner ("one relevant deck followed by a generic everyday-English list").
+- **Templates are generic after deck 1.** Tailoring adds one personal deck and changes the order; the other ~43 decks are the journey's general course. Every judge says this for nearly every learner ("Plan 1 abandons nursing after Deck 1 for generic office and commercial sales English", Gemini).
 - **A template is often not the learner's course.** Only 9 templates exist. The nurse gets the general *work* template (office English: "Delegating and sharing tasks", "Giving a status update"). The lawyer gets the *everyday* C1 template, because there is no C1 work template.
-- **Templates miss the level table** (they were made before the content rules): A0/A1 templates are almost all single words (19 of 20; the table says 14), and the C1/C2 template has about 5 idioms in 20 (the table says 2). Judges: "idiom-heavy", "full of items a B2 pharmacist already knows".
+- **Templates miss the level table** (they were made before the content rules): A0/A1 templates are almost all single words (19 of 20; the table says 14), and the C1/C2 template has about 5 idioms in 20 (the table says 2). Judges: "idiom-heavy", "wastes hundreds of items on A0 basics he already knows".
 - **Live plans follow the learner's story** in order (the trip from check-in to the hotel; the ward from admission to discharge; a negotiation from limits to signing), so judges also scored them higher on structure.
-- **Where templates are better:** cleaner cards (correctness 4.05 vs 3.79), fewer too-easy words, more items. Live plans repeat some items across decks, have a few sentence-like items, and the level check had to swap about 12 too-easy items per live plan (about 2 per template plan).
+- **Where templates are better:** fewer too-easy words and more items. Live plans repeat some items across decks, have a few sentence-like items, and the level check had to swap about 11 too-easy items per live plan (about 2 per template plan). The one split (C2): Gemini found the live plan's vocabulary too basic for C2 and some cards wrong, and preferred the template's idiomatic British English; the other three judges preferred live because it also covers his work and London life.
 
 ## Three short side-by-side examples
 **B1 nurse (Elif), first 8 decks**
@@ -129,46 +127,42 @@ part of the C1 general live plan was written by the backup model). If both were 
 - Template "About me": I, you, my, name, be, your, from, live, country, age, speak, English, address, how old are you?
 - Live "Airport Check-In": passport, suitcase, heavy, counter, kilo, scale, weigh, boarding pass, Here's my passport., Can I check this bag?, Is this my boarding pass?
 
-The one learner where templates did better (C2, Darius): two judges liked the template's cards and its new C1–C2 items;
-the live plan had more repeats and basic words. But that live plan was mostly written by the backup model (see Caveats).
-
 ## Time and cost (not judged)
 | Per plan | Template | Live |
 |---|---|---|
 | Skeleton made (median) | 22 s | 68 s |
-| **First deck ready (median)** | **40 s** | **84 s** |
-| First deck ready (slowest) | 55 s | 100 s |
-| **AI cost per plan** (skeleton + level check + cards of 3 decks) | **$0.38** | **$1.21** |
+| **First deck ready (median)** | **40 s** | **87 s** |
+| First deck ready (slowest) | 55 s | 107 s |
+| **AI cost per plan** (skeleton + level check + cards of 3 decks) | **$0.38** | **$1.22** |
 | Decks / items in the plan (mean) | 44 / about 1,110 | 40 / about 850 |
 
 "First deck ready" here is the skeleton, the level check and the first deck's cards. The app also draws pictures and
 writes quick checks before the deck is ready; that adds the same time to both arms. Two plans were made at a time.
-**Live doubles the wait on "Making your plan" (about +45 s) and costs about $0.80 more per new learner.**
+**Live doubles the wait on "Making your plan" (about +45 s) and costs about $0.85 more per new learner.**
 
 **Plan size:** live plans for A0 and A1 have about 470 items (40 decks of 10 to 15), about half of "your next 1,000
 words". The A0 template has 550; the A1 template has 1,100 because its decks have about 26 items, more than the
-10 to 15 the contract gives A1 (`checkSkeleton` does not cut them). From A2 up, live plans have 920 to 960 items.
+10 to 15 the contract gives A1 (`checkSkeleton` only cuts decks at 30). From A2 up, live plans have 920 to 980 items.
 
-What this eval cost: making the plans $15.91, the two rule judges $6.34, the Opus check $2.36: **about $25** (list prices).
+What this eval cost: making the plans $16.00, the two plans remade after the OpenAI outage $2.39, all judge calls
+(four judges) $13.02: **about $31** (list prices).
 
 ## Recommendation
 By the rule Hamid set, **live wins: make plans for English learners live, like every other language.** The judges'
 reasons say templates lose mainly because, after one personal deck, they are a general course that may not even be
-the learner's field. A better template (made with the new content rules) would fix the level mix but not that.
+the learner's field. A better template (made with the new content rules) would fix the item mix but not that.
 
 Before switching, three things to decide or fix (each is its own small change, none is done here):
-1. **The wait.** "Making your plan" goes from about 40 s to about 85 s (up to 100 s). The plan screen already shows the steps, but this is the biggest cost of the switch for the learner.
+1. **The wait.** "Making your plan" goes from about 40 s to about 87 s (up to 107 s). The plan screen already shows the steps, but this is the biggest cost of the switch for the learner.
 2. **Plan size at A0 and A1.** About 470 items, not 1,000. Either more decks for beginners, or the plan band should not say "1,000 words" for them.
-3. **Card quality on live plans.** Correctness is 0.26 lower and the level check swaps about 12 too-easy items per plan. The judges mostly name repeats across decks and a few sentence-like items: a duplicate and item-length check over the whole live plan would catch most of it.
+3. **Too-easy words and repeats in live plans.** The level check swaps about 11 too-easy items per plan, and judges still name repeats across decks and a few sentence-like items. A duplicate and item-length check over the whole live plan would catch most of it.
 
 If Hamid wants to keep the lesson-structure idea from templates, one middle road is to give the live writer the
 template's deck list as a *guide* (not as the plan). That was not tested here.
 
 ## Caveats
 - **The 9 templates were made before the content rules** (4 of 9 did not pass: three at 84–85, `en-c1-c2` at 75). Not remade here, as agreed. This hurts templates on level fit; it does not explain the personalization gap.
-- **The judges.** The brief asked for Claude Fable and a judge from a third company. Gemini and xAI had no credit, so the second judge is OpenAI astra. Templates are Claude-written, live plans and all cards OpenAI-written. Fable (Claude) still preferred live 10 of 10 and the Opus check 9 of 10, so a home bias toward templates did not decide it.
-- **OpenAI's credit ran out during the run** (`credit_balance_exhausted`). Because of that: the C2 live plan was mostly written by the Claude backup models (Sonnet 5.5 and Fable), the C1 general live plan partly (4 calls), and astra could not judge B2 software engineer. These are exactly what the app does when OpenAI fails, but they are not a clean astra-vs-astra comparison. C2 is also the one learner Opus and astra gave to templates.
-- **The same OpenAI account is the server's.** The key in `~/.config/lockwords/secrets.env` is the same as the one used here, so the live server has no OpenAI credit right now: plans and cards fall back to Claude, and pictures and word sounds (OpenAI only) fail until credit is added.
+- **OpenAI's credit ran out in the middle of the first run.** Hamid added credit the same day. The two live plans that were written mostly or partly by the Claude backup (C1 general, C2) were made again. Right after the top-up OpenAI still answered a few calls with 429, so about 15% of those two plans (by cost) is still from the backup models (Sonnet 5.5 for words, Fable for the outline). That is what the app does in production when OpenAI fails. The first-run versions are kept as `*.live.outage.json`.
 - **One plan per learner per arm**, 10 learners, LLM judges only (no human teacher). Live plans differ from run to run more than templates do.
 - **The app has no "interests" field**, so interests reached the writer only inside the learner's own words. Judges saw the full profile.
 - **Not made in either arm:** pictures, sounds, quick checks, the plan's sentence and translated titles. Timings were measured from this Mac, two plans at a time, not on the server.
@@ -179,9 +173,9 @@ template's deck list as a *guide* (not as the plan). That was not tested here.
 cd apps/server
 set -a; . ~/.config/ai-keys/keys.env; set +a        # never print the keys
 npx tsx scripts/template-vs-live.ts make             # both plans for the 10 learners (about $16)
-npx tsx scripts/template-vs-live.ts judge            # Fable + astra (about $6); --judges opus or fable,carbon for others
-npx tsx scripts/template-vs-live.ts report --judges fable,astra
+npx tsx scripts/template-vs-live.ts judge --judges fable,carbon      # the rule pair (about $5); astra, opus for the checks
+npx tsx scripts/template-vs-live.ts report --judges fable,carbon
 ```
 Everything is saved in `apps/server/tmp/template-vs-live/` (not in git), so a rerun goes on where it stopped and
-`report` costs nothing. A plan whose file exists is not made again: delete `tmp/template-vs-live/plans/<learner>.live.json`
-to remake the two plans the OpenAI credit gap touched (`c1-general`, `c2-general`) once there is credit.
+`report` costs nothing. A plan whose file exists is not made again: delete `tmp/template-vs-live/plans/<learner>.<arm>.json`
+to make it again.
