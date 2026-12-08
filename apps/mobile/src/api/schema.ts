@@ -3379,7 +3379,7 @@ export interface components {
             interests: ("food" | "travel" | "work" | "business" | "tech" | "science" | "music" | "movies" | "books" | "sports" | "health" | "nature" | "animals" | "art" | "news" | "family" | "friends_dating" | "shopping" | "money" | "culture")[];
             /** @enum {string|null} */
             exam?: "ielts" | "toefl" | "gre" | "cambridge" | "other" | null;
-            wordsPerDay?: 5 | 10 | 15;
+            wordsPerDay?: 5 | 10 | 15 | 20;
             /** @enum {string|null} */
             appLanguage?: "native" | "target" | null;
         };
@@ -3723,6 +3723,7 @@ export interface components {
             look: number;
             example?: string;
             imageUrl?: string;
+            stage?: number;
         };
         KaiScript: {
             native: {
@@ -3995,7 +3996,7 @@ export interface components {
             targetNote: string | null;
         };
         WordsPerDay: {
-            wordsPerDay: 5 | 10 | 15;
+            wordsPerDay: 5 | 10 | 15 | 20;
         };
         AppLanguage: {
             /** @enum {string} */

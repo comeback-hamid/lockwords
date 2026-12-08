@@ -42,7 +42,8 @@ export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas, zIndex: 1, ...lift, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  // Figma V3 Kai chat header (6061:6937): a paper band over the page, with a soft shadow under it.
+  header: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, zIndex: 1, ...lift, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   right: { position: 'absolute', right: layout.sideMargin },
   left: { position: 'absolute', left: layout.sideMargin },
   backCompact: { left: space[12], marginTop: space[4] },

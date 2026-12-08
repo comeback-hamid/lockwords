@@ -96,12 +96,15 @@ describe('the "What changed" card', () => {
 });
 
 describe('the chat', () => {
-  test('it opens with the four options, in the learner’s language while the switch is on', async () => {
+  // V3 batch 2 (Hamid, 2026-12-08: "Max 3 everywhere now"): at most 3 tap answers. "Ask a question" goes: the learner
+  // can always type a question.
+  test('it opens with three options, in the learner’s language while the switch is on', async () => {
     await render(<KaiChatScreen />);
     await settle();
-    for (const name of ['Cambiar mi plan', 'Hacer mi propio mazo', 'Añadir una palabra', 'Hacer una pregunta']) expect(option(name)).toBeOnTheScreen();
+    for (const name of ['Cambiar mi plan', 'Hacer mi propio mazo', 'Añadir una palabra']) expect(option(name)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Hacer una pregunta' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Change my plan' })).toBeNull();
-    // The switch off: the same four in the language being learned.
+    // The switch off: the same three in the language being learned.
     await fireEvent.press(screen.getByRole('switch'));
     expect(option('Change my plan')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Cambiar mi plan' })).toBeNull();
