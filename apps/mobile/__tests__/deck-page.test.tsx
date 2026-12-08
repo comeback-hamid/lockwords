@@ -49,7 +49,9 @@ describe('Deck page (Figma D3, D4)', () => {
     expect(screen.getByText('Tap a word to see its card · swipe left to remove it')).toBeOnTheScreen();
     expect(screen.getByText('deadline')).toBeOnTheScreen();
     expect(screen.getByText('fecha límite')).toBeOnTheScreen();
-    expect(screen.getAllByTestId('level-square')).toHaveLength(3);
+    // V3 batch 4 (Hamid's yes, 2026-12-08): a plant stage beside each word, no level-square strip (Figma D3).
+    expect(screen.getAllByTestId('word-square')).toHaveLength(3);
+    expect(screen.queryByTestId('level-square')).toBeNull();
   });
 
   test('a deck with no word met yet says ALL NEW', async () => {
@@ -97,7 +99,8 @@ describe('Deck page (Figma D3, D4)', () => {
 
 describe('A tapped word in a prepared deck (Figma D3b)', () => {
   // Round 2 (docs/v2/round-2.md, part 4): the card is the review card's back side, the same component.
-  test('its card opens alone, back side only: picture, word, meaning, example, and the deck name', async () => {
+  // V3 batch 4 (Hamid's yes, 2026-12-08): the card has no deck chip any more; the deck name shows once, as the page title.
+  test('its card opens alone, back side only: picture, word, meaning, example; the deck name only as the page title', async () => {
     await loaded();
     expect(screen.queryByTestId('card-popup')).toBeNull();
     await fireEvent.press(row('follow up'));
@@ -108,7 +111,7 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
     expect(JSON.stringify(screen.getByTestId('card-image', { includeHiddenElements: true }).props.source)).toContain('https://server/pictures/p0');
     expect(screen.getByLabelText('I will follow up.')).toBeOnTheScreen();
     expect(screen.getByText('Voy a hacer seguimiento.')).toBeOnTheScreen();
-    expect(screen.getAllByText('Your job interview').length).toBe(2); // the page's title and the chip on the card
+    expect(screen.getAllByText('Your job interview').length).toBe(1); // the page's title; no chip on the card
   });
 
   test('the same size, ratio and picture crop as the card in a review round', async () => {
@@ -120,7 +123,7 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
     expect(screen.getByTestId('card-image', { includeHiddenElements: true }).props.contentFit).toBe('contain');
     // The box of the card is the box of a card in a round inside the Review tab: the same room above, below and beside it.
     expect(flat('card-popup')).toMatchObject({ paddingTop: 0, paddingHorizontal: layout.sideMargin, paddingBottom: layout.tabBarClearance });
-    expect(flat('card-popup-top').height).toBe(roundFrame.bar * 2);
+    expect(flat('card-popup-top').height).toBe(roundFrame.topBar); // V3 batch 4 (Hamid's yes, 2026-12-08): the round's top bar
     expect(flat('card-popup-box')).toMatchObject({ flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom + roundFrame.actions });
   });
 
