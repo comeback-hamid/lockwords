@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
-import { useT } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
+import { languageNameIn } from '@/i18n/language-names';
 import { stepFor } from '@/onboarding/flow';
 import { phoneChoice } from '@/onboarding/languages';
 import { LanguageScreen } from '@/onboarding/language-screen';
@@ -13,6 +14,7 @@ const same = (a: LanguageChoice, b: LanguageChoice) => (a.code && b.code ? a.cod
 // O1c I speak. The language being learned is blocked.
 export default function SpeaksScreen() {
   const t = useT();
+  const app = useLanguage();
   const router = useRouter();
   const learning = getAnswers().learning;
   return (
@@ -21,7 +23,7 @@ export default function SpeaksScreen() {
       step={stepFor('speaks')}
       back
       initial={getAnswers().speaks ?? phoneChoice(learning)}
-      blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: learning.name }) : null)}
+      blocked={(choice) => (learning && same(choice, learning) ? t('onboarding.speaks.blocked', { language: languageNameIn(learning.code ?? learning.name, app) }) : null)}
       onContinue={(speaks) => {
         setAnswers({ speaks });
         warmKaiScript(speaks, learning);

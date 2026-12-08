@@ -10,7 +10,8 @@ import { Icon } from '@/components/icon';
 import { CodeBadge, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { TextField } from '@/components/text-field';
-import { useT } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
+import { languageNameIn } from '@/i18n/language-names';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 import { LANGUAGES } from './languages';
@@ -32,6 +33,9 @@ const toChoice = (l: NonNullable<LanguageCheck['language']>): LanguageChoice => 
 // O1 "I'm learning", O1b (Other text box) and O1c "I speak" are the same screen. A typed language is checked by the server.
 export function LanguageScreen({ title, step, back, initial, blocked, onContinue }: Props) {
   const t = useT();
+  const app = useLanguage();
+  // Names in the app's language; the choice itself keeps the English name the server reads.
+  const nameOf = (l: LanguageChoice) => languageNameIn(l.code ?? l.name, app);
   const [picked, setPicked] = useState<string | null>(initial ? (initial.code ?? 'other') : null);
   const [other, setOther] = useState(initial && !initial.code ? initial.name : '');
   const [checking, setChecking] = useState(false);
@@ -97,16 +101,16 @@ export function LanguageScreen({ title, step, back, initial, blocked, onContinue
           value={picked}
           onChange={pick}
           options={[
-            ...LANGUAGES.map((l) => ({ value: l.code, label: l.name, leading: (selected: boolean) => <CodeBadge code={l.code} selected={selected} /> })),
+            ...LANGUAGES.map((l) => ({ value: l.code, label: languageNameIn(l.code, app, true), leading: (selected: boolean) => <CodeBadge code={l.code} selected={selected} /> })),
             { value: 'other', label: t('common.other'), leading: (selected: boolean) => <Icon name="pencil" color={selected ? colors.greenText : colors.text2} /> },
           ]}
         />
         {picked === 'other' ? <TextField label={title} accessibilityLabel={t('onboarding.language.name')} value={other} onChangeText={edit} /> : null}
         {suggestion ? (
           <View style={styles.suggestion}>
-            <Text style={[type.bodyStrong, styles.suggestionText]}>{t('onboarding.language.didYouMean', { language: suggestion.name })}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.language.yes', { language: suggestion.name })} onPress={() => finish(suggestion)} style={styles.yes}>
-              <Text style={[type.button, styles.suggestionText]}>{t('onboarding.language.yes', { language: suggestion.name })}</Text>
+            <Text style={[type.bodyStrong, styles.suggestionText]}>{t('onboarding.language.didYouMean', { language: nameOf(suggestion) })}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.language.yes', { language: nameOf(suggestion) })} onPress={() => finish(suggestion)} style={styles.yes}>
+              <Text style={[type.button, styles.suggestionText]}>{t('onboarding.language.yes', { language: nameOf(suggestion) })}</Text>
             </Pressable>
           </View>
         ) : null}

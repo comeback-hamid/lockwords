@@ -1,3 +1,4 @@
+import { languageNameIn } from '@/i18n/language-names';
 import type { KaiState } from '@/kai/states';
 
 import type { LanguageChoice } from './store';
@@ -125,7 +126,8 @@ export const ENGLISH_SCRIPT: Record<string, string> = { hi, askName, ...LINES };
 
 export type ScriptMaps = { native: Record<string, string>; learning: Record<string, string> };
 export type ScriptLine = { text: string; translation?: string };
-export type Script = { line(key: string, vars?: Record<string, string>): ScriptLine };
+// `underVars`: other values for the translation under the line (a language name in the learner's own language).
+export type Script = { line(key: string, vars?: Record<string, string>, underVars?: Record<string, string>): ScriptLine };
 
 export const isEnglish = (l: LanguageChoice | null) => l?.code === 'en' || l?.name.trim().toLowerCase() === 'english';
 
@@ -137,10 +139,18 @@ export function makeScript(maps: ScriptMaps | null): Script {
   const raw = (map: Record<string, string>, key: string) => map[key] ?? ENGLISH_SCRIPT[key] ?? key; // a key the map does not have falls back to English
   const fill = (text: string, vars?: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_all, name: string) => vars?.[name] ?? '');
   return {
-    line(key, vars) {
+    line(key, vars, underVars) {
       const text = fill(raw(main, key), vars);
-      const translation = under ? fill(raw(under, key), vars) : undefined;
+      const translation = under ? fill(raw(under, key), underVars ?? vars) : undefined;
       return translation && translation !== text ? { text, translation } : { text };
     },
   };
+}
+
+// The {language} of Kai's first line, for the line and for its translation: the learned language named in the
+// language of each side ("Te ayudaré … **español**" over "… **اسپانیایی** …"). With no loaded script the line is English.
+export function askNameVars(learning: LanguageChoice | null, speaks: LanguageChoice | null, loaded: boolean): [Record<string, string>, Record<string, string>] {
+  const value = learning ? (learning.code ?? learning.name) : '';
+  const lineLanguage = loaded ? (learning?.code ?? 'en') : 'en';
+  return [{ language: languageNameIn(value, lineLanguage) }, { language: languageNameIn(value, speaks?.code ?? 'en') }];
 }
