@@ -17,7 +17,7 @@ import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
-import { card as tokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { card as tokens, colors, green, ink, layout, lift, ochre, radius, space, terra, type } from '@/theme/theme';
 
 // Where a card is in the stack. `top` is the one the learner reads and moves. `under` is the next card, already
 // drawn so it is there the moment the top one leaves. `leaving` is on its way off the screen.
@@ -27,6 +27,7 @@ export type CardRole = 'top' | 'under' | 'leaving';
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const unread = (hide: boolean) => (hide ? UNREAD : null);
 
+const KAI_FACE = require('../../assets/tabs/kai-on.png');
 const UNDER_SCALE = 0.96;
 const WORD_ROW_TOP = space[4];
 const BACK_BODY_TOP = space[24] - space[4];
@@ -42,14 +43,15 @@ type Props = {
   onFlip(): void;
   canSwipe?: boolean; // false = a look card (the word tapped on the widget, not due today)
   onSwipe(direction: Direction): void;
-  onUseIt(): void;
+  // The round Kai button on the back (V3): opens the Kai tab about this card. None = no button (the onboarding round).
+  onKai?: () => void;
   // The first-round tutorial: the one swipe that counts now. Every other swipe goes back to its place.
   only?: Direction | null;
 };
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onUseIt }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
   const t = useT();
   const top = role === 'top';
   const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe, only });
@@ -126,7 +128,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
               </Face>
 
               <Face testID="card-back" style={backStyle} shown={flipped}>
-                <CardBack card={card} imageUrl={imageUrl} onSay={say} onUseIt={card.canUseIt ? tap(onUseIt) : undefined} />
+                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} />
               </Face>
             </View>
           </Pressable>
@@ -134,9 +136,9 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
           {/* The swipe labels (Figma: Stamp). They are a picture of the drag: opacity follows the finger. */}
           {role === 'under' ? null : (
           <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-            <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={t('review.stamp.gotItNote')} color={colors.easy} />
-            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t(Platform.OS === 'android' ? 'review.stamp.hardNoteHome' : 'review.stamp.hardNote')} color={colors.hard} />
-            <Stamp testID="stamp-too-easy" style={labelStyles.tooEasy} title={t('review.stamp.tooEasy')} note={t('review.stamp.tooEasyNote')} color={colors.know} filled />
+            <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={t('review.stamp.gotItNote')} color={green.forest} tilt="12deg" />
+            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t(Platform.OS === 'android' ? 'review.stamp.hardNoteHome' : 'review.stamp.hardNote')} color={terra.terracotta} tilt="-12deg" />
+            <Stamp testID="stamp-too-easy" style={labelStyles.tooEasy} title={t('review.stamp.tooEasy')} note={t('review.stamp.tooEasyNote')} color={ochre.deep} />
           </View>
           )}
         </Animated.View>
@@ -148,10 +150,11 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
 // What the back side shows. A review card has all of it; so has a word of a prepared deck (`GET /v1/decks/{id}`).
 export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { meaning?: string; imageUrl?: string | null; voiceUrl?: string | null };
 
-// The back side of the word card (Figma: Flashcard · back): picture, word, sound, meaning, example, and "Make a
-// sentence" when `onUseIt` is given. One part for the review card and for the card on the deck page (round 2, part 4),
-// so both have the same sizes and the same picture crop.
-function CardBack({ card, imageUrl, onSay, onUseIt, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onUseIt?: () => void; heading?: boolean }) {
+// The back side of the word card (Figma R2): picture, word with its plant, sound, meaning, example, and the round Kai
+// button when `onKai` is given (V3: it replaces "Make a sentence"; Kai offers it in the Kai tab). Left-aligned. One
+// part for the review card and for the card on the deck page (round 2, part 4), so both have the same sizes and the
+// same picture crop.
+function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; heading?: boolean }) {
   const t = useT();
   const fit = wordLayout(card.word);
   const bare = exampleMark(card.word, card.example); // the part of the example to color
@@ -161,11 +164,10 @@ function CardBack({ card, imageUrl, onSay, onUseIt, heading = false }: { card: B
       <Picture url={imageUrl} share={tokens.pictureBack} gives />
       <View style={styles.backBody}>
         <View style={styles.head}>
-          <Word card={card} heading={heading} />
+          <Word card={card} heading={heading} start />
           {/* Higher levels read the meaning in the language they learn (Figma O12c); others the translation. */}
-          <LangText style={[type.headline, styles.text2, styles.center]}>{card.meaning ?? card.translation}</LangText>
+          <LangText style={[type.heading, styles.text2]}>{card.meaning ?? card.translation}</LangText>
         </View>
-        <View style={styles.rule} />
         <View style={styles.example}>
           <Text accessibilityLabel={card.example} style={[type.body, styles.ink, fontFor(card.example, type.body), directionStyle(card.example)]}>
             {parts.map((part, i) => (
@@ -178,11 +180,12 @@ function CardBack({ card, imageUrl, onSay, onUseIt, heading = false }: { card: B
           <LangText style={[type.callout, styles.muted, directionStyle(card.exampleTranslation)]}>{card.exampleTranslation}</LangText>
         </View>
         <View style={styles.grow} />
-        {/* "Make a sentence" (code name: Use it). The server says when it is offered. */}
-        {onUseIt ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.useIt')} onPress={onUseIt} style={styles.useIt}>
-            <Icon name="mic" color={colors.white} />
-            <Text style={[type.button, styles.white]}>{t('review.card.useIt')}</Text>
+        {/* The round Kai button (Figma "Kai button"): the Kai tab opens about this card. Kept clear of the text above. */}
+        {onKai ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, pressed && styles.kaiPressed]}>
+            <View style={styles.kaiFace}>
+              <Image source={KAI_FACE} style={styles.kaiGlyph} contentFit="contain" accessibilityElementsHidden />
+            </View>
           </Pressable>
         ) : null}
         {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
@@ -256,30 +259,32 @@ export function preloadPictures(urls: (string | null | undefined)[]) {
   if (wanted.length) void Image.prefetch(wanted, 'memory-disk').catch(() => false);
 }
 
-// The word with its plant stage (V3), centered. The plant sits on the first line, its soil near the baseline. One or two lines, never three;
-// a word is never cut: the font gets smaller instead (src/review/word-size.ts).
-function Word({ card, heading = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean }) {
+// The word with its plant stage (V3): centered on the front, from the start on the back (`start`). The plant sits on
+// the first line, its soil near the baseline. One or two lines, never three; a word is never cut: the font gets
+// smaller instead (src/review/word-size.ts).
+function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean; start?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   return (
-    <View style={styles.wordRow}>
+    <View style={[styles.wordRow, start && styles.wordRowStart]}>
       <View style={{ marginTop: Math.max(0, lineHeight - tokens.plant) / 2 }}>
         <PlantStage stage={card.stage} size={tokens.plant} testID="card-plant" />
       </View>
-      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
+      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, start && styles.wordStart, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
       </Text>
     </View>
   );
 }
 
-export function Stamp({ testID, style, title, note, color, filled = false }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; filled?: boolean }) {
+// The swipe stamp (V3, Figma "Swipe stamp" 6007:422): filled with its color, white text, a soft shadow, about the
+// middle of the screen, tilted with the swipe (`tilt`). Its opacity follows the finger.
+export function Stamp({ testID, style, title, note, color, tilt = '0deg' }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; tilt?: `${number}deg` }) {
   return (
-    <Animated.View testID={testID} style={[styles.stampBox, style]}>
-      {/* The note sits inside the frame, on the frame's own background, so it reads on any picture (Hamid, 2026-11-24). */}
-      <View style={[styles.stamp, { borderColor: color }, filled && { backgroundColor: color }]}>
-        <Text style={[type.stamp, { color: filled ? colors.white : color }]}>{title}</Text>
-        {note ? <Text style={[type.label, { color: filled ? colors.white : color === colors.easy ? colors.greenText : color }]}>{note}</Text> : null}
+    <Animated.View style={[styles.stampBox, style]}>
+      <View testID={testID} style={[styles.stamp, { backgroundColor: color, transform: [{ rotate: tilt }] }]}>
+        <Text style={[type.stamp, styles.onColor]}>{title}</Text>
+        {note ? <Text style={[type.label, styles.onColor]}>{note}</Text> : null}
       </View>
     </Animated.View>
   );
@@ -307,10 +312,12 @@ const styles = StyleSheet.create({
   pictureGives: { flexShrink: 1, minHeight: '20%' },
   // As tall as its text needs, and it takes the room that is left: the picture gives way, the text does not.
   backBody: { flexGrow: 1, flexShrink: 0, gap: space[16], paddingHorizontal: space[24] - space[4], paddingTop: BACK_BODY_TOP, paddingBottom: space[24] },
-  head: { alignItems: 'center', gap: space[4] },
+  head: { gap: space[4] },
   example: { gap: space[8] - 2 },
   wordRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: tokens.plantGap, paddingTop: WORD_ROW_TOP },
+  wordRowStart: { justifyContent: 'flex-start', paddingRight: tokens.speakerBack + space[8] },
   word: { color: colors.text, textAlign: 'center', maxWidth: tokens.wordMaxWidth },
+  wordStart: { textAlign: 'left' },
   speaker: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   speakerPressed: { backgroundColor: colors.line }, // darker while the finger is on it, so a tap is felt
   speakerFront: { width: tokens.speakerFront, height: tokens.speakerFront, marginTop: space[24] - space[4] },
@@ -323,8 +330,12 @@ const styles = StyleSheet.create({
   green: { color: colors.greenText },
   white: { color: colors.white },
   rule: { height: 1, backgroundColor: colors.divider },
-  useIt: { alignSelf: 'center', height: 44, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[24], borderRadius: radius.pill, backgroundColor: colors.button },
+  kai: { alignSelf: 'flex-end', width: tokens.kaiButton, height: tokens.kaiButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: green.forest, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  kaiPressed: { backgroundColor: colors.chip },
+  kaiFace: { width: tokens.kaiFace, height: tokens.kaiFace, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: green.mint },
+  kaiGlyph: { width: 30, height: 30 },
   stamps: { ...FILL },
-  stampBox: { position: 'absolute', top: tokens.stampTop, left: 0, right: 0, alignItems: 'center', gap: space[8], transform: [{ rotate: '-6deg' }] },
-  stamp: { alignItems: 'center', gap: space[4], paddingHorizontal: space[24] - space[4], paddingVertical: space[12], borderRadius: radius.badge, borderWidth: 3, backgroundColor: colors.surface },
+  stampBox: { position: 'absolute', top: tokens.stampTop, left: 0, right: 0, alignItems: 'center' },
+  stamp: { alignItems: 'center', gap: space[4], paddingHorizontal: space[24], paddingVertical: space[12], borderRadius: 12, ...lift, shadowColor: ink.primary, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  onColor: { color: colors.white },
 });

@@ -393,7 +393,6 @@
   "review.action.tooEasy": "سهلة جدًا",
   "review.action.gotIt": "عرفتها",
   "review.card.tapToFlip": "اضغط للقلب",
-  "review.card.useIt": "كوّن جملة",
   "review.stamp.gotIt": "عرفتها",
   "review.stamp.gotItNote": "مراجعة أقل",
   "review.stamp.hard": "صعبة",
@@ -429,5 +428,18 @@
   "review.tutorial.undo.line": "يرجّع لك آخر بطاقة. جرّبه الآن.",
   "useIt.wordSpoken": "Kai: {word}، {meaning}",
   "useIt.movedUp": "{word} صعدت مستوى",
-  "useIt.ask": "اسأل Kai عن هذه الكلمة…"
+  "useIt.ask": "اسأل Kai عن هذه الكلمة…",
+  "review.round.deckLink": "مجموعة {name}",
+  "review.round.wordSound": "صوت الكلمة",
+  "review.round.streak_zero": "سلسلة {count} يوم",
+  "review.round.streak_one": "سلسلة يوم واحد",
+  "review.round.streak_two": "سلسلة يومين",
+  "review.round.streak_few": "سلسلة {count} أيام",
+  "review.round.streak_many": "سلسلة {count} يومًا",
+  "review.round.streak_other": "سلسلة {count} يوم",
+  "review.card.askKai": "كوّن جملة مع Kai",
+  "kai.tab.aboutWord": "لنلقِ نظرة على **{word}**. ماذا تريد أن تفعل بها؟",
+  "kai.tab.wordSentence": "كوّن جملة بكلمة «{word}»",
+  "kai.tab.wordExamples": "أمثلة أخرى على «{word}»",
+  "kai.tab.wordQuestion": "عندي سؤال عن «{word}»"
 }

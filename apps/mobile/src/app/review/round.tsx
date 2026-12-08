@@ -2,14 +2,13 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
-import { LangText } from '@/components/lang-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
 import { play, prepareSounds, tap } from '@/feel';
@@ -21,14 +20,18 @@ import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, preloadPictures, type CardRole } from '@/review/flashcard';
 import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
+import { startKaiWord } from '@/kai-tab/start';
+import { RoundTop, UndoButton } from '@/review/round-top';
+import { sayWord } from '@/review/speak';
+import { useWordSound, wordSoundOn } from '@/review/word-sound';
 import { QuickCheckCard } from '@/review/quick-check';
 import { RoundCard } from '@/review/round-card';
 import { showRoundEnd } from '@/review/round-end';
-import { advance, cameBack, getRound, leftForUseIt, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
+import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
-import { card as cardTokens, colors, layout, radius, space, type } from '@/theme/theme';
+import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
 import { syncWidget } from '@/widgets/sync';
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
@@ -101,6 +104,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // How far the top card is dragged (0..1), shared with the card under it.
   const lead = useSharedValue(0);
+  // The speaker in the top bar (V3): on = every swipe says the word.
+  const [sound, setSound] = useWordSound();
 
   useEffect(() => {
     live.current = true;
@@ -211,7 +216,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         setStep((step + 1) as TutorialStep);
         return;
       }
-      tap('light'); // a swipe: a light tap, no sound (swipes are fast)
+      tap('light'); // a swipe: a light tap
+      if (wordSoundOn()) sayWord(current.card.word, current.card.voiceUrl); // V3: the speaker is on
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
       record({ key: itemId(current), cardId: current.card.id, kind: current.card.stage === 0 ? 'new' : 'review' });
       swiped();
@@ -359,39 +365,33 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   useEffect(() => preloadPictures(ahead.split(' ')), [ahead]);
 
   return (
-    <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top, paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
+    <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
       {/* iOS swipe-back would steal the Easy swipe (right). */}
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
-      <View style={styles.top}>
-        {canClose ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} style={styles.close}>
-            <Icon name="close" color={colors.muted} />
-          </Pressable>
-        ) : null}
-        <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: items.length, now: Math.min(index, items.length) }} style={styles.progress}>
-          <View style={[styles.fill, { width: `${items.length ? (Math.min(index, items.length) / items.length) * 100 : 0}%` }]} />
-        </View>
-      </View>
-      {/* Only the bar shows how far the round is (round 4, A4): no "N words left", a word can have 2 or 3 cards. */}
-      <View style={styles.leftRow}>
-        {/* Undo: a button under the progress bar, on the right (Figma O12e). In the tutorial's last step a green ring is around it. */}
-        {showUndo ? (
-          <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('review.round.undo')} onPress={() => void undo()} hitSlop={12} style={({ pressed }) => [styles.undo, pressed && styles.undoPressed]}>
-              <Text style={[type.captionStrong, styles.ink]}>{t('review.round.undo')}</Text>
+      <RoundTop
+        progress={{ now: index, max: items.length }}
+        close={
+          canClose ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} style={styles.close}>
+              <Icon name="close" color={colors.muted} />
             </Pressable>
-          </View>
-        ) : null}
-      </View>
+          ) : null
+        }
+        undo={
+          showUndo ? (
+            // In the tutorial's last step a green ring is around it (Figma O12e).
+            <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>
+              <UndoButton label={t('review.round.undo')} onPress={() => void undo()} />
+            </View>
+          ) : null
+        }
+        deck={card && !practiceGone ? { id: card.deckId, name: shownTitle({ title: card.deckTopic, titleTranslation: card.deckTitleTranslation }) } : null}
+        onDeck={(id) => router.push(`/deck/${id}`)}
+        sound={sound}
+        onSound={setSound}
+      />
 
       <View style={styles.deck}>
-        {card && !practiceGone ? (
-          <View style={styles.chip}>
-            <Icon name="deck" color={colors.text2} />
-            {/* The deck's name follows the app's language, like the Decks tab and Review home. */}
-            <LangText style={[type.captionStrong, styles.ink]}>{shownTitle({ title: card.deckTopic, titleTranslation: card.deckTitleTranslation })}</LangText>
-          </View>
-        ) : null}
         {/* The cards behind (Figma: Card stack, peek 1 and peek 2). The round card shows them too (RC1). */}
         {left > 2 || atEnd ? <View style={[styles.peek, styles.peek2]} /> : null}
         {left > 1 || atEnd ? <View style={[styles.peek, styles.peek1]} /> : null}
@@ -408,11 +408,17 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               canSwipe={!s.item.card.lookOnly && step !== 1}
               only={step ? STEP_MOVE[step] : null}
               onSwipe={(direction) => commit(direction, false)}
-              onUseIt={() => {
-                if (step) return; // everything but the step's move is off in the tutorial
-                if (inTab) leftForUseIt();
-                router.push(`/use-it/${(s.item as RoundItem & { kind: 'card' }).card.id}`);
-              }}
+              // V3: the round Kai button opens the Kai tab; Kai knows this card. The round stays where it is. Only inside
+              // the Review tab: the first round (full screen, onboarding) has no tabs to go to.
+              onKai={
+                inTab
+                  ? () => {
+                      const c = (s.item as RoundItem & { kind: 'card' }).card;
+                      startKaiWord(c.id, c.word);
+                      router.navigate('/(tabs)/kai');
+                    }
+                  : undefined
+              }
             />
           ) : (
             <QuickCheckCard
@@ -457,9 +463,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           // The word tapped on the widget is not due today: it can be looked at (flip, speaker, Make a sentence), not swiped.
           <Action
             label={t('review.round.next')}
-            icon="right"
-            color={colors.greenText}
-            iconLast
+            arrow="→"
+            color={green.forest}
+            arrowLast
             onPress={() => {
               setCanUndo(false);
               setFlippedId(null);
@@ -468,9 +474,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           />
         ) : (
           <>
-            <Action label={t('review.action.hard')} icon="left" color={colors.hard} onPress={() => press('hard')} />
-            <Action label={t('review.action.tooEasy')} icon="up" color={colors.greenText} onPress={() => press('too_easy')} />
-            <Action label={t('review.action.gotIt')} icon="right" color={colors.easy} onPress={() => press('got_it')} iconLast />
+            <Action label={t('review.action.hard')} arrow="←" color={terra.deep} onPress={() => press('hard')} />
+            <Action label={t('review.action.tooEasy')} arrow="↑" color={green.forest} onPress={() => press('too_easy')} />
+            <Action label={t('review.action.gotIt')} arrow="→" color={green.forest} onPress={() => press('got_it')} arrowLast />
           </>
         )}
       </View>
@@ -483,39 +489,34 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   );
 }
 
-function Action({ label, icon, color, onPress, iconLast = false }: { label: string; icon: IconName; color: string; onPress(): void; iconLast?: boolean }) {
+// The swipe help under the card (V3, Figma R1: "← HARD · ↑ TOO EASY · GOT IT →", JetBrains Mono 12). Quiet text, and
+// also a button for each answer (a screen reader cannot swipe a card).
+function Action({ label, arrow, color, onPress, arrowLast = false }: { label: string; arrow: string; color: string; onPress(): void; arrowLast?: boolean }) {
+  const text = arrowLast ? `${label.toUpperCase()} ${arrow}` : `${arrow} ${label.toUpperCase()}`;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.action, iconLast && styles.actionReverse]}>
-      <Icon name={icon} color={color} />
-      <Text style={[type.label, { color }]}>{label.toUpperCase()}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.action}>
+      <Text style={[type.label, { color }]}>{text}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.sideMargin },
-  top: { height: roundFrame.bar, flexDirection: 'row', alignItems: 'center', gap: space[8] },
   close: { width: space[32], height: space[32], alignItems: 'center', justifyContent: 'center', marginLeft: -space[8] },
-  leftRow: { height: roundFrame.bar, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 3 },
-  undoRing: { padding: 3, borderRadius: radius.pill, borderWidth: 3, borderColor: 'transparent', marginRight: -6 },
+  // The tutorial's ring around Undo: it takes no room, so Undo stays where it always is.
+  undoRing: { margin: -6, padding: 3, borderRadius: radius.pill, borderWidth: 3, borderColor: 'transparent' },
   undoRingOn: { borderColor: colors.button },
-  undo: { height: space[32], justifyContent: 'center', paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  undoPressed: { backgroundColor: colors.chip },
   actionsCheck: { justifyContent: 'center' },
   checkLine: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16] },
-  progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.divider, overflow: 'hidden' },
-  fill: { height: 4, minWidth: 6, borderRadius: 2, backgroundColor: colors.button },
   deck: { flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom },
-  chip: { position: 'absolute', top: roundFrame.chipTop, left: roundFrame.chipLeft, zIndex: 2, height: roundFrame.chipHeight, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[12], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip },
   waiting: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card, backgroundColor: colors.surface },
   peek: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  peek1: { left: cardTokens.peek, right: cardTokens.peek, bottom: -cardTokens.peek },
-  peek2: { left: cardTokens.peek * 2, right: cardTokens.peek * 2, bottom: -cardTokens.peek * 2 },
+  peek1: { left: cardTokens.peek, right: cardTokens.peek, top: cardTokens.peek + 2, bottom: -cardTokens.peekDrop[0] },
+  peek2: { left: cardTokens.peek * 2, right: cardTokens.peek * 2, top: (cardTokens.peek + 2) * 2, bottom: -cardTokens.peekDrop[1] },
   ink: { color: colors.text },
   muted: { color: colors.muted },
   failed: { color: colors.hard, textAlign: 'center' },
   actions: { minHeight: roundFrame.actions, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actionsNext: { justifyContent: 'flex-end' },
-  action: { height: layout.minTapTarget, flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  actionReverse: { flexDirection: 'row-reverse' },
+  action: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[8] },
 });
