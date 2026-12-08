@@ -20,3 +20,15 @@ test('a picture that cannot be loaded: the deck icon, never an empty frame', asy
   expect(screen.queryByTestId('deck-picture')).toBeNull();
   expect(screen.getByTestId('deck-picture-empty')).toBeTruthy();
 });
+
+// docs/v2/behavior.md, Decks: "pictures of the decks on screen are loaded ahead".
+test('the Decks tab loads every deck picture of the plan ahead, once the plan is there', () => {
+  const { picturesOf } = jest.requireActual<typeof import('@/decks/plan-view')>('@/decks/plan-view');
+  const decks = [
+    { kind: 'random', pictureUrl: 'https://x.test/r.webp' },
+    { kind: 'plan', pictureUrl: 'https://x.test/a.webp' },
+    { kind: 'plan' },
+    { kind: 'plan', pictureUrl: 'https://x.test/a.webp' },
+  ] as const;
+  expect(picturesOf(decks as never)).toEqual(['https://x.test/a.webp']);
+});

@@ -105,6 +105,16 @@ export function DeckPicture({ deck, size = FRAME_ROW, inRow = true }: { deck: Pi
   );
 }
 
+// The pictures a plan's rows show (the random deck has its own drawing in the app), each once. The Decks tab loads
+// them ahead, so a row never waits for its picture.
+export function picturesOf(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]): string[] {
+  return [...new Set(decks.flatMap((d) => (d.kind !== 'random' && d.pictureUrl ? [d.pictureUrl] : [])))];
+}
+export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]) {
+  const urls = picturesOf(decks);
+  if (urls.length) void Image.prefetch(urls, 'memory-disk').catch(() => false);
+}
+
 // The name, the line under it and the chain of level squares: one per word, darkest first. A word that was never
 // reviewed is gray, so a deck that is not started is all gray.
 export function DeckTexts({ deck }: { deck: PlanDeck }) {

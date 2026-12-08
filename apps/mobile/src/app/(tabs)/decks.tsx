@@ -12,7 +12,7 @@ import { takeEditHint } from '@/decks/edit-hint';
 import { EditList } from '@/decks/edit-list';
 import { canMove, moved, orderIds } from '@/decks/order';
 import { deckPictureParams } from '@/decks/picture-params';
-import { PlanBand, PlanStrip, PlanView } from '@/decks/plan-view';
+import { PlanBand, PlanStrip, PlanView, preloadDeckPictures } from '@/decks/plan-view';
 import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
 import { loadKaiNotice } from '@/review/kai-notice';
@@ -48,6 +48,7 @@ export default function DecksScreen() {
     try {
       const next = await api.fetchPlan();
       if (!live.current) return;
+      if (next) preloadDeckPictures(next.decks); // the rows below the screen too, so none waits for its picture
       setPlan(next);
       setFailed(false);
     } catch {
