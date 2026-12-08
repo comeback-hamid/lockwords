@@ -35,11 +35,13 @@ export function sheetSizes(n: number, max = MAX_PER_SHEET): number[] {
   return Array.from({ length: sheets }, (_, i) => Math.floor(n / sheets) + (i < n % sheets ? 1 : 0));
 }
 
-// docs/design/ILLUSTRATION-STYLE.md, word for word (a test compares them). "Fresh accents" since Hamid chose it on
-// 2026-12-05 (before: black, gray and one GitHub green), to make the pictures more colourful and still minimal.
+// docs/design/ILLUSTRATION-STYLE.md, word for word (a test compares them). The V3 "paper garden" look since 2026-12-08
+// (Figma r8NCAP58oDg6gIE0vaaFjl: soft gouache and cut-paper pictures, forest green, terracotta, ochre). Before: "Fresh
+// accents" (2026-12-05, white doodles with bright accents). The background stays #fbf7ee so the app's picture box
+// (colors.pictureBackground) still matches; the V3 look work may move both to the Figma paper colour together.
 export const PICTURE_BACKGROUND = '#fbf7ee';
 export const ILLUSTRATION_STYLE =
-  'Minimal flat illustration in a clean doodle style, "fresh accents": mostly white, with a few small bright colours. Uniform near-black outlines (#1f2328), medium even weight, rounded line ends, smooth and steady hand-drawn lines; simple closed shapes. Flat fills only: no shading, no gradients, no texture, no shadows. Warm off-white background (#fbf7ee). Most fills are white and light warm gray (#ebe7df); a few bright accents go on the key parts only: fresh green (#2f9e44), sunny yellow (#ffc629), coral (#ff6b5b) and sky blue (#5ab9ee). 3–5 short yellow and green dash strokes radiate around the key object. Simple cartoon people: small dot eyes, short eyebrow lines, simple expressive mouths, hair in flat dark brown or black, tops in coral or sky blue. Speech bubbles and props drawn with the same outline weight. Generous white space, uncluttered, centered composition. Cheerful, but still mostly white. Avoid: photorealism, 3D, gradients, shading, textures, watercolor, dark or muddy colors, big areas of strong color, busy backgrounds, thick cartoon outlines, anime.';
+  'Soft hand-drawn storybook illustration in the V3 "paper garden" look: like gouache and cut paper on warm paper, with a light paper grain. Thin, slightly uneven dark brown outlines (#3a2e24) on the main shapes, gentle and rounded; simple rounded shapes. Soft matte fills with a fine grainy texture and only a very gentle darker tone on one side; no hard shadows, no shine. Warm paper background (#fbf7ee), with at most a soft cream ground patch (#f4eddc) under the object. A calm, earthy palette: forest green (#3f7d3a) and deep green (#24512a) for main objects, leaf green (#7bb661) for plants, terracotta (#c2532d) for warm accents, ochre (#e9b83a) and butter yellow (#f6e3ad) for highlights, cream (#fffdf7) and warm brown for paper, wood, bread and hair; sky blue (#9cc8dc) only for water and sky. 2–4 short ochre dash strokes may radiate around the key object. Simple friendly people: round faces, closed happy eyes or small dot eyes, rosy cheeks, dark brown hair, clothes in forest green, terracotta or ochre. Props drawn with the same soft line. Generous empty space, uncluttered, centered composition. Warm, calm and cozy. Avoid: photorealism, 3D renders, glossy or plastic look, neon or bright saturated colours, pure black outlines, thick cartoon outlines, flat vector clip art, strong gradients, hard shadows, busy backgrounds, anime.';
 
 // Who is in a picture (round 3 part I, Hamid 2026-12-05: "use fewer humans, so the deck and card pictures look
 // different from each other"). People only when the item is about people; everything else without them.
@@ -63,7 +65,7 @@ export function sheetPrompt(items: PictureItem[], grid: Grid): string {
     'No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.',
     `Fill the cells left to right, top to bottom, in this order: ${items.map((item, n) => `${n + 1}. ${subject(item)}`).join(' ')}`,
     ...(empty > 0 ? [`The last ${empty} cell${empty > 1 ? 's' : ''} stay empty.`] : []),
-    `Each picture shows the meaning of its item so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue. Style: ${ILLUSTRATION_STYLE}`,
+    `Each picture shows the meaning of its item so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: warm paper cream, forest green and terracotta, with ochre and butter yellow highlights; sky blue only for water and sky. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 
@@ -73,7 +75,7 @@ export function singlePrompt(item: PictureItem): string {
     'The picture sits in the middle and fills about two thirds of the image, with a wide empty band around it.',
     WHOLE_RULE,
     'No borders, no frames, no numbers, no letters, no words anywhere.',
-    `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue. Style: ${ILLUSTRATION_STYLE}`,
+    `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: warm paper cream, forest green and terracotta, with ochre and butter yellow highlights; sky blue only for water and sky. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
 }
 

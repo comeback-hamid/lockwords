@@ -15,7 +15,7 @@ test('the single picture prompt: the word with its meaning, no text in the pictu
   const p = singlePrompt(word);
   expect(p).toContain('para llevar (to go (takeaway))');
   expect(p).toContain('No borders, no frames, no numbers, no letters, no words anywhere.');
-  expect(p).toContain('Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue.');
+  expect(p).toContain('Colours: warm paper cream, forest green and terracotta, with ochre and butter yellow highlights; sky blue only for water and sky.');
   expect(p).toContain(ILLUSTRATION_STYLE);
   expect(p).toContain('plain warm off-white (#fbf7ee) background');
   expect(p).not.toContain('No red, orange, yellow, blue or brown');
