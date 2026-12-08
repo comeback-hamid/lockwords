@@ -3,11 +3,12 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { KaiWord } from '@/api/client';
 import { Text } from '@/components/app-text';
+import { PlantStage } from '@/components/plant-stage';
 import { plainText } from '@/components/chat/kai-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
-import { card as cardSize, colors, layout, levelColor, radius, space, type } from '@/theme/theme';
+import { card as cardSize, colors, layout, radius, space, type } from '@/theme/theme';
 
 // Figma KT2 and KT3 (contract 13c): under a word Kai explains, "+ Add to my words". Added: a small card with the word,
 // its meaning and "Added to My words. It comes in your next round." A word the learner has says "In My words".
@@ -34,7 +35,7 @@ export function WordAdd({ word, onAdd }: Props) {
     return (
       <View testID="added-word-card" style={styles.card}>
         <View style={styles.wordRow}>
-          <View style={[styles.square, { backgroundColor: levelColor(0) }]} />
+          <PlantStage stage={0} size={cardSize.plant} />
           <LangText style={[type.bodyStrong, styles.ink]}>{plainText(word.word)}</LangText>
         </View>
         <LangText style={[type.callout, styles.muted]}>{plainText(word.translation)}</LangText>

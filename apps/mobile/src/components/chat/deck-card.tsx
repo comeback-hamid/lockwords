@@ -3,10 +3,11 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Deck } from '@/api/client';
 import { Text } from '@/components/app-text';
+import { PlantStage } from '@/components/plant-stage';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
-import { colors, levelColor, levelColors, opacity, radius, space, type } from '@/theme/theme';
+import { colors, levelColors, opacity, radius, space, type } from '@/theme/theme';
 
 import { directionStyle, isRtl } from './direction';
 
@@ -66,7 +67,7 @@ export function useTimedCount(active: boolean, total: number) {
 // as high as the card, with a small arrow in the middle. It is the one deck card: chat, onboarding and Progress use it.
 export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hideGenerate = false, showTranslation = false, inWordList = false, flat = false, listed = false }: Props) {
   const t = useT();
-  // One level square per word. An idea has no cards yet: every word is new.
+  // One plant per word (V3 plant stages). An idea has no cards yet: every word is new.
   const squares = deck.cards?.length ? deck.cards : Array.from({ length: deck.wordCount }, (_, i) => ({ id: String(i), stage: 0 }));
   const body = (
     <>
@@ -108,7 +109,7 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
         <View style={styles.readyRows}>
           <View style={styles.squares}>
             {squares.map((card) => (
-              <View key={card.id} testID="level-square" style={[styles.square, { backgroundColor: levelColor(card.stage) }]} />
+              <PlantStage key={card.id} stage={card.stage} size={14} testID="level-square" hidden />
             ))}
           </View>
           <Text style={[type.labelTag, styles.muted]}>{inWordList ? t('deck.card.inWordList', { n: deck.wordCount }) : t('deck.card.added', { n: deck.wordCount })}</Text>

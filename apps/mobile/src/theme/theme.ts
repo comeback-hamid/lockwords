@@ -1,30 +1,49 @@
-// Design tokens. Source: Figma variables (file HSABWihDUDlsVz85aixHiT, page Foundations), read 2026-11-16.
+// Design tokens. Source: Figma V3 file r8NCAP58oDg6gIE0vaaFjl, page Foundations, variable collection "Paper notebook",
+// Light mode (read 2026-12-08). The V3 look is plain paper: no notebook lines.
 // Rule: screens use these values only. No raw colors or sizes in components.
 import { Platform } from 'react-native';
 
+// The V3 palette, by its Figma names. The older token names below point into it, so every screen gets the new look.
+export const paper = {
+  page: '#f4eddc', // the screen behind everything
+  sheet: '#fffdf7', // cards, bars, buttons on paper
+  sunk: '#ebe3d0', // a pressed-in area: the progress track, the round speaker on a card
+  line: '#e2d9c4',
+  edge: '#d4c8ae', // a stronger line (not in Figma: one step darker than paper/line)
+} as const;
+export const ink = { primary: '#2a2a22', secondary: '#4e4c42', tertiary: '#66625a', quiet: '#8a8676', onGreen: '#fffdf7' } as const;
+export const green = { forest: '#356d31', deep: '#24512a', leaf: '#7bb661', pale: '#d7e8c4', mint: '#eaf2df' } as const;
+export const terra = { terracotta: '#c2532d', deep: '#a8431f', soft: '#f6dccd' } as const;
+export const ochre = { ochre: '#e9b83a', butter: '#f6e3ad', deep: '#7a5a0c' } as const;
+export const sky = { drop: '#9cc8dc' } as const;
+// The streak flame (Figma Review top bar): outer and inner flame.
+export const flame = { outer: '#e07a3e', inner: '#f2c14e' } as const;
 
 export const colors = {
-  canvas: '#f6f8fa',
+  canvas: paper.page,
   pictureBackground: '#fbf7ee', // the warm off-white of every word picture (PICTURE_BACKGROUND on the server)
-  surface: '#ffffff',
-  chip: '#eff2f5',
-  line: '#d1d9e0',
-  lineStrong: '#c5ced7',
-  divider: '#e3e8ec',
-  text: '#1f2328',
-  text2: '#3d444d',
-  muted: '#59636e',
-  subtle: '#818b98',
-  button: '#1f883d',
-  buttonPressed: '#1c8139',
-  greenText: '#116329',
-  greenBg: '#dafbe1',
-  hard: '#d1242f',
-  hardTint: '#ffebe9',
-  know: '#116329',
-  knowTint: '#dafbe1',
-  easy: '#1f883d',
-  buttonEdge: 'rgba(31,35,40,0.15)',
+  surface: paper.sheet,
+  chip: paper.sunk,
+  line: paper.line,
+  lineStrong: paper.edge,
+  divider: paper.line,
+  text: ink.primary,
+  text2: ink.secondary,
+  muted: ink.tertiary,
+  subtle: ink.quiet,
+  button: green.forest,
+  buttonPressed: green.deep,
+  greenText: green.deep,
+  greenBg: green.mint,
+  hard: terra.terracotta,
+  hardTint: terra.soft,
+  know: green.forest,
+  knowTint: green.pale,
+  easy: green.forest, // Got it
+  tooEasy: ochre.deep, // Too easy (V3: ochre, Figma swipe stamp)
+  tooEasyTint: ochre.butter,
+  streak: terra.deep, // the streak number
+  buttonEdge: 'rgba(42,42,34,0.15)',
   white: '#ffffff',
   black: '#000000',
 } as const;
@@ -34,10 +53,12 @@ export const colors = {
 // confetti only. Everything else keeps the greens.
 export const confettiColors = ['#2da44e', '#f2c12e', '#fb8f44', '#e85aad', '#54aeff', '#a475f9'] as const;
 
-export const levelColors = ['#eff2f5', '#aceebb', '#6fdd8b', '#4ac26b', '#2da44e', '#116329'] as const;
+// V3: the plant stages (src/components/plant-stage.tsx) replace the level squares. These greens stay for the few
+// accents that used them (badges, marks), in V3 greens.
+export const levelColors = [paper.sunk, green.pale, '#a9cf8f', green.leaf, green.forest, green.deep] as const;
 // A new word (level 0) on the Progress page: the lightest green, one step under level 1, so the legend, the words map
 // and the meadow tell new from learning (Hamid, 2026-11-25). The level square on a word card stays grey for a new word.
-export const levelNew = '#dafbe1';
+export const levelNew = green.mint;
 // The one color of a word, everywhere (Hamid, 2026-11-25): the lightest green for a new word, the level's green
 // for levels 1 to 5, and the darkest green for an "I know it" word (it is mastered).
 export const levelColor = (stage: number, known = false): string => (known ? levelColors[5] : stage < 1 ? levelNew : (levelColors[stage] ?? levelColors[5]));
@@ -47,7 +68,8 @@ export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 24: 24, 32: 32, 48: 48 } as c
 // A control that cannot be used right now (Figma O9b: tiles once 5 are picked).
 export const opacity = { disabled: 0.4 } as const;
 
-export const radius = { badge: 6, control: 12, sheet: 16, card: 20, pill: 999 } as const;
+// Figma radius/*: button 16, sheet 20, card 24, chip 999.
+export const radius = { badge: 6, control: 16, sheet: 20, card: 24, pill: 999 } as const;
 
 export const tabBarClearanceFor = (os: string) => (os === 'ios' ? 92 : 0);
 
@@ -73,6 +95,8 @@ export const card = {
   wordSizes: [44, 36, 30, 24], // the first that fits; line height = size + wordLineGap
   wordLineGap: 8,
   levelSquare: 18,
+  plant: 40, // the plant stage next to the word (V3, Figma word + stage)
+  plantGap: 10,
   speakerFront: 40,
   speakerBack: 36,
   speakerInset: 10, // back: from the right edge
@@ -82,12 +106,13 @@ export const card = {
   flyMs: 220,
 } as const;
 
-// Figma "lift": only on cards and sheets. Everything else uses a 1px line.
+// Figma V3 card shadow (card · front: 0 14 blur 30, 15 %, and a 0 2 edge, 10 %): only on cards and sheets.
+// Everything else uses a 1px line. React Native has one shadow; its radius is half of Figma's blur.
 export const lift = {
-  shadowColor: '#1f2328',
-  shadowOpacity: 0.22,
-  shadowRadius: 32,
-  shadowOffset: { width: 0, height: 12 },
+  shadowColor: ink.primary,
+  shadowOpacity: 0.15,
+  shadowRadius: 15,
+  shadowOffset: { width: 0, height: 14 },
 } as const;
 
 
@@ -95,11 +120,15 @@ export const lift = {
 // letterSpacing in Figma is a percent of font size; here it is in points.
 export const type = {
   display: { fontFamily: 'MonaSans_600SemiBold', fontSize: 96, lineHeight: 100, letterSpacing: -3.84 },
-  wordXL: { fontFamily: 'MonaSans_600SemiBold', fontSize: 44, lineHeight: 52 },
-  title: { fontFamily: 'MonaSans_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.28 },
+  wordXL: { fontFamily: 'MonaSans_600SemiBold', fontSize: 44, lineHeight: 52, letterSpacing: -1 }, // Paper/Word
+  title: { fontFamily: 'MonaSans_600SemiBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.5 }, // Paper/Title
+  heading: { fontFamily: 'MonaSans_600SemiBold', fontSize: 20, lineHeight: 26, letterSpacing: -0.2 }, // Paper/Heading
   headline: { fontFamily: 'MonaSans_600SemiBold', fontSize: 22, lineHeight: 28 },
-  body: { fontFamily: 'MonaSans_400Regular', fontSize: 17, lineHeight: 24 },
-  bodyStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 24 },
+  body: { fontFamily: 'MonaSans_400Regular', fontSize: 16, lineHeight: 24 }, // Paper/Body
+  bodyStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 16, lineHeight: 24 }, // Paper/Body strong
+  headlineSmall: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 22 }, // Paper/Headline
+  small: { fontFamily: 'MonaSans_400Regular', fontSize: 14, lineHeight: 20 }, // Paper/Small
+  smallStrong: { fontFamily: 'MonaSans_500Medium', fontSize: 14, lineHeight: 20 }, // Paper/Small strong
   callout: { fontFamily: 'MonaSans_400Regular', fontSize: 15, lineHeight: 22 },
   calloutMedium: { fontFamily: 'MonaSans_500Medium', fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: 'MonaSans_400Regular', fontSize: 13, lineHeight: 18 },
@@ -107,10 +136,14 @@ export const type = {
   button: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 22 },
   tab: { fontFamily: 'MonaSans_500Medium', fontSize: 11, lineHeight: 13 },
   tabActive: { fontFamily: 'MonaSans_600SemiBold', fontSize: 11, lineHeight: 13 },
-  label: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.72 },
+  label: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.48 }, // Paper/Label (4%)
   labelTag: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 11, lineHeight: 16, letterSpacing: 0.66 },
   badge: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16 },
   score: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 36, lineHeight: 44 },
+  bigNumber: { fontFamily: 'MonaSans_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: -1 }, // Paper/Big number
+  // Paper/Hand: Kai's handwritten notes.
+  hand: { fontFamily: 'Caveat_700Bold', fontSize: 24, lineHeight: 28 },
+  handSmall: { fontFamily: 'Caveat_400Regular', fontSize: 19, lineHeight: 22 },
   stamp: { fontFamily: 'JetBrainsMono_700Bold', fontSize: 40, lineHeight: 48, letterSpacing: 1.6 },
   // The big time on a drawn lock screen (O2 Welcome phone, widgets page).
   lockClock: { fontFamily: 'MonaSans_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },

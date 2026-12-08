@@ -5,7 +5,7 @@ import DeckScreen from '@/app/deck/[id]';
 import { api } from '@/auth/boot';
 import { roundFrame } from '@/review/frame';
 import { sayWord } from '@/review/speak';
-import { card as cardTokens, colors, layout } from '@/theme/theme';
+import { card as cardTokens, layout } from '@/theme/theme';
 
 let mockCanGoBack = true;
 let mockParams: Record<string, string> = { id: 'd1' };
@@ -124,10 +124,10 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
     expect(flat('card-popup-box')).toMatchObject({ flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom + roundFrame.actions });
   });
 
-  test('a word never reviewed has a gray square in the list, a reviewed word a green one', async () => {
+  // V3 batch 1 (Hamid's yes, 2026-12-08): the level squares became plant stages (a seed = never reviewed).
+  test('a word never reviewed is a seed in the list, a reviewed word a plant of its stage', async () => {
     await loaded();
-    const flat = (n: { props: Record<string, unknown> }) => Object.assign({}, ...[n.props.style].flat(3)) as { backgroundColor: string };
-    expect(screen.getAllByTestId('word-square').map((n) => flat(n).backgroundColor)).toEqual([colors.line, '#aceebb', '#6fdd8b']);
+    expect(screen.getAllByTestId('word-square').map((n) => n.props.accessibilityLabel)).toEqual(['Seed, a new word', 'Sprout', 'Young plant']);
   });
 
   test('no flip, no swipe buttons, no "Make a sentence"', async () => {

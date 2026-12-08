@@ -7,7 +7,7 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
-import { squareColor } from '@/decks/square';
+import { PlantStage } from '@/components/plant-stage';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
 
@@ -119,7 +119,7 @@ export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>
   } catch {}
 }
 
-// The name, the line under it and the chain of level squares: one per word, darkest first. A word that was never
+// The name, the line under it and a row of plants (V3 plant stages): one per word, the most grown first. A word that was never
 // reviewed is gray, so a deck that is not started is all gray.
 export function DeckTexts({ deck }: { deck: PlanDeck }) {
   const line = useDeckLine();
@@ -135,7 +135,9 @@ export function DeckTexts({ deck }: { deck: PlanDeck }) {
         {[...deck.stages]
           .sort((a, b) => b - a)
           .map((stage, i) => (
-            <View key={i} testID="level-square" style={[styles.square, { backgroundColor: squareColor(stage) }]} />
+            <View key={i} style={styles.square}>
+              <PlantStage stage={stage} size={SQUARE} testID="level-square" hidden />
+            </View>
           ))}
       </View>
     </View>
@@ -237,6 +239,6 @@ const styles = StyleSheet.create({
   // Under the deck's name, on the same edge as the name and the squares, in every app language.
   line: { textAlign: 'left' },
   chain: { flexDirection: 'row', gap: 3, paddingTop: space[4], height: SQUARE + space[4], overflow: 'hidden' },
-  square: { width: SQUARE, height: SQUARE, borderRadius: 2, flexShrink: 1 },
+  square: { width: SQUARE, height: SQUARE, flexShrink: 1 },
   arrow: { width: 16 + layout.sideMargin, alignItems: 'flex-start' },
 });

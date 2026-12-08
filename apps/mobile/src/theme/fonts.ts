@@ -1,3 +1,4 @@
+import { Caveat_400Regular, Caveat_700Bold } from '@expo-google-fonts/caveat';
 import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
@@ -17,6 +18,9 @@ export const fonts = {
   MonaSans_600SemiBold,
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
+  // V3 Paper/Hand (Kai's handwriting).
+  Caveat_400Regular,
+  Caveat_700Bold,
   // Persian, Arabic and every other language in the Arabic script (src/theme/script-font.ts).
   Vazirmatn_400Regular,
   Vazirmatn_500Medium,

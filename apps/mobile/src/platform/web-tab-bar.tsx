@@ -6,10 +6,11 @@ import { colors, levelColors, radius, space, type } from '@/theme/theme';
 import { WEB } from './web-layout';
 
 const TABS = {
-  decks: { label: 'Decks', icon: require('../../assets/tabs/decks.png') },
-  review: { label: 'Review', icon: require('../../assets/tabs/review.png') },
-  kai: { label: 'Kai', icon: require('../../assets/tabs/kai.png') },
-  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png') }, // a tab until round 5
+  // V3: a full-color icon when open, a gray one when not (the same pictures as the phone's tab bar).
+  decks: { label: 'Decks', icon: require('../../assets/tabs/decks-off.png'), iconOpen: require('../../assets/tabs/decks-on.png') },
+  review: { label: 'Review', icon: require('../../assets/tabs/review-off.png'), iconOpen: require('../../assets/tabs/review-on.png') },
+  kai: { label: 'Kai', icon: require('../../assets/tabs/kai-off.png'), iconOpen: require('../../assets/tabs/kai-on.png') },
+  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png'), iconOpen: require('../../assets/tabs/profile.png') }, // a tab until round 5
 } as const;
 export type TabName = keyof typeof TABS;
 
@@ -36,10 +37,10 @@ export function WebTabBar({ state, dot, onOpen, side = false }: Props) {
             onPress={() => (open ? undefined : onOpen(route.key))}
             style={styles.tab}>
             <View>
-              <Image source={tab.icon} style={styles.icon} tintColor={open ? colors.button : colors.muted} contentFit="contain" />
+              <Image source={open ? tab.iconOpen : tab.icon} style={styles.icon} contentFit="contain" />
               {route.name === 'review' && dot ? <View accessibilityLabel="New words to review" style={styles.dot} /> : null}
             </View>
-            <Text style={[open ? type.tabActive : type.tab, styles.label, { color: open ? colors.text : colors.muted }]}>{tab.label}</Text>
+            <Text style={[open ? type.tabActive : type.tab, styles.label, { color: open ? colors.button : colors.muted }]}>{tab.label}</Text>
           </Pressable>
         );
       })}
@@ -73,7 +74,7 @@ function SideBar({ state, dot, onOpen }: Props) {
               onPress={() => (open ? undefined : onOpen(route.key))}
               style={[styles.row, open && styles.rowOpen]}>
               <View>
-                <Image source={tab.icon} style={styles.icon} tintColor={open ? colors.button : colors.muted} contentFit="contain" />
+                <Image source={open ? tab.iconOpen : tab.icon} style={styles.icon} contentFit="contain" />
                 {route.name === 'review' && dot ? <View accessibilityLabel="New words to review" style={styles.dot} /> : null}
               </View>
               <Text style={[open ? type.bodyStrong : type.body, { color: open ? colors.text : colors.text2 }]}>{tab.label}</Text>
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
   rowOpen: { backgroundColor: colors.chip },
   bar: { height: 64, flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.divider },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  icon: { width: 24, height: 24 },
+  icon: { width: 30, height: 30 }, // V3 icons are drawn in a 32 box with room around the glyph
   // A line taller than the font: the browser cut the letters under the line (g, p) at the font's own height.
   label: { lineHeight: 16 },
   dot: { position: 'absolute', top: -2, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.hard },

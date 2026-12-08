@@ -15,7 +15,7 @@ import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { CardBackPopup } from '@/decks/card-back';
 import { pictureFromParams } from '@/decks/picture-params';
 import { DeckPicture } from '@/decks/plan-view';
-import { squareColor } from '@/decks/square';
+import { PlantStage } from '@/components/plant-stage';
 import { SwipeRow } from '@/decks/swipe-row';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -24,7 +24,7 @@ import { shownTitle } from '@/i18n/app-language';
 type Card = Deck['cards'][number];
 
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
-// The level square of a word that was never reviewed is gray; it is green from the first review.
+// V3: each word shows its plant stage (a seed until its first review).
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
 // practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. One line
 // under the name says so.
@@ -97,7 +97,7 @@ export default function DeckScreen() {
                 {shownTitle(deck)}
               </LangText>
               <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
-              <LevelChain start oneLine colorOf={squareColor} stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
+              <LevelChain start oneLine stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
               {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
               {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
@@ -126,7 +126,7 @@ export default function DeckScreen() {
                       divider={i < cards.length - 1}
                       rowStyle={styles.row}
                     >
-                      <View testID="word-square" style={[styles.square, { backgroundColor: squareColor(card.stage) }]} />
+                      <PlantStage stage={card.stage} size={24} testID="word-square" />
                       <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
                       <LangText numberOfLines={1} style={[type.callout, styles.muted, styles.meaning]}>
                         {card.translation}

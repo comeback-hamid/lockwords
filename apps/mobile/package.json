@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/caveat": "^0.4.2",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo-google-fonts/mona-sans": "^0.4.1",
     "@expo-google-fonts/vazirmatn": "^0.4.1",
@@ -66,6 +67,7 @@
     "widget:kai": "node scripts/gen-widget-kai.mjs",
     "icon:app": "node scripts/gen-app-icon.mjs",
     "icons:gen": "node scripts/gen-icons.mjs",
+    "icons:v3": "node scripts/gen-v3-icons.mjs",
     "android-icon:gen": "node scripts/gen-android-icon.mjs",
     "i18n:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs",
     "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs --check"
