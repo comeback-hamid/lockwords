@@ -150,6 +150,7 @@ export async function kaiTurn(c: Chat, text: string, opts: { asked?: 'add_word' 
     try {
       const p = KaiAnswerSchema.safeParse(await kaiChat.answer(ctx as never));
       if (p.success) answer = p.data;
+      else console.error('kai answer rejected', JSON.stringify(p.error.issues).slice(0, 400));
     } catch (e) {
       console.error('kai call failed', (e as Error).message);
     }
