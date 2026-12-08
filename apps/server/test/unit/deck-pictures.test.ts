@@ -7,7 +7,7 @@ import { createApp, type DecksStore, type PicturesStore, type ProfilesStore, typ
 import { inlineDeckJobs, makeDeckCards } from '../../src/decks/jobs.js';
 import { drawDeckPictures, type PictureTodo } from '../../src/decks/pictures.js';
 import { cutLines, cutSheet } from '../../src/decks/cut-sheet.js';
-import { fixtureSheetMaker, gridFor, ILLUSTRATION_STYLE, openaiSheetMaker, PEOPLE_RULE, SHEET, sheetPrompt, sheetSizes, singlePrompt, type SheetMaker } from '../../src/llm/deck-pictures.js';
+import { fixtureSheetMaker, gridFor, ILLUSTRATION_STYLE, NO_TEXT_RULE, openaiSheetMaker, PEOPLE_RULE, SHEET, sheetPrompt, sheetSizes, singlePrompt, type SheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureDeckMaker } from '../../src/llm/fixture.js';
 import { deckPrompt } from '../../src/llm/make-deck.js';
 import type { Profile } from '../../src/onboarding/profile.js';
@@ -306,4 +306,15 @@ test('every picture prompt shows a person only when the item is about people', (
   const words = deckPrompt({ ...profile, cefr: 'A2+', topic: 'Ordering food' });
   expect(words).toContain('A person only when the word is about people');
   expect(words).not.toContain('one person doing or feeling it');
+});
+
+// Bug of 2026-12-08: pictures with words ("HOTEL", "TAXI") and a phone showing "Something went wrong / Try again",
+// which on a card looked like a real app error. No text anywhere; a device shows a blank screen or one simple icon.
+test('no text, signs, labels or error screens in any picture', () => {
+  for (const part of ['no letters, no numbers', 'no signs', 'no labels', 'never an error, warning or loading screen', 'blank screen or one simple icon']) {
+    expect(NO_TEXT_RULE).toContain(part);
+  }
+  expect(sheetPrompt(items(4), gridFor(4))).toContain(NO_TEXT_RULE);
+  expect(singlePrompt(items(1)[0]!)).toContain(NO_TEXT_RULE);
+  expect(ILLUSTRATION_STYLE).toContain('never an error, warning or loading screen');
 });

@@ -200,3 +200,14 @@ test('a slot has the example, and the picture address only when the card has a p
   expect(p.slots[1]).toMatchObject({ cardId: 'c2', example: 'An example with w2.' });
   expect('imageUrl' in p.slots[1]!).toBe(false);
 });
+
+// V3 batch 6 (Figma W1, W3): the widget shows the word's plant stage next to it.
+test('a slot has the word’s plant stage (0 = seed … 5 = full bloom)', async () => {
+  hard = [
+    { id: 'c1', word: 'w1', translation: 't1', createdAt: at('2026-11-01T00:00:00Z'), stage: 2 },
+    { id: 'c2', word: 'w2', translation: 't2', createdAt: at('2026-11-02T00:00:00Z'), stage: 0 },
+  ] as unknown as typeof hard;
+  const p = (await plan()) as unknown as { slots: { cardId: string; stage?: number }[] };
+  expect(p.slots[0]).toMatchObject({ cardId: 'c1', stage: 2 });
+  expect(p.slots[1]).toMatchObject({ cardId: 'c2', stage: 0 });
+});

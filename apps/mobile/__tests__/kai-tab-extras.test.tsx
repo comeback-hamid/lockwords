@@ -9,7 +9,7 @@ import { feelOn, resetFeel } from '@/feel/setting';
 import { takeKaiStart } from '@/kai-tab/start';
 import { clearKaiNotice } from '@/review/kai-notice';
 
-// Round 5: "+ New deck" at the end of Decks (Figma D1) and "Sounds and vibration" in Profile (part B).
+// Round 5: "+ New deck" at the end of Decks (Figma D1; V3: "Add your own deck" on top) and "Sounds and vibration" in Profile (part B).
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -39,20 +39,20 @@ beforeEach(() => {
   mockApi.fetchKaiNotice.mockResolvedValue(null);
 });
 
-describe('"+ New deck" (Figma D1)', () => {
-  test('the last row of Decks opens the Kai tab with "Make your own deck" started', async () => {
+// V3 batch 4 (Hamid's yes, 2026-12-08): the last row "+ New deck" became the full-width "Add your own deck" on top.
+describe('"Add your own deck" (Figma D1)', () => {
+  test('the button on top of Decks opens the Kai tab with "Make your own deck" started', async () => {
     mockApi.fetchPlan.mockResolvedValue(plan);
     await render(<DecksScreen />);
     await waitFor(() => expect(screen.getByText('Food')).toBeOnTheScreen());
-    expect(screen.getByText('Make your own deck with Kai')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'New deck' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add your own deck' }));
     expect(mockRouter.navigate).toHaveBeenCalledWith('/kai');
     expect(takeKaiStart()).toBe('deck');
   });
 
-  test('the plan pop-up of onboarding has no New deck row', async () => {
+  test('the plan pop-up of onboarding has no "Add your own deck"', async () => {
     await render(<PlanView plan={plan} />);
-    expect(screen.queryByRole('button', { name: 'New deck' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add your own deck' })).toBeNull();
   });
 });
 

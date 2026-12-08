@@ -13,10 +13,4 @@ export const roundFrame = {
   cardTop: space[12],
   cardBottom: space[24],
   actions: layout.minTapTarget,
-  // The deck page's card (src/decks/card-back.tsx) still has the V2 room above it (two bars) and the deck's name on
-  // its top edge. The Decks batch moves it to `topBar`, so it is again exactly as large as the review card.
-  bar: space[32],
-  chipTop: -14,
-  chipLeft: space[16],
-  chipHeight: 28,
 } as const;

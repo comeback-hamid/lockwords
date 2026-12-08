@@ -21,11 +21,12 @@ const plan = (over: Partial<Plan> = {}): Plan => ({
   ...over,
 });
 
-describe('PlanView (Figma D1: band, strip, rows)', () => {
+// V3 batch 4 (Hamid's yes, 2026-12-08): the V3 band ("YOUR PLAN", the goal line, the garden), "N decks" and deck cards.
+describe('PlanView (Figma D1: band, decks row, rows)', () => {
   test('the green band: title, count, bar and the sentence from the plan', async () => {
     await render(<PlanView plan={plan()} />);
-    expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen();
-    expect(screen.getByText('360 OF 1,000 WORDS')).toBeOnTheScreen();
+    expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
+    expect(screen.getByText('360 of 1,000 words')).toBeOnTheScreen();
     expect(screen.getByText('Ready for your interview on 20 January.')).toBeOnTheScreen();
     expect(screen.getByTestId('plan-bar').props.accessibilityValue).toEqual({ min: 0, max: 1000, now: 360 });
   });
@@ -36,23 +37,25 @@ describe('PlanView (Figma D1: band, strip, rows)', () => {
     expect(screen.queryByTestId('plan-sentence')).toBeNull();
   });
 
-  test('the gray strip counts the decks; Edit only when the screen asks for it', async () => {
+  test('the decks row counts the decks; Edit only when the screen asks for it', async () => {
     const onEdit = jest.fn();
     const view = await render(<PlanView plan={plan()} />);
-    expect(screen.getByText('YOUR DECKS · 3')).toBeOnTheScreen();
+    expect(screen.getByText('3 decks')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     await view.rerender(<PlanView plan={plan()} onEdit={onEdit} />);
     fireEvent.press(screen.getByRole('button', { name: 'Edit' }));
     expect(onEdit).toHaveBeenCalled();
   });
 
-  test('a row: name, words and learning, one level square per word', async () => {
+  test('a row: name, words and learning; every word of the plan is counted at its stage in the garden', async () => {
     await render(<PlanView plan={plan()} />);
     expect(screen.getByText('Your job interview')).toBeOnTheScreen();
     expect(screen.getByText('20 words · 12 learning')).toBeOnTheScreen();
     expect(screen.getByText('20 words · all new')).toBeOnTheScreen();
     expect(screen.getByText('12 words · your own words')).toBeOnTheScreen();
-    expect(screen.getAllByTestId('level-square')).toHaveLength(52);
+    // 52 words: 8 + 20 seeds, 12 sprouts, 12 young plants
+    expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['28', '12', '12', '0', '0', '0']);
+    expect(screen.getAllByTestId('deck-progress')).toHaveLength(2); // the two started decks
   });
 
   test('with no navigation given a row is not a button; with it a tap opens that deck', async () => {
@@ -66,8 +69,9 @@ describe('PlanView (Figma D1: band, strip, rows)', () => {
 
   test('a plan that is still being made has no rows yet', async () => {
     await render(<PlanView plan={plan({ decks: [], deckCount: 0 })} />);
-    expect(screen.getByText('YOUR DECKS · 0')).toBeOnTheScreen();
-    expect(screen.queryByTestId('level-square')).toBeNull();
+    expect(screen.getByText('0 decks')).toBeOnTheScreen();
+    expect(screen.queryByTestId('deck-picture-frame')).toBeNull(); // no deck rows
+    expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['0', '0', '0', '0', '0', '0']);
   });
 });
 

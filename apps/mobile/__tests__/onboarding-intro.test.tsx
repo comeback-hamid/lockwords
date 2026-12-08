@@ -8,7 +8,7 @@ import { api } from '@/auth/boot';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 
-// V2 onboarding before the chat: the four intro cards (O0a to O0d), Which exam? (O8c) and the words a day (O9).
+// V2 onboarding before the chat: the four intro cards (O0a to O0d; V3: after the welcome, the plants card is card 4), Which exam? (O8c) and the words a day (O9).
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn() } }));
@@ -26,16 +26,21 @@ beforeEach(() => {
 
 describe('the intro cards', () => {
   const all = { includeHiddenElements: true };
-  test('four cards in the order of the product doc, with one dot lit', async () => {
+  // V3 batch 2 (Hamid's yes, 2026-12-08): the welcome screen (O0a) comes first; "Let's start" opens the cards.
+  const renderCards = async () => {
     await render(<IntroScreen />);
-    for (const title of ['I’m Kai,\nwelcome to Lockwords', 'Your words,\non your lock screen.', 'Decks made\nfor you.', 'Review by swiping.']) expect(screen.getByText(title, all)).toBeTruthy();
+    await fireEvent.press(button('Let’s start'));
+  };
+  test('four cards in the order of the product doc, with one dot lit', async () => {
+    await renderCards();
+    for (const title of ['Your words,\non your lock screen.', 'Decks made\nfor you.', 'Review by swiping.', 'Words grow\nlike plants.']) expect(screen.getByText(title, all)).toBeTruthy();
     expect(screen.getAllByTestId('intro-dot-on')).toHaveLength(1);
     expect(screen.getAllByTestId('intro-dot')).toHaveLength(3);
     expect(screen.getByLabelText('Page 1 of 4')).toBeOnTheScreen();
   });
 
   test('Next goes card by card; the last button is Get started and opens the first question', async () => {
-    await render(<IntroScreen />);
+    await renderCards();
     for (const page of [2, 3, 4]) {
       await fireEvent.press(button('Next'));
       expect(screen.getByLabelText(`Page ${page} of 4`)).toBeOnTheScreen();
@@ -47,7 +52,7 @@ describe('the intro cards', () => {
   });
 
   test('a swipe moves the dots too', async () => {
-    await render(<IntroScreen />);
+    await renderCards();
     const cards = screen.getByTestId('intro-cards');
     await fireEvent(cards, 'layout', { nativeEvent: { layout: { width: 393, height: 600 } } });
     await fireEvent(cards, 'momentumScrollEnd', { nativeEvent: { contentOffset: { x: 393 * 2, y: 0 } } });
@@ -57,15 +62,15 @@ describe('the intro cards', () => {
     expect(button('Get started')).toBeOnTheScreen();
   });
 
-  test('card 2: the lock screen word; a learner who comes back sees their own language', async () => {
-    await render(<IntroScreen />);
+  test('card 1 (V2 card 2): the lock screen word; a learner who comes back sees their own language', async () => {
+    await renderCards();
     expect(screen.getByText('the bill', all)).toBeTruthy();
     await act(async () => setAnswers({ learning: { code: 'fr', name: 'French' }, speaks: { code: 'en', name: 'English' } }));
     expect(screen.getByText('l’addition', all)).toBeTruthy();
   });
 
-  test('card 3 shows a small plan: the band and three decks', async () => {
-    await render(<IntroScreen />);
+  test('card 2 (V2 card 3) shows a small plan: the band and three decks', async () => {
+    await renderCards();
     expect(screen.getByText('Your next 1,000 words', all)).toBeTruthy();
     for (const deck of ['Meetings at work', 'Eating out', 'Your trip to Toronto']) expect(screen.getAllByText(deck, all).length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('intro-deck-picture', all)).toHaveLength(3); // each deck row has its drawing, as in Figma O0c

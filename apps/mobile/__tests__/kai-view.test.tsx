@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import IntroScreen from '@/app/onboarding/intro';
 import { KaiHeader } from '@/components/chat/kai-header';
@@ -8,7 +8,6 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jes
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const canvas = () => screen.getByTestId('kai-canvas');
-const firstCanvas = () => screen.getAllByTestId('kai-canvas', { includeHiddenElements: true })[0]!; // the intro has a Kai on three cards
 
 describe('Kai view', () => {
   test('the chat header shows the live Kai, labelled "Kai"', async () => {
@@ -17,17 +16,19 @@ describe('Kai view', () => {
     expect(canvas().props.state).toBe('listening');
   });
 
-  test('Intro card 1: Kai waves when it opens', async () => {
+  // V3 batch 2 (Hamid's yes, 2026-12-08): the welcome screen (O0a) is Kai's hello now; the V2 intro card 1 is gone.
+  const helloKai = () => within(screen.getByTestId('welcome-kai')).getByTestId('kai-canvas');
+  test('Welcome: Kai waves when it opens', async () => {
     await render(<IntroScreen />);
-    expect(screen.getAllByLabelText('Kai')[0]).toBeOnTheScreen();
-    expect(firstCanvas().props.state).toBe('greeting');
+    expect(within(screen.getByTestId('welcome-kai')).getByLabelText('Kai')).toBeOnTheScreen();
+    expect(helloKai().props.state).toBe('greeting');
   });
 
-  test('Intro card 1: tapping Kai waves again', async () => {
+  test('Welcome: tapping Kai waves again', async () => {
     await render(<IntroScreen />);
-    const before = firstCanvas().props.playKey;
-    await fireEvent.press(screen.getAllByLabelText('Kai')[0]!);
-    expect(firstCanvas().props.state).toBe('greeting');
-    expect(firstCanvas().props.playKey).toBe(before + 1);
+    const before = helloKai().props.playKey;
+    await fireEvent.press(within(screen.getByTestId('welcome-kai')).getByLabelText('Kai'));
+    expect(helloKai().props.state).toBe('greeting');
+    expect(helloKai().props.playKey).toBe(before + 1);
   });
 });
