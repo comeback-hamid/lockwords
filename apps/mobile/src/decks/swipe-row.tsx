@@ -25,13 +25,14 @@ type Props = {
   divider?: boolean;
   role?: 'button';
   rowStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>; // the whole row, Delete included (V3: a deck card in Edit)
   trailing?: ReactNode; // sits next to the row, not inside it: on iOS an `accessible` row hides every button inside it
   children: ReactNode;
 };
 
 // A row that slides left to show the red Delete behind it (a word of a deck, a deck in Edit). A clear sideways pull is
 // ours; up and down belongs to the list. Screen readers and tests get the same thing as the row's "Delete" action.
-export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, onPress, actions = [], hint = false, divider = false, role, rowStyle, trailing, children }: Props) {
+export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, onPress, actions = [], hint = false, divider = false, role, rowStyle, style, trailing, children }: Props) {
   const t = useT();
   const [x] = useState(() => new Animated.Value(0));
   const live = useRef({ open, onOpen, onClose });
@@ -68,7 +69,7 @@ export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, 
   );
   const all: RowAction[] = [{ name: 'delete', label: t('common.delete'), run: onDelete }, ...actions];
   return (
-    <View style={[styles.wrap, divider && styles.divider]}>
+    <View style={[styles.wrap, divider && styles.divider, style]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={nameWhenShown(deleteLabel, open)}

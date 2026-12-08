@@ -153,3 +153,33 @@ export const type = {
   lockClock: { fontFamily: 'MonaSans_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },
   clock: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },
 } as const;
+
+// V3 batch 4: the Decks tab (Figma D1, D1c, D2) and the garden of plant stages (D1, Profile P1).
+export const decksLook = {
+  bandRadius: 28, // the plan band's bottom corners
+  bandSide: 24,
+  goalWidth: 236, // the goal line, left of Kai
+  kai: 124,
+  kaiSmall: 64, // the small bar (D1c); the live Kai draws inside a margin, so this shows him about 44 high
+  smallRadius: 24,
+  bar: 8,
+  rowBar: 6, // a started deck's progress bar
+  rowBarWidth: 208,
+  rowRadius: 18,
+  rowPicture: 60,
+  rowPictureRadius: 12,
+  rowGap: 10,
+  listSide: 16,
+  addRadius: 22, // "Add your own deck"
+  addIcon: 18,
+  plant: 40, // one stage of the garden
+  gardenRadius: 16,
+  legendTick: 4,
+  legendLine: 1.5,
+  shrinkAt: 120, // how far the list scrolls before the small bar starts to show
+  shrinkOver: 80, // and over how many points it fades in
+} as const;
+// Figma Paper/Sheet: a deck row's soft shadow (0 1.5 blur 1.5, 14 %, and 0 3 blur 5, 8 %; RN has one shadow).
+export const sheetShadow = { shadowColor: ink.primary, shadowOpacity: 0.12, shadowRadius: 2.5, shadowOffset: { width: 0, height: 2 }, elevation: 2 } as const;
+// Figma: the goal line in the hand font (Caveat Bold 28 / 32).
+export const goalType = { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 32 } as const;
