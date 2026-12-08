@@ -15,6 +15,7 @@ tags:
 - swipe:
     id: round-card
     direction: LEFT
+- runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible: "Set up the widget"
     timeout: 20000

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { box, card, finishOnboarding, press, say, see, shown, tap, text } from './helpers';
+import { box, card, finishOnboarding, press, say, see, shown, tap, text, throughIntro, WELCOME } from './helpers';
 
 // What a browser can do that a phone app cannot (found by probing the built web app, 2026-11-25): reload any page,
 // open any address, lose the connection. None of it may end on a blank or a developer page.
@@ -10,20 +10,18 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
 
   await test.step('a reload in the middle of onboarding starts onboarding again', async () => {
     await page.goto('/');
-    await see(page, 'welcome to Lockwords', 60_000);
-    await tap(page, 'Start', true);
-    await see(page, 'What do you want to learn?');
+    await throughIntro(page);
     await tap(page, 'Spanish', true);
     await press(page, 'Continue');
     await see(page, 'What language do you speak?');
     await page.reload();
-    await see(page, 'welcome to Lockwords');
+    await see(page, WELCOME);
   });
 
   await test.step('an address that does not exist, and the router’s page list, open the app', async () => {
     for (const address of ['/this-page-does-not-exist', '/_sitemap']) {
       await page.goto(address);
-      await see(page, 'welcome to Lockwords');
+      await see(page, WELCOME);
       await expect(page.getByText(/Unmatched Route|Sitemap/)).toHaveCount(0);
     }
   });

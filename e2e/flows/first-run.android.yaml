@@ -35,11 +35,11 @@ tags:
     id: "plan-sheet"
 # O11: the first round, full screen, with the tutorial and the two quick checks
 - runFlow: ../subflows/first-round.yaml
-# The round card (round 4, A2): what this round did, no "words left", swipe or tap to continue
+# The first round's card (V3 batch 2, Figma O14): the Day 1 card, flame and number, no "words left", swipe or tap to continue
 - assertVisible:
     id: "round-card"
-- assertVisible: "Round done.*10 new words.*"
-- assertVisible: "SWIPE TO CONTINUE"
+- assertVisible: "Day 1 done!.*"
+- assertVisible: "Swipe to continue"
 - assertNotVisible: ".* words? left"
 - assertVisible: "Decks"
 - assertVisible: "Kai"
@@ -51,9 +51,15 @@ tags:
     visible:
       id: "round-card"
     timeout: 20000
-# Go on: the widget setup card waits on the empty stack once (A6); closing it starts the next round
+# Go on: the commitment (O14b, once: 5, 10 or 15 days, "Not now"), then the widget setup card waits on the empty
+# stack once (A6); closing it starts the next round
 - tapOn:
     id: "round-card"
+- extendedWaitUntil:
+    visible: "Keep it going\\?"
+    timeout: 10000
+- assertVisible: "Commit to 10 days"
+- tapOn: "Not now"
 - extendedWaitUntil:
     visible: "Put your hard words on your home screen"
     timeout: 15000

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { card, finishOnboarding, see, shown } from './helpers';
+import { card, finishOnboarding, see, shown, WELCOME } from './helpers';
 
 // The web app in a wide window (web-desktop-layout, Figma page "Web"), then made narrower: the side bar and the
 // columns, the keys named under the card, and Kai and the meadow moving (web-live-kai).
@@ -19,9 +19,9 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
 
   await test.step('Hello: Kai moves, and the screen is one centered 480 column with no side bar', async () => {
     await page.goto('/');
-    await see(page, 'welcome to Lockwords', 60_000);
+    await see(page, WELCOME, 60_000);
     expect(await moves(page, shown(page.getByTestId('kai-live')))).toBe(true);
-    const start = shown(page.getByRole('button', { name: 'Start', exact: true }));
+    const start = shown(page.getByRole('button', { name: 'Let’s start', exact: true }));
     const b = (await start.boundingBox())!;
     expect(b.width).toBeLessThanOrEqual(480);
     expect(Math.abs(b.x + b.width / 2 - 720)).toBeLessThan(2); // in the middle of 1440

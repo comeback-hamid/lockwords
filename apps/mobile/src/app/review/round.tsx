@@ -25,6 +25,8 @@ import { RoundTop, UndoButton } from '@/review/round-top';
 import { sayWord } from '@/review/speak';
 import { useWordSound, wordSoundOn } from '@/review/word-sound';
 import { QuickCheckCard } from '@/review/quick-check';
+import { commitAsked } from '@/onboarding/commitment';
+import { DayOneCard } from '@/review/day-one-card';
 import { RoundCard } from '@/review/round-card';
 import { showRoundEnd } from '@/review/round-end';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
@@ -145,6 +147,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       // The first one is marked, so the next rounds open inside the tab. Its hard words go to the widget now: the tab
       // opens on the round card and loads nothing, so it would not send them (the tab's own rounds do it in onDone).
       void syncWidget();
+      // V3 (Figma O14): the first round's card is the Day 1 streak card, shown in the tab.
+      const ended = getRound().end;
+      if (ended) setPhase('end', { ...ended, dayOne: true });
       setOpenInTab(true);
       void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
     });
@@ -173,6 +178,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   }, [inTab]);
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
 
+  // After the Day 1 card, the commitment (Figma O14b) comes over the tab, once (docs/product.md 7.0).
+  const dayOneGoOn = useCallback(() => {
+    onGoOn?.();
+    void commitAsked().then((asked) => !asked && live.current && router.push('/onboarding/commit'));
+  }, [onGoOn, router]);
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
     setLeaving([]);
@@ -441,7 +451,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
             <ActivityIndicator color={colors.muted} />
           </View>
         ) : null}
-        {atEnd && end ? <RoundCard end={end} onGoOn={() => onGoOn?.()} onDone={inTab ? () => router.replace('/(tabs)/decks') : undefined} /> : null}
+        {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
+        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} onDone={inTab ? () => router.replace('/(tabs)/decks') : undefined} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
