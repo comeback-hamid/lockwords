@@ -10,7 +10,7 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | File | What it is |
 |---|---|
 | `docs/product.md` | This file. What is decided. Read it first. |
-| `docs/screens.md` | Every Figma screen with a direct link. Figma V2: https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
+| `docs/screens.md` | Every Figma screen with a direct link. **Figma V3 (the look, 2026-12-08): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl**. Figma V2 (flow, sizes, copy): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
 | `docs/dev-guide.html` | How we build: stack, repo, agent rules, tests, daily loop, ship. |
 | `docs/design/CHARACTER.html` | **Kai** spec + reference renderer. Data copied to `apps/mobile/src/kai/character-spec.json`. |
 | `apps/mobile/assets/kai/` | 7 still SVG poses of Kai (widgets, places with no animation). |
@@ -21,6 +21,8 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 
 ---
 
+> **V3 (Hamid, 2026-12-08):** a new look (Figma V3) and a list of changes, all in **7.0**. 7.0 wins over every older line in sections 7 and 11.
+>
 > **This is the V2 product doc** (branch `v2`, Hamid, 2026-12-02): a plan for the next 1,000 words, tabs Decks · Review · Kai (round 5; Profile is a round button on the Kai tab). Lines marked "V2" win over older lines in the same section. How V2 is built: `docs/v2/README.md`. The live V1 app is described by this file on `main`.
 
 ## 1. Problem
@@ -93,6 +95,95 @@ A **minimal flashcard app that gives you a plan for your next 1,000 words**. (V2
 
 ## 7. How it works (big picture)
 Screen details are in Figma. Behavior details go in `openspec/` when we build each feature.
+
+### 7.0 V3: the new look and Hamid's changes of 2026-12-08 (they win over every older line in sections 7 and 11)
+Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research/lockscreen-words/feedback-2026-12-08.md`). Figma V3: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl. More detail on motion and timing: `docs/v2/behavior.md`, "V3".
+- **What V3 changes:** the **look** (half garden, half paper notebook; no notebook lines) and the changes in this section. **Flow, order, sizes, copy and behavior come from this file and V2**, not from the V3 pictures. Where a V3 picture shows other text or behavior than this file, this file wins.
+
+**Garden words and plant stages** (they replace the level squares everywhere)
+- **Planting** = learning a new word. **Watering** = practicing a word. The app uses these words.
+- A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets).
+- **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; the 4 middle stages joined by one line with one label **"Learning"**; full bloom = **"Mastered"**, with the number of words under each plant.
+- No green squares anywhere: not on deck rows, not in word lists, not on the lock screen or home screen widget.
+
+**Tab bar:** new icons. Review = two cards at an angle. Decks = a list. Kai = a very simple Kai.
+
+**Onboarding**
+- **Welcome:** Kai, "Hello, I'm Kai", **Let's start**, and **"I already have an account"**, which opens the log in page.
+- **Intro cards:** the 4 V2 cards with dots and V2's copy. **Card 4 is "Words grow like plants"**: it explains spaced repetition with the plants (a seed at the start, a flower at the end; "Each word comes back just before you forget it").
+- **Titles have 5 or 6 words at most.**
+- **Words a day comes before the chat:** 5, 10, 15 or 20.
+- **Making your plan stays inside the chat.** Its progress bar has a **moving light** (shimmer) while it waits on one step.
+- **Kai says hi once.** After the learner gives their name, Kai does not greet again (bug: "Hi Hamid" came twice).
+- **Swipe lesson** (the coach covers the bottom third, as in V2): "**Swipe right:** less review" and "**Swipe left:** more review". The text types in, with a gentle vibration.
+- **No widget setup in onboarding** (still true).
+- **After the first round:** the **streak card** (O14): only "Day 1 done!" or "Great job!" and the flame. No long text ("You planted your first words, see you tomorrow" goes). The flame moves and the number counts up (0 → 1; later 3 → 4).
+- **Then the commitment** (O14b): "Commit to 5, 10 or 15 days", like Duolingo. It sits **on the plain screen, not in a card**: no progress bar, speaker or undo there. Asked **once, in onboarding only** (the old C1 page in Review is gone).
+- **Then the paywall** (none yet; it comes before launch, what is Pro is (open)).
+
+**Every chat (the V2 chat look, everywhere)**
+- Kai sits **on top in a header**, animated, with the translation switch. **No Kai icon beside messages** (like Telegram).
+- **At most 3 tap answers**, right-aligned above the text box, in **their own color** (not Kai's bubble color). The learner can always type their own.
+- **A new Kai message comes with a sound and a gentle vibration** (the Profile switch turns them off).
+- **Kai's conversation must be engaging, natural and smooth.** How exactly: (open), more work needed.
+- **The Kai tab opens with no typing dots.** Kai's opener is made before the tab opens (preloaded), so the learner sees it at once.
+
+**Review screen layout** (all review pages, practice included, light and dark)
+- **Top row:** the progress bar (a bit shorter), and at its end the **streak flame** with the number (beside or under it).
+- **Second row, between the progress bar and the card:** **Undo** on the left, the **deck name** in the middle, the **speaker** on the right.
+- **The deck name** is quiet gray text, not on the card and with no icon: "**Your job interview deck**" (the deck's name + "deck"). It is a link: a tap opens that deck's word list.
+- **Speaker on/off:** on = every swipe plays the word's sound; off (muted) = no word sound on swipe. One saved setting.
+- **The card sits a bit lower.** The swipe help (Hard · Got it · Too easy) has its own room under the card and never sticks to it (V2's layout).
+- **Swipe labels** (while the card moves) sit near the **center** of the screen, not in a corner, in **reversed colors** (the color as background, white text), as in V2.
+- **"Make a sentence with Kai" is a small round button with Kai's icon.** A tap opens the **Kai tab**; Kai knows which card the learner was looking at and offers: make a sentence, more examples, or any question.
+- **Persian and Arabic words are never cut at the top** (a dot of ف was cut): the word line gets enough height. (Hamid sends a picture.)
+- **Cards are never empty and never show an error:** a card's content and picture are loaded before it is shown (preloading). (Hamid sends a picture of the error card.)
+
+**Practice (quick checks)**
+- **All words get practice, Hard words more,** in the same round and the next round (the round 3 and round 5 rules stay). How much more for Hard: **once in the same round and once in the next round** (batch 0 default, 2026-12-08; 7.2 "V3 batch 0").
+- **Each level gets the practice that fits it.** Spell it is good for A0–A1; making a sentence is not. Make a sentence is for higher levels. Batch 0 uses the two types the app has today, by level (7.2 "V3 batch 0: practice type per level"). The full map with the new V3 types: (open), a proposal is needed.
+- **Practice answers wait for a swipe.** Wrong: the check stays. Right: it does **not** move on by itself; the learner swipes to go on.
+- **Hints are quiet text, never buttons:** "Swipe to skip", "Swipe to go on" (as on PR5b).
+- **Pick the meaning:** no speaker button inside the answer options.
+- **Spell it** (new): the word is heard, never shown. One empty slot per letter, and letter tiles below with a few spare letters.
+- **Make a sentence** (practice, higher levels): no picture, no chat. A big title "Make a sentence with **negotiation**". The learner writes or records. Then one small box: a short verdict ("Great sentence!") and, only when needed, a very short fix ("Better: …"). Kai encourages unless the sentence is very bad, empty, or does not use the word. A good sentence: thumbs-up emojis fly from the bottom to the top.
+
+**End of a round**
+- **Round 1 of the day ends with the streak card** (above). **Every later round ends with one round page:** Kai happy, a big **"Great job, Maya!"**, and one neat row: seed icon + "**7 planted**" and watering can + "**7 watered**", lined up. No "4 days in a row", no progress bar, no undo, no speaker (the streak flame may stay). "**Swipe to continue**" sits **under the card**, as always. No "Next round" button: swipe only. Review stays endless.
+- The old RC1, RC2 and RC3 pictures are **one page**. S1 (the streak card in a round) has "Swipe to continue" under the card and no progress bar, undo or speaker. C1 (commitment in Review) is gone.
+
+**Too easy and too hard**
+- **"All words are hard"**: Kai asks if it should make them easier, the same way as for "too easy".
+- **"Too easy" after round 1:** a friendlier message. Kai is watching and will adjust **the next 10 cards** (never "10 words" or "20 words"). The learner's answer is casual: "Cool, I'll keep swiping", not just "OK".
+- **The plan is not changed.** Only the cards get easier or harder. Content is **a bit easier** in general. (How this fits Kai's two-step notice in 7.2: the next 10 cards change, not the decks; the exact rule is (open) until it is specced.)
+
+**Decks tab** (copy and behavior from this file; the V3 picture shows the look)
+- **Top band:** title **"Your plan"**, and the goal line big and in a nice font at the end of the text ("Ready for your interview on January 20"). "Your next 1,000 words" goes. Nothing takes 2 lines. Under the progress bar: the plants with their counts and the legend (New · Learning · Mastered).
+- **When the list scrolls**, the band shrinks to the small progress bar (with a smooth animation). The shrunk band has no "Add your own deck".
+- **"Add your own deck"** button at the top (it opens the Kai chat). The gray strip "Edit / your decks 44" goes: the number of decks, the filter text and **Edit** sit **one line lower, on one row**, not next to that button.
+- **Deck rows:** no squares. A **progress bar only for a deck that is started**; a deck not started has no bar.
+- **Deck page:** each word shows its plant beside it.
+- **"Loading" never sticks** on a deck's type: it shows what it has.
+
+**Profile:** "Your memory" shows the 6 plants with the same legend (New · Learning · Mastered).
+
+**Widgets**
+- **Lock screen widget:** the word, its meaning, the word's plant. No small Kai next to the word, no squares.
+- **Home screen widget:** the **word's own picture** (not an icon).
+- **The widget shows the word fast** (today it takes 5 to 6 seconds, also during setup): the app sends the words and pictures ahead.
+- **How-to page (iOS):** the step video is a **landscape** video in each part. An **Android widget video** is made too (today only iOS has videos).
+- **Web: no widget setup at all.** Every page is checked for iOS, Android and web; pages or parts that do not apply on a platform are removed there.
+
+**Speed:** card pictures and deck data are **preloaded**, so nothing waits on a spinner in a round.
+
+**Dark mode:** a dark color set for every color (Figma variables, mode Dark). It follows the phone.
+
+**Before launch** (must be in before the App Store release)
+- **Ask for an App Store rating** (the in-app review prompt). We have none today. When and how often to ask: (open). Only after a good moment; never fake reviews (section 9).
+- **PostHog** (behavior), **Sentry** (errors), **Langfuse** (prompts), **evals**: which and how: (open).
+- **A daily notification** with one hard word ("Do you remember this hard word?" / "Want to learn a new hard word?"): (open), idea only.
+- **Word sound:** ElevenLabs for languages that sound bad today (Arabic and others), after a price check against OpenAI: (open).
+- **Template or live plans:** decided, every plan is live (7.1, Hamid 2026-12-08).
 
 ### 7.1 Onboarding (Figma page "Onboarding", V2 file)
 1. **Intro cards (4, with dots, swipe or Next):** Kai says welcome → your words on your lock screen → decks made for you → review by swiping. Card 4 is a moving flashcard (see `docs/v2/behavior.md`).
@@ -373,7 +464,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 - **Paywall headline:** "No weekly limits". (When Speak ships, we test it as the main reason to pay.)
 - Trial: reminder before it ends; cancel in 2 taps.
 - The upgrade prompt shows only at the moment of need (a limit is hit).
-- Ask for an App Store rating only after a good moment. Never fake or AI-written reviews.
+- Ask for an App Store rating only after a good moment. Never fake or AI-written reviews. **V3 (2026-12-08): the in-app rating prompt must be in before launch** (7.0, "Before launch"); when and how often: (open).
 - (open): web app payment provider.
 
 ## 10. AI quality
@@ -387,10 +478,11 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 "Paper & Ink, GitHub greens". Full set (variables, text styles, components): Figma pages Foundations and Components. In code: `apps/mobile/src/theme/theme.ts`.
 - Calm and flat: white cards on a light gray page, 1px lines, green for actions and for how well you know a word. No gradients. Confetti only for a celebration (a right quick-check answer, the round card), in the six bright `confetti/*` colors (round 5).
 - Colors: canvas `#f6f8fa` · surface `#ffffff` · chip `#eff2f5` · line `#d1d9e0` · text `#1f2328` · muted `#59636e` · **button `#1f883d`** · green-text `#116329` · green-bg `#dafbe1` · Hard/error `#d1242f` · Know it `#116329`.
-- Word levels (one **level square**, shaded by stage): New `#eff2f5` · S1 `#aceebb` · S2 `#6fdd8b` · S3 `#4ac26b` · S4 `#2da44e` · S5 `#116329`.
+- **V3 (2026-12-08): the "Paper notebook" look** in Figma V3 (variables collection "Paper notebook", modes Light and Dark; Mona Sans, JetBrains Mono for numbers, Caveat for a few hand-written touches). No notebook lines. The V3 colors win over the list above.
+- Word levels: **V3 shows a plant per stage** (seed, sprout, young plant, bud, flower, full bloom; 7.0). Before V3: one **level square**, shaded by stage: New `#eff2f5` · S1 `#aceebb` · S2 `#6fdd8b` · S3 `#4ac26b` · S4 `#2da44e` · S5 `#116329`.
 - Type: **Mona Sans** (400/500/600). Mono only for numbers and small caps labels.
 - Frame 393×852, side margin 20, radius 12 (buttons, cards), 20 (flashcard). Buttons 56 tall. Tap targets ≥ 44.
-- Deck progress = a chain of squares (1 per word), never a bar. Loading = a plain bar.
+- Deck progress (V3): **a bar, only on a deck that is started**. No squares. (Before V3: a chain of squares.) Loading = a plain bar.
 - Kai art = instances of the **"Kai"** component set in Figma. Never detach it. Kai spec: `docs/design/CHARACTER.html`.
 
 ---
@@ -404,3 +496,10 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 6. Web app payment provider.
 7. ~~Easy on a brand-new card~~ decided 2026-11-20: Stage 2.
 8. Word font: all Mona Sans, or a serif just for the word on the card.
+9. (V3, 2026-12-08) When and how often to ask for an App Store rating.
+10. (V3) PostHog, Sentry, Langfuse and evals: which, and how.
+11. (V3) Word sound: ElevenLabs or OpenAI (price check first).
+12. (V3) The practice type for each level with the new V3 types. (Batch 0, 2026-12-08: the two types of today by level, and Hard = once in the same round and once in the next; 7.2.)
+13. (V3) A daily notification with one hard word.
+14. (V3) How "too easy" / "too hard" changes the next 10 cards without changing the plan.
+15. (V3) How to make Kai's chat more engaging.
