@@ -1596,7 +1596,7 @@ export interface paths {
                         "application/json": components["schemas"]["CheckAnswer"];
                     };
                 };
-                /** @description No such option */
+                /** @description No such option, or no text for Spell it or Make a sentence */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1621,6 +1621,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["NotFound"];
+                    };
+                };
+                /** @description Make a sentence: the AI call failed; nothing changed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CheckFailed"];
                     };
                 };
             };
@@ -3542,7 +3551,7 @@ export interface components {
             id: string;
             cardId: string;
             /** @enum {string} */
-            type: "gap" | "meaning";
+            type: "gap" | "meaning" | "spell" | "sentence";
             prompt: string;
             word?: string;
             options: string[];
@@ -3645,9 +3654,16 @@ export interface components {
         CheckAnswer: {
             correct?: boolean;
             stage: number;
+            feedback?: components["schemas"]["SentenceFeedback"];
+        };
+        SentenceFeedback: {
+            good: boolean;
+            verdict: string;
+            fix: string | null;
         };
         CheckChoice: {
             choice: number | null;
+            text?: string;
         };
         WidgetAdded: {
             kinds: ("lock" | "home")[];

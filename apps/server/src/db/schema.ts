@@ -11,6 +11,7 @@ export const users = pgTable('users', {
   widgetCardClosedAt: timestamp('widget_card_closed_at', { withTimezone: true }), // V2: the last time the widget setup card on Review home was closed
   widgetCardCloses: integer('widget_card_closes').notNull().default(0), // how often the card was closed. 1 = it comes back 2 days later; 2 = closed for good. 0 with closedAt set = a row from before the count (counts as 1)
   widgetAddedAt: timestamp('widget_added_at', { withTimezone: true }), // the first time the app said a widget is on the phone (POST /v1/widget/added); set = the card stays closed
+  practiceV3: boolean('practice_v3').notNull().default(false), // V3 batch 3: the app shows Spell it and Make a sentence (header `X-Practice: 3` on a review call); an older app never gets them
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -299,7 +300,7 @@ export const quickChecks = pgTable(
     cardId: uuid('card_id')
       .notNull()
       .references(() => cards.id),
-    type: text('type').notNull(), // 'gap' | 'meaning'
+    type: text('type').notNull(), // 'gap' | 'meaning' | 'spell' | 'sentence' (V3 batch 3: no options, the prompt is the word)
     prompt: text('prompt').notNull(), // gap: the sentence with ______; meaning: the word
     options: text('options').array().notNull(), // gap: 2, meaning: 3
     answer: integer('answer').notNull(), // index of the right option
@@ -327,8 +328,8 @@ export const reviewDays = pgTable(
     lastCheckId: uuid('last_check_id'), // which check that was (round 2: a word has two, and Undo hands the same one back)
     // Round 2 (docs/v2/round-2.md 6). next: the newest "Continue" round of the day, its items in order; null = none yet.
     // practiced: the check types each word had that day (src/review/round.ts, `Practiced`).
-    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning'; again?: true }[] }>(), // again (round 5): a word card shown again
-    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning' | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
+    next: jsonb('next').$type<{ n: number; items: { cardId: string; checkId?: string; type?: 'gap' | 'meaning' | 'spell' | 'sentence'; again?: true }[] }>(), // again (round 5): a word card shown again
+    practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning' | 'spell' | 'sentence' | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
     // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
     filled: boolean('filled').notNull().default(false),
   },

@@ -867,7 +867,9 @@
             "type": "string",
             "enum": [
               "gap",
-              "meaning"
+              "meaning",
+              "spell",
+              "sentence"
             ]
           },
           "prompt": {
@@ -1271,10 +1273,35 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/SentenceFeedback"
           }
         },
         "required": [
           "stage"
+        ]
+      },
+      "SentenceFeedback": {
+        "type": "object",
+        "properties": {
+          "good": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "fix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "good",
+          "verdict",
+          "fix"
         ]
       },
       "CheckChoice": {
@@ -1286,6 +1313,10 @@
               "null"
             ],
             "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300
           }
         },
         "required": [
@@ -4815,7 +4846,7 @@
             }
           },
           "400": {
-            "description": "No such option",
+            "description": "No such option, or no text for Spell it or Make a sentence",
             "content": {
               "application/json": {
                 "schema": {
@@ -4840,6 +4871,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Make a sentence: the AI call failed; nothing changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckFailed"
                 }
               }
             }
