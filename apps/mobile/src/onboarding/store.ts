@@ -16,7 +16,7 @@ export type Answers = {
   goal: Profile['goal'] | null;
   goalOther: string;
   exam: NonNullable<Profile['exam']> | null; // only with the goal "Pass an exam"
-  wordsPerDay: 5 | 10 | 15;
+  wordsPerDay: 5 | 10 | 15 | 20;
 };
 
 const empty = (): Answers => ({

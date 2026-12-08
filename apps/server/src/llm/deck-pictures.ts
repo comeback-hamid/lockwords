@@ -41,7 +41,7 @@ export function sheetSizes(n: number, max = MAX_PER_SHEET): number[] {
 // (colors.pictureBackground) still matches; the V3 look work may move both to the Figma paper colour together.
 export const PICTURE_BACKGROUND = '#fbf7ee';
 export const ILLUSTRATION_STYLE =
-  'Soft hand-drawn storybook illustration in the V3 "paper garden" look: like gouache and cut paper on warm paper, with a light paper grain. Thin, slightly uneven dark brown outlines (#3a2e24) on the main shapes, gentle and rounded; simple rounded shapes. Soft matte fills with a fine grainy texture and only a very gentle darker tone on one side; no hard shadows, no shine. Warm paper background (#fbf7ee), with at most a soft cream ground patch (#f4eddc) under the object. A calm, earthy palette: forest green (#3f7d3a) and deep green (#24512a) for main objects, leaf green (#7bb661) for plants, terracotta (#c2532d) for warm accents, ochre (#e9b83a) and butter yellow (#f6e3ad) for highlights, cream (#fffdf7) and warm brown for paper, wood, bread and hair; sky blue (#9cc8dc) only for water and sky. 2–4 short ochre dash strokes may radiate around the key object. Simple friendly people: round faces, closed happy eyes or small dot eyes, rosy cheeks, dark brown hair, clothes in forest green, terracotta or ochre. Props drawn with the same soft line. Generous empty space, uncluttered, centered composition. Warm, calm and cozy. Avoid: photorealism, 3D renders, glossy or plastic look, neon or bright saturated colours, pure black outlines, thick cartoon outlines, flat vector clip art, strong gradients, hard shadows, busy backgrounds, anime.';
+  'Soft hand-drawn storybook illustration in the V3 "paper garden" look: like gouache and cut paper on warm paper, with a light paper grain. Thin, slightly uneven dark brown outlines (#3a2e24) on the main shapes, gentle and rounded; simple rounded shapes. Soft matte fills with a fine grainy texture and only a very gentle darker tone on one side; no hard shadows, no shine. Warm paper background (#fbf7ee), with at most a soft cream ground patch (#f4eddc) under the object. A calm, earthy palette: forest green (#3f7d3a) and deep green (#24512a) for main objects, leaf green (#7bb661) for plants, terracotta (#c2532d) for warm accents, ochre (#e9b83a) and butter yellow (#f6e3ad) for highlights, cream (#fffdf7) and warm brown for paper, wood, bread and hair; sky blue (#9cc8dc) only for water and sky. 2–4 short ochre dash strokes may radiate around the key object. Simple friendly people: round faces, closed happy eyes or small dot eyes, rosy cheeks, dark brown hair, clothes in forest green, terracotta or ochre. Props drawn with the same soft line. No text of any kind: no letters, no numbers, no signs, no labels; a phone, laptop or other screen is blank or shows one simple icon, never an error, warning or loading screen. Generous empty space, uncluttered, centered composition. Warm, calm and cozy. Avoid: photorealism, 3D renders, glossy or plastic look, neon or bright saturated colours, pure black outlines, thick cartoon outlines, flat vector clip art, strong gradients, hard shadows, busy backgrounds, anime.';
 
 // Who is in a picture (round 3 part I, Hamid 2026-12-05: "use fewer humans, so the deck and card pictures look
 // different from each other"). People only when the item is about people; everything else without them.
@@ -53,6 +53,11 @@ export const PEOPLE_RULE =
 export const WHOLE_RULE =
   'Draw every picture whole, with nothing cut off: whole objects, whole animals, whole people from head to feet, or a hand that ends in a rounded wrist. Ground, hills, grass, water and roads end in soft rounded shapes inside the picture: never a straight cut edge, never a flat bottom line, never a rectangle or a strip that looks cut out of a bigger scene.';
 
+// No text in a picture (bug of 2026-12-08: pictures said "HOTEL" and "TAXI", and a phone showed "Something went wrong /
+// Try again", which on a card looked like a real app error). Hamid's "error card".
+export const NO_TEXT_RULE =
+  'No text anywhere in any picture: no letters, no numbers, no words, no signs, no labels, no price tags, no logos. Shops, hotels, taxis and buildings have no sign with words. A phone, laptop, TV or any other screen shows a blank screen or one simple icon (a heart, a sun, a check mark), never an error, warning or loading screen and never a message.';
+
 // What to draw for one card: the picture idea the word maker wrote, or the word with its translation.
 const subject = (i: PictureItem) => (i.pictureHint?.trim() || `${i.word} (${i.translation})`).replace(/\s+/g, ' ').slice(0, 160);
 
@@ -62,6 +67,7 @@ export function sheetPrompt(items: PictureItem[], grid: Grid): string {
     `A sheet of ${items.length} separate small pictures laid out as an exact grid of ${grid.cols} columns and ${grid.rows} rows on one plain warm off-white (${PICTURE_BACKGROUND}) background.`,
     'Every cell has the same size. Each picture is small and simple: it sits in the middle of its own cell and fills about two thirds of it, so there is a wide empty band between neighbours. No picture touches or crosses into another cell.',
     WHOLE_RULE,
+    NO_TEXT_RULE,
     'No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.',
     `Fill the cells left to right, top to bottom, in this order: ${items.map((item, n) => `${n + 1}. ${subject(item)}`).join(' ')}`,
     ...(empty > 0 ? [`The last ${empty} cell${empty > 1 ? 's' : ''} stay empty.`] : []),
@@ -74,6 +80,7 @@ export function singlePrompt(item: PictureItem): string {
     `One small, simple picture on a plain warm off-white (${PICTURE_BACKGROUND}) background: ${subject(item)}.`,
     'The picture sits in the middle and fills about two thirds of the image, with a wide empty band around it.',
     WHOLE_RULE,
+    NO_TEXT_RULE,
     'No borders, no frames, no numbers, no letters, no words anywhere.',
     `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: warm paper cream, forest green and terracotta, with ochre and butter yellow highlights; sky blue only for water and sky. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');

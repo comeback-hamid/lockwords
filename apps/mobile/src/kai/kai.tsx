@@ -8,7 +8,7 @@ import type { KaiState } from './states';
 export type { KaiState } from './states';
 
 type Props = {
-  /** Any chat state in the spec. One-shot states (greeting, celebrate, oops…) return by themselves. Left out = idle. */
+  /** Any Kai state. One-shot states (greeting, celebrate, oops…) return by themselves. Left out = idle. */
   state?: KaiState;
   /** Kai is speaking right now (its line is being typed or played): mouth moves, body bounces, sound flies out. */
   talking?: boolean;
@@ -16,14 +16,14 @@ type Props = {
   listening?: boolean;
   /** Change it to play the same state again (O2: tap Kai, it waves again). */
   playKey?: number;
-  /** 0 to 1 while `making`. Leave it out for the spec's fake progress. */
+  /** 0 to 1 while `making`. Kept for the screens that pass it; the V3 Kai shows thinking while it makes. */
   progress?: number;
-  /** Width in points. Height follows the spec's view box. */
+  /** Width in points. The height is 20/28 of it, as the old Kai, so no layout moves. */
   size?: number;
   onPress?: () => void;
 };
 
-// Live Kai, drawn with Skia from src/kai/character-spec.json. Use this everywhere Kai shows in the app.
+// Live Kai: the V3 sprout in a pot (src/kai/v3). Use this everywhere Kai shows in the app.
 export function Kai({ state = 'idle', talking = false, listening = false, playKey = 0, progress, size = 150, onPress }: Props) {
   const t = useT();
   const still = useReduceMotion();

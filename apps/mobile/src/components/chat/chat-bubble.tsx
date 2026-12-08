@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { colors, radius, space, type } from '@/theme/theme';
+import { colors, lift, radius, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
 import { KaiText, plainText } from './kai-text';
@@ -85,8 +85,9 @@ export function TypingBubble() {
 
 const styles = StyleSheet.create({
   bubble: { maxWidth: '85%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.control },
-  kai: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  user: { alignSelf: 'flex-end', backgroundColor: colors.greenBg, marginVertical: space[8] },
+  // Figma V3 O10: Kai's bubble is paper with a soft shadow and no edge; the learner's is pale green.
+  kai: { alignSelf: 'flex-start', backgroundColor: colors.surface, ...lift, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  user: { alignSelf: 'flex-end', backgroundColor: colors.knowTint, marginVertical: space[8] },
   text: { color: colors.text },
   divider: { height: 1, marginTop: 6, marginBottom: 6, backgroundColor: colors.divider },
   translation: { color: colors.muted },

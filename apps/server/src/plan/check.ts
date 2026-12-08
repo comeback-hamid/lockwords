@@ -8,7 +8,14 @@ export const SPARES = 5;
 const MAX_ITEMS = 30;
 // docs/v2/contract.md 2: a deck has 20 to 30 items, 10 to 15 for A0 and A1.
 export const deckSize = (from: LevelCode) => (from === 'a0' || from === 'a1' ? { min: 10, max: 15 } : { min: 20, max: 30 });
-const key = (text: string) => text.trim().toLocaleLowerCase();
+// Two ways of writing one item are one item (live plans, Hamid 2026-12-08): case, punctuation ("…", "?", a full stop)
+// and a leading "to" or article do not count. "to cast doubt on" = "cast doubt on", "a red herring" = "red herring",
+// "el arroz" = "arroz". The articles of the languages people learn most; a rare false match only drops one item.
+const LEADING = /^(?:to|a|an|the|el|la|los|las|un|una|le|les|l'|der|die|das|ein|eine|il|lo|gli|um|uma)\s+/u;
+export function key(text: string): string {
+  const plain = text.toLocaleLowerCase().replace(/[\p{P}\p{S}]+/gu, (m) => (m.includes("'") || m.includes('’') ? "'" : ' ')).replace(/\s+/gu, ' ').trim();
+  return plain.replace(LEADING, '').trim() || plain;
+}
 
 // `strictFirst`: the first deck was written by the model for this learner, so it must be whole: the right size and 5 spares.
 // `taken`: words the learner already has in decks that are not checked here (stream H: a plan change checks only the decks it touches).
@@ -51,6 +58,12 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
       seen.add(k);
       return true;
     });
+    // A deck that lost words to repeats takes its spares back, up to the smallest size (it never grows past it).
+    const lost = deck.items.length - items.length;
+    while (lost > 0 && items.length < Math.min(size.min, deck.items.length) && spares.length) {
+      const spare = spares.shift()!;
+      items.push({ text: spare.text, kind: spare.kind, band: 'at_level' });
+    }
     const title = deck.title.trim();
     if (strictFirst && at === 0) {
       if (!title || items.length < size.min || items.length > MAX_ITEMS) throw new Error(`first deck has ${items.length} words`);

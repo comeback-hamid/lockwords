@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { colors, layout, levelColors, radius, space, type } from '@/theme/theme';
+import { Kai } from '@/kai/kai';
 
 const ROWS = [
   { when: 'TODAY', what: 'Full access, free', color: levelColors[3] },
@@ -20,7 +20,9 @@ export default function TrialScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + space[32], paddingBottom: Math.max(insets.bottom, space[16]) }]}>
       <View style={styles.content}>
-        <Image source={require('../../../assets/kai/kai-celebrate.svg')} style={styles.kai} contentFit="contain" accessibilityLabel="Kai" />
+        <View style={styles.kai}>
+          <Kai state="celebrate" size={styles.kai.width} />
+        </View>
         <Text accessibilityRole="header" style={[type.title, styles.ink]}>
           We’ll remind you before your trial ends
         </Text>
