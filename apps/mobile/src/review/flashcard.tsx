@@ -11,12 +11,13 @@ import { Text } from '@/components/app-text';
 import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
+import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
-import { card as tokens, colors, layout, levelColor, lift, radius, space, type } from '@/theme/theme';
+import { card as tokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
 
 // Where a card is in the stack. `top` is the one the learner reads and moves. `under` is the next card, already
 // drawn so it is there the moment the top one leaves. `leaving` is on its way off the screen.
@@ -255,14 +256,16 @@ export function preloadPictures(urls: (string | null | undefined)[]) {
   if (wanted.length) void Image.prefetch(wanted, 'memory-disk').catch(() => false);
 }
 
-// The word with its level square, centered. The square sits on the first line. One or two lines, never three;
+// The word with its plant stage (V3), centered. The plant sits on the first line, its soil near the baseline. One or two lines, never three;
 // a word is never cut: the font gets smaller instead (src/review/word-size.ts).
 function Word({ card, heading = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   return (
     <View style={styles.wordRow}>
-      <View style={[styles.square, { marginTop: (lineHeight - tokens.levelSquare) / 2, backgroundColor: levelColor(card.stage) }]} />
+      <View style={{ marginTop: Math.max(0, lineHeight - tokens.plant) / 2 }}>
+        <PlantStage stage={card.stage} size={tokens.plant} testID="card-plant" />
+      </View>
       <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
       </Text>
@@ -306,9 +309,8 @@ const styles = StyleSheet.create({
   backBody: { flexGrow: 1, flexShrink: 0, gap: space[16], paddingHorizontal: space[24] - space[4], paddingTop: BACK_BODY_TOP, paddingBottom: space[24] },
   head: { alignItems: 'center', gap: space[4] },
   example: { gap: space[8] - 2 },
-  wordRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: space[12], paddingTop: WORD_ROW_TOP },
+  wordRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: tokens.plantGap, paddingTop: WORD_ROW_TOP },
   word: { color: colors.text, textAlign: 'center', maxWidth: tokens.wordMaxWidth },
-  square: { width: tokens.levelSquare, height: tokens.levelSquare, borderRadius: 3, borderWidth: 1, borderColor: colors.divider },
   speaker: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   speakerPressed: { backgroundColor: colors.line }, // darker while the finger is on it, so a tap is felt
   speakerFront: { width: tokens.speakerFront, height: tokens.speakerFront, marginTop: space[24] - space[4] },

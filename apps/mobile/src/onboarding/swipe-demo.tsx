@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
+import { PlantStage } from '@/components/plant-stage';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useReduceMotion } from '@/components/use-reduce-motion';
@@ -55,7 +56,7 @@ export function SwipeDemo() {
         </View>
         <View style={styles.front}>
           <View style={styles.wordRow}>
-            <View style={styles.square} />
+            <PlantStage stage={0} size={20} hidden />
             <LangText style={[type.title, styles.word]}>{INTRO_CARD.word}</LangText>
           </View>
           <View style={styles.speaker}>

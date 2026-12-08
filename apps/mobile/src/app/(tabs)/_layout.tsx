@@ -66,31 +66,32 @@ export default function TabsLayout() {
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
   // app language changes (the visible label does change). Giving it each time keeps the two the same (2026-12-02).
   return (
-    // Icon/24 glyphs as pictures (assets/tabs), muted when idle and green when selected.
+    // V3 tab icons (Figma Icons, Tab/*): full color when selected, gray lines when idle. They are pictures in their own
+    // colors (assets/tabs, made by `npm run icons:v3`). The bar sets no icon color, so iOS draws them in their own
+    // colors ("original" by default).
     // Android (Material tab bar): the pill behind the chosen icon is our light green, not the system's purple.
-    <NativeTabs backgroundColor={colors.surface} labelStyle={{ selected: { color: colors.text } }} iconColor={{ default: colors.muted, selected: colors.button }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
+    <NativeTabs backgroundColor={colors.surface} labelStyle={{ default: { color: colors.muted }, selected: { color: colors.button } }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
       <NativeTabs.Trigger name="decks" accessibilityLabel={t('tabs.decks')}>
         <NativeTabs.Trigger.Label>{t('tabs.decks')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/decks.png')} renderingMode="template" />
+        <NativeTabs.Trigger.Icon src={{ default: require('../../../assets/tabs/decks-off.png'), selected: require('../../../assets/tabs/decks-on.png') }} />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="review" accessibilityLabel={t('tabs.review')}>
         <NativeTabs.Trigger.Label>{t('tabs.review')}</NativeTabs.Trigger.Label>
-        {/* The red dot is part of the icon picture (assets/tabs/review-dot*.png, a small dot on the muted icon):
-            the system badge is bigger and its size cannot be changed (Hamid, 2026-11-24). It shows only while the
-            tab is not selected, so the picture keeps its own colors. */}
+        {/* The red dot is part of the idle icon picture (review-dot.png): the system badge is bigger and its size
+            cannot be changed (Hamid, 2026-11-24). It shows only while the tab is not selected. */}
         {dot && !onReview ? (
           <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/review-dot.png')} renderingMode="original" />
         ) : (
-          <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/review.png')} renderingMode="template" />
+          <NativeTabs.Trigger.Icon src={{ default: require('../../../assets/tabs/review-off.png'), selected: require('../../../assets/tabs/review-on.png') }} />
         )}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="kai" accessibilityLabel={kaiDot ? `${t('tabs.kai')}, ${t('review.done.kai')}` : t('tabs.kai')}>
         <NativeTabs.Trigger.Label>{t('tabs.kai')}</NativeTabs.Trigger.Label>
-        {/* The same small dot as on Review (assets/tabs/kai-dot*.png, Figma TB). */}
+        {/* The same small dot as on Review (kai-dot.png). */}
         {kaiDot ? (
           <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/kai-dot.png')} renderingMode="original" />
         ) : (
-          <NativeTabs.Trigger.Icon src={require('../../../assets/tabs/kai.png')} renderingMode="template" />
+          <NativeTabs.Trigger.Icon src={{ default: require('../../../assets/tabs/kai-off.png'), selected: require('../../../assets/tabs/kai-on.png') }} />
         )}
       </NativeTabs.Trigger>
     </NativeTabs>

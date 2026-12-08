@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
+import { PlantStage } from '@/components/plant-stage';
 import { ChatBubble, TypingBubble } from '@/components/chat/chat-bubble';
 import { Composer } from '@/components/chat/composer';
 import { avoidKeyboard, chatMessagesGrow, chatScrollProps, scrollChatToEnd, useScrollToEndOnKeyboard } from '@/components/chat/keyboard';
@@ -17,7 +18,7 @@ import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { LINES, type KaiPose } from '@/onboarding/kai-script';
 import { advance, findCard } from '@/review/round-store';
-import { colors, layout, levelColor, levelColors, radius, space, type } from '@/theme/theme';
+import { colors, layout, radius, space, type } from '@/theme/theme';
 import { NoRound } from '@/platform/no-round';
 
 type Message = { from: 'kai'; text: string; translation?: string; status?: boolean } | { from: 'user'; text: string } | { from: 'word' } | { from: 'movedUp' };
@@ -163,13 +164,13 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
         {messages.map((m, i) =>
           m.from === 'word' ? (
             <View key={i} accessible accessibilityLabel={t('useIt.wordSpoken', { word: card.word, meaning: card.translation })} style={styles.word}>
-              <View style={[styles.square, { backgroundColor: levelColor(card.stage) }]} />
+              <PlantStage stage={card.stage} size={20} hidden />
               <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
               <LangText style={[type.callout, styles.muted]}>{card.translation}</LangText>
             </View>
           ) : m.from === 'movedUp' ? (
             <View key={i} style={styles.movedUp}>
-              <View style={[styles.square, { backgroundColor: levelColors[3] }]} />
+              <PlantStage stage={Math.min(5, card.stage + 1)} size={20} hidden />
               <Text style={[type.labelTag, styles.green]}>{t('useIt.movedUp', { word: card.word.toUpperCase() })}</Text>
             </View>
           ) : (

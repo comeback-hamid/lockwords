@@ -11,6 +11,12 @@
   "common.words_other": "{count} words",
   "common.wordsCount": "{n} words",
   "common.appName": "Lockwords",
+  "common.stage.seed": "Seed, a new word",
+  "common.stage.sprout": "Sprout",
+  "common.stage.young": "Young plant",
+  "common.stage.bud": "Bud",
+  "common.stage.flower": "Flower",
+  "common.stage.bloom": "Full bloom, learned",
 
   "dialog.cancel": "Cancel",
   "dialog.ok": "OK",
