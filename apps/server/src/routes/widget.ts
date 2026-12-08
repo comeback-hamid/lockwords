@@ -9,7 +9,7 @@ import { imageUrl, publicOrigin } from './pictures.js';
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 
 const WidgetSlotSchema = z
-  .object({ at: z.string(), cardId: z.string(), word: z.string(), translation: z.string(), look: z.number().int(), example: z.string().optional(), imageUrl: z.string().optional() }) // look: 1 to 5, the look this slot is for that word; in a night slot (not a look) the looks the word has so far, 0 to 5. example and imageUrl are for the home screen widgets; imageUrl is left out when the card has no picture
+  .object({ at: z.string(), cardId: z.string(), word: z.string(), translation: z.string(), look: z.number().int(), example: z.string().optional(), imageUrl: z.string().optional(), stage: z.number().int().optional() }) // look: 1 to 5, the look this slot is for that word; in a night slot (not a look) the looks the word has so far, 0 to 5. example and imageUrl are for the home screen widgets; imageUrl is left out when the card has no picture. stage: the word's plant stage (0 = seed … 5 = full bloom), drawn next to the word (V3)
   .openapi('WidgetSlot');
 const WidgetPlanSchema = z
   .object({ slots: z.array(WidgetSlotSchema), endsAt: z.string().nullable() }) // endsAt: the end of the last slot; null with no slots
@@ -41,7 +41,7 @@ export function widgetRoutes(deps: Deps) {
     const origin = publicOrigin(c);
     const slots = plan.slots.map((s) => {
       const card = byId.get(s.cardId)!;
-      return { at: s.at.toISOString(), cardId: s.cardId, word: s.word, translation: s.translation, look: s.look, example: card.example, ...(card.imageUrl ? { imageUrl: imageUrl(origin, card.imageUrl)! } : {}) };
+      return { at: s.at.toISOString(), cardId: s.cardId, word: s.word, translation: s.translation, look: s.look, example: card.example, ...(card.imageUrl ? { imageUrl: imageUrl(origin, card.imageUrl)! } : {}), ...(card.stage !== undefined ? { stage: card.stage } : {}) };
     });
     return c.json({ slots, endsAt: plan.endsAt?.toISOString() ?? null }, 200);
   });

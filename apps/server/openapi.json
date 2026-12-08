@@ -1624,6 +1624,9 @@
           },
           "imageUrl": {
             "type": "string"
+          },
+          "stage": {
+            "type": "integer"
           }
         },
         "required": [
