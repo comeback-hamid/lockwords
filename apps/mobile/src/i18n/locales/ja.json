@@ -301,6 +301,7 @@
   "review.widgetCard.line": "1分でできるよ。",
   "review.widgetCard.button": "ウィジェットを設定",
   "review.done.kai": "Kaiからひとこと",
+  "review.round.saving": "保存中…",
   "review.round.undo": "取り消す",
   "review.round.next": "次へ",
   "review.round.saveFailed": "保存できませんでした。もう一度試してください。",

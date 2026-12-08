@@ -1,13 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Direction } from '@/api/client';
+import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon, type IconName } from '@/components/icon';
 import { useT } from '@/i18n';
@@ -19,7 +19,7 @@ import { CONFETTI_MS, Confetti, ROUND_CONFETTI_MS, RoundConfetti } from '@/revie
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
-import { Flashcard, type CardRole } from '@/review/flashcard';
+import { Flashcard, preloadPictures, type CardRole } from '@/review/flashcard';
 import { roundFrame } from '@/review/frame';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { QuickCheckCard } from '@/review/quick-check';
@@ -34,6 +34,7 @@ import { syncWidget } from '@/widgets/sync';
 
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
+const PRELOAD_AHEAD = 4; // how many next items get their picture loaded ahead
 
 // `picked`: a quick check's answer, kept with the copy that leaves so its marks stay while it flies off.
 type Leaving = { key: string; item: RoundItem; flipped: boolean; picked: number | null; sentOff: Direction | null };
@@ -353,6 +354,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     if (step === 1) setStep(2);
   };
   const showUndo = step ? step === 5 : canUndo && !atEnd;
+  // Past the last item, before the round card: the swipes are being saved and the card is made. A calm waiting card
+  // holds the place, so the screen is never blank (batch 0, 2026-12-08).
+  const waiting = !step && phase === 'round' && items.length > 0 && index >= items.length;
+  // The pictures of the next few items are loaded ahead, so a card never waits for its picture.
+  const ahead = items
+    .slice(index + 1, index + 1 + PRELOAD_AHEAD)
+    .map((it) => (it.card as ReviewCard & { imageUrl?: string | null }).imageUrl)
+    .join(' ');
+  useEffect(() => preloadPictures(ahead.split(' ')), [ahead]);
 
   return (
     <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top, paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
@@ -426,6 +436,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           ),
         )}
         {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
+        {waiting ? (
+          <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
+            <ActivityIndicator color={colors.muted} />
+          </View>
+        ) : null}
         {atEnd && end ? <RoundCard end={end} onGoOn={() => onGoOn?.()} onDone={inTab ? () => router.replace('/(tabs)/decks') : undefined} /> : null}
       </View>
 
@@ -500,6 +515,7 @@ const styles = StyleSheet.create({
   fill: { height: 4, minWidth: 6, borderRadius: 2, backgroundColor: colors.button },
   deck: { flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom },
   chip: { position: 'absolute', top: roundFrame.chipTop, left: roundFrame.chipLeft, zIndex: 2, height: roundFrame.chipHeight, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[12], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip },
+  waiting: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card, backgroundColor: colors.surface },
   peek: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   peek1: { left: cardTokens.peek, right: cardTokens.peek, bottom: -cardTokens.peek },
   peek2: { left: cardTokens.peek * 2, right: cardTokens.peek * 2, bottom: -cardTokens.peek * 2 },

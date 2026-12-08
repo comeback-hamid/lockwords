@@ -310,6 +310,7 @@
   "review.widgetCard.line": "Solo tarda 1 minuto.",
   "review.widgetCard.button": "Configurar el widget",
   "review.done.kai": "Kai tiene algo que decirte",
+  "review.round.saving": "Guardando…",
   "review.round.undo": "Deshacer",
   "review.round.next": "Siguiente",
   "review.round.saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

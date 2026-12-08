@@ -30,3 +30,16 @@ export function wordLayout(word: string, width: number = card.wordMaxWidth): { s
   const lines = twoLines(words);
   return { size: sizeFor(Math.max(lines[0].length, lines[1].length), width), lines };
 }
+
+// Scripts whose marks reach far above or below the letters. Arabic script (Persian, Arabic, Urdu) is drawn in
+// Vazirmatn, whose dots and marks need about 1.6 times the font size; Hindi, Thai, Bengali and the like about 1.5.
+const ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/;
+const TALL = /[ऀ-෿฀-໿ༀ-࿿က-႟ក-៿]/;
+
+// The height of one line of the word on the card. Latin keeps size + gap (Figma). The top of a Persian word was cut
+// (the dot of ف; Hamid's iPhone, 2026-12-08), so these scripts get a taller line.
+export function wordLineHeight(word: string, size: number): number {
+  if (ARABIC.test(word)) return Math.ceil(size * 1.6);
+  if (TALL.test(word)) return Math.ceil(size * 1.5);
+  return size + card.wordLineGap;
+}
