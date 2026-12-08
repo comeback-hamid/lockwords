@@ -42,3 +42,39 @@ export const openaiSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch,
     return sound;
   },
 });
+
+// ElevenLabs (Hamid, 2026-12-07: "Arabic pronunciation is poor"). Off until ELEVENLABS_API_KEY is set; then the word
+// sounds of the languages in ELEVENLABS_LANGUAGES (Arabic by default) come from it. Its multilingual model reads the
+// language from the text, so no language code is sent (not every model takes one).
+export const ELEVENLABS_MODEL = 'eleven_multilingual_v2';
+export const ELEVENLABS_VOICE = 'JBFqnCBsd6RMkjVDRZzb'; // "George", a premade voice every account has (ELEVENLABS_VOICE_ID picks another)
+
+export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch, opts: { voiceId?: string; model?: string } = {}): SpeechMaker => ({
+  async say(text) {
+    const res = await fetchFn(`https://api.elevenlabs.io/v1/text-to-speech/${opts.voiceId ?? ELEVENLABS_VOICE}?output_format=mp3_44100_64`, {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: opts.model ?? ELEVENLABS_MODEL }),
+      signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`speech failed: ${res.status}`);
+    const sound = Buffer.from(await res.arrayBuffer());
+    if (!sound.length) throw new Error('speech has no audio');
+    if (sound.length > MAX_SOUND_BYTES) throw new Error('speech is too big');
+    return sound;
+  },
+});
+
+// Which voice says a word: ElevenLabs for its languages, OpenAI for the rest. undefined = no voice at all (no keys).
+export function speechFor(m: { openai?: SpeechMaker; elevenlabs?: SpeechMaker; elevenLanguages: string[] }): SpeechMaker | undefined {
+  if (!m.elevenlabs) return m.openai;
+  const eleven = m.elevenlabs, openai = m.openai;
+  const chosen = new Set(m.elevenLanguages.map((l) => l.trim().toLowerCase()));
+  return {
+    say(text, language) {
+      if (chosen.has(language.trim().toLowerCase())) return eleven.say(text, language);
+      if (openai) return openai.say(text, language);
+      return Promise.reject(new Error(`no voice for ${language}`));
+    },
+  };
+}

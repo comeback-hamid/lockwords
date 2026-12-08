@@ -42,19 +42,20 @@ test('9: a quiz answered with no meaning tapped is never called right (👍 was 
   expect(tapped).not.toContain('did not tap');
 });
 
-test('12, 13, 14, 16: less Review talk, no "I added it", no third language, the name in the right letters', () => {
+test('12, 13, 14, 16: less Review talk, no "I added it", no third language, the name as typed (#193)', () => {
   const s = buildKaiPrompt(ctx()).system;
   expect(s).toContain('Offer practice at most once in a chat');
   expect(s).toContain('Never write the English word "Review" inside a line in another language');
   expect(s).toContain('Never say you added a word');
   expect(s).toContain('never in a third language');
-  expect(s).toContain("Write the learner's name in the letters of the language of the line");
+  expect(s).not.toContain("letters of the language of the line");
+  expect(JSON.stringify(buildKaiPrompt(ctx({ name: 'Hamid' })))).toContain('letter for letter');
 });
 
 test('15, 16: safer fun facts; opener translations have no ** marks', () => {
   const p = openerPrompt({ kind: 'fun_fact', learningLanguage: 'German', nativeLanguage: 'English', cefr: 'B1', name: 'Priya', word: { word: 'die Schicht', translation: 'shift', example: 'x' } });
   expect(p.prompt).toContain('Only a fact you are sure of');
-  expect(p.system).toContain("written in German's letters");
+  expect(p.system).not.toContain("German's letters");
   const o = OpenerSchema.parse({ lines: [{ text: 'Die **Schicht** 🏭', translation: 'The **shift**' }], choices: [{ text: 'Mehr', translation: '**More**' }] });
   expect(o.lines[0]!.translation).toBe('The shift');
   expect(o.choices[0]!.translation).toBe('More');

@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
 import { cards, decks, profiles, wordVoices } from '../db/schema.js';
@@ -55,4 +55,21 @@ export async function missingVoices(db: ReturnType<typeof createDb>['db']): Prom
     .where(and(isNull(decks.removedAt), isNull(cards.removedAt), isNull(cards.voiceId)))
     .groupBy(decks.id, decks.createdAt)
     .orderBy(asc(decks.createdAt), asc(decks.id));
+}
+
+// A language moved to another voice (ElevenLabs for Arabic, 2026-12-07): forget its kept sounds, so the backfill makes
+// them again with the new voice. Only that language. The cards lose the link (the app uses the phone's voice until the
+// new sound is made); the sound rows are deleted. Read by scripts/voice-backfill.ts --redo <language>.
+export async function forgetVoices(db: ReturnType<typeof createDb>['db'], language: string, { dryRun = false } = {}): Promise<{ sounds: number; cards: number }> {
+  const key = language.trim().toLowerCase();
+  return db.transaction(async (tx) => {
+    const ids = (await tx.select({ id: wordVoices.id }).from(wordVoices).where(eq(wordVoices.language, key))).map((r) => r.id);
+    if (!ids.length) return { sounds: 0, cards: 0 };
+    const linked = await tx.select({ id: cards.id }).from(cards).where(inArray(cards.voiceId, ids));
+    if (!dryRun) {
+      await tx.update(cards).set({ voiceId: null }).where(inArray(cards.voiceId, ids));
+      await tx.delete(wordVoices).where(inArray(wordVoices.id, ids));
+    }
+    return { sounds: ids.length, cards: linked.length };
+  });
 }

@@ -12,6 +12,7 @@ import type { ScriptTranslator } from './translate-script.js';
 import { UseItSchema, type UseItJudge } from './use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { marks } from '../kai/script.js';
+import { nameRule } from './name.js';
 import { askJson } from '../plan/model.js';
 
 const MODEL = 'claude-sonnet-5-5';
@@ -218,7 +219,7 @@ export function claudeKaiReplier(apiKey: string, fetchFn: Fetch = fetch): KaiRep
       const translated = i.chat === 'target';
       // The profile keeps a code ("es") for a listed language and the typed name for any other.
       const [L, N] = [i.learningLanguage, i.nativeLanguage].map((saved) => listedLanguage(saved)?.name ?? saved);
-      const prompt = `Learner: speaks ${i.nativeLanguage}, learning ${i.learningLanguage}${i.name ? `, name ${i.name}` : ''}.
+      const prompt = `Learner: speaks ${i.nativeLanguage}, learning ${i.learningLanguage}${i.name ? `, name ${i.name}` : ''}.${i.name ? `\n${nameRule(i.name)}` : ''}
 Current step: ${i.step}. An on-script answer is ${KAI_ANSWER[i.step]}.
 Options on screen: ${i.options.length ? i.options.map((o) => `"${o}"`).join(', ') : 'none'}.
 ${translated ? `The chat is in ${L}: write your lines in ${L}, in simple words a beginner can read. Also give "translations": the same lines in ${N}, one for each line, in the same order, plain text without **.` : `The chat is in ${N}: write your lines in ${N}.`}

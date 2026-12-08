@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { askJson, list, obj, str, type Fetch } from '../plan/model.js';
 import { fitLine } from './kai-chat.js';
 import { levelVoice } from './kai-voice.js';
+import { nameRule } from './name.js';
 
 // AI task: Kai's daily opener in the Kai tab (docs/v2/round-5.md A3, docs/v2/contract.md 13a). One fast call a day per
 // learner, made when the tab is first opened that day. The server picks the kind and the word and counts the numbers;
@@ -79,10 +80,10 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
     ...levelVoice(i.cefr, L, N),
     `Give every line a "translation" in ${N} (plain text). Buttons ("choices") are short replies the learner taps (at most 40 characters), in ${L}, each with its "translation".`,
     `Make it about their life when you can: use at most one fact about them (their job, interests, goal, or your last talk), a different one each day. Do not start with a greeting and their name: start with the content, and start differently each day.`,
-    `Never invent numbers. Use the learner's name at most once, written in ${L}'s letters in a ${L} line. Use digits 0 to 9 for numbers.`,
+    `Never invent numbers. Use the learner's name at most once. Use digits 0 to 9 for numbers.`,
     `Answer with JSON only: {"lines": [{"text": string, "translation": string}], "choices": [{"text": string, "translation": string}], "right": string | null, "wrong": string | null}`,
   ].join('\n');
-  return { system, prompt: [...(i.name ? [`The learner's name: ${i.name}.`] : []), ...aboutLines(i.about), ASK[i.kind](i)].join('\n') };
+  return { system, prompt: [...(i.name ? [nameRule(i.name)] : []), ...aboutLines(i.about), ASK[i.kind](i)].join('\n') };
 }
 
 const strOrNull = { type: ['string', 'null'] };
