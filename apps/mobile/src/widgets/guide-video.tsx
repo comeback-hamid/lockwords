@@ -12,15 +12,19 @@ import { colors, paper, radius, space, type } from '@/theme/theme';
 // and a big button. The button moves the video to a picture in picture window, so the learner can follow it while
 // they set the widget up. iOS does not let an app close itself, so a line under the button says the next move.
 export type WidgetKind = 'lock' | 'home';
+type VideoKind = WidgetKind | 'android'; // V3: the Android home screen video, made on an Android phone
 
-const VIDEO = { lock: require('../../assets/widget/steps-lock-en.mp4'), home: require('../../assets/widget/steps-home-en.mp4') };
-const STILL = { lock: require('../../assets/widget/steps-lock-first.jpg'), home: require('../../assets/widget/steps-home-first.jpg') };
-const TEXT: Record<WidgetKind, { button: TextKey; next: TextKey; watch: TextKey; play: TextKey }> = {
+const VIDEO = { lock: require('../../assets/widget/steps-lock-en.mp4'), home: require('../../assets/widget/steps-home-en.mp4'), android: require('../../assets/widget/steps-android-en.mp4') };
+const STILL = { lock: require('../../assets/widget/steps-lock-first.jpg'), home: require('../../assets/widget/steps-home-first.jpg'), android: require('../../assets/widget/steps-android-first.jpg') };
+const TEXT: Record<VideoKind, { button: TextKey; next: TextKey; watch: TextKey; play: TextKey }> = {
   lock: { button: 'profile.widget.setUpLock', next: 'profile.widget.nextLock', watch: 'profile.widget.watchLock', play: 'profile.widget.playLock' },
   home: { button: 'profile.widget.setUpHome', next: 'profile.widget.nextHome', watch: 'profile.widget.watchHome', play: 'profile.widget.playHome' },
+  android: { button: 'profile.widget.setUpHome', next: 'profile.widget.nextHome', watch: 'profile.widget.watchHome', play: 'profile.widget.playHome' },
 };
 
-export function GuideVideo({ kind }: { kind: WidgetKind }) {
+// `onSetUp` (Android): the button runs it in place of picture in picture; false = it could not, so the line says to
+// watch the video.
+export function GuideVideo({ kind, onSetUp }: { kind: VideoKind; onSetUp?: () => boolean }) {
   const t = useT();
   const texts = TEXT[kind];
   const reduceMotion = useReduceMotion();
@@ -51,6 +55,7 @@ export function GuideVideo({ kind }: { kind: WidgetKind }) {
   }, []);
 
   const setUp = async () => {
+    if (onSetUp) return void (onSetUp() ? setLine(null) : setLine(texts.watch));
     player.play();
     if (!failed && isPictureInPictureSupported()) {
       try {

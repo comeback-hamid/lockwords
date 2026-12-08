@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { TimelineEntry, WidgetProps } from './timeline';
 
 // The Android home screen widget is our own native code (modules/lockwords-widget). This is the app's side of it.
-type Native = { setEntries(json: string): void; shown(): string | null; count(): number };
+type Native = { setEntries(json: string): void; shown(): string | null; count(): number; pin(): boolean };
 const native = requireOptionalNativeModule<Native>('LockwordsWidget'); // null in Jest, on iOS and in a browser
 
 // One thing the widget shows from a time on (the Kotlin side: Entry in WidgetPlan.kt). Kai's pose is not sent:
@@ -26,5 +26,14 @@ export function androidWidgetShown(): { kind: string; word: string; meaning: str
     return json ? JSON.parse(json) : null;
   } catch {
     return null;
+  }
+}
+
+// V3 (Figma W2a Android): asks Android to add the widget to the home screen (Android's own box). False = it cannot.
+export function pinAndroidWidget(): boolean {
+  try {
+    return native?.pin() ?? false;
+  } catch {
+    return false;
   }
 }
