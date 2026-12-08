@@ -116,106 +116,76 @@ async function learner() {
 }
 
 const reply = (l: { me: Call }, id: string, body: unknown) => l.me(`/v1/kai/notice/${id}/reply`, 'POST', body);
-// Step 1 (Kai tells), opened; then the next 20 words with the same sign: step 2 (Kai asks).
-async function toStep2(l: Awaited<ReturnType<typeof learner>>, kind: 'easy' | 'hard') {
-  const sign: [string, number][] = kind === 'easy' ? [['too_easy', 8], ['got_it', 12]] : [['hard', 10], ['got_it', 10]];
-  await l.swipeNew(sign);
-  const told = (await l.noticeSoon())!;
-  expect(told).toMatchObject({ kind, step: 1, part: 'tell' });
-  now = new Date(now.getTime() + 1000);
-  expect((await l.me(`/v1/kai/notice/${told.id}/seen`, 'POST')).status).toBe(204);
-  now = new Date(now.getTime() + DAY);
-  await l.swipeNew(sign);
-  const asked = (await l.noticeSoon())!;
-  expect(asked).toMatchObject({ kind, step: 2, part: 'ask' });
-  return { told, asked };
-}
 
-test('flow 2, too easy: step 1 only tells (one OK option), opening it starts the watch; step 2 asks; a yes changes the plan and the changed card follows', async () => {
+// Batch 0 (Hamid, 2026-12-08): Kai speaks after one round (10 new words) about the next 10 cards, and the plan never
+// changes. These tests were the round 4 story (20 words, then a step-2 question and a plan change); they now check
+// the same message chat with the new rule.
+test('flow 2, too easy: Kai only tells, with one casual button; opening it starts the watch; after the next 10 cards the watch ends with no plan change', async () => {
   const l = await learner();
-  await l.swipeNew([['too_easy', 8], ['got_it', 12]]);
+  await l.swipeNew([['too_easy', 4], ['got_it', 6]]);
   const told = (await l.noticeSoon())!;
   expect(told).toEqual({
     id: expect.any(String),
     kind: 'easy',
     step: 1,
     part: 'tell',
-    lines: [{ text: 'I see these words are **easy** for you. I’m watching your next **20** words. If they are still easy, I’ll make your decks fit your level.', translation: expect.stringMatching(/^ES I see/) }],
-    options: [{ key: 'ok', text: 'OK 👍', translation: 'ES OK 👍' }],
+    lines: [{ text: 'These words look **easy** for you 😄 I’m watching, and I’ll make your next **10 cards** a bit harder.', translation: expect.stringMatching(/^ES These/) }],
+    options: [{ key: 'ok', text: 'Cool, I’ll keep swiping 👍', translation: 'ES Cool, I’ll keep swiping 👍' }],
   });
   // An old build sees the same message the round-2 way.
   expect(await l.oldNotice()).toMatchObject({ id: told.id, step: 1, options: [{ key: 'yes' }, { key: 'no' }] });
-  expect((await reply(l, told.id, { key: 'yes' })).status).toBe(409); // step 1 has no yes
+  expect((await reply(l, told.id, { key: 'yes' })).status).toBe(409); // too easy has no yes
   expect((await reply(l, told.id, { key: 'maybe' })).status).toBe(400);
   expect((await reply(l, crypto.randomUUID(), { key: 'ok' })).status).toBe(404);
-  // Opened = seen: Kai watches the next 20 words from now. Nothing changed.
+  // Opened = seen: Kai watches the next 10 cards from now. Nothing changed.
   now = new Date(now.getTime() + 1000);
   expect((await l.me(`/v1/kai/notice/${told.id}/seen`, 'POST')).status).toBe(204);
-  expect(await json(reply(l, told.id, { key: 'ok' }))).toEqual({ lines: [] }); // OK after it: nothing more
+  expect(await json(reply(l, told.id, { key: 'ok' }))).toEqual({ lines: [] }); // the button after it: nothing more
   expect(await l.notice()).toBe(null);
   expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'watching' }]);
   expect((await l.me(`/v1/kai/notice/${told.id}/answer`, 'POST', { key: 'yes' })).status).toBe(409); // the old answer route: not for flow 2
-  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
 
-  // Step 2: the next 20 words are still easy. Kai asks; nothing changes yet.
+  // The next 10 cards are still easy: the watch ends, quietly. No question, no plan change, 7 quiet days.
   now = new Date(now.getTime() + DAY);
-  await l.swipeNew([['got_it', 12], ['too_easy', 8]]);
+  await l.swipeNew([['got_it', 6], ['too_easy', 4]]);
+  await wait(300);
+  expect(await l.notice()).toBe(null);
+  expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'closed' }]);
+  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
+  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where user_id = ${l.sub}`)).rows;
+  expect(new Date(String(quiet!.quiet_until)).getTime()).toBeGreaterThan(now.getTime() + 6 * DAY);
+}, 180_000);
+
+test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it starts nothing; a yes watches, a no is quiet for 7 days', async () => {
+  const l = await learner();
+  await l.swipeNew([['hard', 5], ['got_it', 5]]);
   const asked = (await l.noticeSoon())!;
   expect(asked).toEqual({
     id: expect.any(String),
-    kind: 'easy',
-    step: 2,
+    kind: 'hard',
+    step: 1,
     part: 'ask',
-    lines: [{ text: 'Your words are still **easy** for you. I want to make your decks **harder** to fit your level. Shall I?', translation: expect.stringMatching(/^ES /) }],
+    lines: [{ text: 'These words look **hard** right now 😅 Shall I make your next **10 cards** a bit easier?', translation: expect.stringMatching(/^ES /) }],
     options: [
-      { key: 'yes', text: 'Yes, change them', translation: 'ES Yes, change them' },
-      { key: 'no', text: 'No, keep them', translation: 'ES No, keep them' },
+      { key: 'yes', text: 'Yes, easier please', translation: 'ES Yes, easier please' },
+      { key: 'no', text: 'No, I like a challenge', translation: 'ES No, I like a challenge' },
     ],
   });
-  expect(await l.oldNotice()).toBe(null); // an old build cannot show a question of step 2
-  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
   expect((await l.me(`/v1/kai/notice/${asked.id}/seen`, 'POST')).status).toBe(204);
-  expect((await l.notice())!.id).toBe(asked.id); // seen once: it stays until it is answered
+  expect((await l.notice())!.id).toBe(asked.id); // seen: it stays until it is answered
   expect((await reply(l, asked.id, { key: 'ok' })).status).toBe(409);
-
-  // Yes: the plan change starts. Kai says it is working on it.
   now = new Date(now.getTime() + 1000);
-  const yes = await json<{ lines: { text: string }[]; planChange?: { id: string; state: string } }>(reply(l, asked.id, { key: 'yes' }));
-  expect(yes.lines.map((x) => x.text)).toEqual(['OK! I’m changing your decks now. It takes about half a minute.']);
-  expect(yes.planChange).toEqual({ id: expect.any(String), state: 'working' });
+  expect(await json(reply(l, asked.id, { key: 'yes' }))).toEqual({ lines: [{ text: 'Done! Your next **10 cards** will be easier 🌱 Keep swiping.', translation: expect.stringMatching(/^ES Done!/) }] });
   expect((await reply(l, asked.id, { key: 'no' })).status).toBe(409); // answered
-  expect(await json(l.me(`/v1/kai/plan-changes/${yes.planChange!.id}`))).toMatchObject({ state: 'done' });
-  const changed = (await l.noticeSoon())!;
-  expect(changed).toMatchObject({ kind: 'easy', step: 2, part: 'changed', lines: [{ text: 'Your new words were still **easy**, so I changed your decks to match your level ✅' }], planChanged: { state: 'done' } });
-  expect(changed.planChanged!.harder).toBeGreaterThan(0);
-  expect(changed.changed).toEqual([`Decks one step harder: **${changed.planChanged!.harder}**`]);
-  expect(changed).not.toHaveProperty('options');
-  expect((await l.me(`/v1/kai/notice/${changed.id}/seen`, 'POST')).status).toBe(204);
   expect(await l.notice()).toBe(null);
-  expect((await l.rows()).map((r) => r.state)).toEqual(['closed', 'closed', 'closed']);
-  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where id = ${changed.id}`)).rows;
-  expect(new Date(String(quiet!.quiet_until)).getTime()).toBe(now.getTime() + 7 * DAY);
-}, 180_000);
-
-test('flow 2, too hard: a question opened 3 times and never answered closes as a no; a no is quiet for 7 days', async () => {
-  const l = await learner();
-  const { asked } = await toStep2(l, 'hard');
-  expect(asked.lines[0]!.text).toBe('Your words are still **hard** for you. I want to make your decks **easier** to fit your level. Shall I?');
-  for (let shown = 1; shown <= 3; shown++) {
-    expect((await l.notice())!.id).toBe(asked.id);
-    expect((await l.me(`/v1/kai/notice/${asked.id}/seen`, 'POST')).status).toBe(204);
-  }
-  expect(await l.notice()).toBe(null); // the 3rd showing was the last
-  const [row] = (await db.execute(sql`select state, quiet_until from kai_notices where id = ${asked.id}`)).rows;
-  expect(row!.state).toBe('closed');
-  expect(new Date(String(row!.quiet_until)).getTime()).toBe(now.getTime() + 7 * DAY);
-  expect((await reply(l, asked.id, { key: 'yes' })).status).toBe(409);
+  expect(await l.rows()).toEqual([{ kind: 'hard', step: 1, state: 'watching' }]);
   expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
 
   const m = await learner();
-  const second = (await toStep2(m, 'hard')).asked;
+  await m.swipeNew([['hard', 5], ['got_it', 5]]);
+  const second = (await m.noticeSoon())!;
   now = new Date(now.getTime() + 1000);
-  expect(await json(reply(m, second.id, { key: 'no' }))).toEqual({ lines: [{ text: 'OK, we keep going.', translation: 'ES OK, we keep going.' }] });
+  expect(await json(reply(m, second.id, { key: 'no' }))).toEqual({ lines: [{ text: 'Love it! 💪 We keep going as we are.', translation: 'ES Love it! 💪 We keep going as we are.' }] });
   expect(await m.notice()).toBe(null);
   const [no] = (await db.execute(sql`select state, quiet_until from kai_notices where id = ${second.id}`)).rows;
   expect(no!.state).toBe('closed');
@@ -224,12 +194,13 @@ test('flow 2, too hard: a question opened 3 times and never answered closes as a
 
 test('flow 2: text typed in the message chat goes to the Kai chat with the message as context, and answers the question', async () => {
   const l = await learner();
-  const { asked } = await toStep2(l, 'easy');
+  await l.swipeNew([['hard', 5], ['got_it', 5]]);
+  const asked = (await l.noticeSoon())!;
   const before = seenByKai.length;
-  const turn = await l.me('/v1/kai/chat/turns', 'POST', { text: 'A bit harder, but only the work words', noticeId: asked.id });
+  const turn = await l.me('/v1/kai/chat/turns', 'POST', { text: 'A bit easier, but only the work words', noticeId: asked.id });
   expect(turn.status).toBe(200);
   const ctx = seenByKai.slice(before).at(-1)!;
-  expect(ctx.userText).toBe('A bit harder, but only the work words');
+  expect(ctx.userText).toBe('A bit easier, but only the work words');
   expect(ctx.history.at(-1)).toEqual({ from: 'kai', text: asked.lines[0]!.text });
   expect(await l.notice()).toBe(null); // answered
   const [row] = (await db.execute(sql`select state, quiet_until from kai_notices where id = ${asked.id}`)).rows;

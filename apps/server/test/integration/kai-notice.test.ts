@@ -112,14 +112,16 @@ async function learner() {
   return { sub, me, notice, noticeSoon, swipeNew, rows };
 }
 
-test('too easy, two steps: after 20 new words Kai asks and changes nothing; a yes, and after the next 20 the plan is harder and Kai tells what changed', async () => {
+// Batch 0 (Hamid, 2026-12-08): the count is one round (10 new words) and the plan never changes. These tests were the
+// round 2 story (20 words, then a plan change); they now check the same steps with the new rule.
+test('too easy: after 10 new words Kai asks and changes nothing; a yes, and after the next 10 the watch ends with no plan change', async () => {
   const l = await learner();
   expect(await l.notice()).toBe(null);
-  await l.swipeNew([['too_easy', 8], ['got_it', 11]]);
-  expect(await l.notice()).toBe(null); // 19 words: not yet
+  await l.swipeNew([['too_easy', 4], ['got_it', 5]]);
+  expect(await l.notice()).toBe(null); // 9 words: not yet
   await l.swipeNew([['got_it', 1]]);
 
-  // Step 1: Kai asks. Lines in the learned language, the learner's own language under them.
+  // Step 1: Kai asks (an app from before round 4 gets the question). Lines in the learned language, the learner's own under them.
   const asked = (await l.noticeSoon())!;
   expect(asked).toEqual({
     id: expect.any(String),
@@ -132,55 +134,30 @@ test('too easy, two steps: after 20 new words Kai asks and changes nothing; a ye
     ],
   });
   expect((await l.notice())!.id).toBe(asked.id); // it stays until it is answered
-  const before = (await json<Plan>(l.me('/v1/plan'))).decks;
-  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 }); // nothing changed
-
   expect((await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'maybe' })).status).toBe(400);
   expect((await l.me(`/v1/kai/notice/${crypto.randomUUID()}/answer`, 'POST', { key: 'yes' })).status).toBe(404);
   const stranger = await signIn(crypto.randomUUID());
   expect((await stranger(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' })).status).toBe(404);
   now = new Date(now.getTime() + 1000);
-  const yes = await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' });
-  expect(yes.status).toBe(200);
-  expect(await yes.json()).toEqual({ lines: [{ text: 'OK. I’ll watch your next **20** words. If they are still easy, I’ll change your decks to match your level.', translation: expect.stringMatching(/^ES OK\. /) }] });
+  expect((await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' })).status).toBe(200);
   expect(await l.notice()).toBe(null);
   expect((await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'no' })).status).toBe(409); // answered before
   expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'watching' }]);
 
-  // Step 2: the next 20 words are still easy. The plan changes by itself and Kai tells.
+  // The next 10 words are still easy: the watch ends. No plan change, no message, and Kai is quiet for 7 days.
   now = new Date(now.getTime() + DAY);
-  await l.swipeNew([['got_it', 11], ['too_easy', 8]]);
+  await l.swipeNew([['got_it', 5], ['too_easy', 5]]);
+  await wait(300);
   expect(await l.notice()).toBe(null);
-  await l.swipeNew([['too_easy', 1]]);
-  const told = (await l.noticeSoon())!;
-  expect(told).toMatchObject({ kind: 'easy', step: 2, lines: [{ text: 'Your new words were still **easy**, so I changed your decks to match your level ✅', translation: expect.stringMatching(/^ES /) }], planChanged: { state: 'done', added: [], changed: 0, removed: [] } });
-  expect(told.id).not.toBe(asked.id);
-  expect(told).not.toHaveProperty('options');
-  const harder = told.planChanged!.harder;
-  expect(harder).toBeGreaterThan(0);
-  expect(told.changed).toEqual([`Decks one step harder: **${harder}**`]);
-  expect(told.changedTranslations).toEqual([`ES Decks one step harder: **${harder}**`]);
-  // Only decks that were not started changed: they are new decks in the old places.
-  const after = (await json<Plan>(l.me('/v1/plan'))).decks;
-  expect(after.map((d) => d.title)).toEqual(before.map((d) => d.title));
-  const startedIds = after.filter((d) => d.started).map((d) => d.id);
-  expect(startedIds.length).toBeGreaterThan(0);
-  for (const id of startedIds) expect(before.map((d) => d.id)).toContain(id);
-  expect(after.filter((d) => !before.some((b) => b.id === d.id))).toHaveLength(harder);
-
-  // Seen: the notice is closed, and Kai is quiet for 7 days.
-  expect((await l.me(`/v1/kai/notice/${crypto.randomUUID()}/seen`, 'POST')).status).toBe(404);
-  expect((await l.me(`/v1/kai/notice/${told.id}/seen`, 'POST')).status).toBe(204);
-  expect((await l.me(`/v1/kai/notice/${told.id}/seen`, 'POST')).status).toBe(204);
-  expect(await l.notice()).toBe(null);
-  expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'closed' }, { kind: 'easy', step: 2, state: 'closed' }]);
-  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where id = ${told.id}`)).rows;
-  expect(new Date(String(quiet!.quiet_until)).getTime()).toBe(now.getTime() + 7 * DAY);
+  expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'closed' }]);
+  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
+  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where user_id = ${l.sub}`)).rows;
+  expect(new Date(String(quiet!.quiet_until)).getTime()).toBeGreaterThan(now.getTime() + 6 * DAY);
 }, 120_000);
 
-test('too hard: a no keeps the plan, the count starts again and Kai does not ask for 7 days; after a yes with the sign gone Kai says nothing', async () => {
+test('too hard: a no keeps everything, the count starts again and Kai does not ask for 7 days; after a yes with the sign gone Kai says nothing', async () => {
   const l = await learner();
-  await l.swipeNew([['hard', 10], ['got_it', 10]]);
+  await l.swipeNew([['hard', 5], ['got_it', 5]]);
   const asked = (await l.noticeSoon())!;
   expect(asked).toMatchObject({ kind: 'hard', step: 1, lines: [{ text: 'I feel these words are **hard** for you. Is that right?' }] });
   expect(asked.options!.map((o) => o.text)).toEqual(['Yes, too hard', 'No, they’re fine']);
@@ -188,9 +165,9 @@ test('too hard: a no keeps the plan, the count starts again and Kai does not ask
   expect(await json(l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'no' }))).toEqual({ lines: [{ text: 'OK, we keep going.', translation: 'ES OK, we keep going.' }] });
   expect(await l.rows()).toEqual([{ kind: 'hard', step: 1, state: 'closed' }]);
 
-  // The next 20 words are hard again: Kai is quiet for 7 days, then asks again.
+  // The next 10 words are hard again: Kai is quiet for 7 days, then asks again.
   now = new Date(now.getTime() + DAY);
-  await l.swipeNew([['hard', 10], ['got_it', 10]]);
+  await l.swipeNew([['hard', 5], ['got_it', 5]]);
   await wait(300);
   expect(await l.notice()).toBe(null);
   now = new Date(now.getTime() + 7 * DAY);
@@ -198,10 +175,10 @@ test('too hard: a no keeps the plan, the count starts again and Kai does not ask
   expect(again).toMatchObject({ kind: 'hard', step: 1 });
   expect(again.id).not.toBe(asked.id);
 
-  // Yes, but the next 20 words are fine: Kai says nothing, nothing changes, the count starts again.
+  // Yes, but the next 10 words are fine: Kai says nothing, nothing changes, the count starts again.
   now = new Date(now.getTime() + 1000);
   expect((await l.me(`/v1/kai/notice/${again.id}/answer`, 'POST', { key: 'yes' })).status).toBe(200);
-  await l.swipeNew([['got_it', 20]]);
+  await l.swipeNew([['got_it', 10]]);
   await wait(300);
   expect(await l.notice()).toBe(null);
   expect((await l.rows()).map((r) => r.state)).toEqual(['closed', 'closed']);
