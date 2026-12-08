@@ -16,6 +16,10 @@ test('the first two screens need no answers; a screen with answers stays', () =>
   expect(lostAnswers('/onboarding/speaks', true)).toBe(false);
 });
 
+test('the commitment needs no answers: it comes after the first round, often after a reload (found by the web test edges, 2026-12-08)', () => {
+  expect(lostAnswers('/onboarding/commit', false)).toBe(false);
+});
+
 test('an address outside onboarding is never touched', () => {
   expect(lostAnswers('/review', false)).toBe(false);
   expect(lostAnswers('/', false)).toBe(false);

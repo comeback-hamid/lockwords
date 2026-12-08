@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { box, card, drag, finishOnboarding, press, say, see, shown, tap } from './helpers';
+import { box, card, check, drag, finishOnboarding, onTop, press, say, see, shown, skipTo, tap } from './helpers';
 
-// The whole web app, as a new learner, in one go (the phone's `first-run`, `word-card` and `new-words-single-words`
-// flows in a browser): onboarding, Kai's chat, the first deck, a round with the keyboard and the mouse, Use it,
-// the one-time screens, New words, voice, Progress and a deck page.
-// It talks to the local stack with the stand-in AI, so every answer is known.
+// The whole web app, as a new learner, in one go (the phone's `first-run`, `review-round` and `kai-tab-chat` flows in
+// a browser; V2/V3): onboarding, the first round with the keyboard and the mouse, its two quick checks, the Day 1 card,
+// the commitment and the widget card, the next round, the card's Kai button, the Kai tab, Profile and a deck page.
+// It talks to the local stack with the stand-in AI, so every answer is known (the deck's words are "my word 1" to 20).
 
 test('a new learner goes through the whole web app', async ({ page, browserName }) => {
   const problems: string[] = [];
@@ -14,72 +14,96 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
 
   await finishOnboarding(page);
 
-  await test.step('the round: keys, the mouse, Undo', async () => {
-    await see(page, '10 words left');
-    await see(page, 'la cuenta');
+  await test.step('the first round: the keys, Undo, the mouse', async () => {
+    await onTop(page, 'my word 1');
     await see(page, 'TAP TO FLIP');
     await page.keyboard.press('Space');
-    await see(page, 'the bill');
-    await page.keyboard.press('Enter');
-    await see(page, 'TAP TO FLIP');
-    await page.keyboard.press('ArrowRight'); // Easy
-    await see(page, '9 words left');
+    await expect(shown(page.getByTestId('card-back'))).toBeVisible();
+    await page.keyboard.press('ArrowRight'); // Got it
+    await onTop(page, 'my word 2');
     await page.keyboard.press('Backspace'); // Undo
-    await see(page, '10 words left');
-    await see(page, 'la cuenta');
-  });
-
-  await test.step('Use it: Shift+Enter is a new line, Enter sends', async () => {
-    await card(page).click();
-    await tap(page, 'Use it', true);
-    await see(page, 'Write one sentence with');
-    await box(page).click();
-    await page.keyboard.type('Quiero la cuenta,');
-    await page.keyboard.press('Shift+Enter');
-    await expect(box(page)).toHaveValue('Quiero la cuenta,\n');
-    // The arrows move in the text here; they must not answer the card under this screen.
-    await page.keyboard.press('ArrowLeft');
+    await onTop(page, 'my word 1');
     await page.keyboard.press('ArrowRight');
-    await page.keyboard.type('por favor.');
-    await page.keyboard.press('Enter');
-    await see(page, 'Great sentence');
-    await tap(page, 'Next card', true);
-    await see(page, '9 words left');
-    await see(page, 'la propina');
-  });
-
-  await test.step('mouse swipes: left is Hard, right is Easy, up is Know it', async () => {
-    await drag(page, -150, 0);
-    await see(page, '8 words left');
-    await drag(page, 150, 0);
-    await see(page, '7 words left');
-    await drag(page, 0, -200);
-    await see(page, '6 words left');
+    await onTop(page, 'my word 2');
+    await drag(page, 150, 0); // Got it
+    await onTop(page, 'my word 3');
+    await drag(page, -150, 0); // Hard
     await expect(shown(page.getByRole('button', { name: 'Undo' }))).toBeVisible();
+    await press(page, 'Undo');
+    await onTop(page, 'my word 3');
+    await press(page, 'Got it');
   });
 
-  await test.step('the buttons finish the round; the one-time screens', async () => {
-    for (let left = 5; left >= 0; left--) {
-      await shown(page.getByRole('button', { name: 'Easy', exact: true })).click();
-      if (left > 0) await see(page, `${left} ${left === 1 ? 'word' : 'words'} left`);
+  await test.step('the quick checks: a right answer, then a wrong one; each waits for Go on', async () => {
+    await expect(check(page)).toBeVisible();
+    await see(page, 'PICK THE MEANING');
+    await press(page, '≈ my word 2');
+    await see(page, 'TAP TO GO ON');
+    await press(page, 'Go on');
+    await onTop(page, 'my word 4');
+    for (const next of ['my word 5', 'my word 6', 'my word 7']) {
+      await page.keyboard.press('ArrowRight');
+      await onTop(page, next);
     }
-    await see(page, 'Hard words go to your lock screen');
-    await see(page, 'the tip');
-    await press(page, 'Continue');
-    await see(page, 'remind you before your trial ends');
-    await press(page, 'Continue');
-    await see(page, 'Keep your words growing');
+    await page.keyboard.press('ArrowRight');
+    await see(page, 'FILL THE GAP');
+    await press(page, 'not my word 6');
+    await expect(shown(page.getByTestId(/^check-wrong-/))).toBeVisible();
+    await see(page, 'I often say my word 6 at work.');
+    await press(page, 'Go on');
+    await onTop(page, 'my word 8');
+    await press(page, 'Got it');
+    await onTop(page, 'my word 9');
+    await press(page, 'Hard');
+    await onTop(page, 'my word 10');
+    await press(page, 'Got it');
+  });
+
+  await test.step('the Day 1 card, the commitment, the widget card', async () => {
+    await see(page, 'Day 1 done!');
+    await expect(page.getByText(/words? left/).locator('visible=true')).toHaveCount(0);
+    for (const tab of ['Decks', 'Review', 'Kai']) await expect(shown(page.getByRole('tab', { name: tab }))).toBeVisible();
+    await shown(page.getByTestId('round-card')).click();
+    await see(page, 'Keep it going?');
+    await press(page, 'Not now');
+    await see(page, 'Put your hard words on your lock screen');
     await shown(page.getByRole('button', { name: 'Close' })).click();
   });
 
-  await test.step('New words: a single word from Kai, kept in Random Words', async () => {
-    await expect(shown(page.getByRole('tab', { name: 'New words' }))).toBeVisible({ timeout: 40_000 });
+  await test.step('the next round: practice checks, Too easy with the mouse, the card\'s Kai button', async () => {
+    await skipTo(page, 'my word 11');
+    await drag(page, 0, -200); // Too easy
+    await skipTo(page, 'my word 12');
+    await card(page).click();
+    await press(page, 'Make a sentence with Kai');
+    await see(page, /Let.s look at my word 12/, 30_000);
+    await tap(page, 'Make a sentence with “my word 12”');
+    // Shift+Enter is a new line in the box; Enter sends.
+    await box(page).click();
+    await page.keyboard.type('I use my word 12,');
+    await page.keyboard.press('Shift+Enter');
+    await expect(box(page)).toHaveValue('I use my word 12,\n');
+    // The arrows move in the text here; they must not answer the card in the Review tab under this screen.
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('every day.');
+    // While Kai is still answering the box keeps the text, so Enter is tried again.
+    await expect(async () => {
+      await box(page).press('Enter');
+      await expect(box(page)).toHaveValue('', { timeout: 1000 });
+    }).toPass({ timeout: 40_000 });
+    await see(page, 'every day.');
+    await shown(page.getByRole('tab', { name: 'Review' })).click();
+    await onTop(page, 'my word 12');
+  });
+
+  await test.step('the Kai tab: a message to Kai', async () => {
+    await shown(page.getByRole('tab', { name: 'Kai' })).click();
     await expect(box(page)).toBeVisible({ timeout: 40_000 });
+    await see(page, 'I use my word 12, every day.'); // the chat is kept
+    await page.waitForTimeout(3000); // Kai's opening for this visit comes first
     await say(page, 'How do I say umbrella?');
-    await see(page, 'Add to Random Words 1', 40_000);
-    await tap(page, 'Add to Random Words 1');
-    await see(page, 'Added');
-    await expect(shown(page.getByLabel('New words to review'))).toBeVisible();
+    await see(page, 'How do I say umbrella?', 40_000);
   });
 
   // Chromium and Firefox have a stand-in microphone (playwright.config.ts). WebKit under Playwright has none that can
@@ -95,23 +119,25 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
     });
   }
 
-  await test.step('Progress, the future, and a deck page', async () => {
-    await shown(page.getByRole('tab', { name: 'Progress' })).click();
-    await see(page, 'words in your word bank');
-    await see(page, /You have/);
-    await tap(page, 'In 3 months');
-    await see(page, /about/i);
-    await tap(page, 'Today', true);
-    await shown(page.getByRole('button', { name: /^Ordering food/ })).click();
-    await see(page, 'Review this deck');
-    await see(page, 'la cuenta');
+  await test.step('Profile from the Kai tab', async () => {
+    await press(page, 'Profile');
+    await see(page, 'YOUR GARDEN');
+    await expect(shown(page.getByRole('button', { name: /^Words a day/ }))).toBeVisible();
+    await shown(page.getByRole('button', { name: 'Back' })).click();
+  });
+
+  await test.step('the Decks tab and a deck page', async () => {
+    await shown(page.getByRole('tab', { name: 'Decks' })).click();
+    await see(page, 'YOUR PLAN');
+    await press(page, 'Open deck, For you: Words for my interview');
+    await see(page, /^20 WORDS/);
+    await expect(shown(page.getByRole('button', { name: 'my word 1, ≈ my word 1' }))).toBeVisible();
   });
 
   await test.step('a reload keeps the learner', async () => {
     await page.goto('/');
     await expect(shown(page.getByRole('tab', { name: 'Review' }))).toBeVisible({ timeout: 40_000 });
-    await shown(page.getByRole('tab', { name: 'Review' })).click();
-    await see(page, /card due today|cards due today|All cards done/);
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 
   expect(problems, 'no script error on the page').toEqual([]);

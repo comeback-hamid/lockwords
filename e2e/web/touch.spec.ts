@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { box, card, finishOnboarding, see, shown } from './helpers';
+import { box, card, finishOnboarding, onTop, playRound, press, see, shown, skipTo } from './helpers';
 
 // A phone's browser (Chrome on a Pixel, touch screen): the card follows a finger, a text box does not make the
-// browser zoom, and the page can be added to the home screen.
+// browser zoom, and the page can be added to the home screen. V2/V3: Got it · Hard · Too easy, quick checks, the Kai tab.
 // A finger drag of the top card, sent as real touch events.
 async function swipe(page: Page, dx: number, dy: number) {
+  await page.waitForTimeout(500); // the card that just came to the top settles first
   const client = await page.context().newCDPSession(page);
   const b = (await card(page).boundingBox())!;
   const x = b.x + b.width / 2, y = b.y + b.height * 0.3;
@@ -29,26 +30,43 @@ test('a phone browser with a touch screen', async ({ page }) => {
 
   await finishOnboarding(page);
 
-  await test.step('a finger swipes the card: left is Hard, right is Easy, up is Know it', async () => {
-    await see(page, '10 words left');
-    await swipe(page, -150, 0);
-    await see(page, '9 words left');
+  await test.step('a finger swipes the card: right is Got it, left is Hard', async () => {
+    await onTop(page, 'my word 1');
     await swipe(page, 150, 0);
-    await see(page, '8 words left');
-    await swipe(page, 0, -200);
-    await see(page, '7 words left');
+    await onTop(page, 'my word 2');
+    await swipe(page, -150, 0);
+    await onTop(page, 'my word 3');
   });
 
   await test.step('a small move is not a swipe: the card comes back', async () => {
     await swipe(page, 30, 0);
     await page.waitForTimeout(600);
-    await see(page, '7 words left');
+    await onTop(page, 'my word 3');
   });
 
-  await test.step('a tap flips; the Use it text box is 16 px, so the browser does not zoom', async () => {
+  await test.step('a finger on the quick check: a tap answers it', async () => {
+    await swipe(page, 150, 0);
+    await see(page, 'PICK THE MEANING');
+    await shown(page.getByRole('button', { name: '≈ my word 2', exact: true })).tap();
+    await shown(page.getByRole('button', { name: 'Go on', exact: true })).tap();
+    await onTop(page, 'my word 4');
+  });
+
+  await test.step('the next round: up is Too easy; a tap flips', async () => {
+    await playRound(page, 'Got it');
+    await shown(page.getByTestId('round-card')).tap();
+    await press(page, 'Not now');
+    await shown(page.getByRole('button', { name: 'Close' })).tap();
+    await skipTo(page, 'my word 11');
+    await swipe(page, 0, -200); // Too easy
+    await skipTo(page, 'my word 12');
     await card(page).tap();
-    await shown(page.getByText('Use it', { exact: true })).tap();
-    await see(page, 'Write one sentence with');
+    await expect(shown(page.getByTestId('card-back'))).toBeVisible();
+  });
+
+  await test.step('the Kai tab: the text box is 16 px, so the browser does not zoom', async () => {
+    await shown(page.getByRole('tab', { name: 'Kai' })).tap();
+    await expect(box(page)).toBeVisible({ timeout: 40_000 });
     expect(await box(page).evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
   });
 });

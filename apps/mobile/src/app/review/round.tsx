@@ -1,6 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ import { useBlockBack } from '@/platform/back';
 import { CONFETTI_MS, Confetti, ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
+import { NoRound } from '@/platform/no-round';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, preloadPictures, type CardRole } from '@/review/flashcard';
 import { roundFrame } from '@/review/frame';
@@ -373,6 +374,10 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     .map((it) => (it.card as ReviewCard & { imageUrl?: string | null }).imageUrl)
     .join(' ');
   useEffect(() => preloadPictures(ahead.split(' ')), [ahead]);
+
+  // A browser reloaded the full-screen round (the first one): its items lived in memory and are gone. Review starts
+  // the round again; an empty screen with no way on would look broken (found by the web test `edges`, 2026-12-08).
+  if (!inTab && Platform.OS === 'web' && items.length === 0 && !end) return <NoRound />;
 
   return (
     <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
