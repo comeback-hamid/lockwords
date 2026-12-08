@@ -130,3 +130,35 @@ test('a deck of more than 15 words is written in two halves at the same time, an
   await claudeContentMaker('c', fetchFn, 'o').content(learner, { title: 'Shop', situation: null }, words.slice(0, 15));
   expect(seen).toHaveLength(1);
 });
+
+// Hamid, 2026-12-08: the strongest models make every piece of content. No Sonnet or Haiku for words, translations,
+// examples, meanings, deck titles, the deck plan, Kai's script or the word test.
+test('content is made with the strongest models only: Claude Fable when there is no OpenAI key, never Sonnet or Haiku', async () => {
+  const { claudeDeckMaker, claudeDeckPlanner } = await import('../../src/llm/claude.js');
+  const { claudeWordPackMaker } = await import('../../src/llm/word-pack.js');
+  const models: string[] = [];
+  const fetchFn = (async (_url: unknown, init?: { body?: unknown }) => {
+    models.push((JSON.parse(String(init?.body)) as { model: string }).model);
+    return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{}' }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const deck = { topic: 'travel', learningLanguage: 'de', nativeLanguage: 'fa', cefr: 'A2', level: 'beginner', knownWords: null, goal: 'travel', goalOther: null, interests: [], wordCount: 10 } as Parameters<ReturnType<typeof claudeDeckMaker>['cards']>[0];
+  await claudeDeckMaker('k', fetchFn).cards(deck).catch(() => null);
+  await claudeDeckMaker('k', fetchFn).propose(deck).catch(() => null);
+  await claudeDeckPlanner('k', fetchFn).plan({ learningLanguage: 'de', nativeLanguage: 'fa', level: 'beginner', knownWords: null, goal: 'travel', goalOther: null, interests: [], have: [] } as never).catch(() => null);
+  await claudeWordPackMaker('k', fetchFn).make('Swahili');
+  expect(models).toEqual(['claude-fable-5-2', 'claude-fable-5-2', 'claude-fable-5-2', 'claude-fable-5-2']);
+});
+
+test('the word test: gpt-6.2-astra writes it with an OpenAI key, Claude Fable is the backup', async () => {
+  const { claudeWordPackMaker } = await import('../../src/llm/word-pack.js');
+  const words = (p: string) => Array.from({ length: 20 }, (_, i) => `${p}${i}`);
+  const answer = { known: true, A: words('a'), B: words('b'), C: words('c') };
+  const seen: string[] = [];
+  const fetchFn = (async (url: unknown, init?: { body?: unknown }) => {
+    seen.push((JSON.parse(String(init?.body)) as { model: string }).model);
+    if (String(url).includes('openai')) return new Response(JSON.stringify({ status: 'completed', output_text: JSON.stringify(answer) }), { status: 200 });
+    return new Response('', { status: 500 });
+  }) as unknown as typeof fetch;
+  expect(await claudeWordPackMaker('k', fetchFn, 'o').make('Swahili')).toEqual({ A: answer.A, B: answer.B, C: answer.C });
+  expect(seen).toEqual([WRITER_MODEL]);
+});

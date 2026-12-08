@@ -157,7 +157,7 @@ test('the real changer: one strong call, then the words in smaller calls; a word
   };
   const raw = await claudePlanChanger('key', fake).change(input);
   expect(sent[0]!.model).toBe('claude-fable-5-2');
-  expect(sent.slice(1).map((s) => s.model)).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5']);
+  expect(sent.slice(1).map((s) => s.model)).toEqual(['claude-fable-5-2', 'claude-fable-5-2', 'claude-fable-5-2']); // Hamid, 2026-12-08: no Sonnet for content
   expect(sent[1]!.prompt + sent[2]!.prompt + sent[3]!.prompt).toContain('Swap easy words for harder ones.');
   const r = applyChange({ decks: many, from: 'b1', taken: [] }, raw);
   // Deck 3 is removed, so it is not edited; decks 1, 2, 4, 5, 6, 7 are one group (6 per call); deck 8 was alone in the failed call.

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
-import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
+import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { bandRule, CONTENT_RULES, mixText, sparesRule } from '../plan/content-rules.js';
@@ -116,7 +116,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
         groups.map(async (group) => {
           const { decks } = WordsSchema.parse(
             await askJson({
-              apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: TAILOR_SYSTEM, schema: WORDS_SCHEMA, maxTokens: 16000, timeoutMs: 150_000,
+              apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: WORDS_SCHEMA, maxTokens: 16000, timeoutMs: 150_000,
               prompt: `${who}\n\nTheir plan has these decks (all of them, so you know what the other decks teach):\n${outline.decks.map((d, i) => `${i + 1}. ${d.title}`).join('\n')}\n\nWrite the words of these ${group.length} decks only, in this order:\n${group.map((d) => `- ${d.title} (${d.situation ?? ''})`).join('\n')}\n${deckRules(from, language)} Leave "title" and "situation" out: send "items" and "spares" for each deck. Do not use a word that clearly belongs to another deck of the plan.`,
             }),
           );

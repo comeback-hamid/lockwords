@@ -68,8 +68,9 @@ const { watch } = monitoring;
 const SONNET = 'claude-sonnet-5-5';
 const HAIKU = 'claude-haiku-5-5';
 const STRONG = 'claude-fable-5-2';
-// Word content (plans, decks, cards, checks): gpt-6.2-astra with an OpenAI key, the Claude model as backup (docs/content-recipe.md).
-const WRITER = env.OPENAI_API_KEY ? WRITER_MODEL : SONNET;
+// Word content (plans, decks, cards, checks, word tests): gpt-6.2-astra with an OpenAI key, Claude Fable as backup
+// (docs/content-recipe.md; Hamid, 2026-12-08: the strongest models only, never Sonnet or Haiku for content).
+const WRITER = env.OPENAI_API_KEY ? WRITER_MODEL : STRONG;
 const { db } = createDb(env.DATABASE_URL);
 const profiles = createProfilesStore(db);
 const decks = createDecksStore(db);
@@ -136,7 +137,7 @@ const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, 
 
 // Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
 const kaiScripts = createKaiScriptStore(db);
-const scriptTranslator = env.ANTHROPIC_API_KEY ? watch('translate_script', SONNET, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator;
+const scriptTranslator = env.ANTHROPIC_API_KEY ? watch('translate_script', STRONG, claudeScriptTranslator(env.ANTHROPIC_API_KEY)) : fixtureScriptTranslator;
 
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
@@ -170,7 +171,7 @@ const app = createApp({
   progress: createProgressStore(db),
   plans: createPlanStore(db),
   widget: createWidgetStore(db),
-  deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', SONNET, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
+  deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', STRONG, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
   kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
@@ -188,7 +189,7 @@ const app = createApp({
   kaiChat: env.ANTHROPIC_API_KEY ? watch('kai_chat', SONNET, claudeKaiChat(env.ANTHROPIC_API_KEY), { nullIsFailure: true }) : fixtureKaiChat,
   wordTests: createWordTestStore(db),
   // No key = a typed language gets no word test (the listed 13 always have one).
-  wordPackMaker: env.ANTHROPIC_API_KEY ? watch('word_pack', HAIKU, claudeWordPackMaker(env.ANTHROPIC_API_KEY)) : fixtureWordPackMaker,
+  wordPackMaker: env.ANTHROPIC_API_KEY ? watch('word_pack', WRITER, claudeWordPackMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureWordPackMaker,
   kaiReplier: env.ANTHROPIC_API_KEY ? watch('kai_reply', HAIKU, claudeKaiReplier(env.ANTHROPIC_API_KEY)) : fixtureKaiReplier,
   onboardingKai: env.ANTHROPIC_API_KEY ? watch('onboarding_kai', STRONG, claudeOnboardingKai(env.ANTHROPIC_API_KEY)) : fixtureOnboardingKai,
 });

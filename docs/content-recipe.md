@@ -74,6 +74,7 @@ The eval's rules ask for the opposite at A0–A2: short, very common words and s
 ## What changing the app would mean (needs Hamid's yes)
 - **Step 1, small and cheap:** use the rules and the mix table above in the app's deck and plan prompts. Keep the models.
 - **Step 2:** write cards with `gpt-6.2-astra` (the server already has an OpenAI key for pictures and voice) and keep a
-  Claude model as the fallback when OpenAI fails. Judge with Claude Fable.
+  Claude model as the fallback when OpenAI fails. Judge with Claude Fable. **Done; since 2026-12-08 the fallback is
+  Claude Fable, never Sonnet (Hamid: the strongest models only).**
 - **Option for a Claude-only app:** Claude Fable with recipe B. About 4× the cost per deck of astra · A, and about twice as slow.
 - Before a switch: a small round 2 on the app's real prompts (the 9 V2 templates) to confirm the gain there.

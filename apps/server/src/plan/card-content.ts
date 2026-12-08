@@ -4,7 +4,7 @@ import { bandForProfile, bandText } from '../decks/band.js';
 import { DECK_SYSTEM_PROMPT, goodMeaning, languageName, wantsMeaning } from '../llm/make-deck.js';
 import { learnerLines } from '../llm/tailor-plan.js';
 import type { Learner } from './learner.js';
-import { askJson, FAST_MODEL, list, obj, str, type Fetch } from './model.js';
+import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from './model.js';
 import { journey, levelCode } from './template.js';
 
 // The ONE place that makes a card's content for a word of the plan: translation, example, its translation, a meaning
@@ -61,7 +61,7 @@ export function claudeContentMaker(apiKey: string, fetchFn: Fetch = fetch, opena
   return {
     async content(learner, deck, words) {
       const one = async (part: PlanWord[]) => {
-        const raw = await askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: DECK_SYSTEM_PROMPT, prompt: contentPrompt(learner, deck, part), schema: CONTENT_SCHEMA(meaningFor(learner)), maxTokens: 16000, timeoutMs: 90_000 });
+        const raw = await askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: DECK_SYSTEM_PROMPT, prompt: contentPrompt(learner, deck, part), schema: CONTENT_SCHEMA(meaningFor(learner)), maxTokens: 16000, timeoutMs: 90_000 });
         return Answer.parse(raw).cards as RawContent[];
       };
       // A big deck is written in two halves at the same time: one answer of 25 cards took about 50 s (2026-12-07).
