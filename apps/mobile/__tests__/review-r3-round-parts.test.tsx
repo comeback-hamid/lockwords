@@ -6,7 +6,6 @@ import { useReducedMotion } from 'react-native-reanimated';
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
-import { setRightAnswerMs } from '@/review/check-timing';
 import { makePieces } from '@/review/confetti';
 import { FitText, nextStep } from '@/review/fit-text';
 import { setRound } from '@/review/round-store';
@@ -36,15 +35,12 @@ const hidden = { includeHiddenElements: true };
 const fontSize = (el: { props: Record<string, unknown> }) => StyleSheet.flatten(el.props.style as never).fontSize as number;
 const lines = (n: number, height = 24) => ({ nativeEvent: { lines: Array.from({ length: n }, () => ({ height, width: 100, x: 0, y: 0, ascender: 0, descender: 0, capHeight: 0, xHeight: 0, text: 'x' })) } });
 
-let usualRightMs = 0;
 beforeEach(() => {
   jest.clearAllMocks();
   resetSaves();
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false } as never);
   mockApi.answerCheck.mockResolvedValue({ correct: true, stage: 2 });
-  usualRightMs = setRightAnswerMs(60_000); // the marks stay while the test looks
 });
-afterEach(() => setRightAnswerMs(usualRightMs));
 
 describe('D (round 4): only the bar shows how far the round is; it counts every item', () => {
   test('words, quick checks and practice checks each count as one; one item on screen = one fewer', async () => {

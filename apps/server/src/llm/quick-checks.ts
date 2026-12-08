@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
+import { scriptRule } from '../plan/content-rules.js';
 import { languageName } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
@@ -56,10 +57,10 @@ ${words.map((w, i) => `${i + 1}. ${w.word}`).join('\n')}
 
 For each item, in the same order:
 - word: the item exactly as given.
-- gap_sentence: one short, natural sentence in ${language} (at most 14 words, simple for their level) where the item is replaced by ${GAP} (six underscores, exactly once). The sentence must make the item the only good answer.
+- gap_sentence: one short, natural sentence in ${language} (at most 14 words, a bit below their level: every other word is easier than the item) where the item is replaced by ${GAP} (six underscores, exactly once). The sentence must make the item the only good answer.
 - gap_answer: the form of the item that fits the gap (for a verb the right tense; else the item itself).
 - gap_wrong: one wrong option in ${language}, the same kind of word and the same form, that does NOT fit this sentence. Not a synonym of the item.
-- meaning_wrong: exactly 2 wrong meanings for a "pick the meaning" question, written as ${optionsIn === 'target' ? `short meanings in ${language} (simple definitions, at most 12 words, not translations)` : `short translations in ${native} (1 to 4 words), like a dictionary gives`}. They are meanings of other words: near enough to make the learner think, never a second correct meaning of the item.`;
+- meaning_wrong: exactly 2 wrong meanings for a "pick the meaning" question, written as ${optionsIn === 'target' ? `short meanings in ${language} (simple definitions, at most 12 words, not translations)` : `short translations in ${native} (1 to 4 words), like a dictionary gives`}. They are meanings of other words: near enough to make the learner think, never a second correct meaning of the item.${scriptRule(l.learningLanguage) ? `\n${scriptRule(l.learningLanguage)}` : ''}`;
 }
 
 const CHECKS_SCHEMA = obj({ checks: list(obj({ word: str, gap_sentence: str, gap_answer: str, gap_wrong: str, meaning_wrong: list(str) })) });

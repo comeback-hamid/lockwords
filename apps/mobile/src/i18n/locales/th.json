@@ -342,7 +342,6 @@
   "review.check.meaningQuestion": "คำนี้แปลว่าอะไร?",
   "review.check.skipHint": "ปัดทางไหนก็ได้เพื่อข้าม",
   "review.check.skip": "ข้าม",
-  "review.check.nextSoon": "การ์ดถัดไปจะมาในอีกสักครู่",
   "review.check.tapOn": "แตะเพื่อไปต่อ",
   "review.check.goOn": "ไปต่อ",
   "review.tutorial.step": "ขั้นที่ {n} จาก {total}",

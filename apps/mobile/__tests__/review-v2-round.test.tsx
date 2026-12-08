@@ -4,7 +4,6 @@ import { itemsLeft } from "../test-utils/round";
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
-import { setRightAnswerMs } from '@/review/check-timing';
 import { getRound, setRound } from '@/review/round-store';
 import { resetReviewRules } from '@/review/rules';
 import { resetSaves } from '@/review/saver';
@@ -28,15 +27,6 @@ const meaning: QuickCheck = { id: 'q2', cardId: 'c8', type: 'meaning', prompt: '
 const asCheck = (check: QuickCheck, word = 'follow up'): RoundItem => ({ kind: 'check', check, card: card(9, word) });
 const saved = (over: object = {}) => ({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false, ...over });
 const hidden = { includeHiddenElements: true };
-// A right answer goes on by itself after a short time. A test that reads the answer's marks first holds that timer
-// back, so a slow machine cannot make the check leave before the test has looked (found on a busy Mac, 2026-12-03).
-const HOLD_MS = 60_000;
-let usualRightMs = 0;
-const holdRightAnswer = () => void (usualRightMs = setRightAnswerMs(HOLD_MS));
-afterEach(() => {
-  if (usualRightMs) setRightAnswerMs(usualRightMs);
-  usualRightMs = 0;
-});
 const next = (text: string) => waitFor(() => expect(screen.getByText(text)).toBeOnTheScreen(), { timeout: 3000 });
 
 beforeEach(() => {
@@ -133,24 +123,27 @@ describe('quick checks', () => {
   });
 
   test('a right answer: marked right and sent to the server', async () => {
-    holdRightAnswer();
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
     expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
     expect(screen.queryByTestId('check-wrong-1')).toBeNull();
-    expect(screen.getByText('NEXT CARD IN A MOMENT')).toBeOnTheScreen();
+    expect(screen.getByText('TAP TO GO ON')).toBeOnTheScreen(); // V3 batch 0: a right answer waits too
     expect(screen.getByText('I will follow up with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // no Undo while the answer still shows
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0));
     expect(mockApi.swipeCard).not.toHaveBeenCalled();
   });
 
-  test('after a right answer the next item comes by itself', async () => {
+  // V3 batch 0 (Hamid, 2026-12-08; it was "the next item comes by itself"): a right answer waits for the learner.
+  test('after a right answer the check stays until the learner goes on', async () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
+    expect(getRound().index).toBe(0); // still on the check
+    await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));
     await next('the bill');
     expect(itemsLeft()).toBe(1);
     expect(mockApi.swipeCard).not.toHaveBeenCalled();
@@ -235,6 +228,7 @@ describe('quick checks', () => {
     mockApi.undoSwipe.mockResolvedValue(undefined as never);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Go on' })); // V3 batch 0: a right answer waits
     await next('the bill');
     expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0);
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
@@ -246,6 +240,7 @@ describe('quick checks', () => {
     mockApi.undoSwipe.mockResolvedValue(undefined as never);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Go on' })); // V3 batch 0: a right answer waits
     await next('the bill');
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     await next('FILL THE GAP');
@@ -271,6 +266,7 @@ describe('quick checks', () => {
     setRound([asCheck(gap)]);
     await render(<RoundScreen inTab onDone={onDone} />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Go on' })); // V3 batch 0: a right answer waits
     await waitFor(() => expect(onDone).toHaveBeenCalled(), { timeout: 3000 });
   });
 });

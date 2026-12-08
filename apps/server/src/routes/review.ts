@@ -224,8 +224,9 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
       // A swipe on a new word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
       if (card.stage === 0) void deps.kaiNotices?.check(userId).catch(() => {});
-      // Round 3 (part G): a word swiped Got it gets one practice check later in this round.
-      const later = direction === 'got_it' && store.practiceLater ? await store.practiceLater(userId, day, id).catch(() => null) : null;
+      // Round 3 (part G): a word swiped Got it gets one practice check later in this round. V3 batch 0 (Hamid,
+      // 2026-12-08): a word swiped Hard too, so it is practiced in this round and again in the next one.
+      const later = (direction === 'got_it' || direction === 'hard') && store.practiceLater ? await store.practiceLater(userId, day, id).catch(() => null) : null;
       const practiceLater = later ? { kind: 'check' as const, check: checkOut(later.check, later.card), card: cardOut(c, later.card), practice: true as const } : undefined;
       return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}), ...(practiceLater ? { practiceLater } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })

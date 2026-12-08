@@ -61,7 +61,7 @@ export const checkOut = (check: Check, card: { word: string }) => ({ id: check.i
 type Items = Item<ReviewCard & { stage: number; hard?: boolean; lastKind?: string | null }>[];
 const todaysItems = (d: DayRound): Items => {
   const checked = new Set(d.checked);
-  return d.first ? [...withChecks(d.due, d.checks, checked), ...firstRound(d.first, d.fresh, d.checks, checked)] : withChecks([...d.due, ...d.fresh], d.checks, checked);
+  return d.first ? [...withChecks(d.due, d.checks, checked, d.gapFrom), ...firstRound(d.first, d.fresh, d.checks, checked)] : withChecks([...d.due, ...d.fresh], d.checks, checked, d.gapFrom);
 };
 // Round 3: the practice checks that wait in the open round, in a fixed order: the words of today in the order they
 // came (a word swiped Got it), then the words seen before in fill order (Hard first). `skip`: checks that are in the
@@ -116,7 +116,7 @@ export function canContinue(d: DayRound, items: Items): boolean {
   // Round 4: after the daily cap no new word comes, and a practice round may be all words seen before.
   const capped = capLeftAfter(d, items) <= 0;
   const words = [...d.reviewed, ...items.filter((i) => i.kind === 'card' && !d.reviewed.some((r) => r.id === i.card.id)).map((i) => i.card as RoundCard), ...(capped ? d.seen : [])];
-  return continueHas({ waiting: capped ? 0 : d.pool.filter((card) => !inRound.has(card.id)).length, words, checks: d.checks, practiced });
+  return continueHas({ waiting: capped ? 0 : d.pool.filter((card) => !inRound.has(card.id)).length, words, checks: d.checks, practiced, from: d.gapFrom });
 }
 // Round 4 (docs/v2/round-4.md A1): new words that may still start today once `items` are done (its new words count as started).
 const capLeftAfter = (d: DayRound, items: Items) => (d.cap ?? Infinity) - (d.newToday ?? 0) - items.filter((i) => i.kind === 'card' && i.card.stage === 0).length;
@@ -146,12 +146,12 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       const fresh = sparesFirst(d.pool, new Set(d.spareIds), Math.min(NEXT_NEW, capLeft));
       // Round 5 (part D): the words of the round before come back first (Hard first), then the new words, then (round
       // 3) the fill of practice of words seen before up to 10, at most 15 in all.
-      const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced);
+      const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced, d.gapFrom);
       const base = back.first.length + fresh.length + back.extra.length;
       const taken = new Set([...back.first.map((i) => i.card.id), ...fresh.map((f) => f.id)]);
       // Nothing comes back and no new word: practice of today's words goes on while one has a check type left.
-      const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1).length > 0;
-      const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base) : [];
+      const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1, d.gapFrom).length > 0;
+      const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
       items = comeBackRound(back.first, fresh, back.extra, fill);
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
@@ -178,7 +178,7 @@ async function fillToday(store: CardsStore, userId: string, today: ReviewDay, d:
   if (own.length === 0) return false; // nothing starts: no round to fill
   const waiting = waitingItems(d);
   const skip = new Set([...own, ...waiting].map((i) => i.card.id));
-  const fill = fillOf(d.seen, d.checks, d.practiced, skip, MIN_ITEMS - own.length - waiting.length);
+  const fill = fillOf(d.seen, d.checks, d.practiced, skip, MIN_ITEMS - own.length - waiting.length, d.gapFrom);
   return store.fill(userId, today.day, fill.map((f) => ({ cardId: f.card.id, type: f.check.type })));
 }
 
