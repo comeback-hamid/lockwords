@@ -71,7 +71,6 @@ afterAll(() => pool.end());
 type Line = { text: string; translation?: string };
 type Notice = { id: string; kind: string; step: number; lines: Line[]; options?: { key: string; text: string; translation?: string }[]; changed?: string[]; changedTranslations?: string[]; planChanged?: { state: string; added: string[]; harder: number; changed: number; removed: string[] } };
 type Round = { items: { kind: string; card: { id: string; stage: number } }[] };
-type Plan = { decks: { id: string; title: string; started: boolean; kind: string }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [], wordsPerDay: 15 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
