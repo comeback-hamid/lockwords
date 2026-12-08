@@ -39,7 +39,7 @@ function save<T>(send: () => Promise<T>): Promise<Saved<T>> {
 
 export const saveSwipe = (cardId: string, direction: Direction): Promise<Saved<SwipeResult>> => save(() => api.swipeCard(cardId, direction));
 // `choice` null = the check was skipped.
-export const saveCheck = (checkId: string, choice: number | null): Promise<Saved<CheckResult>> => save(() => api.answerCheck(checkId, choice));
+export const saveCheck = (checkId: string, choice: number | null, text?: string): Promise<Saved<CheckResult>> => save(() => (text === undefined ? api.answerCheck(checkId, choice) : api.answerCheck(checkId, choice, text)));
 
 // Resolves when every swipe and answer made so far is saved (or given up on).
 export const savesDone = (): Promise<unknown> => queue;

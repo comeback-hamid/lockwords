@@ -25,6 +25,7 @@ import { startKaiWord } from '@/kai-tab/start';
 import { RoundTop, UndoButton } from '@/review/round-top';
 import { sayWord } from '@/review/speak';
 import { useWordSound, wordSoundOn } from '@/review/word-sound';
+import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { commitAsked } from '@/onboarding/commitment';
 import { DayOneCard } from '@/review/day-one-card';
@@ -84,6 +85,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [era, setEra] = useState(0);
   // The answer on the quick check that is on screen (by item, so the next check starts clean).
   const [picked, setPicked] = useState<{ id: string; choice: number } | null>(null);
+  // Make a sentence (V3 batch 3): the sentence sent for the check on screen and Kai's verdict.
+  const [sentence, setSentence] = useState<{ id: string; state: NonNullable<SentenceState> } | null>(null);
   // The tutorial's step (0 = no tutorial). `practiceGone`: the practice card flew off in step 4 and waits for Undo.
   const asked = useTutorialRoute();
   // The tutorial is taught on a word card, in the full-screen round only.
@@ -264,10 +267,10 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   );
   // The server hears the answer (or the skip) in the background, in order with the swipes.
   const sendCheck = useCallback(
-    (it: CheckItem, choice: number | null) => {
+    (it: CheckItem, choice: number | null, text?: string) => {
       setFailed(false);
       setPending((n) => n + 1);
-      void saveCheck(it.check.id, choice).then((result) => {
+      void saveCheck(it.check.id, choice, text).then((result) => {
         if (!live.current) return;
         setPending((n) => n - 1);
         if (!result) notSaved(it);
@@ -275,12 +278,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     },
     [notSaved],
   );
-  const pick = (it: CheckItem, choice: number) => {
-    if (picked?.id === it.check.id) return;
+  // The answer is on the card: marks, sound and the round card's count.
+  const answered = (it: CheckItem, choice: number) => {
     setPicked({ id: it.check.id, choice });
     record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
-    sendCheck(it, choice);
     if (choice === it.check.answer) {
       tap('success');
       play('right');
@@ -289,6 +291,34 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       burstTimer.current = setTimeout(() => live.current && setBurst(0), CONFETTI_MS + 100);
     } else tap('warning'); // a wrong answer: a soft warning, no sound
     // V3 batch 0 (Hamid, 2026-12-08): right or wrong, the check stays until the learner swipes (or taps) to go on.
+  };
+  const pick = (it: CheckItem, choice: number, text?: string) => {
+    if (picked?.id === it.check.id) return;
+    answered(it, choice);
+    sendCheck(it, choice, text);
+  };
+  // Make a sentence: Kai's verdict needs the server's answer before the card can show it. A failed call keeps the
+  // sentence, so the learner can send it again; nothing changed on the server.
+  const askSentence = (it: CheckItem, text: string) => {
+    const id = it.check.id;
+    if (picked?.id === id || (sentence?.id === id && sentence.state.state === 'waiting')) return;
+    setSentence({ id, state: { state: 'waiting', text } });
+    setFailed(false);
+    setPending((n) => n + 1);
+    void saveCheck(id, 0, text).then((result) => {
+      if (!live.current) return;
+      setPending((n) => n - 1);
+      const round = getRound();
+      const current = round.items[round.index];
+      if (!current || itemId(current) !== itemId(it)) return; // skipped while Kai was reading it
+      if (!result) {
+        setSentence({ id, state: { state: 'failed', text } });
+        return;
+      }
+      const feedback = result === 'saved' ? null : (result.feedback ?? null);
+      setSentence({ id, state: { state: 'done', text, feedback } });
+      answered(it, !feedback || feedback.good ? it.check.answer : it.check.answer + 1);
+    });
   };
   // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
   // swiped in this round, as in the first round, where the checks are extra items, or the check is practice).
@@ -325,6 +355,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       if (!live.current) return;
       undone(before);
       setPicked(null); // a check that comes back has no answer
+      setSentence(null);
       startOver();
     } catch {
       // Nothing to take back (or no connection): the round stays as it is.
@@ -404,6 +435,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         onDeck={(id) => router.push(`/deck/${id}`)}
         sound={sound}
         onSound={setSound}
+        bare={atEnd}
       />
 
       <View style={styles.deck}>
@@ -444,7 +476,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               picked={s.picked}
               sentOff={s.sentOff}
               lead={lead}
-              onPick={(choice) => pick(s.item as CheckItem, choice)}
+              sentence={sentence?.id === s.item.check.id ? sentence.state : null}
+              onPick={(choice, text) => pick(s.item as CheckItem, choice, text)}
+              onSentence={(text) => askSentence(s.item as CheckItem, text)}
               onSkip={() => skip(s.item as CheckItem, false)}
               onGoOn={() => void checkLeaves(s.item, s.picked, 'got_it')}
             />
@@ -463,16 +497,21 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* Under the card: the three answers of a word card, or the one line of a quick check. Nothing while the
           round card shows, and nothing in the tutorial (its panel is there). */}
-      <View style={[styles.actions, card?.lookOnly && styles.actionsNext, check && styles.actionsCheck]}>
-        {step || !item ? null : check ? (
+      <View style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
+        {atEnd && end?.kind === 'more' && !end.dayOne ? (
+          // Under the round card (Figma RC): quiet text, and also its button (a screen reader cannot swipe a card).
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.roundCard.goOn')} onPress={() => onGoOn?.()} style={styles.checkLine}>
+            <Text style={[type.caption, styles.muted]}>{t(end.practiceLine ? 'review.roundCard.swipeMore' : 'review.roundCard.swipe')}</Text>
+          </Pressable>
+        ) : step || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
-              <Text style={[type.label, styles.muted]}>{t('review.check.skipHint')}</Text>
+              <Text style={[type.caption, styles.muted]}>{t('review.check.skipHint')}</Text>
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.goOn')} onPress={() => void checkLeaves(item, picked.choice, 'got_it')} style={styles.checkLine}>
-              <Text style={[type.label, styles.muted]}>{t('review.check.tapOn')}</Text>
+              <Text style={[type.caption, styles.muted]}>{t('review.check.tapOn')}</Text>
             </Pressable>
           )
         ) : card?.lookOnly ? (

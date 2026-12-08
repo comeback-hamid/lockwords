@@ -19,10 +19,12 @@ export const QuickCheckSchema = z
   .object({
     id: z.string(),
     cardId: z.string(),
-    type: z.enum(['gap', 'meaning']),
-    prompt: z.string(), // gap: the sentence with ______; meaning: the word
+    // spell, sentence (V3 batch 3): only for an app that sends `X-Practice: 3`. They have no options; the answer is the
+    // learner's text (`POST /v1/checks/{id}/answer` with `text`).
+    type: z.enum(['gap', 'meaning', 'spell', 'sentence']),
+    prompt: z.string(), // gap: the sentence with ______; meaning, spell, sentence: the word (spell: heard, never shown)
     word: z.string().optional(), // meaning only. A gap check never shows the word.
-    options: z.array(z.string()), // gap: 2, meaning: 3
+    options: z.array(z.string()), // gap: 2, meaning: 3, spell and sentence: none
     answer: z.number().int(), // the place of the right option
     optionsIn: z.enum(['native', 'target']),
   })
@@ -134,7 +136,15 @@ export function homeOut(d: DayRound) {
 
 // "Continue": the next round. The kept one while it is not finished, else a new one: practice of the round before
 // (Hard first) mixed with 5 new words (a spare word first). Before today's own round is done: that round, as it is.
+// V3 batch 3: an app that shows Spell it and Make a sentence says so on every round it asks for (`X-Practice: 3`).
+// From then on the learner's checks follow their level's ladder (round.ts practiceLadder). Kept for good.
+export const PRACTICE_HEADER = 'X-Practice';
+const notePractice = async (c: Context, store: CardsStore, userId: string) => {
+  if (c.req.header(PRACTICE_HEADER) === '3') await store.practiceV3?.(userId);
+};
+
 export async function nextOut(c: Context, store: CardsStore, userId: string, now: Date, today: ReviewDay) {
+  await notePractice(c, store, userId);
   if (!store.day || !store.startNext) return roundOut(c, store, userId, now, today);
   for (let attempt = 0; attempt < 3; attempt++) {
     const d = await store.day(userId, now, today);
@@ -183,6 +193,7 @@ async function fillToday(store: CardsStore, userId: string, today: ReviewDay, d:
 }
 
 export async function roundOut(c: Context, store: CardsStore, userId: string, now: Date, today: ReviewDay, opts: { deckId?: string; first?: string } = {}) {
+  await notePractice(c, store, userId);
   let items: Items;
   let canLearnMore = false;
   let more = false;

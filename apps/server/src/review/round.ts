@@ -30,7 +30,9 @@ export function pickNew<T>(decks: { ready: boolean; plan: boolean; cards: T[] }[
   return { cards, more };
 }
 
-export type Check = { id: string; cardId: string; type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
+// V3 batch 3: 'spell' (hear it, spell it) and 'sentence' (make a sentence) have no options; the learner's text is judged.
+export type CheckType = 'gap' | 'meaning' | 'spell' | 'sentence';
+export type Check = { id: string; cardId: string; type: CheckType; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
 // practice: a check of a next round ("Continue"); on a card (round 5, part D), a word card shown again: it never moves the word up.
 export type Item<C> = { kind: 'card'; card: C; practice?: true } | { kind: 'check'; card: C; check: Check; practice?: true };
 type RoundCard = { id: string; stage: number; lastKind?: string | null };
@@ -40,9 +42,30 @@ type RoundCard = { id: string; stage: number; lastKind?: string | null };
 // A0 and A1 from 4 (pick the meaning is simpler), A2 from 3 (the rule before), B1 and up from 2. With no level: 3.
 export const GAP_FROM = 3;
 export const gapFrom = (level: LevelCode): number => (level === 'a0' || level === 'a1' ? 4 : level === 'a2' ? 3 : 2);
-export const typeFor = (stage: number, from: number = GAP_FROM): Check['type'] => (stage >= from ? 'gap' : 'meaning');
+// V3 batch 3 (Hamid, 2026-12-08; docs/product.md 7.2 "V3 batch 3"): a ladder = the types of a level, each from a stage.
+// Spell it for A0–A2, Make a sentence for B1 and up. Only for an app that shows them (users.practice_v3); an older
+// app gets the batch 0 number (`gapFrom`): pick the meaning, then fill the gap.
+export type Ladder = readonly { type: CheckType; from: number }[];
+// Where a function takes `from`: a number (batch 0) or a ladder (V3).
+export type From = number | Ladder;
+export const ladderOf = (from: From): Ladder => (typeof from === 'number' ? [{ type: 'meaning', from: 1 }, { type: 'gap', from }] : from);
+export function practiceLadder(level: LevelCode): Ladder {
+  if (level === 'a0' || level === 'a1') return [{ type: 'meaning', from: 1 }, { type: 'spell', from: 3 }, { type: 'gap', from: 4 }];
+  if (level === 'a2') return [{ type: 'meaning', from: 1 }, { type: 'spell', from: 2 }, { type: 'gap', from: 3 }];
+  return [{ type: 'meaning', from: 1 }, { type: 'gap', from: 2 }, { type: 'sentence', from: 4 }];
+}
+// The type of a stage: the last type of the ladder that has started.
+export const typeFor = (stage: number, from: From = GAP_FROM): CheckType => {
+  const ladder = ladderOf(from);
+  return [...ladder].reverse().find((t) => stage >= t.from)?.type ?? ladder[0]!.type;
+};
 export const checkType = (stage: number): Check['type'] => typeFor(stage);
 const pick = (checks: Check[] | undefined, type: Check['type']) => checks?.find((c) => c.type === type) ?? checks?.[0];
+// Spell it is right with the same letters: case and spaces do not count, accents and other marks do.
+export const spelledRight = (word: string, text: string) => {
+  const bare = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/\s+/gu, '');
+  return bare(text).length > 0 && bare(text) === bare(word);
+};
 
 const EVERY = 3; // at most 1 check in every 3 items (round 2, 2026-12-03; it was 5)
 // Only a word whose last review was a Got it swipe can come as a check: after a check answer, a Hard or a sentence
@@ -51,7 +74,7 @@ const GOT_IT = ['got_it', 'easy'];
 
 // A normal round. A check takes the place of its card, and needs 2 other items before it since the start of the
 // round or the last check. `checkedToday`: words whose check was answered or skipped today; they come as cards.
-export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from = GAP_FROM): Item<C>[] {
+export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from: From = GAP_FROM): Item<C>[] {
   let since = 0;
   return cards.map((card) => {
     const check = since >= EVERY - 1 && card.stage > 0 && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeFor(card.stage, from)) : undefined;
@@ -92,7 +115,7 @@ export function firstRound<C extends { id: string; known?: boolean }>(seen: C[],
 // ---- "Continue": a next round, and practice on the same day (docs/v2/round-2.md 6) ----
 export const NEXT_NEW = 5; // new words in a next round
 const PRACTICE_RUN = 2; // about 2 practice checks, then a new word
-const TYPES: Check['type'][] = ['meaning', 'gap'];
+const TYPES: CheckType[] = ['meaning', 'gap', 'spell', 'sentence']; // every type, for the marks of a day
 // The checks a word had today, by type. `first`: in the normal round (answered or skipped). `right`, `wrong`, `skip`:
 // as practice. `later` (round 3): a practice check waits in the round that is open now: one for each word swiped
 // Got it (part G), and the practice that fills a short round (part C). Not done yet.
@@ -109,16 +132,17 @@ const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
 // The check a word can be practiced with now: a check that waits for it (`later`) first, else a type it did not have
 // today, the type of its stage first. None when it had both, when it has no check, or when its practice was skipped
 // today (it then left the rounds).
-export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}, from = GAP_FROM): Check | undefined {
+export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}, from: From = GAP_FROM): Check | undefined {
   if (!checks || Object.values(had).includes('skip')) return undefined;
   const waiting = TYPES.find((t) => had[t] === 'later');
   if (waiting) return checks.find((c) => c.type === waiting);
   const first = typeFor(card.stage, from);
-  return [first, ...TYPES.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
+  const types = ladderOf(from).map((t) => t.type);
+  return [first, ...types.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
 }
 
 // Practice of the round before: one check per word. Words whose last swipe or answer was Hard (or wrong) come first.
-export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from = GAP_FROM): { card: C; check: Check }[] {
+export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From = GAP_FROM): { card: C; check: Check }[] {
   const list = words.flatMap((card) => {
     const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from);
     return check ? [{ card, check }] : [];
@@ -133,7 +157,7 @@ export const LATER_AFTER = 3; // a word swiped Got it gets its practice check af
 // Practice that fills a short round: words the learner has seen, Hard words first (a word that is hard now, or whose
 // last swipe or answer was Hard or wrong), each with the check it can be practiced with now. `skip`: words already in
 // the round. At most `count`.
-export function fillOf<C extends RoundCard & { hard?: boolean }>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, skip: Set<string>, count: number, from = GAP_FROM): { card: C; check: Check }[] {
+export function fillOf<C extends RoundCard & { hard?: boolean }>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, skip: Set<string>, count: number, from: From = GAP_FROM): { card: C; check: Check }[] {
   if (count <= 0) return [];
   const seen = new Set(skip);
   const list = words.flatMap((card) => {
@@ -177,7 +201,7 @@ export function leftOf(next: NextRound, practiced: Practiced, stillNew: Set<stri
 }
 
 // Will "Continue" have something: a new word waits, or a word of today can still be practiced.
-export function continueHas(d: { waiting: number; words: RoundCard[]; checks: Map<string, Check[]>; practiced: Practiced; from?: number }): boolean {
+export function continueHas(d: { waiting: number; words: RoundCard[]; checks: Map<string, Check[]>; practiced: Practiced; from?: From }): boolean {
   return d.waiting > 0 || practiceOf(d.words, d.checks, d.practiced, d.from).length > 0;
 }
 
@@ -201,7 +225,7 @@ export function comingBack<C extends RoundCard>(reviewed: C[], before: NextRound
 
 // How each word comes back. Hard: its word card again, and a practice check (`extra`) when it has a type left today.
 // Got it: a practice check, or its word card when no check type is left. Hard words first, each in the order it came.
-export function backItems<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from = GAP_FROM): { first: Item<C>[]; extra: { card: C; check: Check }[] } {
+export function backItems<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From = GAP_FROM): { first: Item<C>[]; extra: { card: C; check: Check }[] } {
   const first: Item<C>[] = [];
   const extra: { card: C; check: Check }[] = [];
   for (const card of [...words.filter(isHard), ...words.filter((c) => !isHard(c))]) {

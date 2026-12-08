@@ -30,7 +30,7 @@ function useStreakDays() {
   return days;
 }
 
-// The flame of Figma's top bar (two colors, 22 × 22). The Day 1 card draws it big (`size`).
+// The flame of Figma's top bar (two colors, 22 × 22). The Day 1 card and the streak card (S1) draw it big (`size`).
 export function Flame({ size = roundFrame.flame }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" {...HIDDEN}>
@@ -49,12 +49,14 @@ type Props = {
   sound: boolean;
   onSound(on: boolean): void;
   close?: ReactNode;
+  // V3 batch 3 (Figma RC, S1): the round card shows only the streak. No progress, Undo, deck or speaker; their room stays.
+  bare?: boolean;
 };
 
 // V3 top bar of a round (docs/product.md 7.0; Figma component "Review top bar", Sound=On/Off). Row 1: the round's
 // progress and the streak flame with its number. Row 2: Undo · "<deck> deck ›" (a quiet link to the deck's word list)
 // · the speaker (on = every swipe says the word).
-export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close }: Props) {
+export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, bare = false }: Props) {
   const t = useT();
   const streak = useStreakDays();
   const share = progress.max ? Math.min(progress.now, progress.max) / progress.max : 0;
@@ -62,9 +64,9 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close }
     <View style={styles.top}>
       <View style={styles.row1}>
         {close}
-        <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: progress.max, now: Math.min(progress.now, progress.max) }} style={styles.track}>
+        {bare ? <View style={styles.space} /> : <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: progress.max, now: Math.min(progress.now, progress.max) }} style={styles.track}>
           <View style={[styles.fill, { width: `${share * 100}%` }]} />
-        </View>
+        </View>}
         {streak ? (
           <View testID="round-streak" accessible accessibilityLabel={t('review.round.streak', { count: streak })} style={styles.streak}>
             <Flame />
@@ -72,7 +74,7 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close }
           </View>
         ) : null}
       </View>
-      <View style={styles.row2}>
+      {bare ? <View style={styles.row2} /> : <View style={styles.row2}>
         <View style={styles.side}>{undo}</View>
         {deck ? (
           <Pressable accessibilityRole="link" accessibilityLabel={t('review.round.deckLink', { name: deck.name })} onPress={() => onDeck(deck.id)} hitSlop={8} style={styles.deck}>
@@ -92,7 +94,7 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close }
             <Icon name={sound ? 'speaker' : 'mute'} color={sound ? colors.text : colors.muted} />
           </Pressable>
         </View>
-      </View>
+      </View>}
     </View>
   );
 }
@@ -109,6 +111,7 @@ export function UndoButton({ label, onPress }: { label: string; onPress(): void 
 const styles = StyleSheet.create({
   top: { gap: roundFrame.rowGap },
   row1: { height: roundFrame.streakRow, flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  space: { flex: 1 },
   track: { flex: 1, height: roundFrame.track, borderRadius: roundFrame.track / 2, backgroundColor: paper.sunk, overflow: 'hidden' },
   fill: { height: roundFrame.track, minWidth: roundFrame.track, borderRadius: roundFrame.track / 2, backgroundColor: colors.button },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 3 },
