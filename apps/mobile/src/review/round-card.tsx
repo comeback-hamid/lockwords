@@ -4,6 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
+import { ButtonPrimary } from '@/components/button';
 import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import type { RoundEnd } from '@/review/round-store';
@@ -18,7 +19,9 @@ const KAI_BIG = 136; // the big streak number needs the room
 // and "Swipe to continue": a swipe in any direction, or a tap, goes on (`onGoOn`). No Undo here. With nothing more today
 // (`kind` 'soon' or 'allDone') it says so and cannot be swiped.
 // The confetti (and a big celebration's buzz) is the round screen's: it covers the whole screen.
-export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
+// The round that used up today's new words (`practiceLine`) says "Done for today ✅" and has a button to stop
+// (`onDone`, to Decks); a swipe still goes on to practice (UX review 2026-12-07, #9).
+export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): void; onDone?: () => void }) {
   const t = useT();
   const lead = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,6 +29,8 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   const { pan, cardStyle } = useSwipe({ enabled: canGo, lead, onSwipe: () => (timer.current = setTimeout(onGoOn, cardTokens.flyMs)) });
   const { counts } = end;
+  const doneToday = canGo && end.practiceLine;
+  const title = doneToday ? t('review.roundCard.doneToday') : t('review.roundCard.title');
   const line = end.kind === 'soon' ? t('review.roundCard.soon') : end.kind === 'allDone' ? t('review.roundCard.allDone') : end.practiceLine ? t('review.roundCard.practiceNow') : null;
   const rows: { n: string; label: string }[] = [
     { n: String(counts.newWords), label: t('review.roundCard.newWords', { count: counts.newWords }) },
@@ -33,7 +38,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   ];
   if (counts.practiceTotal) rows.push({ n: t('review.roundCard.ofTotal', { right: counts.practiceRight, total: counts.practiceTotal }), label: t('review.roundCard.practiceRight') });
   // A screen reader reads the whole card as one line, and the tap is its button.
-  const spoken = [end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays ?? 0 }) : t('review.roundCard.title'), ...rows.map((r) => `${r.n} ${r.label}`), end.streakDays && !end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays }) : null, line]
+  const spoken = [end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays ?? 0 }) : title, ...rows.map((r) => `${r.n} ${r.label}`), end.streakDays && !end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays }) : null, line]
     .filter(Boolean)
     .join('. ');
   return (
@@ -55,7 +60,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
             </>
           ) : (
             <Text accessibilityRole="header" style={[type.headline, styles.ink]}>
-              {t('review.roundCard.title')}
+              {title}
             </Text>
           )}
           <View style={styles.rows}>
@@ -68,7 +73,12 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
           </View>
           {end.streakDays && !end.bigStreak ? <Text style={[type.calloutMedium, styles.ink]}>{t('review.roundCard.streak', { count: end.streakDays })}</Text> : null}
           {line ? <Text style={[type.callout, styles.muted, styles.line]}>{line}</Text> : null}
-          {canGo ? <Text style={[type.label, styles.muted, styles.hint]}>{t('review.roundCard.swipe')}</Text> : null}
+          {doneToday && onDone ? (
+            <View style={styles.done}>
+              <ButtonPrimary label={t('review.roundCard.doneButton')} onPress={onDone} />
+            </View>
+          ) : null}
+          {canGo ? <Text style={[type.label, styles.muted, styles.hint]}>{t(doneToday ? 'review.roundCard.swipeMore' : 'review.roundCard.swipe')}</Text> : null}
         </Pressable>
       </Animated.View>
     </GestureDetector>
@@ -81,6 +91,7 @@ const styles = StyleSheet.create({
   rows: { gap: space[4], marginVertical: space[8], alignItems: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: space[12] },
   line: { textAlign: 'center', maxWidth: 260 },
+  done: { alignSelf: 'stretch', marginTop: space[16] },
   hint: { position: 'absolute', bottom: space[24] },
   ink: { color: colors.text },
   muted: { color: colors.muted },

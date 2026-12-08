@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from '@/platform/key-store';
 
 // Every key we keep in the iOS Keychain / Android Keystore. Add new ones here so a fresh install clears them.
-export const SECURE_KEYS = ['lockwords.session', 'lockwords.onboarded', 'lockwords.introDone', 'lockwords.learning', 'lockwords.reviewDot', 'lockwords.streakShown', 'lockwords.widgetCardDay', 'lockwords.editHintShown', 'lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.feel', 'lockwords.widgetTold'] as const;
+export const SECURE_KEYS = ['lockwords.session', 'lockwords.onboarded', 'lockwords.introDone', 'lockwords.learning', 'lockwords.reviewDot', 'lockwords.streakShown', 'lockwords.widgetCardDay', 'lockwords.editHintShown', 'lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.feel', 'lockwords.widgetTold', 'lockwords.kaiOpenerSeen'] as const;
 
 // SecureStore values should stay under ~2 KB, and a Supabase session can be bigger. So we save it in pieces:
 // "<key>" holds the number of pieces, "<key>.0", "<key>.1"… hold the text.

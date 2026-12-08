@@ -221,7 +221,7 @@ test('today’s new words are used up: the round card says practice comes now', 
   await act(async () => void (await fireEvent.press(await screen.findByRole('button', { name: 'Got it' }))));
   await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 3000 });
   // The card was reviewed (stage 1), not new: no practice line.
-  expect(screen.queryByText('That’s all the new words for today. Now we practice.')).toBeNull();
+  expect(screen.queryByText('You learned all your new words for today. Practice more if you like.')).toBeNull();
 });
 
 test('nothing at all today: Kai and one line, no button', async () => {

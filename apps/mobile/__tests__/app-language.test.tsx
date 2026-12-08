@@ -3,7 +3,9 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Text } from '@/components/app-text';
 import { getLanguage, setLanguage, useT } from '@/i18n';
 import { appLanguageFor, appIsOwnLanguage, applyAppLanguage, shownTitle, languageCode, loadAppLanguage, ownName, syncAppLanguage, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
+import { phoneChoice } from '@/onboarding/languages';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
+import { phoneLanguage } from '@/platform/phone-language';
 
 const mockStore = new Map<string, string>();
 jest.mock('@/platform/key-store', () => ({
@@ -12,7 +14,11 @@ jest.mock('@/platform/key-store', () => ({
   deleteItemAsync: jest.fn(async (key: string) => void mockStore.delete(key)),
 }));
 
+jest.mock('@/platform/phone-language', () => ({ phoneLanguage: jest.fn(() => null) }));
+const mockPhone = jest.mocked(phoneLanguage);
+
 afterEach(async () => {
+  mockPhone.mockReturnValue(null);
   await act(async () => {
     resetAnswers();
     setLanguage('en');
@@ -42,9 +48,20 @@ describe('which language the app is in', () => {
     expect(whichAppLanguage({ level: 'beginner', appLanguage: null })).toBe('native');
   });
 
-  it('is English before the own language and the level are both known', () => {
-    expect(appLanguageFor({ nativeLanguage: 'es', learningLanguage: 'en', level: null })).toBe('en');
-    expect(appLanguageFor({ nativeLanguage: null, learningLanguage: 'en', level: 'beginner' })).toBe('en');
+  // UX review 2026-12-07, #1: a Persian beginner saw six English pages before the app knew their language.
+  it("is the own language as soon as it is picked, before the level is known", () => {
+    expect(appLanguageFor({ nativeLanguage: 'es', learningLanguage: 'en', level: null })).toBe('es');
+    expect(appLanguageFor({ nativeLanguage: 'Swahili', learningLanguage: 'en', level: null })).toBe('en'); // no file
+  });
+
+  it("is the phone's language on the first pages, before the own language is picked", () => {
+    expect(appLanguageFor({ nativeLanguage: null, learningLanguage: 'en', level: 'beginner' })).toBe('en'); // no phone language
+    mockPhone.mockReturnValue('fa-IR');
+    expect(appLanguageFor({})).toBe('fa');
+    expect(appLanguageFor({ nativeLanguage: null, learningLanguage: 'en', level: null })).toBe('fa');
+    expect(appLanguageFor({ nativeLanguage: 'es', learningLanguage: 'en', level: null })).toBe('es'); // the pick wins
+    mockPhone.mockReturnValue('sw-KE'); // a language we have no file for
+    expect(appLanguageFor({})).toBe('en');
   });
 
   it('is English for a language we have no file for', () => {
@@ -93,6 +110,15 @@ describe('the choice on the phone', () => {
     await loadAppLanguage();
     expect(getLanguage()).toBe('en');
   });
+
+  it("starts in the phone's language when nothing is kept (a fresh install)", async () => {
+    mockPhone.mockReturnValue('fa-IR');
+    await loadAppLanguage();
+    expect(getLanguage()).toBe('fa');
+    mockStore.set('lockwords.appLanguage', 'es'); // a kept language wins
+    await loadAppLanguage();
+    expect(getLanguage()).toBe('es');
+  });
 });
 
 describe('onboarding', () => {
@@ -101,10 +127,12 @@ describe('onboarding', () => {
     return <Text>{useT()('common.continue')}</Text>;
   }
 
-  it('is in English until the own language and the level are known, then switches at once', async () => {
+  it('is in the own language once it is picked, then follows the level', async () => {
     await render(<Page />);
-    await act(async () => setAnswers({ learning: { code: 'en', name: 'English' }, speaks: { code: 'es', name: 'Spanish' } }));
+    await act(async () => setAnswers({ learning: { code: 'en', name: 'English' } }));
     expect(screen.getByText('Continue')).toBeOnTheScreen();
+    await act(async () => setAnswers({ speaks: { code: 'es', name: 'Spanish' } }));
+    expect(screen.getByText('Continuar')).toBeOnTheScreen();
     await act(async () => setAnswers({ level: 'brand_new' }));
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
     // Back to the level page: another level, another language.
@@ -159,5 +187,20 @@ describe('the name of a deck', () => {
     expect(screen.getByText('At the airport')).toBeOnTheScreen();
     expect(mockStore.get('lockwords.appLanguageOwn')).toBe('0');
     await act(async () => applyAppLanguage({}));
+  });
+});
+
+// UX review 2026-12-07, #1: "What language do you speak?" starts with the phone's language picked.
+describe("the phone's language on the I speak page", () => {
+  it('is picked when it is one of the listed languages and not the one being learned', () => {
+    const english = { code: 'en', name: 'English' };
+    mockPhone.mockReturnValue('fa-IR');
+    expect(phoneChoice(english)).toEqual({ code: 'fa', name: 'Persian' });
+    mockPhone.mockReturnValue('en-GB');
+    expect(phoneChoice(english)).toBeNull(); // the learned language is blocked there
+    mockPhone.mockReturnValue('sw');
+    expect(phoneChoice(english)).toBeNull();
+    mockPhone.mockReturnValue(null);
+    expect(phoneChoice(english)).toBeNull();
   });
 });

@@ -2,11 +2,16 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import type { Profile } from '@/api/client';
+import { StyleSheet } from 'react-native';
+
+import { Text } from '@/components/app-text';
 import { LevelMark, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
-import { useT, type TextKey } from '@/i18n';
+import { useLanguage, useT, type TextKey } from '@/i18n';
+import { appLanguageFor, whichAppLanguage } from '@/i18n/app-language';
 import { afterLevel, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
+import { colors, space, type } from '@/theme/theme';
 
 const LEVELS: { value: Profile['level']; text: TextKey; note: TextKey; n: 0 | 1 | 2 | 3 | 4 }[] = [
   { value: 'brand_new', text: 'onboarding.level.brandNew', note: 'onboarding.level.brandNewNote', n: 0 },
@@ -21,6 +26,12 @@ export default function LevelScreen() {
   const t = useT();
   const router = useRouter();
   const [level, setLevel] = useState(getAnswers().level);
+  // The app language follows the level from the next page on (docs/product.md 7.6). When the picked level changes it,
+  // one line says so before Continue (UX review 2026-12-07, #2).
+  const shown = useLanguage();
+  const { speaks, learning } = getAnswers();
+  const next = level ? appLanguageFor({ nativeLanguage: speaks ? (speaks.code ?? speaks.name) : null, learningLanguage: learning ? (learning.code ?? learning.name) : null, level }) : shown;
+  const nextName = whichAppLanguage({ level, appLanguage: null }) === 'native' ? speaks?.name : learning?.name;
   return (
     <QuestionScreen
       step={stepFor('level')}
@@ -36,6 +47,11 @@ export default function LevelScreen() {
         },
       }}>
       <OptionBox<Profile['level']> value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.value, label: t(l.text), description: t(l.note), leading: <LevelMark n={l.n} /> }))} />
+      {next !== shown && nextName ? <Text style={[type.callout, styles.note]}>{t('onboarding.level.switchNote', { language: nextName })}</Text> : null}
     </QuestionScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  note: { color: colors.muted, marginTop: space[16] },
+});

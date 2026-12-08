@@ -5,6 +5,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { api } from '@/auth/boot';
 import { useT } from '@/i18n';
+import { loadOpenerSeen, markOpenerSeen, openerSeenToday, useOpenerSeenDay } from '@/kai-tab/opener-seen';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
@@ -44,7 +45,14 @@ export default function TabsLayout() {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && void ask());
     return () => sub.remove();
   }, [path]);
-  const kaiDot = (notice !== null || kaiNew) && path !== '/kai';
+  // Opening the Kai tab is enough for today's opener: its dot stays away for the rest of the review day (UX review
+  // 2026-12-07, #5). Kai's message after a round keeps its dot until it is read.
+  useOpenerSeenDay(); // draws again when the kept day changes
+  useEffect(() => void loadOpenerSeen(), []);
+  useEffect(() => {
+    if (path === '/kai') markOpenerSeen();
+  }, [path]);
+  const kaiDot = (notice !== null || (kaiNew && !openerSeenToday())) && path !== '/kai';
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the

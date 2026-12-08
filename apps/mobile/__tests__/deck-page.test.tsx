@@ -62,6 +62,15 @@ describe('Deck page (Figma D3, D4)', () => {
     for (const name of ['Review this deck', 'Practice these words', 'Start this deck now', 'Remove deck']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
+  // UX review 2026-12-07, #4: people opened a deck to study it and found no button and no word on how it works.
+  test('one line says how the words of a deck come, on a prepared deck and on one that is not prepared yet', async () => {
+    const line = 'Its words come to you in Review, one round at a time, in the order of your plan. Want them sooner? Move this deck up in Edit on Decks.';
+    await loaded();
+    expect(screen.getByText(line)).toBeOnTheScreen();
+    await loaded(skeleton());
+    expect(screen.getByText(line)).toBeOnTheScreen();
+  });
+
   test('a "Too easy" word left the deck: it is not listed or counted', async () => {
     await loaded(deck({ cards: [...cards(2), { ...cards(3)[2]!, known: true }] }));
     expect(screen.queryByText('strengths')).toBeNull();

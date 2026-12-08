@@ -6,6 +6,7 @@ import KaiTab from '@/app/(tabs)/kai';
 import TabsLayout from '@/app/(tabs)/_layout';
 import { api } from '@/auth/boot';
 import { play, tap } from '@/feel';
+import { forgetOpenerSeen } from '@/kai-tab/opener-seen';
 import { startKaiDeck, takeKaiStart } from '@/kai-tab/start';
 import { clearKaiNotice } from '@/review/kai-notice';
 
@@ -372,6 +373,40 @@ describe('the dot on the Kai tab (contract 13d)', () => {
     expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).not.toMatch(/kai-dot/);
     mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never);
     await render(<TabsLayout />);
+    await settle();
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+  });
+});
+
+// UX review 2026-12-07, #5: the dot stayed after the learner opened the Kai tab and read today's opener. Opening the tab
+// is enough: the opener's dot stays away for the rest of the review day. A message after a round keeps its dot.
+describe('opening the Kai tab', () => {
+  afterEach(() => forgetOpenerSeen());
+
+  test("clears the dot of today's opener, also after the learner leaves the tab", async () => {
+    mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: false });
+    mockPath = '/review';
+    const { rerender } = await render(<TabsLayout />);
+    await settle();
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+    mockPath = '/kai';
+    await rerender(<TabsLayout />);
+    await settle();
+    mockPath = '/decks';
+    await rerender(<TabsLayout />);
+    await settle();
+    expect(mockApi.fetchKaiDot).toHaveBeenCalledTimes(3); // the server still says the opener waits
+    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).not.toMatch(/kai-dot/);
+  });
+
+  test('keeps the dot of a message after a round until it is read', async () => {
+    mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: true });
+    mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never);
+    mockPath = '/kai';
+    const { rerender } = await render(<TabsLayout />);
+    await settle();
+    mockPath = '/decks';
+    await rerender(<TabsLayout />);
     await settle();
     expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
   });
