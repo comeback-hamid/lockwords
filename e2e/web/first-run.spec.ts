@@ -4,7 +4,7 @@ import { box, card, check, drag, finishOnboarding, onTop, press, say, see, shown
 
 // The whole web app, as a new learner, in one go (the phone's `first-run`, `review-round` and `kai-tab-chat` flows in
 // a browser; V2/V3): onboarding, the first round with the keyboard and the mouse, its two quick checks, the Day 1 card,
-// the commitment and the widget card, the next round, the card's Kai button, the Kai tab, Profile and a deck page.
+// the commitment (no widget card in a browser), the next round, the card's Kai button, the Kai tab, Profile and a deck page.
 // It talks to the local stack with the stand-in AI, so every answer is known (the deck's words are "my word 1" to 20).
 
 test('a new learner goes through the whole web app', async ({ page, browserName }) => {
@@ -59,15 +59,16 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
     await press(page, 'Got it');
   });
 
-  await test.step('the Day 1 card, the commitment, the widget card', async () => {
+  await test.step('the Day 1 card and the commitment; no widget card in a browser', async () => {
     await see(page, 'Day 1 done!');
     await expect(page.getByText(/words? left/).locator('visible=true')).toHaveCount(0);
     for (const tab of ['Decks', 'Review', 'Kai']) await expect(shown(page.getByRole('tab', { name: tab }))).toBeVisible();
     await shown(page.getByTestId('round-card')).click();
     await see(page, 'Keep it going?');
     await press(page, 'Not now');
-    await see(page, 'Put your hard words on your lock screen');
-    await shown(page.getByRole('button', { name: 'Close' })).click();
+    // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
+    await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 
   await test.step('the next round: practice checks, Too easy with the mouse, the card\'s Kai button', async () => {

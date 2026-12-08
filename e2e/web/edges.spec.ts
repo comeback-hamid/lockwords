@@ -54,8 +54,8 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
     await page.reload();
     await see(page, 'Keep it going?', 40_000);
     await press(page, 'Commit to 10 days');
-    await see(page, 'Put your hard words on your lock screen');
-    await shown(page.getByRole('button', { name: 'Close' })).click();
+    // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
+    await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
     await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 

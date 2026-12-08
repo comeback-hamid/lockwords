@@ -56,7 +56,6 @@ test('a phone browser with a touch screen', async ({ page }) => {
     await playRound(page, 'Got it');
     await shown(page.getByTestId('round-card')).tap();
     await press(page, 'Not now');
-    await shown(page.getByRole('button', { name: 'Close' })).tap();
     await skipTo(page, 'my word 11');
     await swipe(page, 0, -200); // Too easy
     await skipTo(page, 'my word 12');

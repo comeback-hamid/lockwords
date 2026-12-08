@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { box, card, finishOnboarding, onTop, playRound, press, see, shown, WELCOME } from './helpers';
+import { box, card, check, finishOnboarding, onTop, playRound, press, see, shown, WELCOME } from './helpers';
 
 // The web app in a wide window (web-desktop-layout, Figma page "Web"), then made narrower: the side bar and the
 // columns, the keys named under the card, and Kai moving (web-live-kai). V2/V3: the tabs are Decks · Review · Kai.
@@ -38,13 +38,14 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
     await onTop(page, 'my word 2');
   });
 
-  await test.step('the first round ends; the Day 1 card, the commitment and the widget card', async () => {
+  await test.step('the first round ends; the Day 1 card and the commitment (no widget card in a browser)', async () => {
     await playRound(page, 'Got it');
     await see(page, 'Day 1 done!');
     await shown(page.getByTestId('round-card')).click();
     await press(page, 'Not now');
-    await see(page, 'Put your hard words on your lock screen');
-    await shown(page.getByRole('button', { name: 'Close' })).click();
+    // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
+    await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 
   await test.step('the side bar: three rows on the left, the open one marked, no bar at the bottom', async () => {
@@ -74,8 +75,9 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
     await see(page, 'YOUR PLAN');
     await press(page, 'Open deck, For you: Words for my interview');
     await see(page, /^20 WORDS/);
-    const row = shown(page.getByText('my word 20', { exact: true }));
-    await row.scrollIntoViewIfNeeded();
+    const row = shown(page.getByText('my word 11', { exact: true }));
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' })); // not at the window's edge
+    await page.waitForTimeout(300);
     const b = (await row.boundingBox())!;
     await page.mouse.move(b.x + 150, b.y + b.height / 2);
     await page.mouse.down();
@@ -85,8 +87,8 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
     }
     await page.mouse.up();
     await page.waitForTimeout(500); // the row ends its slide before Delete is clicked (once in Firefox the click was lost)
-    await shown(page.getByRole('button', { name: 'Delete my word 20' })).click({ timeout: 10_000 });
-    await expect(page.getByText('my word 20', { exact: true }).locator('visible=true')).toHaveCount(0);
+    await shown(page.getByRole('button', { name: 'Delete my word 11' })).click({ timeout: 10_000 });
+    await expect(page.getByText('my word 11', { exact: true }).locator('visible=true')).toHaveCount(0);
     await page.goBack();
     await see(page, 'YOUR PLAN');
   });
