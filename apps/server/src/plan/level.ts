@@ -56,7 +56,8 @@ export function tooCommon(text: string, from: LevelCode): boolean {
 }
 
 // The judge: which items a learner at this level already knows, and a harder item for the same situation for each.
-export type LevelVerdict = { text: string; replacement: { text: string; kind: string } | null };
+// `way`: 'easy' = the learner knows it already (the default), 'hard' = above the level (A2 and B1 only, Hamid 2026-12-08).
+export type LevelVerdict = { text: string; replacement: { text: string; kind: string } | null; way?: 'easy' | 'hard' };
 export type LevelJudge = { judge(input: { language: string; from: LevelCode; knownWords: number | null; deck: SkeletonDeck }): Promise<LevelVerdict[]> };
 
 const CEFR_WORDS: Record<LevelCode, string> = {
@@ -68,7 +69,9 @@ const CEFR_WORDS: Record<LevelCode, string> = {
   c1: 'an advanced learner (C1)',
   c2: 'a near-native learner (C2)',
 };
-export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning app against the learner’s level. You are strict about words that are too easy and careful that every new item is real, common enough to be useful, and correctly spelled.';
+export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning app against the learner’s level. You are strict about words that are too easy, and for elementary and intermediate learners about words that are too hard, and careful that every new item is real, common enough to be useful, and correctly spelled.';
+// A2 and B1 are also checked for items above the level (A0–A1 decks are not judged at all).
+const checksHard = (from: LevelCode) => from === 'a2' || from === 'b1';
 export function judgePrompt({ language, from, knownWords, deck }: Parameters<LevelJudge['judge']>[0]): string {
   const items = deck.items.map((i) => `- ${i.text} (${i.kind})`).join('\n');
   return `The learner is ${CEFR_WORDS[from]} of ${language}${knownWords != null ? `; a word test says they know about ${knownWords.toLocaleString('en-US')} of the 5,000 most common words` : ''}.
@@ -76,23 +79,32 @@ The deck "${deck.title}"${deck.situation ? ` (${deck.situation})` : ''} has thes
 ${items}
 
 List only the items that are too easy for this learner: they surely know and use them already, so learning them is a waste of their time. A basic word is too easy even when the topic needs it, unless the item is a fixed phrase they would not know. A common word inside a less common phrase, collocation or idiom is fine. When the learner is a beginner, nothing is too easy.
-For each item that is too easy, give a "replacement": one harder item in ${language} for the same situation, right for this level, not in the list above, as a dictionary shows it (at most 60 characters), with its "kind" (${ITEM_KINDS.join(', ')}).`;
+For each item that is too easy, give a "replacement": one harder item in ${language} for the same situation, right for this level, not in the list above, as a dictionary shows it (at most 60 characters), with its "kind" (${ITEM_KINDS.join(', ')}).${
+    checksHard(from)
+      ? `
+Then list in "tooHard" the items that are too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word. A topic never makes a hard word right. A bit easy is better than a bit hard.
+For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
+      : ''
+  }`;
 }
-const JUDGE_SCHEMA = obj({ tooEasy: list(obj({ text: str, replacement: obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } }) })) });
+const VERDICTS = list(obj({ text: str, replacement: obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } }) }));
+const JUDGE_SCHEMA = obj({ tooEasy: VERDICTS, tooHard: VERDICTS });
 
 export function claudeLevelJudge(apiKey: string, fetchFn: Fetch = fetch, timeoutMs = 20_000): LevelJudge {
   return {
     async judge(input) {
-      const raw = (await askJson({ apiKey, fetchFn, model: JUDGE_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown };
+      const raw = (await askJson({ apiKey, fetchFn, model: JUDGE_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown; tooHard?: unknown };
       if (!Array.isArray(raw.tooEasy)) throw new Error('judge answer has no list');
-      return raw.tooEasy.flatMap((x): LevelVerdict[] => {
+      const hard = checksHard(input.from) && Array.isArray(raw.tooHard) ? raw.tooHard : [];
+      const read = (way: 'easy' | 'hard') => (x: unknown): LevelVerdict[] => {
         const v = x as { text?: unknown; replacement?: { text?: unknown; kind?: unknown } };
         if (typeof v.text !== 'string') return [];
         const r = v.replacement;
         const text = typeof r?.text === 'string' ? r.text.trim() : '';
         const kind = typeof r?.kind === 'string' && (ITEM_KINDS as readonly string[]).includes(r.kind) ? r.kind : 'word';
-        return [{ text: v.text, replacement: text && text.length <= 60 ? { text, kind } : null }];
-      });
+        return [{ text: v.text, replacement: text && text.length <= 60 ? { text, kind } : null, way }];
+      };
+      return [...raw.tooEasy.flatMap(read('easy')), ...hard.flatMap(read('hard'))];
     },
   };
 }
@@ -136,6 +148,7 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
 
   const out = decks.map((deck, at) => {
     const judged = new Map(verdicts[at]!.map((v) => [key(v.text), v.replacement] as const));
+    const tooHard = new Set(verdicts[at]!.filter((v) => v.way === 'hard').map((v) => key(v.text)));
     const spares = (deck.spares ?? []).filter((s) => fits(s.text) && !judged.has(key(s.text)));
     const items: SkeletonItem[] = [];
     for (const item of deck.items) {
@@ -144,9 +157,10 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
         items.push(item);
         continue;
       }
-      const spare = spares.shift();
       const offered = judged.get(key(item.text));
       const fresh = offered && fits(offered.text) && !seen.has(key(offered.text)) ? offered : null;
+      // Too hard: the judge's easier item first (a spare may be as hard). Too easy: a spare first, then the judge's.
+      const spare = tooHard.has(key(item.text)) && fresh ? undefined : spares.shift();
       const next = spare ? { text: spare.text, kind: spare.kind } : fresh ? { text: fresh.text, kind: fresh.kind as SkeletonItem['kind'] } : null;
       if (next) {
         seen.add(key(next.text));
