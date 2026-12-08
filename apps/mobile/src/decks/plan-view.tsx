@@ -112,7 +112,11 @@ export function picturesOf(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]): stri
 }
 export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>[]) {
   const urls = picturesOf(decks);
-  if (urls.length) void Image.prefetch(urls, 'memory-disk').catch(() => false);
+  if (!urls.length) return;
+  // Only a help: a preload that fails or throws never keeps the plan from showing.
+  try {
+    void Promise.resolve(Image.prefetch(urls, 'memory-disk')).catch(() => false);
+  } catch {}
 }
 
 // The name, the line under it and a row of plants (V3 plant stages): one per word, the most grown first. A word that was never
