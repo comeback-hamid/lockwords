@@ -104,7 +104,7 @@ Sol and Grok.
 All 56 moments with the four answers and the judges' notes are in `apps/server/scripts/kai-eval/out-models/side-by-side.md`
 after a run (not in git, like the other eval outputs).
 
-## Recommendation
+## Recommendation (Hamid, 2026-12-08: yes, keep Sonnet)
 
 **Keep `claude-sonnet-5-5` for Kai's chat turns.** It is as good as the best and much faster.
 - If Neon ever gets faster and stops returning "busy", it is the one to test again: its lines are the most natural, and it
