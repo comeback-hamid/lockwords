@@ -137,7 +137,7 @@ export default function DeckScreen() {
           </>
         )}
       </ScrollView>
-      <CardBackPopup card={shown} deckTitle={deck ? shownTitle(deck) : ''} onClose={() => setShownId(null)} />
+      <CardBackPopup card={shown} onClose={() => setShownId(null)} />
     </View>
   );
 }

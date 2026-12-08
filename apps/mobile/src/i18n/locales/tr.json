@@ -345,7 +345,6 @@
   "review.action.tooEasy": "Çok kolay",
   "review.action.gotIt": "Bildim",
   "review.card.tapToFlip": "ÇEVİRMEK İÇİN DOKUN",
-  "review.card.useIt": "Cümle kur",
   "review.stamp.gotIt": "BİLDİM",
   "review.stamp.gotItNote": "DAHA AZ TEKRAR",
   "review.stamp.hard": "ZOR",
@@ -381,5 +380,14 @@
   "review.tutorial.undo.line": "Son kartı geri getirir. Şimdi dene.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} BİR SEVİYE YÜKSELDİ",
-  "useIt.ask": "Bu kelimeyi Kai’ye sor…"
+  "useIt.ask": "Bu kelimeyi Kai’ye sor…",
+  "review.round.deckLink": "{name} destesi",
+  "review.round.wordSound": "Kelime sesi",
+  "review.round.streak_one": "{count} günlük seri",
+  "review.round.streak_other": "{count} günlük seri",
+  "review.card.askKai": "Kai ile cümle kur",
+  "kai.tab.aboutWord": "**{word}** kelimesine bakalım. Bu kelimeyle ne yapmak istersin?",
+  "kai.tab.wordSentence": "“{word}” kelimesiyle cümle kur",
+  "kai.tab.wordExamples": "“{word}” için daha fazla örnek",
+  "kai.tab.wordQuestion": "“{word}” hakkında bir sorum var"
 }

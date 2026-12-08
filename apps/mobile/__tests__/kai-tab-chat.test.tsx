@@ -7,7 +7,7 @@ import TabsLayout from '@/app/(tabs)/_layout';
 import { api } from '@/auth/boot';
 import { play, tap } from '@/feel';
 import { forgetOpenerSeen } from '@/kai-tab/opener-seen';
-import { startKaiDeck, takeKaiStart } from '@/kai-tab/start';
+import { startKaiDeck, startKaiWord, takeKaiStart } from '@/kai-tab/start';
 import { clearKaiNotice } from '@/review/kai-notice';
 
 // Round 5, part A (Figma KT1 to KT4, docs/v2/contract.md 13): what the Kai tab adds to the chat.
@@ -199,6 +199,19 @@ describe('the add row (Figma KT3, KT4)', () => {
     await tabOpens();
     expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
     expect(takeKaiStart()).toBeNull(); // taken once, not again on the next visit
+  });
+
+  // V3 (docs/product.md 7.0, Figma A6): the round Kai button on a review card opens the tab about that word.
+  test('the Kai button on a card: Kai names the word and offers a sentence, examples or a question', async () => {
+    startKaiWord('c1', 'tip');
+    await tabOpens();
+    expect(screen.getByText(/Let's look at/)).toHaveTextContent(/tip/);
+    expect(mockApi.openKaiChat).not.toHaveBeenCalled();
+    expect(takeKaiStart()).toBeNull();
+    mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Sure! Try one with **tip**.')]));
+    await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with “tip”' }));
+    await settle(5000);
+    expect(mockApi.sendKaiMessage).toHaveBeenCalledWith('Make a sentence with “tip”');
   });
 
   // Found on Android (2026-12-06): Kai's normal opening came in under "What should your deck be about?" a few seconds

@@ -332,7 +332,6 @@
   "review.action.tooEasy": "太简单",
   "review.action.gotIt": "会了",
   "review.card.tapToFlip": "轻点翻面",
-  "review.card.useIt": "造个句子",
   "review.stamp.gotIt": "会了",
   "review.stamp.gotItNote": "少复习",
   "review.stamp.hard": "难",
@@ -368,5 +367,13 @@
   "review.tutorial.undo.line": "它会把上一张卡片拿回来。现在试试吧。",
   "useIt.wordSpoken": "Kai：{word}，{meaning}",
   "useIt.movedUp": "{word} 升了一级",
-  "useIt.ask": "问问 Kai 这个单词…"
+  "useIt.ask": "问问 Kai 这个单词…",
+  "review.round.deckLink": "{name} 卡组",
+  "review.round.wordSound": "单词发音",
+  "review.round.streak_other": "连续 {count} 天",
+  "review.card.askKai": "和 Kai 一起造句",
+  "kai.tab.aboutWord": "我们来看看 **{word}**。你想用它做什么?",
+  "kai.tab.wordSentence": "用“{word}”造句",
+  "kai.tab.wordExamples": "“{word}”的更多例句",
+  "kai.tab.wordQuestion": "我想问个关于“{word}”的问题"
 }

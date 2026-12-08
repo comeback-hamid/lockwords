@@ -220,10 +220,29 @@ export default function KaiChatScreen() {
     },
     [t, touch, unpin],
   );
+  // V3 (docs/product.md 7.0; Figma A6): the round Kai button on a review card opens the tab about that word. Kai says
+  // which word, and offers: make a sentence, more examples, or a question. A pick goes to Kai as the learner's own
+  // text, so Kai knows the word (the server has no card context yet).
+  const aboutWord = useCallback(
+    (word: string) => {
+      touch();
+      unpin();
+      setMenuOn(false);
+      setGreeting(true);
+      setLines((all) => [...all, local('kai', t('kai.tab.aboutWord', { word }))]);
+      const offer = (key: 'kai.tab.wordSentence' | 'kai.tab.wordExamples' | 'kai.tab.wordQuestion'): KaiChoice => ({ text: t(key, { word }), translation: null, action: null });
+      setOptions([offer('kai.tab.wordSentence'), offer('kai.tab.wordExamples'), offer('kai.tab.wordQuestion')]);
+      tap('soft');
+      play('pop');
+    },
+    [t, touch, unpin],
+  );
   const open = useCallback(async () => {
     if (!quiet.current) return;
+    const start = takeKaiStart();
     // "+ New deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
-    if (takeKaiStart() === 'deck') return ask('deck');
+    if (start === 'deck') return ask('deck');
+    if (start) return aboutWord(start.word);
     // Kai asked a question of the add row ("+ Add a word", "+ Make your own deck") and waits for the answer: the
     // opening or the day's opener would come in under it (found on Android, 2026-12-06).
     if (asked.current) return;
@@ -285,7 +304,7 @@ export default function KaiChatScreen() {
     } else {
       quiet.current = true;
     }
-  }, [take, makeDeck, sayReady, ask]);
+  }, [take, makeDeck, sayReady, ask, aboutWord]);
 
   const firstLoad = useRef(true);
   useEffect(() => {

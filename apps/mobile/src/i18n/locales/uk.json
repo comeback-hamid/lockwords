@@ -371,7 +371,6 @@
   "review.action.tooEasy": "Надто легко",
   "review.action.gotIt": "Знаю",
   "review.card.tapToFlip": "ПЕРЕВЕРНИ",
-  "review.card.useIt": "Скласти речення",
   "review.stamp.gotIt": "ЗНАЮ",
   "review.stamp.gotItNote": "МЕНШЕ ПОВТОРЕНЬ",
   "review.stamp.hard": "ВАЖКО",
@@ -407,5 +406,16 @@
   "review.tutorial.undo.line": "Це поверне останню картку. Спробуй зараз.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} — НА РІВЕНЬ ВИЩЕ",
-  "useIt.ask": "Запитай Kai про це слово…"
+  "useIt.ask": "Запитай Kai про це слово…",
+  "review.round.deckLink": "Колода {name}",
+  "review.round.wordSound": "Звук слова",
+  "review.round.streak_one": "{count} день поспіль",
+  "review.round.streak_few": "{count} дні поспіль",
+  "review.round.streak_many": "{count} днів поспіль",
+  "review.round.streak_other": "{count} дня поспіль",
+  "review.card.askKai": "Склади речення разом з Kai",
+  "kai.tab.aboutWord": "Подивімося на слово **{word}**. Що хочеш із ним зробити?",
+  "kai.tab.wordSentence": "Склади речення зі словом «{word}»",
+  "kai.tab.wordExamples": "Ще приклади зі словом «{word}»",
+  "kai.tab.wordQuestion": "У мене є питання про слово «{word}»"
 }
