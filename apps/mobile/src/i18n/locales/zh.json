@@ -343,7 +343,6 @@
   "review.check.meaningQuestion": "这是什么意思？",
   "review.check.skipHint": "任意方向滑动可跳过",
   "review.check.skip": "跳过",
-  "review.check.nextSoon": "马上进入下一张",
   "review.check.tapOn": "轻点继续",
   "review.check.goOn": "继续",
   "review.tutorial.step": "第 {n} 步，共 {total} 步",

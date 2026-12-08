@@ -282,6 +282,7 @@ test('every quick check of the round counts in the practice row, right of all', 
   await render(<ReviewScreen />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Got it' }));
   await fireEvent.press(await screen.findByText('right one'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Go on' })); // V3 batch 0: a right answer waits for the learner
   await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 5000 });
   expect(screen.getByText('1 of 1')).toBeOnTheScreen();
   expect(screen.getByText('new word')).toBeOnTheScreen();

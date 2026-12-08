@@ -129,8 +129,13 @@ test('part G: a word swiped Got it gets one practice check later in the same rou
   // Undo the Got it: its practice check is gone too.
   expect(await json(undo(l))).toMatchObject({ card: { id: n6.card.id, stage: 0 } });
   expect(shape(await next(l))).toEqual(shape(second));
-  // Hard gets none.
-  expect(await json<Swiped>(l.swipe(n7.card.id, 'hard'))).not.toHaveProperty('practiceLater');
+  // V3 batch 0 (Hamid, 2026-12-08; it was "Hard gets none"): a Hard word gets a practice check in this round too.
+  const hard = await json<Swiped>(l.swipe(n7.card.id, 'hard'));
+  expect(hard.practiceLater).toMatchObject({ kind: 'check', practice: true, card: { id: n7.card.id, word: 'word 1-7' }, check: { cardId: n7.card.id, type: 'meaning' } });
+  expect(shape(await next(l)).at(-1)).toBe('p?word 1-7:meaning');
+  // Undo the Hard: its practice check is gone too.
+  expect(await json(undo(l))).toMatchObject({ card: { id: n7.card.id, stage: 0 } });
+  expect(shape(await next(l)).includes('p?word 1-7:meaning')).toBe(false);
 
   // Got it again: the same check. Wrong = Hard (stage 1, on the lock screen); a second send changes nothing.
   const again = await json<Swiped>(l.swipe(n6.card.id, 'got_it'));

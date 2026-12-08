@@ -14,7 +14,6 @@ import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
 import { play, prepareSounds, tap } from '@/feel';
 import { useBlockBack } from '@/platform/back';
-import { rightAnswerMs } from '@/review/check-timing';
 import { CONFETTI_MS, Confetti, ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
@@ -97,8 +96,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   }, []);
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
-  // Quick checks whose answer could not be saved: their "next item" timer must not move the round on.
-  const notSavedChecks = useRef(new Set<string>());
   const undoing = useRef(false);
   const live = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -188,7 +185,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       const current = now.items[now.index];
       if (!current || itemId(current) !== itemId(it)) putBack(it);
       unrecord(itemId(it)); // the round card does not count it
-      if (it.kind === 'check') notSavedChecks.current.add(it.check.id);
       setPicked(null);
       setFailed(true);
       setCanUndo(false);
@@ -264,7 +260,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   );
   const pick = (it: CheckItem, choice: number) => {
     if (picked?.id === it.check.id) return;
-    notSavedChecks.current.delete(it.check.id);
     setPicked({ id: it.check.id, choice });
     record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
@@ -276,8 +271,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       if (burstTimer.current) clearTimeout(burstTimer.current);
       burstTimer.current = setTimeout(() => live.current && setBurst(0), CONFETTI_MS + 100);
     } else tap('warning'); // a wrong answer: a soft warning, no sound
-    // Right: on by itself. Wrong: the learner reads the right answer and taps to go on.
-    if (choice === it.check.answer) timers.current.push(setTimeout(() => live.current && !notSavedChecks.current.has(it.check.id) && checkLeaves(it, choice, 'got_it'), rightAnswerMs()));
+    // V3 batch 0 (Hamid, 2026-12-08): right or wrong, the check stays until the learner swipes (or taps) to go on.
   };
   // A skip changes nothing: the check leaves and its word is there as a normal card (unless that word was already
   // swiped in this round, as in the first round, where the checks are extra items, or the check is practice).
@@ -454,8 +448,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
               <Text style={[type.label, styles.muted]}>{t('review.check.skipHint')}</Text>
             </Pressable>
-          ) : picked.choice === check.answer ? (
-            <Text style={[type.label, styles.muted]}>{t('review.check.nextSoon')}</Text>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.goOn')} onPress={() => void checkLeaves(item, picked.choice, 'got_it')} style={styles.checkLine}>
               <Text style={[type.label, styles.muted]}>{t('review.check.tapOn')}</Text>
