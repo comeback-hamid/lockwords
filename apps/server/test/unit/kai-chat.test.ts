@@ -33,7 +33,8 @@ test('answer shape: 1 to 3 lines with text and translation, at most 4 options, d
   expect(ok).toEqual({ lines: [line('¡Hola!')], options: [], remember: [], action: null });
   expect(KaiAnswerSchema.safeParse({ lines: [] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [1, 2, 3, 4, 5].map((n) => line(`l${n}`)) }).success).toBe(false);
-  expect(KaiAnswerSchema.safeParse({ lines: [line('a'.repeat(300))] }).success).toBe(false);
+  // 2026-12-07 (Hamid: apply the Kai chat review): a long line is cut to 240, no longer a failed answer.
+  expect(KaiAnswerSchema.parse({ lines: [line('a'.repeat(300))] }).lines[0]!.text.length).toBeLessThanOrEqual(240);
   expect(KaiAnswerSchema.safeParse({ lines: [{ text: 'no translation' }] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4', '5'] }).success).toBe(false);
   expect(KaiAnswerSchema.safeParse({ lines: [line('a')], options: ['1', '2', '3', '4'] }).success).toBe(true);
@@ -252,7 +253,7 @@ test('what Kai is told: profile, notes, word facts with at most 10 words, and on
   expect(c.words).toMatchObject({ total: 30, reviewedLastDay: 12, dueNow: 5 });
   expect(c.words.sample.length).toBeLessThanOrEqual(10);
   expect(c.history).toHaveLength(20);
-  expect(c.history.at(-1)).toEqual({ from: 'kai', text: 'msg 59' });
+  expect(c.history.at(-1)).toMatchObject({ from: 'kai', text: 'msg 59' }); // plus its day (2026-12-07: Kai sees a new day)
 });
 
 test('Kai is told language names, also when the profile keeps codes', async () => {

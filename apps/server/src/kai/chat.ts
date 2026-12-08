@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
+import { reviewDay } from '../review/day.js';
 import type { Profile } from '../onboarding/profile.js';
 import type { AddWordResult } from '../decks/random-words.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
@@ -29,6 +30,7 @@ export type KaiTurnToSave = { user: string | null; kai: { text: string; translat
   word?: (KaiWord & { result?: AddWordResult }) | null; // a word card on Kai's last line (result: set up front for a word the learner has)
   asked?: { text: string; translation: string }; // round 5: Kai's fixed question ("Which word…?"), saved just before the learner's line
   sentenceCardId?: string; // round 5: Kai's last line asks for a sentence with this card's word
+  quizCardId?: string; // Kai's last line is a quiz on this card's meaning ("Quiz me" in the Kai tab)
   decks?: { ideas: DeckIdea[]; cefr: string }; // saved as proposed decks and linked to Kai's last line
   picturesDeckId?: string; // this turn tells the learner that this deck's pictures are done (or failed); saved once per deck
   readyDeckId?: string; // this turn tells the learner that this deck is ready; saved once per deck (a second one saves nothing)
@@ -89,10 +91,14 @@ export type TurnResult =
 export type SentenceReview = { cardId: string; word: string; good: boolean; counted: boolean; stage: number };
 // Round 5 (src/kai/tab.ts): a turn in the Kai tab. What Kai is told, the question saved before the learner's line, the
 // ending every answer gets, and the lookups for the word card and the sentence ask.
+// How a tab answer ends: 'talk' (fill with "Tell me more", "Quiz me"), 'sentence' (Kai asks for a sentence: "Show me an
+// example", "Skip this word"), 'moves' (the app leaves the chat for Review, or a plan change starts: nothing added).
+// 'word' (a word card: "Use it in a sentence", "Quiz me").
+export type EndingMode = 'talk' | 'sentence' | 'moves' | 'word';
 export type TabTurn = {
   context: NonNullable<KaiContext['tab']>;
   asked?: { text: string; translation: string };
-  ending(choices: Choice[], lastLine: string): Choice[];
+  ending(choices: Choice[], lastLine: string, mode?: EndingMode): Choice[];
   owned(word: string): Promise<AddWordResult | null>;
   cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
   addLine(word: string): { text: string; translation: string }; // the line that goes with a word card on a word the learner does not have yet
@@ -156,11 +162,12 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     goalOther: profile.goalOther,
     interests: profile.interests,
     notes,
-    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks) })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
+    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks), day: reviewDay(m.createdAt).day })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
     words: { ...facts.words, sample: facts.words.sample.slice(0, 10) },
     opening,
     firstVisit: opening && history.length === 0,
     userText: text,
+    today: reviewDay(now).day,
     decks: facts.decks ?? NO_DECK_FACTS,
     ...(planDeck ? { planDeck } : {}),
     ...(ready ? { event: { deckReady: ready } } : {}),
@@ -191,7 +198,8 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // A card on a word they do not have shows only "+ Add to my words", so its line asks that, not "here is your card" (Figma KT2).
   const lines = tab && answer.word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(answer.word.word)] : answer.lines;
   const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
-  const ended = tab ? tab.ending(choices, lines.at(-1)!.text) : choices;
+  const moves = !!request || (answer.action === 'review' && !quiet);
+  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : answer.word && !quiet && !request ? 'word' : 'talk') : choices;
   const options = ended.map((c) => c.text);
   const saved = await deps.kai.addTurn(
     userId,

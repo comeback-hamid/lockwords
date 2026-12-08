@@ -10,6 +10,7 @@ import type { KaiTab } from '../kai/tab.js';
 import type { OpenerKind } from '../kai/tab-store.js';
 import type { PlanChanges } from '../kai/plan-change.js';
 import type { KaiChat } from '../llm/kai-chat.js';
+import { ALL_OPENER_KINDS } from '../kai/tab-store.js';
 import type { VoiceJobs } from '../voice/jobs.js';
 import { UnauthorizedSchema } from './me.js';
 
@@ -49,7 +50,7 @@ export const MessageSchema = z
     decks: z.array(ChatDeckSchema).optional(), // left out when the line has no deck cards (most lines)
     planChange: z.object({ id: z.string(), state: ChangeState, told: z.boolean() }).optional(), // this line started a plan change
     planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()) }).optional(), // the "What changed" card
-    opener: z.object({ id: z.string(), kind: z.enum(['fun_fact', 'quiz', 'praise', 'sentence', 'new_word']) }).optional(), // round 5: the last line of today's opener in the Kai tab
+    opener: z.object({ id: z.string(), kind: z.enum(ALL_OPENER_KINDS) }).optional(), // round 5: the last line of today's opener in the Kai tab
     sentence: z.object({ cardId: z.string(), word: z.string() }).optional(), // round 5: this line asks for a sentence with this word; the next typed text is judged
   })
   .openapi('KaiMessage');

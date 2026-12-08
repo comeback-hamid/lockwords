@@ -56,6 +56,14 @@ const LINES = {
   tabAskDeck: 'What should your deck be about? 📚',
   tabMore: 'Tell me more',
   tabQuiz: 'Quiz me',
+  tabUseIt: 'Use it in a sentence', // after a word card
+  tabQuizAsk: 'Do you know **{word}**? Tap its meaning 🤔', // "Quiz me" in the Kai tab: a quiz the server makes
+  tabQuizRight: 'Right! ✅ **{word}** = {meaning}',
+  tabQuizWrong: 'Not quite 🙂 **{word}** = {meaning}',
+  tabQuizAgain: 'Another quiz',
+  tabPractice: 'Practice in Review',
+  tabGoPractice: 'Let’s practice! 🚀',
+  openerNewWordJob: 'A word for my job',
   tabAddWord: 'Want to add **{word}** to your words?', // the line with a word card on a word the learner does not have yet
   openerNewWord: 'Did you hear a new word today? Tell me and I’ll **add** it ✏️',
   openerNewWordYes: 'Yes, one word',

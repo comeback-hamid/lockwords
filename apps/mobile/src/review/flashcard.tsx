@@ -224,9 +224,9 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // button is never pushed off the card (a small phone, a long meaning and example).
 function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
   return (
-    <View testID="card-picture" style={[styles.picture, { height: share }, gives && styles.pictureGives]}>
+    <View testID="card-picture" style={[styles.picture, url ? styles.pictureShown : null, { height: share }, gives && styles.pictureGives]}>
       {url ? (
-        <Image testID="card-image" source={{ uri: url }} contentFit="cover" transition={150} style={styles.fill} accessibilityElementsHidden />
+        <Image testID="card-image" source={{ uri: url }} contentFit="contain" transition={150} style={styles.fill} accessibilityElementsHidden />
       ) : (
         <View testID="card-picture-placeholder" style={styles.placeholder}>
           <Icon name="image" size={24} color={colors.subtle} />
@@ -274,6 +274,9 @@ const styles = StyleSheet.create({
   face: { ...FILL, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   clip: { flex: 1, borderRadius: radius.card, overflow: 'hidden' },
   picture: { backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  // A picture is 3 : 2 and the box is another shape on most phones: the whole picture shows (contain), on its own
+  // background, so nothing is cut and no band shows (bug of 2026-12-07).
+  pictureShown: { backgroundColor: colors.pictureBackground },
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   frontBody: { flex: 1, alignItems: 'center', paddingHorizontal: space[24] - space[4], paddingBottom: space[24] },
   frontWord: { flex: 3, justifyContent: 'flex-end', paddingTop: space[16] },

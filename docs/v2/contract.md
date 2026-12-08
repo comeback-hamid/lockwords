@@ -383,24 +383,31 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 `POST /v1/kai/opener` (no body; send `X-Time-Zone`) → `KaiOpener`
 ```json
 {
-  "opener": { "id": "uuid", "kind": "fun_fact | quiz | praise | sentence | new_word", "day": "2026-12-05", "answered": false, "word?": "postpone", "cardId?": "uuid" },
+  "opener": { "id": "uuid", "kind": "fun_fact | quiz | praise | about_day | which_right | culture | sentence | fill_gap | yesterday | new_word | streak", "day": "2026-12-05", "answered": false, "word?": "postpone", "cardId?": "uuid" },
   "messages": [ KaiMessage ],
   "removed": ["uuid"]
 }
 ```
 - The app calls it **every time the Kai tab opens** (after or at the same time as `GET /v1/kai/chat`). The **first call of a review day** (04:00 cutoff, the learner's `X-Time-Zone`) makes that day's opener: one fast-model call (Claude Haiku 5.5, about 2 to 4 seconds). Every later call that day gives the same opener back, with no model call.
-- `messages` are the opener's Kai lines (1 or 2), the same rows `GET /v1/kai/chat` shows at their place. Kai's last line has `choices` (2 or 3 tap buttons) and `opener: { "id", "kind" }`. Append them to the chat when they are not in it yet (match by `id`).
+- `messages` are the opener's Kai lines (1 to 3; 3 only for A0), the same rows `GET /v1/kai/chat` shows at their place. Kai's last line has `choices` (2 or 3 tap buttons) and `opener: { "id", "kind" }`. Append them to the chat when they are not in it yet (match by `id`).
 - **One opener at a time.** An opener of an earlier day that was **never answered** is replaced: its lines are removed from the chat for good (`GET /v1/kai/chat` never shows them again) and `removed` lists their message ids, so the app takes those bubbles out. An answered opener stays in the history. `removed` is empty on every other call.
-- `opener: null` (and empty lists) only before `PUT /v1/profile` (no profile). When the model fails, the server still gives an opener: the `new_word` kind from fixed lines of the Kai script. It never answers `502`.
+- `opener: null` (and empty lists) only before `PUT /v1/profile` (no profile). When the model fails, the server still gives an opener: a `quiz` it makes itself (script line `tabQuizAsk`), or, when the learner has too few words for a quiz, the `new_word` kind from fixed lines of the Kai script. It never answers `502`. (Before 2026-12-07 the fallback was always `new_word`.)
 - `answered`: the learner tapped one of its buttons or typed after it (13b).
 - `word` and `cardId`: the learner's word the opener is about (`fun_fact`, `quiz`, `sentence`; `praise` names two words in its text and has no `cardId`). `new_word` has neither.
 
-**The kinds.** The server picks one per day and turns them in this order, skipping a kind that cannot be made for this learner: `fun_fact` → `quiz` → `praise` → `sentence` → `new_word`. Kai only uses the learner's own words: today's words, Hard words, words of their decks.
+**The kinds.** The server picks one per day and turns them in this order, skipping a kind that cannot be made for this learner: `fun_fact` → `quiz` → `praise` → `about_day` → `which_right` → `culture` → `sentence` → `fill_gap` → `yesterday` → `new_word` (Hamid, 2026-12-07, the Kai chat review). On day 7, 30, 100, 200 and 365 of a streak, `streak` comes in place of that day's kind. Kai only uses the learner's own words: today's words, Hard words, words of their decks.
+- **Personal** (2026-12-07): the model is told the learner's goal, job (`occupation`), interests, streak, Kai's 3 newest notes and the last 6 lines of the chat before today. The name is given every other day only, and the opener does not start with "Hello, NAME".
 - `fun_fact`: a short fact about one of the learner's words (where it comes from, a funny use). The line carries the word card (`word`, see 13c). Buttons like "Tell me more" · "Quiz me".
 - `quiz`: "Do you know *postpone*?" with **3 meaning buttons**, one right. The server keeps the right one; Kai's reply says if it was right.
 - `praise`: real numbers, **counted by the server**, never by the model: words learned (stage 1 or more, not Too easy) and since when ("in 4 weeks"), and two of those words. A line whose numbers are not the server's is not used (the fixed script line is used then). Needs at least 5 learned words.
 - `sentence`: "Make a sentence with *negotiate*". The word is due today and not reviewed yet when one is (Hard words first), so a good sentence can count. Buttons like "Show me an example" · "Not now". The learner's typed sentence is judged (13b).
-- `new_word`: "Did you hear a new word today? Tell me and I'll add it." Buttons like "Yes, one word" · "Not today".
+- `new_word`: "Did you hear a new word today? Tell me and I'll add it." Buttons "Yes, one word" · "Not today", and "A word for my job" between them when the learner gave a job.
+- `about_day`: a question about their day, job or interests that uses one of their words. Word card on the line. 2 buttons from the model.
+- `which_right`: two short sentences with one of their words (due first), one with a typical mistake. The **server** makes the 2 buttons (the sentences, 40 characters at most) and keeps the right one. Without two good sentences the fallback quiz is used. No word card.
+- `culture`: one small culture point about one of their words. Word card on the line.
+- `fill_gap`: one sentence with `___` in place of one of their words (due first). The **server** makes 3 word buttons (the word and 2 other words of theirs) and keeps the right one. A line with no gap, or with the word in it, is not used (fallback quiz). No word card.
+- `yesterday`: picks up the last talk (only when the learner wrote something before today). No word.
+- `streak`: the streak, counted by the server (`GET /v1/review/summary`'s `streakDays`). A line with another number is not used (fallback quiz).
 
 ### 13b. Turns in the Kai tab
 `POST /v1/kai/chat/turns` takes two new fields; the answer keeps the shape of section 10 with some new optional fields.
@@ -408,8 +415,9 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 { "text": "…", "tab": true, "asked?": "add_word | make_deck" }
 ```
 - **`tab: true`**: the turn comes from the Kai tab. Only then do the round-5 rules below hold. Without it a turn is exactly as before.
-- **Every reply ends with something to answer**: Kai's last line ends with a question, or the turn has 2 or 3 `choices`. When the model gives neither, the server adds 2 fixed `choices` from the Kai script (`tabMore`, `tabQuiz`). An opening (`open: true`) and events (deck ready, plan changed) keep their own options.
-- **Answering the opener**: when today's opener is not answered and its line is Kai's newest line, the learner's text (a tapped button or typed text) answers it. It is then `answered`, and Kai is told what the opener asked (and, for `quiz`, the right meaning).
+- **Every reply ends with something to answer**: Kai's last line ends with a question, or the turn has 2 or 3 `choices`. When the model gives neither, the server adds 2 fixed `choices` from the Kai script (`tabMore`, `tabQuiz`; after a sentence ask `replyExample`, `replySkip`; after a word card `tabUseIt`, `tabQuiz`). A turn with `action: "review"` or one that starts a plan change gets none (2026-12-07). An opening (`open: true`) and events (deck ready, plan changed) keep their own options.
+- **Answering the opener**: when today's opener is not answered and its line is Kai's newest line, the learner's text (a tapped button or typed text) answers it. It is then `answered`, and Kai is told what the opener asked (and, for `quiz`, `which_right` and `fill_gap`, the right answer, and whether the learner tapped a button: a typed "👍" is never called right).
+- **"Quiz me" is a quiz in the chat** (2026-12-07): the text "Quiz me" or "Another quiz" (tapped or typed, in the chat language or English) gets a quiz the server makes, with no model call: Kai's line `tabQuizAsk` ("Do you know **postpone**? Tap its meaning") and 3 meaning `choices` (a due word first, a different word each time). A tap on one of them gets `tabQuizRight` or `tabQuizWrong` with the meaning, and the buttons "Another quiz" · "Practice in Review". "Practice in Review" gets `tabGoPractice` and `action: "review"` (no buttons). A learner with too few words gets a normal Kai turn. The chat quiz does not count as a review.
 - **`asked`**: the learner tapped "+ Add a word" or "+ Make your own deck" and the app showed its own question at once (fixed app text, no model call). Send the learner's answer with `asked`. The server first saves Kai's question as a Kai line (the Kai script lines `tabAskWord`, `tabAskDeck`, in the learned language with their translation) and then the turn, so the chat reads right after a restart. Kai then adds the word (a word card, 13c) or offers the deck ideas (section 10, "An own deck"), as when the learner asks in their own words.
 - **A sentence that counts as a review**: a Kai line can ask for a sentence with one of the learner's words. It then has `sentence: { "cardId": "uuid", "word": "negotiate" }` (the `sentence` opener has it, and Kai may ask in a reply: "Want to try a sentence?"). The **next typed text** (not a tap on one of the line's `choices`) is judged like Make a sentence (`POST /v1/cards/{id}/use-it`, the same judge and the same Kai lines). The turn then has
   ```json
@@ -417,6 +425,7 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
   ```
   - `good`: the sentence is good. `counted`: it counted as a review, **the same as a Got it swipe in the round** (up one stage, history row `use_it`), only when the word could be swiped today (due today, not swiped or answered yet today), once per word a day. `stage`: the word's stage after it. Kai's lines say what was good or what to fix, and end with something to answer.
   - A sentence that is not good changes nothing. Asking for an example ("another example") is not judged: Kai gives a new example (section 11).
+  - Only a try is judged (`src/kai/sentence-try.ts`, 2026-12-07): the text has the word or a form of it, or 3 words or more in the script of the word. Anything else ("hi again", "thanks", an emoji, a line in the learner's own language) is a normal turn, and Kai's new last line keeps the same `sentence`. The ask ends with the review day: a text on a later day is a normal turn.
   - A good sentence that counted is one of the round's words less: the next `GET /v1/review` has no card for it (a practice check of the round's fill may still ask it).
   - After a sentence that is not good, Kai's last line keeps `sentence`, with the buttons "Show me an example" · "Skip this word" (script `replyExample`, `replySkip`). After a good one: the judge's follow-up question as a button, then `tabMore` / `tabQuiz` to make 2.
 - New optional fields on a `KaiMessage`: `opener?: { "id", "kind" }` (13a) and `sentence?: { "cardId", "word" }` (above). The turn answer's new optional field: `review?` (above).
