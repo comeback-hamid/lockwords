@@ -8,7 +8,6 @@ import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
-import { LevelChain } from '@/components/level-chain';
 import { LoadError, Loading } from '@/components/load-state';
 import { useLoad } from '@/components/use-load';
 import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
@@ -24,7 +23,7 @@ import { shownTitle } from '@/i18n/app-language';
 type Card = Deck['cards'][number];
 
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
-// V3: each word shows its plant stage (a seed until its first review).
+// V3: each word shows its plant stage (a seed until its first review). No row of plants under the name (Figma D3).
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
 // practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. One line
 // under the name says so.
@@ -97,7 +96,6 @@ export default function DeckScreen() {
                 {shownTitle(deck)}
               </LangText>
               <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
-              <LevelChain start oneLine stages={cards.map((c) => c.stage).sort((a, b) => b - a)} />
               {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
               {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
@@ -139,7 +137,7 @@ export default function DeckScreen() {
           </>
         )}
       </ScrollView>
-      <CardBackPopup card={shown} deckTitle={deck ? shownTitle(deck) : ''} onClose={() => setShownId(null)} />
+      <CardBackPopup card={shown} onClose={() => setShownId(null)} />
     </View>
   );
 }
