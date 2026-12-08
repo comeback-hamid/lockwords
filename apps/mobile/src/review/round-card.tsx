@@ -62,7 +62,7 @@ export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): vo
           ) : (
             <>
               <Kai state={end.big ? 'streak' : canGo ? 'celebrate' : 'idle'} size={KAI} />
-              <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center]}>
+              <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center, styles.hand]}>
                 {title}
               </Text>
               {line ? <Text style={[type.callout, styles.ink, styles.center, styles.line]}>{line}</Text> : null}
@@ -111,8 +111,8 @@ function weekLetters(): string[] {
   } catch {
     format = new Intl.DateTimeFormat('en', { weekday: 'narrow' });
   }
-  // 2024-01-01 was a Monday.
-  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2024, 0, 1 + i)));
+  // 2024-01-01 was a Monday. Noon, so no time zone moves it to another day.
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2024, 0, 1 + i, 12)));
 }
 
 // The streak card (Figma S1): a big flame, the number, "days in a row!" and this week. The days of the streak this week
@@ -127,7 +127,7 @@ function StreakBody({ days }: { days: number }) {
       <Text testID="streak-days" style={[type.display, styles.streak]}>
         {days}
       </Text>
-      <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center]}>
+      <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center, styles.hand]}>
         {t('review.roundCard.daysInARow', { count: days })}
       </Text>
       <View style={styles.week} {...HIDDEN}>
@@ -149,6 +149,7 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   inner: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center', gap: space[12] },
   center: { textAlign: 'center' },
+  hand: { paddingHorizontal: space[8] }, // Caveat leans right: its last letter needs the room
   line: { maxWidth: 280 },
   counts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[24], rowGap: space[8], marginTop: space[8] },
   count: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
