@@ -46,6 +46,11 @@ export const ILLUSTRATION_STYLE =
 export const PEOPLE_RULE =
   'People: most pictures have no people at all. Show a person only when the item is about people and cannot be shown without one: two people talking, a job, or a feeling shown on a face. Every other item (food, shops, money, travel, transport, places, home, things, hobbies, sport, health, routines, plans, time, work tasks, technology, weather, nature) shows objects, places, animals, nature, symbols or a scene with no people in it: no people, no faces, no hands.';
 
+// Every picture is drawn whole (bug of 2026-12-07: a sunrise whose hills ended in a flat, straight edge, and sleeves
+// and bodies cut off by a straight line, looked cut off on the card).
+export const WHOLE_RULE =
+  'Draw every picture whole, with nothing cut off: whole objects, whole animals, whole people from head to feet, or a hand that ends in a rounded wrist. Ground, hills, grass, water and roads end in soft rounded shapes inside the picture: never a straight cut edge, never a flat bottom line, never a rectangle or a strip that looks cut out of a bigger scene.';
+
 // What to draw for one card: the picture idea the word maker wrote, or the word with its translation.
 const subject = (i: PictureItem) => (i.pictureHint?.trim() || `${i.word} (${i.translation})`).replace(/\s+/g, ' ').slice(0, 160);
 
@@ -54,6 +59,7 @@ export function sheetPrompt(items: PictureItem[], grid: Grid): string {
   return [
     `A sheet of ${items.length} separate small pictures laid out as an exact grid of ${grid.cols} columns and ${grid.rows} rows on one plain warm off-white (${PICTURE_BACKGROUND}) background.`,
     'Every cell has the same size. Each picture is small and simple: it sits in the middle of its own cell and fills about two thirds of it, so there is a wide empty band between neighbours. No picture touches or crosses into another cell.',
+    WHOLE_RULE,
     'No grid lines, no borders, no frames, no numbers, no letters, no words anywhere.',
     `Fill the cells left to right, top to bottom, in this order: ${items.map((item, n) => `${n + 1}. ${subject(item)}`).join(' ')}`,
     ...(empty > 0 ? [`The last ${empty} cell${empty > 1 ? 's' : ''} stay empty.`] : []),
@@ -65,6 +71,7 @@ export function singlePrompt(item: PictureItem): string {
   return [
     `One small, simple picture on a plain warm off-white (${PICTURE_BACKGROUND}) background: ${subject(item)}.`,
     'The picture sits in the middle and fills about two thirds of the image, with a wide empty band around it.',
+    WHOLE_RULE,
     'No borders, no frames, no numbers, no letters, no words anywhere.',
     `It shows the meaning so a language learner remembers the word: one object or one simple scene. ${PEOPLE_RULE} Colours: mostly white and light warm gray, with a few small bright accents in green, sunny yellow, coral and sky blue. Style: ${ILLUSTRATION_STYLE}`,
   ].join(' ');
