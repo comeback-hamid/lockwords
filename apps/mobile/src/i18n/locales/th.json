@@ -301,6 +301,7 @@
   "review.widgetCard.line": "ใช้เวลา 1 นาที",
   "review.widgetCard.button": "ตั้งค่าวิดเจ็ต",
   "review.done.kai": "Kai มีเรื่องอยากบอก",
+  "review.round.saving": "กำลังบันทึก…",
   "review.round.undo": "ย้อนกลับ",
   "review.round.next": "ถัดไป",
   "review.round.saveFailed": "บันทึกไม่ได้ ลองอีกครั้งนะ",

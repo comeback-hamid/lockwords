@@ -9,6 +9,19 @@ const PREFIX = 'pic-';
 // One file per picture. A picture never changes, so its id in the address is the file name.
 export const pictureName = (imageUrl: string) => `${PREFIX}${imageUrl.split('/').pop()!.replace(/[^a-zA-Z0-9-]/g, '')}.webp`;
 
+// The files of the plan's pictures that are saved already. No network: the widget can show these at once.
+export function savedPictures(slots: { cardId: string; imageUrl?: string }[]): Record<string, string> {
+  const dir = new Directory(widgetsDirectory);
+  if (!dir.exists) return {};
+  const saved: Record<string, string> = {};
+  for (const s of slots) {
+    if (!s.imageUrl) continue;
+    const file = new File(dir, pictureName(s.imageUrl));
+    if (file.exists) saved[s.cardId] = file.uri;
+  }
+  return saved;
+}
+
 // Saves the pictures of the plan's words (once per picture), deletes the pictures of words that left the plan, and
 // answers the file of each card that has one. A picture that cannot be downloaded is skipped.
 export async function savePictures(slots: { cardId: string; imageUrl?: string }[]): Promise<Record<string, string>> {
