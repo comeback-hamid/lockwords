@@ -141,7 +141,7 @@ const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, 
 const clock = devClock();
 
 // V3 batch 0: "too easy" / "too hard" swaps only the next 10 new words (src/review/next-cards.ts), never the plan.
-// Kai's notice calls `nextCards.adjust` (session b0-kai passes it to createKaiNotices when its PR lands).
+// Kai's notice calls `nextCards.adjust` when a notice starts watching (createKaiNotices below).
 export const nextCards = await createQueuedNextCards(boss, {
   plan: learnerPlan,
   cards,
@@ -189,7 +189,7 @@ const app = createApp({
   widget: createWidgetStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', STRONG, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
-  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), now: standInPictures ? clock.now : undefined }),
+  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), nextCards, now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   // Round 5: the Kai tab. The daily opener is written by the fast model; a sentence Kai asks for is judged like Use it.
   kaiTab: createKaiTab({

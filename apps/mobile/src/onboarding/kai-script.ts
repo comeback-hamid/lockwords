@@ -60,6 +60,14 @@ export const LINES = {
   noticeChanging: 'OK! I’m changing your decks now. It takes about half a minute.',
   noticeNoChange: 'There are no decks I can change right now. We keep going.',
   noticeChangeFailed: 'I could not change your decks this time 😔 Your plan is as it was.',
+  // V3 batch 0 (2026-12-08): after round 1, Kai speaks about the next 10 cards (server: src/kai/notice.ts).
+  noticeEasyNext: 'These words look **easy** for you 😄 I’m watching, and I’ll make your next **10 cards** a bit harder.',
+  noticeCool: 'Cool, I’ll keep swiping 👍',
+  noticeHardNextAsk: 'These words look **hard** right now 😅 Shall I make your next **10 cards** a bit easier?',
+  noticeHardNextYes: 'Yes, easier please',
+  noticeHardNextNo: 'No, I like a challenge',
+  noticeHardNextDone: 'Done! Your next **10 cards** will be easier 🌱 Keep swiping.',
+  noticeHardNextKeep: 'Love it! 💪 We keep going as we are.',
   // Round 5, the Kai tab (server: src/kai/tab.ts). The app shows tabAskWord / tabAskDeck itself; the rest are written by the server.
   tabAskWord: 'Which word do you want to add? ✏️',
   tabAskDeck: 'What should your deck be about? 📚',

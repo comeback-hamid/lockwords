@@ -7,6 +7,7 @@ import type { Memory, ProfileView } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
+import { rememberTranslation } from '@/components/chat/use-translation';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
@@ -88,6 +89,7 @@ export default function ProfileScreen() {
     setTranslations(on);
     try {
       await api.setKaiTranslation(on);
+      rememberTranslation(on); // the Kai tab stays open under Profile: it follows at once (batch 0, L42)
     } catch {
       setTranslations(!on);
       setProblem(true);

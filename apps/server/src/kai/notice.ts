@@ -3,14 +3,18 @@ import type { ChangeSummary } from '../llm/change-plan.js';
 import type { PlanChanges } from './plan-change.js';
 import type { ScriptReader } from './script.js';
 
-// Kai notices that the new words are too easy or too hard, in two steps (docs/v2/round-2.md 7, docs/product.md 7.2).
+// Kai notices that the new words are too easy or too hard (docs/v2/round-2.md 7, docs/product.md 7.2).
+// V3 batch 0 (Hamid, 2026-12-08): the count is one round (10 new words), Kai speaks about the next 10 cards, and the
+// plan never changes: step 2 (the plan change) is no longer started. Too easy: Kai tells and watches. Too hard: Kai asks
+// first. While a notice is 'watching', the next cards are made easier or harder by the card picker (not here).
+// The lines below this one are the round 2 and round 4 story, kept for rows made before.
 // The server counts the swipes on new words in windows of 20. Step 1: a window has a sign, Kai asks, nothing
 // changes. A yes: Kai watches the next 20 words. Step 2: the same sign is still there, the plan is changed with the
 // plan-change job of the Kai chat (src/kai/plan-change.ts) and Kai tells with the "What changed" card.
 // After a no or a change Kai does not ask for 7 days.
-export const WINDOW = 20;
-export const EASY_MIN = 8; // so many of the 20 were Too easy
-export const HARD_MIN = 10; // so many of the 20 were Hard
+export const WINDOW = 10; // one round of new words (it was 20 until batch 0)
+export const EASY_MIN = 4; // so many of the 10 were Too easy
+export const HARD_MIN = 5; // so many of the 10 were Hard
 export const QUIET_MS = 7 * 86_400_000;
 // Round 4, flow 2 (docs/v2/round-4.md B2): the question of step 2 is opened at most this often without an answer.
 export const MAX_SHOWS = 3;
@@ -21,7 +25,7 @@ export type Swipe = { kind: string; at: Date }; // a swipe on a new word (the ca
 // flow 2 (round 4): step 1 was opened by a flow-2 app, and step 2 starts as a question ('open') before 'changing'.
 // `flow` and `shows` are left out by older callers: then flow 1, 0 shows.
 export type NoticeRow = { id: string; userId: string; kind: Kind; step: 1 | 2; state: 'open' | 'watching' | 'changing' | 'ready' | 'closed'; countFrom: Date; quietUntil: Date | null; planChangeId: string | null; flow?: 1 | 2; shows?: number };
-export type Action = { do: 'nothing' } | { do: 'ask'; kind: Kind; countFrom: Date } | { do: 'change'; kind: Kind } | { do: 'askChange'; kind: Kind } | { do: 'forget'; countFrom: Date };
+export type Action = { do: 'nothing' } | { do: 'done'; countFrom: Date } | { do: 'ask'; kind: Kind; countFrom: Date } | { do: 'change'; kind: Kind } | { do: 'askChange'; kind: Kind } | { do: 'forget'; countFrom: Date };
 
 const TOO_EASY = ['too_easy', 'known'];
 export function signOf(window: Swipe[]): Kind | null {
@@ -35,10 +39,10 @@ export function signOf(window: Swipe[]): Kind | null {
 // `countFrom` (all of them when there is no row yet).
 export function decide(latest: NoticeRow | null, swipes: Swipe[], now: Date): Action {
   if (latest?.state === 'watching') {
-    // The next 20 words after the yes.
+    // The next 10 cards after the yes. The plan never changes (batch 0): with the same sign still there the watch ends
+    // and Kai is quiet for 7 days; with the sign gone the count starts again.
     if (swipes.length < WINDOW) return { do: 'nothing' };
-    // Flow 2: step 2 asks first.
-    if (signOf(swipes.slice(0, WINDOW)) === latest.kind) return latest.flow === 2 ? { do: 'askChange', kind: latest.kind } : { do: 'change', kind: latest.kind };
+    if (signOf(swipes.slice(0, WINDOW)) === latest.kind) return { do: 'done', countFrom: swipes[WINDOW - 1]!.at };
     return { do: 'forget', countFrom: swipes[WINDOW - 1]!.at };
   }
   if (latest && latest.state !== 'closed') return { do: 'nothing' }; // Kai is asking, changing or telling
@@ -78,7 +82,9 @@ export function noticeLines(kind: Kind, step: 1 | 2, learning: Script, native: S
 export type Part = 'tell' | 'ask' | 'changed';
 export function flow2Lines(kind: Kind, part: Part | 'failed', learning: Script, native: Script): { lines: Line[]; options?: Option[] } {
   const k = NAME[kind];
-  if (part === 'tell') return { lines: [line(`notice${k}Tell`, learning, native)], options: [{ key: 'ok', ...line('noticeOk', learning, native) }] };
+  // Batch 0: step 1 speaks about the next 10 cards. Too easy tells, with a casual button; too hard asks.
+  if (part === 'tell' && kind === 'easy') return { lines: [line('noticeEasyNext', learning, native)], options: [{ key: 'ok', ...line('noticeCool', learning, native) }] };
+  if (part === 'tell') return { lines: [line('noticeHardNextAsk', learning, native)], options: [{ key: 'yes', ...line('noticeHardNextYes', learning, native) }, { key: 'no', ...line('noticeHardNextNo', learning, native) }] };
   if (part === 'ask') return { lines: [line(`notice${k}AskChange`, learning, native)], options: [{ key: 'yes', ...line('noticeChangeYes', learning, native) }, { key: 'no', ...line('noticeChangeNo', learning, native) }] };
   if (part === 'failed') return { lines: [line('noticeChangeFailed', learning, native)] };
   return { lines: [line(`notice${k}Changed`, learning, native)] };
@@ -144,11 +150,19 @@ export type NoticeDeps = {
   planChanges?: Pick<PlanChanges, 'facts' | 'get' | 'start'>;
   script: ScriptReader;
   languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string }>;
+  // Batch 0 (b0-content, 2026-12-08): makes the next 10 new cards easier or harder when a row starts watching. Never
+  // throws, returns fast (a job does the work). Left out = nothing changes.
+  nextCards?: { adjust(userId: string, way: 'easier' | 'harder'): Promise<void> };
   now?: () => Date;
 };
 
 export function createKaiNotices(deps: NoticeDeps): KaiNotices {
   const clock = () => (deps.now ? deps.now() : new Date());
+  // A row just moved to 'watching': the next 10 cards change (easy = harder, hard = easier). Never fails the answer.
+  const adjust = async (row: NoticeRow, moved: boolean) => {
+    if (moved) await deps.nextCards?.adjust(row.userId, row.kind === 'easy' ? 'harder' : 'easier').catch(() => {});
+    return moved;
+  };
   const quiet = (now: Date) => ({ countFrom: now, quietUntil: new Date(now.getTime() + QUIET_MS) });
   const scripts = async (userId: string) => {
     const l = await deps.languages(userId).catch(() => ({ learningLanguage: '', nativeLanguage: '' }));
@@ -168,6 +182,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
     }
     const action = decide(latest, await deps.store.swipes(userId, latest ? latest.countFrom : null), now);
     if (action.do === 'ask') await deps.store.open({ userId, kind: action.kind, countFrom: action.countFrom }, now);
+    if (action.do === 'done') await deps.store.move(latest!.id, 'watching', 'closed', quiet(now), now);
     if (action.do === 'forget') await deps.store.move(latest!.id, 'watching', 'closed', { countFrom: action.countFrom }, now);
     if (action.do === 'askChange') await deps.store.askChange?.(latest!, now);
     if (action.do === 'change') {
@@ -198,7 +213,8 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
     }
     const [learning, native] = await scripts(userId);
     const base = { id: row.id, kind: row.kind, step: row.step };
-    if (row.step === 1) return { ...base, part: 'tell', ...flow2Lines(row.kind, 'tell', learning, native) };
+    // Batch 0: too hard is a question (part 'ask', the app waits for yes or no); too easy only tells.
+    if (row.step === 1) return { ...base, part: row.kind === 'hard' ? 'ask' : 'tell', ...flow2Lines(row.kind, 'tell', learning, native) };
     if (row.state === 'open') return { ...base, part: 'ask', ...flow2Lines(row.kind, 'ask', learning, native) };
     const { change, summary, changed, under } = await card(userId, row, learning, native);
     if (change?.state === 'failed') return { ...base, part: 'changed', ...flow2Lines(row.kind, 'failed', learning, native), planChanged: { state: 'failed', added: [], harder: 0, changed: 0, removed: [] } };
@@ -213,7 +229,8 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
   }
 
   // Flow 2, step 1 opened: Kai watches the next 20 words from now. A second time changes nothing.
-  const watch = (row: NoticeRow, now: Date) => (row.step === 1 ? deps.store.move(row.id, 'open', 'watching', { countFrom: now, flow: 2 }, now) : Promise.resolve(false));
+  // Too hard (batch 0) waits for its answer: seeing it starts nothing.
+  const watch = async (row: NoticeRow, now: Date) => (row.step === 1 && row.kind === 'easy' ? adjust(row, await deps.store.move(row.id, 'open', 'watching', { countFrom: now, flow: 2 }, now)) : false);
 
   return {
     check,
@@ -240,7 +257,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       if (!row) return 'not_found';
       const now = clock();
       // Yes: Kai watches the next 20 words, counted from now. No: the count starts again and Kai is quiet for 7 days.
-      const moved = row.step === 1 && (key === 'yes' ? await deps.store.move(id, 'open', 'watching', { countFrom: now }, now) : await deps.store.move(id, 'open', 'closed', quiet(now), now));
+      const moved = row.step === 1 && (key === 'yes' ? await adjust(row, await deps.store.move(id, 'open', 'watching', { countFrom: now }, now)) : await deps.store.move(id, 'open', 'closed', quiet(now), now));
       if (!moved) return 'closed';
       const [learning, native] = await scripts(userId);
       return { lines: noticeLines(row.kind, 1, learning, native)[key] };
@@ -259,8 +276,16 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       const row = await deps.store.get(userId, id);
       if (!row) return 'not_found';
       const now = clock();
+      // Batch 0, too hard: yes = Kai watches and the next 10 cards are easier; no = nothing changes, quiet for 7 days.
+      if (row.step === 1 && row.kind === 'hard' && key !== 'ok') {
+        if (row.state !== 'open') return 'closed';
+        const [learning, native] = await scripts(userId);
+        const yes = key === 'yes';
+        const moved = yes ? await adjust(row, await deps.store.move(id, 'open', 'watching', { countFrom: now, flow: 2 }, now)) : await deps.store.move(id, 'open', 'closed', { ...quiet(now), flow: 2 }, now);
+        return moved ? { lines: [line(yes ? 'noticeHardNextDone' : 'noticeHardNextKeep', learning, native)] } : 'closed';
+      }
       if (key === 'ok') {
-        if (row.step !== 1) return 'closed';
+        if (row.step !== 1 || row.kind === 'hard') return 'closed'; // too hard is a question: yes or no
         if (row.state === 'open') await watch(row, now);
         return { lines: [] };
       }
@@ -289,6 +314,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       const row = await deps.store.get(userId, id);
       if (!row) return;
       const now = clock();
+      if (row.step === 1 && row.state === 'open' && row.kind === 'hard') await deps.store.move(id, 'open', 'closed', { ...quiet(now), flow: 2 }, now); // too hard: the text is the answer, nothing changes
       if (row.step === 1 && row.state === 'open') await watch(row, now); // the watch goes on
       if (row.step === 2 && row.state === 'open' && row.flow === 2) await deps.store.move(id, 'open', 'closed', quiet(now), now); // the text is the answer
     },

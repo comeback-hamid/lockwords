@@ -50,6 +50,14 @@ const LINES = {
   noticeChanging: 'OK! I’m changing your decks now. It takes about half a minute.',
   noticeNoChange: 'There are no decks I can change right now. We keep going.',
   noticeChangeFailed: 'I could not change your decks this time 😔 Your plan is as it was.',
+  // V3 batch 0 (2026-12-08): after round 1, Kai speaks about the next 10 cards; the plan never changes (src/kai/notice.ts).
+  noticeEasyNext: 'These words look **easy** for you 😄 I’m watching, and I’ll make your next **10 cards** a bit harder.',
+  noticeCool: 'Cool, I’ll keep swiping 👍',
+  noticeHardNextAsk: 'These words look **hard** right now 😅 Shall I make your next **10 cards** a bit easier?',
+  noticeHardNextYes: 'Yes, easier please',
+  noticeHardNextNo: 'No, I like a challenge',
+  noticeHardNextDone: 'Done! Your next **10 cards** will be easier 🌱 Keep swiping.',
+  noticeHardNextKeep: 'Love it! 💪 We keep going as we are.',
   // Round 5, the Kai tab (docs/v2/round-5.md A, src/kai/tab.ts): the add row's questions, the fixed replies that keep the
   // talk going, and the openers made without the model.
   tabAskWord: 'Which word do you want to add? ✏️',

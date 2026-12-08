@@ -44,6 +44,26 @@ const day = (s: string | null | undefined, today: string) => {
 };
 const without = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 
+// A hello at the start of a line: "Hi", "Hello", "Hey", "Nice to meet you" and the same in the languages we teach
+// most, then maybe the learner's name. A line that is only that is dropped; one with more keeps the rest.
+const HELLO = String.raw`(?:hi|hello|hey|hiya|nice to meet you|great to meet you|welcome|hola|mucho gusto|encantad[oa]|bonjour|salut|enchanté|hallo|ciao|olá|oi|merhaba|привет|здравствуй(?:те)?|سلام|مرحبا|اهلا|أهلا|こんにちは|你好|안녕하세요)`;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function withoutHello<L extends { text: string; translation?: string | null }>(lines: L[], name: string | null | undefined): L[] {
+  const who = name?.trim() ? String.raw`(?:[\s,]*\**${escape(name.trim())}\**)?` : '';
+  const start = new RegExp(String.raw`^\s*${HELLO}${who}[\s,.!؟?¡¿]*(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]\s*)*`, 'iu');
+  const out: L[] = [];
+  for (const l of lines) {
+    const m = l.text.match(start);
+    if (!m || (!/[\s,.!?؟]$/.test(m[0]) && m[0].length < l.text.length)) {
+      out.push(l); // no hello, or a word that only starts like one ("Hiking")
+      continue;
+    }
+    const rest = l.text.slice(m[0].length).trim();
+    if (rest) out.push({ ...l, text: rest, translation: null });
+  }
+  return out;
+}
+
 export const answered = (turns: OnboardingTurn[]) => turns.filter((t) => t.from === 'user').length;
 
 // The rules every answer must pass, whoever wrote it. Throws when it cannot be shown (the route answers 502).
@@ -64,11 +84,13 @@ export function checkTurn(input: OnboardingInput, raw: unknown): OnboardingReply
     if (asked < MIN_QUESTIONS) throw new Error('Kai stopped before two questions');
     return { done: true, lines: r.lines.map(clean), answers };
   }
-  if (r.lines.length === 0) throw new Error('a question needs a line');
+  // The app already said "Nice to meet you, NAME": Kai's first question says no hello again (batch 0, G28).
+  const lines = asked === 0 && input.turns.length === 0 ? withoutHello(r.lines, input.learner.name) : r.lines;
+  if (lines.length === 0) throw new Error('a question needs a line');
   // Tap answers only when there are 2 to 4 different ones.
   const seen = new Set<string>();
   const options = (r.options ?? []).filter((o) => !seen.has(o.text.toLowerCase()) && seen.add(o.text.toLowerCase())).map(clean);
-  return { done: false, lines: r.lines.map(clean), ...(options.length >= 2 && options.length <= 4 ? { options } : {}), answers };
+  return { done: false, lines: lines.map(clean), ...(options.length >= 2 && options.length <= 4 ? { options } : {}), answers };
 }
 
 // --- the prompt ---
@@ -90,6 +112,7 @@ Rules:
 - Options only when most people would pick one of them. Each option is 1 to 4 words, written as the learner would say it. Open questions have an empty list.
 - A short answer like "no", "skip", "I don't know" or "you choose" skips the question: accept it kindly and move on. Never ask the same thing twice.
 - If they ask you something or say something else, answer in one short line, then ask your next question.
+- Never greet: no "hi", "hello" or "nice to meet you", and do not start with their name. The app already said hello and their name.
 - Your style: 1 or 2 short lines per turn, as separate chat bubbles. The first line reacts to what they just said (when they said something), the last line is the question. One emoji per line at most. Put ** around the one or two key words of a line. Each line under 90 characters.
 - When you have enough, set "done" to true and write one short closing line that reacts to their last answer (do not say the plan is ready; the app says what comes next). No question, no options.
 - "answers" is what you know so far from their answers, in their own words, short: "occupation" (job or field of study), "goal" (what they want to reach in the next 3 to 6 months, at most 12 words, without the date; empty when they skipped the goal question), "targetDate" (the date as YYYY-MM-DD; work it out from today's date when they say "in three weeks" or "20 January"; empty when there is none), "targetNote" (what the date is for: the exam, the trip, the interview), "firstWords" (what they want to learn first; empty when they let you choose). Use an empty string for what you do not know. Fill it on every turn.`;

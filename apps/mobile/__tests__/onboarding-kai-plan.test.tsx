@@ -138,7 +138,7 @@ describe('the translation switch', () => {
     setAnswers({ level: 'beginner' });
     await open();
     expect(screen.getByRole('switch', { name: 'Translation, on' })).toBeOnTheScreen();
-    expect(screen.getByText('ES Hi! I’m Kai 👋')).toBeOnTheScreen();
+    expect(screen.getByText('ES Hi! I’m Kai')).toBeOnTheScreen(); // batch 0 (2026-12-08): the translation line shows no emojis (they are on the line above)
     await send('Maya');
     await waitFor(() => expect(screen.getByText('ES You learn English for **work**. What do you do?'.replaceAll('**', ''))).toBeOnTheScreen());
     await send('Designer');

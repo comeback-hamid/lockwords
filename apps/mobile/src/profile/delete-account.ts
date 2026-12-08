@@ -9,6 +9,8 @@ import { applyAppLanguage } from '@/i18n/app-language';
 import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetOpenerSeen } from '@/kai-tab/opener-seen';
+import { forgetPreloadedKai } from '@/kai-tab/preload';
+import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
 import { setRound } from '@/review/round-store';
 import { saveSpeechLanguage } from '@/review/speech-language';
@@ -30,6 +32,8 @@ export async function deleteAccount(): Promise<void> {
   applyAppLanguage({}); // the phone's language (else English), as on a fresh install
   await clearReviewDot();
   forgetOpenerSeen();
+  forgetPreloadedKai();
+  rememberTranslation(null);
   await saveSpeechLanguage(null);
   // Last, so nothing above writes a key again.
   for (const key of SECURE_KEYS) await quiet(sessionStorage.removeItem(key));
