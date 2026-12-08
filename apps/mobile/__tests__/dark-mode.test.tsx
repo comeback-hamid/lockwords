@@ -53,6 +53,9 @@ describe('the colors follow the phone', () => {
     expect(t.colors.white).toBe('#13200f');
     // Word pictures keep their own warm paper, as in Figma's dark Review page.
     expect(t.colors.pictureBackground).toBe('#fbf7ee');
+    // A switch's knob while off is light on dark, so it shows on the gray track.
+    expect(t.colors.knobOff).toBe('#a39e8f');
+    expect(themeIn('light').colors.knobOff).toBe('#ffffff');
     // A shadow is black on dark: a light shadow would glow.
     expect(t.lift.shadowColor).toBe('#000000');
   });

@@ -67,6 +67,7 @@ export const colors = {
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
+  knobOff: dark ? ink.tertiary : '#ffffff', // a switch's knob while it is off (on dark a light knob, so it shows on the gray track)
 };
 // Colors that never change with the mode (the Sign in with Apple button, the drawn phone's island).
 export const pure = { white: '#ffffff', black: '#000000' } as const;
