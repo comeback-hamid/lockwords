@@ -6,14 +6,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { PlanDeck } from '@/api/client';
 import { useT } from '@/i18n';
-import { colors, layout, lift, space } from '@/theme/theme';
+import { colors, decksLook, lift, sheetShadow, space } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
 
 import { canMove, moveRange } from './order';
-import { DECK_ROW_HEIGHT, DeckPicture, DeckTexts, useDeckLine } from './plan-view';
+import { DECK_ROW_HEIGHT, DECK_ROW_STEP, DeckPicture, DeckTexts, useDeckLine } from './plan-view';
 import { SwipeRow } from './swipe-row';
 
-const H = DECK_ROW_HEIGHT;
+const H = DECK_ROW_STEP; // a card and the gap under it (V3, Figma D2)
 const EDGE = 72; // a finger this close to the list's top or bottom scrolls the list
 const SCROLL_STEP = 9; // points per frame
 const SETTLE_MS = 140;
@@ -156,13 +156,13 @@ function EditRow({ deck, index, range, drag, open, hint, onOpen, onClose, onGrab
 
   const style = useAnimatedStyle(() => {
     const held = active.get();
-    if (held < 0) return { transform: [{ translateY: 0 }], zIndex: 0, shadowOpacity: 0 };
+    if (held < 0) return { transform: [{ translateY: 0 }], zIndex: 0, shadowOpacity: sheetShadow.shadowOpacity };
     const offset = y.get() + scroll.get() - startScroll.get();
     if (held === index) return { transform: [{ translateY: offset }], zIndex: 2, shadowOpacity: lift.shadowOpacity };
     // The rows between the held row's old place and where it would land make room for it.
     const to = landing(held, offset, lo.get(), hi.get());
     const shift = held < index && index <= to ? -H : to <= index && index < held ? H : 0;
-    return { transform: [{ translateY: withTiming(shift, { duration: SETTLE_MS }) }], zIndex: 0, shadowOpacity: 0 };
+    return { transform: [{ translateY: withTiming(shift, { duration: SETTLE_MS }) }], zIndex: 0, shadowOpacity: sheetShadow.shadowOpacity };
   });
 
   const actions = [
@@ -180,7 +180,7 @@ function EditRow({ deck, index, range, drag, open, hint, onOpen, onClose, onGrab
         onClose={onClose}
         onDelete={onDelete}
         actions={actions}
-        divider
+        style={styles.card}
         rowStyle={styles.row}
         trailing={
           movable ? (
@@ -204,9 +204,11 @@ function EditRow({ deck, index, range, drag, open, hint, onOpen, onClose, onGrab
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
-  lifted: { ...lift, shadowOpacity: 0, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, backgroundColor: colors.surface },
-  row: { height: H - 1 },
-  handle: { width: 18 + 2 * layout.sideMargin, height: H - 1, alignItems: 'center', justifyContent: 'center', gap: space[4], backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.canvas },
+  // The shadow is on this outer view: the card inside clips its corners (the red Delete behind it).
+  lifted: { ...sheetShadow, height: DECK_ROW_HEIGHT, marginBottom: decksLook.rowGap, marginHorizontal: decksLook.listSide, borderRadius: decksLook.rowRadius, backgroundColor: colors.surface },
+  card: { flex: 1, borderRadius: decksLook.rowRadius, overflow: 'hidden' },
+  row: { height: DECK_ROW_HEIGHT, gap: space[12] + 2, paddingLeft: space[12] },
+  handle: { width: 18 + 2 * space[16], height: DECK_ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: space[4], backgroundColor: colors.surface },
   bar: { width: 18, height: 2, borderRadius: 1, backgroundColor: colors.muted },
 });
