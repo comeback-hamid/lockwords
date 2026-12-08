@@ -25,8 +25,8 @@ const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: '
 // "Swipe to continue" is under the card (the round screen draws it); a swipe in any direction, or a tap, goes on
 // (`onGoOn`). No Undo, progress or speaker here (the top bar shows only the streak). With nothing more today (`kind`
 // 'soon' or 'allDone') the title says so, with one short line, and the card cannot be swiped.
-// The first round card of a day on a streak milestone (`bigStreak`) is the streak card (S1): a big flame, the number,
-// "days in a row!" and the week's days.
+// The first round card of a day with a streak (`streakCard`, from 2 days) is the streak card (S1): a big flame, the
+// number, "days in a row!" and the week's days.
 // The round that used up today's new words (`practiceLine`) has a line and a button to stop (`onDone`, to Decks); a
 // swipe still goes on to practice (UX review 2026-12-07, #9).
 // The confetti (and a big celebration's buzz) is the round screen's: it covers the whole screen.
@@ -39,7 +39,7 @@ export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): vo
   const { pan, cardStyle } = useSwipe({ enabled: canGo, lead, onSwipe: () => (timer.current = setTimeout(onGoOn, cardTokens.flyMs)) });
   const { counts } = end;
   const doneToday = canGo && end.practiceLine;
-  const streakCard = end.bigStreak && end.streakDays != null;
+  const streakCard = canGo && !!end.streakCard && end.streakDays != null;
   const title = end.kind === 'soon' ? t('review.roundCard.soon') : end.kind === 'allDone' ? t('review.roundCard.allDone') : end.name ? t('review.roundCard.greatJobName', { name: end.name }) : t('review.roundCard.greatJob');
   const line = end.kind === 'soon' ? t('review.roundCard.soonLine') : end.kind === 'allDone' ? t('review.roundCard.allDoneLine') : doneToday ? t('review.roundCard.practiceNow') : null;
   const planted = t('review.roundCard.planted', { count: counts.newWords });

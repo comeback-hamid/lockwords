@@ -32,6 +32,8 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
     streakDays: streak?.days ?? null,
     big: bigCelebration({ firstToday, learnedNow, newThisRound: memory ? counts.newWords : 0 }),
     bigStreak: firstToday && streak?.days != null && streakMilestone(streak.days),
+    // V3 (docs/product.md 7.0): round 1 of the day ends with the streak card (S1), from a 2-day streak.
+    streakCard: firstToday && streak?.days != null,
     // "That's all the new words for today. Now we practice.": on the round that used up today's new words, when the
     // rounds go on with practice.
     practiceLine: kind === 'more' && !rest.length && !!info.newWordsDone && counts.newWords > 0,

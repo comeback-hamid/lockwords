@@ -165,7 +165,7 @@ describe('the round card (RC, RC4a, RC4b)', () => {
 describe('the streak card (S1)', () => {
   test('a flame, the big number, "days in a row!" and the days of the streak this week', async () => {
     jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) }); // a Thursday
-    const end: RoundEnd = { counts: { newWords: 7, reviewed: 0, practiceRight: 0, practiceTotal: 0 }, kind: 'more', name: 'Maya', streakDays: 4, big: true, bigStreak: true, practiceLine: false, celebrated: false };
+    const end: RoundEnd = { counts: { newWords: 7, reviewed: 0, practiceRight: 0, practiceTotal: 0 }, kind: 'more', name: 'Maya', streakDays: 4, big: true, bigStreak: false, streakCard: true, practiceLine: false, celebrated: false };
     await show(<RoundCard end={end} onGoOn={jest.fn()} />);
     expect(screen.getByTestId('streak-days')).toHaveTextContent('4');
     expect(screen.getByRole('header', { name: 'days in a row!' })).toBeOnTheScreen();
