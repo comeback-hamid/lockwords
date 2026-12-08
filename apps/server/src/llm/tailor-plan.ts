@@ -113,8 +113,11 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
       );
       const groups: (typeof outline.decks)[] = [];
       for (let at = 0; at < outline.decks.length; at += PER_CALL) groups.push(outline.decks.slice(at, at + PER_CALL));
+      // A call that fails is tried once more alone: the outline and the other decks are kept (2026-12-08: one failed
+      // call made the whole skeleton start again, about 40 s more).
+      const twice = <T>(run: () => Promise<T>) => run().catch(run);
       const filled = await Promise.all(
-        groups.map(async (group) => {
+        groups.map((group) => twice(async () => {
           const { decks } = WordsSchema.parse(
             await askJson({
               apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: WORDS_SCHEMA, maxTokens: 16000, timeoutMs: 150_000,
@@ -123,7 +126,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
           );
           if (decks.length !== group.length) throw new Error('wrong number of decks');
           return group.map((d, i) => ({ ...d, ...decks[i]! }));
-        }),
+        })),
       );
       return { decks: filled.flat() };
     },
