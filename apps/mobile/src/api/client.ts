@@ -52,6 +52,8 @@ type Options = { baseUrl: string; getToken(): Promise<string | null>; fetch?: ty
 
 const PICTURES_WAIT_MS = 120_000; // one picture sheet takes 20 to 30 seconds; the server gives it 90
 const DECK_WAIT_MS = 180_000; // the server gives a deck job 3 minutes
+const KAI_RETRIES = 1; // a Kai turn whose AI call failed is asked once more by itself
+const KAI_RETRY_MS = 1_500;
 
 // The one place the app talks to our server. Types come from the server's OpenAPI file (npm run api:gen).
 export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 2000 }: Options) {
@@ -76,23 +78,29 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   const round2 = client as unknown as { GET: Loose; POST: Loose };
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
   async function kaiTurn(body: { text: string; noticeId?: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
-    try {
-      const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
-      if (data) return { ok: true, turn: data };
-      return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
-    } catch {
-      return { ok: false, error: 'failed' };
+    return postKaiTurn(body);
+  }
+  // One Kai turn. When the server says the AI call failed (5xx: nothing was saved, contract of POST /v1/kai/chat/turns),
+  // the app asks once more by itself after a short wait, so a passing hiccup never shows "Try again" (bug of 2026-12-07).
+  // A 429 or another 4xx is the answer, and a dropped connection may have reached the server, so neither is sent again.
+  async function postKaiTurn(body: components['schemas']['KaiTurnRequest']): Promise<KaiTurnResult> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
+        if (data) return { ok: true, turn: data };
+        if (response.status >= 500 && attempt < KAI_RETRIES) {
+          await new Promise((done) => setTimeout(done, KAI_RETRY_MS));
+          continue;
+        }
+        return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
+      } catch {
+        return { ok: false, error: 'failed' };
+      }
     }
   }
   // Round 5 (contract 13b): a Kai tab turn. The turn may carry `review` (a sentence that counted).
   async function kaiTabTurn(body: { text: string; tab: true; asked?: KaiAsked }): Promise<KaiTurnResult> {
-    try {
-      const { data, response } = await client.POST('/v1/kai/chat/turns', { body });
-      if (data) return { ok: true, turn: data };
-      return { ok: false, error: response.status === 429 ? 'too_many_messages' : 'failed' };
-    } catch {
-      return { ok: false, error: 'failed' };
-    }
+    return postKaiTurn(body);
   }
   return {
     client,
