@@ -252,7 +252,10 @@ function Picture({ url, share, gives = false }: { url: string | null; share: `${
 // The pictures of the cards that come next, loaded into the cache before their card is on top.
 export function preloadPictures(urls: (string | null | undefined)[]) {
   const wanted = [...new Set(urls.filter((u): u is string => !!u))];
-  if (wanted.length) void Image.prefetch(wanted, 'memory-disk').catch(() => false);
+  if (!wanted.length) return;
+  try {
+    void Promise.resolve(Image.prefetch(wanted, 'memory-disk')).catch(() => false);
+  } catch {} // only a help: never stops the round
 }
 
 // The word with its level square, centered. The square sits on the first line. One or two lines, never three;

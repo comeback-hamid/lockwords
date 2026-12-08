@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { LangText } from '@/components/lang-text';
 import { LevelChain } from '@/components/level-chain';
 import { LoadError, Loading } from '@/components/load-state';
 import { useLoad } from '@/components/use-load';
+import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { CardBackPopup } from '@/decks/card-back';
 import { pictureFromParams } from '@/decks/picture-params';
 import { DeckPicture } from '@/decks/plan-view';
@@ -36,7 +37,19 @@ export default function DeckScreen() {
   const { id, place, of, kind, picture } = useLocalSearchParams<{ id: string; place?: string; of?: string; kind?: 'plan' | 'own' | 'random'; picture?: string }>();
   const topPicture = pictureFromParams({ kind, picture });
   const load = useCallback(() => api.fetchDeck(id), [id]);
-  const { data: deck, failed, retry } = useLoad(load);
+  const { data: deck, failed, retry, refresh } = useLoad(load);
+  // Batch 0 (2026-12-08): "Kai is making the cards" stayed until the learner left and came back. While the server
+  // makes this deck's cards, read it again every few seconds, for a few minutes at most.
+  const refreshUntil = useRef(0); // set when the page shows
+  useEffect(() => {
+    refreshUntil.current = Date.now() + REFRESH_FOR_MS;
+  }, []);
+  const making = deck?.state === 'preparing';
+  useEffect(() => {
+    if (!making || Date.now() >= refreshUntil.current) return;
+    const timer = setTimeout(refresh, REFRESH_MS);
+    return () => clearTimeout(timer);
+  }, [deck, making, refresh]);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set()); // words removed here; a failed call puts the word back in its place
   const [openId, setOpenId] = useState<string | null>(null); // the one row that shows its Delete button
   const [shownId, setShownId] = useState<string | null>(null); // the word whose card is open
