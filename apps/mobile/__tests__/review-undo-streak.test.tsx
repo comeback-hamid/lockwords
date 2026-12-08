@@ -83,9 +83,10 @@ test('no streak card when there is none to show (shown today already, or a strea
   expect(screen.queryByText('day streak 🔥')).toBeNull();
 });
 
-test('the speaker is on the back too, and Use it has the mic icon', async () => {
-  await render(<RoundScreen />);
+// V3 batch 1 (Hamid's yes, 2026-12-08): the round Kai button replaces "Make a sentence" (inside the Review tab).
+test('the speaker is on the back too, and so is the round Kai button', async () => {
+  await render(<RoundScreen inTab />);
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByRole('button', { name: 'Say the word' })).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Make a sentence with Kai' })).toBeOnTheScreen();
 });

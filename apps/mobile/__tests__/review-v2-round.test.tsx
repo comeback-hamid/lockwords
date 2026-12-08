@@ -72,10 +72,12 @@ describe('swipes', () => {
     expect(screen.queryByText(/BACK IN/, hidden)).toBeNull();
   });
 
-  test('the card back says "Make a sentence", not "Use it"', async () => {
-    await render(<RoundScreen />);
+  // V3 batch 1 (Hamid's yes, 2026-12-08): the round Kai button ("Make a sentence with Kai") replaces the button.
+  test('the card back has the round Kai button, not "Make a sentence" or "Use it"', async () => {
+    await render(<RoundScreen inTab />);
     await fireEvent.press(screen.getByTestId('review-card'));
-    expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Make a sentence with Kai' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Make a sentence' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Use it' })).toBeNull();
   });
 

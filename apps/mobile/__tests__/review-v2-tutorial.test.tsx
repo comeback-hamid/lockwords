@@ -63,7 +63,8 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   await fireEvent.press(screen.getByTestId('review-card'));
 
-  // Step 2: swipe left. A tap on the card does not flip it back; "Make a sentence" is off.
+  // Step 2: swipe left. A tap on the card does not flip it back. V3 batch 1 (Hamid's yes, 2026-12-08): the first round
+  // has no round Kai button (it is full screen, with no Kai tab to open), so nothing can lead away.
   expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
   expect(screen.getByText('Swipe left: Hard')).toBeOnTheScreen();
   expect(screen.getByText('You see it more often. It goes to your lock screen.')).toBeOnTheScreen();
@@ -71,7 +72,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
   expect(screen.getByTestId('card-back')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence' }));
+  expect(screen.queryByRole('button', { name: 'Make a sentence with Kai' })).toBeNull();
   expect(mockRouter.push).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Swipe left' }));
 

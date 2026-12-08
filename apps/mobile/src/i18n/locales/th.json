@@ -333,7 +333,6 @@
   "review.action.tooEasy": "ง่ายเกินไป",
   "review.action.gotIt": "จำได้",
   "review.card.tapToFlip": "แตะเพื่อพลิก",
-  "review.card.useIt": "แต่งประโยค",
   "review.stamp.gotIt": "จำได้",
   "review.stamp.gotItNote": "ทบทวนน้อยลง",
   "review.stamp.hard": "ยาก",
@@ -369,5 +368,13 @@
   "review.tutorial.undo.line": "การ์ดใบล่าสุดจะกลับมา ลองเลย",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} ขึ้นอีกหนึ่งระดับ",
-  "useIt.ask": "ถาม Kai เกี่ยวกับคำนี้…"
+  "useIt.ask": "ถาม Kai เกี่ยวกับคำนี้…",
+  "review.round.deckLink": "ชุดคำ {name}",
+  "review.round.wordSound": "เสียงอ่านคำ",
+  "review.round.streak_other": "ต่อเนื่อง {count} วัน",
+  "review.card.askKai": "แต่งประโยคกับ Kai",
+  "kai.tab.aboutWord": "มาดูคำว่า **{word}** กัน อยากทำอะไรกับคำนี้ดี",
+  "kai.tab.wordSentence": "แต่งประโยคด้วยคำว่า “{word}”",
+  "kai.tab.wordExamples": "ดูตัวอย่างคำว่า “{word}” เพิ่ม",
+  "kai.tab.wordQuestion": "มีคำถามเกี่ยวกับคำว่า “{word}”"
 }

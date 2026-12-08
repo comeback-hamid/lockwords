@@ -87,9 +87,12 @@ export const layout = {
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules).
 export const card = {
   // The picture's share of the card (Hamid, 2026-11-24): half on the front, a bit less on the back to leave room for the text.
-  pictureFront: '50%',
-  pictureBack: '42%',
-  stampTop: 105, // the swipe label, from the top of the card
+  // V3 (Figma R1, R2): 290 of 539 on the front, 190 on the back.
+  pictureFront: '54%',
+  pictureBack: '35%',
+  stampTop: 153, // the swipe label, from the top of the card (V3: y 300 on the screen, Figma R3 to R5)
+  kaiButton: 48, // the round Kai button on the back (V3, Figma "Kai button")
+  kaiFace: 36,
   wordMaxWidth: 219, // the word's text; the level square sits left of it, on the first line
   wordLines: 2, // never more
   wordSizes: [44, 36, 30, 24], // the first that fits; line height = size + wordLineGap
@@ -97,10 +100,11 @@ export const card = {
   levelSquare: 18,
   plant: 40, // the plant stage next to the word (V3, Figma word + stage)
   plantGap: 10,
-  speakerFront: 40,
-  speakerBack: 36,
-  speakerInset: 10, // back: from the right edge
-  peek: 12, // how far each card behind shows
+  speakerFront: 44,
+  speakerBack: 44,
+  speakerInset: 24, // back: from the right edge
+  peek: 12, // how far each card behind is in from the sides
+  peekDrop: [4, 16], // how far each card behind shows under the card (Figma R1)
   swipeDistance: 90, // the label is full here, and a release past it sends the card off
   flipMs: 350,
   flyMs: 220,
@@ -144,7 +148,7 @@ export const type = {
   // Paper/Hand: Kai's handwritten notes.
   hand: { fontFamily: 'Caveat_700Bold', fontSize: 24, lineHeight: 28 },
   handSmall: { fontFamily: 'Caveat_400Regular', fontSize: 19, lineHeight: 22 },
-  stamp: { fontFamily: 'JetBrainsMono_700Bold', fontSize: 40, lineHeight: 48, letterSpacing: 1.6 },
+  stamp: { fontFamily: 'MonaSans_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: 1 }, // V3 swipe stamp
   // The big time on a drawn lock screen (O2 Welcome phone, widgets page).
   lockClock: { fontFamily: 'MonaSans_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },
   clock: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },

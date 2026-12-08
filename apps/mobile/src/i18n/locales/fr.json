@@ -345,7 +345,6 @@
   "review.action.tooEasy": "Trop facile",
   "review.action.gotIt": "Acquis",
   "review.card.tapToFlip": "TOUCHE POUR RETOURNER",
-  "review.card.useIt": "Faire une phrase",
   "review.stamp.gotIt": "ACQUIS",
   "review.stamp.gotItNote": "MOINS DE RÉVISION",
   "review.stamp.hard": "DIFFICILE",
@@ -381,5 +380,14 @@
   "review.tutorial.undo.line": "Ça fait revenir la dernière carte. Essaie maintenant.",
   "useIt.wordSpoken": "Kai : {word}, {meaning}",
   "useIt.movedUp": "{word} MONTE D’UN NIVEAU",
-  "useIt.ask": "Pose une question à Kai sur ce mot…"
+  "useIt.ask": "Pose une question à Kai sur ce mot…",
+  "review.round.deckLink": "Paquet {name}",
+  "review.round.wordSound": "Son du mot",
+  "review.round.streak_one": "Série de {count} jour",
+  "review.round.streak_other": "Série de {count} jours",
+  "review.card.askKai": "Faire une phrase avec Kai",
+  "kai.tab.aboutWord": "Regardons **{word}**. Qu'est-ce que tu veux en faire ?",
+  "kai.tab.wordSentence": "Faire une phrase avec « {word} »",
+  "kai.tab.wordExamples": "Plus d'exemples avec « {word} »",
+  "kai.tab.wordQuestion": "J'ai une question sur « {word} »"
 }
