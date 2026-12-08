@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
@@ -13,6 +12,7 @@ import { useT } from '@/i18n';
 import { languageValue, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, radius, space, type } from '@/theme/theme';
+import { Kai } from '@/kai/kai';
 
 const COUNT_MS = 1500;
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -64,7 +64,9 @@ export default function EstimateScreen() {
       }}>
       <View style={styles.header}>
         {/* Kai's pose image; the animated Kai comes with the kai-character change. */}
-        <Image source={require('../../../assets/kai/kai-celebrate.svg')} style={styles.kai} contentFit="contain" accessibilityLabel={t('common.kai')} />
+        <View style={styles.kai}>
+          <Kai state="celebrate" size={styles.kai.width} />
+        </View>
         {failed ? (
           <LoadError message={t('onboarding.estimate.countFailed')} onRetry={retry} />
         ) : !estimate ? (
