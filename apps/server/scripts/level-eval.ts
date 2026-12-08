@@ -17,7 +17,9 @@ import { applyTailoring, claudePlanTailor } from '../src/llm/tailor-plan.js';
 import { checkSkeleton } from '../src/plan/check.js';
 import type { Learner } from '../src/plan/learner.js';
 import { checkLevel, claudeLevelJudge, LEVEL_FLOOR, rankOf } from '../src/plan/level.js';
-import { FAST_MODEL, list, obj, str } from '../src/plan/model.js';
+import { list, obj, str } from '../src/plan/model.js';
+
+const FAST_MODEL = 'claude-sonnet-5-5'; // the judge this eval used (2026); the app no longer uses Sonnet for content
 import { journey, levelCode, readTemplates, templateIds, type LevelCode, type SkeletonDeck, type Template } from '../src/plan/template.js';
 import { checkTemplate, normalize } from '../src/templates/checks.js';
 import { KINDS, type Template as TemplateFile } from '../src/templates/shape.js';

@@ -138,7 +138,7 @@ test('tailoring is not asked for the sentence on the plan band, in either langua
   expect(prompt).toContain('"titleTranslations": the title of every deck of the new plan in Spanish');
 });
 
-test('plan texts: one cheap call translates the sentence and all deck names; a wrong count is refused', async () => {
+test('plan texts: one call translates the sentence and all deck names; a wrong count is refused', async () => {
   const input = { learningLanguage: 'en', nativeLanguage: 'fa', sentence: 'Ready for Istanbul in March 2027.', titles: ['At the airport', 'Ordering food'] };
   expect(checkTexts(input, { sentence: ' آماده برای استانبول. ', titles: ['در فرودگاه', ' سفارش غذا '] })).toEqual({ sentence: 'آماده برای استانبول.', titles: ['در فرودگاه', 'سفارش غذا'] });
   expect(checkTexts({ ...input, sentence: null }, { sentence: 'x', titles: ['a', ''] })).toEqual({ sentence: null, titles: ['a', null] }); // no sentence asked: none kept; an empty name is none
@@ -151,6 +151,6 @@ test('plan texts: one cheap call translates the sentence and all deck names; a w
   const seen: { body?: string }[] = [];
   const raw = await claudePlanTexts('k', fakeFetch('{"sentence": "s", "titles": ["a", "b"]}', seen)).translate(input);
   expect(checkTexts(input, raw)).toEqual({ sentence: 's', titles: ['a', 'b'] });
-  expect(JSON.parse(seen[0]!.body!).model).toBe('claude-sonnet-5-5');
+  expect(JSON.parse(seen[0]!.body!).model).toBe('claude-fable-5-2'); // Hamid, 2026-12-08: the strongest model for all content
   expect(checkTexts(input, await fixturePlanTexts.translate(input))).toEqual({ sentence: '[fa] Ready for Istanbul in March 2027.', titles: ['[fa] At the airport', '[fa] Ordering food'] });
 });

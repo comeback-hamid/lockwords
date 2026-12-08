@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { Learner } from '../plan/learner.js';
-import { askJson, FAST_MODEL, list, obj, str, type Fetch } from '../plan/model.js';
+import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { languageName } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
@@ -68,7 +68,7 @@ const Answer = z.object({ checks: z.array(z.record(z.string(), z.unknown())) });
 export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): QuickCheckMaker {
   return {
     async checks(learner, words, optionsIn) {
-      const raw = await askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
+      const raw = await askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
       return Answer.parse(raw).checks as RawCheck[];
     },
   };

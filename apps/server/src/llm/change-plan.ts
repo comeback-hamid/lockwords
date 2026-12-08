@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { checkSkeleton, deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
-import { askJson, FAST_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
+import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
@@ -219,7 +219,7 @@ export function claudePlanChanger(apiKey: string, fetchFn: Fetch = fetch, openai
         Promise.all(
           groups.map(async (group) => {
             try {
-              const { decks } = EditWordsSchema.parse(await ask(FAST_MODEL, editPrompt(input, group.map((n) => perDeck.get(n)!)), EDIT_SCHEMA, 8000, 150_000));
+              const { decks } = EditWordsSchema.parse(await ask(STRONG_MODEL, editPrompt(input, group.map((n) => perDeck.get(n)!)), EDIT_SCHEMA, 8000, 150_000));
               if (decks.length !== group.length) return [];
               return group.map((n, i) => ({ deck: n, harder: perDeck.get(n)!.harder, drop: decks[i]!.drop ?? [], add: decks[i]!.add ?? [], spares: decks[i]!.spares ?? [] }));
             } catch {
@@ -230,7 +230,7 @@ export function claudePlanChanger(apiKey: string, fetchFn: Fetch = fetch, openai
         (async () => {
           if (news.length === 0) return [];
           try {
-            const { decks } = NewWordsSchema.parse(await ask(FAST_MODEL, newDecksPrompt(input, news), NEW_SCHEMA, 12_000, 150_000));
+            const { decks } = NewWordsSchema.parse(await ask(STRONG_MODEL, newDecksPrompt(input, news), NEW_SCHEMA, 12_000, 150_000));
             if (decks.length !== news.length) return [];
             return news.map((d, i) => ({ after: d.after, deck: { title: d.title, titleTranslation: d.titleTranslation ?? null, situation: d.situation || null, items: decks[i]!.items, spares: decks[i]!.spares ?? [] } }));
           } catch {

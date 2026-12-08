@@ -122,8 +122,8 @@ test('goodLines: the lines of our keys that are good, trimmed', () => {
 
 // The real cause of 2026-12-03: 35 lines did not fit in the answer limit of 2,000 tokens (the model also thinks inside
 // that limit), so the JSON was cut in the middle.
-test('the Claude translator leaves room for a long script: no thinking, a large answer limit, and a cut answer is an error', async () => {
-  const bodies: { max_tokens: number; thinking?: unknown; output_config?: unknown }[] = [];
+test('the Claude translator (Claude Fable, the strongest model) leaves room for a long script: a large answer limit, and a cut answer is an error', async () => {
+  const bodies: { model: string; max_tokens: number; thinking?: unknown; output_config?: unknown }[] = [];
   const answer = (stop: string) =>
     (async (_url: unknown, init?: { body?: unknown }) => {
       bodies.push(JSON.parse(String(init?.body)));
@@ -131,7 +131,8 @@ test('the Claude translator leaves room for a long script: no thinking, a large 
     }) as unknown as typeof fetch;
   await claudeScriptTranslator('key', answer('end_turn')).translate('Persian', ENGLISH_SCRIPT);
   expect(bodies[0]!.max_tokens).toBeGreaterThanOrEqual(8000);
-  expect(bodies[0]!.thinking).toEqual({ type: 'between_tools' });
+  expect(bodies[0]!.model).toBe('claude-fable-5-2');
+  expect(bodies[0]!.thinking).toBeUndefined();
   expect(bodies[0]!.output_config).toEqual({ effort: 'low' });
   await expect(claudeScriptTranslator('key', answer('max_tokens')).translate('Persian', ENGLISH_SCRIPT)).rejects.toThrow('cut off');
 });

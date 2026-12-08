@@ -13,11 +13,15 @@ import { UseItSchema, type UseItJudge } from './use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { marks } from '../kai/script.js';
 import { nameRule } from './name.js';
-import { askJson } from '../plan/model.js';
+import { askJson, STRONG_MODEL } from '../plan/model.js';
 
-const MODEL = 'claude-sonnet-5-5';
+const MODEL = 'claude-sonnet-5-5'; // Kai's live chat turns and quick judgements: the learner waits for each answer
+// Word content (deck cards, deck titles, the deck plan, Kai's script in another language): the strongest Claude model
+// (Hamid, 2026-12-08). It is the backup of gpt-6.2-astra when the server has an OpenAI key.
+const CONTENT_MODEL = STRONG_MODEL;
 const TIMEOUT_MS = 30_000;
-const DECK_TIMEOUT_MS = 90_000; // Sonnet takes 14–20 s for 10 cards (vocab-engine 2.3); a deck of 30 takes about three times that
+const CONTENT_TIMEOUT_MS = 90_000;
+const DECK_TIMEOUT_MS = 180_000; // Fable takes about 50 s for 10 cards (docs/content-recipe.md); a deck of 30 takes longer
 
 // The real model. Used only when ANTHROPIC_API_KEY is set; tests pass a fake fetch.
 // shortcut: plain fetch + one try; Langfuse prompts, tracing and "retry once" come with the llm client (see README.md).
@@ -26,13 +30,19 @@ type Fetch = typeof fetch;
 // One model call that must answer with JSON matching `schema`.
 // `long`: for an answer that grows with our own text (Kai's script). No thinking and a large limit, so the answer is
 // never cut in the middle; a cut answer is an error and not half a JSON.
-function asker(apiKey: string, fetchFn: Fetch, long = false) {
+// `model`: Sonnet by default; CONTENT_MODEL for word content. Fable thinks by itself at effort low, so its limit is larger.
+function asker(apiKey: string, fetchFn: Fetch, long = false, model = MODEL) {
+  const strong = model === CONTENT_MODEL;
   return async function ask<T extends z.ZodType>(prompt: string, schema: T): Promise<z.infer<T>> {
     const res = await fetchFn('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: long ? 16000 : 2000, ...(long ? { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } } : {}), messages: [{ role: 'user', content: prompt }] }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      body: JSON.stringify(
+        strong
+          ? { model, max_tokens: 16000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }
+          : { model, max_tokens: long ? 16000 : 2000, ...(long ? { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } } : {}), messages: [{ role: 'user', content: prompt }] },
+      ),
+      signal: AbortSignal.timeout(strong ? CONTENT_TIMEOUT_MS : TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`model answered ${res.status}`);
     const body = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
@@ -43,7 +53,7 @@ function asker(apiKey: string, fetchFn: Fetch, long = false) {
   };
 }
 
-// The deck words: vocab-engine 2.3 prompt, Sonnet 5.5 at effort low, JSON schema output.
+// The deck words: vocab-engine 2.3 prompt, effort low, JSON schema output.
 const deckSchema = (withMeaning: boolean) => ({
   type: 'object',
   additionalProperties: false,
@@ -68,15 +78,15 @@ const DeckAnswer = zod.object({
 // gpt-6.2-astra writes when the server has an OpenAI key (docs/content-recipe.md); the Claude call below is the backup.
 async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput, openaiKey?: string) {
   if (openaiKey) {
-    const raw = await askJson({ apiKey, openaiKey, fetchFn, model: MODEL, system: DECK_SYSTEM_PROMPT, prompt: deckPrompt(i), schema: deckSchema(wantsMeaning(i)), maxTokens: 16000, timeoutMs: DECK_TIMEOUT_MS, effort: 'low' });
+    const raw = await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM_PROMPT, prompt: deckPrompt(i), schema: deckSchema(wantsMeaning(i)), maxTokens: 16000, timeoutMs: DECK_TIMEOUT_MS, effort: 'low' });
     return deckCards(raw, i);
   }
   const res = await fetchFn('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 16000,
+      model: CONTENT_MODEL,
+      max_tokens: 32000,
       system: DECK_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: deckPrompt(i) }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: deckSchema(wantsMeaning(i)) } },
@@ -96,7 +106,7 @@ function deckCards(raw: unknown, i: DeckInput) {
 }
 
 export function claudeDeckMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): DeckMaker {
-  const ask = asker(apiKey, fetchFn);
+  const ask = asker(apiKey, fetchFn, false, CONTENT_MODEL);
 
   // A deck is always in the language being learned: title and reason too. The learner's own language is only the translation under it.
   const propose = (i: DeckInput) => {
@@ -112,7 +122,7 @@ Answer with JSON only: {"title": string, "titleTranslation": string, "reason": s
   return {
     propose: async (i) => {
       const { title, titleTranslation, reason } = openaiKey
-        ? ProposalSchema.parse(await askJson({ apiKey, openaiKey, fetchFn, model: MODEL, system: DECK_SYSTEM_PROMPT, prompt: propose(i), schema: PROPOSAL_JSON, maxTokens: 2000, timeoutMs: TIMEOUT_MS, effort: 'low' }))
+        ? ProposalSchema.parse(await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM_PROMPT, prompt: propose(i), schema: PROPOSAL_JSON, maxTokens: 2000, timeoutMs: TIMEOUT_MS, effort: 'low' }))
         : await ask(propose(i), ProposalSchema);
       return { title, reason, ...(titleTranslation ? { titleTranslation } : {}) };
     },
@@ -142,14 +152,14 @@ export function claudeUseItJudge(apiKey: string, fetchFn: Fetch = fetch): UseItJ
 
 // The learner's word plan: the next decks for their goal.
 export function claudeDeckPlanner(apiKey: string, fetchFn: Fetch = fetch): DeckPlanner {
-  const ask = asker(apiKey, fetchFn);
+  const ask = asker(apiKey, fetchFn, false, CONTENT_MODEL);
   return { plan: (i) => ask(planPrompt(i, languageName(i.learningLanguage), languageName(i.nativeLanguage)), PlanSchema) };
 }
 
 // Kai's onboarding script in another language. One call per language, ever (the route keeps the result).
 const ScriptAnswer = zod.object({ lines: zod.record(zod.string(), zod.string()) });
 export function claudeScriptTranslator(apiKey: string, fetchFn: Fetch = fetch): ScriptTranslator {
-  const ask = asker(apiKey, fetchFn, true);
+  const ask = asker(apiKey, fetchFn, true, CONTENT_MODEL);
   return {
     translate: async (language, english) => {
       const first = (await ask(`Translate these short lines of a friendly language-learning app into ${language}. They are said by Kai, a small friendly character, to a learner. Keep them short, warm and natural, as a native speaker would write them.\nRules: keep every key exactly as it is. Keep every emoji. Keep every place holder in { } (like {name}, {language}, {word}, {count}) exactly as written: they are filled in later. Keep the ** marks around the same words (bold). Keys that start with "idea:" are short topic names for a word list.\n${JSON.stringify(english)}\nAnswer with JSON only: {"lines": { ...the same keys, translated values }}`, ScriptAnswer)).lines;

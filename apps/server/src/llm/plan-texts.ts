@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { askJson, FAST_MODEL, list, obj, str, type Fetch } from '../plan/model.js';
+import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { languageName } from './make-deck.js';
 
 // AI task: the plan's texts in the learner's own language (docs/product.md 7.6): the sentence on the plan band and the
@@ -35,7 +35,7 @@ ${input.titles.map((title, i) => `${i + 1}. ${title}`).join('\n')}`;
 const SCHEMA = obj({ sentence: str, titles: list(str) });
 
 export function claudePlanTexts(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): PlanTexts {
-  return { translate: (input) => askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: TEXTS_SYSTEM, prompt: textsPrompt(input), schema: SCHEMA, maxTokens: 4000, timeoutMs: 60_000 }) };
+  return { translate: (input) => askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TEXTS_SYSTEM, prompt: textsPrompt(input), schema: SCHEMA, maxTokens: 4000, timeoutMs: 60_000 }) };
 }
 
 // The stand-in for tests and local runs with no key.

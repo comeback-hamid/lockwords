@@ -1,8 +1,9 @@
 // One model call that must answer with JSON of a given schema. Used by the V2 plan tasks (tailor, card content, quick checks).
 // shortcut: plain fetch like src/llm/claude.ts; both move to the shared llm client when it is built (src/llm/README.md).
 export type Fetch = typeof fetch;
-export const STRONG_MODEL = 'claude-fable-5-2'; // the plan itself: one call per learner (docs/v2/README.md, "Models")
-export const FAST_MODEL = 'claude-sonnet-5-5'; // a deck's cards: the learner waits for the first deck, and V1 decks are made with it
+// Every piece of word content is made with the strongest models (Hamid, 2026-12-08): gpt-6.2-astra writes, Claude
+// Fable is the backup. No Sonnet or Haiku for words, translations, examples, meanings, checks or plans.
+export const STRONG_MODEL = 'claude-fable-5-2';
 // The content recipe (Hamid, 2026-12-07; docs/content-recipe.md): gpt-6.2-astra writes all word content when the server
 // has an OpenAI key. The Claude model a task names is the backup when OpenAI fails. Claude Fable checks the level:
 // the checker is always from another company than the writer.
