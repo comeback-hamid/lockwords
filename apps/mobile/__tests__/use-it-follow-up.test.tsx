@@ -87,15 +87,17 @@ test('a weak sentence keeps "Show me an example" and "Skip this word"', async ()
   expect(getRound().index).toBe(0);
 });
 
-test('the card back shows Use it only when the server offers it', async () => {
+// V3 batch 1 (Hamid's yes, 2026-12-08): the round Kai button replaces "Make a sentence". Kai also offers more examples
+// and questions, so the button is on every card back, also when the server offers no sentence.
+test('the card back shows the round Kai button, also when the server offers no sentence', async () => {
   setRound([card({ canUseIt: false }), card({ id: 'c2', word: 'la cuenta', canUseIt: true })]);
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 2, known: false, hard: false, backInDays: 3, again: false });
-  await render(<RoundScreen />);
+  await render(<RoundScreen inTab />);
   await fireEvent.press(screen.getByTestId('review-card'));
   expect(screen.getByText('the tip')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Make a sentence' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Make a sentence with Kai' })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await waitFor(() => expect(screen.getByText('la cuenta')).toBeOnTheScreen(), { timeout: 3000 });
   await fireEvent.press(screen.getByTestId('review-card'));
-  expect(screen.getByRole('button', { name: 'Make a sentence' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Make a sentence with Kai' })).toBeOnTheScreen();
 });

@@ -26,25 +26,26 @@ afterEach(async () => {
   });
 });
 
-test('the app in the learner’s own language: the card’s deck chip shows the translated deck name', async () => {
+// V3 batch 1 (Hamid's yes, 2026-12-08): the chip on the card became the "<name> deck ›" link in the top bar.
+test('the app in the learner’s own language: the deck link shows the translated deck name', async () => {
   await act(async () => applyAppLanguage(sara));
   setRound([card()]);
   await render(<RoundScreen />);
-  expect(screen.getByText('در فرودگاه')).toBeOnTheScreen();
-  expect(screen.queryByText('At the airport')).toBeNull();
+  expect(screen.getByText(/در فرودگاه/)).toBeOnTheScreen();
+  expect(screen.queryByText(/At the airport/)).toBeNull();
 });
 
-test('the app in the learned language: the chip shows the deck name as it is', async () => {
+test('the app in the learned language: the deck link shows the deck name as it is', async () => {
   await act(async () => applyAppLanguage({ ...sara, appLanguage: 'target' }));
   setRound([card()]);
   await render(<RoundScreen />);
-  expect(screen.getByText('At the airport')).toBeOnTheScreen();
-  expect(screen.queryByText('در فرودگاه')).toBeNull();
+  expect(screen.getByText(/At the airport/)).toBeOnTheScreen();
+  expect(screen.queryByText(/در فرودگاه/)).toBeNull();
 });
 
 test('a deck with no translation keeps its name, also in the learner’s own language', async () => {
   await act(async () => applyAppLanguage(sara));
   setRound([card({ deckTitleTranslation: undefined })]);
   await render(<RoundScreen />);
-  expect(screen.getByText('At the airport')).toBeOnTheScreen();
+  expect(screen.getByText(/At the airport/)).toBeOnTheScreen();
 });
