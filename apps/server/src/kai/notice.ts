@@ -150,11 +150,19 @@ export type NoticeDeps = {
   planChanges?: Pick<PlanChanges, 'facts' | 'get' | 'start'>;
   script: ScriptReader;
   languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string }>;
+  // Batch 0 (b0-content, 2026-12-08): makes the next 10 new cards easier or harder when a row starts watching. Never
+  // throws, returns fast (a job does the work). Left out = nothing changes.
+  nextCards?: { adjust(userId: string, way: 'easier' | 'harder'): Promise<void> };
   now?: () => Date;
 };
 
 export function createKaiNotices(deps: NoticeDeps): KaiNotices {
   const clock = () => (deps.now ? deps.now() : new Date());
+  // A row just moved to 'watching': the next 10 cards change (easy = harder, hard = easier). Never fails the answer.
+  const adjust = async (row: NoticeRow, moved: boolean) => {
+    if (moved) await deps.nextCards?.adjust(row.userId, row.kind === 'easy' ? 'harder' : 'easier').catch(() => {});
+    return moved;
+  };
   const quiet = (now: Date) => ({ countFrom: now, quietUntil: new Date(now.getTime() + QUIET_MS) });
   const scripts = async (userId: string) => {
     const l = await deps.languages(userId).catch(() => ({ learningLanguage: '', nativeLanguage: '' }));
@@ -222,7 +230,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
 
   // Flow 2, step 1 opened: Kai watches the next 20 words from now. A second time changes nothing.
   // Too hard (batch 0) waits for its answer: seeing it starts nothing.
-  const watch = (row: NoticeRow, now: Date) => (row.step === 1 && row.kind === 'easy' ? deps.store.move(row.id, 'open', 'watching', { countFrom: now, flow: 2 }, now) : Promise.resolve(false));
+  const watch = async (row: NoticeRow, now: Date) => (row.step === 1 && row.kind === 'easy' ? adjust(row, await deps.store.move(row.id, 'open', 'watching', { countFrom: now, flow: 2 }, now)) : false);
 
   return {
     check,
@@ -249,7 +257,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       if (!row) return 'not_found';
       const now = clock();
       // Yes: Kai watches the next 20 words, counted from now. No: the count starts again and Kai is quiet for 7 days.
-      const moved = row.step === 1 && (key === 'yes' ? await deps.store.move(id, 'open', 'watching', { countFrom: now }, now) : await deps.store.move(id, 'open', 'closed', quiet(now), now));
+      const moved = row.step === 1 && (key === 'yes' ? await adjust(row, await deps.store.move(id, 'open', 'watching', { countFrom: now }, now)) : await deps.store.move(id, 'open', 'closed', quiet(now), now));
       if (!moved) return 'closed';
       const [learning, native] = await scripts(userId);
       return { lines: noticeLines(row.kind, 1, learning, native)[key] };
@@ -273,7 +281,7 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
         if (row.state !== 'open') return 'closed';
         const [learning, native] = await scripts(userId);
         const yes = key === 'yes';
-        const moved = yes ? await deps.store.move(id, 'open', 'watching', { countFrom: now, flow: 2 }, now) : await deps.store.move(id, 'open', 'closed', { ...quiet(now), flow: 2 }, now);
+        const moved = yes ? await adjust(row, await deps.store.move(id, 'open', 'watching', { countFrom: now, flow: 2 }, now)) : await deps.store.move(id, 'open', 'closed', { ...quiet(now), flow: 2 }, now);
         return moved ? { lines: [line(yes ? 'noticeHardNextDone' : 'noticeHardNextKeep', learning, native)] } : 'closed';
       }
       if (key === 'ok') {

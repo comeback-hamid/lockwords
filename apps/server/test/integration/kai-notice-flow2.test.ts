@@ -38,6 +38,8 @@ const env = loadEnv({ ...process.env, NODE_ENV: 'test' });
 const { db, pool } = createDb(env.DATABASE_URL);
 const dir = mkdtempSync(`${tmpdir()}/lw-notice2-`);
 const seenByKai: KaiContext[] = [];
+// Batch 0 (b0-content): the card picker's hook, called when a row starts watching.
+const adjusted: [string, string][] = [];
 writeFileSync(`${dir}/en-a2-b1.json`, JSON.stringify(makeTemplate('en-a2-b1', 8, 20)));
 
 const DAY = 86_400_000;
@@ -58,7 +60,7 @@ beforeAll(async () => {
   const planChanges = createPlanChanges(changeDeps, inlinePlanChangeJobs(changeDeps));
   // The learner's own language is "translated" by a stand-in, and kept nowhere.
   const script = scriptReader({ kaiScripts: { get: async () => null, save: async () => {} }, scriptTranslator: { translate: async (_language, english) => Object.fromEntries(Object.entries(english).map(([k, v]) => [k, `ES ${v}`])) } });
-  const kaiNotices = createKaiNotices({ store: createNoticeStore(db), planChanges, script, languages: (userId) => cards.languages(userId), now: () => now });
+  const kaiNotices = createKaiNotices({ store: createNoticeStore(db), planChanges, script, languages: (userId) => cards.languages(userId), nextCards: { adjust: async (userId, way) => void adjusted.push([userId, way]) }, now: () => now });
   const spareJobs = inlineSpareJobs({ plan, cards, contentMaker: fixtureContentMaker, checkMaker: fixtureQuickCheckMaker, wordPictures: inlineWordPictureJobs({ pictures, sheetMaker }) });
   const app = createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs, spareJobs, planChanges, kaiNotices, reviewNow: () => now, kai: createKaiStore(db, () => now), kaiNow: () => now, kaiChat: { answer: (c) => (seenByKai.push(c), fixtureKaiChat.answer(c)) } });
   signIn = async (sub) => {
@@ -143,6 +145,7 @@ test('flow 2, too easy: Kai only tells, with one casual button; opening it start
   expect(await json(reply(l, told.id, { key: 'ok' }))).toEqual({ lines: [] }); // the button after it: nothing more
   expect(await l.notice()).toBe(null);
   expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'watching' }]);
+  expect(adjusted.filter(([u]) => u === l.sub)).toEqual([[l.sub, 'harder']]); // once: the next 10 cards get harder
   expect((await l.me(`/v1/kai/notice/${told.id}/answer`, 'POST', { key: 'yes' })).status).toBe(409); // the old answer route: not for flow 2
 
   // The next 10 cards are still easy: the watch ends, quietly. No question, no plan change, 7 quiet days.
@@ -174,11 +177,13 @@ test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it sta
   expect((await l.me(`/v1/kai/notice/${asked.id}/seen`, 'POST')).status).toBe(204);
   expect((await l.notice())!.id).toBe(asked.id); // seen: it stays until it is answered
   expect((await reply(l, asked.id, { key: 'ok' })).status).toBe(409);
+  expect(adjusted.filter(([u]) => u === l.sub)).toEqual([]); // asked, not answered: nothing changes yet
   now = new Date(now.getTime() + 1000);
   expect(await json(reply(l, asked.id, { key: 'yes' }))).toEqual({ lines: [{ text: 'Done! Your next **10 cards** will be easier 🌱 Keep swiping.', translation: expect.stringMatching(/^ES Done!/) }] });
   expect((await reply(l, asked.id, { key: 'no' })).status).toBe(409); // answered
   expect(await l.notice()).toBe(null);
   expect(await l.rows()).toEqual([{ kind: 'hard', step: 1, state: 'watching' }]);
+  expect(adjusted.filter(([u]) => u === l.sub)).toEqual([[l.sub, 'easier']]);
   expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
 
   const m = await learner();
@@ -189,6 +194,7 @@ test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it sta
   expect(await m.notice()).toBe(null);
   const [no] = (await db.execute(sql`select state, quiet_until from kai_notices where id = ${second.id}`)).rows;
   expect(no!.state).toBe('closed');
+  expect(adjusted.filter(([u]) => u === m.sub)).toEqual([]); // a no changes nothing
   expect(new Date(String(no!.quiet_until)).getTime()).toBe(now.getTime() + 7 * DAY);
 }, 240_000);
 
