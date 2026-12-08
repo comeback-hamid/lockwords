@@ -333,7 +333,6 @@
   "review.action.tooEasy": "かんたんすぎ",
   "review.action.gotIt": "わかった",
   "review.card.tapToFlip": "タップで裏返す",
-  "review.card.useIt": "文を作る",
   "review.stamp.gotIt": "わかった",
   "review.stamp.gotItNote": "復習は少なめ",
   "review.stamp.hard": "むずかしい",
@@ -369,5 +368,13 @@
   "review.tutorial.undo.line": "ひとつ前のカードが戻ってくるよ。さっそくやってみよう。",
   "useIt.wordSpoken": "Kai：{word}、{meaning}",
   "useIt.movedUp": "{word}がレベルアップ",
-  "useIt.ask": "この単語についてKaiに聞く…"
+  "useIt.ask": "この単語についてKaiに聞く…",
+  "review.round.deckLink": "{name}デッキ",
+  "review.round.wordSound": "単語の音声",
+  "review.round.streak_other": "{count}日連続",
+  "review.card.askKai": "Kaiと文を作る",
+  "kai.tab.aboutWord": "**{word}** を見てみよう。この単語で何をしたい?",
+  "kai.tab.wordSentence": "「{word}」で文を作る",
+  "kai.tab.wordExamples": "「{word}」の例文をもっと見る",
+  "kai.tab.wordQuestion": "「{word}」について質問がある"
 }

@@ -369,7 +369,6 @@
   "review.action.tooEasy": "Za łatwe",
   "review.action.gotIt": "Umiem",
   "review.card.tapToFlip": "STUKNIJ, ABY ODWRÓCIĆ",
-  "review.card.useIt": "Ułóż zdanie",
   "review.stamp.gotIt": "UMIEM",
   "review.stamp.gotItNote": "MNIEJ POWTÓREK",
   "review.stamp.hard": "TRUDNE",
@@ -405,5 +404,16 @@
   "review.tutorial.undo.line": "Przywraca ostatnią kartę. Spróbuj teraz.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word}: POZIOM WYŻEJ",
-  "useIt.ask": "Zapytaj Kai o to słowo…"
+  "useIt.ask": "Zapytaj Kai o to słowo…",
+  "review.round.deckLink": "Talia {name}",
+  "review.round.wordSound": "Wymowa słowa",
+  "review.round.streak_one": "{count} dzień z rzędu",
+  "review.round.streak_few": "{count} dni z rzędu",
+  "review.round.streak_many": "{count} dni z rzędu",
+  "review.round.streak_other": "{count} dnia z rzędu",
+  "review.card.askKai": "Ułóż zdanie razem z Kai",
+  "kai.tab.aboutWord": "Przyjrzyjmy się słowu **{word}**. Co chcesz z nim zrobić?",
+  "kai.tab.wordSentence": "Ułóż zdanie ze słowem „{word}”",
+  "kai.tab.wordExamples": "Więcej przykładów ze słowem „{word}”",
+  "kai.tab.wordQuestion": "Mam pytanie o słowo „{word}”"
 }
