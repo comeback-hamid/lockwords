@@ -1,9 +1,34 @@
 # Screens
 
-Every screen in the approved Figma file, with a direct link. **Figma wins** when this list and Figma disagree.
+Every screen in the approved Figma file, with a direct link. **Figma wins** when this list and Figma disagree. **Newest look: Figma V3** (next section); flow and copy: V2.
 Figma file (V1, no Speak): https://www.figma.com/design/HSABWihDUDlsVz85aixHiT · frame size 393×852. The old file (cRusagDF0itPxGEvDtr44K) is kept only for the Speak screens.
 
 Rules for every screen and for every Kai chat are in `docs/product.md` (sections 4, 7 and 11). Read them before building a screen.
+
+## V3 look (2026-12-08): the newest pictures
+
+Figma file (V3): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl · same frames, order and sizes as V2, in the new "Paper notebook" look, plus Hamid's changes of 2026-12-08. **V3 changes only the look.** Text and behavior come from `docs/product.md` 7.0 and the V2 rows below; where a V3 picture disagrees with product.md, product.md wins. Motion and timing: `docs/v2/behavior.md`, "V3".
+
+Hamid's walkthrough of 2026-12-08 changes these frames (redrawn in the same round; some node ids may change, so start from the page link):
+- **Review and every practice page:** the new top bar and row (Undo · deck name link · speaker), the card lower, swipe help with room under the card, swipe labels near the center in reversed colors, the round Kai button in place of "Make a sentence with Kai".
+- **Practice:** pick the meaning with no speaker in the options; **Spell it** with letter slots and spare letters; **Make a sentence** with a big title, no picture, no chat, a small result box; hints as gray text ("Swipe to skip").
+- **Round end:** RC1, RC2 and RC3 are **one** round page ("Great job, Maya!", planted · watered on one row, "Swipe to continue" under the card). **C1 is removed** (commitment only in onboarding). KE1 and KH1 are removed (Kai's messages are chat pages KM2 to KM4).
+- **Widgets:** W1 lock screen with the plant icon and no Kai next to the word; W2a with two landscape video slots; W3 with the word's picture; the widget story frames (one word in five looks).
+
+| ID | Screen | Figma |
+|---|---|---|
+| Pages | Onboarding · Review · Kai tab · Decks · Profile and widgets · Dark mode · Components · Icons · Foundations | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1690) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1691) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1692) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1693) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1694) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6059-6603) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1689) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1688) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6004-1687) |
+| O0a / Login | Welcome: Kai, "Hello, I'm Kai", Let's start, "I already have an account" · the log in page it opens | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5589) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5666) |
+| Intro 1–4 | The 4 V2 intro cards with dots; card 4 "Words grow like plants" (spaced repetition) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5749) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-7305) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-7394) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-7476) |
+| O9 | Words a day (5 · 10 · 15 · 20), before the chat | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-16574) |
+| O10–O11 | Kai chat in the V2 chat look (Kai header, no avatar next to messages, max 3 tap answers above the text box), Making your plan with the moving light, plan box, plan pop-up | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5997) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-10705) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-10935) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-11998) |
+| O12a–e | Swipe lesson, the coach in the bottom third | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-12892) |
+| O14 / O14b | Streak card ("Day 1 done!") · commitment 5 / 10 / 15 days on the plain screen | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-15633) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-15795) |
+| R1, S1 | Review: top bar with progress bar and streak flame; row with Undo, deck name link, speaker; card; swipe help under it · S1 the streak card in a round | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6008-5) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6059-2046) |
+| D1–D4 | Decks: "Your plan" band with plants and legend · edit · deck page · deck not ready · shrunk band | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6014-4) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-7646) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6014-354) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-8444) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6014-545) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-8586) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6059-4490) |
+| P1, P3, N1 | Profile with the 6 plants and the legend · log in · notification idea | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6017-4) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-15934) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6059-5546) |
+| W3b | Home screen widget, dark | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-16009) |
+| Dark | Dark copies of R1, D1, K1 and intro 4 | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-17750) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-17837) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-18120) · [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-18258) |
 
 ## V2 screens (2026-12-02): these win over the V1 list below
 
