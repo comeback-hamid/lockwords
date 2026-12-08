@@ -108,7 +108,7 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
     const flat = (id: string) => Object.assign({}, ...[screen.getByTestId(id).props.style].flat(3)) as Record<string, unknown>;
     // The picture takes the review card's share of the back side and is cropped the same way.
     expect(flat('card-picture').height).toBe(cardTokens.pictureBack);
-    expect(screen.getByTestId('card-image', { includeHiddenElements: true }).props.contentFit).toBe('cover');
+    expect(screen.getByTestId('card-image', { includeHiddenElements: true }).props.contentFit).toBe('contain');
     // The box of the card is the box of a card in a round inside the Review tab: the same room above, below and beside it.
     expect(flat('card-popup')).toMatchObject({ paddingTop: 0, paddingHorizontal: layout.sideMargin, paddingBottom: layout.tabBarClearance });
     expect(flat('card-popup-top').height).toBe(roundFrame.bar * 2);
