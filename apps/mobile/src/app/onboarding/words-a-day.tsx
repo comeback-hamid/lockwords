@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
-import { LevelMark, OptionBox } from '@/components/option-box';
+import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT, type TextKey } from '@/i18n';
 import { profileBody, stepFor } from '@/onboarding/flow';
@@ -12,12 +12,13 @@ import { getAnswers, setAnswers } from '@/onboarding/store';
 import { saveSpeechLanguage } from '@/review/speech-language';
 import { colors, space, type } from '@/theme/theme';
 
-type Pace = '5' | '10' | '15';
-// The marks of Figma O9: no square, one, two.
-const PACES: { value: Pace; note: TextKey; mark: 0 | 1 | 2 }[] = [
-  { value: '5', note: 'onboarding.wordsADay.easy', mark: 0 },
-  { value: '10', note: 'onboarding.wordsADay.steady', mark: 1 },
-  { value: '15', note: 'onboarding.wordsADay.fast', mark: 2 },
+type Pace = '5' | '10' | '15' | '20';
+// Figma V3 O9: four rows with a radio, no marks. 20 is new (Hamid, 2026-12-08).
+const PACES: { value: Pace; note: TextKey }[] = [
+  { value: '5', note: 'onboarding.wordsADay.easy' },
+  { value: '10', note: 'onboarding.wordsADay.steady' },
+  { value: '15', note: 'onboarding.wordsADay.fast' },
+  { value: '20', note: 'onboarding.wordsADay.intense' },
 ];
 
 // O9 How many new words a day? Continue saves the whole profile, then the Kai chat starts.
@@ -29,7 +30,7 @@ export default function WordsADayScreen() {
   const [failed, setFailed] = useState(false);
 
   const save = async () => {
-    setAnswers({ wordsPerDay: Number(pace) as 5 | 10 | 15 });
+    setAnswers({ wordsPerDay: Number(pace) as 5 | 10 | 15 | 20 });
     setSaving(true);
     setFailed(false);
     try {
@@ -46,7 +47,7 @@ export default function WordsADayScreen() {
   return (
     <QuestionScreen step={stepFor('words-a-day')} title={t('onboarding.wordsADay.title')} message={failed ? t('onboarding.wordsADay.saveFailed') : undefined} button={{ label: t('common.continue'), disabled: saving, onPress: () => void save() }}>
       <View style={styles.content}>
-        <OptionBox<Pace> value={pace} onChange={setPace} options={PACES.map((p) => ({ value: p.value, label: t('common.words', { count: Number(p.value) }), description: t(p.note), leading: <LevelMark n={p.mark} /> }))} />
+        <OptionBox<Pace> value={pace} onChange={setPace} options={PACES.map((p) => ({ value: p.value, label: t('common.words', { count: Number(p.value) }), description: t(p.note) }))} />
         <Text style={[type.caption, styles.note]}>{t('onboarding.wordsADay.note')}</Text>
       </View>
     </QuestionScreen>
