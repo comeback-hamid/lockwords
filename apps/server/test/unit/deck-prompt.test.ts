@@ -8,10 +8,12 @@ test('system prompt is the one from vocab-engine 2.3', () => {
   expect(DECK_SYSTEM_PROMPT).toBe('You make small personal vocabulary decks for a language-learning app. You are careful: every word is real, common in that language and correctly spelled, and every translation is correct. You write short, simple, natural sentences.');
 });
 
-test('advanced learner: band 4 text, mix, measured size, goal, interests, topic', () => {
+test('advanced learner: band 4 level, the mix of kinds, measured size, goal, interests, topic', () => {
   const p = deckPrompt(base);
   expect(p).toContain('Upper-intermediate to advanced (B2–C1).');
-  expect(p).toContain('Mix the difficulty: about 3 easy items');
+  // The content recipe (Hamid, 2026-12-07): kinds as counts, not easy / at level / stretch shares.
+  expect(p).toContain('The mix for 10 items: 4 words, 3 collocations, 2 phrases, 1 idiom.');
+  expect(p).not.toContain('Mix the difficulty');
   expect(p).toContain('about 4,700 of the 5,000 most common words');
   expect(p).toContain('Main goal: travel');
   expect(p).toContain('Interests: food, music');
@@ -24,10 +26,10 @@ test('nearly all at 5,000', () => {
   expect(deckPrompt({ ...base, knownWords: 5000 })).toContain('nearly all of the 5,000 most common words');
 });
 
-test('starting from zero: band 0 text, no mix, no measured size', () => {
+test('starting from zero: band 0 level, the beginner mix (no idioms), no measured size', () => {
   const p = deckPrompt({ ...base, level: 'brand_new', knownWords: null });
   expect(p).toContain('Complete beginner, starting from zero.');
-  expect(p).toContain('Everything is new to them: keep every item easy to learn. Order the items from easiest to hardest.');
+  expect(p).toContain('The mix for 10 items: 7 words, 1 collocation, 2 phrases, no idioms. Order the items from easiest to hardest.');
   expect(p).not.toContain('Mix the difficulty');
   expect(p).not.toContain('most common words.');
 });

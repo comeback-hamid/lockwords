@@ -34,8 +34,8 @@ ${input.titles.map((title, i) => `${i + 1}. ${title}`).join('\n')}`;
 
 const SCHEMA = obj({ sentence: str, titles: list(str) });
 
-export function claudePlanTexts(apiKey: string, fetchFn: Fetch = fetch): PlanTexts {
-  return { translate: (input) => askJson({ apiKey, fetchFn, model: FAST_MODEL, system: TEXTS_SYSTEM, prompt: textsPrompt(input), schema: SCHEMA, maxTokens: 4000, timeoutMs: 60_000 }) };
+export function claudePlanTexts(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): PlanTexts {
+  return { translate: (input) => askJson({ apiKey, openaiKey, fetchFn, model: FAST_MODEL, system: TEXTS_SYSTEM, prompt: textsPrompt(input), schema: SCHEMA, maxTokens: 4000, timeoutMs: 60_000 }) };
 }
 
 // The stand-in for tests and local runs with no key.
