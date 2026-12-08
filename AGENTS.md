@@ -80,7 +80,8 @@ Code says → users see. Never mix them.
 | `deck` | deck |
 | `review` | Review |
 | `kai` | Kai |
-| `stage` (0 = new, 1–5) | level square |
+| `stage` (0 = new, 1–5) | plant stage: seed, sprout, young plant, bud, flower, full bloom (V3; no level squares) |
+| new card swiped / reviewed | planted / watered (V3) |
 | `known` (swiped up) | Too easy (V2; the word is replaced) |
 | `useIt` | Make a sentence (V2) |
 | `plan` | your plan (Decks tab) |
