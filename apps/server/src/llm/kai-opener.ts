@@ -18,16 +18,18 @@ export type OpenerInput = {
   praise?: { learned: number; weeks: number; words: [string, string] }; // the server's numbers
 };
 export const MAX_OPENER_LINE = 200;
-const Line = z.object({ text: z.string().trim().min(1).max(MAX_OPENER_LINE), translation: z.string().trim().min(1).max(300) });
+// Translations are shown as plain text: bold marks the model adds anyway are taken out (they showed as stars).
+const plainText = (max: number) => z.string().transform((t) => t.replaceAll('**', '').trim()).pipe(z.string().min(1).max(max));
+const Line = z.object({ text: z.string().trim().min(1).max(MAX_OPENER_LINE), translation: plainText(300) });
 export const OpenerSchema = z.object({
   lines: z.array(Line).min(1).max(2),
-  choices: z.array(z.object({ text: z.string().trim().min(1).max(40), translation: z.string().trim().max(80) })).max(3).default([]),
+  choices: z.array(z.object({ text: z.string().trim().min(1).max(40), translation: z.string().transform((t) => t.replaceAll('**', '').trim()).pipe(z.string().max(80)) })).max(3).default([]),
 });
 export type OpenerAnswer = z.infer<typeof OpenerSchema>;
 export type OpenerWriter = { write(input: OpenerInput): Promise<unknown> };
 
 const ASK: Record<OpenerInput['kind'], (i: OpenerInput) => string> = {
-  fun_fact: (i) => `Tell one short, surprising fun fact about the word "${i.word!.word}" (${i.word!.translation}): where it comes from, an old meaning, or a funny use. Then ask if they want to know more. Give 2 buttons (for example "Tell me more", "Quiz me").`,
+  fun_fact: (i) => `Tell one short, surprising fun fact about the word "${i.word!.word}" (${i.word!.translation}): where it comes from, an old meaning, or a funny use. Only a fact you are sure of: if you are not sure of the word's history, give a fact about how people use it today instead. Then ask if they want to know more. Give 2 buttons (for example "Tell me more", "Quiz me").`,
   quiz: (i) => `Ask "Do you know **${i.word!.word}**?" in a fun way, and tell them to tap its meaning. Give NO buttons: the app shows the 3 meanings.`,
   praise: (i) => `Praise them warmly for their progress with these exact numbers, never other numbers: ${i.praise!.learned} words learned in ${i.praise!.weeks} week${i.praise!.weeks === 1 ? '' : 's'}, like "${i.praise!.words[0]}" and "${i.praise!.words[1]}". Then ask if they want to try a sentence. Give 2 buttons (for example "Thanks!", "Try a sentence").`,
   sentence: (i) => `Ask them to write one sentence with "${i.word!.word}" (${i.word!.translation}); say you will fix it. Give 2 buttons: one asks for an example, one says "Not now".`,
@@ -39,7 +41,7 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
     `The learner speaks ${i.nativeLanguage} and is learning ${i.learningLanguage} (CEFR ${i.cefr ?? 'A1'}).`,
     `Write 1 or 2 short lines (at most ${MAX_OPENER_LINE} characters each) in ${i.learningLanguage}, in words a CEFR ${i.cefr ?? 'A1'} learner can read. Use one emoji per line and put the key word in **bold**.`,
     `Give every line a "translation" in ${i.nativeLanguage} (plain text). Buttons ("choices") are short replies the learner taps (at most 40 characters), in ${i.learningLanguage}, each with its "translation".`,
-    `Never invent numbers. Use the learner's name at most once.`,
+    `Never invent numbers. Use the learner's name at most once. Use digits 0 to 9 for numbers.`,
     `Answer with JSON only: {"lines": [{"text": string, "translation": string}], "choices": [{"text": string, "translation": string}]}`,
   ].join('\n');
   return { system, prompt: `${i.name ? `${nameRule(i.name)}\n` : ''}${ASK[i.kind](i)}` };
@@ -47,13 +49,18 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
 
 const SCHEMA = obj({ lines: list(obj({ text: str, translation: str })), choices: list(obj({ text: str, translation: str })) });
 const OPENER_MODEL = 'claude-haiku-5-5'; // fast: the learner waits when the tab opens
-const OPENER_TIMEOUT_MS = 8_000;
+// The model thinks first (400 to 600 tokens): with 800, 9 of 21 fun facts were cut off and fell back to "new word"
+// (docs/v2/kai-chat-review-2026-12-07.md). The answer itself is under 300 tokens. With room to think a fun fact takes
+// about 5 s and up to 7.6 s (21 real calls, 2026-12-07), so 8 s was too tight. Thinking off was faster (3.5 s) but
+// its word facts were wrong more often, so it stays on.
+export const OPENER_TIMEOUT_MS = 12_000;
+const OPENER_MAX_TOKENS = 2_000;
 
 export function claudeOpenerWriter(apiKey: string, fetchFn: Fetch = fetch): OpenerWriter {
   return {
     write: (i) => {
       const { system, prompt } = openerPrompt(i);
-      return askJson({ apiKey, fetchFn, model: OPENER_MODEL, system, prompt, schema: SCHEMA, maxTokens: 800, timeoutMs: OPENER_TIMEOUT_MS, effort: 'low' });
+      return askJson({ apiKey, fetchFn, model: OPENER_MODEL, system, prompt, schema: SCHEMA, maxTokens: OPENER_MAX_TOKENS, timeoutMs: OPENER_TIMEOUT_MS, effort: 'low' });
     },
   };
 }

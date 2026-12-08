@@ -88,7 +88,7 @@ type Choice = { text: string; translation: string | null; action: string | null 
 type Message = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; word?: { word: string; already: boolean; added: boolean }; opener?: { id: string; kind: string }; sentence?: { cardId: string; word: string } };
 type Opener = { opener: { id: string; kind: string; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: Message[]; removed: string[] };
 type Chat = { messages: Message[]; choices: Choice[] };
-type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
+type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; action?: string | null; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
 const tick = () => (now = new Date(now.getTime() + 1000));
@@ -338,3 +338,67 @@ test('a word only in a not-started plan deck is not "already": adding it moves i
   const mine = await turn(l.me, { text: own, tab: true, asked: 'add_word' });
   expect(mine.messages.at(-1)!.word).toMatchObject({ word: own, already: true });
 }, 60_000);
+
+// The Kai chat test of 2026-12-07 (docs/v2/kai-chat-review-2026-12-07.md): "hi again" after a sentence ask was judged
+// as the sentence, and "Tell me more" and "Quiz me" were added where they did not fit.
+test('after a sentence ask, a greeting or a "later" is not judged: Kai answers and keeps asking', async () => {
+  const l = await learner();
+  const w = l.words[0]!;
+  kaiChat = { answer: async () => ({ lines: [{ text: `Write a sentence with **${w.word}** ✍️`, translation: 'x' }], sentence: w.word }) };
+  const ask = await turn(l.me, { text: 'Hi', tab: true });
+  // A sentence ask with no question and no options gets "Show me an example" and "Skip this word", not "Tell me more".
+  expect(ask.choices.map((c) => c.text)).toEqual(['Show me an example', 'Skip this word']);
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Hi again! 👋 Ready for your sentence?', translation: 'x' }] }) };
+  for (const text of ['hi again', 'cool, thanks', '👍']) {
+    const t = await turn(l.me, { text, tab: true });
+    expect(t).not.toHaveProperty('review');
+    expect(t.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
+  }
+  // A real try is still judged.
+  expect((await turn(l.me, { text: `I use ${w.word} every day`, tab: true })).review).toMatchObject({ good: true });
+}, 60_000);
+
+test('when Kai takes the learner to Review, no buttons are added (the app leaves the chat)', async () => {
+  const l = await learner();
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Great! Taking you to **Review** 🚀', translation: 'x' }], action: 'review' }) };
+  const t = await turn(l.me, { text: 'Quiz me', tab: true });
+  expect(t.action).toBe('review');
+  expect(t.choices).toEqual([]);
+}, 60_000);
+
+// The Kai chat test of 2026-12-07, proposals 2, 4, 8, 9 (docs/v2/kai-chat-review-2026-12-07.md).
+test('a sentence ask ends with the day: the next day a 3-word hello is not judged', async () => {
+  const l = await learner();
+  const w = l.words[0]!;
+  kaiChat = { answer: async () => ({ lines: [{ text: `Write a sentence with **${w.word}** ✍️`, translation: 'x' }], sentence: w.word }) };
+  await turn(l.me, { text: 'Hi', tab: true });
+  nextDay();
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Hi again! 👋 How was your day?', translation: 'x' }] }) };
+  const t = await turn(l.me, { text: 'hi again Kai', tab: true });
+  expect(t).not.toHaveProperty('review');
+  expect(t.messages.at(-1)!.sentence).toBeUndefined();
+}, 60_000);
+
+test('a word card ends with "Use it in a sentence" and "Quiz me" (a new word\'s card asks to add it instead)', async () => {
+  const l = await learner();
+  const own = l.words[0]!.word;
+  kaiChat = { answer: async () => ({ lines: [{ text: `That is **${own}** 🙂`, translation: 'x' }], word: { word: own, translation: 'x', example: `I **${own}**.`, exampleTranslation: 'x' } }) };
+  const t = await turn(l.me, { text: `what does ${own} mean`, tab: true });
+  expect(t.choices.map((c) => c.text)).toEqual(['Use it in a sentence', 'Quiz me']);
+}, 60_000);
+
+test('praise with Persian digits is kept; a quiz answered with 👍 tells Kai no meaning was tapped', async () => {
+  const l = await learner();
+  await opener(l.me);
+  nextDay();
+  const q = await opener(l.me);
+  expect(q.opener!.kind).toBe('quiz');
+  seen = [];
+  await turn(l.me, { text: '👍', tab: true });
+  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'quiz', tapped: false } });
+  nextDay();
+  writer = { write: async (i) => ({ lines: [{ text: `آفرین! **${String(i.praise!.learned).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)}** کلمه 🎉`, translation: 'x' }], choices: [{ text: 'مرسی', translation: 'Gracias' }, { text: 'بیشتر', translation: 'Más' }] }) };
+  const p = await opener(l.me);
+  expect(p.opener!.kind).toBe('praise');
+  expect(p.messages.at(-1)!.text).toContain('آفرین');
+}, 90_000);

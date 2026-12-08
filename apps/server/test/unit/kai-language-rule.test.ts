@@ -25,7 +25,7 @@ const ctx = (over: Partial<KaiContext> = {}): KaiContext => ({
 test('the prompt says: no English app words in a line, the language’s own word for a deck, and which names stay', () => {
   for (const L of ['Spanish', 'Persian']) {
     const p = buildKaiPrompt(ctx({ learningLanguage: L })).system;
-    for (const rule of [`Write every line fully in ${L}`, 'Never drop English app words', `${L}'s own everyday word`, '"mazo"', 'the names of things the learner taps', '"Generate", "Review" and "Random Words"']) expect(p).toContain(rule);
+    for (const rule of [`Write every line fully in ${L}`, 'Never drop English app words', `${L}'s own everyday word`, '"mazo"', 'the names of things the learner taps', '"Generate" and "Random Words"', 'Never write the English word "Review" inside a line in another language']) expect(p).toContain(rule);
     // The example line about decks does not teach the English word.
     expect(p).not.toContain('Look, 3 decks for you');
   }

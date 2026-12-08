@@ -65,6 +65,7 @@ export const LINES = {
   tabAskDeck: 'What should your deck be about? 📚',
   tabMore: 'Tell me more',
   tabQuiz: 'Quiz me',
+  tabUseIt: 'Use it in a sentence',
   tabAddWord: 'Want to add **{word}** to your words?',
   openerNewWord: 'Did you hear a new word today? Tell me and I’ll **add** it ✏️',
   openerNewWordYes: 'Yes, one word',
