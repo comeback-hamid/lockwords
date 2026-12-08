@@ -38,11 +38,12 @@ beforeEach(() => {
 });
 
 describe('layout', () => {
-  test('front and back both start with the picture area: half of the front, a bit less of the back', async () => {
+  // V3 batch 1 (Hamid's yes, 2026-12-08; Figma R1/R2 layout spec): the picture is 290 of 539 on the front, 190 on the back.
+  test('front and back both start with the picture area: a bit more than half of the front, about a third of the back', async () => {
     setRound([card(1, 'la propina', { imageUrl: 'https://example.test/propina.png' })]);
     await render(<RoundScreen />);
-    expect(StyleSheet.flatten(within(front()).getByTestId('card-picture').props.style).height).toBe('50%');
-    expect(StyleSheet.flatten(within(back()).getByTestId('card-picture', hidden).props.style).height).toBe('42%');
+    expect(StyleSheet.flatten(within(front()).getByTestId('card-picture').props.style).height).toBe('54%');
+    expect(StyleSheet.flatten(within(back()).getByTestId('card-picture', hidden).props.style).height).toBe('35%');
     expect(JSON.stringify(within(front()).getByTestId('card-image', hidden).props.source)).toContain('https://example.test/propina.png');
     expect(within(back()).getByTestId('card-image', hidden)).toBeTruthy();
     expect(screen.queryByTestId('card-picture-placeholder', hidden)).toBeNull();
@@ -56,14 +57,14 @@ describe('layout', () => {
     expect(screen.queryByTestId('card-image', hidden)).toBeNull();
   });
 
-  test('the word is centered on both sides, with the same size', async () => {
+  // V3 batch 1 (Hamid's yes, 2026-12-08; Figma R1/R2): the front is centered, the back starts at the left.
+  test('the word is centered on the front and starts at the left on the back, with the same size', async () => {
     setRound([card(1, 'la propina')]);
     await render(<RoundScreen />);
-    const words = [within(front()).getByText('la propina'), within(back()).getByText('la propina', hidden)];
-    for (const word of words) {
-      expect(StyleSheet.flatten(word.props.style).textAlign).toBe('center');
-      expect(fontSize(word)).toBe(39);
-    }
+    const [onFront, onBack] = [within(front()).getByText('la propina'), within(back()).getByText('la propina', hidden)];
+    expect(StyleSheet.flatten(onFront.props.style).textAlign).toBe('center');
+    expect(StyleSheet.flatten(onBack.props.style).textAlign).toBe('left');
+    for (const word of [onFront, onBack]) expect(fontSize(word)).toBe(39);
   });
 
   test('one word is never cut: it stays on one line and shrinks; a short phrase takes one line with a smaller font', async () => {

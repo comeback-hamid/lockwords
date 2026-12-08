@@ -13,7 +13,7 @@ import { api } from '@/auth/boot';
 import { isIntroDone, markIntroDone } from '@/review/intro';
 import { advance, getRound, setRound } from '@/review/round-store';
 
-const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
@@ -83,10 +83,12 @@ describe('Review tab', () => {
 describe('Card round', () => {
   beforeEach(() => setRound(two));
 
+  // V3 batch 1 (Hamid's yes, 2026-12-08): the deck name is a link in the top bar ("<name> deck"), and the round Kai
+  // button on the back (inside the Review tab) replaces "Make a sentence": it opens the Kai tab about this word.
   test('front, flip to the back, speaker', async () => {
-    await render(<RoundScreen />);
+    await render(<RoundScreen inTab />);
     expect(itemsLeft()).toBe(2);
-    expect(screen.getByText('Ordering food')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Ordering food deck' })).toBeOnTheScreen();
     expect(screen.getByText('la propina')).toBeOnTheScreen();
     expect(screen.getByText('TAP TO FLIP')).toBeOnTheScreen();
     expect(screen.queryByText('the tip')).toBeNull();
@@ -96,8 +98,8 @@ describe('Card round', () => {
     expect(screen.getByText('the tip')).toBeOnTheScreen();
     expect(screen.getByLabelText('Deja un 10 % de propina.')).toBeOnTheScreen();
     expect(screen.getByText('Leave a 10% tip.')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/use-it/c1');
+    await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with Kai' }));
+    expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai');
   });
 
   test('EASY: sends the swipe, shows the stamp, then the next card', async () => {
