@@ -10,13 +10,16 @@ import { checkLevel, type LevelJudge } from './level.js';
 import { journey, learnsEnglish, levelCode, templateIds, type SkeletonDeck, type TemplateReader } from './template.js';
 import { logFailure } from '../log.js';
 
-// Making a learner's plan (docs/product.md 7.1 step 8): pick the template, tailor it, check it, save it, prepare the
-// first deck. Each step is reported as it is done (GET /v1/plan/status). The next two decks follow in the background.
+// Making a learner's plan (docs/product.md 7.1 step 8): make the skeleton (or pick a template and tailor it), check it,
+// save it, prepare the first deck. Each step is reported as it is done (GET /v1/plan/status). The next two decks follow in the background.
 // sentence: who writes the line on the plan band. None (older tests) = the built-in sentence.
 // `onSkeleton`: called once the plan's decks are saved. The jobs start the decks' own pictures there (own-pictures.ts), so
 // they are drawn while the first deck gets its words. It must not wait for anything: "Making your plan" never does.
 // `level`: the judge of the level check (src/plan/level.ts). None (older tests) = the frequency step only.
-export type MakeDeps = PrepareDeps & OwnPictureDeps & { tailor: PlanTailor; templates: TemplateReader; sentence?: PlanSentenceWriter; onSkeleton?: (userId: string) => void; level?: LevelJudge };
+// `templates`: the ready plans of src/templates. None = every plan is made live by the model, English too (Hamid,
+// 2026-12-08, after the blind test docs/v2/template-vs-live-2026-12-08.md). The real server passes none; the stand-in
+// server (no AI key: local runs, Maestro) keeps them, because the stand-in model cannot write a real English plan.
+export type MakeDeps = PrepareDeps & OwnPictureDeps & { tailor: PlanTailor; templates?: TemplateReader; sentence?: PlanSentenceWriter; onSkeleton?: (userId: string) => void; level?: LevelJudge };
 
 export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean> {
   const { plan } = deps;
@@ -30,7 +33,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
     } else {
       const { from, to } = journey(levelCode(learner));
       const english = learnsEnglish(learner.learningLanguage);
-      const template = deps.templates(templateIds(learner));
+      const template = deps.templates?.(templateIds(learner)) ?? null;
       await plan.step(userId, 'pick');
       // The sentence on the band is written apart from the tailoring, and at the same time: its writer never sees what
       // the learner wants to learn first (docs/v2/round-2.md part 8). It never throws.

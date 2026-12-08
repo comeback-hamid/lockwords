@@ -109,7 +109,9 @@ const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', WRITER, claudeQ
 const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', JUDGE_MODEL, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
-  templates: readTemplates(),
+  // Hamid, 2026-12-08: every plan is made live, English too (docs/v2/template-vs-live-2026-12-08.md). The stand-in
+  // server keeps the templates: its stand-in model cannot write a real English plan, and the Maestro flows read them.
+  ...(env.ANTHROPIC_API_KEY ? {} : { templates: readTemplates() }),
   tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', WRITER, claudePlanTailor(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTailor,
   level: levelJudge, // round 3: the level check of decks a model wrote for this learner
   sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', WRITER, claudeSentenceWriter(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureSentenceWriter,
