@@ -168,6 +168,12 @@
                 "enum": [
                   15
                 ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  20
+                ]
               }
             ]
           },
@@ -2794,6 +2800,12 @@
                 "type": "number",
                 "enum": [
                   15
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  20
                 ]
               }
             ]
