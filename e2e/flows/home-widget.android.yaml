@@ -16,6 +16,7 @@ tags:
 # the widget setup card waits on the empty stack. The round's end already sent the hard word to the widget.
 - tapOn:
     id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:
       id: "widget-card"

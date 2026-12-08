@@ -12,6 +12,7 @@ tags:
 # Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
 - tapOn:
     id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:
       id: "dev-user-id"

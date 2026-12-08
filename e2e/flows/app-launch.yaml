@@ -1,5 +1,5 @@
-# Smoke test: a fresh install opens on the first intro card (Kai says welcome), Next goes through the four cards and
-# "Get started" opens the first question; a restart before onboarding is finished opens the intro cards again.
+# Smoke test: a fresh install opens on the welcome (Kai says hello, V3), Let's start and Next go through the four cards and
+# "Get started" opens the first question; a restart before onboarding is finished opens the welcome again.
 appId: com.dailydoses.lockwords
 tags:
   - platform
@@ -13,5 +13,5 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "I.m Kai,.*"
+    visible: "Hello, I.m Kai"
     timeout: 15000

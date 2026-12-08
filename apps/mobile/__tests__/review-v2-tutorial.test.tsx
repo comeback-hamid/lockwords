@@ -66,7 +66,8 @@ test('five steps on the first card; nothing is sent; the card is in the round at
   // Step 2: swipe left. A tap on the card does not flip it back. V3 batch 1 (Hamid's yes, 2026-12-08): the first round
   // has no round Kai button (it is full screen, with no Kai tab to open), so nothing can lead away.
   expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
-  expect(screen.getByText('Swipe left: Hard')).toBeOnTheScreen();
+  // V3 batch 2 (Hamid's overnight go-ahead, 2026-12-08; docs/product.md 7.0 "Swipe lesson"): the titles say more / less review.
+  expect(screen.getByText('Swipe left: more review')).toBeOnTheScreen();
   expect(screen.getByText('You see it more often. It goes to your lock screen.')).toBeOnTheScreen();
   expect(softTaps()).toBe(2);
   await fireEvent.press(screen.getByTestId('review-card'));
@@ -78,7 +79,7 @@ test('five steps on the first card; nothing is sent; the card is in the round at
 
   // Step 3: swipe right. The same card is back.
   expect(screen.getByText('STEP 3 OF 5')).toBeOnTheScreen();
-  expect(screen.getByText('Swipe right: Got it')).toBeOnTheScreen();
+  expect(screen.getByText('Swipe right: less review')).toBeOnTheScreen();
   expect(screen.getByText('You see it less often.')).toBeOnTheScreen();
   expect(itemsLeft()).toBe(2);
   await fireEvent.press(screen.getByRole('button', { name: 'Swipe right' }));

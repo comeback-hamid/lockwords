@@ -24,7 +24,7 @@ export type RoundSource = 'today' | 'next';
 export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen';
 // The round card: this round's numbers, what it offers next, the streak line, and the celebration. `celebrated`: its
 // confetti ran (a round card that opens again after the app was left has none).
-export type RoundEnd = { counts: RoundCounts; kind: EndKind; streakDays: number | null; big: boolean; bigStreak: boolean; practiceLine: boolean; celebrated: boolean };
+export type RoundEnd = { counts: RoundCounts; kind: EndKind; streakDays: number | null; big: boolean; bigStreak: boolean; practiceLine: boolean; celebrated: boolean; dayOne?: boolean };
 type RoundState = {
   items: RoundItem[];
   cards: ReviewCard[];
