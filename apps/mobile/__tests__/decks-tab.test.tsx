@@ -7,7 +7,6 @@ import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { EDIT_HINT_KEY, resetEditHintForTests } from '@/decks/edit-hint';
 import { clearKaiNotice, getKaiNotice } from '@/review/kai-notice';
-import { colors, levelColor } from '@/theme/theme';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({
@@ -97,13 +96,13 @@ describe('Decks tab (Figma D1)', () => {
   });
 
   // Round 2 (docs/v2/round-2.md, part 5): gray until the first review, then green.
-  test('the squares of words never reviewed are gray; a reviewed word is green', async () => {
+  // V3 batch 1 (Hamid's yes, 2026-12-08): the level squares became plant stages (a seed = never reviewed).
+  test('a word never reviewed is a seed; a reviewed word is a plant of its stage', async () => {
     await shown(plan([deck('a', 'Your job interview', { started: true, state: 'ready', wordCount: 5, stages: [0, 2, 0, 1, 0] }), deck('b', 'Food and eating out', { wordCount: 3, stages: [0, 0, 0] })]));
-    const color = (n: { props: Record<string, unknown> }) => (Object.assign({}, ...[n.props.style].flat(3)) as { backgroundColor: string }).backgroundColor;
-    const squares = screen.getAllByTestId('level-square').map(color);
-    // Darkest first, then the gray ones; the deck that is not started is all gray.
-    expect(squares).toEqual([levelColor(2), levelColor(1), colors.line, colors.line, colors.line, colors.line, colors.line, colors.line]);
-    expect(levelColor(1)).not.toBe(colors.line);
+    const stageOf = (n: { props: Record<string, unknown> }) => Number(/stage-(\d)/.exec(JSON.stringify(n.props.source))?.[1]);
+    const plants = screen.getAllByTestId('level-square', { includeHiddenElements: true }).map(stageOf);
+    // Most grown first, then the seeds; the deck that is not started is all seeds.
+    expect(plants).toEqual([2, 1, 0, 0, 0, 0, 0, 0]);
   });
 
   // Part 7: Kai's notice is read when the tab opens.
