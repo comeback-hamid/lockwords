@@ -3723,6 +3723,7 @@ export interface components {
             look: number;
             example?: string;
             imageUrl?: string;
+            stage?: number;
         };
         KaiScript: {
             native: {
