@@ -351,7 +351,6 @@
   "review.action.tooEasy": "Demasiado fácil",
   "review.action.gotIt": "Me la sé",
   "review.card.tapToFlip": "TOCA PARA GIRAR",
-  "review.card.useIt": "Hacer una frase",
   "review.stamp.gotIt": "ME LA SÉ",
   "review.stamp.gotItNote": "MENOS REPASO",
   "review.stamp.hard": "DIFÍCIL",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "Así vuelve la última tarjeta. Pruébalo ahora.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} SUBIÓ UN NIVEL",
-  "useIt.ask": "Pregúntale a Kai sobre esta palabra…"
+  "useIt.ask": "Pregúntale a Kai sobre esta palabra…",
+  "review.round.deckLink": "Mazo {name}",
+  "review.round.wordSound": "Sonido de la palabra",
+  "review.round.streak_one": "Racha de {count} día",
+  "review.round.streak_other": "Racha de {count} días",
+  "review.card.askKai": "Haz una frase con Kai",
+  "kai.tab.aboutWord": "Veamos la palabra **{word}**. ¿Qué quieres hacer con ella?",
+  "kai.tab.wordSentence": "Haz una frase con «{word}»",
+  "kai.tab.wordExamples": "Más ejemplos de «{word}»",
+  "kai.tab.wordQuestion": "Tengo una pregunta sobre «{word}»"
 }

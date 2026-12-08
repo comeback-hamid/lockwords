@@ -351,7 +351,6 @@
   "review.action.tooEasy": "خیلی آسان",
   "review.action.gotIt": "بلدم",
   "review.card.tapToFlip": "بزن تا برگردد",
-  "review.card.useIt": "جمله بساز",
   "review.stamp.gotIt": "بلدم",
   "review.stamp.gotItNote": "مرور کمتر",
   "review.stamp.hard": "سخت",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "کارت قبلی را برمی‌گرداند. همین حالا امتحان کن.",
   "useIt.wordSpoken": "Kai: {word}، {meaning}",
   "useIt.movedUp": "{word} یک سطح بالا رفت",
-  "useIt.ask": "دربارهٔ این کلمه از Kai بپرس…"
+  "useIt.ask": "دربارهٔ این کلمه از Kai بپرس…",
+  "review.round.deckLink": "دستهٔ {name}",
+  "review.round.wordSound": "صدای کلمه",
+  "review.round.streak_one": "{count} روز پشت سر هم",
+  "review.round.streak_other": "{count} روز پشت سر هم",
+  "review.card.askKai": "با Kai جمله بساز",
+  "kai.tab.aboutWord": "بیا **{word}** را با هم ببینیم. می‌خواهی با آن چه کار کنی؟",
+  "kai.tab.wordSentence": "با «{word}» جمله بساز",
+  "kai.tab.wordExamples": "مثال‌های بیشتر برای «{word}»",
+  "kai.tab.wordQuestion": "دربارهٔ «{word}» سؤال دارم"
 }

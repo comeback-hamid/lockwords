@@ -339,7 +339,6 @@
   "review.action.tooEasy": "너무 쉬워요",
   "review.action.gotIt": "알아요",
   "review.card.tapToFlip": "탭해서 뒤집기",
-  "review.card.useIt": "문장 만들기",
   "review.stamp.gotIt": "알아요",
   "review.stamp.gotItNote": "복습이 줄어요",
   "review.stamp.hard": "어려워요",
@@ -375,5 +374,13 @@
   "review.tutorial.undo.line": "방금 넘긴 카드가 다시 돌아와요. 지금 해 봐요.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} 한 단계 올랐어요",
-  "useIt.ask": "이 단어에 대해 Kai에게 물어보세요…"
+  "useIt.ask": "이 단어에 대해 Kai에게 물어보세요…",
+  "review.round.deckLink": "{name} 덱",
+  "review.round.wordSound": "단어 소리",
+  "review.round.streak_other": "{count}일 연속",
+  "review.card.askKai": "Kai와 문장 만들기",
+  "kai.tab.aboutWord": "**{word}**, 같이 살펴봐요. 이 단어로 뭘 해 볼까요?",
+  "kai.tab.wordSentence": "“{word}” 단어로 문장 만들기",
+  "kai.tab.wordExamples": "“{word}” 예문 더 보기",
+  "kai.tab.wordQuestion": "“{word}”에 대해 궁금한 게 있어요"
 }

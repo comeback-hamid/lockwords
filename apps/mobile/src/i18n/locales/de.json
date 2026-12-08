@@ -351,7 +351,6 @@
   "review.action.tooEasy": "Zu leicht",
   "review.action.gotIt": "Gewusst",
   "review.card.tapToFlip": "TIPPEN ZUM UMDREHEN",
-  "review.card.useIt": "Satz bilden",
   "review.stamp.gotIt": "GEWUSST",
   "review.stamp.gotItNote": "WENIGER WIEDERHOLEN",
   "review.stamp.hard": "SCHWER",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "Das holt die letzte Karte zurück. Probier es jetzt aus.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} IST EINE STUFE HÖHER",
-  "useIt.ask": "Frag Kai nach diesem Wort…"
+  "useIt.ask": "Frag Kai nach diesem Wort…",
+  "review.round.deckLink": "Stapel {name}",
+  "review.round.wordSound": "Aussprache",
+  "review.round.streak_one": "{count} Tag in Folge",
+  "review.round.streak_other": "{count} Tage in Folge",
+  "review.card.askKai": "Mit Kai einen Satz bilden",
+  "kai.tab.aboutWord": "Schauen wir uns **{word}** an. Was möchtest du damit machen?",
+  "kai.tab.wordSentence": "Einen Satz mit „{word}“ bilden",
+  "kai.tab.wordExamples": "Mehr Beispiele für „{word}“",
+  "kai.tab.wordQuestion": "Ich habe eine Frage zu „{word}“"
 }

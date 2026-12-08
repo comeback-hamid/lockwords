@@ -375,7 +375,6 @@
   "review.action.tooEasy": "Слишком легко",
   "review.action.gotIt": "Знаю",
   "review.card.tapToFlip": "НАЖМИ И ПЕРЕВЕРНИ",
-  "review.card.useIt": "Составить предложение",
   "review.stamp.gotIt": "ЗНАЮ",
   "review.stamp.gotItNote": "МЕНЬШЕ ПОВТОРЕНИЙ",
   "review.stamp.hard": "ТРУДНО",
@@ -411,5 +410,16 @@
   "review.tutorial.undo.line": "Так вернётся последняя карточка. Попробуй сейчас.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} — НА УРОВЕНЬ ВЫШЕ",
-  "useIt.ask": "Спроси Kai об этом слове…"
+  "useIt.ask": "Спроси Kai об этом слове…",
+  "review.round.deckLink": "Колода «{name}»",
+  "review.round.wordSound": "Звук слова",
+  "review.round.streak_one": "{count} день подряд",
+  "review.round.streak_few": "{count} дня подряд",
+  "review.round.streak_many": "{count} дней подряд",
+  "review.round.streak_other": "{count} дня подряд",
+  "review.card.askKai": "Составить предложение вместе с Kai",
+  "kai.tab.aboutWord": "Давай посмотрим на слово **{word}**. Что ты хочешь с ним сделать?",
+  "kai.tab.wordSentence": "Составить предложение со словом «{word}»",
+  "kai.tab.wordExamples": "Ещё примеры со словом «{word}»",
+  "kai.tab.wordQuestion": "У меня вопрос о слове «{word}»"
 }

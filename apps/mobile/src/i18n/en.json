@@ -351,7 +351,6 @@
   "review.action.tooEasy": "Too easy",
   "review.action.gotIt": "Got it",
   "review.card.tapToFlip": "TAP TO FLIP",
-  "review.card.useIt": "Make a sentence",
   "review.stamp.gotIt": "GOT IT",
   "review.stamp.gotItNote": "LESS REVIEW",
   "review.stamp.hard": "HARD",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "It brings the last card back. Try it now.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} MOVED UP A LEVEL",
-  "useIt.ask": "Ask Kai about this word…"
+  "useIt.ask": "Ask Kai about this word…",
+  "review.round.deckLink": "{name} deck",
+  "review.round.wordSound": "Word sound",
+  "review.round.streak_one": "{count} day streak",
+  "review.round.streak_other": "{count} day streak",
+  "review.card.askKai": "Make a sentence with Kai",
+  "kai.tab.aboutWord": "Let's look at **{word}**. What do you want to do with it?",
+  "kai.tab.wordSentence": "Make a sentence with “{word}”",
+  "kai.tab.wordExamples": "More examples of “{word}”",
+  "kai.tab.wordQuestion": "I have a question about “{word}”"
 }

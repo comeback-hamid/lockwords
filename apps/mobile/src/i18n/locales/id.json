@@ -339,7 +339,6 @@
   "review.action.tooEasy": "Terlalu mudah",
   "review.action.gotIt": "Hafal",
   "review.card.tapToFlip": "KETUK UNTUK MEMBALIK",
-  "review.card.useIt": "Buat kalimat",
   "review.stamp.gotIt": "HAFAL",
   "review.stamp.gotItNote": "LEBIH JARANG DIULANG",
   "review.stamp.hard": "SULIT",
@@ -375,5 +374,13 @@
   "review.tutorial.undo.line": "Kartu terakhir akan kembali. Coba sekarang.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} NAIK SATU TINGKAT",
-  "useIt.ask": "Tanya Kai tentang kata ini…"
+  "useIt.ask": "Tanya Kai tentang kata ini…",
+  "review.round.deckLink": "Dek {name}",
+  "review.round.wordSound": "Suara kata",
+  "review.round.streak_other": "{count} hari beruntun",
+  "review.card.askKai": "Buat kalimat bersama Kai",
+  "kai.tab.aboutWord": "Yuk, kita lihat **{word}**. Kamu mau melakukan apa dengan kata ini?",
+  "kai.tab.wordSentence": "Buat kalimat dengan “{word}”",
+  "kai.tab.wordExamples": "Contoh lain untuk “{word}”",
+  "kai.tab.wordQuestion": "Aku punya pertanyaan tentang “{word}”"
 }

@@ -351,7 +351,6 @@
   "review.action.tooEasy": "খুব সহজ",
   "review.action.gotIt": "জানি",
   "review.card.tapToFlip": "উল্টাতে ট্যাপ করো",
-  "review.card.useIt": "বাক্য বানাও",
   "review.stamp.gotIt": "জানি",
   "review.stamp.gotItNote": "কম রিভিউ",
   "review.stamp.hard": "কঠিন",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "এটা আগের কার্ডটা ফিরিয়ে আনে। এখনই করে দেখো।",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} এক লেভেল উপরে উঠেছে",
-  "useIt.ask": "এই শব্দ নিয়ে Kai-কে জিজ্ঞেস করো…"
+  "useIt.ask": "এই শব্দ নিয়ে Kai-কে জিজ্ঞেস করো…",
+  "review.round.deckLink": "{name} ডেক",
+  "review.round.wordSound": "শব্দের উচ্চারণ",
+  "review.round.streak_one": "টানা {count} দিন",
+  "review.round.streak_other": "টানা {count} দিন",
+  "review.card.askKai": "Kai-এর সাথে বাক্য বানাও",
+  "kai.tab.aboutWord": "চলো **{word}** শব্দটা দেখি। এটা নিয়ে কী করতে চাও?",
+  "kai.tab.wordSentence": "“{word}” দিয়ে একটা বাক্য বানাও",
+  "kai.tab.wordExamples": "“{word}” শব্দের আরও উদাহরণ",
+  "kai.tab.wordQuestion": "“{word}” নিয়ে আমার একটা প্রশ্ন আছে"
 }

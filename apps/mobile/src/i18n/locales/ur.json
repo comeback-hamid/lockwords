@@ -351,7 +351,6 @@
   "review.action.tooEasy": "بہت آسان",
   "review.action.gotIt": "یاد ہے",
   "review.card.tapToFlip": "پلٹنے کے لیے ٹیپ کریں",
-  "review.card.useIt": "جملہ بنائیں",
   "review.stamp.gotIt": "یاد ہے",
   "review.stamp.gotItNote": "کم دہرائی",
   "review.stamp.hard": "مشکل",
@@ -387,5 +386,14 @@
   "review.tutorial.undo.line": "یہ پچھلا کارڈ واپس لے آتا ہے۔ ابھی آزما کر دیکھیں۔",
   "useIt.wordSpoken": "Kai: {word}، {meaning}",
   "useIt.movedUp": "{word} ایک لیول اوپر چلا گیا",
-  "useIt.ask": "Kai سے اس لفظ کے بارے میں پوچھیں…"
+  "useIt.ask": "Kai سے اس لفظ کے بارے میں پوچھیں…",
+  "review.round.deckLink": "{name} ڈیک",
+  "review.round.wordSound": "لفظ کی آواز",
+  "review.round.streak_one": "{count} دن کا سلسلہ",
+  "review.round.streak_other": "{count} دن کا سلسلہ",
+  "review.card.askKai": "Kai کے ساتھ جملہ بنائیں",
+  "kai.tab.aboutWord": "آئیں **{word}** کو دیکھتے ہیں۔ اس کے ساتھ کیا کرنا ہے؟",
+  "kai.tab.wordSentence": "”{word}“ سے جملہ بنائیں",
+  "kai.tab.wordExamples": "”{word}“ کی مزید مثالیں",
+  "kai.tab.wordQuestion": "”{word}“ کے بارے میں میرا ایک سوال ہے"
 }

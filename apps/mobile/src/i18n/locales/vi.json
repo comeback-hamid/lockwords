@@ -339,7 +339,6 @@
   "review.action.tooEasy": "Quá dễ",
   "review.action.gotIt": "Nhớ rồi",
   "review.card.tapToFlip": "CHẠM ĐỂ LẬT",
-  "review.card.useIt": "Đặt câu",
   "review.stamp.gotIt": "NHỚ RỒI",
   "review.stamp.gotItNote": "ÔN ÍT HƠN",
   "review.stamp.hard": "KHÓ",
@@ -375,5 +374,13 @@
   "review.tutorial.undo.line": "Thẻ vừa rồi sẽ quay lại. Thử ngay nhé.",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} ĐÃ LÊN MỘT CẤP",
-  "useIt.ask": "Hỏi Kai về từ này…"
+  "useIt.ask": "Hỏi Kai về từ này…",
+  "review.round.deckLink": "Bộ thẻ {name}",
+  "review.round.wordSound": "Phát âm của từ",
+  "review.round.streak_other": "Chuỗi {count} ngày",
+  "review.card.askKai": "Đặt câu cùng Kai",
+  "kai.tab.aboutWord": "Cùng xem từ **{word}** nhé. Bạn muốn làm gì với từ này?",
+  "kai.tab.wordSentence": "Đặt câu với “{word}”",
+  "kai.tab.wordExamples": "Thêm ví dụ về “{word}”",
+  "kai.tab.wordQuestion": "Mình có câu hỏi về “{word}”"
 }
