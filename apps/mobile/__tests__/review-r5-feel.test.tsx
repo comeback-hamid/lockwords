@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import type { ReviewCard } from '@/api/client';

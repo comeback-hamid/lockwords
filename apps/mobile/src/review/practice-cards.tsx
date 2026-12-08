@@ -113,7 +113,7 @@ export function SentenceBody({ word, sentence, onSend }: { word: string; sentenc
   const good = feedback?.good && !feedback.fix;
   return (
     <View style={styles.sentence}>
-      <Text accessibilityRole="header" style={[type.title, styles.ink]}>
+      <Text testID="sentence-title" accessibilityRole="header" style={[type.title, styles.ink]}>
         {title1}
         <Text style={[type.title, styles.green]}>{word}</Text>
         {title2}
