@@ -1,7 +1,7 @@
 // The V3 Kai: the sprout in a terracotta pot (Figma r8NCAP58oDg6gIE0vaaFjl, "Kai · character").
 import { act, render, screen } from '@testing-library/react-native';
 
-import { KaiFigure } from '@/kai/v3/kai-figure';
+import { KaiFigure, kaiRest } from '@/kai/v3/kai-figure';
 import { KAI_STATES, kaiAfter, kaiLook } from '@/kai/v3/moods';
 import { KAI_BASE, KAI_MOODS } from '@/kai/v3/parts';
 
@@ -101,5 +101,23 @@ describe('Kai in a browser', () => {
     await render(<WebKai state="celebrate" playKey={0} still width={168} />);
     expect(screen.getByTestId('kai-live')).toBeTruthy();
     expect(screen.getByTestId('kai-mood-celebrate')).toBeTruthy();
+  });
+});
+
+describe('Kai rests (saves battery, lets test tools see a still screen)', () => {
+  test('idle and sleepy move for a few seconds, then hold still, and wake again after about 20 s', () => {
+    for (const motion of ['breathe', 'sleep'] as const) {
+      const r = kaiRest(motion);
+      expect(r).not.toBeNull();
+      expect(r!.activeMs).toBeGreaterThan(2000);
+      expect(r!.activeMs).toBeLessThanOrEqual(12000);
+      expect(r!.wakeAfterMs).toBe(20000);
+    }
+  });
+
+  test('the wave, the hop and thinking keep their own moments (they end with their state)', () => {
+    expect(kaiRest('wave')).toBeNull();
+    expect(kaiRest('hop')).toBeNull();
+    expect(kaiRest('think')).toBeNull();
   });
 });
