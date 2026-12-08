@@ -38,6 +38,7 @@
       "./plugins/with-android-debug-splash",
       "./plugins/with-android-keep-new-intent",
       "./plugins/with-android-release-signing",
+      "./plugins/with-widget-window",
       "expo-router",
       [
         "expo-splash-screen",

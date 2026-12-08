@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { exampleMark } from './example-mark';
-import { memo, useEffect, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
@@ -14,7 +14,7 @@ import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import { useSwipe } from '@/review/use-swipe';
-import { wordLayout } from '@/review/word-size';
+import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
 import { card as tokens, colors, layout, levelColor, lift, radius, space, type } from '@/theme/theme';
 
@@ -185,7 +185,7 @@ function CardBack({ card, imageUrl, onSay, onUseIt, heading = false }: { card: B
           </Pressable>
         ) : null}
         {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (fit.size + tokens.wordLineGap - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (wordLineHeight(card.word, fit.size) - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
           <Icon name="speaker" color={colors.text2} />
         </Pressable>
       </View>
@@ -222,11 +222,24 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // The top of the card, on both sides: the word's picture, or a quiet placeholder while there is none.
 // `gives` (the back): when the text under it needs more room than is left, the picture gets shorter, so the Use it
 // button is never pushed off the card (a small phone, a long meaning and example).
+// The placeholder is always under the picture, so a picture that is still loading shows it, never an empty box; a
+// picture that cannot be loaded is taken away (batch 0, 2026-12-08). Pictures are kept on the phone's disk too
+// (`cachePolicy`), and the round loads the next cards' pictures ahead (`preloadPictures`).
 function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const shown = url && broken !== url ? url : null;
   return (
     <View testID="card-picture" style={[styles.picture, url ? styles.pictureShown : null, { height: share }, gives && styles.pictureGives]}>
-      {url ? (
-        <Image testID="card-image" source={{ uri: url }} contentFit="contain" transition={150} style={styles.fill} accessibilityElementsHidden />
+      {shown ? (
+        <>
+          {loaded !== shown ? (
+            <View testID="card-picture-loading" style={styles.placeholder}>
+              <Icon name="image" size={24} color={colors.subtle} />
+            </View>
+          ) : null}
+          <Image testID="card-image" source={{ uri: shown }} contentFit="contain" transition={150} cachePolicy="memory-disk" recyclingKey={shown} onLoad={() => setLoaded(shown)} onError={() => setBroken(shown)} style={styles.fill} accessibilityElementsHidden />
+        </>
       ) : (
         <View testID="card-picture-placeholder" style={styles.placeholder}>
           <Icon name="image" size={24} color={colors.subtle} />
@@ -236,14 +249,21 @@ function Picture({ url, share, gives = false }: { url: string | null; share: `${
   );
 }
 
+// The pictures of the cards that come next, loaded into the cache before their card is on top.
+export function preloadPictures(urls: (string | null | undefined)[]) {
+  const wanted = [...new Set(urls.filter((u): u is string => !!u))];
+  if (wanted.length) void Image.prefetch(wanted, 'memory-disk').catch(() => false);
+}
+
 // The word with its level square, centered. The square sits on the first line. One or two lines, never three;
 // a word is never cut: the font gets smaller instead (src/review/word-size.ts).
 function Word({ card, heading = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean }) {
   const { size, lines } = wordLayout(card.word);
+  const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   return (
     <View style={styles.wordRow}>
-      <View style={[styles.square, { marginTop: (size + tokens.wordLineGap - tokens.levelSquare) / 2, backgroundColor: levelColor(card.stage) }]} />
-      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight: size + tokens.wordLineGap }, fontFor(card.word, type.wordXL)]}>
+      <View style={[styles.square, { marginTop: (lineHeight - tokens.levelSquare) / 2, backgroundColor: levelColor(card.stage) }]} />
+      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
       </Text>
     </View>
@@ -277,7 +297,7 @@ const styles = StyleSheet.create({
   // A picture is 3 : 2 and the box is another shape on most phones: the whole picture shows (contain), on its own
   // background, so nothing is cut and no band shows (bug of 2026-12-07).
   pictureShown: { backgroundColor: colors.pictureBackground },
-  placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  placeholder: { ...FILL, alignItems: 'center', justifyContent: 'center' },
   frontBody: { flex: 1, alignItems: 'center', paddingHorizontal: space[24] - space[4], paddingBottom: space[24] },
   frontWord: { flex: 3, justifyContent: 'flex-end', paddingTop: space[16] },
   frontRest: { flex: 2 },

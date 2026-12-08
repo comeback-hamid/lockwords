@@ -49,6 +49,7 @@ All from AD `/widgetkit/keeping-a-widget-up-to-date`.
 - A reload is free while our app is open on screen.
 - **For us:** one timeline holds the next 7 days, one entry every 30 minutes, day and night (about 340 entries: the server's plan for 48 hours, then the app repeats it). **Not checked on a real iPhone:** that iOS takes this many entries with pictures; Apple gives no limit. Changing the word every 30 minutes costs no budget, because the entries are already in the timeline. We only reload when the app is open, where it is free.
 - Apple's docs give no maximum number of entries.
+- **Found 2026-12-08 on Hamid's iPhone:** with all ~340 entries handed over at once the widget took 5–6 seconds to show after each new timeline. Since `fix/v3-b0-speed` our provider (`apps/mobile/plugins/with-widget-window.js`) gives iOS only the current entry and the next 24 (12 hours) and asks again then (`.after`), about 2 reloads a day from the stored timeline. The app also never writes the same timeline twice.
 
 ## 4. What a tap can do
 
