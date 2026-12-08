@@ -47,7 +47,7 @@ const deps: PlanDeps = {
   texts: { translate: (i) => texts.translate(i) },
 };
 type Call = (path: string, method?: string, body?: unknown) => Promise<Response>;
-let signIn: (sub: string, queued?: boolean) => Promise<Call>;
+let signIn: (sub: string, queued?: boolean | 'live') => Promise<Call>;
 const boss = new PgBoss(env.DATABASE_URL);
 
 beforeAll(async () => {
@@ -56,9 +56,12 @@ beforeAll(async () => {
   const stores = { keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards: createCardsStore(db), pictures, learnerPlan: plan };
   const inline = createApp({ ...stores, planJobs: inlinePlanJobs(deps) });
   const queued = createApp({ ...stores, planJobs: await createQueuedPlanJobs(boss, deps) });
+  // The server as it runs since 2026-12-08: no template reader, so every plan is made live.
+  const liveDeps: PlanDeps = { ...deps, templates: undefined };
+  const live = createApp({ ...stores, planJobs: inlinePlanJobs(liveDeps) });
   signIn = async (sub, real = false) => {
     const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json' };
-    return async (path, method = 'GET', body) => (real ? queued : inline).request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return async (path, method = 'GET', body) => (real === 'live' ? live : real ? queued : inline).request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   };
 }, 30_000);
 afterAll(async () => {
@@ -249,6 +252,17 @@ test('a learned language with no template: the model makes the skeleton, behind 
   expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
   const p = await json<Plan>(me('/v1/plan'));
   expect(p.decks.map((d) => [d.title, d.wordCount, d.state])).toEqual([['Mazo 1', 10, 'ready'], ['Mazo 2', 10, 'ready'], ['Mazo 3', 10, 'ready'], ['Mazo 4', 10, 'skeleton']]);
+  expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: null }]);
+});
+
+test('Hamid, 2026-12-08: an English learner gets a live plan too. With no template reader the model makes the skeleton', async () => {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub, 'live');
+  expect((await me('/v1/profile', 'PUT', profile)).status).toBe(200); // English, A2: the en-a2-b1 template is on disk
+  expect((await me('/v1/profile/chat', 'PUT', { name: 'Maya', firstWords: 'ordering coffee' })).status).toBe(200);
+  expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
+  const p = await json<Plan>(me('/v1/plan'));
+  expect(p.decks.map((d) => [d.title, d.wordCount, d.state])).toEqual([['Mazo 1', 20, 'ready'], ['Mazo 2', 20, 'ready'], ['Mazo 3', 20, 'ready'], ['Mazo 4', 20, 'skeleton']]);
   expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: null }]);
 });
 

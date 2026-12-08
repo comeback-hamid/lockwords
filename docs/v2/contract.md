@@ -54,7 +54,7 @@ The first 9 templates: `en-a0-a1`, `en-a1-a2`, `en-a2-b1`, `en-b1-b2`, `en-b2-c1
 
 ## 3. The plan
 ### Make it (end of the onboarding chat)
-`POST /v1/plan` (no body; `?with=level` as for the status) → `202 PlanStatus`. The server picks the template for the learner's level and goal, tailors it with what the chat learned, and prepares the first deck. Send it **after** `PUT /v1/profile/chat`.
+`POST /v1/plan` (no body; `?with=level` as for the status) → `202 PlanStatus`. The server makes the plan's skeleton for this learner with the model (every language, English too, Hamid, 2026-12-08, after the blind test in `docs/v2/template-vs-live-2026-12-08.md`; it used to pick a template and tailor it), checks the level, and prepares the first deck. `templateId` is then `null`. Send it **after** `PUT /v1/profile/chat`.
 - `409 { "error": "no_profile" }` when the profile is not saved yet.
 - Asking again while a plan is being made or is ready makes nothing new and answers with the same status. After `failed`, asking again tries again (the saved decks are kept).
 

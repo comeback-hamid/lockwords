@@ -1,6 +1,6 @@
 # Lockwords V2: how we build it
 
-V2 changes the core of the app. Before: the learner makes decks with Kai. Now: **we give the learner a plan for their next 1,000 words** (about 40 decks), made from a template and tailored to them. Tabs become **Decks · Review · Profile**.
+V2 changes the core of the app. Before: the learner makes decks with Kai. Now: **we give the learner a plan for their next 1,000 words** (about 40 decks), made for them by the model (until 2026-12-08: from a template, tailored to them). Tabs become **Decks · Review · Profile**.
 
 **Every V2 session reads this file first.** Then `docs/product.md` (already V2 on this branch), `docs/v2/contract.md`, `docs/v2/behavior.md`, and `docs/parallel-work.md`.
 
@@ -30,7 +30,7 @@ So, for V2 only, until the integrated build is in his hand:
 - **Models:** the strongest Claude and OpenAI models. Templates are written by Claude (`claude-fable-5-2`) and judged by a second Claude call and an OpenAI model. No Gemini or Grok for now.
 - **Word content (Hamid, 2026-12-07):** OpenAI `gpt-6.2-astra` writes the plan, the decks, the cards, the quick checks and the plan's texts when the server has `OPENAI_API_KEY`; the Claude model of each task is the backup when OpenAI fails; Claude Fable does the level check. One place: `askJson` in `apps/server/src/plan/model.ts`. Why: `docs/content-recipe.md`.
 - **Per-learner content, no shared word copy yet.** Each learner's decks hold their own meanings, pictures and quick checks. A shared copy per word comes after launch. Keep the code that makes a card's content in one place, so that step is easy later.
-- **English first.** Templates exist only for learners of English. Every other learned language keeps the V1 way (Kai makes decks), behind the same plan screens: the plan is then made by the model for that learner.
+- **Every plan is made live** (Hamid, 2026-12-08, after the blind test in `docs/v2/template-vs-live-2026-12-08.md`): the model makes the plan for each learner, in every language, behind the same plan screens. The 9 English templates stay in the repo; only the stand-in server (no AI key) still uses them.
 - **Everything is free.** No paywall screens and no weekly limits in V2. The paywall code stays in the repo, unused.
 
 ## Waves and streams
