@@ -11,7 +11,8 @@ data class Entry(
   val meaning: String,
   val look: Int, // 1 to 5 for a word, 0 for the other kinds
   val url: String, // where a tap goes
-  val example: String // the example sentence, the word marked **like this**; "" = none
+  val example: String, // the example sentence, the word marked **like this**; "" = none
+  val stage: Int = -1 // V3: the word's plant stage, 0 (seed) to 5 (full bloom); -1 = not sent (an older app or server)
 )
 
 object WidgetPlan {
@@ -31,7 +32,8 @@ object WidgetPlan {
           meaning = o.optString("meaning"),
           look = o.optInt("look", 0),
           url = o.optString("url", NONE.url),
-          example = o.optString("example")
+          example = o.optString("example"),
+          stage = o.optInt("stage", -1)
         )
       }
     } catch (e: Exception) {

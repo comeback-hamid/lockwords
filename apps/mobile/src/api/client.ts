@@ -364,7 +364,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchMemory(): Promise<Memory> {
       return unwrap(await client.GET('/v1/memory'));
     },
-    async saveWordsPerDay(wordsPerDay: 5 | 10 | 15): Promise<ProfileView> {
+    async saveWordsPerDay(wordsPerDay: 5 | 10 | 15 | 20): Promise<ProfileView> {
       return unwrap(await client.PUT('/v1/profile/words-per-day', { body: { wordsPerDay } }));
     },
     async saveAppLanguage(appLanguage: 'native' | 'target'): Promise<ProfileView> {

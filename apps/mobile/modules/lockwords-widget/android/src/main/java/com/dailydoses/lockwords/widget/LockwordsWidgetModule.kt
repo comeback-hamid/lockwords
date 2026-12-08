@@ -1,5 +1,7 @@
 package com.dailydoses.lockwords.widget
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.media.AudioManager
 import expo.modules.kotlin.modules.Module
@@ -32,6 +34,15 @@ class LockwordsWidgetModule : Module() {
       val context = appContext.reactContext ?: return@Function false
       val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@Function false
       audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+    }
+
+    // V3 (Figma W2a Android): "Set up home screen widget" asks Android to add the widget. Android shows its own
+    // "Add to home screen" box. False = this home screen cannot do that (the guide page then says to watch the video).
+    Function("pin") {
+      val context = appContext.reactContext ?: return@Function false
+      val manager = AppWidgetManager.getInstance(context)
+      if (!manager.isRequestPinAppWidgetSupported) return@Function false
+      manager.requestPinAppWidget(ComponentName(context, HardWordsWidget::class.java), null, null)
     }
 
     // How many Lockwords widgets are on the home screen.

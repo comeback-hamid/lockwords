@@ -18,7 +18,7 @@ import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
 import { LoadError } from '@/components/load-state';
 import { play, prepareSounds, tap } from '@/feel';
-import { useT } from '@/i18n';
+import { getLanguage, useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
 import { asChoices, CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS, optionLabel, pendingChange } from '@/new-words/plan-change';
 import { PlanChangeCard } from '@/new-words/plan-change-card';
@@ -27,6 +27,7 @@ import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET
 import { showReviewDot, useReviewDot } from '@/review/dot';
 import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
+import { dayLabels } from '@/kai-tab/day-label';
 import { NoticeLine } from '@/kai-tab/notice-line';
 import { AddRow } from '@/kai-tab/add-row';
 import { MadeDeckCard } from '@/kai-tab/made-deck-card';
@@ -610,6 +611,8 @@ export default function KaiChatScreen() {
       </>
     ) : null;
 
+  const days = dayLabels(lines, new Date(), getLanguage());
+
   if (!ready)
     return (
       <View style={styles.root}>
@@ -655,6 +658,11 @@ export default function KaiChatScreen() {
       >
         {newestCards(lines).map((l) => (
           <Fragment key={l.id}>
+            {days[l.id] ? (
+              <Text testID="kai-day" style={[type.label, styles.day]}>
+                {days[l.id]!.toLocaleUpperCase(getLanguage())}
+              </Text>
+            ) : null}
             {l.decksAbove?.length ? deckCards(l.decksAbove) : null}
             {l.tapped ? (
               <RiseIn>
@@ -673,7 +681,7 @@ export default function KaiChatScreen() {
         ))}
         {typing ? <TypingBubble /> : null}
         {failed ? <LoadError message={t('newWords.answerFailed')} onRetry={() => void send(failed)} /> : null}
-        <ReplyOptions options={typing || making ? [] : offered.map((c) => optionLabel(c, translation.on))} onPick={pick} />
+        <ReplyOptions options={typing || making ? [] : offered.map((c) => optionLabel(c, translation.on))} onPick={pick} hint={false} />
         </ScrollView>
         {loadingOlder ? (
           // Over the chat, not in it: the messages do not move while the page loads.
@@ -703,4 +711,5 @@ const styles = StyleSheet.create({
   composer: { paddingBottom: layout.tabBarClearance + space[8] },
   composerTyping: { paddingBottom: space[12] },
   dev: { color: colors.subtle, textAlign: 'center', paddingTop: space[4] },
+  day: { color: colors.muted, textAlign: 'center', paddingTop: space[4] }, // Figma K1 "TODAY", Paper/Label
 });

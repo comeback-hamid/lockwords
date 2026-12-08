@@ -73,7 +73,7 @@ A **minimal flashcard app that gives you a plan for your next 1,000 words**. (V2
 ---
 
 ## 6. v1 scope
-**V2 note:** the table below is the V1 scope. V2 changes are in sections 3, 4 and 7. Still not in V2: Speak, photo or link → deck, offline review, dark mode, answering on the widget.
+**V2 note:** the table below is the V1 scope. V2 changes are in sections 3, 4 and 7. Still not in V2: Speak, photo or link → deck, offline review, answering on the widget. (Dark mode came with V3, see below.)
 
 | In v1 | Not in v1 (later) |
 |---|---|
@@ -176,7 +176,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Speed:** card pictures and deck data are **preloaded**, so nothing waits on a spinner in a round.
 
-**Dark mode:** a dark color set for every color (Figma variables, mode Dark). It follows the phone.
+**Dark mode:** a dark color set for every color (Figma variables, mode Dark). It follows the phone. Built 2026-12-08 (V3 batch 7): the colors are set when the app starts; when the phone switches mode while the app is open, the app starts again in the new colors. Word pictures and other pictures keep their own light paper. The web app stays light for now.
 
 **Before launch** (must be in before the App Store release)
 - **Ask for an App Store rating** (the in-app review prompt). We have none today. When and how often to ask: (open). Only after a good moment; never fake reviews (section 9).
