@@ -21,7 +21,7 @@ import { confirmAction } from '@/platform/dialog';
 import { deleteAccount } from '@/profile/delete-account';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, radius, space, type } from '@/theme/theme';
-import { widgetTexts } from '@/widgets/how-to';
+import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
 
 const WORDS_A_DAY = [5, 10, 15, 20] as const;
 const CARD_PAD = space[16] + 1;
@@ -181,7 +181,7 @@ export default function ProfileScreen() {
             options={(['native', 'target'] as const).map((which) => ({ key: which, label: languageName[which], on: appLanguage === which, pick: () => void save({ ...profile, appLanguage: which }, () => api.saveAppLanguage(which)) }))}
           />
         </Row>
-        <Row label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push('/widget-how-to')} />
+        {widgetSetupShown() ? <Row label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push('/widget-how-to')} /> : null}
         <Row
           label={t('profile.settings.translations')}
           value={translations === null ? '' : translations ? t('profile.settings.on') : t('profile.settings.off')}

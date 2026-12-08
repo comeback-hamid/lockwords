@@ -19,7 +19,7 @@ import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { colors, layout, radius, space, type } from "@/theme/theme";
-import { widgetTexts } from "@/widgets/how-to";
+import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
@@ -70,6 +70,7 @@ async function reopenKept(): Promise<boolean> {
 // The widget setup card shows between rounds when the server says the widget is not set up and it was not shown
 // today. Asking marks today.
 export async function widgetCardDue(): Promise<boolean> {
+  if (!widgetSetupShown()) return false; // web: no widgets
   try {
     const home = await api.fetchReviewHome();
     if (!home.widgetCardOpen) return false;

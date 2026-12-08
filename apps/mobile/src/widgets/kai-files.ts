@@ -4,7 +4,7 @@ import { widgetsDirectory } from 'expo-widgets';
 
 import type { KaiFiles, KaiPose } from './timeline';
 
-// Kai's five still poses in one color (white, the eyes cut out), made by scripts/gen-widget-kai.mjs from assets/kai.
+// Kai's five still poses in one color (white, the eyes cut out), made by scripts/gen-widget-kai.mjs from the V3 Kai (src/kai/v3/parts.ts).
 // The lock screen has no color: iOS only keeps how bright a pixel is.
 const SOURCES: Record<KaiPose, number> = {
   greeting: require('../../assets/widget/kai-mono-greeting.png'),
@@ -21,7 +21,7 @@ const COLOR_SOURCES: Record<KaiPose, number> = {
   speaking: require('../../assets/widget/kai-color-speaking.png'),
   celebrate: require('../../assets/widget/kai-color-celebrate.png'),
 };
-const VERSION = 1; // raise when the pictures change, so the old files are replaced
+const VERSION = 2; // raise when the pictures change, so the old files are replaced
 
 let ready: Promise<KaiFiles> | null = null;
 let readyColor: Promise<KaiFiles> | null = null;

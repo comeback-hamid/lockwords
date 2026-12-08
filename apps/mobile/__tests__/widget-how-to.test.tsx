@@ -16,7 +16,7 @@ const mockViewProps: Record<string, { onPictureInPictureStop?: () => void }> = {
 jest.mock('expo-video', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const kindOf = (source: unknown) => (JSON.stringify(source ?? '').includes('home') ? 'home' : 'lock');
+  const kindOf = (source: unknown) => { const s = JSON.stringify(source ?? ''); return s.includes('android') ? 'android' : s.includes('home') ? 'home' : 'lock'; };
   return {
     isPictureInPictureSupported: () => mockPipSupported(),
     useVideoPlayer: (source: unknown, setup?: (p: Player) => void) => {
@@ -170,10 +170,12 @@ test('a video that cannot play: the first step as a still picture; the button st
   expect(screen.getByText('Watch the video, then press the side button.')).toBeOnTheScreen();
 });
 
-test('Android: no videos (the page stays as it is)', async () => {
+// V3 (Figma W2a Android): Android has its own home screen video; never the iPhone's two videos.
+test('Android: none of the iPhone videos, only the home screen part', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await render(<WidgetHowToScreen />);
   expect(screen.queryByTestId('guide-video-lock')).toBeNull();
   expect(screen.queryByTestId('guide-video-home')).toBeNull();
-  expect(screen.getByText(/Tap Widgets/)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Set up home screen widget' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Set up lock screen widget' })).toBeNull();
 });
