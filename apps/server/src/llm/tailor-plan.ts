@@ -5,7 +5,7 @@ import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
 import { languageName } from './make-deck.js';
-import { bandRule, CONTENT_RULES, mixText, sparesRule } from '../plan/content-rules.js';
+import { bandRule, CONTENT_RULES, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 
 // AI task: tailor a plan skeleton to one learner (docs/product.md 7.1 step 8, 7.7). One strong model call gets the
 // template and the learner's answers and says what to change: a first deck made for this learner, the order of the
@@ -64,7 +64,8 @@ export function learnerLines(l: Learner, from: LevelCode, to: LevelCode): string
 
 const deckRules = (from: LevelCode, language: string) => {
   const size = deckSize(from);
-  return `A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, Math.round((size.min + size.max) / 2))} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
+  const script = scriptRule(language);
+  return `${script ? `${script} ` : ''}A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, Math.round((size.min + size.max) / 2))} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
 };
 
 export const TAILOR_SYSTEM =

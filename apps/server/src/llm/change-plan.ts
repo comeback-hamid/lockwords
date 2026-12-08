@@ -6,7 +6,7 @@ import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model
 import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { languageName } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
-import { bandRule, CONTENT_RULES, mixText, sparesRule } from '../plan/content-rules.js';
+import { bandRule, CONTENT_RULES, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 
 // AI task: change a learner's plan when they ask Kai for it (docs/product.md 7.2, stream H). One strong model call
 // gets the decks that can still change (not started) and the learner's request, and says what to do: decks to remove,
@@ -114,7 +114,7 @@ export const CHANGE_SYSTEM =
 
 const marked = (d: ChangeDeck) => d.items.map((item) => `${item.text}${item.band === 'easy' ? ' [easy]' : item.band === 'stretch' ? ' [stretch]' : ''}`).join('; ');
 const itemRules = (from: LevelCode, language: string) =>
-  `Items are in ${language}: practical language (useful words, phrases, phrasal verbs, collocations and expressions people really say), not rare words${from === 'a0' ? '; no idioms' : ''}. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}) and "band" (${BANDS.join(', ')}).`;
+  `Items are in ${language}: practical language (useful words, phrases, phrasal verbs, collocations and expressions people really say), not rare words${from === 'a0' ? '; no idioms' : ''}. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}) and "band" (${BANDS.join(', ')}).${scriptRule(language) ? ` ${scriptRule(language)}` : ''}`;
 
 // Step 1, the strong model: what changes. It names decks; it writes no words (those come in step 2, in smaller calls
 // at the same time, so no answer is very long: one answer with the words of 40 decks took minutes and was cut off).

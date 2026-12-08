@@ -43,17 +43,17 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 3" }
 - tapOn: "Got it"
-# Quick check 1, after card 3: pick the meaning of the 2nd word. Right (round 5): full-screen confetti, and the next card
-# comes by itself, with no "Go on" (a wrong answer waits for it). The green mark shows only 0.9 s under 60 moving
-# confetti pieces, too short for Maestro to read reliably; the video shows it.
+# Quick check 1, after card 3: pick the meaning of the 2nd word. Right (round 5): full-screen confetti. V3 batch 0
+# (Hamid, 2026-12-08): a right answer waits like a wrong one, and the learner goes on ("Go on", or a swipe).
 - extendedWaitUntil:
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
+- assertVisible: "TAP TO GO ON"
+- tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 4"
     timeout: 10000
-- assertNotVisible: "Go on"
 - runFlow:
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 5" }

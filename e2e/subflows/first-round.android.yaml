@@ -1,8 +1,7 @@
 # Android twin of first-round.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
-# a right quick-check answer shows its green mark for 0.9 s, then the next card comes by itself. On Android
-# Maestro needs about 3 s per step, so the mark is gone before it can be checked (found 2026-12-03,
-# decks-next-deck). The next card coming by itself, checked right after, shows that the answer counted as right.
-# The wrong answer (red mark) waits for a tap, so it is still checked here.
+# the green mark of a right quick-check answer is under moving confetti, so it is not checked here (found 2026-12-03,
+# decks-next-deck). Since V3 batch 0 a right answer waits for "Go on" like a wrong one. The wrong answer (red mark)
+# is still checked here.
 # From the plan box to the first round card: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
 # 10 words with the two quick checks (pick the meaning after card 3, answered right; fill the gap after card 7,
 # answered wrong), one Hard. Ends on the round card (round 4). The stand-in deck's words are "my word 1" to 20.
@@ -53,7 +52,8 @@ appId: com.dailydoses.lockwords
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
-# Android twin: no check of the green mark here (see the top of this file).
+# Android twin: no check of the green mark here (see the top of this file). V3 batch 0: a right answer waits.
+- tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 4"
     timeout: 10000
