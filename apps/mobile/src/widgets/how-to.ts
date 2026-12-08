@@ -13,3 +13,7 @@ type WidgetTexts = { title: TextKey; row: TextKey; steps: [TextKey, TextKey, Tex
 const LOCK_SCREEN: WidgetTexts = { title: 'review.widgetCard.title', row: 'profile.settings.widget', steps: ['profile.widget.stepOne', 'profile.widget.stepTwo', 'profile.widget.stepThree'] };
 const HOME_SCREEN: WidgetTexts = { title: 'review.widgetCard.titleHome', row: 'profile.settings.widgetHome', steps: ['profile.widget.homeStepOne', 'profile.widget.homeStepTwo', 'profile.widget.homeStepThree'] };
 export const widgetTexts = (os: string = Platform.OS): WidgetTexts => (os === 'android' ? HOME_SCREEN : LOCK_SCREEN);
+
+// V3 (Figma page 5): a browser has no widgets, so web shows no widget setup: no card on Review home, no Profile row,
+// no guide page.
+export const widgetSetupShown = (os: string = Platform.OS) => os !== 'web';

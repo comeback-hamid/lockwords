@@ -32,11 +32,12 @@ test('Android says home screen, in the card title, the Profile row and the three
   expect(steps[1]).toMatch(/Widgets/);
 });
 
-test('the how-to page on Android shows the home screen steps', async () => {
+// V3 (Figma W2a Android): the steps are in the home screen video now, so the page shows its part and button.
+test('the how-to page on Android shows the home screen guide', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await render(<WidgetHowToScreen />);
   expect(screen.getByRole('header', { name: 'Put your hard words on your home screen' })).toBeOnTheScreen();
-  expect(screen.getByText(/Tap Widgets/)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Set up home screen widget' })).toBeOnTheScreen();
   expect(screen.queryByText(/lock screen/i)).toBeNull();
   expect(screen.queryByText(/Customize/)).toBeNull();
 });

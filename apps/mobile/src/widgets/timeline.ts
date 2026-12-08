@@ -12,6 +12,8 @@ export type WidgetProps = {
   example?: string; // the example sentence, the word marked `**like this**`
   picture?: string; // the file of the word's picture, in the shared folder
   kaiColor?: string; // the file of Kai's pose in color
+  plant?: string; // V3: the file of the word's plant stage icon, drawn next to the word on every widget
+  stage?: number; // V3: the word's plant stage, 0 (seed) to 5 (full bloom); the Android widget draws its own icon from it
 };
 export type KaiPose = 'greeting' | 'idle' | 'thinking' | 'speaking' | 'celebrate';
 export type KaiFiles = Record<KaiPose, string>;
@@ -39,7 +41,13 @@ export function markWord(example: string, word: string): string {
 }
 
 // What the home screen widgets need on top: Kai in color, and the saved picture of each card.
-export type HomeExtras = { color?: KaiFiles; pictures?: Record<string, string> };
+// `plants`: the file of each plant stage icon (0 = seed … 5 = full bloom), for every widget.
+export type HomeExtras = { color?: KaiFiles; pictures?: Record<string, string>; plants?: Record<number, string> };
+
+// The file of a stage's plant. Out of range counts as a seed or a full bloom, like the app (PlantStage).
+const stageOf = (stage: number) => Math.min(5, Math.max(0, Math.round(stage)));
+const plantOf = (plants: Record<number, string> | undefined, stage: number | undefined) =>
+  stage === undefined ? {} : { stage: stageOf(stage), ...(plants?.[stageOf(stage)] ? { plant: plants[stageOf(stage)]! } : {}) };
 
 const DAY_MS = 86_400_000;
 export const DAYS_AHEAD = 7; // how far the timeline goes when the app is not opened
@@ -73,6 +81,7 @@ export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: Hom
       ...(s.example ? { example: markWord(s.example, s.word) } : {}),
       ...(home.pictures?.[s.cardId] ? { picture: home.pictures[s.cardId] } : {}),
       ...inColor(poseOf(s.look)),
+      ...plantOf(home.plants, s.stage),
     },
   }));
   // A plan that starts later than now (an older server had no slots at night): the next word shows already, so the
