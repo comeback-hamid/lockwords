@@ -18,12 +18,17 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
   const { log, rest, info } = getRound();
   const counts = countRound(log);
   const kind = endKind(info, rest.length);
-  const [streak, memory] = await Promise.all([inTime(Promise.resolve().then(() => streakToShow())), inTime(Promise.resolve().then(() => api.fetchMemory()))]);
+  const [streak, memory, profile] = await Promise.all([
+    inTime(Promise.resolve().then(() => streakToShow())),
+    inTime(Promise.resolve().then(() => api.fetchMemory())),
+    inTime(Promise.resolve().then(() => api.fetchProfile())), // V3: "Great job, <name>!"
+  ]);
   const firstToday = streak?.firstToday ?? false;
   const learnedNow = memory ? memory.learning + memory.mastered : 0;
   return {
     counts,
     kind,
+    name: profile?.name?.trim() || null,
     streakDays: streak?.days ?? null,
     big: bigCelebration({ firstToday, learnedNow, newThisRound: memory ? counts.newWords : 0 }),
     bigStreak: firstToday && streak?.days != null && streakMilestone(streak.days),

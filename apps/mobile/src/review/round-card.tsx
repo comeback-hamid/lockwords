@@ -2,25 +2,34 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
-import { useT } from '@/i18n';
+import { PlantStage } from '@/components/plant-stage';
+import { getLanguage, useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import type { RoundEnd } from '@/review/round-store';
+import { Flame } from '@/review/round-top';
 import { useSwipe } from '@/review/use-swipe';
-import { card as cardTokens, colors, lift, radius, space, type } from '@/theme/theme';
+import { card as cardTokens, colors, lift, radius, sky, terra, space, type } from '@/theme/theme';
 
 const KAI = 168;
-const KAI_BIG = 136; // the big streak number needs the room
+const ICON = 28;
+const BIG_FLAME = 120;
+const DOT = 30;
+const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
-// The round card (Figma RC1 to RC4b; docs/v2/round-4.md, A2): the last card of every round, the size and place of a
-// word card, with Kai. What this round did (new words, words reviewed, practice right), the streak line from 2 days,
-// and "Swipe to continue": a swipe in any direction, or a tap, goes on (`onGoOn`). No Undo here. With nothing more today
-// (`kind` 'soon' or 'allDone') it says so and cannot be swiped.
+// The round card (V3 batch 3, Figma RC, RC4a, RC4b and S1; docs/product.md 7.0): the last card of every round, the size
+// and place of a word card. Kai, "Great job, <name>!" in Kai's hand, and one row: seed "N planted" · drop "N watered".
+// "Swipe to continue" is under the card (the round screen draws it); a swipe in any direction, or a tap, goes on
+// (`onGoOn`). No Undo, progress or speaker here (the top bar shows only the streak). With nothing more today (`kind`
+// 'soon' or 'allDone') the title says so, with one short line, and the card cannot be swiped.
+// The first round card of a day on a streak milestone (`bigStreak`) is the streak card (S1): a big flame, the number,
+// "days in a row!" and the week's days.
+// The round that used up today's new words (`practiceLine`) has a line and a button to stop (`onDone`, to Decks); a
+// swipe still goes on to practice (UX review 2026-12-07, #9).
 // The confetti (and a big celebration's buzz) is the round screen's: it covers the whole screen.
-// The round that used up today's new words (`practiceLine`) says "Done for today ✅" and has a button to stop
-// (`onDone`, to Decks); a swipe still goes on to practice (UX review 2026-12-07, #9).
 export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): void; onDone?: () => void }) {
   const t = useT();
   const lead = useSharedValue(0);
@@ -30,17 +39,13 @@ export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): vo
   const { pan, cardStyle } = useSwipe({ enabled: canGo, lead, onSwipe: () => (timer.current = setTimeout(onGoOn, cardTokens.flyMs)) });
   const { counts } = end;
   const doneToday = canGo && end.practiceLine;
-  const title = doneToday ? t('review.roundCard.doneToday') : t('review.roundCard.title');
-  const line = end.kind === 'soon' ? t('review.roundCard.soon') : end.kind === 'allDone' ? t('review.roundCard.allDone') : end.practiceLine ? t('review.roundCard.practiceNow') : null;
-  const rows: { n: string; label: string }[] = [
-    { n: String(counts.newWords), label: t('review.roundCard.newWords', { count: counts.newWords }) },
-    { n: String(counts.reviewed), label: t('review.roundCard.reviewed', { count: counts.reviewed }) },
-  ];
-  if (counts.practiceTotal) rows.push({ n: t('review.roundCard.ofTotal', { right: counts.practiceRight, total: counts.practiceTotal }), label: t('review.roundCard.practiceRight') });
+  const streakCard = end.bigStreak && end.streakDays != null;
+  const title = end.kind === 'soon' ? t('review.roundCard.soon') : end.kind === 'allDone' ? t('review.roundCard.allDone') : end.name ? t('review.roundCard.greatJobName', { name: end.name }) : t('review.roundCard.greatJob');
+  const line = end.kind === 'soon' ? t('review.roundCard.soonLine') : end.kind === 'allDone' ? t('review.roundCard.allDoneLine') : doneToday ? t('review.roundCard.practiceNow') : null;
+  const planted = t('review.roundCard.planted', { count: counts.newWords });
+  const watered = t('review.roundCard.watered', { count: counts.reviewed });
   // A screen reader reads the whole card as one line, and the tap is its button.
-  const spoken = [end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays ?? 0 }) : title, ...rows.map((r) => `${r.n} ${r.label}`), end.streakDays && !end.bigStreak ? t('review.roundCard.streak', { count: end.streakDays }) : null, line]
-    .filter(Boolean)
-    .join('. ');
+  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, `${counts.newWords} ${planted}`, `${counts.reviewed} ${watered}`]).filter(Boolean).join('. ');
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
@@ -52,47 +57,108 @@ export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): vo
           onPress={onGoOn}
           style={styles.inner}
         >
-          <Kai state={end.big ? 'streak' : canGo ? 'celebrate' : 'idle'} size={end.bigStreak ? KAI_BIG : KAI} />
-          {end.bigStreak ? (
-            <>
-              <Text style={[type.display, styles.green]}>{end.streakDays}</Text>
-              <Text style={[type.headline, styles.ink]}>{t('review.roundCard.daysInARow')}</Text>
-            </>
+          {streakCard ? (
+            <StreakBody days={end.streakDays!} />
           ) : (
-            <Text accessibilityRole="header" style={[type.headline, styles.ink]}>
-              {title}
-            </Text>
-          )}
-          <View style={styles.rows}>
-            {rows.map((r) => (
-              <View key={r.label} style={styles.row}>
-                <Text style={[type.title, styles.green]}>{r.n}</Text>
-                <Text style={[type.body, styles.ink]}>{r.label}</Text>
+            <>
+              <Kai state={end.big ? 'streak' : canGo ? 'celebrate' : 'idle'} size={KAI} />
+              <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center]}>
+                {title}
+              </Text>
+              {line ? <Text style={[type.callout, styles.ink, styles.center, styles.line]}>{line}</Text> : null}
+              <View testID="round-counts" style={styles.counts}>
+                <View style={styles.count}>
+                  <PlantStage stage={0} size={ICON} hidden testID="round-seed" />
+                  <Text style={[type.title, styles.green]}>{counts.newWords}</Text>
+                  <Text style={[type.body, styles.ink]}>{planted}</Text>
+                </View>
+                <View style={styles.count}>
+                  <Drop />
+                  <Text style={[type.title, styles.green]}>{counts.reviewed}</Text>
+                  <Text style={[type.body, styles.ink]}>{watered}</Text>
+                </View>
               </View>
-            ))}
-          </View>
-          {end.streakDays && !end.bigStreak ? <Text style={[type.calloutMedium, styles.ink]}>{t('review.roundCard.streak', { count: end.streakDays })}</Text> : null}
-          {line ? <Text style={[type.callout, styles.muted, styles.line]}>{line}</Text> : null}
-          {doneToday && onDone ? (
-            <View style={styles.done}>
-              <ButtonPrimary label={t('review.roundCard.doneButton')} onPress={onDone} />
-            </View>
-          ) : null}
-          {canGo ? <Text style={[type.label, styles.muted, styles.hint]}>{t(doneToday ? 'review.roundCard.swipeMore' : 'review.roundCard.swipe')}</Text> : null}
+              {doneToday && onDone ? (
+                <View style={styles.done}>
+                  <ButtonPrimary label={t('review.roundCard.doneButton')} onPress={onDone} />
+                </View>
+              ) : null}
+            </>
+          )}
         </Pressable>
       </Animated.View>
     </GestureDetector>
   );
 }
 
+// The water drop of "N watered" (Figma RC).
+function Drop() {
+  return (
+    <View testID="round-drop" {...HIDDEN}>
+      <Svg width={ICON} height={ICON} viewBox="0 0 24 24">
+        <Path d="M12 2.5C9 7 5.5 10.8 5.5 15a6.5 6.5 0 0 0 13 0c0-4.2-3.5-8-6.5-12.5Z" fill={sky.drop} />
+        <Path d="M9.2 14.2c-.4 1.6.3 3.2 1.6 3.9" stroke={colors.white} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+      </Svg>
+    </View>
+  );
+}
+
+// The week's days, Monday first, in the app's language ("M T W T F S S" in English).
+function weekLetters(): string[] {
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat(getLanguage(), { weekday: 'narrow' });
+  } catch {
+    format = new Intl.DateTimeFormat('en', { weekday: 'narrow' });
+  }
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2024, 0, 1 + i)));
+}
+
+// The streak card (Figma S1): a big flame, the number, "days in a row!" and this week. The days of the streak this week
+// have a flame; today has a ring too. A streak counts days in a row, so they are the days up to today.
+function StreakBody({ days }: { days: number }) {
+  const t = useT();
+  const today = (new Date().getDay() + 6) % 7; // Monday = 0
+  const letters = weekLetters();
+  return (
+    <>
+      <Flame size={BIG_FLAME} />
+      <Text testID="streak-days" style={[type.display, styles.streak]}>
+        {days}
+      </Text>
+      <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center]}>
+        {t('review.roundCard.daysInARow', { count: days })}
+      </Text>
+      <View style={styles.week} {...HIDDEN}>
+        {letters.map((letter, i) => {
+          const on = i <= today && i > today - days;
+          return (
+            <View key={i} testID={on ? `week-day-on-${i}` : `week-day-${i}`} style={styles.day}>
+              <View style={[styles.dot, on && styles.dotOn, i === today && styles.dotToday]}>{on ? <Flame size={16} /> : null}</View>
+              <Text style={[type.label, styles.muted]}>{letter}</Text>
+            </View>
+          );
+        })}
+      </View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
-  inner: { flex: 1, padding: space[24], paddingBottom: space[48], alignItems: 'center', justifyContent: 'center', gap: space[8] },
-  rows: { gap: space[4], marginVertical: space[8], alignItems: 'flex-start' },
-  row: { flexDirection: 'row', alignItems: 'baseline', gap: space[12] },
-  line: { textAlign: 'center', maxWidth: 260 },
+  inner: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center', gap: space[12] },
+  center: { textAlign: 'center' },
+  line: { maxWidth: 280 },
+  counts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[24], rowGap: space[8], marginTop: space[8] },
+  count: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   done: { alignSelf: 'stretch', marginTop: space[16] },
-  hint: { position: 'absolute', bottom: space[24] },
+  streak: { color: colors.streak },
+  week: { flexDirection: 'row', gap: space[8], marginTop: space[8] },
+  day: { alignItems: 'center', gap: space[4] },
+  dot: { width: DOT, height: DOT, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
+  dotOn: { backgroundColor: terra.soft },
+  dotToday: { borderWidth: 2, borderColor: colors.streak },
   ink: { color: colors.text },
   muted: { color: colors.muted },
   green: { color: colors.greenText },

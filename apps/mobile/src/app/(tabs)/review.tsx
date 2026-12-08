@@ -346,6 +346,7 @@ export default function ReviewScreen() {
         <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai, styles.line]}>
           {t(view.soon ? 'review.roundCard.soon' : 'review.roundCard.allDone')}
         </Text>
+        <Text style={[type.callout, styles.ink, styles.center]}>{t(view.soon ? 'review.roundCard.soonLine' : 'review.roundCard.allDoneLine')}</Text>
         {notice ? (
           <View style={styles.button}>
             <ButtonPrimary label={t('review.kaiMessage.show')} onPress={() => router.push('/review/kai-notice')} />

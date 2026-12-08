@@ -147,6 +147,7 @@ export const type = {
   bigNumber: { fontFamily: 'MonaSans_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: -1 }, // Paper/Big number
   // Paper/Hand: Kai's handwritten notes.
   hand: { fontFamily: 'Caveat_700Bold', fontSize: 24, lineHeight: 28 },
+  handTitle: { fontFamily: 'Caveat_700Bold', fontSize: 38, lineHeight: 44 }, // V3 round card title (Figma RC, S1)
   handSmall: { fontFamily: 'Caveat_400Regular', fontSize: 19, lineHeight: 22 },
   stamp: { fontFamily: 'MonaSans_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: 1 }, // V3 swipe stamp
   // The big time on a drawn lock screen (O2 Welcome phone, widgets page).
