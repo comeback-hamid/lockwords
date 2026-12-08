@@ -46,8 +46,9 @@ export type LearnerPlanStore = {
   // job that died: it is taken again. `force` (the plan's own first deck): taken whatever its state and time.
   claim(deckId: string, force?: boolean): Promise<boolean>;
   release(deckId: string): Promise<void>; // preparing → skeleton (a failed try)
-  words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
-  saveWords(deckId: string, content: (CardContent & { cardId: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean): Promise<void>;
+  words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; spares?: { text: string; kind: string }[] | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
+  // `word`/`kind` on a card: the level check gave it another word (src/plan/prepare.ts). `spares`: the deck's spares left after that.
+  saveWords(deckId: string, content: (CardContent & { cardId: string; word?: string; kind?: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean, spares?: { text: string; kind: string }[]): Promise<void>;
   finish(deckId: string): Promise<void>; // preparing → ready
   // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
   // for too long). `claimPictures`: failed → making, true only for the one caller that moved it and only when the
@@ -218,16 +219,17 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       await db.update(decks).set({ planState: 'skeleton' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'preparing')));
     },
     async words(userId, deckId) {
-      const [deck] = await db.select({ title: decks.title, situation: decks.situation }).from(decks).where(and(live(userId), eq(decks.id, deckId)));
+      const [deck] = await db.select({ title: decks.title, situation: decks.situation, spares: decks.spares }).from(decks).where(and(live(userId), eq(decks.id, deckId)));
       if (!deck) return null;
       const list = await db.select({ id: cards.id, word: cards.word, kind: cards.kind }).from(cards).where(and(eq(cards.deckId, deckId), isNull(cards.removedAt))).orderBy(asc(cards.position));
       return { ...deck, cards: list };
     },
-    async saveWords(deckId, content, checks, pictures) {
+    async saveWords(deckId, content, checks, pictures, spares) {
       // A deck's cards and quick checks land together or not at all. A second run replaces the checks, never doubles them.
       await db.transaction(async (tx) => {
-        for (const { cardId, ...c } of content)
-          await tx.update(cards).set({ translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
+        if (spares) await tx.update(decks).set({ spares }).where(eq(decks.id, deckId));
+        for (const { cardId, word, kind, ...c } of content)
+          await tx.update(cards).set({ ...(word ? { word, kind: kind ?? null } : {}), translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
         const ids = content.map((c) => c.cardId);
         if (ids.length) await tx.delete(quickChecks).where(inArray(quickChecks.cardId, ids));
         if (checks.length) await tx.insert(quickChecks).values(checks);

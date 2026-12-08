@@ -9,7 +9,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion';
 import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
-import { colors, lift, radius, space, type } from '@/theme/theme';
+import { colors, green, ink, lift, radius, space, type } from '@/theme/theme';
 
 // The first-round tutorial (Figma O12a to O12e): five steps on the first card.
 // 1 tap the card · 2 swipe left (Hard) · 3 swipe right (Got it) · 4 swipe up (Too easy) · 5 tap Undo.
@@ -66,7 +66,7 @@ function Typed({ text, shown, style }: { text: string; shown: number; style: obj
   );
 }
 
-// The dark panel on the bottom third. It never takes a touch: the card under it still gets the finger.
+// The coach on the bottom third: green in V3 (Figma O12b). It never takes a touch: the card under it still gets the finger.
 export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; bottomInset: number }) {
   const t = useT();
   const title = t(TEXT[step].head);
@@ -133,12 +133,12 @@ export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(dire
 }
 
 const styles = StyleSheet.create({
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: PANEL_SHARE, zIndex: 10, paddingHorizontal: space[24], paddingTop: space[24], gap: space[8], borderTopLeftRadius: radius.card + space[8], borderTopRightRadius: radius.card + space[8], backgroundColor: colors.text },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: PANEL_SHARE, zIndex: 10, paddingHorizontal: space[24], paddingTop: space[24], gap: space[8], borderTopLeftRadius: radius.card + space[8], borderTopRightRadius: radius.card + space[8], backgroundColor: green.forest },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: space[12], marginBottom: space[8] },
-  stepLabel: { color: colors.subtle },
-  white: { color: colors.white },
-  line: { color: colors.divider }, // Figma O12: the line is as strong as the title, one size smaller
-  waits: { color: colors.subtle, marginTop: space[8] },
+  stepLabel: { color: green.pale },
+  white: { color: ink.onGreen },
+  line: { color: ink.onGreen }, // Figma O12b: the line is as strong as the title, one size smaller
+  waits: { color: green.pale, marginTop: space[8] },
   clear: { color: 'transparent' },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
   hintPlace: { position: 'absolute', width: HINT, height: HINT },

@@ -65,3 +65,11 @@ test('how to add the widget: the lock screen on iOS, the home screen on Android'
   expect(widgetHowTo('ios')).toBe('Hold your lock screen, tap Customize, then add Lockwords.');
   expect(widgetHowTo('android')).toBe('Hold your home screen, tap Widgets, then add Lockwords.');
 });
+
+// V3 batch 6 (Figma W2a Android, W3): the Android widget draws the word's plant stage next to the word too.
+test('a word with a stage hands its stage (0 to 5) to the Android widget; no stage, no field', async () => {
+  mockApi.fetchWidgetPlan.mockResolvedValue({ slots: [{ ...slot('2026-11-25T09:00:00.000Z', 1, 3), stage: 4 }, { ...slot('2026-11-25T09:30:00.000Z', 2, 1), stage: 12 }, slot('2026-11-25T09:45:00.000Z', 3, 1)], endsAt: '2026-11-25T10:00:00.000Z' });
+  await syncWidget(now);
+  const entries = JSON.parse(mockSetEntries.mock.calls[0]![0] as string);
+  expect(entries.map((e: { stage?: number }) => e.stage)).toEqual([4, 5, undefined, undefined]);
+});

@@ -89,7 +89,8 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
     const state = (await plan.decks(userId)).find((d) => d.id === first)?.state;
     if (state !== 'ready') {
       await plan.claim(first, true);
-      if (!(await prepareWords(deps, userId, first))) {
+      // The plan judged its first decks above: the first deck is not judged again (it would only make the learner wait).
+      if (!(await prepareWords(deps, userId, first, { levelDone: true }))) {
         await plan.release(first);
         throw new Error('first deck failed');
       }

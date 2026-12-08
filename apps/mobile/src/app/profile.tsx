@@ -7,6 +7,7 @@ import type { Memory, ProfileView } from '@/api/client';
 import { api } from '@/auth/boot';
 import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
+import { Garden } from '@/components/garden';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
@@ -18,12 +19,11 @@ import { applyAppLanguage, ownName } from '@/i18n/app-language';
 import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
 import { deleteAccount } from '@/profile/delete-account';
-import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, radius, space, type } from '@/theme/theme';
-import { widgetTexts } from '@/widgets/how-to';
+import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
 
-const WORDS_A_DAY = [5, 10, 15] as const;
+const WORDS_A_DAY = [5, 10, 15, 20] as const;
 const CARD_PAD = space[16] + 1;
 type Open = 'words' | 'appLanguage' | null;
 
@@ -42,7 +42,6 @@ export default function ProfileScreen() {
   const [open, setOpen] = useState<Open>(null);
   const [problem, setProblem] = useState(false);
   const [deleting, setDeleting] = useState<'no' | 'running' | 'failed'>('no');
-  const [width, setWidth] = useState(0);
   const loads = useRef(0);
 
   const load = useCallback(() => {
@@ -182,7 +181,7 @@ export default function ProfileScreen() {
             options={(['native', 'target'] as const).map((which) => ({ key: which, label: languageName[which], on: appLanguage === which, pick: () => void save({ ...profile, appLanguage: which }, () => api.saveAppLanguage(which)) }))}
           />
         </Row>
-        <Row label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push('/widget-how-to')} />
+        {widgetSetupShown() ? <Row label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push('/widget-how-to')} /> : null}
         <Row
           label={t('profile.settings.translations')}
           value={translations === null ? '' : translations ? t('profile.settings.on') : t('profile.settings.off')}
@@ -211,20 +210,14 @@ export default function ProfileScreen() {
         </Text>
       ) : null}
 
-      <Text style={[type.label, styles.muted]}>{t('profile.memory.title')}</Text>
-      <View style={[styles.card, styles.memory]} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 2 * CARD_PAD - 2)}>
+      {/* V3 (Figma P1 "your garden"): the six plant stages and the legend. The numbers are the server's. */}
+      <View style={[styles.card, styles.memory]}>
+        <Text style={[type.label, styles.muted]}>{t('profile.memory.title')}</Text>
         <Text style={[type.callout, styles.text2]}>{t('profile.memory.intro')}</Text>
-        {memory && width > 0 ? <MemoryDiagram memory={memory} width={width} /> : null}
         {memory ? (
-          <>
-            <View style={styles.rule} />
-            <View style={styles.totals}>
-              <Total n={memory.new} label={t('profile.memory.new')} />
-              <Total n={memory.learning} label={t('profile.memory.learning')} />
-              <Total n={memory.mastered} label={t('profile.memory.mastered')} green />
-            </View>
-            <Text style={[type.caption, styles.muted, styles.centerText]}>{t('profile.memory.note')}</Text>
-          </>
+          <View style={styles.garden}>
+            <Garden counts={memory.byStage} />
+          </View>
         ) : null}
       </View>
     </ScrollView>
@@ -280,15 +273,6 @@ function Choices({ options }: { options: { key: string; label: string; on: boole
   );
 }
 
-function Total({ n, label, green = false }: { n: number; label: string; green?: boolean }) {
-  return (
-    <View accessible accessibilityLabel={`${label}, ${n}`} style={styles.total}>
-      <Text style={[type.headline, green ? styles.green : styles.ink]}>{n}</Text>
-      <Text style={[type.caption, styles.text2]}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   center: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: layout.sideMargin },
@@ -319,7 +303,5 @@ const styles = StyleSheet.create({
   choice: { flex: 1, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: colors.chip },
   choiceOn: { backgroundColor: colors.greenBg },
   memory: { gap: space[12] },
-  rule: { height: 1, backgroundColor: colors.divider },
-  totals: { flexDirection: 'row' },
-  total: { flex: 1, alignItems: 'center', gap: 2 },
+  garden: { backgroundColor: colors.greenBg, borderRadius: radius.control, paddingHorizontal: space[8], paddingTop: space[8] + 2, paddingBottom: space[8] + 2 },
 });

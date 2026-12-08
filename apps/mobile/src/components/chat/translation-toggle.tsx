@@ -33,5 +33,5 @@ const styles = StyleSheet.create({
   trackOff: { backgroundColor: colors.lineStrong },
   knob: { width: 14, height: 14, borderRadius: radius.pill, backgroundColor: colors.white },
   knobOn: { alignSelf: 'flex-end' },
-  knobOff: { alignSelf: 'flex-start' },
+  knobOff: { alignSelf: 'flex-start', backgroundColor: colors.knobOff },
 });

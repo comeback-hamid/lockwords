@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { api } from '@/auth/boot';
+import { useTabTap } from '@/feel/tab-tap';
 import { useT } from '@/i18n';
 import { preloadKai } from '@/kai-tab/preload';
 import { loadOpenerSeen, markOpenerSeen, openerSeenToday, useOpenerSeenDay } from '@/kai-tab/opener-seen';
@@ -23,6 +24,7 @@ export default function TabsLayout() {
   // the learner opens the Review tab.
   const dot = useReviewDot();
   const path = usePathname();
+  useTabTap(path); // V3: a gentle tap on every tab change
   const onReview = path === '/review';
   useEffect(() => {
     if (onReview && dot) void clearReviewDot();

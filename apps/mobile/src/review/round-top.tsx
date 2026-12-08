@@ -30,7 +30,7 @@ function useStreakDays() {
   return days;
 }
 
-// The flame of Figma's top bar (two colors, 22 × 22). The streak card (S1) draws it big.
+// The flame of Figma's top bar (two colors, 22 × 22). The Day 1 card and the streak card (S1) draw it big (`size`).
 export function Flame({ size = roundFrame.flame }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" {...HIDDEN}>

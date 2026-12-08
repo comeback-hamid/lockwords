@@ -15,13 +15,21 @@ test('Kai’s poses in the Android widget are the same files as the iOS home scr
   }
 });
 
+test('the plant stage icons in the Android widget are the app’s own plant pictures (V3)', () => {
+  for (const stage of [0, 1, 2, 3, 4, 5]) {
+    const android = readFileSync(join(res, `drawable-nodpi/lw_plant_${stage}.png`));
+    expect(android.equals(readFileSync(join(root, `assets/stages/stage-${stage}@3x.png`)))).toBe(true);
+  }
+});
+
 test('the Android widget’s colors are the iOS widget’s colors, light and dark', () => {
   const ios = read('src/widgets/lockwords-widget.tsx');
   const colors = (file: string) => [...read(`modules/lockwords-widget/android/src/main/res/${file}`).matchAll(/<color name="(\w+)">(#[0-9a-f]{6})<\/color>/g)].map((m) => m[2]!);
   const light = colors('values/lw_colors.xml');
   const dark = colors('values-night/lw_colors.xml');
-  expect(light).toHaveLength(11);
-  expect(dark).toHaveLength(11);
+  // V3 Paper notebook: card, text, muted, label, brand and the two dot colors (no five greens for squares).
+  expect(light).toHaveLength(7);
+  expect(dark).toHaveLength(7);
   for (const hex of [...light, ...dark]) expect(ios).toContain(hex);
 });
 
@@ -32,7 +40,7 @@ test('the layouts use only views Android allows in a widget', () => {
     const tags = [...read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`).matchAll(/<([A-Za-z.]+)[\s>]/g)].map((m) => m[1]!).filter((t) => t !== 'xml');
     expect(tags.filter((t) => !allowed.has(t))).toEqual([]);
     // Every id the Kotlin code sets is in the layout.
-    for (const id of ['lw_root', 'lw_label', 'lw_label_brand', 'lw_word', 'lw_meaning', 'lw_squares', 'lw_sq1', 'lw_sq5', 'lw_kai']) expect(read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`)).toContain(`@+id/${id}"`);
+    for (const id of ['lw_root', 'lw_label', 'lw_label_brand', 'lw_word', 'lw_meaning', 'lw_plant', 'lw_dots', 'lw_dot1', 'lw_dot5', 'lw_kai']) expect(read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`)).toContain(`@+id/${id}"`);
   }
   expect(read('modules/lockwords-widget/android/src/main/res/layout/lw_widget_medium.xml')).toContain('@+id/lw_example"');
 });

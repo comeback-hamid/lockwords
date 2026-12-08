@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 import IntroScreen from '@/app/onboarding/intro';
@@ -28,10 +28,11 @@ test('iOS: the intro HARD stamp still says lock screen', async () => {
   expect(screen.getByText('MORE REVIEW · ON YOUR LOCK SCREEN', all)).toBeTruthy();
 });
 
-// Intro card 2's title (O0b) follows the same rule (round 3, part E): Android says home screen where iOS says lock screen.
+// Intro card 1's title (O0b; card 2 in V2) follows the same rule (round 3, part E): Android says home screen where iOS says lock screen.
 test('Android: the intro card title says home screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await render(<IntroScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' })); // // V3 batch 2 (Hamid's yes, 2026-12-08): the welcome screen comes first
   expect(screen.getByText('Your words,\non your home screen.', all)).toBeTruthy();
   expect(screen.queryByText('Your words,\non your lock screen.', all)).toBeNull();
 });
@@ -39,5 +40,6 @@ test('Android: the intro card title says home screen', async () => {
 test('iOS: the intro card title still says lock screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   await render(<IntroScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
   expect(screen.getByText('Your words,\non your lock screen.', all)).toBeTruthy();
 });

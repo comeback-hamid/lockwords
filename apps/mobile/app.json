@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lockwords",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": {
         "light": "./assets/images/icon.png",
@@ -23,7 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff",
+        "backgroundColor": "#f4eddc",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -43,9 +43,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f6f8fa",
+          "backgroundColor": "#f4eddc",
           "image": "./assets/images/splash.png",
           "imageWidth": 240,
+          "dark": {
+            "backgroundColor": "#1b1d17",
+            "image": "./assets/images/splash-dark.png"
+          },
           "android": {
             "image": "./assets/images/splash-android.png",
             "imageWidth": 288

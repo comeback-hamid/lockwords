@@ -12,7 +12,7 @@ tags:
     clearKeychain: true
 - startRecording: review-continue
 - runFlow: ../subflows/finish-onboarding.yaml
-- assertVisible: "Round done.*10 new words.*"
+- assertVisible: "Day 1 done!.*"  # V3 batch 2: the first round ends with the Day 1 card
 - assertNotVisible: "Continue"
 - assertNotVisible: "Learn 5 more words"
 # Round 2: the words of the first round come back (round 5, docs/v2/round-5.md D). The Hard word (my word 9) first, as

@@ -6,6 +6,7 @@ const mockUpdateTimeline = jest.fn();
 jest.mock('@/widgets/lockwords-widget', () => ({ __esModule: true, default: { updateTimeline: (...a: unknown[]) => mockUpdateTimeline(...a) } }));
 jest.mock('@/widgets/kai-files', () => ({ kaiFiles: jest.fn(async () => ({ greeting: 'file:///w/kai-greeting.png', idle: 'file:///w/kai-idle.png', thinking: 'file:///w/kai-thinking.png', speaking: 'file:///w/kai-speaking.png', celebrate: 'file:///w/kai-celebrate.png' })) }));
 const mockSavePictures = jest.fn(async (_slots: unknown): Promise<Record<string, string>> => ({}));
+jest.mock('@/widgets/plant-files', () => ({ plantFiles: jest.fn(async () => ({ 0: 'file:///w/plant-0.png', 1: 'file:///w/plant-1.png', 2: 'file:///w/plant-2.png', 3: 'file:///w/plant-3.png', 4: 'file:///w/plant-4.png', 5: 'file:///w/plant-5.png' })) }));
 jest.mock('@/widgets/pictures', () => ({ savePictures: (slots: unknown) => mockSavePictures(slots) }));
 jest.mock('@/auth/boot', () => ({ api: { fetchWidgetPlan: jest.fn() } }));
 jest.mock('@/auth/me-store', () => ({ getMe: jest.fn(() => ({ id: 'u1' })) }));
@@ -132,4 +133,33 @@ test('the pictures cannot be saved: the words still reach the widget', async () 
   mockSavePictures.mockRejectedValue(new Error('no room'));
   await syncWidget(now);
   expect((mockUpdateTimeline.mock.calls[0]![0] as { props: WidgetProps }[])[0]!.props).toMatchObject({ word: 'w1' });
+});
+
+// V3 batch 6 (Figma W1, W3): the word's plant stage is drawn next to the word on every widget.
+describe('the plant stage next to the word', () => {
+  const plants = { 0: 'P0', 1: 'P1', 2: 'P2', 3: 'P3', 4: 'P4', 5: 'P5' };
+  test('each word entry carries the file of its stage’s plant', () => {
+    const slots = [
+      { at: '2026-11-25T09:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 1, stage: 2 },
+      { at: '2026-11-25T09:30:00.000Z', cardId: 'c2', word: 'w2', translation: 't2', look: 1, stage: 0 },
+    ];
+    const entries = toTimeline({ slots, endsAt: '2026-11-25T10:00:00.000Z' }, now, kai, { plants });
+    expect(entries.map((e) => e.props.plant)).toEqual(['P2', 'P0', undefined]); // the "open the app" entry has none
+  });
+  test('a stage out of range is a seed or a full bloom; an older server (no stage) or no files: no plant', () => {
+    const slots = [{ at: '2026-11-25T09:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 1, stage: 9 }];
+    expect(toTimeline({ slots, endsAt: '2026-11-25T09:30:00.000Z' }, now, kai, { plants })[0]!.props.plant).toBe('P5');
+    expect(toTimeline(plan, now, kai, { plants })[0]!.props.plant).toBeUndefined();
+    expect(toTimeline({ slots, endsAt: '2026-11-25T09:30:00.000Z' }, now, kai)[0]!.props.plant).toBeUndefined();
+  });
+  test('no hard words: no plant', () => {
+    expect(toTimeline({ slots: [], endsAt: null }, now, kai, { plants })[0]!.props.plant).toBeUndefined();
+  });
+});
+
+test('syncWidget hands the plant icon files to the widget', async () => {
+  mockApi.fetchWidgetPlan.mockResolvedValue({ slots: [{ ...slot('2026-11-25T09:00:00.000Z', 1, 3), stage: 3 }], endsAt: '2026-11-25T09:30:00.000Z' });
+  await syncWidget(now);
+  const entries = mockUpdateTimeline.mock.calls.at(-1)![0] as { props: WidgetProps }[];
+  expect(entries[0]!.props.plant).toBe('file:///w/plant-3.png');
 });

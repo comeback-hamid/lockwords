@@ -11,13 +11,13 @@ appId: com.dailydoses.lockwords
 - tapOn:
     id: "card-front"
 - extendedWaitUntil:
-    visible: "Swipe left: Hard"
+    visible: "Swipe left: more review"
     timeout: 10000
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
 - extendedWaitUntil:
-    visible: "Swipe right: Got it"
+    visible: "Swipe right: less review"
     timeout: 10000
 - swipe:
     start: "50%, 40%"
@@ -49,7 +49,7 @@ appId: com.dailydoses.lockwords
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
-- assertVisible: "TAP TO GO ON"
+- assertVisible: "Go on"  # the hint "TAP TO GO ON" is inside the button, read by its name
 - tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 4"
@@ -82,7 +82,8 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Hard", NEXT: "my word 10" }
 - tapOn: "Got it"
-# Round 4: the round ends with the round card (no "All cards done" screen)
+# Round 4: the round ends with the round card (no "All cards done" screen). V3 batch 2: for the first round it is the
+# Day 1 card (testID round-card too); a tap on it opens the commitment once (close-commitment.yaml).
 - extendedWaitUntil:
     visible:
       id: "round-card"

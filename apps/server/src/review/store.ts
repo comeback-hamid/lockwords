@@ -571,8 +571,11 @@ export function createReviewStore(db: Db): ReviewStore {
         .where(eq(users.id, userId));
     },
     async nextNew(userId, now, count) {
-      const d = await day(userId, now);
-      const today = new Set(d.fresh.map((c) => c.id));
+      // The learner's review day is the one of their newest swipe (Kai's notice comes right after it): with it, the
+      // words swiped today count, so "today's own new words" are only the ones still to do (2026-12-08 content check).
+      const [last] = await db.select({ day: reviewEvents.reviewDay }).from(reviewEvents).where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt))).orderBy(desc(reviewEvents.createdAt)).limit(1);
+      const d = await day(userId, now, last ? { day: last.day, end: now } : undefined);
+      const today = new Set([...d.fresh.map((c) => c.id), ...(d.next?.items ?? []).map((i) => i.cardId)]);
       const next = d.pool.filter((c) => !today.has(c.id) && !c.known).slice(0, count);
       if (next.length === 0) return [];
       const kinds = await db.select({ id: cards.id, kind: cards.kind }).from(cards).where(inArray(cards.id, next.map((c) => c.id)));

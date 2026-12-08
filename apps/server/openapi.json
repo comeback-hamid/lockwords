@@ -168,6 +168,12 @@
                 "enum": [
                   15
                 ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  20
+                ]
               }
             ]
           },
@@ -1649,6 +1655,9 @@
           },
           "imageUrl": {
             "type": "string"
+          },
+          "stage": {
+            "type": "integer"
           }
         },
         "required": [
@@ -2825,6 +2834,12 @@
                 "type": "number",
                 "enum": [
                   15
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  20
                 ]
               }
             ]

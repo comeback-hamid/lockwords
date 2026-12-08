@@ -33,7 +33,7 @@ export const profiles = pgTable('profiles', {
   kaiTranslationOn: boolean('kai_translation_on'), // New words chat: null = follow the level (on for A1/A2)
   // V2 (docs/v2/contract.md 1).
   exam: text('exam'), // 'ielts' | 'toefl' | 'gre' | 'cambridge' | 'other'; only with goal = 'exam'
-  wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15
+  wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15 | 20
   appLanguage: text('app_language'), // 'native' | 'target'; null = follow the level
   occupation: text('occupation'), // answers from the onboarding chat, free text
   targetDate: text('target_date'), // ISO date

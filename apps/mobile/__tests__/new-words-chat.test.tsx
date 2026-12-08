@@ -132,7 +132,10 @@ describe('New words screen', () => {
     expect(kaiSays('¿De qué quieres hablar?')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Kai is typing')).toBeNull();
     expect(screen.getByRole('button', { name: 'Vamos a practicar' })).toBeOnTheScreen();
-    expect(screen.getByText('Tap an option, or type your own')).toBeOnTheScreen();
+    // V3 (Figma K1; Hamid's overnight go-ahead 2026-12-08): the Kai tab's answers have no "Tap an option" line; the
+    // text box with its placeholder says the same.
+    expect(screen.queryByText('Tap an option, or type your own')).toBeNull();
+    expect(screen.getAllByTestId('reply-option')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Voice message' })).toBeOnTheScreen(); // the mic is in every chat (Hamid, 2026-11-24)
   });
 

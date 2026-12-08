@@ -4,9 +4,7 @@ import type { Memory, ProfileView } from '@/api/client';
 import ProfileScreen from '@/app/profile';
 import LoginScreen from '@/app/login';
 import { api } from '@/auth/boot';
-import { MemoryDiagram } from '@/profile/memory-diagram';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
-import { levelColors } from '@/theme/theme';
 import { getLanguage, setLanguage, t } from '@/i18n';
 import es from '@/i18n/locales/es.json';
 
@@ -104,15 +102,17 @@ describe('Profile (Figma P1)', () => {
     expect(screen.queryByText(/subscription/i)).toBeNull();
   });
 
-  test('Words a day: the three choices open under the row; a pick is saved and shown', async () => {
+  // V3 batch 2 (Hamid's overnight go-ahead, 2026-12-08; docs/product.md 7.0): 20 joins 5, 10 and 15, as in onboarding.
+  test('Words a day: the four choices (5, 10, 15, 20) open under the row; a pick is saved and shown', async () => {
     await shown();
-    mockApi.saveWordsPerDay.mockResolvedValue({ ...maya, wordsPerDay: 15 });
+    mockApi.saveWordsPerDay.mockResolvedValue({ ...maya, wordsPerDay: 20 });
     await fireEvent.press(row(/^Words a day, 10$/));
     expect(screen.getByRole('button', { name: '10' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('button', { name: '15' }));
-    expect(mockApi.saveWordsPerDay).toHaveBeenCalledWith(15);
-    await waitFor(() => expect(row(/^Words a day, 15$/)).toBeOnTheScreen());
-    expect(screen.getByText('15 WORDS A DAY')).toBeOnTheScreen();
+    for (const n of ['5', '15']) expect(screen.getByRole('button', { name: n })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '20' }));
+    expect(mockApi.saveWordsPerDay).toHaveBeenCalledWith(20);
+    await waitFor(() => expect(row(/^Words a day, 20$/)).toBeOnTheScreen());
+    expect(screen.getByText('20 WORDS A DAY')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: '5' })).toBeNull(); // the choices close
   });
 
@@ -227,46 +227,33 @@ describe('Profile (Figma P1)', () => {
     expect(screen.queryByRole('button', { name: /Save your progress/ })).toBeNull();
   });
 
-  test('Your memory: the three totals and the note', async () => {
+  // V3 batch 4 (Hamid's yes, 2026-12-08): "Your memory" became "Your garden" (Figma P1): the six plant stages with the
+  // words at each and the New · Learning · Mastered legend. The three totals are now in its spoken line.
+  test('Your garden: the six stages with their counts, the legend, and the three totals', async () => {
     await shown();
-    expect(screen.getByText('YOUR MEMORY')).toBeOnTheScreen();
-    expect(screen.getByLabelText('New, 40')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Learning, 180')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Mastered, 140')).toBeOnTheScreen();
-    expect(screen.getByText('Mastered = in your long-term memory.')).toBeOnTheScreen();
+    expect(screen.getByText('YOUR GARDEN')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['40', '62', '48', '41', '29', '140']);
+    expect(screen.getByLabelText('Words at each stage: new 40, learning 180, mastered 140')).toBeOnTheScreen();
+    for (const name of ['New', 'Learning', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  test('a learner with no words yet: zeros, never a blank', async () => {
+    mockApi.fetchMemory.mockResolvedValue({ byStage: [0, 0, 0, 0, 0, 0], new: 0, learning: 0, mastered: 0, gapsInDays: [1, 3, 7, 14, 30] });
+    await shown();
+    expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['0', '0', '0', '0', '0', '0']);
   });
 
   test('the memory numbers fail: the rest of the page still shows', async () => {
     mockApi.fetchMemory.mockRejectedValue(new Error('down'));
     await shown();
     expect(screen.getByText('Maya')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('New, 40')).toBeNull();
+    expect(screen.queryByTestId('garden-stage', { includeHiddenElements: true })).toBeNull();
   });
 
   test('no name yet: the card says "You"', async () => {
     await shown({ ...maya, name: null });
     expect(screen.getByText('You')).toBeOnTheScreen();
     expect(screen.getByText('Y')).toBeOnTheScreen();
-  });
-});
-
-describe('The memory diagram', () => {
-  test('five stops: a darker square and the number of words at each, and the gaps between them', async () => {
-    await render(<MemoryDiagram memory={memory} width={321} />);
-    expect(screen.getAllByTestId('memory-count').map((n) => n.props.children)).toEqual([62, 48, 41, 29, 140]);
-    expect(screen.getAllByTestId('memory-square').map((n) => (n.props.style as { backgroundColor?: string }[])[1]!.backgroundColor)).toEqual(levelColors.slice(1));
-    expect(screen.getAllByTestId('memory-gap').map((n) => n.props.children)).toEqual(['1 day', '3 days', '1 week', '2 weeks']);
-    expect(screen.getByText('LEARNED')).toBeOnTheScreen();
-  });
-
-  test('the gaps come from the server: other days, other labels', async () => {
-    await render(<MemoryDiagram memory={{ ...memory, gapsInDays: [2, 5, 10, 21, 60] }} width={321} />);
-    expect(screen.getAllByTestId('memory-gap').map((n) => n.props.children)).toEqual(['2 days', '5 days', '10 days', '3 weeks']);
-  });
-
-  test('a learner with no words yet: zeros, never a blank', async () => {
-    await render(<MemoryDiagram memory={{ byStage: [0, 0, 0, 0, 0, 0], new: 0, learning: 0, mastered: 0, gapsInDays: [1, 3, 7, 14, 30] }} width={300} />);
-    expect(screen.getAllByTestId('memory-count').map((n) => n.props.children)).toEqual([0, 0, 0, 0, 0]);
   });
 });
 
