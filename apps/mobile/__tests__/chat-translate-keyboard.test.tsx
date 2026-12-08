@@ -84,7 +84,8 @@ afterEach(() => jest.restoreAllMocks());
 async function onboardingChat() {
   setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' }, level: 'beginner' });
   await render(<KaiScreen />);
-  await waitFor(() => expect(kaiSays('ES I’ll help you learn Spanish words. What’s your name?')).toBeOnTheScreen());
+  // Kai's line is in Spanish, so it names Spanish in Spanish (language names localized, 2026-12-08).
+  await waitFor(() => expect(kaiSays('ES I’ll help you learn español words. What’s your name?')).toBeOnTheScreen());
 }
 
 describe('one bubble rule for every chat', () => {

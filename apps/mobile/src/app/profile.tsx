@@ -14,8 +14,9 @@ import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { features } from '@/config/features';
 import { useFeelSetting } from '@/feel';
-import { useT } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 import { applyAppLanguage, ownName } from '@/i18n/app-language';
+import { languageNameIn } from '@/i18n/language-names';
 import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
 import { deleteAccount } from '@/profile/delete-account';
@@ -31,6 +32,7 @@ type Open = 'words' | 'appLanguage' | null;
 // by the round Profile button on the Kai tab (it was a tab before).
 export default function ProfileScreen() {
   const t = useT();
+  const app = useLanguage(); // language names are in the app's language: "Aprendes inglés"
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const me = useMe();
@@ -147,7 +149,7 @@ export default function ProfileScreen() {
           <LangText style={[type.headline, styles.ink]} numberOfLines={1}>
             {name}
           </LangText>
-          <Text style={[type.callout, styles.muted]}>{t('profile.you.languages', { learning: profile.learningName, speaks: profile.nativeName })}</Text>
+          <Text style={[type.callout, styles.muted]}>{t('profile.you.languages', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app) })}</Text>
           <View style={styles.chips}>
             <Text style={[type.label, styles.text2, styles.chip]}>{t('profile.you.level', { level: levelName(profile, t) }).toUpperCase()}</Text>
             <Text style={[type.label, styles.text2, styles.chip]}>{t('profile.you.wordsADay', { count: profile.wordsPerDay })}</Text>
@@ -170,7 +172,7 @@ export default function ProfileScreen() {
 
       <Text style={[type.label, styles.muted]}>{t('profile.settings.title')}</Text>
       <View style={styles.box}>
-        <Row label={t('profile.settings.languages')} value={t('profile.settings.languagesValue', { learning: profile.learningName, speaks: profile.nativeName })} />
+        <Row label={t('profile.settings.languages')} value={t('profile.settings.languagesValue', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app, true), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app, true) })} />
         <Row label={t('profile.settings.wordsADay')} value={String(profile.wordsPerDay)} open={open === 'words'} onPress={() => setOpen(open === 'words' ? null : 'words')}>
           <Choices
             options={WORDS_A_DAY.map((n) => ({ key: String(n), label: String(n), on: profile.wordsPerDay === n, pick: () => void save({ ...profile, wordsPerDay: n }, () => api.saveWordsPerDay(n)) }))}

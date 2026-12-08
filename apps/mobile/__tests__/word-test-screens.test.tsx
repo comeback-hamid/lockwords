@@ -4,6 +4,7 @@ import type { Estimate, WordTest } from '@/api/client';
 import EstimateScreen from '@/app/onboarding/estimate';
 import WordTestScreen from '@/app/onboarding/word-test';
 import { api } from '@/auth/boot';
+import { setLanguage } from '@/i18n';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
 
 // O4–O7 with the vocabulary engine (docs/vocab-engine.md). The server owns the words, the next page and the score.
@@ -232,4 +233,18 @@ describe('O7 Your estimate', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('YOU ALREADY KNOW')).toBeOnTheScreen();
   });
+});
+
+// Language names are in the app's language (found by b4, 2026-12-08).
+test('the estimate names the language in the app language', async () => {
+  setAnswers({ wordTest: test4, known: { A: ['hola'], B: ['aunque'], C: [] } });
+  mockApi.fetchEstimate.mockResolvedValue(result());
+  await act(async () => setLanguage('fa'));
+  try {
+    await render(<EstimateScreen />);
+    expect(await screen.findByText(/اسپانیایی/, {}, { timeout: 3000 })).toBeOnTheScreen();
+    expect(screen.queryByText(/Spanish/)).toBeNull();
+  } finally {
+    await act(async () => setLanguage('en'));
+  }
 });

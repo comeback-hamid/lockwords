@@ -9,6 +9,7 @@ import { LevelMark, OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLanguage, useT, type TextKey } from '@/i18n';
 import { appLanguageFor, whichAppLanguage } from '@/i18n/app-language';
+import { languageNameIn } from '@/i18n/language-names';
 import { afterLevel, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, space, type } from '@/theme/theme';
@@ -31,11 +32,13 @@ export default function LevelScreen() {
   const shown = useLanguage();
   const { speaks, learning } = getAnswers();
   const next = level ? appLanguageFor({ nativeLanguage: speaks ? (speaks.code ?? speaks.name) : null, learningLanguage: learning ? (learning.code ?? learning.name) : null, level }) : shown;
-  const nextName = whichAppLanguage({ level, appLanguage: null }) === 'native' ? speaks?.name : learning?.name;
+  const nextLanguage = whichAppLanguage({ level, appLanguage: null }) === 'native' ? speaks : learning;
+  // Every language name is in the app's current language: "Tu nivel de inglés", not "Tu nivel de English".
+  const nextName = nextLanguage ? languageNameIn(nextLanguage.code ?? nextLanguage.name, shown) : null;
   return (
     <QuestionScreen
       step={stepFor('level')}
-      title={t('onboarding.level.title', { language: getAnswers().learning?.name ?? '' })}
+      title={t('onboarding.level.title', { language: learning ? languageNameIn(learning.code ?? learning.name, shown) : '' })}
       button={{
         label: t('common.continue'),
         disabled: !level,

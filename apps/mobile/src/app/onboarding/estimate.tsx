@@ -8,7 +8,8 @@ import { Text } from '@/components/app-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLoad } from '@/components/use-load';
-import { useT } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
+import { languageNameIn } from '@/i18n/language-names';
 import { languageValue, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, radius, space, type } from '@/theme/theme';
@@ -22,6 +23,8 @@ export default function EstimateScreen() {
   const t = useT();
   const router = useRouter();
   const language = getAnswers().learning;
+  const app = useLanguage();
+  const languageName = language ? languageNameIn(language.code ?? language.name, app) : ''; // in the app's language
   const load = useCallback(() => {
     const { learning, known } = getAnswers();
     return api.fetchEstimate(learning ? languageValue(learning) : '', known);
@@ -76,7 +79,7 @@ export default function EstimateScreen() {
             <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
               {t('onboarding.estimate.freshTitle')}
             </Text>
-            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.freshLine', { language: language?.name ?? '' })}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.freshLine', { language: languageName })}</Text>
           </>
         ) : (
           <>
@@ -85,7 +88,7 @@ export default function EstimateScreen() {
               {estimate.plus ? null : <Text style={[type.title, styles.muted]}>≈</Text>}
               <CountUp to={estimate.words} plus={estimate.plus} />
             </View>
-            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.outOf', { n: fmt(estimate.outOf), language: language?.name ?? '' })}</Text>
+            <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.outOf', { n: fmt(estimate.outOf), language: languageName })}</Text>
             <View style={styles.pill}>
               <Text style={[type.badge, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
             </View>
