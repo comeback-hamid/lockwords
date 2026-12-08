@@ -156,7 +156,7 @@ export const decksLook = {
   bandSide: 24,
   goalWidth: 236, // the goal line, left of Kai
   kai: 124,
-  kaiSmall: 48, // the small bar (D1c)
+  kaiSmall: 64, // the small bar (D1c); the live Kai draws inside a margin, so this shows him about 44 high
   smallRadius: 24,
   bar: 8,
   rowBar: 6, // a started deck's progress bar
