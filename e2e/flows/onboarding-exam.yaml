@@ -13,8 +13,11 @@ tags:
 - tapOn: "Continue"
 - tapOn: "Spanish"
 - tapOn: "Continue"
-- tapOn: "Intermediate"
-- tapOn: "Continue"
+# The level screen is in Spanish (the learner's own language, #206): read it by test IDs.
+- tapOn:
+    id: "option-intermediate"
+- tapOn:
+    id: "question-continue"
 - runFlow: ../subflows/word-test-a2.yaml
 - tapOn: "Continue"
 - assertVisible: "Why are you learning?"

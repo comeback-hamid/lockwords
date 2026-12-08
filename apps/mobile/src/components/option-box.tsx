@@ -16,6 +16,7 @@ export function OptionBox<T extends string>({ options, value, onChange }: { opti
         return (
           <Pressable
             key={o.value}
+            testID={`option-${o.value}`}
             accessibilityRole="radio"
             accessibilityLabel={o.label}
             accessibilityState={{ checked: selected }}
