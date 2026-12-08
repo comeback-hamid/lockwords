@@ -8,7 +8,7 @@ import { LANGUAGES } from '@/onboarding/languages';
 // A line of the chat. A Kai line may have a word card or deck cards under it.
 // tapped: the learner tapped a reply option, so the bubble rises into the chat.
 // planChange: this line started a plan change. planChanged: this line says how one ended (the "What changed" card).
-export type Line = Pick<KaiMessage, 'id' | 'from' | 'text' | 'translation' | 'word' | 'decks' | 'planChange' | 'planChanged'> & { tapped?: boolean };
+export type Line = Pick<KaiMessage, 'id' | 'from' | 'text' | 'translation' | 'word' | 'decks' | 'planChange' | 'planChanged'> & { tapped?: boolean; createdAt?: string };
 
 // A new line joins the chat. When it brings deck ideas, the older ideas are not current any more.
 export function withLine(all: Line[], next: Line): Line[] {

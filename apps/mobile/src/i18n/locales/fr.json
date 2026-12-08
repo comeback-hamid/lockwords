@@ -256,6 +256,8 @@
   "newWords.olderSpoken": "Chargement des anciens messages",
   "kai.composer.placeholder": "Demande ce que tu veux à Kai…",
   "kai.tab.placeholder": "Demande à Kai ou ajoute un mot…",
+  "kai.day.today": "Aujourd’hui",
+  "kai.day.yesterday": "Hier",
   "kai.tab.addWord": "Ajouter un mot",
   "kai.tab.makeDeck": "Créer ton propre paquet",
   "kai.tab.askWord": "Quel mot veux-tu ajouter ?",

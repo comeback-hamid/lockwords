@@ -264,6 +264,8 @@
   "newWords.olderSpoken": "Завантаження старіших повідомлень",
   "kai.composer.placeholder": "Запитай Kai про що завгодно…",
   "kai.tab.placeholder": "Запитай Kai або додай слово…",
+  "kai.day.today": "Сьогодні",
+  "kai.day.yesterday": "Вчора",
   "kai.tab.addWord": "Додати слово",
   "kai.tab.makeDeck": "Створити свою колоду",
   "kai.tab.askWord": "Яке слово хочеш додати?",

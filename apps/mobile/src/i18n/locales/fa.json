@@ -256,6 +256,8 @@
   "newWords.olderSpoken": "در حال بارگذاری پیام‌های قدیمی‌تر",
   "kai.composer.placeholder": "هر چیزی از Kai بپرس…",
   "kai.tab.placeholder": "از Kai بپرس یا کلمه اضافه کن…",
+  "kai.day.today": "امروز",
+  "kai.day.yesterday": "دیروز",
   "kai.tab.addWord": "کلمه اضافه کن",
   "kai.tab.makeDeck": "دسته‌ی خودت را بساز",
   "kai.tab.askWord": "کدام کلمه را می‌خواهی اضافه کنی؟",

@@ -252,6 +252,8 @@
   "newWords.olderSpoken": "前のメッセージを読み込み中",
   "kai.composer.placeholder": "Kaiになんでも聞いてみよう…",
   "kai.tab.placeholder": "Kaiに聞く・単語を追加…",
+  "kai.day.today": "今日",
+  "kai.day.yesterday": "昨日",
   "kai.tab.addWord": "単語を追加",
   "kai.tab.makeDeck": "自分のデッキを作る",
   "kai.tab.askWord": "どの単語を追加したい？",

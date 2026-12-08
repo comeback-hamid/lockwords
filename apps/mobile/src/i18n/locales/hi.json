@@ -256,6 +256,8 @@
   "newWords.olderSpoken": "पुराने संदेश लोड हो रहे हैं",
   "kai.composer.placeholder": "Kai से कुछ भी पूछो…",
   "kai.tab.placeholder": "Kai से पूछो या शब्द जोड़ो…",
+  "kai.day.today": "आज",
+  "kai.day.yesterday": "कल",
   "kai.tab.addWord": "शब्द जोड़ो",
   "kai.tab.makeDeck": "अपना डेक बनाओ",
   "kai.tab.askWord": "कौन सा शब्द जोड़ना है?",

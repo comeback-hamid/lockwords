@@ -252,6 +252,8 @@
   "newWords.olderSpoken": "正在加载更早的消息",
   "kai.composer.placeholder": "问 Kai 任何问题…",
   "kai.tab.placeholder": "问问 Kai，或添加单词…",
+  "kai.day.today": "今天",
+  "kai.day.yesterday": "昨天",
   "kai.tab.addWord": "添加单词",
   "kai.tab.makeDeck": "做自己的卡组",
   "kai.tab.askWord": "你想添加哪个单词？",

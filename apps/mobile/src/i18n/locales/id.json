@@ -252,6 +252,8 @@
   "newWords.olderSpoken": "Memuat pesan lama",
   "kai.composer.placeholder": "Tanya apa saja ke Kai…",
   "kai.tab.placeholder": "Tanya Kai atau tambah kata…",
+  "kai.day.today": "Hari ini",
+  "kai.day.yesterday": "Kemarin",
   "kai.tab.addWord": "Tambah kata",
   "kai.tab.makeDeck": "Buat dekmu sendiri",
   "kai.tab.askWord": "Kata apa yang mau kamu tambahkan?",

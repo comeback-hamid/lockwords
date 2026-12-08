@@ -252,6 +252,8 @@
   "newWords.olderSpoken": "กำลังโหลดข้อความเก่า",
   "kai.composer.placeholder": "ถาม Kai ได้ทุกเรื่อง…",
   "kai.tab.placeholder": "ถาม Kai หรือเพิ่มคำ…",
+  "kai.day.today": "วันนี้",
+  "kai.day.yesterday": "เมื่อวาน",
   "kai.tab.addWord": "เพิ่มคำ",
   "kai.tab.makeDeck": "สร้างชุดคำของคุณเอง",
   "kai.tab.askWord": "อยากเพิ่มคำไหนดี",

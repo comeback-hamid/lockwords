@@ -256,6 +256,8 @@
   "newWords.olderSpoken": "Ältere Nachrichten werden geladen",
   "kai.composer.placeholder": "Frag Kai, was du willst…",
   "kai.tab.placeholder": "Frag Kai oder füge ein Wort hinzu…",
+  "kai.day.today": "Heute",
+  "kai.day.yesterday": "Gestern",
   "kai.tab.addWord": "Wort hinzufügen",
   "kai.tab.makeDeck": "Eigenen Stapel erstellen",
   "kai.tab.askWord": "Welches Wort möchtest du hinzufügen?",

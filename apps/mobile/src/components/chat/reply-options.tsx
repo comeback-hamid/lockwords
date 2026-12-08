@@ -3,9 +3,9 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
-import { colors, layout, radius, space, type } from '@/theme/theme';
+import { colors, layout, ochre, radius, space, type } from '@/theme/theme';
 
-// Figma Reply option pills: stacked on the right. They are the last item of the chat's message list (render them
+// Figma Reply option pills (V3 Chip Style=Reply: butter with a deep ochre line): stacked on the right. They are the last item of the chat's message list (render them
 // inside the list, after the last line): they scroll with the chat and are never glued on top of the keyboard.
 // In a short chat they sit at the bottom of the list, just above the composer (marginTop: auto).
 // `hint: false` is for a chat with no text box (Kai's notice): there is nothing to type into.
@@ -29,8 +29,8 @@ export function ReplyOptions({ options, onPick, hint = true }: { options: string
 
 const styles = StyleSheet.create({
   group: { alignSelf: 'stretch', alignItems: 'flex-end', gap: space[8], marginTop: 'auto', paddingTop: space[8] },
-  pill: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip },
-  pressed: { backgroundColor: colors.divider },
+  pill: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: ochre.deep, backgroundColor: ochre.butter },
+  pressed: { backgroundColor: ochre.ochre },
   label: { color: colors.text },
   hint: { color: colors.muted },
 });
