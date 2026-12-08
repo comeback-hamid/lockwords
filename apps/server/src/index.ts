@@ -42,6 +42,7 @@ import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-check
 import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { claudeLevelJudge, fixtureLevelJudge } from './plan/level.js';
+import { claudeCardChecker } from './plan/card-check.js';
 import { claudeSentenceWriter, fixtureSentenceWriter } from './plan/sentence.js';
 import { fixtureOnboardingKai } from './kai/onboarding.js';
 import { claudeOnboardingKai } from './kai/onboarding-claude.js';
@@ -116,7 +117,9 @@ const planJobs = await createQueuedPlanJobs(boss, {
   // server keeps the templates: its stand-in model cannot write a real English plan, and the Maestro flows read them.
   ...(env.ANTHROPIC_API_KEY ? {} : { templates: readTemplates() }),
   tailor: env.ANTHROPIC_API_KEY ? watch('tailor_plan', WRITER, claudePlanTailor(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTailor,
-  level: levelJudge, // round 3: the level check of decks a model wrote for this learner
+  level: levelJudge, // round 3: the level check; since 2026-12-08 also every deck when it is prepared (src/plan/prepare.ts)
+  // Hamid, 2026-12-08: a second model (Claude Fable, not the writer's company) checks and fixes every card (src/plan/card-check.ts).
+  ...(env.ANTHROPIC_API_KEY ? { cardChecker: watch('card_check', JUDGE_MODEL, claudeCardChecker(env.ANTHROPIC_API_KEY, fetch)) } : {}),
   sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', WRITER, claudeSentenceWriter(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureSentenceWriter,
   texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', WRITER, claudePlanTexts(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTexts,
   contentMaker,

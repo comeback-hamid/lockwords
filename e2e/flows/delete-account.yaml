@@ -12,6 +12,7 @@ tags:
 # Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
 - tapOn:
     id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:
       id: "dev-user-id"
@@ -32,13 +33,13 @@ tags:
 - tapOn: "Delete account"
 - tapOn: "Delete"
 - extendedWaitUntil:
-    visible: "I.m Kai,.*"
+    visible: "Hello, I.m Kai"
     timeout: 30000
 # A restart: still a fresh start, not the old learner
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "I.m Kai,.*"
+    visible: "Hello, I.m Kai"
     timeout: 15000
 - assertNotVisible: ${maestro.copiedText}
 - stopRecording

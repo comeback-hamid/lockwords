@@ -4,6 +4,7 @@ appId: com.dailydoses.lockwords
 ---
 - tapOn:
     id: "round-card"
+- runFlow: close-commitment.yaml
 - waitForAnimationToEnd:
     timeout: 2000
 - runFlow:

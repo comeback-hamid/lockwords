@@ -50,6 +50,7 @@ tags:
                 commands:
                   - tapOn:
                       id: "round-card"
+                  - runFlow: ../subflows/close-commitment.yaml
                   - waitForAnimationToEnd:
                       timeout: 1500
             - runFlow:
