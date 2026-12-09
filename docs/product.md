@@ -182,7 +182,8 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Before launch** (must be in before the App Store release)
 - **Ask for an App Store rating** (the in-app review prompt). We have none today. When and how often to ask: (open). Only after a good moment; never fake reviews (section 9).
-- **PostHog** (behavior), **Sentry** (errors), **Langfuse** (prompts), **evals**: which and how: (open).
+- **PostHog** (behavior): decided and built 2026-12-09 (Hamid, item 119). The app sends events from every important place: onboarding steps, the plan, swipes, rounds, practice answers, Kai, decks, the widget, errors. Only in release builds. The person is the guest id. Never sent: what the learner typed, their name, sentences, Kai's lines, tokens, the text of a word (words go as ids). The full list and how to ask questions: `docs/events.md`.
+- **Sentry** (errors), **Langfuse** (prompts), **evals**: which and how: (open).
 - **A daily notification** with one word: decided and built 2026-12-09 (feedback item 121). The rule is 7.4a.
 - **Word sound:** ElevenLabs for languages that sound bad today (Arabic and others), after a price check against OpenAI: (open).
 - **Template or live plans:** decided, every plan is live (7.1, Hamid 2026-12-08).
@@ -615,7 +616,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 7. ~~Easy on a brand-new card~~ decided 2026-11-20: Stage 2.
 8. Word font: all Mona Sans, or a serif just for the word on the card.
 9. (V3, 2026-12-08) When and how often to ask for an App Store rating.
-10. (V3) PostHog, Sentry, Langfuse and evals: which, and how.
+10. (V3) Sentry, Langfuse and evals: which, and how. (PostHog: decided 2026-12-09, `docs/events.md`.)
 11. (V3) Word sound: ElevenLabs or OpenAI (price check first).
 12. (V3) The practice type for each level with the new V3 types. (Batch 0, 2026-12-08: the two types of today by level, and Hard = once in the same round and once in the next; 7.2.)
 13. ~~(V3) A daily notification with one hard word.~~ Decided 2026-12-09 (7.4a). Still open there: the hour as a setting, and another title for a word the learner has not met.

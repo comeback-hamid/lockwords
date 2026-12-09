@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { track } from '@/analytics';
 import { api } from '@/auth/boot';
 import { getMe } from '@/auth/me-store';
 import { t } from '@/i18n';
@@ -59,7 +60,7 @@ export function syncReminders(now: () => Date = () => new Date()): Promise<void>
       const { words } = await api.fetchNotificationWords();
       const title = t('notifications.remember.title'); // the app's language: their own for Brand new and Beginner, the learned one above (7.6)
       await device.replaceAll(planFor(words, now(), getKept().doneDay).map((p) => ({ title, body: p.word, at: p.at, cardId: p.cardId })));
-      // analytics: notification_scheduled
+      track('notification_scheduled', { kind: 'word' });
     } catch {
       // Keep what waits.
     }
@@ -81,9 +82,9 @@ export async function turnOn(): Promise<'on' | 'said_no' | 'blocked'> {
   let allowed = await device.permission().catch(() => 'denied' as const);
   const asks = allowed === 'ask';
   if (asks) {
-    // analytics: notification_permission_asked
+    track('notification_permission_asked');
     allowed = await device.askPermission().catch(() => 'denied' as const);
-    // analytics: notification_permission_answered
+    track('notification_permission_answered', { granted: allowed === 'granted' });
   }
   if (allowed !== 'granted') {
     await save({ ...kept, asked: true, on: false });
@@ -137,7 +138,7 @@ export function startReminders(): () => void {
   });
   // A tap on the reminder opens Review on that word, the same way as a tap on the widget (src/widgets/tapped.ts).
   const taps = device.onOpened((cardId) => {
-    // analytics: notification_opened
+    track('notification_opened', { kind: 'word' });
     tapped.set(cardId);
     router.navigate('/(tabs)/review');
   });

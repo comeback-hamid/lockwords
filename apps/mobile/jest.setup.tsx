@@ -58,6 +58,13 @@ jest.mock('expo-widgets', () => ({
   widgetsDirectory: 'file:///widgets/',
 }));
 
+// Analytics (src/analytics, docs/events.md) is off in Jest: no client is started, so `track` does nothing. The PostHog
+// package is replaced too, so no test can reach the network by mistake. A test that checks events gives its own fake
+// client (`setClient`) or its own tracker (`createApi({ analytics })`).
+jest.mock('posthog-react-native', () => ({
+  PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
+}));
+
 // Notifications are native. Tests get a stand-in: nothing was asked yet, nothing waits, nobody tapped one.
 // `__tests__/notifications-device.test.ts` checks what the app hands to it.
 jest.mock('expo-notifications', () => ({

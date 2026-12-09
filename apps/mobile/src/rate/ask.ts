@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 
+import { track } from '@/analytics';
 import { asked, mayAsk, roundDone, wentWell } from '@/rate/rule';
 import { readRateState, saveRateState, startRateState } from '@/rate/state';
 import * as StoreReview from '@/rate/store-review';
@@ -31,7 +32,7 @@ export async function maybeAskForReview({ well, still = () => true, version = ap
     if (!(await StoreReview.isAvailableAsync()) || !(await StoreReview.hasAction())) return false;
     if (!still()) return false;
     await StoreReview.requestReview();
-    // analytics: review_prompt_shown
+    track('review_prompt_shown', { after: 'round_finished' });
     await saveRateState(asked(state, appNow(), version));
     return true;
   } catch {
