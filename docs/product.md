@@ -13,7 +13,6 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | `docs/screens.md` | Every Figma screen with a direct link. **Figma V3 (the look, 2026-12-08): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl**. Figma V2 (flow, sizes, copy): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
 | `docs/dev-guide.html` | How we build: stack, repo, agent rules, tests, daily loop, ship. |
 | `docs/design/CHARACTER.html` | **Kai** spec + reference renderer. Data copied to `apps/mobile/src/kai/character-spec.json`. |
-| `apps/mobile/assets/kai/` | 7 still SVG poses of Kai (widgets, places with no animation). |
 | `docs/design/speak-prototype.html` | Motion prototype of the Speak talk. |
 | `docs/design/pixel-meadow.html` | Pixel meadow for My words. |
 | `docs/design/ILLUSTRATION-STYLE.md` | The one picture style for card and deck pictures. |
