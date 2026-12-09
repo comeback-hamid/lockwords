@@ -27,6 +27,7 @@ import { sayWord } from '@/review/speak';
 import { useWordSound, wordSoundOn } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
+import { SkipHint } from '@/review/skip-hint';
 import { commitAsked } from '@/onboarding/commitment';
 import { DayOneCard } from '@/review/day-one-card';
 import { RoundCard } from '@/review/round-card';
@@ -525,7 +526,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
-              <Text style={[type.caption, styles.muted]}>{t('review.check.skipHint')}</Text>
+              <SkipHint key={check.id} lead={lead} />
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.goOn')} onPress={() => void checkLeaves(item, picked.choice, 'got_it')} style={styles.checkLine}>

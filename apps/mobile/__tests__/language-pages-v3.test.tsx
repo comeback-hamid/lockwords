@@ -32,10 +32,10 @@ test('O1 has no back arrow when it is the first page (a learner who comes back)'
   mockRouter.canGoBack.mockReturnValue(true);
 });
 
-test('O1 has the account link under Continue; it opens the log in page', async () => {
+test('O1 has the account link under Continue; it opens "Welcome back" (Figma O0-L), not the Profile log in (P3)', async () => {
   await render(<LearningScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'I already have an account' }));
-  expect(mockRouter.push).toHaveBeenCalledWith('/login');
+  expect(mockRouter.push).toHaveBeenCalledWith('/welcome-back');
 });
 
 test('Did you mean: "Yes, Spanish" is a white button with dark text, no green edge', async () => {

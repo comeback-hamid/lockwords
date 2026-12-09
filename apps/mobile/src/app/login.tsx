@@ -7,7 +7,7 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { Kai, kaiSizeFor } from '@/kai/kai';
 import { useT, type TextKey } from '@/i18n';
-import { colors, layout, radius, space, type } from '@/theme/theme';
+import { colors, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
 const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'apple', text: 'login.apple' },
@@ -16,6 +16,7 @@ const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
 ];
 
 const ART = 260; // Figma P3: the square
+const ART_CORNER = 32;
 const KAI_P3 = kaiSizeFor(150); // Figma P3 "Kai / Hello", 138 × 150
 const KAI_O0L = kaiSizeFor(160); // Figma O0-L "Kai / Idle", 148 × 160
 const MARKS = { apple: require('../../assets/profile/apple.svg'), google: require('../../assets/profile/google.svg') };
@@ -38,7 +39,7 @@ export function LoginView({ welcome }: { welcome: boolean }) {
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
-          <Icon name="back" size={24} color={colors.text} />
+          <Icon name="back" size={24} color={welcome ? colors.text : colors.button} />
         </Pressable>
       </View>
       <View style={styles.middle}>
@@ -49,13 +50,19 @@ export function LoginView({ welcome }: { welcome: boolean }) {
         <Text accessibilityRole="header" style={[type.title, styles.ink]}>
           {t(welcome ? 'login.welcomeTitle' : 'login.title')}
         </Text>
-        <Text style={[type.body, styles.text2]}>{t(welcome ? 'login.welcomeLine' : 'login.line')}</Text>
+        <Text style={[type.body, welcome ? styles.text2 : styles.muted]}>{t(welcome ? 'login.welcomeLine' : 'login.line')}</Text>
       </View>
       <View style={styles.buttons}>
         {WAYS.map(({ key, text }) => (
-          <View key={key} accessible accessibilityRole="button" accessibilityLabel={t(text)} accessibilityState={{ disabled: true }} style={[styles.button, key === 'apple' && (welcome ? styles.appleDark : styles.appleGreen)]}>
-            {/* Figma P3: each way has its mark in front of the words. */}
-            {key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" tintColor={key === 'apple' ? (welcome ? colors.canvas : colors.white) : undefined} />}
+          <View
+            key={key}
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={t(text)}
+            accessibilityState={{ disabled: true }}
+            style={[styles.button, welcome ? styles.lined : styles.secondary, key === 'apple' && (welcome ? styles.appleDark : styles.appleGreen)]}>
+            {/* Figma O0-L: each way has its mark in front of the words. Figma P3 has no marks. */}
+            {!welcome ? null : key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" tintColor={key === 'apple' ? colors.canvas : undefined} />}
             <Text style={[type.button, key === 'apple' ? (welcome ? styles.onDark : styles.onGreen) : styles.ink]}>{t(text)}</Text>
           </View>
         ))}
@@ -71,14 +78,17 @@ const styles = StyleSheet.create({
   back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[12], paddingHorizontal: layout.sideMargin },
   kaiAlone: { marginBottom: space[12] },
-  art: { width: ART, height: ART, borderRadius: radius.card, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: space[12] },
-  buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
-  button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  art: { width: ART, height: ART, borderRadius: ART_CORNER, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: space[12] },
+  buttons: { paddingHorizontal: space[24], gap: space[12] }, // Figma: 345 wide, 12 apart
+  button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  lined: { borderWidth: 1.5, borderColor: colors.line }, // Figma O0-L
+  secondary: { ...sheetShadow }, // Figma P3: Button/Secondary, no line
   mark: { width: 20, height: 20 },
   // Sign in with Apple: ink on O0-L (light text on it; in dark mode ink is light, so the text is the page color),
   // forest green on P3.
   appleDark: { backgroundColor: colors.text, borderColor: colors.text },
-  appleGreen: { backgroundColor: colors.button, borderColor: colors.button },
+  // Figma P3: Button/Primary, with its hard dark green edge at the bottom.
+  appleGreen: { backgroundColor: colors.button, borderBottomWidth: 3, borderBottomColor: colors.buttonLift, shadowOpacity: 0, elevation: 0 },
   onDark: { color: colors.canvas },
   onGreen: { color: colors.white },
   ink: { color: colors.text },
