@@ -1,9 +1,8 @@
-# Kai's message, flow 2 (round 4, docs/v2/round-4.md B). After 20 new words with 8 or more Too easy, the round card is
+# Kai's message, flow 2 (round 4, docs/v2/round-4.md B; V3 batch 0). After 10 new words with 4 or more Too easy, the round card is
 # followed by the empty stack: Kai, "Kai has a message for you" and "Show message" (no Later; round 5: also a line on top
-# of the Kai tab). Step 1: Kai only tells ("I see these words are easy… I'm watching your next 20 words"), one option
-# "Cool, I'll keep swiping 👍"; closing the chat starts the next round. Step 2, 20 words later and still easy: Kai asks, "Yes, change them"
-# → the plan changes, "What changed" card, "Show my plan". Too easy never uses up the day's new words, so 40 fit in a
-# day. Needs the local stack with the stand-in AI. Dev build.
+# of the Kai tab). Kai only tells ("These words look easy for you… I'll make your next 10 cards a bit harder"), one
+# option "Cool, I'll keep swiping 👍"; closing the chat starts the next round. V3 batch 0: no step 2, the plan never
+# changes, and after the watched words Kai is quiet. Too easy never uses up the day's new words. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -47,24 +46,18 @@ tags:
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
-# Step 2: the next 20 new words are still easy
+# V3 batch 0 (Hamid, 2026-12-08; src/kai/notice.ts): there is no step 2 and the plan never changes. Kai watches the
+# next 10 new words; still easy, the watch ends and Kai is quiet for 7 days: no new message after the next rounds.
+- runFlow: ../subflows/next-round.yaml
+- assertNotVisible: "Kai has a message for you"
 - runFlow:
-    file: ../subflows/continue-until-notice.yaml
+    file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
-- tapOn: "Show message"
+- runFlow: ../subflows/next-round.yaml
 - extendedWaitUntil:
-    visible: ".*still .*easy.* for you.*Shall I.*"
-    timeout: 30000
-- assertVisible: "No, keep them"
-- tapOn: "Yes, change them"
-- extendedWaitUntil:
-    visible:
-      id: "plan-change-card"
-    timeout: 90000
-- tapOn: "Show my plan"
-- extendedWaitUntil:
-    visible: "YOUR PLAN"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
+- assertNotVisible: "Kai has a message for you"
 - runFlow: ../subflows/kai-tab.yaml
 - assertNotVisible:
     id: "kai-notice-line"

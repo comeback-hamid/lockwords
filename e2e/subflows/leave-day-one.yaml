@@ -1,0 +1,19 @@
+# V3 (Figma O14, #304): no tab bar under the first round's Day 1 card. Flows that go to a tab right after onboarding
+# tap the card first and close the commitment (O14b) with "Not now"; the widget setup card then waits on the empty
+# stack, with the tab bar, and no new round has started. Harmless when the Day 1 card is not there.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible: "Day 1 done!.*"
+    commands:
+      - tapOn:
+          id: "round-card"
+      - extendedWaitUntil:
+          visible: "Keep it going\\?"
+          timeout: 10000
+      - runFlow: close-commitment.yaml
+      - extendedWaitUntil:
+          visible:
+            text: "Tab Bar"
+          timeout: 10000

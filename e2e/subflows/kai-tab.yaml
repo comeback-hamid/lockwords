@@ -2,6 +2,7 @@
 # dot shows. Ends when the chat is there: the add row ("+ Add a word", "+ Make your own deck") sits above the text box.
 appId: com.dailydoses.lockwords
 ---
+- runFlow: leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 # The tab, not Kai's picture (also named "Kai", on the Review screen): the one inside the tab bar.
 - tapOn:
     text: "Kai(, Kai has something to say)?"

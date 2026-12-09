@@ -10,6 +10,7 @@ tags:
     clearKeychain: true
 - startRecording: decks
 - runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 - tapOn: "Decks"
 # The band: a word counts once it was swiped Got it or Hard (10 in the first round)
 - extendedWaitUntil:

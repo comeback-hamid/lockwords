@@ -12,6 +12,7 @@ tags:
     clearKeychain: true
 - startRecording: kai-tab-chat
 - runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 # The dot on the tab: Kai has today's opener
 - assertVisible: "Kai, Kai has something to say"
 - runFlow: ../subflows/kai-tab.yaml

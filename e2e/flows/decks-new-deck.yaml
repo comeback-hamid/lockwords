@@ -11,6 +11,7 @@ tags:
     clearKeychain: true
 - startRecording: decks-new-deck
 - runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 - tapOn: "Decks"
 - scrollUntilVisible:
     element: "Add your own deck"
