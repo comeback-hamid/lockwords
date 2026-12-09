@@ -16,6 +16,7 @@ import * as KeyStore from '@/platform/key-store';
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { appNow, syncDevClock } from "@/review/dev-clock";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { colors, layout, radius, space, type } from "@/theme/theme";
@@ -76,7 +77,7 @@ export async function widgetCardDue(): Promise<boolean> {
     if (!home.widgetCardOpen) return false;
     const found = getInstalled(); // a widget found on the phone: no card, before the server knows
     if (found?.lock || found?.home) return false;
-    const day = reviewDayOf(new Date());
+    const day = reviewDayOf(appNow());
     if ((await KeyStore.getItemAsync(WIDGET_CARD_DAY)) === day) return false;
     await KeyStore.setItemAsync(WIDGET_CARD_DAY, day);
     return true;
@@ -119,6 +120,7 @@ export default function ReviewScreen() {
     const taps = tapped.opened();
     const stillMine = () => mine === loads.current && taps === tapped.opened();
     void (async () => {
+      await syncDevClock(); // dev builds on the local stack only: the server's moved review day (dev-clock.ts)
       if (await reopenKept()) {
         if (stillMine()) setOpenInTab(true);
         return;
