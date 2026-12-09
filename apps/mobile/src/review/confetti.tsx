@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
+import { play } from '@/feel/sounds';
 import { confettiColors, space } from '@/theme/theme';
 
 // Round 5, part C (docs/v2/round-5.md; was round 3, part H): a right quick-check answer gets a burst of confetti over
@@ -36,6 +37,8 @@ export function Confetti({ testID = 'confetti' }: { testID?: string }) {
   useEffect(() => {
     if (!reduce) t.set(withTiming(1, { duration: CONFETTI_MS, easing: Easing.linear }));
   }, [reduce, t]);
+  // Build 12 (item 91): confetti always comes with its sound, so the sound lives here, not in the screen.
+  useEffect(() => play('right'), []);
   if (reduce) return null;
   return (
     <View
@@ -89,12 +92,21 @@ const styles = StyleSheet.create({
 });
 
 // Round 4, part A3 (docs/v2/round-4.md): every round card comes in with confetti from the top of the screen, bigger
-// than a right answer's: about 1.5 s. A big celebration (the first round of the day, a streak milestone, every 50 words)
-// has more of it. Reduce Motion: none. JS only, like the burst above; it never takes a touch.
-export const ROUND_CONFETTI_MS = 1500;
-const ROUND_PIECES = 36;
-const BIG_PIECES = 90;
-export function makeRain(random: () => number = Math.random, count = ROUND_PIECES): Piece[] {
+// than a right answer's: about 1.5 s. A big celebration (the first round of the day, every 50 words) has more of it.
+// Build 12 (items 91 and 97): the streak card and the Day 1 card get the `streak` kind: the most pieces, in two waves,
+// for 2.6 s, with the 1.5 s celebration sound. Every kind plays its own sound here, so confetti is never silent.
+// Each piece flutters (it turns over as it falls), so it never looks like a still picture.
+// Reduce Motion: no confetti (the sound still plays). JS only, like the burst above; it never takes a touch.
+export type PartyKind = 'round' | 'big' | 'streak';
+const PARTY: Record<PartyKind, { ms: number; pieces: number; waves: number }> = {
+  round: { ms: 1500, pieces: 36, waves: 1 },
+  big: { ms: 1800, pieces: 90, waves: 1 },
+  streak: { ms: 2600, pieces: 140, waves: 2 },
+};
+export const ROUND_CONFETTI_MS = PARTY.round.ms;
+export const partyMs = (kind: PartyKind) => PARTY[kind].ms;
+// `waves`: the pieces start in this many groups, one after another, so a long party keeps raining.
+export function makeRain(random: () => number = Math.random, count = PARTY.round.pieces, waves = 1): Piece[] {
   return Array.from({ length: count }, (_, i) => ({
     x: random(),
     dx: (random() - 0.5) * 120,
@@ -102,22 +114,23 @@ export function makeRain(random: () => number = Math.random, count = ROUND_PIECE
     turn: (random() - 0.5) * 900,
     color: COLORS[i % COLORS.length]!,
     wide: random() > 0.5,
-    delay: random() * 0.35,
+    delay: ((i % waves) / waves) * 0.5 + random() * (0.35 / waves),
   }));
 }
 
-export function RoundConfetti({ big = false }: { big?: boolean }) {
+export function RoundConfetti({ kind = 'round' }: { kind?: PartyKind }) {
   const reduce = useReducedMotion();
-  const [pieces] = useState(() => makeRain(Math.random, big ? BIG_PIECES : ROUND_PIECES));
+  const [pieces] = useState(() => makeRain(Math.random, PARTY[kind].pieces, PARTY[kind].waves));
   const [size, setSize] = useState({ width: 0, height: 0 });
   const t = useSharedValue(0);
   useEffect(() => {
-    if (!reduce) t.set(withTiming(1, { duration: ROUND_CONFETTI_MS, easing: Easing.out(Easing.quad) }));
-  }, [reduce, t]);
+    if (!reduce) t.set(withTiming(1, { duration: PARTY[kind].ms, easing: Easing.out(Easing.quad) }));
+  }, [reduce, t, kind]);
+  useEffect(() => play(kind), [kind]);
   if (reduce) return null;
   return (
     <View
-      testID={big ? 'round-confetti-big' : 'round-confetti'}
+      testID={kind === 'round' ? 'round-confetti' : `round-confetti-${kind}`}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -131,11 +144,12 @@ export function RoundConfetti({ big = false }: { big?: boolean }) {
 
 function Drop({ piece, t, width, height }: { piece: Piece; t: SharedValue<number>; width: number; height: number }) {
   const style = useAnimatedStyle(() => {
-    // Each piece starts a little later, falls from above the top, drifts sideways and fades out at the end.
+    // Each piece starts a little later, falls from above the top, drifts and sways sideways, turns over and fades out.
     const p = Math.min(1, Math.max(0, (t.get() - piece.delay) / (1 - piece.delay)));
+    const sway = Math.sin(p * 9 + piece.turn) * 14;
     return {
       opacity: p === 0 ? 0 : 1 - p * p * p * p,
-      transform: [{ translateX: piece.x * width + piece.dx * p }, { translateY: -space[16] + piece.up * height * p }, { rotate: `${piece.turn * p}deg` }],
+      transform: [{ translateX: piece.x * width + piece.dx * p + sway }, { translateY: -space[16] + piece.up * height * 1.15 * p }, { rotate: `${piece.turn * p}deg` }, { scaleX: Math.cos(p * 14 + piece.turn) }],
     };
   });
   return <Animated.View style={[styles.bit, piece.wide ? styles.wide : styles.tall, { backgroundColor: piece.color }, style]} />;

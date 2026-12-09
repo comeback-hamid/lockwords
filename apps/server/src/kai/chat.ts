@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { z } from 'zod';
 
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
@@ -9,6 +10,9 @@ import type { AddWordResult } from '../decks/random-words.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
 import type { PlanChanges } from './plan-change.js';
 import { afterChangeChoices, MENU, toCard, toChoices, type Choice, type PlanChangedCard, type PlanEvent } from './abilities/plan.js';
+import { teachNow } from './abilities/teach.js';
+import type { KaiMemory } from './memory.js';
+import type { TeachWhat } from './teach.js';
 import { deckNote, NO_DECK_FACTS, plannedDeck, readyEvent, withPlanSize, type ChatDeck, type DeckEvent, type DeckFacts, type DeckIdea } from './abilities/decks.js';
 
 // One turn of the New words chat: check the limits, tell Kai what it knows, save what it said.
@@ -19,16 +23,31 @@ export type KaiMessage = { id: string; from: 'kai' | 'user'; text: string; trans
   planChanged?: PlanChangedCard; // this line says a plan change ended: the "What changed" card
   opener?: { id: string; kind: string }; // round 5: the last line of Kai's daily opener in the Kai tab
   sentence?: { cardId: string; word: string }; // round 5: this line asks for a sentence with this word; the next typed text is judged
+  words?: KaiMessageWord[]; // build 12 (93): several words under this line, a table with one "Add all" button
+  source?: TalkSource; // build 12 (95): where the line was said when not in the Kai chat itself
+  card?: { cardId: string; word: string; translation: string; stage: number }; // build 12 (95): the card this line is about (the word chip)
 }; // word: a word card, decks: the deck cards under this line
+// Build 12 (95), Kai is one chat: the places whose lines join the thread.
+export type TalkSource = 'onboarding' | 'card' | 'notice';
+// Lines said in another place, saved into the thread as they are (no model call). once: saved only when the learner has
+// no line of this source yet (the onboarding chat). cardId: every line is about this card. opens: Kai's line that
+// opens the talk. It is said once: left out when the thread's newest line is already about that card, or (with no
+// card) when one of the thread's newest lines is this same line.
+export type Talk = { source: TalkSource; lines: { from: 'kai' | 'user'; text: string; translation?: string | null }[]; once?: boolean; cardId?: string; opens?: { text: string; translation: string | null } };
 export type KaiFacts = {
   name: string | null;
   translationOn: boolean | null; // null = the learner never chose
   words: KaiContext['words'];
   decks?: DeckFacts;
+  memory?: Omit<KaiMemory, 'now'>; // build 12 (95): what Kai remembers (src/kai/memory.ts)
 };
 export type KaiTurnToSave = { user: string | null; kai: { text: string; translation: string }[]; options: string[]; opening: boolean; notes: { add: string[]; drop: number };
   word?: (KaiWord & { result?: AddWordResult }) | null; // a word card on Kai's last line (result: set up front for a word the learner has)
-  asked?: { text: string; translation: string }; // round 5: Kai's fixed question ("Which word…?"), saved just before the learner's line
+  // Round 5: Kai's fixed question ("Which word…?"), saved just before the learner's line. Build 12 (95): cardId = the
+  // question is about this card (the Kai button on a card); source = it was said in another place (Kai's round message).
+  asked?: { text: string; translation: string | null; cardId?: string; source?: TalkSource };
+  words?: (KaiWord & { result?: AddWordResult })[]; // build 12 (93): several words on Kai's last line
+  taught?: TeachWhat; // build 12 (94): Kai brought up a teaching moment in this turn; counted so it is not taught again soon
   sentenceCardId?: string; // round 5: Kai's last line asks for a sentence with this card's word
   quizCardId?: string; // Kai's last line is a quiz on this card's meaning ("Quiz me" in the Kai tab)
   decks?: { ideas: DeckIdea[]; cefr: string }; // saved as proposed decks and linked to Kai's last line
@@ -54,6 +73,8 @@ export type KaiStore = {
   // All of it or nothing. One turn at a time per user. An opening is not saved when another one was saved in the last 12 hours
   // (two requests at once): the answer then has no messages.
   addTurn(userId: string, turn: KaiTurnToSave, now: Date): Promise<{ userMessage: KaiMessage | null; messages: KaiMessage[] }>;
+  // Build 12 (95): lines from another place join the thread. Gives the saved lines (none when `once` already has some).
+  addTalk?(userId: string, talk: Talk, now: Date): Promise<KaiMessage[]>;
 };
 
 export const SHOWN_MESSAGES = 50;
@@ -97,7 +118,8 @@ export type SentenceReview = { cardId: string; word: string; good: boolean; coun
 export type EndingMode = 'talk' | 'sentence' | 'moves' | 'word';
 export type TabTurn = {
   context: NonNullable<KaiContext['tab']>;
-  asked?: { text: string; translation: string };
+  asked?: { text: string; translation: string | null; cardId?: string; source?: TalkSource };
+  addWordsLine?(count: number): { text: string; translation: string }; // build 12 (93): the line over a table of `count` words to add
   ending(choices: Choice[], lastLine: string, mode?: EndingMode): Choice[];
   owned(word: string): Promise<AddWordResult | null>;
   cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
@@ -106,6 +128,9 @@ export type TabTurn = {
 };
 
 type Deps = { kai: KaiStore; profiles: ProfilesStore; kaiChat: KaiChat; decks?: DecksStore; plans?: PlanStore; planChanges?: PlanChanges };
+// How Kai is told where a line of the one chat was said.
+const PLACES = { onboarding: 'in your first chat, the onboarding', notice: 'your message after a round' } as const;
+const placeOf = (m: KaiMessage) => (m.source === 'card' ? (m.card ? `on their card of "${m.card.word}"` : 'on a card') : m.source ? PLACES[m.source] : undefined);
 const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options: [], choices: [], action: null };
 
 // The model's answer, checked. A wrong shape is asked for once more; a thrown call is not.
@@ -148,13 +173,17 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     // 12 hours gets no hello (batch 0, 2026-12-08: "Hello Hamid! Today you practiced 10 words" came after a talk).
     const [last, newest] = await Promise.all([deps.kai.lastOpeningAt(userId), deps.kai.messages(userId, 1)]);
     const recent = (d: Date | null | undefined) => !!d && now.getTime() - d.getTime() < OPENING_GAP_MS;
-    if (recent(last) || recent(newest.at(-1)?.createdAt)) return NOTHING;
+    // The first chat (onboarding) is not a talk in this chat: after it Kai still says its first hello here.
+    const talk = newest.at(-1)?.source === 'onboarding' ? null : newest.at(-1)?.createdAt;
+    if (recent(last) || recent(talk)) return NOTHING;
   } else if (text !== null && (await deps.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) {
     return { ok: false, error: 'too_many_messages' };
   }
 
   const [history, notes, facts, plan, planFacts] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null]);
   const planDeck = text !== null && plan ? plannedDeck(text, plan.items) : null;
+  // Round 4: Kai's round message that the text answers. It joins the thread once, just before the learner's line.
+  const saidLine = opts.said && text !== null && !history.some((m) => m.from === 'kai' && m.text === opts.said) ? { text: opts.said, translation: null, source: 'notice' as const } : null;
   const ctx: KaiContext = {
     name: facts.name,
     learningLanguage: languageName(profile.learningLanguage),
@@ -165,10 +194,11 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     goalOther: profile.goalOther,
     interests: profile.interests,
     notes,
-    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word) + deckNote(m.decks), day: reviewDay(m.createdAt).day })), ...(opts.said && text !== null ? [{ from: 'kai' as const, text: opts.said }] : [])],
+    history: [...history.map((m) => ({ from: m.from, text: wordInHistory(m.text, m.word, m.words) + deckNote(m.decks), day: reviewDay(m.createdAt).day, ...(placeOf(m) ? { place: placeOf(m)! } : {}) })), ...(saidLine ? [{ from: 'kai' as const, text: saidLine.text }] : [])],
     words: { ...facts.words, sample: facts.words.sample.slice(0, 10) },
     opening,
-    firstVisit: opening && history.length === 0,
+    firstVisit: opening && !history.some((m) => m.source !== 'onboarding'), // the first chat (onboarding) is not a visit
+    ...(facts.memory ? { memory: { ...facts.memory, now: now.toISOString() } } : {}),
     userText: text,
     today: reviewDay(now).day,
     decks: facts.decks ?? NO_DECK_FACTS,
@@ -182,7 +212,8 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   let answer: KaiAnswer | null;
   try {
     answer = await ask(deps.kaiChat, ctx);
-  } catch {
+  } catch (error) {
+    logAiFailure('kai-chat', userId, error);
     answer = null;
   }
   if (!answer) return { ok: false, error: 'kai_unavailable' };
@@ -196,19 +227,31 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time, and at most
   // MAX_PLAN_CHANGES_PER_DAY a day (each one is a strong model call and prepares decks again).
   const request = text !== null && planFacts && planFacts.canChange > 0 && !planFacts.working && !planFacts.limitReached ? answer.planChange : undefined;
+  // Build 12 (93): several words go in one table, only for an app that can show it. Else one card: the first word.
+  const cards = quiet || request ? null : answer.words;
+  const many = tab?.context.manyWords && cards && cards.length >= 2 ? cards : null;
+  const word = many ? undefined : (answer.word ?? answer.words?.[0]);
   // Round 5: a word the learner has is "in My words" from the start; a sentence ask names one of their words.
-  const owned = tab && answer.word && !quiet ? await tab.owned(answer.word.word).catch(() => null) : null;
+  const owned = tab && word && !quiet ? await tab.owned(word.word).catch(() => null) : null;
+  const ownedMany = many ? await Promise.all(many.map((w) => tab!.owned(w.word).catch(() => null))) : [];
+  const toAdd = ownedMany.filter((o) => !o).length;
   // A card on a word they do not have shows only "+ Add to my words", so its line asks that, not "here is your card" (Figma KT2).
-  const lines = tab && answer.word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(answer.word.word)] : answer.lines;
+  // A table with words to add asks "Add them all?".
+  const lines =
+    many && toAdd && tab?.addWordsLine ? [...answer.lines.slice(0, -1), tab.addWordsLine(toAdd)] : tab && word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(word.word)] : answer.lines;
   const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
   const moves = !!request || (answer.action === 'review' && !quiet);
-  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : answer.word && !quiet && !request ? 'word' : 'talk') : choices;
+  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : word && !quiet && !request ? 'word' : 'talk') : choices;
+  const asked = tab?.asked ?? saidLine ?? undefined;
+  const taught = text !== null && answer.taught && teachNow(ctx).includes(answer.taught) ? answer.taught : undefined;
   const options = ended.map((c) => c.text);
   const saved = await deps.kai.addTurn(
     userId,
     {
-      user: text, kai: lines, options, choices: ended, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : answer.word && { ...answer.word, ...(owned ? { result: owned } : {}) },
-      ...(tab?.asked ? { asked: tab.asked } : {}),
+      user: text, kai: lines, options, choices: ended, opening, notes: nextNotes(notes, answer.remember), word: quiet || request ? null : word && { ...word, ...(owned ? { result: owned } : {}) },
+      ...(many ? { words: many.map((w, i) => ({ ...w, ...(ownedMany[i] ? { result: ownedMany[i]! } : {}) })) } : {}),
+      ...(asked ? { asked } : {}),
+      ...(taught ? { taught } : {}),
       ...(asksFor || tab?.keepAsking ? { sentenceCardId: asksFor?.cardId ?? tab!.keepAsking! } : {}),
       ...(ideas && !request ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}),
       ...(event ? (event.event === 'deck_pictures' ? { picturesDeckId: event.deckId } : { readyDeckId: event.deckId }) : {}),

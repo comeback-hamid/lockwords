@@ -14,14 +14,21 @@ function inTime<T>(work: Promise<T>): Promise<T | null> {
   return Promise.race([work.catch(() => null), late]).finally(() => clearTimeout(timer));
 }
 
+// Today's planted and watered words, as the server counts them. An older server has none: null.
+export function dayNumbers(today: { planted?: number; watered?: number } | null | undefined): { planted: number; watered: number } | null {
+  return today && today.planted != null && today.watered != null ? { planted: today.planted, watered: today.watered } : null;
+}
+
 export async function makeRoundEnd(): Promise<RoundEnd> {
   const { log, rest, info } = getRound();
   const counts = countRound(log);
   const kind = endKind(info, rest.length);
-  const [streak, memory, profile] = await Promise.all([
+  const [streak, memory, profile, summary] = await Promise.all([
     inTime(Promise.resolve().then(() => streakToShow())),
     inTime(Promise.resolve().then(() => api.fetchMemory())),
     inTime(Promise.resolve().then(() => api.fetchProfile())), // V3: "Great job, <name>!"
+    // Build 12 (item 96): the day's last card shows what was planted and watered today. Asked only when the day ends.
+    kind === 'allDone' ? inTime(Promise.resolve().then(() => api.fetchSummary())) : null,
   ]);
   const firstToday = streak?.firstToday ?? false;
   const learnedNow = memory ? memory.learning + memory.mastered : 0;
@@ -29,6 +36,7 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
     counts,
     kind,
     name: profile?.name?.trim() || null,
+    today: dayNumbers(summary?.today),
     streakDays: streak?.days ?? null,
     big: bigCelebration({ firstToday, learnedNow, newThisRound: memory ? counts.newWords : 0 }),
     bigStreak: firstToday && streak?.days != null && streakMilestone(streak.days),

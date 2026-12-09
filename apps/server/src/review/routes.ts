@@ -39,7 +39,9 @@ const postMore = createRoute({
 });
 const postNext = createRoute({ method: 'post', path: '/review/next', security, responses: { 200: json(RoundSchema, 'The next round: practice of the round before, mixed with 5 new words. Asking again before it is finished gives the same round'), ...unauthorized } });
 // feedback (V3 batch 3, Make a sentence): Kai's short verdict and, only when needed, the fixed sentence.
-const FeedbackSchema = z.object({ good: z.boolean(), verdict: z.string(), fix: z.string().nullable() }).openapi('SentenceFeedback');
+// tip (build 12): only for a real grammar problem: one short line that names the fix, the words in **bold**
+// ("Use **were**, not **was**."). A fine sentence, or one with only a tiny slip, has no `fix` and no `tip`.
+const FeedbackSchema = z.object({ good: z.boolean(), verdict: z.string(), fix: z.string().nullable(), tip: z.string().nullable().optional() }).openapi('SentenceFeedback');
 const AnswerSchema = z
   .object({ correct: z.boolean().optional(), stage: z.number().int(), feedback: FeedbackSchema.optional() }) // correct: left out for a skipped check. stage: the word's stage after the answer
   .openapi('CheckAnswer');
@@ -122,7 +124,7 @@ export function reviewPlanRoutes(deps: Deps) {
         try {
           const { learningLanguage, nativeLanguage, chatLanguage } = await s.languages(userId);
           const v = await judge({ word: card.word, translation: card.translation, sentence: text!, learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? 'target' : 'native' });
-          feedback = { good: v.good, verdict: v.verdict, fix: v.fix ?? null };
+          feedback = { good: v.good, verdict: v.verdict, fix: v.fix ?? null, tip: v.tip ?? null };
         } catch {
           return c.json({ error: 'check_failed' as const }, 502);
         }

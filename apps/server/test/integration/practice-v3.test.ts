@@ -101,13 +101,17 @@ test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes
   expect(v3.length).toBeGreaterThan(0);
   expect(v3.every((c) => c.type === 'sentence')).toBe(true);
   const a = v3[0]!;
-  expect(await json(me(`/v1/checks/${a.id}/answer`, 'POST', { choice: 0, text: `I like the ${a.prompt} a lot.` }))).toEqual({ correct: true, stage: 5, feedback: { good: true, verdict: 'Amazing sentence! 👍', fix: null } });
-  // A sentence with a small mistake is still good, with the fix; one without the word is wrong (a Hard).
+  expect(await json(me(`/v1/checks/${a.id}/answer`, 'POST', { choice: 0, text: `I like the ${a.prompt} a lot.` }))).toEqual({ correct: true, stage: 5, feedback: { good: true, verdict: 'Great! 👍', fix: null, tip: null } });
+  // Build 12 (99): a tiny slip (no capital letter) is still great, with no fix. A real grammar problem is still good,
+  // with one short line (`tip`) and the sentence said right (`fix`); a sentence without the word is wrong (a Hard).
   const other = await learnerAt('advanced', 'B2', 4);
   const b = checksOf(await json<Round>(other('/v1/review', 'GET', undefined, true)))[0]!;
   expect(b.type).toBe('sentence');
-  expect(await json(other(`/v1/checks/${b.id}/answer`, 'POST', { choice: 0, text: `the ${b.prompt} is here.` }))).toMatchObject({ correct: true, feedback: { good: true, verdict: 'Nice try! One small fix:', fix: `The ${b.prompt} is here.` } });
+  expect(await json(other(`/v1/checks/${b.id}/answer`, 'POST', { choice: 0, text: `we was at the ${b.prompt}` }))).toMatchObject({ correct: true, feedback: { good: true, verdict: 'Almost! 💪', tip: 'Use **were**, not **was**.', fix: `we were at the ${b.prompt}` } });
+  const slip = await learnerAt('advanced', 'B2', 4);
+  const s = checksOf(await json<Round>(slip('/v1/review', 'GET', undefined, true)))[0]!;
+  expect(await json(slip(`/v1/checks/${s.id}/answer`, 'POST', { choice: 0, text: `the ${s.prompt} is here` }))).toMatchObject({ correct: true, feedback: { good: true, verdict: 'Great! 👍', fix: null, tip: null } });
   const third = await learnerAt('intermediate', 'B1', 4);
   const c = checksOf(await json<Round>(third('/v1/review', 'GET', undefined, true)))[0]!;
-  expect(await json(third(`/v1/checks/${c.id}/answer`, 'POST', { choice: 0, text: 'I like apples.' }))).toEqual({ correct: false, stage: 1, feedback: { good: false, verdict: 'Use the word, try again 🙂', fix: null } });
-});
+  expect(await json(third(`/v1/checks/${c.id}/answer`, 'POST', { choice: 0, text: 'I like apples.' }))).toEqual({ correct: false, stage: 1, feedback: { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null } });
+}, 15_000); // four learners are set up here: on CI this ran right at the 5 s limit and timed out twice (2026-12-09)

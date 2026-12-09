@@ -115,3 +115,17 @@ test('the phone voice is cut off when a file starts while it speaks', () => {
   expect(Speech.stop).toHaveBeenCalledTimes(1);
   speak.mock.calls[0]![1]!.onStopped!();
 });
+
+// Build 12 feedback, item 101: the replay button sometimes did nothing. A file that played to its end can ignore
+// `play` until the seek back to the start is done; it is started again then.
+test('a file that ignored play while it was seeking is started when the seek is done', async () => {
+  loadVoice(url('hola'));
+  const player = made[url('hola')]!;
+  player.play.mockImplementationOnce(() => {}); // the first play does nothing
+  sayWord('hola', url('hola'));
+  expect(player.playing).toBe(false);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(player.play).toHaveBeenCalledTimes(2);
+  expect(player.playing).toBe(true);
+});

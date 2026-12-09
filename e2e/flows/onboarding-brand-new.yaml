@@ -58,7 +58,7 @@ tags:
 - extendedWaitUntil:
     visible: "بیا اولین دسته‌ات را تمرین کنیم"
     timeout: 90000
-- assertVisible: "نمایش برنامه"
+- assertVisible: "برنامه را ببین"
 # "Making your plan" is in one language (round 2, part 1): with the switch on, its steps are in Persian only
 - assertVisible: "در حال ساخت برنامهٔ تو.*"
 - assertNotVisible: "Making your plan.*"
@@ -67,7 +67,7 @@ tags:
 - tapOn: "بیا اولین دسته‌ات را تمرین کنیم"
 # The tutorial in Persian
 - extendedWaitUntil:
-    visible: "روی کارت ضربه بزن"
+    visible: "روی کارت بزن"
     timeout: 30000
 - takeScreenshot: brand-new-tutorial-persian
 - stopRecording

@@ -60,11 +60,11 @@ afterEach(() => {
 });
 
 describe('chat parts', () => {
-  test('Kai bubble shows the translation under the text when translations are on (V3: no divider)', async () => {
+  test('Kai bubble shows the translation under the text when translations are on, with a divider between (build 12, item 86)', async () => {
     await render(<ChatBubble from="kai" text="¡Hola **Maya**!" translation="Hi Maya!" showTranslation />);
     expect(kaiSays('¡Hola Maya!')).toBeOnTheScreen();
     expect(screen.getByText('Hi Maya!')).toBeOnTheScreen();
-    expect(screen.queryByTestId('translation-divider')).toBeNull();
+    expect(screen.getByTestId('translation-divider')).toBeOnTheScreen();
   });
   test('no translation line when translations are off, when there is none, or on a user bubble', async () => {
     const { rerender } = await render(<ChatBubble from="kai" text="¡Hola!" translation="Hi!" showTranslation={false} />);
@@ -347,7 +347,7 @@ describe('api client', () => {
     const body = { userMessage: null, messages: [], options: [], action: null };
     const { api: real, fetchMock } = make(200, body);
     expect(await real.sendKaiMessage('Hola')).toEqual({ ok: true, turn: body });
-    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola', tab: true });
+    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola', tab: true, manyWords: true }); // build 12: every tab turn says the app can show several words
     expect(await real.openKaiChat()).toEqual({ ok: true, turn: body });
     expect(await fetchMock.mock.calls[1]![0].json()).toEqual({ open: true });
     expect(fetchMock.mock.calls[1]![0].url).toBe('http://api.test/v1/kai/chat/turns');

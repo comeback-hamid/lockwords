@@ -128,9 +128,9 @@ test('new words per day: the first round has today\'s words of the first deck an
   expect((await l.swipe(sixth.id, 'got_it')).status).toBe(200);
 
   // The next day: the Hard word is due, then five new words. Round 3 (part C): 6 items are filled up to 10 with
-  // practice of words seen before.
+  // practice of words seen before. Build 12 (102): the practice is mixed in between the word cards.
   now = new Date(START.getTime() + DAY);
-  expect(shape(await l.round())).toEqual(['word 1-4', ...words(1, 7, 11), '?word 1-1:meaning', '?word 1-2:meaning', '?word 1-3:meaning', '?word 1-5:meaning']);
+  expect(shape(await l.round())).toEqual(['word 1-4', '?word 1-1:meaning', 'word 1-7', '?word 1-2:meaning', 'word 1-8', 'word 1-9', '?word 1-3:meaning', 'word 1-10', '?word 1-5:meaning', 'word 1-11']);
   expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 1, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
 });
 
@@ -249,7 +249,7 @@ test('the summary counts Got it, Hard and Too easy; the lock screen list still h
   await l.swipe(a!.id, 'got_it');
   await l.swipe(b!.id, 'hard');
   await l.swipe(c!.id, 'too_easy');
-  expect((await json<{ today: Record<string, unknown> }>(l.me('/v1/review/summary'))).today).toEqual({ words: 3, minutes: 1, gotIt: 1, hard: 1, tooEasy: 1, easy: 1, known: 1, stages: [2, 1, 0] });
+  expect((await json<{ today: Record<string, unknown> }>(l.me('/v1/review/summary'))).today).toEqual({ words: 3, minutes: 1, gotIt: 1, hard: 1, tooEasy: 1, easy: 1, known: 1, stages: [2, 1, 0], planted: 2, watered: 0 });
   expect(await json(l.me('/v1/hard-words'))).toEqual({ words: [{ word: 'word 1-2', translation: '≈ word 1-2' }] });
   expect((await json<{ slots: { word: string }[] }>(l.me('/v1/widget/plan'))).slots.every((s) => s.word === 'word 1-2')).toBe(true);
   expect(await json(l.me('/v1/review/rules'))).toEqual({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });

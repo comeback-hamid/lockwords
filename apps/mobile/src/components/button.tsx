@@ -1,11 +1,13 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/app-text';
+import { tap } from '@/feel/haptics';
 import { colors, layout, radius, type } from '@/theme/theme';
 
 type Props = { label: string; onPress(): void; disabled?: boolean; testID?: string };
 
 // Figma Button/Primary (V3 Paper/Button): 56 tall, green, with a hard 3 pt dark green edge at the bottom. One per screen.
+// A press gives a light tap (off with the Sounds and vibration switch).
 export function ButtonPrimary({ label, onPress, disabled = false, testID }: Props) {
   return (
     <Pressable
@@ -14,7 +16,10 @@ export function ButtonPrimary({ label, onPress, disabled = false, testID }: Prop
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        tap('light'); // build 12 (item 90): every main button answers the finger with a light tap
+        onPress();
+      }}
       style={({ pressed }) => [styles.primary, pressed && styles.pressed, disabled && styles.disabled]}>
       <Text style={[type.button, styles.primaryLabel]}>{label}</Text>
     </Pressable>

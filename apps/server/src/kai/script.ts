@@ -78,6 +78,17 @@ const LINES = {
   openerNewWordNo: 'Not today',
   openerPraise: 'You learned **{count}** words so far, like **{first}** and **{second}** 🎉',
   openerPraiseTry: 'Try a sentence',
+  // Build 12 (93): the line over a table of several words. (94): the teaching moments, said by the day's opener with
+  // their suggestion chips (src/kai/teach.ts). (95): Kai's line when it is opened from a card.
+  tabAddWords: 'Here are your **{count}** words. Shall I add them all?',
+  teachWord: 'Did you know you can **add your own words**? Tell me one you’d like to learn ✏️',
+  teachWordSurprise: 'Surprise me',
+  teachLater: 'Maybe later',
+  teachDeck: 'You can make a **deck** on any topic 📚 Which topic?',
+  teachDeckTravel: 'Travel',
+  teachDeckFood: 'Food',
+  teachDeckWork: 'My work',
+  tabAboutWord: 'Let’s look at **{word}**. What do you want to do with it?',
 } as const;
 
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };

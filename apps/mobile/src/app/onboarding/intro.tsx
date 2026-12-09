@@ -12,21 +12,23 @@ import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
 import { Kai, kaiSidePad, kaiSizeFor, type KaiState } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
-import { boldLead } from '@/onboarding/intro-copy';
+import { boldAfterColon } from '@/onboarding/intro-copy';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 import { colors, green, layout, levelColors, lift, ochre, radius, sky, space, type } from '@/theme/theme';
 
 const CARDS = 4;
-type Copy = { head: TextKey; line?: TextKey };
+// Intro card 4: the time under each plant stage, seed to full bloom.
+const PLANT_TIMES: TextKey[] = ['onboarding.intro.time.new', 'onboarding.intro.time.day', 'onboarding.intro.time.threeDays', 'onboarding.intro.time.week', 'onboarding.intro.time.month', 'onboarding.intro.time.mastered'];
+type Copy = { head: TextKey; line?: TextKey; bold?: boolean };
 // A function, so the platform is read when the screen draws.
 // V3 batch 2 (Figma O0b to O0e): the welcome screen comes before them; card 4 is new, "Words grow like plants".
 const copies = (): Copy[] => [
   // Android has no lock screen widgets: this card says home screen there (round 3, part E).
   { head: Platform.OS === 'android' ? 'onboarding.intro.lockTitleHome' : 'onboarding.intro.lockTitle', line: 'onboarding.intro.lockLine' },
   { head: 'onboarding.intro.decksTitle', line: 'onboarding.intro.decksLine' },
-  { head: 'onboarding.intro.swipeTitle', line: 'onboarding.intro.swipeLine' },
+  { head: 'onboarding.intro.swipeTitle', line: 'onboarding.intro.swipeLine', bold: true },
   { head: 'onboarding.intro.plantsTitle', line: 'onboarding.intro.plantsLine' },
 ];
 
@@ -84,8 +86,8 @@ export default function IntroScreen() {
   const pictures: ReactNode[] = [
     <View key="lock">
       {logo}
-      <View style={overhang(KAI_1)}>
-        <LockPhone word={lock.word} translation={lock.translation} height={PHONE_H} stage={0} />
+      <View style={[styles.phoneWrap, overhang(KAI_1)]}>
+        <LockPhone word={lock.word} translation={lock.translation} height={PHONE_H} width={PHONE_W} stage={0} whole />
         <CornerKai testID="intro-kai-1" state="reading" at={KAI_1} />
       </View>
     </View>,
@@ -123,6 +125,10 @@ export default function IntroScreen() {
               {/* A review waters the word: a drop over every plant after the seed. */}
               <View style={[styles.drop, stage === 0 && styles.noDrop]} />
               <PlantStage testID="intro-plant" stage={stage} size={PLANT} hidden />
+              {/* Build 12, item 82: when each stage comes, so the time between reviews is clear. */}
+              <Text testID="intro-plant-time" style={[type.tab, styles.plantTime]}>
+                {t(PLANT_TIMES[stage]!)}
+              </Text>
             </View>
           ))}
         </View>
@@ -150,7 +156,7 @@ export default function IntroScreen() {
               <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
                 {t(copy.head)}
               </Text>
-              {copy.line ? <Line text={t(copy.line)} /> : null}
+              {copy.line ? <Line text={t(copy.line)} bold={copy.bold} /> : null}
             </View>
           </View>
         ))}
@@ -178,12 +184,15 @@ const HELLO_KAI = 308; // Figma O0a: Kai is about 200 wide
 // figure (negative = Kai sticks out over the edge). O0b phone 20..373 × 152..491, Kai 240..360 × 372..502;
 // O0c plan 46..346 × 150..437, Kai 250..370 × 372..502; O0e card 20..373 × 170..430, Kai 250..361 × 380..500.
 type KaiSpot = { tall: number; right: number; bottom: number };
-const KAI_1: KaiSpot = { tall: 130, right: 13, bottom: -11 };
+// Build 12, item 80: the whole phone shows (it looked sunk into a slot); Kai stands at its bottom right corner.
+const KAI_1: KaiSpot = { tall: 130, right: -6, bottom: -11 };
 const KAI_2: KaiSpot = { tall: 130, right: -24, bottom: -65 };
 const KAI_4: KaiSpot = { tall: 120, right: 12, bottom: -70 };
 const DOT = 8;
 const DOT_ON = 20;
-const PHONE_H = 339; // Figma O0b "Phone peek"
+const PHONE_H = 352; // a whole phone, about 1 : 2
+const PHONE_W = 180;
+const PHONE_ROOM = 76; // Kai's room to the right of the phone
 const PLAN_W = 300; // Figma O0c
 const GARDEN_H = 260; // Figma O0e
 const LOGO_KAI = 28; // Figma O0a: the small sprout-head mark next to the name
@@ -205,11 +214,13 @@ const styles = StyleSheet.create({
   logoName: { color: colors.greenText },
   welcomeTop: { paddingTop: space[24] },
   welcomeMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[24], paddingBottom: space[48] },
-  garden: { height: GARDEN_H, justifyContent: 'center', paddingBottom: space[24], paddingHorizontal: space[12], borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
+  garden: { height: GARDEN_H, justifyContent: 'center', paddingBottom: space[24], paddingHorizontal: space[8], borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
   gardenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  gardenPlant: { alignItems: 'center', gap: space[12] },
+  gardenPlant: { width: PLANT + space[8], alignItems: 'center', gap: space[12] },
+  plantTime: { color: colors.text2, textAlign: 'center', minHeight: 2 * type.tab.lineHeight },
   drop: { width: DROP, height: DROP, borderTopLeftRadius: 0, borderTopRightRadius: DROP, borderBottomLeftRadius: DROP, borderBottomRightRadius: DROP, transform: [{ rotate: '45deg' }], backgroundColor: sky.drop, marginBottom: space[16] },
   noDrop: { opacity: 0 },
+  phoneWrap: { width: PHONE_W + PHONE_ROOM, alignSelf: 'center' },
   planWrap: { width: PLAN_W, alignSelf: 'center' },
   plan: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface, overflow: 'hidden', ...lift, shadowOpacity: 0.06 },
   band: { backgroundColor: colors.greenBg, padding: space[16], gap: space[8] },
@@ -259,17 +270,18 @@ function Hills() {
   );
 }
 
-// An intro card's line. Each line's lead up to its colon is bold, as in Figma O0d ("Swipe right: Got it, less review.").
-function Line({ text }: { text: string }) {
+// An intro card's line. What comes after a line's colon is bold ("Swipe right: **less review**", build 12, item 81).
+// `bold` (card 3 only): the part after each line's colon is bold.
+function Line({ text, bold: withBold }: { text: string; bold?: boolean }) {
   return (
     <Text style={[type.body, styles.muted, styles.center]}>
       {text.split('\n').map((line, i) => {
-        const [lead, rest] = boldLead(line);
+        const [lead, bold] = withBold ? boldAfterColon(line) : [line, ''];
         return (
           <Text key={i}>
             {i > 0 ? '\n' : ''}
-            {lead ? <Text style={styles.bold}>{lead}</Text> : null}
-            {rest}
+            {lead}
+            {bold ? <Text style={styles.bold}>{bold}</Text> : null}
           </Text>
         );
       })}

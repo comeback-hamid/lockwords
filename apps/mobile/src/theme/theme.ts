@@ -69,6 +69,7 @@ export const colors = {
   streak: terra.deep, // the streak number
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
   buttonLift: '#24512a', // Figma Paper/Button: the hard 3 pt edge under a primary button, the same in both modes
+  plantCircle: dark ? '#33372a' : '#f1e6c9', // the soft cream circle behind a plant stage (build 12, item 87)
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
   knobOff: dark ? ink.tertiary : '#ffffff', // a switch's knob while it is off (on dark a light knob, so it shows on the gray track)
@@ -127,7 +128,7 @@ export const card = {
   wordSizes: [44, 36, 30, 24], // the first that fits; line height = size + wordLineGap
   wordLineGap: 8,
   levelSquare: 18,
-  plant: 40, // the plant stage next to the word (V3, Figma word + stage)
+  plant: 44, // the plant stage's circle next to the word: as tall as the word (build 12, item 87)
   plantGap: 10,
   speakerFront: 44,
   speakerBack: 44,
@@ -204,8 +205,6 @@ export const decksLook = {
   addIcon: 18,
   plant: 40, // one stage of the garden
   gardenRadius: 16,
-  legendTick: 4,
-  legendLine: 1.5,
   shrinkAt: 120, // how far the list scrolls before the small bar starts to show
   shrinkOver: 80, // and over how many points it fades in
 } as const;

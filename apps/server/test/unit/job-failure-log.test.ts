@@ -38,3 +38,27 @@ test('a deck whose preparation fails leaves one line with its id', async () => {
   expect(lines).toEqual([['job failed: prepare-deck', 'deck-9', 'model down']]);
   expect(JSON.stringify(lines)).not.toContain('Maya');
 });
+
+// Build 12, item 92 (Hamid, 2026-12-09): an AI call that fails while the learner waits is logged too, not only a job.
+test('logAiFailure writes what failed, the learner id and a short message', async () => {
+  const { logAiFailure } = await import('../../src/log.js');
+  logAiFailure('transcribe', 'user-1', new Error('credit_balance_exhausted ' + 'x'.repeat(1000)));
+  expect(lines).toHaveLength(1);
+  const [what, id, message] = lines[0] as [string, string, string];
+  expect([what, id]).toEqual(['ai failed: transcribe', 'user-1']);
+  expect(message.startsWith('credit_balance_exhausted')).toBe(true);
+  expect(message.length).toBeLessThanOrEqual(300);
+});
+
+test('the mic: a failed speech-to-text call answers 502 and leaves one line with the learner id, never the sound', async () => {
+  const { OpenAPIHono } = await import('@hono/zod-openapi');
+  const { transcribeRoutes } = await import('../../src/routes/transcribe.js');
+  const app = new OpenAPIHono<{ Variables: { user: { id: string } } }>()
+    .use('*', async (c, next) => (c.set('user', { id: 'u1' }), next()))
+    .route('/v1', transcribeRoutes({ transcribe: async () => Promise.reject(new Error('openai 429')) }));
+  const audio = Buffer.from('secret sound').toString('base64');
+  const res = await app.request('/v1/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio, format: 'm4a' }) });
+  expect(res.status).toBe(502);
+  expect(lines).toEqual([['ai failed: transcribe', 'u1', 'openai 429']]);
+  expect(JSON.stringify(lines)).not.toContain(audio);
+});

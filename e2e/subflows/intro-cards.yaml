@@ -20,7 +20,7 @@ appId: com.dailydoses.lockwords
 - runFlow:
     file: intro-next.yaml
     env:
-      NEXT: "Each word comes back just before you forget it."
+      NEXT: "Spaced repetition: you review each word on a schedule, so it sticks."
 - tapOn: "Get started"
 - extendedWaitUntil:
     visible: "What do you want to learn?"
