@@ -20,17 +20,26 @@ tags:
     timeout: 10000
 - tapOn: "Back"
 - tapOn: "Review"
+# V3 (#304): the Day 1 card was left on the way to the Kai tab, so the widget setup card waits: close it, a round starts
 - extendedWaitUntil:
     visible:
-      id: "round-card"
+      id: "widget-card"
     timeout: 15000
+- tapOn: "Close"
+- waitForAnimationToEnd:
+    timeout: 2000
 # Round after round (practice skipped, Got it on each word) until the second deck's name is on a word card
 - repeat:
     times: 5
     while:
       notVisible: "Meeting and greeting people deck.*"
     commands:
-      - runFlow: ../subflows/next-round.yaml
+      - runFlow:
+          when:
+            visible:
+              id: "round-card"
+          commands:
+            - runFlow: ../subflows/next-round.yaml
       - repeat:
           times: 30
           while:

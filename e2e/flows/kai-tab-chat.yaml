@@ -13,8 +13,8 @@ tags:
 - startRecording: kai-tab-chat
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
-# The dot on the tab: Kai has today's opener
-- assertVisible: "Kai, Kai has something to say"
+# No dot on the tab for today's opener (#258: the dot is only for Kai's unread message after a round)
+- assertNotVisible: "Kai, Kai has something to say"
 - runFlow: ../subflows/kai-tab.yaml
 # The opener: one Kai line with tap buttons, a word card under it (the word is in today's round: "In My words")
 - extendedWaitUntil:
