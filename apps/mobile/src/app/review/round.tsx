@@ -29,7 +29,6 @@ import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
-import { commitAsked } from '@/onboarding/commitment';
 import { DayOneCard } from '@/review/day-one-card';
 import { RoundCard } from '@/review/round-card';
 import { showRoundEnd } from '@/review/round-end';
@@ -236,11 +235,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
   useEffect(() => () => void (easyNoteTimer.current && clearTimeout(easyNoteTimer.current)), []);
 
-  // After the Day 1 card, the commitment (Figma O14b) comes over the tab, once (docs/product.md 7.0).
-  const dayOneGoOn = useCallback(() => {
-    onGoOn?.();
-    void commitAsked().then((asked) => !asked && live.current && router.push('/onboarding/commit'));
-  }, [onGoOn, router]);
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
     setLeaving([]);
@@ -575,7 +569,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
         {grown && !easyNote && !atEnd ? <GrowNote key={grown.n} word={grown.word} stage={grown.stage} /> : null}
-        {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
+        {atEnd && end?.dayOne ? <DayOneCard onGoOn={() => onGoOn?.()} /> : null}
         {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
       </View>
 
