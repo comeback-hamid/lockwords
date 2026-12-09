@@ -81,14 +81,16 @@ export const fixtureUseItJudge: UseItJudge = {
     // Chat in the learned language: the stand-in's "translation" is the line with a mark in front.
     return chat === 'target' ? { ...answer, translations: answer.lines.map(standInTranslation) } : answer;
   },
-  // V3 batch 3. Good = the word is in it; a sentence without a capital letter gets one small fix (the stand-in's way
-  // to show the "fix" box).
+  // V3 batch 3. Good = the word is in it.
   short: async ({ word, sentence }) => {
     const bare = word.replace(ARTICLE, '').toLowerCase();
     const text = sentence.trim();
-    if (!text.toLowerCase().includes(bare)) return { good: false, verdict: 'Use the word, try again 🙂', fix: null };
-    if (text[0] !== text[0]!.toUpperCase()) return { good: true, verdict: 'Nice try! One small fix:', fix: text[0]!.toUpperCase() + text.slice(1) };
-    return { good: true, verdict: 'Amazing sentence! 👍', fix: null };
+    if (!text.toLowerCase().includes(bare)) return { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null };
+    // Build 12 (item 99): a tiny slip (no capital letter, no full stop) is still great. A real mistake the stand-in
+    // knows ("we was", "they was", "you was") gets one short line with the fix in bold.
+    const was = /\b(we|they|you) was\b/i;
+    if (was.test(text)) return { good: true, verdict: 'Almost! 💪', fix: text.replace(was, '$1 were'), tip: 'Use **were**, not **was**.' };
+    return { good: true, verdict: 'Great! 👍', fix: null, tip: null };
   },
 };
 

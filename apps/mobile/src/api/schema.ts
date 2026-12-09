@@ -3660,6 +3660,7 @@ export interface components {
             good: boolean;
             verdict: string;
             fix: string | null;
+            tip?: string | null;
         };
         CheckChoice: {
             choice: number | null;

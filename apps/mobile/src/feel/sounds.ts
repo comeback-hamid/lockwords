@@ -6,21 +6,23 @@ import { phoneSilent } from '@/feel/silent';
 
 // Short soft sounds (round 5, part B), made by `scripts/gen-sounds.sh` (sine tones, all under 0.4 s).
 // pop: Kai's message comes in · right: a right answer · round: the round card · big: a big celebration
+// tile: a Spell it tile goes to its place, or back (build 12, item 101)
 // Quiet when the phone is on silent (the `feel` audio mode); the Sounds and vibration switch turns them off.
-export type SoundName = 'pop' | 'right' | 'round' | 'big';
+export type SoundName = 'pop' | 'right' | 'round' | 'big' | 'tile';
 
 const FILES: Record<SoundName, number> = {
   pop: require('../../assets/sounds/pop.wav'),
   right: require('../../assets/sounds/right.wav'),
   round: require('../../assets/sounds/round.wav'),
   big: require('../../assets/sounds/big.wav'),
+  tile: require('../../assets/sounds/tile.wav'),
 };
 
 const players = new Map<SoundName, AudioPlayer>();
 
 void loadFeel();
 
-// Loads the four sounds, so the first one has no delay. A screen that plays them calls it when it shows. Never throws.
+// Loads the sounds, so the first one has no delay. A screen that plays them calls it when it shows. Never throws.
 export function prepareSounds() {
   for (const name of Object.keys(FILES) as SoundName[]) {
     if (players.has(name)) continue;

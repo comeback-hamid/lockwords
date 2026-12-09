@@ -1302,6 +1302,12 @@
               "string",
               "null"
             ]
+          },
+          "tip": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
