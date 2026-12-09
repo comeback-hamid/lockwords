@@ -26,6 +26,28 @@ describe('quick check options all look alike', () => {
     expect(sameLook(['درد تیز', 'سوزش', 'خارش'], 0)).toEqual(['درد تیز', 'سوزش', 'خارش']);
   });
 
+  // Walkthrough 2026-12-08 (live, A1 Spanish, options in English): the right option was the bare translation
+  // ("pasta", "chicken", "rice") and the model's wrong ones had "the" ("the rice", "the bread"): always the odd one out.
+  it('takes the article off the wrong options when the right one has none', () => {
+    expect(sameLook(['the rice', 'the bread', 'pasta'], 2)).toEqual(['rice', 'bread', 'pasta']);
+    expect(sameLook(['an apple', 'chicken', 'a pear'], 1)).toEqual(['apple', 'chicken', 'pear']);
+    expect(sameLook(['el arroz', 'pan', 'la carne'], 1)).toEqual(['arroz', 'pan', 'carne']);
+    expect(sameLook(["l'eau", 'pain', 'les pommes'], 1)).toEqual(['eau', 'pain', 'pommes']);
+  });
+
+  it('gives the wrong options "the" when the right English option has it', () => {
+    expect(sameLook(['the bill', 'tip', 'a menu'], 0)).toEqual(['the bill', 'the tip', 'the menu']);
+  });
+
+  it('keeps articles when the right one has one too, and never strips a word that is the whole option', () => {
+    expect(sameLook(['la cuenta', 'el menú', 'una mesa'], 0)).toEqual(['la cuenta', 'el menú', 'una mesa']);
+    expect(sameLook(['the', 'a', 'water'], 2)).toEqual(['the', 'a', 'water']);
+  });
+
+  it('then fixes the capital letter: "The rice" against "Pasta" becomes "Rice"', () => {
+    expect(sameLook(['The rice', 'Pasta'], 1)).toEqual(['Rice', 'Pasta']);
+  });
+
   it('buildChecks makes "meaning" options look alike', () => {
     const [, meaning] = buildChecks(
       { word: 'stinging', translation: 'سوزش', meaning: 'A sharp hurt like tiny needle points.' },
