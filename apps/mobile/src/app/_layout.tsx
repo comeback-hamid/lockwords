@@ -23,7 +23,12 @@ import { firstFromUrl, tapped } from '@/widgets/tapped';
 SplashScreen.preventAutoHideAsync();
 // A harmless React Native notice in the dev build (an animation with a listener runs on the native side). Its yellow
 // banner sat over the intro's Next button and took the first tap of every test run (found 2026-12-02).
-LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered']);
+// The second: Expo Router's own navigation code reads focus while the root draws (no app code calls isFocused). Its
+// banner sat over the first Continue of onboarding on Android and failed every flow (found 2026-12-09).
+LogBox.ignoreLogs([
+  'Sending `onAnimatedValueUpdate` with no listeners registered',
+  'navigation.isFocused() was called while rendering the screen',
+]);
 installPageStyle(); // the browser only
 
 export default function RootLayout() {

@@ -1,0 +1,126 @@
+# Android twin of decks.yaml (e2e/README.md, "Android"): the same steps. The Edit part differs: iOS drags by
+# fixed points, which are pixels on Android; here the 3rd row's handle (right edge) moves above the 2nd row. The view
+# is shorter than the iPhone's, so it scrolls to the row it removes and back up to Done.
+# The Decks tab (docs/product.md 7.2 Decks): the green plan band, the gray strip, the rows; a prepared deck's page and
+# one word's card (back side only, X closes it); a skeleton deck (words only, no card); Edit: drag a row, swipe a row
+# left to remove it. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: decks
+- runFlow: ../subflows/finish-onboarding.yaml
+# Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
+- tapOn: "Decks"
+# The band: a word counts once it was swiped Got it or Hard (10 in the first round)
+- extendedWaitUntil:
+    visible: "YOUR PLAN"
+    timeout: 15000
+- assertVisible: "10 of [0-9,]+ words"
+- assertVisible:
+    id: "plan-bar"
+- assertVisible:
+    id: "plan-sentence"
+# The strip and the rows: the deck in use first, the plan in order
+- assertVisible: "45 decks"
+- assertVisible: "Edit"
+- assertVisible: "Open deck, For you: Words for my interview"
+- assertVisible: "Open deck, Meeting and greeting people"
+- assertNotVisible: "Chat with Kai.*"
+# Every deck row has a picture (round 2, part 2): no empty picture box
+- assertNotVisible:
+    id: "deck-picture-empty"
+# A prepared deck: its page, then one word's card (back side only)
+- tapOn: "Open deck, For you: Words for my interview"
+- extendedWaitUntil:
+    visible: "20 WORDS · A2 · 10 LEARNING"
+    timeout: 15000
+- assertVisible: "Tap a word to see its card · swipe left to remove it"
+- assertNotVisible: "Practice these words"
+- assertNotVisible: "Start this deck"
+- tapOn: "my word 2, ≈ my word 2"
+- assertVisible:
+    id: "card-popup"
+# The review card's back side (round 2, part 4): the same card, without Make a sentence
+- assertVisible:
+    id: "card-back"
+- assertVisible: "Say the word"
+- assertVisible: "I use my word 2 every day."
+- assertNotVisible: "TAP TO FLIP"
+- assertNotVisible: "Make a sentence.*"  # V3: the round Kai button is "Make a sentence with Kai"
+- tapOn: "Close"
+- assertNotVisible:
+    id: "card-popup"
+# Swipe a word left to remove it (on the row itself: round 5's framed deck picture moved the list down)
+- swipe:
+    from: "my word 1.*"
+    direction: LEFT
+- tapOn: "Delete my word 1"
+- extendedWaitUntil:
+    notVisible: "my word 1, .*"
+    timeout: 10000
+- assertVisible: "19 WORDS.*"
+- tapOn: "Back"
+# A skeleton deck (not among the next two): words only, no card opens
+- tapOn: "Open deck, Family and relationships"
+- extendedWaitUntil:
+    visible: "Cards come when you get close to this deck."
+    timeout: 15000
+- tapOn:
+    point: "50%, 45%"
+- assertNotVisible:
+    id: "card-popup"
+- tapOn: "Back"
+# Edit: started decks cannot move; drag the 3rd row above the 2nd; swipe a row left and remove it
+- tapOn: "Edit"
+- assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
+- assertVisible: "Done"
+- swipe:
+    start: "90%, 70%"
+    end: "90%, 59%"
+    duration: 1500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    text: "Your daily routine, .*"
+    below: "For you: Words for my interview, .*"
+- assertVisible:
+    text: "Meeting and greeting people, .*"
+    below: "Your daily routine, .*"
+# Android: the row is under the screen here (a shorter view than the iPhone): scroll to it first
+- scrollUntilVisible:
+    element: "Cafés and restaurants, .*"
+    direction: DOWN
+    timeout: 20000
+- swipe:
+    from: "Cafés and restaurants, .*"
+    direction: LEFT
+- tapOn: "Delete Cafés and restaurants"
+- assertVisible: "Remove this deck?"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    notVisible: "Cafés and restaurants, .*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Done"
+    direction: UP
+    timeout: 20000
+- tapOn: "Done"
+- assertVisible: "44 decks"
+# The order is kept after a restart
+- stopApp
+- launchApp
+- tapOn: "Decks"
+- extendedWaitUntil:
+    visible: "44 decks"
+    timeout: 15000
+- assertVisible:
+    text: "Open deck, Meeting and greeting people"
+    below: "Open deck, Your daily routine"
+- stopRecording

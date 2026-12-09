@@ -13,6 +13,10 @@ tags:
     clearKeychain: true
 - startRecording: profile
 - runFlow: ../subflows/finish-onboarding.yaml
+# Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 - tapOn:
     # the Kai tab, not Kai on the screen (also named "Kai" for screen readers)
     id: ".*navigation_bar_item_small_label_view"

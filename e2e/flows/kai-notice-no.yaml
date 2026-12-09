@@ -1,6 +1,8 @@
-# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2): Kai tells (step 1, "Cool, I'll keep swiping 👍"), 20 words
-# later asks; "No, keep them" → "OK, we keep going.", nothing changes, the dot goes away, the next round starts.
-# The step-2 message is opened from the line on top of the Kai tab (round 5). Needs the local stack with the stand-in AI. Dev build.
+# Kai's message answered No (V3 batch 0, src/kai/notice.ts): a round of new words mostly swiped Hard, so Kai asks
+# "Shall I make your next 10 cards a bit easier?"; "No, I like a challenge" → "Love it! We keep going as we are.",
+# nothing changes, the line on the Kai tab goes away, no message on Review. (Until batch 0 this flow answered No to a
+# second question after 20 Too easy words; batch 0 dropped that question: Too easy now only tells.)
+# Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -12,40 +14,14 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
-    env: { ANSWER: "Too easy" }
-- tapOn: "Show message"
-# V3 batch 0 (#214): step 1's answer was "OK 👍"
-- extendedWaitUntil:
-    visible: "Cool, I.ll keep swiping 👍"
-    timeout: 30000
-- tapOn: "Cool, I.ll keep swiping 👍"
-- waitForAnimationToEnd:
-    timeout: 2000
-- runFlow:
-    when:
-      visible: "Close"
-    commands:
-      - tapOn: "Close"
-- extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
-    timeout: 20000
-- runFlow:
-    file: ../subflows/play-round.yaml
-    env: { ANSWER: "Too easy" }
-- runFlow:
-    file: ../subflows/continue-until-notice.yaml
-    env: { ANSWER: "Too easy" }
-# Step 2 from the Kai tab (round 5: the second way in is the line on top of the tab)
-- runFlow: ../subflows/kai-tab.yaml
-- assertVisible:
-    id: "kai-notice-line"
+    env: { ANSWER: "Hard" }
 - tapOn: "Show message"
 - extendedWaitUntil:
-    visible: ".*still .*easy.* for you.*Shall I.*"
+    visible: ".*hard.* right now.*Shall I.*"
     timeout: 30000
-- tapOn: "No, keep them"
+- tapOn: "No, I like a challenge"
 - extendedWaitUntil:
-    visible: ".*OK, we keep going.*"
+    visible: ".*We keep going as we are.*"
     timeout: 30000
 - tapOn: "Close|Back"
 - runFlow: ../subflows/kai-tab.yaml

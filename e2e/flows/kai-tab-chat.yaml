@@ -12,8 +12,12 @@ tags:
     clearKeychain: true
 - startRecording: kai-tab-chat
 - runFlow: ../subflows/finish-onboarding.yaml
-# The dot on the tab: Kai has today's opener
-- assertVisible: "Kai, Kai has something to say"
+# Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
+# No dot on the tab for today's opener (#258: the dot is only for an unread message after a round)
+- assertNotVisible: "Kai, Kai has something to say"
 - runFlow: ../subflows/kai-tab.yaml
 # The opener: one Kai line with tap buttons, a word card under it (the word is in today's round: "In My words")
 - extendedWaitUntil:
