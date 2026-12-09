@@ -165,7 +165,7 @@ describe('Word card', () => {
 });
 
 // Round 5 (Figma KT2, KT3): in the Kai tab a word Kai explains has "+ Add to my words" under it; added, it is a small
-// card with the word, its meaning and "Added to My words. It comes in your next round."
+// card with the word, its meaning and "Added to My words. You will see it in your next round."
 describe('New words screen with a word', () => {
   const addButton = () => screen.getByRole('button', { name: 'Add to my words' });
   test('Kai answers with a word: "+ Add to my words" comes with Kai’s line, under the bubble', async () => {
@@ -205,7 +205,7 @@ describe('New words screen with a word', () => {
     await fireEvent.press(addButton());
     await settle();
     expect(mockApi.addKaiWord).toHaveBeenCalledWith(message.id);
-    expect(screen.getByText('Added to My words. It comes in your next round.')).toBeOnTheScreen();
+    expect(screen.getByText('Added to My words. You will see it in your next round.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Add to my words' })).toBeNull();
     expect(screen.getByTestId('tab-badge')).toBeOnTheScreen();
   });

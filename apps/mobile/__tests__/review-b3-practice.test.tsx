@@ -152,8 +152,8 @@ describe('the round card (RC, RC4a, RC4b)', () => {
 
   test('RC4a: the next words are being made, same look, no swipe', async () => {
     await show(<RoundCard end={end({ kind: 'soon' })} onGoOn={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'Your next words are being made.' })).toBeOnTheScreen();
-    expect(screen.getByText('Come back soon.')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Kai is making your next words.' })).toBeOnTheScreen();
+    expect(screen.getByText('Come back in a little while.')).toBeOnTheScreen();
     expect(screen.getByText('planted')).toBeOnTheScreen();
     expect(screen.queryByRole('button')).toBeNull();
   });

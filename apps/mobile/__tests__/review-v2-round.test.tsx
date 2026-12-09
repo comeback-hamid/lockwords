@@ -75,7 +75,7 @@ describe('swipes', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
       expect(screen.queryByTestId('too-easy-note')).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
-      expect(screen.getByTestId('too-easy-note')).toHaveTextContent('Too easy: a harder word comes.');
+      expect(screen.getByTestId('too-easy-note')).toHaveTextContent('Too easy: a harder word takes its place.');
       await act(async () => void jest.advanceTimersByTime(2100));
       expect(screen.queryByTestId('too-easy-note')).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));

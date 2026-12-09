@@ -41,7 +41,7 @@ describe('O4–O6 Word test', () => {
     await act(async () => answer(test4));
     expect(mockApi.fetchWordTest).toHaveBeenCalledWith('es');
     expect(screen.getByText('BASIC WORDS')).toBeOnTheScreen();
-    expect(screen.getByText('Only words you know. Some are made up.')).toBeOnTheScreen(); // Figma V3 O4
+    expect(screen.getByText('Tap only the words you really know. Some are made up.')).toBeOnTheScreen(); // Figma V3 O4
     expect(screen.getByText('4/10')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'hola' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'plosca' }));
@@ -57,7 +57,7 @@ describe('O4–O6 Word test', () => {
     setAnswers({ wordTest: { supported: true, madeUp: false, pages: { A: page('hej'), B: page('dock'), C: page('ändå') } } });
     mockParams = { page: 'A' };
     await render(<WordTestScreen />);
-    expect(screen.getByText('Only words you know.')).toBeOnTheScreen();
+    expect(screen.getByText('Tap only the words you really know.')).toBeOnTheScreen();
   });
 
   test('readings show under a word that has one', async () => {

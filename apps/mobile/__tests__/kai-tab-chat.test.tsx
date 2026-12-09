@@ -231,7 +231,7 @@ describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
     const card = screen.getByTestId('added-word-card');
     expect(within(card).getByText('deadline')).toBeOnTheScreen();
     expect(within(card).getByText('fecha límite')).toBeOnTheScreen();
-    expect(within(card).getByText('Added to My words. It comes in your next round.')).toBeOnTheScreen();
+    expect(within(card).getByText('Added to My words. You will see it in your next round.')).toBeOnTheScreen();
     expect(tap).toHaveBeenCalledWith('light');
   });
 

@@ -70,8 +70,8 @@ async function toMaking() {
   await fireEvent.press(screen.getAllByTestId('reply-option')[0]!);
   await waitFor(() => expect(screen.getAllByTestId('plan-step-done')).toHaveLength(2));
 }
-const FA_STEPS = ['در حال ساخت برنامهٔ تو', 'بهترین برنامه برای سطح و هدفت انتخاب شد', 'کلمه‌هایی برای تو اضافه شد', 'همهٔ کلمه‌ها بررسی شد', 'اولین دسته‌ات آماده می‌شود', 'عکس برای اولین کلمه‌هایت'];
-const EN_STEPS = ['MAKING YOUR PLAN', 'Picked the best plan for your level and goal', 'Added words for you', 'Checked every word', 'Preparing your first deck', 'Pictures for your first words'];
+const FA_STEPS = ['در حال ساخت برنامهٔ تو', 'بهترین برنامه برای سطح و هدفت انتخاب شد', 'کلمه‌هایی برای تو اضافه شد', 'همهٔ کلمه‌ها بررسی شد', 'اولین دسته‌ات آماده می‌شود', 'برای اولین کلمه‌هایت تصویر کشیده می‌شود'];
+const EN_STEPS = ['MAKING YOUR PLAN', 'Picked the best plan for your level and goal', 'Added words for you', 'Checked every word', 'Preparing your first deck', 'Drawing pictures for your first words'];
 
 describe('part 1: one line, never two', () => {
   test('"Making your plan": the switch on shows the title and every step in the learner’s own language only; off, in the learned language only', async () => {
@@ -110,7 +110,7 @@ describe('part 1: one line, never two', () => {
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
     for (const text of ['1,000 کلمهٔ بعدی تو', 'انگلیسی‌ات را به C2 برسان.', 'دسته', 'کلمه', 'در روز', 'اولین دسته', 'ارائه به سرمایه‌گذاران', '20 کلمه · ساخته‌شده برای تو']) expect(box().getByText(text)).toBeOnTheScreen();
     for (const text of ['Pitch to investors', 'Grow your English to C2.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull();
-    expect(button('نمایش برنامه')).toBeOnTheScreen();
+    expect(button('برنامه را ببین')).toBeOnTheScreen();
     expect(button('بیا اولین دسته‌ات را تمرین کنیم')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Show the plan' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Let’s practice your first deck' })).toBeNull();
@@ -121,7 +121,7 @@ describe('part 1: one line, never two', () => {
     ready({ state: 'ready', steps: steps(5) });
     await waitFor(() => expect(button('Show the plan')).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    await fireEvent.press(button('نمایش برنامه'));
+    await fireEvent.press(button('برنامه را ببین'));
     const sheet = within(screen.getByTestId('plan-sheet'));
     expect(sheet.getByRole('header', { name: 'برنامهٔ تو' })).toBeOnTheScreen();
     for (const text of ['ارائه به سرمایه‌گذاران', 'غذا و رستوران', 'انگلیسی‌ات را به C2 برسان.']) expect(sheet.getByText(text)).toBeOnTheScreen();
