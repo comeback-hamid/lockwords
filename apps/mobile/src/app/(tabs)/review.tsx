@@ -22,6 +22,7 @@ import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-not
 import { DayCounts, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/round-end";
+import { watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, joinNext, nextFromRest, putFirst, restOpens, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { ROUND_MIN } from "@/review/rounds";
@@ -300,6 +301,7 @@ export default function ReviewScreen() {
     if (fromUseIt) return;
     load();
   }, [load, afterKai, goNext]);
+  useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good round (src/rate/ask.ts)
   useFocusEffect(onFocus);
   const widgetUrl = useWidgetUrl();
 
