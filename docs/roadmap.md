@@ -241,6 +241,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-plan-step-marks` | 2026-12-08 | Making your plan (O10e): done, now and later step marks as Figma (green disc with a check, a ring with a dot, an empty ring), 14 pt labels, an 8 pt leaf green bar. Found by the onboarding Figma audit |
 | `fix/v3-chat-header` | 2026-12-08 | Kai chat header and bubbles: a 96 pt header with an 84 pt Kai, back and switch level with Kai; Kai's bubble without the translation divider, Figma corners and shadow (Figma Kai chat header, Chat / Kai). Found by the onboarding Figma audit |
 | `fix/v3-goal-icons-figma` | 2026-12-08 | Goal page (O8): Move abroad = house, Family & friends = heart, Keep my brain active = sparkle, as in Figma O8. Found by the onboarding Figma audit |
+| `fix/v3-intro-layout-2` | 2026-12-08 | Intro cards (O0b to O0e): 8 pt dots (lit one 20) 20 pt above the button, the button 34 pt higher, and "Swipe right:" / "Swipe left:" in bold (Figma O0b to O0e). Redo of #283 on top of the V3 integration. Found by the onboarding Figma audit |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
