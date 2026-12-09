@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+
+import { tap } from '@/feel/haptics';
 
 import { useT } from '@/i18n';
 import { KaiCanvas } from './kai-canvas';
@@ -21,7 +24,12 @@ type Props = {
   progress?: number;
   /** Width in points. The height is 20/28 of it, as the old Kai, so no layout moves. */
   size?: number;
+  /** A Kai with a job of his own when pressed (O2: wave again). Without it a tap plays the small tap reaction. */
   onPress?: () => void;
+  /** Where Kai looks while his state is `curious`: x and y from -1 to 1 (a card being dragged). */
+  look?: SharedValue<{ x: number; y: number }>;
+  /** Kai pops in first, then plays his state. For a Kai that arrives with his screen (the round card, Kai's message). */
+  appear?: boolean;
 };
 
 // Figma's "Kai / …" instances are the 240 × 260 figure. Kai's box is as tall as the figure and wider (28 × 20), so a
@@ -30,10 +38,16 @@ export const kaiSizeFor = (figmaHeight: number) => Math.round((figmaHeight * 28)
 export const kaiSidePad = (figmaHeight: number) => (kaiSizeFor(figmaHeight) - (figmaHeight * 240) / 260) / 2;
 
 // Live Kai: the V3 sprout in a pot (src/kai/v3). Use this everywhere Kai shows in the app.
-export function Kai({ state = 'idle', talking = false, listening = false, playKey = 0, progress, size = 150, onPress }: Props) {
+export function Kai({ state = 'idle', talking = false, listening = false, playKey = 0, progress, size = 150, onPress, look, appear }: Props) {
   const t = useT();
   const still = useReduceMotion() || KAI_STILL_FOR_TESTS;
-  const canvas = <KaiCanvas state={liveState(state, talking, listening)} playKey={playKey} progress={progress} still={still} width={size} />;
+  // A tap on Kai: a quick squash and a spring back over what he is doing, and one light tap (guide, "tap").
+  const [taps, setTaps] = useState(0);
+  const poke = () => {
+    setTaps((n) => n + 1);
+    tap('light');
+  };
+  const canvas = <KaiCanvas state={liveState(state, talking, listening)} playKey={playKey} progress={progress} still={still} width={size} tapKey={taps} look={look} appear={appear} />;
   if (onPress) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.kai')} onPress={onPress}>
@@ -42,7 +56,7 @@ export function Kai({ state = 'idle', talking = false, listening = false, playKe
     );
   }
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={t('common.kai')}>
+    <View accessible accessibilityRole="image" accessibilityLabel={t('common.kai')} onTouchStart={poke}>
       {canvas}
     </View>
   );

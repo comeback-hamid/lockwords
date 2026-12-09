@@ -1,3 +1,4 @@
+import SPEC from './kai-spec.json';
 import type { KaiMood } from './parts';
 
 /** How Kai moves in a mood. Figma "Kai · character": idle breathes and blinks, hello waves, happy hops, thinking ponders. */
@@ -5,21 +6,22 @@ export type KaiMotion = 'breathe' | 'wave' | 'hop' | 'think' | 'sleep';
 
 export type KaiLook = { mood: KaiMood; motion: KaiMotion };
 
-// Every chat state shows one of the ten Figma moods. A state not named here looks like idle.
+// Every chat state has a nearest Figma mood (its still picture in the widget and the splash, and its name in tests).
+// What it plays on screen is `kaiPlays`: a state of the animation guide. A state not named here looks like idle.
 const LOOKS = {
   idle: { mood: 'idle', motion: 'breathe' },
   waiting: { mood: 'idle', motion: 'breathe' },
-  curious: { mood: 'listening', motion: 'breathe' },
+  curious: { mood: 'idle', motion: 'breathe' },
   listening: { mood: 'listening', motion: 'breathe' },
   speaking: { mood: 'speaking', motion: 'breathe' },
   audio: { mood: 'speaking', motion: 'breathe' },
   nudge: { mood: 'speaking', motion: 'breathe' },
 
   greeting: { mood: 'hello', motion: 'wave' },
-  enter: { mood: 'hello', motion: 'wave' },
-  wake: { mood: 'hello', motion: 'wave' },
-  poke: { mood: 'hello', motion: 'wave' },
-  leave: { mood: 'hello', motion: 'wave' },
+  enter: { mood: 'idle', motion: 'breathe' },
+  wake: { mood: 'idle', motion: 'breathe' },
+  poke: { mood: 'idle', motion: 'breathe' },
+  leave: { mood: 'idle', motion: 'breathe' },
 
   celebrate: { mood: 'celebrate', motion: 'hop' },
   streak: { mood: 'celebrate', motion: 'hop' },
@@ -30,7 +32,7 @@ const LOOKS = {
   cheer: { mood: 'celebrate', motion: 'hop' },
   wordUsed: { mood: 'mastered', motion: 'hop' },
   proud: { mood: 'mastered', motion: 'breathe' },
-  yes: { mood: 'mastered', motion: 'hop' },
+  yes: { mood: 'idle', motion: 'breathe' },
   wink: { mood: 'mastered', motion: 'breathe' },
   shy: { mood: 'mastered', motion: 'breathe' },
 
@@ -62,14 +64,16 @@ export function kaiLook(state: string): KaiLook {
   return (LOOKS as Record<string, KaiLook>)[state] ?? LOOKS.idle;
 }
 
-// One-shot states: how long they play (ms), then the state they return to. "previous" and "hidden" go back to idle.
+// One-shot states: how long they play (ms), then the state they return to. The times of the guide's own one-shots
+// (hello, celebrate, cheer, tap, yes, gentle no, enter, leave, wake, goodnight) are the guide's holdMs.
+// "previous" is the mood Kai was in before (the figure remembers it); here, and for "hidden", it reads as idle.
 const ONE_SHOT: Partial<Record<KaiState, [number, string]>> = {
   greeting: [2000, 'idle'],
   wordUsed: [1400, 'previous'],
   gentleNo: [1200, 'speaking'],
   celebrate: [2400, 'idle'],
-  levelUp: [1100, 'previous'],
-  streak: [1500, 'idle'],
+  levelUp: [1000, 'previous'],
+  streak: [2400, 'idle'],
   deckDone: [2600, 'idle'],
   milestone: [3000, 'idle'],
   cheer: [1000, 'previous'],
@@ -81,10 +85,10 @@ const ONE_SHOT: Partial<Record<KaiState, [number, string]>> = {
   shy: [1800, 'idle'],
   oops: [1200, 'thinking'],
   poke: [520, 'previous'],
-  enter: [1000, 'idle'],
-  leave: [1100, 'hidden'],
-  wake: [2000, 'idle'],
-  goodnight: [2400, 'sleeping'],
+  enter: [700, 'idle'],
+  leave: [450, 'hidden'],
+  wake: [1100, 'idle'],
+  goodnight: [1600, 'sleeping'],
 };
 
 /** A one-shot state (a wave, a hop…) plays for its hold time, then Kai shows the state it returns to. A state that loops returns null. */
@@ -93,4 +97,33 @@ export function kaiAfter(state: string): { afterMs: number; next: string } | nul
   if (!s) return null;
   const next = s[1] === 'previous' || s[1] === 'hidden' ? 'idle' : s[1];
   return { afterMs: s[0], next };
+}
+
+/** A one-shot that goes back to the mood Kai was in before it (a tap, a yes, a cheer…). */
+export function kaiReturnsToPrevious(state: string): boolean {
+  return ONE_SHOT[state as KaiState]?.[1] === 'previous';
+}
+
+const PLAYS = SPEC.appStates as Record<string, string>;
+/** The state of the animation guide (docs/design/CHARACTER-KAI-V2.html) that an app state plays. */
+export function kaiPlays(state: string): string {
+  return PLAYS[state] ?? 'idle';
+}
+
+// Thinking, speaking and listening end by themselves when the answer or the line ends: they never rest.
+const NEVER_RESTS = ['thinking', 'speaking', 'listening'];
+const keysMs = (play: string) => {
+  const k = (SPEC.states as Record<string, { keys?: { durationMs: number; repeat?: number | string } }>)[play]?.keys;
+  return k ? k.durationMs * (typeof k.repeat === 'number' ? k.repeat : 1) : 0;
+};
+/**
+ * The battery rule (guide, "rest"): a state that stays plays its move, breathes 3 times, then holds still, and moves
+ * again after 20 s or when something happens. Test tools see a still screen too. A one-shot ends by itself: null.
+ */
+export function kaiRests(state: string): { activeMs: number; wakeAfterMs: number } | null {
+  const play = kaiPlays(state);
+  if (kaiAfter(state) || NEVER_RESTS.includes(play)) return null;
+  const slow = play === 'sleepy';
+  const breaths = slow ? 2 : SPEC.rules.restBreaths;
+  return { activeMs: keysMs(play) + breaths * (slow ? SPEC.ambient.breatheSlow : SPEC.ambient.breathe).periodMs, wakeAfterMs: SPEC.rules.wakeAfterMs };
 }
