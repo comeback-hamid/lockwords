@@ -13,6 +13,10 @@ import { card as cardSize, colors, layout, radius, space, type } from '@/theme/t
 // Figma KT2 and KT3 (contract 13c): under a word Kai explains, "+ Add to my words". Added: a small card with the word,
 // its meaning and "Added to My words. It comes in your next round." A word the learner has says "In My words".
 // onAdd resolves with what happened and rejects when adding failed.
+// Figma K3 "added word card" (6062:14778): a 24-point seed, a small check before the 13-point green line.
+const SEED = space[24];
+const CHECK = 16; // the smallest check icon
+
 type Props = { word: KaiWord; onAdd(): Promise<'added' | 'already'> };
 
 export function WordAdd({ word, onAdd }: Props) {
@@ -35,13 +39,13 @@ export function WordAdd({ word, onAdd }: Props) {
     return (
       <View testID="added-word-card" style={styles.card}>
         <View style={styles.wordRow}>
-          <PlantStage stage={0} size={cardSize.plant} />
-          <LangText style={[type.bodyStrong, styles.ink]}>{plainText(word.word)}</LangText>
+          <PlantStage stage={0} size={SEED} testID="added-word-seed" />
+          <LangText style={[type.headlineSmall, styles.ink]}>{plainText(word.word)}</LangText>
         </View>
-        <LangText style={[type.callout, styles.muted]}>{plainText(word.translation)}</LangText>
+        <LangText style={[type.small, styles.secondary]}>{plainText(word.translation)}</LangText>
         <View style={styles.addedRow}>
-          <Icon name="check" size={16} color={colors.greenText} />
-          <Text style={[type.calloutMedium, styles.green, styles.addedText]}>{t('kai.tab.added')}</Text>
+          <Icon name="check" size={CHECK} color={colors.button} />
+          <Text style={[styles.addedLine, styles.addedText]}>{t('kai.tab.added')}</Text>
         </View>
       </View>
     );
@@ -68,13 +72,14 @@ const styles = StyleSheet.create({
   pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space[4], minHeight: layout.minTapTarget, paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.button, backgroundColor: colors.surface },
   pillDone: { borderColor: colors.greenBg, backgroundColor: colors.greenBg },
   pressed: { backgroundColor: colors.greenBg },
-  card: { alignSelf: 'stretch', padding: space[16], gap: space[4], borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  card: { alignSelf: 'stretch', padding: space[16], gap: space[8], borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   square: { width: cardSize.levelSquare, height: cardSize.levelSquare, borderRadius: radius.badge / 2 },
-  addedRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[4], paddingTop: space[4] },
+  addedRow: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  addedLine: { ...type.caption, fontFamily: type.calloutMedium.fontFamily, color: colors.button }, // Figma: 13 medium, green/forest
   addedText: { flexShrink: 1 },
   ink: { color: colors.text },
-  muted: { color: colors.muted },
+  secondary: { color: colors.text2 },
   green: { color: colors.greenText },
   failed: { color: colors.hard },
 });
