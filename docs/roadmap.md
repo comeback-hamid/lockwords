@@ -235,6 +235,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-estimate-page` | 2026-12-08 | Estimate pages (O7, O7b, O7c): "≈ 1,800" in one green big-number line, the level as a mint pill with a plant, a seed on the fresh start, the guessing page centered. Found by the onboarding Figma audit |
 | `fix/v3-choice-details` | 2026-12-08 | Onboarding choices: filled language code tags, picked word chips with a forest edge, a pencil on the exam's Other, the O9 note centered (Figma O1, O4, O8c, O9). Found by the onboarding Figma audit |
 | `fix/v3-coach-text` | 2026-12-08 | First-round tutorial coach: title 26, line 18 medium, "Kai waits until you do it" 14 pt at 80 % at the bottom, a 52 pt Kai, and a filled green gesture marker with a white arrow (Figma O12b). Found by the onboarding Figma audit |
+| `fix/v3-commit-layout` | 2026-12-08 | Commitment page (O14b): the block centered with 44 pt sides and 12 pt gaps, Kai 156 pt tall, Quiz option goals, a quiet "Not now" (Figma O14b). Found by the onboarding Figma audit |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
