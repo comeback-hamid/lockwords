@@ -36,7 +36,10 @@ tags:
     visible: "Skip"
     timeout: 10000
 - runFlow: ../subflows/check-wrong.yaml
-- tapOn: "Go on"
+# Build 12 (item 103): the check goes on by itself after its result; a tap is only sooner
+- tapOn:
+    text: "Go on"
+    optional: true
 # The rest of the round: practice skipped, Got it on each new word, up to the round card
 - runFlow:
     file: ../subflows/play-round.yaml

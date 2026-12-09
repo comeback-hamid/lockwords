@@ -43,14 +43,12 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 3" }
 - tapOn: "Got it"
-# Quick check 1, after card 3: pick the meaning of the 2nd word. Right (round 5): full-screen confetti. V3 batch 0
-# (Hamid, 2026-12-08): a right answer waits like a wrong one, and the learner goes on ("Go on", or a swipe).
+# Quick check 1, after card 3: pick the meaning of the 2nd word. Right (round 5): full-screen confetti. Build 12
+# (Hamid, 2026-12-09, item 103): the result stays about 1 s, then the check goes on by itself.
 - extendedWaitUntil:
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
-- assertVisible: "Go on"  # the hint "TAP TO GO ON" is inside the button, read by its name
-- tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 4"
     timeout: 10000
@@ -64,14 +62,13 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 7" }
 - tapOn: "Got it"
-# Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then "Tap to go on".
+# Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then it goes on by itself (build 12, item 103).
 - extendedWaitUntil:
     visible: "FILL THE GAP"
     timeout: 10000
 - tapOn: "not my word 6"
 - assertVisible:
     id: "check-wrong-.*"
-- tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 8"
     timeout: 10000
