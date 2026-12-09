@@ -34,7 +34,7 @@ describe('96: planted and watered at the end of the day', () => {
     expect(screen.getByTestId('day-can', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('day-planted-count', { includeHiddenElements: true })).toHaveTextContent('5');
     expect(screen.getByTestId('day-watered-count', { includeHiddenElements: true })).toHaveTextContent('12');
-    expect(screen.getByLabelText('5 planted. 12 watered')).toBeOnTheScreen();
+    expect(screen.getByLabelText('5 planted. 12 watered. Come back tomorrow. Your seeds sprout when you remember them.')).toBeOnTheScreen();
   });
 
   test('nothing planted: only the watered side, and no 0 anywhere', async () => {

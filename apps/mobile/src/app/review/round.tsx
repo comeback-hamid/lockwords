@@ -36,6 +36,8 @@ import { showRoundEnd } from '@/review/round-end';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { NO_PULL, SwipeTint, useHintColor, type Pull } from '@/review/swipe-tint';
+import { GROW_NOTE_MS, GrowNote } from '@/review/grow-note';
+import { grewTo, isNewWord } from '@/review/growth';
 import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
@@ -108,6 +110,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [burst, setBurst] = useState(0);
   // A swipe up (Too easy): a short note says it worked (walkthrough 2026-12-08). The number starts a new note.
   const [easyNote, setEasyNote] = useState(0);
+  // SRS and growth: the word that just moved up a stage, for the small grow note (`n` restarts it for the next word).
+  const [grown, setGrown] = useState<{ n: number; word: string; stage: number } | null>(null);
+  const grownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const grew = useCallback((word: string, stage: number) => {
+    setGrown((now) => ({ n: (now?.n ?? 0) + 1, word, stage }));
+    if (grownTimer.current) clearTimeout(grownTimer.current);
+    grownTimer.current = setTimeout(() => setGrown(null), GROW_NOTE_MS); // cleared when the screen leaves
+  }, []);
+  useEffect(() => () => void (grownTimer.current && clearTimeout(grownTimer.current)), []);
   const easyNoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The answered check that goes on by itself (item 103).
@@ -280,7 +291,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         easyNoteTimer.current = setTimeout(() => live.current && setEasyNote(0), TOO_EASY_NOTE_MS);
       }
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
-      record({ key: itemId(current), cardId: current.card.id, kind: current.card.stage === 0 ? 'new' : 'review' });
+      record({ key: itemId(current), cardId: current.card.id, kind: isNewWord(current.card) ? 'new' : 'review' });
       swiped();
       setFailed(false);
       setCanUndo(true);
@@ -291,12 +302,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         if (!result) notSaved(current);
         else if (result !== 'saved') {
           if (result.again) cameBack({ ...current.card, stage: result.stage });
+          // SRS and growth: the word was remembered after its wait and moved up one stage.
+          const to = direction === 'got_it' ? grewTo(current.card, result) : null;
+          if (to !== null) grew(current.card.word, to);
           // Round 3, part G: a Got it word comes back later in this round as a practice check.
           if (result.practiceLater) practiceLater(result.practiceLater, current.card.id);
         }
       });
     },
-    [era, practice, step, flippedId, leave, notSaved],
+    [era, practice, step, flippedId, leave, notSaved, grew],
   );
 
   // A quick check goes on to the next item (after its answer, or as a skip).
@@ -326,9 +340,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         if (!live.current) return;
         setPending((n) => n - 1);
         if (!result) notSaved(it);
+        else if (result !== 'saved' && choice !== null && result.stage !== undefined) {
+          const to = grewTo(it.card, { stage: result.stage });
+          if (to !== null) grew(it.card.word, to);
+        }
       });
     },
-    [notSaved],
+    [notSaved, grew],
   );
   // The answer is on the card: marks, sound and the round card's count.
   const answered = (it: CheckItem, choice: number) => {
@@ -556,6 +574,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           </View>
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
+        {grown && !easyNote && !atEnd ? <GrowNote key={grown.n} word={grown.word} stage={grown.stage} /> : null}
         {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
         {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
       </View>
