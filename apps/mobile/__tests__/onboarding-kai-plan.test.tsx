@@ -6,6 +6,7 @@ import { api } from '@/auth/boot';
 import { firstDeck, PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
 import { markOnboardingFinished } from '@/onboarding/finished';
+import { forgetPreloadedKai } from '@/kai-tab/preload';
 import { startFirstRound } from '@/review/first-round';
 import { chatBody, isSkip, optionLabel } from '@/onboarding/kai-questions';
 import { ENGLISH_SCRIPT, kaiStateFor, makeScript } from '@/onboarding/kai-script';
@@ -19,6 +20,7 @@ jest.mock('@/auth/boot', () => ({
   api: { saveChat: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchPlan: jest.fn(), fetchKaiScript: jest.fn(), fetchKaiChat: jest.fn(), setKaiTranslation: jest.fn() },
 }));
 jest.mock('@/onboarding/finished', () => ({ markOnboardingFinished: jest.fn(async () => {}) }));
+jest.mock('@/kai-tab/preload', () => ({ forgetPreloadedKai: jest.fn() }));
 jest.mock('@/review/first-round', () => ({ startFirstRound: jest.fn(async () => true) }));
 jest.mock('@/onboarding/kai-questions', () => ({ ...jest.requireActual('@/onboarding/kai-questions'), PLAN_POLL_MS: 1 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -218,6 +220,13 @@ describe('Making your plan → Your plan is ready', () => {
     await waitFor(() => expect(button('Let’s practice your first deck')).toBeOnTheScreen());
     expect(markOnboardingFinished).toHaveBeenCalled();
     expect(mockRouter.replace).not.toHaveBeenCalled(); // the chat stays open: the learner still sees the plan
+  });
+
+  // iOS e2e pass 2026-12-08: the tabs read Kai's chat ahead before the profile existed; the Kai tab must read it again.
+  test('finishing onboarding forgets Kai’s chat read ahead before the profile was saved', async () => {
+    await toThePlan();
+    await waitFor(() => expect(button('Let’s practice your first deck')).toBeOnTheScreen());
+    expect(forgetPreloadedKai).toHaveBeenCalled();
   });
 
   test('the round cannot be loaded: Review home opens instead, never a dead end', async () => {
