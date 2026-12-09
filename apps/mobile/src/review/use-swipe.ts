@@ -17,11 +17,21 @@ const BUTTON_FLY_MS = 320; // from a button the card starts at rest, so it gets 
 // it off the screen in the same frame. `onSwipe` (React side) is told at that moment; nothing here waits for it.
 // `lead` is shared with the card underneath: how far this drag is (0..1), so it can rise as this one leaves.
 // `only`: the one move that counts (the first-round tutorial); any other swipe goes back to its place.
-export function useSwipe({ enabled, lead, onSwipe, only = null }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null }) {
+// `allowed`: this card may be swiped now (the tutorial's first step only flips it). It and `only` change while the card
+// stays the same, so the gesture reads them from shared values at the moment of the swipe. Changed through the
+// gesture's own settings, Android kept the old ones: the first swipe of the tutorial's step 2 was lost (found by the
+// Android e2e pass, 2026-12-08).
+export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean }) {
   const { width, height } = useWindowDimensions();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(0); // 0 = here; else GONE[direction]
+  const allow = useSharedValue(allowed);
+  const onlyMove = useSharedValue<Direction | null>(only);
+  useEffect(() => {
+    allow.set(allowed);
+    onlyMove.set(only);
+  }, [allowed, only, allow, onlyMove]);
 
   const latest = useRef(onSwipe);
   useEffect(() => {
@@ -67,7 +77,7 @@ export function useSwipe({ enabled, lead, onSwipe, only = null }: { enabled: boo
     },
     onUpdate: (e) => {
       'worklet';
-      if (gone.get()) return;
+      if (gone.get() || !allow.get()) return;
       x.set(e.translationX);
       y.set(e.translationY);
       const s = labelStrength(e.translationX, e.translationY);
@@ -75,8 +85,8 @@ export function useSwipe({ enabled, lead, onSwipe, only = null }: { enabled: boo
     },
     onDeactivate: (e) => {
       'worklet';
-      if (gone.get()) return;
-      const direction = e.canceled ? null : allowedMove(swipeDirection(x.get(), y.get(), e.velocityX, e.velocityY), only);
+      if (gone.get() || !allow.get()) return;
+      const direction = e.canceled ? null : allowedMove(swipeDirection(x.get(), y.get(), e.velocityX, e.velocityY), onlyMove.get());
       if (direction) {
         flyOff(direction);
         scheduleOnRN(tell, direction);
