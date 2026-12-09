@@ -172,7 +172,7 @@ describe('several words at once (item 93, contract 13g)', () => {
     expect(mockApi.addKaiWord).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Add all' })).toBeNull();
     expect(screen.getAllByTestId('word-table-check', { includeHiddenElements: true })).toHaveLength(5);
-    expect(screen.getByText('Added to My words. They come in your next round.')).toBeOnTheScreen();
+    expect(screen.getByText('Added to My words. You will see them in your next round.')).toBeOnTheScreen();
     expect(showReviewDot).toHaveBeenCalled();
   });
 
@@ -197,7 +197,7 @@ describe('several words at once (item 93, contract 13g)', () => {
     mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Here are your words.', { words: five.map((w) => ({ ...w, added: true })) })] }));
     await tabOpens();
     expect(screen.queryByRole('button', { name: 'Add all' })).toBeNull();
-    expect(screen.getByText('Added to My words. They come in your next round.')).toBeOnTheScreen();
+    expect(screen.getByText('Added to My words. You will see them in your next round.')).toBeOnTheScreen();
   });
 
   test('adding failed: the button stays, with "Try again"', async () => {

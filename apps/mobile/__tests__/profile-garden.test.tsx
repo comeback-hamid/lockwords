@@ -38,7 +38,7 @@ test('Your garden: six plant stages with their counts and the legend; no squares
   mockApi.fetchMemory.mockResolvedValue(memory);
   await shown();
   expect(screen.getByText('YOUR GARDEN')).toBeOnTheScreen();
-  expect(screen.getByText('Every review moves a word one step. The gaps get longer, and the word goes into your long-term memory.')).toBeOnTheScreen();
+  expect(screen.getByText('Each review grows a word by one stage. The breaks get longer, until the word stays in your long-term memory.')).toBeOnTheScreen();
   expect(screen.getAllByTestId('garden-stage', { includeHiddenElements: true })).toHaveLength(6);
   expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['40', '62', '48', '41', '29', '140']);
   expect(screen.getByLabelText('Words at each stage: new 40, learning 180, mastered 140')).toBeOnTheScreen();

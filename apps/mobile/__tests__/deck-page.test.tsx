@@ -171,7 +171,7 @@ describe('A deck that is not prepared yet (Figma D4)', () => {
     mockParams = { id: 'd1', place: '6', of: '40' };
     await loaded(skeleton());
     expect(screen.getByText('3 WORDS · B1 · DECK 6 OF 40')).toBeOnTheScreen();
-    expect(screen.getByText('Cards come when you get close to this deck.')).toBeOnTheScreen();
+    expect(screen.getByText('Kai makes these cards when you get close to this deck.')).toBeOnTheScreen();
     expect(screen.queryByText('Tap a word for its card · swipe left to remove')).toBeNull();
     expect(screen.getByText('deadline')).toBeOnTheScreen();
   });

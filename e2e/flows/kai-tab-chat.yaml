@@ -45,7 +45,7 @@ tags:
     visible:
       id: "added-word-card"
     timeout: 20000
-- assertVisible: "Added to My words. It comes in your next round."
+- assertVisible: "Added to My words. You will see it in your next round."
 # The learner asks for a deck, then Kai makes it
 - tapOn: "Message.*"
 - inputText: "Un mazo sobre el café"

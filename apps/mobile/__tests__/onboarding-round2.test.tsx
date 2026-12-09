@@ -70,8 +70,8 @@ async function toMaking() {
   await fireEvent.press(screen.getAllByTestId('reply-option')[0]!);
   await waitFor(() => expect(screen.getAllByTestId('plan-step-done')).toHaveLength(2));
 }
-const FA_STEPS = ['در حال ساخت برنامهٔ تو', 'بهترین برنامه برای سطح و هدفت انتخاب شد', 'کلمه‌هایی برای تو اضافه شد', 'همهٔ کلمه‌ها بررسی شد', 'اولین دسته‌ات آماده می‌شود', 'عکس برای اولین کلمه‌هایت'];
-const EN_STEPS = ['MAKING YOUR PLAN', 'Picked the best plan for your level and goal', 'Added words for you', 'Checked every word', 'Preparing your first deck', 'Pictures for your first words'];
+const FA_STEPS = ['در حال ساخت برنامهٔ تو', 'بهترین برنامه برای سطح و هدفت انتخاب شد', 'کلمه‌هایی برای تو اضافه شد', 'همهٔ کلمه‌ها بررسی شد', 'اولین دسته‌ات آماده می‌شود', 'کشیدن تصویر برای اولین کلمه‌هایت'];
+const EN_STEPS = ['MAKING YOUR PLAN', 'Picked the best plan for your level and goal', 'Added words for you', 'Checked every word', 'Preparing your first deck', 'Drawing pictures for your first words'];
 
 describe('part 1: one line, never two', () => {
   test('"Making your plan": the switch on shows the title and every step in the learner’s own language only; off, in the learned language only', async () => {

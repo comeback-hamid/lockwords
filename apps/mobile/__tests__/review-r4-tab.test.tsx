@@ -218,8 +218,8 @@ test('the next words are being made: the round card says come back soon', async 
   mockApi.fetchRoundItems.mockResolvedValue(round(1, { canContinue: false, wordsMaking: true }));
   await render(<ReviewScreen />);
   await finishRound();
-  expect(screen.getByText('Your next words are being made.')).toBeOnTheScreen(); // V3 RC4a: a title and a line
-  expect(screen.getByText('Come back soon.')).toBeOnTheScreen();
+  expect(screen.getByText('Kai is making your next words.')).toBeOnTheScreen(); // V3 RC4a: a title and a line
+  expect(screen.getByText('Come back in a little while.')).toBeOnTheScreen();
 });
 
 test('today’s new words are used up: the round card says practice comes now', async () => {
@@ -247,8 +247,8 @@ test('today’s new words are used up by this round: one exit, no Done for today
 test('nothing at all today: Kai and one line, no button', async () => {
   mockApi.fetchRoundItems.mockResolvedValue(round(0, { canContinue: false, wordsMaking: true }));
   await render(<ReviewScreen />);
-  await waitFor(() => expect(screen.getByRole('header', { name: 'Your next words are being made.' })).toBeOnTheScreen());
-  expect(screen.getByText('Come back soon.')).toBeOnTheScreen();
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Kai is making your next words.' })).toBeOnTheScreen());
+  expect(screen.getByText('Come back in a little while.')).toBeOnTheScreen();
   expect(screen.queryByRole('button')).toBeNull();
 });
 

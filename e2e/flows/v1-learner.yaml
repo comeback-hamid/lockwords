@@ -30,7 +30,7 @@ tags:
 - extendedWaitUntil:
     visible: "Make my plan"
     timeout: 20000
-- assertVisible: "Kai makes a plan of decks for you. It takes about a minute."
+- assertVisible: "Kai builds a plan of decks just for you. It takes about a minute."
 - tapOn: "Make my plan"
 - extendedWaitUntil:
     visible: "[0-9]+ decks"
