@@ -95,8 +95,10 @@ test('the Day 1 card looks like Figma O14: tape strip, confetti, no bar under th
   await render(<RoundScreen inTab />);
   expect(await screen.findByTestId('day-one-card')).toBeOnTheScreen();
   expect(screen.getByTestId('day-one-tape', { includeHiddenElements: true })).toBeTruthy();
-  // The still confetti of the O14 frame stays; the falling round confetti plays over it.
-  expect(screen.getByTestId('day-one-confetti', { includeHiddenElements: true })).toBeTruthy();
+  // Build 12, item 97 (Hamid, 2026-12-09: "the confetti looks frozen"): the still picture is gone; the long falling
+  // confetti of a streak plays over the card.
+  expect(screen.queryByTestId('day-one-confetti', { includeHiddenElements: true })).toBeNull();
+  expect(screen.getByTestId('round-confetti-streak', { includeHiddenElements: true })).toBeTruthy();
   // The only grey (chip) shapes on the card are the week's day dots (round; today's is terracotta): no bar under the flame.
   type Node = { type: string; props: { style?: unknown; testID?: string }; children: (Node | string)[] | null };
   const all = (n: Node | string | null): Node[] => (!n || typeof n === 'string' ? [] : [n, ...(n.children ?? []).flatMap(all)]);

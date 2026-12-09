@@ -27,3 +27,11 @@ export function tap(kind: TapKind) {
         : Haptics.impactAsync(IMPACT[kind]);
   void done?.catch(() => {});
 }
+
+// Build 12 (item 90): a celebration is felt as a little roll, not one buzz: light, medium, then the success tap.
+// For the streak card and the Day 1 card, with their confetti.
+const ROLL_MS = [0, 110, 240] as const;
+export function tapRoll() {
+  if (!feelOn() || Platform.OS === 'web') return;
+  (['light', 'medium', 'success'] as const).forEach((kind, i) => setTimeout(() => tap(kind), ROLL_MS[i]));
+}

@@ -11,9 +11,9 @@ import { api } from '@/auth/boot';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
-import { play, prepareSounds, tap } from '@/feel';
+import { play, prepareSounds, tap, tapRoll } from '@/feel';
 import { useBlockBack } from '@/platform/back';
-import { CONFETTI_MS, Confetti, ROUND_CONFETTI_MS, RoundConfetti } from '@/review/confetti';
+import { CONFETTI_MS, Confetti, partyMs, RoundConfetti, type PartyKind } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
 import { NoRound } from '@/platform/no-round';
@@ -98,7 +98,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [practice, setPractice] = useState(0);
   const [practiceGone, setPracticeGone] = useState(false);
   // The round card's confetti (A3): once, when the card first comes. A round card that opens again has none.
-  const [party, setParty] = useState<{ big: boolean; n: number } | null>(null);
+  const [party, setParty] = useState<{ kind: PartyKind; n: number } | null>(null);
   // A right quick-check answer: confetti over the whole screen (round 5, part C). The number starts a new burst.
   const [burst, setBurst] = useState(0);
   // A swipe up (Too easy): a short note says it worked (walkthrough 2026-12-08). The number starts a new note.
@@ -199,12 +199,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       const { phase: now, end: card } = getRound();
       // A full-screen round moves to the Review tab at once: the tab's screen celebrates its card (found on the simulator).
       if (!inTab || !live.current || now !== 'end' || !card || card.celebrated) return;
-      setParty((p) => ({ big: card.big, n: (p?.n ?? 0) + 1 }));
-      tap(card.big ? 'success' : 'medium');
-      play(card.big ? 'big' : 'round');
+      // Build 12 (items 91, 97): the streak card and the Day 1 card get the long confetti with the celebration sound
+      // and a roll of taps. The confetti plays its own sound, so it is never silent.
+      const kind: PartyKind = card.dayOne || (card.kind === 'more' && card.streakCard && card.streakDays != null) ? 'streak' : card.big ? 'big' : 'round';
+      setParty((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
+      if (kind === 'streak') tapRoll();
+      else tap(kind === 'big' ? 'success' : 'medium');
       setPhase('end', { ...card, celebrated: true });
       if (partyTimer.current) clearTimeout(partyTimer.current);
-      partyTimer.current = setTimeout(() => live.current && setParty(null), ROUND_CONFETTI_MS + 100);
+      partyTimer.current = setTimeout(() => live.current && setParty(null), partyMs(kind) + 100);
     };
     queueMicrotask(celebrate); // a round card that came before this screen (the first round, opened full screen)
     return onRoundChange(celebrate);
@@ -319,11 +322,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     if (choice === it.check.answer) {
       tap('success');
-      play('right');
-      setBurst((n) => n + 1);
+      setBurst((n) => n + 1); // the confetti plays the `right` sound itself (build 12, item 91)
       if (burstTimer.current) clearTimeout(burstTimer.current);
       burstTimer.current = setTimeout(() => live.current && setBurst(0), CONFETTI_MS + 100);
-    } else tap('warning'); // a wrong answer: a soft warning, no sound
+    } else {
+      tap('warning'); // a wrong answer: a soft warning and two gentle low notes (build 12, item 90)
+      play('wrong');
+    }
     // V3 batch 0 (Hamid, 2026-12-08): right or wrong, the check stays until the learner swipes (or taps) to go on.
   };
   const pick = (it: CheckItem, choice: number, text?: string) => {
@@ -427,6 +432,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   for (const l of leaving) stack.push({ ...l, role: 'leaving' });
   const flip = (id: string) => {
     if (step > 1) return; // the card stays on its back while the swipes are taught
+    tap('light'); // build 12 (item 90): the card turns with a light tap and a paper knock
+    play('flip');
     setFlippedId((now) => (now === id ? null : id));
     if (step === 1) setStep(2);
   };
@@ -577,7 +584,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       {/* A wide browser window: the keys are named under the card. Nothing on the phone. */}
       {step || !card ? null : <KeyHints />}
       {step ? <TutorialPanel step={step} bottomInset={insets.bottom} /> : null}
-      {party ? party.big ? <RoundConfetti key={party.n} big /> : <RoundConfetti key={party.n} /> : null}
+      {party ? <RoundConfetti key={party.n} kind={party.kind} /> : null}
       {burst ? <Confetti key={burst} /> : null}
     </GestureHandlerRootView>
   );
