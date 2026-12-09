@@ -8,7 +8,7 @@ import { widgetTexts } from '@/widgets/how-to';
 // Android phones have no lock screen widgets: the Lockwords widget sits on the home screen there
 // (modules/lockwords-widget). So the V2 texts that tell the learner where the widget goes, and the three steps of
 // the how-to page, are Android's own.
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }), useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({ api: { closeWidgetCard: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 

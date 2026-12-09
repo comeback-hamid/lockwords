@@ -9,7 +9,7 @@ import { useMe } from '@/auth/me-store';
 import { Text } from '@/components/app-text';
 import { Garden } from '@/components/garden';
 import { rememberTranslation } from '@/components/chat/use-translation';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Loading } from '@/components/load-state';
 import { features } from '@/config/features';
@@ -21,11 +21,12 @@ import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
 import { deleteAccount } from '@/profile/delete-account';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
-import { colors, layout, radius, space, type } from '@/theme/theme';
+import { colors, layout, ochre, radius, sheetShadow, space, terra, type } from '@/theme/theme';
 import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
 
 const WORDS_A_DAY = [5, 10, 15, 20] as const;
 const CARD_PAD = space[16] + 1;
+const AVATAR = 56;
 type Open = 'words' | 'appLanguage' | null;
 
 // Profile (Figma P1): you, your goal, settings, account and "Your memory". Round 5: a page with a back arrow, opened
@@ -115,8 +116,10 @@ export default function ProfileScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/kai'));
   const topBar = (
     <View style={styles.topBar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
-        <Icon name="back" size={24} color={colors.text} />
+      {/* Figma V3 P1: "‹ Kai" in green: the page goes back to the Kai tab. */}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} hitSlop={space[8]} style={styles.back}>
+        <Icon name="back" size={24} color={colors.greenText} />
+        <Text style={[type.bodyStrong, styles.green]}>{t('tabs.kai')}</Text>
       </Pressable>
     </View>
   );
@@ -141,28 +144,29 @@ export default function ProfileScreen() {
         {t('tabs.profile')}
       </Text>
 
-      <View style={[styles.card, styles.you]}>
-        <View style={styles.avatar}>
-          <LangText style={[type.headline, styles.green]}>{[...name][0]?.toUpperCase()}</LangText>
+      <View testID="profile-you" style={[styles.card, styles.you]}>
+        {/* The Kai tab's Profile button, bigger: a terracotta circle with the first letter in white. */}
+        <View testID="profile-avatar" style={styles.avatar}>
+          <LangText style={[type.heading, styles.onAvatar]}>{[...name][0]?.toUpperCase()}</LangText>
         </View>
         <View style={styles.youTexts}>
-          <LangText style={[type.headline, styles.ink]} numberOfLines={1}>
+          <LangText style={[type.heading, styles.ink]} numberOfLines={1}>
             {name}
           </LangText>
-          <Text style={[type.callout, styles.muted]}>{t('profile.you.languages', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app) })}</Text>
+          <Text style={[type.small, styles.text2]}>{t('profile.you.languages', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app) })}</Text>
           <View style={styles.chips}>
-            <Text style={[type.label, styles.text2, styles.chip]}>{t('profile.you.level', { level: levelName(profile, t) }).toUpperCase()}</Text>
-            <Text style={[type.label, styles.text2, styles.chip]}>{t('profile.you.wordsADay', { count: profile.wordsPerDay })}</Text>
+            <Text style={[type.label, styles.chip, styles.chipLevel]}>{t('profile.you.level', { level: levelName(profile, t) }).toUpperCase()}</Text>
+            <Text style={[type.label, styles.chip, styles.chipWords]}>{t('profile.you.wordsADay', { count: profile.wordsPerDay })}</Text>
           </View>
         </View>
       </View>
 
-      <View style={[styles.card, styles.goal]}>
+      <View testID="profile-goal-box" style={[styles.card, styles.goal]}>
         <View style={styles.goalHead}>
           <Text style={[type.label, styles.muted]}>{t('profile.goal.title')}</Text>
           {/* Figma P1: "Change" on the right. The goal is changed by telling Kai, so it opens the Kai chat. */}
           <Pressable accessibilityRole="button" accessibilityLabel={t('profile.goal.change')} onPress={() => router.push('/kai')} hitSlop={space[12]}>
-            <Text style={[type.calloutMedium, styles.green]}>{t('profile.goal.change')}</Text>
+            <Text style={[type.smallStrong, styles.green]}>{t('profile.goal.change')}</Text>
           </Pressable>
         </View>
         <LangText testID="profile-goal" style={[type.body, styles.ink]}>
@@ -171,20 +175,21 @@ export default function ProfileScreen() {
       </View>
 
       <Text style={[type.label, styles.muted]}>{t('profile.settings.title')}</Text>
-      <View style={styles.box}>
-        <Row label={t('profile.settings.languages')} value={t('profile.settings.languagesValue', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app, true), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app, true) })} />
-        <Row label={t('profile.settings.wordsADay')} value={String(profile.wordsPerDay)} open={open === 'words'} onPress={() => setOpen(open === 'words' ? null : 'words')}>
+      <View testID="profile-settings" style={styles.box}>
+        <Row icon="globe" label={t('profile.settings.languages')} value={t('profile.settings.languagesValue', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app, true), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app, true) })} />
+        <Row icon="books" label={t('profile.settings.wordsADay')} value={String(profile.wordsPerDay)} open={open === 'words'} onPress={() => setOpen(open === 'words' ? null : 'words')}>
           <Choices
             options={WORDS_A_DAY.map((n) => ({ key: String(n), label: String(n), on: profile.wordsPerDay === n, pick: () => void save({ ...profile, wordsPerDay: n }, () => api.saveWordsPerDay(n)) }))}
           />
         </Row>
-        <Row label={t('profile.settings.appLanguage')} value={languageName[appLanguage]} open={open === 'appLanguage'} onPress={() => setOpen(open === 'appLanguage' ? null : 'appLanguage')}>
+        <Row icon="globe" label={t('profile.settings.appLanguage')} value={languageName[appLanguage]} open={open === 'appLanguage'} onPress={() => setOpen(open === 'appLanguage' ? null : 'appLanguage')}>
           <Choices
             options={(['native', 'target'] as const).map((which) => ({ key: which, label: languageName[which], on: appLanguage === which, pick: () => void save({ ...profile, appLanguage: which }, () => api.saveAppLanguage(which)) }))}
           />
         </Row>
-        {widgetSetupShown() ? <Row label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push('/widget-how-to')} /> : null}
+        {widgetSetupShown() ? <Row icon="lock" label={t(widgetTexts().row)} value={t('profile.settings.widgetValue')} onPress={() => router.push({ pathname: '/widget-how-to', params: { from: 'profile' } })} /> : null}
         <Row
+          icon="sparkle"
           label={t('profile.settings.translations')}
           value={translations === null ? '' : translations ? t('profile.settings.on') : t('profile.settings.off')}
           role="switch"
@@ -192,7 +197,7 @@ export default function ProfileScreen() {
           onPress={translations === null ? undefined : () => void toggleTranslations()}
         />
         {/* Round 5, part B: the gentle taps and short sounds (R13's src/feel), on at first. */}
-        <Row label={t('profile.settings.feel')} value={feel ? t('profile.settings.on') : t('profile.settings.off')} role="switch" checked={feel} onPress={() => setFeel(!feel)} last />
+        <Row icon="speaker" label={t('profile.settings.feel')} value={feel ? t('profile.settings.on') : t('profile.settings.off')} role="switch" checked={feel} onPress={() => setFeel(!feel)} last />
       </View>
       {problem ? (
         <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>
@@ -201,9 +206,9 @@ export default function ProfileScreen() {
       ) : null}
 
       <Text style={[type.label, styles.muted]}>{t('profile.account.title')}</Text>
-      <View style={styles.box}>
+      <View testID="profile-account" style={styles.box}>
         {/* The log in row is behind a flag (src/config/features.ts): while it is off the app is guest only. */}
-        {!features.logIn ? null : me && !me.isGuest ? <Row label={t('profile.account.save')} value={t('profile.account.signedIn')} /> : <Row label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />}
+        {!features.logIn ? null : me && !me.isGuest ? <Row strong label={t('profile.account.save')} value={t('profile.account.signedIn')} /> : <Row strong label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />}
         <Row label={t('profile.account.delete')} value={deleting === 'running' ? t('profile.account.deleting') : undefined} danger last onPress={deleting === 'running' ? undefined : askDelete} />
       </View>
       {deleting === 'failed' ? (
@@ -213,9 +218,9 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* V3 (Figma P1 "your garden"): the six plant stages and the legend. The numbers are the server's. */}
-      <View style={[styles.card, styles.memory]}>
+      <View testID="profile-garden" style={[styles.card, styles.memory]}>
         <Text style={[type.label, styles.muted]}>{t('profile.memory.title')}</Text>
-        <Text style={[type.callout, styles.text2]}>{t('profile.memory.intro')}</Text>
+        <Text style={[type.small, styles.text2]}>{t('profile.memory.intro')}</Text>
         {memory ? (
           <View style={styles.garden}>
             <Garden counts={memory.byStage} />
@@ -227,18 +232,19 @@ export default function ProfileScreen() {
   );
 }
 
-type RowProps = { label: string; value?: string; onPress?: () => void; open?: boolean; danger?: boolean; last?: boolean; role?: 'switch'; checked?: boolean; children?: ReactNode };
+type RowProps = { icon?: IconName; strong?: boolean; label: string; value?: string; onPress?: () => void; open?: boolean; danger?: boolean; last?: boolean; role?: 'switch'; checked?: boolean; children?: ReactNode };
 
 // One line of a settings box (Figma "Row · …"): a name, its value and an arrow. `children` open under it.
 // A row with no `onPress` is there to be read: its page is not built yet.
-function Row({ label, value, onPress, open = false, danger = false, last = false, role, checked, children }: RowProps) {
+function Row({ icon, strong = false, label, value, onPress, open = false, danger = false, last = false, role, checked, children }: RowProps) {
   const body = (
     <>
-      <Text style={[type.body, danger ? styles.danger : styles.ink, styles.rowLabel]} numberOfLines={1}>
+      {icon ? <Icon name={icon} color={colors.text2} /> : null}
+      <Text style={[strong || danger ? type.bodyStrong : type.body, danger ? styles.danger : styles.ink, styles.rowLabel]} numberOfLines={1}>
         {label}
       </Text>
       {value ? (
-        <LangText style={[type.callout, styles.muted]} numberOfLines={1}>
+        <LangText style={[type.small, styles.muted]} numberOfLines={1}>
           {value}
         </LangText>
       ) : null}
@@ -279,7 +285,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   center: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: layout.sideMargin },
   topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
-  back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
+  back: { minHeight: layout.minTapTarget, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space[8] },
   content: { paddingHorizontal: layout.sideMargin, gap: space[16] },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
@@ -287,17 +293,21 @@ const styles = StyleSheet.create({
   green: { color: colors.greenText },
   danger: { color: colors.hard },
   centerText: { textAlign: 'center' },
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface, padding: CARD_PAD },
-  you: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  avatar: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.greenBg, alignItems: 'center', justifyContent: 'center' },
+  // Figma V3 P1: paper sheets with a soft shadow, no line.
+  card: { borderRadius: radius.sheet, backgroundColor: colors.surface, paddingHorizontal: CARD_PAD + 1, paddingVertical: space[16], ...sheetShadow },
+  you: { flexDirection: 'row', alignItems: 'center', gap: space[12] + 2 },
+  avatar: { width: AVATAR, height: AVATAR, borderRadius: radius.pill, borderWidth: 3.5, borderColor: colors.surface, backgroundColor: terra.terracotta, alignItems: 'center', justifyContent: 'center', ...sheetShadow },
+  onAvatar: { color: colors.surface },
   youTexts: { flex: 1, gap: space[4] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] - 2, paddingTop: space[4] },
-  chip: { paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: radius.badge, backgroundColor: colors.chip, overflow: 'hidden' },
-  goal: { gap: space[8] },
+  chip: { paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: radius.badge, overflow: 'hidden' },
+  chipLevel: { backgroundColor: colors.greenBg, color: colors.greenText },
+  chipWords: { backgroundColor: ochre.butter, color: colors.text },
+  goal: { gap: space[8] + 2 },
   goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface, overflow: 'hidden' },
+  box: { borderRadius: radius.sheet, backgroundColor: colors.surface, paddingVertical: space[4], ...sheetShadow },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[16] },
+  row: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: CARD_PAD + 1 },
   // The row is not mirrored for Persian or Arabic: the name stays on the left edge, its value on the right.
   rowLabel: { flex: 1, textAlign: 'left' },
   pressed: { backgroundColor: colors.canvas },
