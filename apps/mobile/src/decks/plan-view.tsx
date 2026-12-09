@@ -145,8 +145,8 @@ export function DeckPicture({ deck, size, inRow = true }: { deck: Pick<PlanDeck,
   );
   const picture =
     deck.kind === 'random' ? (
-      // Figma V3 D1 / D1c: Random words has a plain mint square, no picture.
-      <View testID="deck-picture-random" style={[styles.picture, corner, box]} />
+      // V3 (2026-12-09): a cup, a book, a leaf and a key on the paper, drawn in the deck-picture style (Figma D1, D2).
+      <Image testID="deck-picture-random" source={require('../../assets/decks/random-words.png')} style={[styles.picture, corner, box]} contentFit="cover" />
     ) : url ? (
       <>
         {loaded !== url ? icon('deck-picture-loading') : null}
