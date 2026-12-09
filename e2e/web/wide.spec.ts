@@ -38,11 +38,10 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
     await onTop(page, 'my word 2');
   });
 
-  await test.step('the first round ends; the Day 1 card and the commitment (no widget card in a browser)', async () => {
+  await test.step('the first round ends; the Day 1 card (no commitment page since build 18, no widget card in a browser)', async () => {
     await playRound(page, 'Got it');
     await see(page, 'Day 1 done!');
     await shown(page.getByTestId('round-card')).click();
-    await press(page, 'Not now');
     // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
     await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
     await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });

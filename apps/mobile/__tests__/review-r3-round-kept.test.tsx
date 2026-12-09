@@ -139,6 +139,18 @@ describe('the Review tab after a restart', () => {
     expect(getRound().rest.map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c8']);
   });
 
+  // Build 18 (item 114): the learner was sent to the Kai tab for Kai's message and the app was closed there. Kai's
+  // message is not a screen of the Review tab any more, so the tab opens on that round's card again.
+  test.each(['kaiOpen', 'kai'] as const)('left while Kai\'s message was open (%s): the same round card again', async (phase) => {
+    const end = { counts: { newWords: 0, reviewed: 3, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: null, big: false, bigStreak: false, practiceLine: false, celebrated: true };
+    stored = JSON.stringify({ day: '2026-12-05', source: 'today', items: before, index: before.length, phase, end });
+    await render(<ReviewScreen />);
+    await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen());
+    expect(getRound().phase).toBe('end');
+    expect(screen.queryByText('Kai has a message for you')).toBeNull();
+    expect(mockApi.fetchRoundItems).not.toHaveBeenCalled();
+  });
+
   test('a "Continue" round is read again from Continue, which gives the open round back', async () => {
     keep(3, 'next');
     mockApi.nextRound.mockResolvedValue(roundOf([asCard(3), asCheck(3), asCard(4)]));
