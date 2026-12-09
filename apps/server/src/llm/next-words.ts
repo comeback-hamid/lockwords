@@ -4,7 +4,7 @@ import { CONTENT_RULES, looksLikeSentence, scriptRule } from '../plan/content-ru
 import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { ITEM_KINDS, journey, levelCode } from '../plan/template.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
 
 // AI task (V3 batch 0, Hamid 2026-12-08, feedback F 23–25): "too easy" / "too hard" changes only the next 10 cards,
@@ -40,7 +40,7 @@ export function checkSwaps(words: NextWord[], raw: RawSwap[], taken: string[], l
 export const NEXT_WORDS_SYSTEM = `You plan vocabulary for one learner of a language-learning app. You change single words of their plan: each new word is for the same deck and situation, one step easier or harder. You are careful: every word is real, common and correctly spelled.\n\n${CONTENT_RULES}`;
 
 export function nextWordsPrompt(l: Learner, way: Way, words: NextWord[], taken: string[]): string {
-  const language = languageName(l.learningLanguage);
+  const language = promptLanguage(l.learningLanguage);
   const { from, to } = journey(levelCode(l));
   const step =
     way === 'easier'

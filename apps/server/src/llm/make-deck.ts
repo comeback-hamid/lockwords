@@ -1,3 +1,4 @@
+import { isTraditionalChinese } from '../onboarding/languages.js';
 import { z } from 'zod';
 
 import { bandForProfile, bandText, measuredSize } from '../decks/band.js';
@@ -88,6 +89,16 @@ export function languageName(code: string): string {
   }
 }
 
+// The name of a learner's language in a prompt: the one place every prompt builder asks. The same as `languageName`,
+// but Traditional Chinese is named in full, so the model never falls back to plain "Chinese" (mostly Simplified).
+// A profile holds "Traditional Chinese" for it (the typed-language rule; `isTraditionalChinese` in
+// src/onboarding/languages.ts knows its other spellings). A name that is already the full one stays as it is.
+export const TRADITIONAL_CHINESE_IN_PROMPTS = 'Traditional Chinese (zh-Hant, as used in Taiwan/Hong Kong)';
+const isTraditional = (saved: string) => saved === TRADITIONAL_CHINESE_IN_PROMPTS || isTraditionalChinese(saved);
+export const promptLanguage = (saved: string): string => (isTraditional(saved) ? TRADITIONAL_CHINESE_IN_PROMPTS : languageName(saved));
+// For a prompt that is given a name already ("Spanish", or what the learner typed): the name as it is, Traditional Chinese in full.
+export const inFull = (name: string): string => (isTraditional(name) ? TRADITIONAL_CHINESE_IN_PROMPTS : name);
+
 // Higher levels get the meaning in the language they learn (docs/product.md 2, Figma O12c): the top deck band, B2–C1.
 const MEANING_BAND = 4;
 export const wantsMeaning = (i: Pick<DeckInput, 'level' | 'knownWords'>) => bandForProfile(i.level, i.knownWords) >= MEANING_BAND;
@@ -104,7 +115,7 @@ function levelLine(band: number, est: number | null, size: number): string {
 
 // The user prompt from vocab-engine 2.3, with only the fields our cards store today.
 export function deckPrompt(i: DeckInput): string {
-  const language = languageName(i.learningLanguage), native = languageName(i.nativeLanguage);
+  const language = promptLanguage(i.learningLanguage), native = promptLanguage(i.nativeLanguage);
   const band = bandForProfile(i.level, i.knownWords);
   const size = i.wordCount ?? DECK_SIZE;
   const test = i.knownWords != null ? `; a short word test says they recognise about ${i.knownWords.toLocaleString('en-US')} of the 5,000 most common words` : '';

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { languageName } from '../llm/make-deck.js';
+import { promptLanguage } from '../llm/make-deck.js';
 import { logFailure } from '../log.js';
 import { fallbackSentence, type Learner } from './learner.js';
 import { askJson, obj, str, STRONG_MODEL, type Fetch } from './model.js';
@@ -36,7 +36,7 @@ export function sentenceInput(l: Learner, from: LevelCode, to: LevelCode): Sente
 export const SENTENCE_SYSTEM = 'You write the one short line under the progress bar of a learner\'s vocabulary plan in a language-learning app. It names what this learner is working towards, in plain, warm words. You never invent facts about the learner.';
 
 export function sentencePrompt(i: SentenceInput): { system: string; prompt: string } {
-  const language = languageName(i.learningLanguage), native = languageName(i.nativeLanguage);
+  const language = promptLanguage(i.learningLanguage), native = promptLanguage(i.nativeLanguage);
   return {
     system: SENTENCE_SYSTEM,
     prompt: `The learner:

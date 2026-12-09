@@ -4,7 +4,7 @@ import { checkSkeleton, deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
 import { bandRule, CONTENT_RULES, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 
@@ -119,7 +119,7 @@ const itemRules = (from: LevelCode, language: string) =>
 // Step 1, the strong model: what changes. It names decks; it writes no words (those come in step 2, in smaller calls
 // at the same time, so no answer is very long: one answer with the words of 40 decks took minutes and was cut off).
 export function changePrompt({ learner, from, to, request, decks, fixed }: ChangeInput): string {
-  const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
+  const language = promptLanguage(learner.learningLanguage), native = promptLanguage(learner.nativeLanguage);
   const shown = decks.map((d, i) => `${i + 1}. ${d.title}${d.situation ? ` (${d.situation})` : ''}: ${marked(d)}`).join('\n');
   return `The learner:
 ${learnerLines(learner, from, to)}
@@ -143,7 +143,7 @@ Say what to change. You name the decks; another step writes the words.
 // Step 2, the fast model: the words of a few decks.
 export function editPrompt(input: ChangeInput, group: { deck: ChangeDeck; harder: boolean; instruction: string }[]): string {
   const { learner, from, to } = input;
-  const language = languageName(learner.learningLanguage);
+  const language = promptLanguage(learner.learningLanguage);
   return `The learner:
 ${learnerLines(learner, from, to)}
 
@@ -163,7 +163,7 @@ Rules:
 
 export function newDecksPrompt(input: ChangeInput, outline: { title: string; situation: string }[]): string {
   const { learner, from, to } = input;
-  const language = languageName(learner.learningLanguage);
+  const language = promptLanguage(learner.learningLanguage);
   const size = deckSize(from);
   return `The learner:
 ${learnerLines(learner, from, to)}
