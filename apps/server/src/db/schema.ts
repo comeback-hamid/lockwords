@@ -217,6 +217,13 @@ export const kaiMessages = pgTable(
     sentenceCardId: uuid('sentence_card_id'),
     // A quiz Kai made in the chat ("Quiz me"): the card whose meaning is the right button. The tap is answered by the server.
     quizCardId: uuid('quiz_card_id'),
+    // Build 12 (93): several words on Kai's last line of a turn (a table with "Add all"), each with what adding it gave.
+    words: jsonb('words').$type<{ word: string; translation: string; example: string; exampleTranslation: string; result?: { deckId: string; deckTitle: string; deckLabel?: string; count: number; already: boolean } }[]>(),
+    // Build 12 (95), Kai is one chat. source: where the line was said when it was not the Kai chat itself: 'onboarding',
+    // 'card' (the Kai button on a card, the Make a sentence chat) or 'notice' (Kai's round message); null = the Kai chat.
+    // cardId: the learner's card this line is about (the word chip under it).
+    source: text('source'),
+    cardId: uuid('card_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('kai_messages_user_time').on(t.userId, t.createdAt)],
