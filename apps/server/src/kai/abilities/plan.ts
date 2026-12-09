@@ -16,7 +16,7 @@ export const PlanChangeSchema = z
   .transform((t) => t?.trim().slice(0, MAX_REQUEST_CHARS) || undefined);
 
 // What Kai is told about the plan. null/undefined = the learner has no plan yet.
-// goalWords: the plan's size as the Decks tab's band says it ("Your next 550 words"; `goalWords` in src/plan/order.ts).
+// goalWords: the plan's size as the Decks tab's band says it, exact ("Your next 547 words"; `goalWords` in src/plan/order.ts).
 // limitReached: the learner asked for MAX_PLAN_CHANGES_PER_DAY changes in the last 24 hours (docs/product.md 7.7, Limits).
 export type PlanFacts = { goalWords: number; decks: number; canChange: number; titles: string[]; working: boolean; limitReached?: boolean };
 export const MAX_PLAN_CHANGES_PER_DAY = 10;

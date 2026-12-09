@@ -115,12 +115,14 @@ test('make the plan: the template for the level, a personal first deck, the firs
   expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: 'en-a2-b1' }]);
 
   const p = await json<Plan>(me('/v1/plan'));
-  expect(p).toMatchObject({ goalWords: 150, learnedWords: 0, sentence: 'You can reach B1.', deckCount: 7, wordsPerDay: 5 });
+  expect(p).toMatchObject({ goalWords: 140, learnedWords: 0, sentence: 'You can reach B1.', deckCount: 7, wordsPerDay: 5 });
   expect(p.decks.map((d) => d.title)).toEqual(['For you: ordering coffee', 'Deck 1', 'Deck 2', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
   expect(p.decks.map((d) => d.position)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton', 'skeleton', 'skeleton']);
   expect(p.decks[0]).toMatchObject({ kind: 'plan', wordCount: 20, started: false, stages: Array(20).fill(0), pictureUrl: expect.stringMatching(/^http.+\/pictures\//) });
   expect(p.decks[3]).not.toHaveProperty('pictureUrl');
+  // Walkthrough 2026-12-08, #4: the garden (one stage per word of every deck) adds up to the band's number.
+  expect(p.decks.reduce((n, d) => n + d.stages.length, 0)).toBe(p.goalWords);
 
   // Asking again makes nothing new.
   expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
@@ -198,7 +200,7 @@ test('remove a deck: it leaves the plan and the next one is prepared; a finished
   expect(gone.status).toBe(200);
   const p = (await gone.json()) as Plan;
   expect(p.decks.map((d) => d.title)).toEqual(['Deck 1', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
-  expect([before.goalWords, p.goalWords]).toEqual([100, 100]); // 120 words, then 100: the number follows the plan
+  expect([before.goalWords, p.goalWords]).toEqual([120, 100]); // 120 words, then 100: the number follows the plan
   expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton']);
   expect((await me(`/v1/plan/decks/${before.decks[1]!.id}`, 'DELETE')).status).toBe(404);
   expect((await me(`/v1/plan/decks/${crypto.randomUUID()}`, 'DELETE')).status).toBe(404);
@@ -389,10 +391,16 @@ test('the picture sheet of the first deck fails: the plan is ready all the same,
   const row = async () => (await db.execute(sql`select pictures_status, pictures_tries, (select count(*)::int from cards c where c.deck_id = d.id and c.picture_id is not null) as drawn from decks d where id = ${first.id}`)).rows[0];
   expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 1, drawn: 0 });
   expect(later.filter((l) => l.deckId === first.id)).toEqual([{ deckId: first.id, afterMs: 60_000 }]); // the next try is planned for a minute later
+  // Waits for `want` sheet calls, and then for every run of this learner to close: a run is "making" until all its sheets
+  // are answered (each tried twice) and saved. A fixed short pause was not enough on a busy machine (CI, 2026-12-09).
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const open = async () => ((await db.execute(sql`select count(*)::int as n from decks where user_id = ${sub} and pictures_status = 'making'`)).rows[0] as { n: number }).n;
   const settle = async (want: number) => {
-    for (let i = 0; i < 60 && calls < want; i++) await new Promise((r) => setTimeout(r, 25));
-    await new Promise((r) => setTimeout(r, 150)); // let the run close
+    for (let i = 0; i < 200 && calls < want; i++) await pause(25);
+    await pause(150); // a run that must not start has had the time to
+    for (let i = 0; i < 200 && (await open()) > 0; i++) await pause(25);
   };
+  const RUN = 10; // one run of a 20-word deck: 5 sheets of 4 (Hamid, 2026-12-05), each tried twice (a fast failure)
   const ago = (minutes: number, tries?: number) => db.execute(sql`update decks set pictures_tried_at = now() - make_interval(mins => ${minutes}), pictures_tries = coalesce(${tries ?? null}, pictures_tries) where user_id = ${sub} and pictures_status = 'failed'`);
 
   // Looking at the plan right away draws nothing: the first wait is a minute.
@@ -401,11 +409,13 @@ test('the picture sheet of the first deck fails: the plan is ready all the same,
   await settle(before);
   expect(calls).toBe(before);
 
-  // A minute later the model still fails: one more run for each failed deck (two calls: a fast failure is tried twice), the next wait is 5 minutes.
+  // A minute later the model still fails: one more run for each failed deck (the deck in use and the next two), the next wait is 5 minutes.
   await ago(2);
   await me('/v1/plan');
-  await settle(before + 6);
+  await settle(before + 3 * RUN);
+  expect(calls).toBe(before + 3 * RUN);
   expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 2, drawn: 0 });
+  for (let i = 0; i < 40 && later.filter((l) => l.deckId === first.id).length < 2; i++) await pause(25); // planned right after the run closes
   expect(later.filter((l) => l.deckId === first.id).at(-1)).toEqual({ deckId: first.id, afterMs: 5 * 60_000 });
   await ago(2); // only 2 of the 5 minutes
   const mid = calls;
@@ -420,7 +430,6 @@ test('the picture sheet of the first deck fails: the plan is ready all the same,
   await settle(mid);
   expect(calls).toBe(mid);
   expect((await me(`/v1/decks/${first.id}`)).status).toBe(200);
-  const RUN = 10; // one run of the 20-word deck: 5 sheets of 4 (Hamid, 2026-12-05), each tried twice (a fast failure)
   await settle(mid + RUN);
   expect(calls).toBe(mid + RUN);
   expect(await row()).toEqual({ pictures_status: 'failed', pictures_tries: 5, drawn: 0 });
@@ -452,4 +461,4 @@ test('the picture sheet of the first deck fails: the plan is ready all the same,
   await me('/v1/plan');
   for (let i = 0; i < 80 && (await row())!.pictures_status !== 'ready'; i++) await new Promise((r) => setTimeout(r, 50));
   expect(await row()).toEqual({ pictures_status: 'ready', pictures_tries: 2, drawn: 20 });
-});
+}, 15_000); // 9 picture runs, about 110 sheet calls: about 3 s, more on a busy machine
