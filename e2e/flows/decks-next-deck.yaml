@@ -28,13 +28,13 @@ tags:
 - repeat:
     times: 5
     while:
-      notVisible: "Meeting and greeting people"
+      notVisible: "Meeting and greeting people deck.*"
     commands:
       - runFlow: ../subflows/next-round.yaml
       - repeat:
           times: 30
           while:
-            notVisible: "Meeting and greeting people|round-card-never"
+            notVisible: "Meeting and greeting people deck.*|round-card-never"
           commands:
             - runFlow:
                 when:
@@ -54,10 +54,10 @@ tags:
             - runFlow:
                 when:
                   visible: "Got it"
-                  notVisible: "Meeting and greeting people"
+                  notVisible: "Meeting and greeting people deck.*"
                 commands:
                   - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
-- assertVisible: "Meeting and greeting people"
+- assertVisible: "Meeting and greeting people deck.*"  # V3: the deck link over the card (was the deck name alone)
 - stopRecording

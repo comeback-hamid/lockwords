@@ -33,7 +33,7 @@ const smooth = Easing.inOut(Easing.sin);
 /**
  * The V3 Kai: a sprout in a terracotta pot (Figma r8NCAP58oDg6gIE0vaaFjl, "Kai · character").
  * Drawn from the Figma moods with react-native-svg, moved with Reanimated, so it works the same on the phone and on the web.
- * Idle breathes, blinks and sways its leaves. Hello waves. Happy hops. Thinking bobs its question mark. Sleepy breathes slowly.
+ * Idle breathes, blinks and sways its leaves for a few breaths, then rests still (`kaiRest`). Hello waves. Happy hops. Thinking bobs its question mark. Sleepy breathes slowly.
  * `still` (Reduce Motion, or a screen that is not in front) shows the pose with no motion.
  */
 export function KaiFigure({ state, playKey, still, width }: KaiFigureProps) {
@@ -129,7 +129,21 @@ function Part({ xml, w, h, style }: { xml: string; w: number; h: number; style?:
 
 type Motion = Record<'breath' | 'sway' | 'blink' | 'wave' | 'hop' | 'squash' | 'bob' | 'float', SharedValue<number>>;
 
-/** Starts the loops of a motion. Every value rests at 0, so `still` is the Figma pose. */
+const BREATH_MS = { breathe: 1600, sleep: 2800 } as const;
+const BREATHS = { breathe: 3, sleep: 2 } as const;
+const WAKE_AFTER_MS = 20000;
+
+/**
+ * Resting Kai (idle, sleepy) moves for a few breaths, then holds still until something happens (a new state, a tap,
+ * a new message: each comes as a new `state` or `playKey`), and wakes by itself after about 20 s. It saves the battery,
+ * and test tools see a still screen. The wave, the hop and thinking keep their own moments: they end with their state.
+ */
+export function kaiRest(motion: KaiMotion): { activeMs: number; wakeAfterMs: number } | null {
+  if (motion !== 'breathe' && motion !== 'sleep') return null;
+  return { activeMs: BREATH_MS[motion] * 2 * BREATHS[motion], wakeAfterMs: WAKE_AFTER_MS };
+}
+
+/** Starts the moves of a motion. Every value rests at its still value, so `still` is the Figma pose. */
 function useMotion(motion: KaiMotion, still: boolean, playKey: number, shown: string): Motion {
   const m: Motion = {
     breath: useSharedValue(0),
@@ -141,6 +155,8 @@ function useMotion(motion: KaiMotion, still: boolean, playKey: number, shown: st
     bob: useSharedValue(0.5),
     float: useSharedValue(0),
   };
+  // A resting Kai wakes again by itself: a new number starts its few breaths again.
+  const [wake, setWake] = useState(0);
   useEffect(() => {
     const all = Object.values(m);
     all.forEach(cancelAnimation);
@@ -154,18 +170,33 @@ function useMotion(motion: KaiMotion, still: boolean, playKey: number, shown: st
     m.float.set(0);
     if (still) return;
 
-    const loop = (v: SharedValue<number>, ms: number, from = 0, to = 1) => {
-      v.set(from);
-      v.set(withRepeat(withTiming(to, { duration: ms, easing: smooth }), -1, true));
-    };
+    const rest = kaiRest(motion);
     const slow = motion === 'sleep';
-    loop(m.breath, slow ? 2800 : 1600);
-    loop(m.sway, slow ? 3600 : 2200, 0.2, 0.8);
-    m.blink.set(withRepeat(withSequence(withDelay(3200, withTiming(1, { duration: 70 })), withTiming(0, { duration: 90 })), -1));
-    loop(m.bob, motion === 'think' ? 700 : 1100);
+    const breathMs = slow ? BREATH_MS.sleep : BREATH_MS.breathe;
+    // Half breaths: an even number ends where it started (0, the Figma pose). -1 = until the state changes.
+    const halves = rest ? 2 * BREATHS[slow ? 'sleep' : 'breathe'] : -1;
+    m.breath.set(withRepeat(withTiming(1, { duration: breathMs, easing: smooth }), halves, true));
+    const swayMs = slow ? 3600 : 2200;
+    const swing = withSequence(
+      withTiming(0.8, { duration: swayMs / 2, easing: smooth }),
+      withTiming(0.2, { duration: swayMs, easing: smooth }),
+      withTiming(0.5, { duration: swayMs / 2, easing: smooth }),
+    );
+    m.sway.set(withRepeat(swing, rest ? Math.max(1, Math.floor(rest.activeMs / (2 * swayMs))) : -1));
+    const blink = () => withSequence(withTiming(1, { duration: 70 }), withTiming(0, { duration: 90 }));
+    m.blink.set(rest ? withSequence(withDelay(1200, blink()), withDelay(2200, blink())) : withRepeat(withSequence(withDelay(3200, withTiming(1, { duration: 70 })), withTiming(0, { duration: 90 })), -1));
+    const bobMs = motion === 'think' ? 700 : 1100;
+    const bob = withSequence(withTiming(1, { duration: bobMs / 2, easing: smooth }), withTiming(0, { duration: bobMs, easing: smooth }), withTiming(0.5, { duration: bobMs / 2, easing: smooth }));
+    m.bob.set(withRepeat(bob, rest ? Math.max(1, Math.floor(rest.activeMs / (2 * bobMs))) : -1));
 
-    if (motion === 'wave') loop(m.wave, 260, 0.1, 0.9);
-    if (motion === 'sleep') m.float.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1));
+    if (motion === 'wave') {
+      m.wave.set(0.1);
+      m.wave.set(withRepeat(withTiming(0.9, { duration: 260, easing: smooth }), -1, true));
+    }
+    if (motion === 'sleep') {
+      const zs = Math.max(1, Math.floor((rest?.activeMs ?? 2400) / 2400));
+      m.float.set(withSequence(withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), zs), withTiming(0, { duration: 0 })));
+    }
     if (motion === 'hop') {
       // Crouch, jump, land with a squash. Two hops.
       const hop = withSequence(
@@ -183,10 +214,14 @@ function useMotion(motion: KaiMotion, still: boolean, playKey: number, shown: st
       m.hop.set(withRepeat(hop, 2));
       m.squash.set(withRepeat(squash, 2));
     }
-    return () => all.forEach(cancelAnimation);
-    // The shared values are stable; a new playKey or shown state starts the motion again.
+    const t = rest ? setTimeout(() => setWake((w) => w + 1), rest.activeMs + rest.wakeAfterMs) : undefined;
+    return () => {
+      if (t) clearTimeout(t);
+      all.forEach(cancelAnimation);
+    };
+    // The shared values are stable; a new playKey, shown state or wake starts the motion again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [motion, still, playKey, shown]);
+  }, [motion, still, playKey, shown, wake]);
   return m;
 }
 
