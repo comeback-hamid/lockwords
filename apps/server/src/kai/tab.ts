@@ -216,9 +216,11 @@ export function createKaiTab(deps: KaiTabDeps) {
         // made is skipped. The model failing gives a quiz the server makes (or, with no quiz, the new-word opener).
         const from = last ? OPENER_KINDS.indexOf(last.kind) + 1 : 0;
         const kinds = [...(c.streak && newest?.kind !== 'streak' ? ['streak' as const] : []), ...OPENER_KINDS.map((_, i) => OPENER_KINDS[(from + i) % OPENER_KINDS.length]!)];
-        // Build 12 (94): a teaching moment takes the day's place, never on a streak day and never as the very first
-        // opener (the first visit is for fun). The kinds go on with their turn the next day.
-        const lesson = deps.teach !== false && !kinds.includes('streak') && newest ? dueTeach(taught, now) : null;
+        // Build 12 (94): a teaching moment takes the day's place, never on a streak day. The kinds go on with their
+        // turn the next day. Day 1 (Hamid, 2026-12-09): the learner's first opener ever is always a teaching moment
+        // (the app asks for it right after onboarding), even when Kai taught something less than 2 days ago.
+        const firstDay = !newest;
+        const lesson = deps.teach !== false && (firstDay || !kinds.includes('streak')) ? dueTeach(taught, now, { firstDay }) : null;
         let made: OpenerToSave | null = lesson ? teach(lesson, c) : null;
         for (const kind of kinds) {
           if (made) break;
