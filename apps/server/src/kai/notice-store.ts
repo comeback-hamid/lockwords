@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
+import { wasUnseenSql } from '../db/growth.js';
 import { kaiNotices, planChanges, reviewEvents } from '../db/schema.js';
 import { STALE_MS } from '../db/plan-changes.js';
 import type { NoticeRow, NoticeStore } from './notice.js';
@@ -25,7 +26,7 @@ export function createNoticeStore(db: Db): NoticeStore {
       const rows = await db
         .select({ kind: reviewEvents.kind, at: reviewEvents.createdAt })
         .from(reviewEvents)
-        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, SWIPES), sql`(${reviewEvents.before} ->> 'stage')::int = 0`, after ? gt(reviewEvents.createdAt, after) : undefined))
+        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.kind, SWIPES), wasUnseenSql, after ? gt(reviewEvents.createdAt, after) : undefined))
         .orderBy(asc(reviewEvents.createdAt));
       return rows;
     },

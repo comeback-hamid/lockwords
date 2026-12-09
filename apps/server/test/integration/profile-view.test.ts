@@ -39,7 +39,7 @@ beforeEach(async () => {
 afterAll(() => pool.end());
 
 test('memory: no words → zeros and the gaps', async () => {
-  expect(await get('/v1/memory')).toEqual({ byStage: [0, 0, 0, 0, 0, 0], new: 0, learning: 0, mastered: 0, gapsInDays: [1, 3, 7, 14, 30] });
+  expect(await get('/v1/memory')).toEqual({ byStage: [0, 0, 0, 0, 0, 0], new: 0, learning: 0, mastered: 0, gapsInDays: [3, 7, 30, 30, 90], unseen: 0, planted: [0, 0, 0, 0, 0, 0], waitsInDays: [1, 3, 7, 30, 30, 90] }); // item 107: the new waits
 });
 
 test('memory counts the words of prepared decks by stage; not removed words, "Too easy" words, removed decks or decks that are not prepared', async () => {

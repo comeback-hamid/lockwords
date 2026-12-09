@@ -111,7 +111,7 @@ test('first word: "Random Words 1" is made with that one card; adding the same m
   // Read it like any deck: kind, title, the real number of words, a normal new card with a plain example.
   const deck = await json<Deck>(me(`/v1/decks/${first.deckId}`));
   expect(deck).toMatchObject({ kind: 'random', title: 'Random Words 1', status: 'ready', wordCount: 1 });
-  expect(deck.cards).toEqual([{ id: expect.any(String), position: 0, word: 'para llevar', translation: 'para llevar in English', example: 'Una frase con para llevar.', exampleTranslation: 'A sentence with para llevar.', stage: 0, cardReady: true }]); // cardReady: V2 (docs/v2/contract.md 4)
+  expect(deck.cards).toEqual([{ id: expect.any(String), position: 0, word: 'para llevar', translation: 'para llevar in English', example: 'Una frase con para llevar.', exampleTranslation: 'A sentence with para llevar.', stage: 0, planted: false, cardReady: true }]); // cardReady: V2 (docs/v2/contract.md 4)
 
   // Twice: the same answer, still one copy.
   expect(await json<Added>(add(message.id))).toEqual(first);

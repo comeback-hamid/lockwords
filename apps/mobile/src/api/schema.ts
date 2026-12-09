@@ -1587,7 +1587,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes */
+                /** @description Right, for a planted word that is due: up one stage. Wrong: the same as Hard (the same stage, back tomorrow; two misses in a row: down one stage). Skipped: nothing changes */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3557,6 +3557,7 @@ export interface components {
             id: string;
             position: number;
             stage: number;
+            planted?: boolean;
             hard?: boolean;
             known?: boolean;
             cardReady?: boolean;
@@ -3605,6 +3606,7 @@ export interface components {
             example: string;
             exampleTranslation: string;
             stage: number;
+            planted?: boolean;
             canUseIt: boolean;
             meaning?: string;
             imageUrl?: string | null;
@@ -3632,6 +3634,7 @@ export interface components {
         SwipeResult: {
             id: string;
             stage: number;
+            planted?: boolean;
             known: boolean;
             hard: boolean;
             backInDays: number | null;
@@ -3640,6 +3643,7 @@ export interface components {
                 id: string;
                 deckId: string;
                 word: string;
+                planted?: boolean;
             };
             practiceLater?: components["schemas"]["RoundItem"];
         };
@@ -3670,11 +3674,13 @@ export interface components {
                 stages: number[];
                 planted?: number;
                 watered?: number;
+                grew?: number;
             };
         };
         ReviewRules: {
             gotItBackInDays: number[];
             easyBackInDays: number[];
+            plantedGotItBackInDays?: number[];
         };
         UseItResult: {
             good: boolean;
@@ -3687,6 +3693,7 @@ export interface components {
         Restored: {
             id: string;
             stage: number;
+            planted?: boolean;
             /** @enum {boolean} */
             known: false;
         };
@@ -4029,6 +4036,7 @@ export interface components {
         Plan: {
             goalWords: number;
             learnedWords: number;
+            plantedWords?: number;
             sentence: string;
             sentenceIn?: {
                 learning: string;
@@ -4050,6 +4058,8 @@ export interface components {
             state: "skeleton" | "preparing" | "ready";
             pictureUrl?: string;
             stages: number[];
+            growth?: number[];
+            planted?: number;
             started: boolean;
         };
         DeckStarted: {
@@ -4069,6 +4079,7 @@ export interface components {
             pictureUrl?: string;
             voiceUrl?: string;
             stage: number;
+            planted?: boolean;
         };
         CardNotReady: {
             /** @enum {string} */
@@ -4080,6 +4091,9 @@ export interface components {
             learning: number;
             mastered: number;
             gapsInDays: number[];
+            unseen?: number;
+            planted?: number[];
+            waitsInDays?: number[];
         };
         ProfileView: {
             learningLanguage: string;

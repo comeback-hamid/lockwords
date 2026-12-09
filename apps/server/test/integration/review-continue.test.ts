@@ -83,7 +83,7 @@ async function learner(wordsPerDay: number) {
   const swipe = (id: string, direction: string) => (tick(), me(`/v1/cards/${id}/swipe`, 'POST', { direction }));
   const answer = (id: string, choice: number | null) => (tick(), me(`/v1/checks/${id}/answer`, 'POST', { choice }));
   const deckCards = async (at: number) => (await json<{ cards: Card[] }>(me(`/v1/decks/${decks[at]!.id}`))).cards;
-  const row = async (id: string) => (await db.execute(sql`select stage, known, hard, removed_at is not null as removed from cards where id = ${id}`)).rows[0];
+  const row = async (id: string) => (await db.execute(sql`select stage, known, hard, misses, removed_at is not null as removed from cards where id = ${id}`)).rows[0];
   const events = async () => (await db.execute(sql`select kind from review_events where user_id = ${sub} and undone_at is null order by created_at`)).rows.map((r) => r.kind);
   return { sub, me, decks, round, swipe, answer, deckCards, row, events };
 }
@@ -127,39 +127,40 @@ test('Continue (round 5): the words of the round before come back first (Hard fi
   expect((await l.round()).items).toEqual([]);
 
   const [p1, p2, n6, p4] = [find(second, 'p?word 1-1:meaning'), find(second, 'p?word 1-2:gap'), find(second, 'word 1-6'), find(second, 'p?word 1-4:meaning')];
-  // Wrong = Hard: stage 1, back tomorrow, on the lock screen.
+  // Wrong = Hard: the same stage (item 107; here a seed), back tomorrow, on the lock screen.
   await l.swipe(n6.card.id, 'got_it');
-  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
-  expect(await l.row(p1.card.id)).toMatchObject({ stage: 1, hard: true });
+  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 0 });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 0, hard: true, misses: 1 });
   expect((await l.events()).slice(-1)).toEqual(['check_wrong']);
   // Right: nothing changes (a word moves once a day), and no history row.
   const before = (await l.events()).length;
-  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 1 });
-  expect(await l.row(p4.card.id)).toMatchObject({ stage: 1, hard: true });
-  expect(await json(l.answer(p4.check!.id, wrongOf(p4.check!)))).toEqual({ correct: false, stage: 1 }); // a second send changes nothing
+  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 0 });
+  expect(await l.row(p4.card.id)).toMatchObject({ stage: 0, hard: true, misses: 1 });
+  expect(await json(l.answer(p4.check!.id, wrongOf(p4.check!)))).toEqual({ correct: false, stage: 0 }); // a second send changes nothing
   expect(await l.events()).toHaveLength(before);
   // Skipped: nothing changes, and the word does not come back as a card.
-  expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 2 });
+  expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 0 });
   expect((await l.round()).items).toEqual([]);
   // Round 3 (part G): w6 was swiped Got it in this round, so its practice check waits in it.
   expect(shape(await next(l))).toEqual(['p:word 1-4', 'word 1-7', 'p?word 1-3:meaning', 'word 1-8', 'p?word 1-5:meaning', 'word 1-9', 'word 1-10', 'p?word 1-6:meaning']);
 }, 60_000);
 
-test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its level back', async () => {
+// Item 107: a first miss keeps the stage, so what Undo gives back is the miss and the hard mark.
+test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its state back', async () => {
   const l = await learner(5);
   await firstRoundDone(l);
   const second = await next(l);
   const [p1, p4] = [find(second, 'p?word 1-1:meaning'), find(second, 'p?word 1-4:meaning')]; // round 5: w4's card is first, its check comes later
-  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 1 });
-  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
-  expect(await l.row(p1.card.id)).toMatchObject({ stage: 1, hard: true });
+  expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 0 });
+  expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 0 });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 0, hard: true, misses: 1 });
   const undone = await l.me('/v1/review/undo', 'POST');
   expect(undone.status).toBe(200);
-  expect(await undone.json()).toMatchObject({ card: { id: p1.card.id, stage: 2 }, check: { id: p1.check!.id, type: 'meaning' } });
-  expect(await l.row(p1.card.id)).toMatchObject({ stage: 2, hard: false });
+  expect(await undone.json()).toMatchObject({ card: { id: p1.card.id, stage: 0, planted: true }, check: { id: p1.check!.id, type: 'meaning' } });
+  expect(await l.row(p1.card.id)).toMatchObject({ stage: 0, hard: false, misses: 0 });
   expect(shape(await next(l))).toEqual(shape(second).filter((w) => w !== 'p?word 1-4:meaning')); // w1's practice is back in its place; w4's check stays done
   // A right answer (no history row) is taken back too.
-  expect(await json(l.answer(p1.check!.id, p1.check!.answer))).toEqual({ correct: true, stage: 2 });
+  expect(await json(l.answer(p1.check!.id, p1.check!.answer))).toEqual({ correct: true, stage: 0 });
   const again = await l.me('/v1/review/undo', 'POST');
   expect(await again.json()).toMatchObject({ card: { id: p1.card.id }, check: { id: p1.check!.id } });
   expect(shape(await next(l))).toEqual(shape(second).filter((w) => w !== 'p?word 1-4:meaning'));
@@ -202,7 +203,7 @@ test('no new word is ready: the round is practice only; no practice left either:
   const l = await learner(5);
   await firstRoundDone(l);
   // The next words are not there (stands for: the next deck is still being prepared).
-  await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub})`);
+  await db.execute(sql`update cards set removed_at = now() where planted_at is null and stage = 0 and deck_id in (select id from decks where user_id = ${l.sub})`); // the unseen words (item 107: a planted seed has stage 0 too)
   const second = await next(l);
   // Round 5: w4 (Hard) as its card, and its check last. Build 12 (102): the only word card sits between two practice items.
   expect(shape(second)).toEqual(['p?word 1-1:meaning', 'p:word 1-4', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'p?word 1-4:meaning']);
@@ -279,7 +280,7 @@ test('the cap is 2 x words a day when that is more than 20', async () => {
 test('nothing ready: wordsMaking says the next deck is being made; a learner with no plan deck left gets wordsMaking false', async () => {
   const l = await learner(5);
   await firstRoundDone(l);
-  await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub} and status = 'ready')`);
+  await db.execute(sql`update cards set removed_at = now() where planted_at is null and stage = 0 and deck_id in (select id from decks where user_id = ${l.sub} and status = 'ready')`);
   const second = await next(l);
   expect(second).toMatchObject({ newWordsDone: false, wordsMaking: true }); // decks 4 to 6 are not made yet
   await db.execute(sql`update decks set removed_at = now() where user_id = ${l.sub} and status <> 'ready'`);
