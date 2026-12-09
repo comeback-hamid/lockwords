@@ -122,6 +122,8 @@ export default function KaiChatScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const dragged = useRef(false);
+  // Figma K3: the added card is taller than the button it replaces. On the last line, the chat follows it down once.
+  const followAdded = useRef(false);
 
   // The tab bar floats over the screen, so the composer sits above it. With the keyboard up the tab bar is hidden behind it.
   const [keyboard, setKeyboard] = useState(false);
@@ -552,6 +554,7 @@ export default function KaiChatScreen() {
     tap('light');
     const { already } = await api.addKaiWord(messageId);
     if (!already) {
+      if (lines.at(-1)?.id === messageId) followAdded.current = true;
       void showReviewDot();
       setCelebrate((n) => n + 1);
     }
@@ -649,6 +652,11 @@ export default function KaiChatScreen() {
         maintainVisibleContentPosition={KEEP_PLACE}
         scrollEventThrottle={16}
         onScroll={onScroll}
+        onContentSizeChange={() => {
+          if (!followAdded.current) return;
+          followAdded.current = false;
+          scroll.current?.scrollToEnd({ animated: true });
+        }}
         onScrollBeginDrag={() => {
           dragged.current = true;
           unpin();
