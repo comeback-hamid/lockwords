@@ -14,7 +14,7 @@ import { SentenceBody, SpellBody, type SentenceState } from '@/review/practice-c
 import { loadVoice, warmUpSpeech } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
 import { useSwipe } from '@/review/use-swipe';
-import { colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { colors, layout, lift, radius, sheetShadow, space, type } from '@/theme/theme';
 
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
@@ -80,6 +80,8 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   // Once there is an answer, the blank shows the right words.
   const right = check.options[check.answer] ?? '';
   const sentence = answered ? check.prompt.replace(BLANK, right) : check.prompt;
+  // Figma PR1, PR1b: the blank is green, and so are the right words that fill it.
+  const blank = answered ? right : (BLANK.exec(check.prompt)?.[0] ?? '');
   // Sizes for part F: the card's height, the tags' height, and the content's height (it scrolls only when even the
   // smallest steps need more room than the card has).
   const [cardHeight, setCardHeight] = useState(0);
@@ -108,7 +110,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
               </View>
             ) : (
             <ScrollView scrollEnabled={!!cardHeight && contentHeight > cardHeight + 1} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} onContentSizeChange={(_, h) => setContentHeight(h)}>
-            <View style={[styles.head, cardHeight ? { minHeight: headMin } : styles.headShare, wrong && styles.headWrong]}>
+            <View testID="check-head" style={[styles.head, cardHeight ? { minHeight: headMin } : styles.headShare]}>
               <View style={styles.tags} onLayout={(e) => setTagsHeight(e.nativeEvent.layout.height)}>
                 <Tag type={check.type} />
               </View>
@@ -129,7 +131,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                   )}
                 </>
               ) : (
-                <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence)]} />
+                <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence), styles.centered]} mark={{ text: blank, style: styles.blank, testID: 'check-blank' }} />
               )}
               </View>
             </View>
@@ -148,7 +150,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                     onPress={() => onPick(i)}
                     style={({ pressed }) => [styles.option, pressed && styles.optionPressed, isRight && styles.optionRight, isWrong && styles.optionWrong]}
                   >
-                    <FitText testID={`check-option-text-${i}`} text={option} steps={OPTION} maxLines={2} style={[styles.optionText, directionStyle(option), answered && styles.muted, isRight && styles.green, isWrong && styles.red]} />
                     {isRight ? (
                       <View testID={`check-right-${i}`}>
                         <Icon name="check" color={colors.greenText} />
@@ -158,6 +159,9 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                         <Icon name="close" color={colors.hard} />
                       </View>
                     ) : null}
+                    <View style={styles.optionLabel}>
+                      <FitText testID={`check-option-text-${i}`} text={option} steps={OPTION} maxLines={2} style={[styles.optionText, directionStyle(option), styles.centered, answered && styles.muted, isRight && styles.green, isWrong && styles.red]} />
+                    </View>
                   </Pressable>
                 );
               })}
@@ -203,12 +207,13 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
   head: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP, paddingBottom: HEAD_BOTTOM, gap: HEAD_GAP, backgroundColor: colors.greenBg },
   headShare: { height: HEAD_SHARE },
-  headWrong: { backgroundColor: colors.chip },
   tags: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   tag: { height: space[24] + 4, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space[4], paddingHorizontal: space[12], borderRadius: radius.pill, backgroundColor: colors.tooEasyTint },
   typed: { flex: 1 },
   typedTag: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP },
-  question: { flex: 1, justifyContent: 'flex-end', gap: HEAD_GAP },
+  question: { flex: 1, justifyContent: 'center', gap: HEAD_GAP },
+  centered: { textAlign: 'center' }, // Figma PR1: the gap sentence and every option are centered
+  blank: { color: colors.button },
   questionLine: { textAlign: 'left' }, // under the word, on the word's side
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   wordText: { flex: 1 },
@@ -216,11 +221,13 @@ const styles = StyleSheet.create({
   speakerPressed: { backgroundColor: colors.line }, // darker while the finger is on it, as on the word card
 
   options: { padding: space[16], gap: space[12] },
-  option: { minHeight: OPTION_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], paddingVertical: space[12], borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  // Figma PR1 "Quiz option": a paper pill with a soft shadow and no line; the mark sits before the words, all centered.
+  option: { minHeight: OPTION_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8], paddingHorizontal: space[16], paddingVertical: space[12], borderRadius: radius.control, backgroundColor: colors.surface, ...sheetShadow },
+  optionLabel: { flexShrink: 1 },
   optionPressed: { backgroundColor: colors.chip },
   optionRight: { borderWidth: 2, borderColor: colors.button, backgroundColor: colors.greenBg },
   optionWrong: { borderWidth: 2, borderColor: colors.hard, backgroundColor: colors.hardTint },
-  optionText: { flex: 1, color: colors.text },
+  optionText: { color: colors.text },
   stamps: { ...FILL },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
