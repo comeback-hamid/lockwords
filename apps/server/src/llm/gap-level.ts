@@ -49,7 +49,7 @@ export async function checkGapLevel(judge: GapJudge, learner: Learner, raw: RawC
 // A check maker whose gap sentences are checked before they are given (spare words, next-cards swaps, decks prepared
 // ahead). The first deck of a new plan does not wait for it: src/plan/prepare.ts `gapLater`.
 export function levelCheckedCheckMaker(maker: QuickCheckMaker, judge: GapJudge): QuickCheckMaker {
-  return { checks: async (learner, words, optionsIn) => checkGapLevel(judge, learner, await maker.checks(learner, words, optionsIn)) };
+  return { checks: async (learner, words, optionsIn) => checkGapLevel(judge, learner, await maker.checks(learner, words, optionsIn)), ...(maker.short ? { short: (learner, items, language) => maker.short!(learner, items, language) } : {}) };
 }
 
 export const GAP_LEVEL_SYSTEM = 'You are a strict, careful language teacher. You check that test sentences for learners use only words they already know.';

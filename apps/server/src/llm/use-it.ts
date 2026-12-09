@@ -14,6 +14,10 @@ export type UseItResult = z.infer<typeof UseItSchema>;
 // Build 12 (Hamid, 2026-12-09, item 99): not strict. A fine sentence, or one with only a tiny slip, is "Great!" with no
 // `fix` and no `tip`. A real grammar problem gets `tip`: one short line that names the fix, the right and the wrong
 // words in **bold** ("Use **were**, not **was**."), and `fix`: the whole sentence said right (an older app shows it).
+// Build 18 (Hamid, 2026-12-09, item 111): the two are shown apart. `verdict` is the feedback line: short praise
+// ("Great!", "Amazing!", "Well done!"), or a kind "Next time, …" line when the sentence was poor. It reads well alone
+// (builds 16 and 17 show it with the tip in one box). `tip` is its own small box, only when really needed.
+// Item 110: from B1 all of it is in the learned language (`practiceIn`, src/plan/learner.ts).
 export const ShortVerdictSchema = z.object({ good: z.boolean(), verdict: z.string().min(1).max(60), fix: z.string().min(1).max(200).nullish(), tip: z.string().min(1).max(120).nullish().catch(null) });
 export type ShortVerdict = z.infer<typeof ShortVerdictSchema>;
 export type UseItJudge = { check(input: UseItInput): Promise<UseItResult>; short?(input: UseItInput): Promise<ShortVerdict> };
