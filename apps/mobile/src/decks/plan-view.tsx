@@ -184,7 +184,7 @@ export function DeckTexts({ deck }: { deck: PlanDeck }) {
       <LangText style={[type.headlineSmall, styles.ink]} numberOfLines={1}>
         {shownTitle(deck)}
       </LangText>
-      <Text style={[type.caption, styles.text2, styles.line]} numberOfLines={1}>
+      <Text style={[type.caption, styles.text2]} numberOfLines={1}>
         {line(deck)}
       </Text>
       {met > 0 ? (
@@ -319,8 +319,6 @@ const styles = StyleSheet.create({
   pictureUnder: { position: 'absolute', top: 0, left: 0 }, // under the picture that loads, in the same place
   pictureUnderFramed: { position: 'absolute', top: FRAME_PAD, left: FRAME_PAD },
   texts: { flex: 1, gap: 3 },
-  // Under the deck's name, on the same edge as the name, in every app language.
-  line: { textAlign: 'left' },
   rowBar: { width: '100%', maxWidth: decksLook.rowBarWidth, height: decksLook.rowBar, borderRadius: decksLook.rowBar / 2, backgroundColor: colors.chip, overflow: 'hidden' },
   rowBarFill: { height: decksLook.rowBar, borderRadius: decksLook.rowBar / 2, backgroundColor: colors.button },
 });
