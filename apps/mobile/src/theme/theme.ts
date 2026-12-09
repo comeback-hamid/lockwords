@@ -172,7 +172,7 @@ export const type = {
   // Paper/Hand: Kai's handwritten notes.
   hand: { fontFamily: 'Caveat_700Bold', fontSize: 24, lineHeight: 28 },
   handSmall: { fontFamily: 'Caveat_400Regular', fontSize: 19, lineHeight: 22 },
-  handTitle: { fontFamily: 'Caveat_700Bold', fontSize: 40, lineHeight: 44 }, // V3 big hand titles (O14 "Day 1 done!", O14b)
+  handTitle: { fontFamily: 'Caveat_700Bold', fontSize: 40, lineHeight: 44 }, // V3 big hand titles (O14 "Day 1 done!", O14b; round card RC, S1)
   stamp: { fontFamily: 'MonaSans_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: 1 }, // V3 swipe stamp
   // The big time on a drawn lock screen (O2 Welcome phone, widgets page).
   lockClock: { fontFamily: 'MonaSans_500Medium', fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },
@@ -207,4 +207,7 @@ export const decksLook = {
 // Figma Paper/Sheet: a deck row's soft shadow (0 1.5 blur 1.5, 14 %, and 0 3 blur 5, 8 %; RN has one shadow).
 export const sheetShadow = { shadowColor: shadowInk, shadowOpacity: dark ? 0.3 : 0.12, shadowRadius: 2.5, shadowOffset: { width: 0, height: 2 }, elevation: 2 } as const;
 // Figma: the goal line in the hand font (Caveat Bold 28 / 32).
+// Caveat leans right past its own box, and iOS cuts what is outside: a hand-font text gets this much of its size as room
+// on both sides (src/components/app-text.tsx).
+export const handLean = 0.15;
 export const goalType = { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 32 } as const;

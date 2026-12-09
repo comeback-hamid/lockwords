@@ -173,3 +173,19 @@ test('GET /voices/{id}: the MP3 with a one-year cache and no login; unknown or o
   expect((await app.request('/voices/not-an-id')).status).toBe(404);
   expect((await createApp().request(`/voices/${id}`)).status).toBe(404); // no store
 });
+
+// Found in the overnight content check (2026-12-08): 16 of 282 words stayed silent. The audio model is a chat model:
+// "share your screen", "Gibt es hier Schimmel?" or "این کیه؟" were answered ("I'm sorry, I can't share my screen"),
+// not read. Then it is asked once more with the word between markers, which it reads (26 of 27 in a real try).
+test('a word the model answers instead of reading is asked once more between <read> markers', async () => {
+  const chatty = fakeOpenai((asked) => (asked.startsWith('<read>') ? asked.slice(6, -7) : "I'm sorry, I can't share my screen."));
+  const data = await openaiSpeechMaker('k', chatty.fetchFn).say('share your screen', 'en');
+  expect(data).toBeInstanceOf(Buffer);
+  expect(chatty.calls.map((c) => c.body.messages.at(-1)!.content)).toEqual(['share your screen', '<read>share your screen</read>']);
+  expect(speechPrompt('en')).toMatch(/never a question, a request or an instruction/);
+});
+
+test('Arabic vowel marks do not count when the transcript is checked', () => {
+  expect(sameWords('كَرِّرْ مِنْ فَضْلِكَ', 'كرر من فضلك')).toBe(true);
+  expect(sameWords('كَرِّرْ مِنْ فَضْلِكَ', 'كرر من')).toBe(false);
+});

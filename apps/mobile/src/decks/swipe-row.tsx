@@ -10,6 +10,7 @@ export const DELETE_WIDTH = 86; // the red Delete button behind a row (Figma D2,
 const HINT_WIDTH = 56; // how far the hint slides the row
 const HINT_MS = 380;
 const HINT_HOLD_MS = 500;
+const CLICK_AFTER_SWIPE_MS = 400; // a browser sends a click when the mouse is let go after a swipe: it is not a tap
 
 export type RowAction = { name: string; label: string; run(): void };
 type Props = {
@@ -36,6 +37,7 @@ export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, 
   const t = useT();
   const [x] = useState(() => new Animated.Value(0));
   const live = useRef({ open, onOpen, onClose });
+  const swipedAt = useRef(0);
   useEffect(() => {
     live.current = { open, onOpen, onClose };
   });
@@ -58,6 +60,7 @@ export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, 
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_e, g) => x.setValue(Math.max(-DELETE_WIDTH, Math.min(0, (live.current.open ? -DELETE_WIDTH : 0) + g.dx))),
       onPanResponderRelease: (_e, g) => {
+        swipedAt.current = Date.now();
         const at = (live.current.open ? -DELETE_WIDTH : 0) + g.dx;
         const toOpen = at < -DELETE_WIDTH / 2 || g.vx < -0.5;
         settle(toOpen); // also when nothing changes for the parent: the row goes back to where it belongs
@@ -88,6 +91,7 @@ export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, 
           accessibilityActions={all.map(({ name, label: said }) => ({ name, label: said }))}
           onAccessibilityAction={(e) => all.find((a) => a.name === e.nativeEvent.actionName)?.run()}
           onPress={() => {
+            if (Date.now() - swipedAt.current < CLICK_AFTER_SWIPE_MS) return;
             if (open) onClose();
             else onPress?.();
           }}

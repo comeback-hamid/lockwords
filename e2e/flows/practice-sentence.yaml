@@ -1,0 +1,74 @@
+# V3 batch 3 (docs/product.md 7.0 and 7.2; Figma PR7, PR7b, PR7c): Make a sentence, the practice card for B1 and up.
+# It replaces use-it-rules (the V2 Use it chat has no way in since the round Kai button, #219; Kai's own chat is
+# kai-tab-chat). A good sentence gets a short verdict and thumbs up; a sentence with a small mistake gets the verdict
+# and the better sentence; both wait for "Swipe to go on". The learner is made B1 with their seen words at stage 4 by
+# `POST /dev/practice-ready` (local stack only). Needs the local stack with the stand-in AI (its judge: the word missing
+# = try again, a lowercase start = one small fix, else a good sentence; src/llm/fixture.ts). Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: practice-sentence
+- runFlow: ../subflows/finish-onboarding.yaml
+# Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
+- tapOn:
+    id: "round-card"
+- extendedWaitUntil:
+    visible:
+      id: "dev-user-id"
+    timeout: 20000
+- copyTextFrom:
+    id: "dev-user-id"
+- runScript:
+    file: ../scripts/practice-ready.js
+    env: { USER_ID: "${maestro.copiedText}" }
+# The phone may have the next round already: open the app again, so it asks the server for it again.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible:
+      id: "sentence-title"
+    timeout: 30000
+- assertVisible: "Make a sentence with .*"
+- assertVisible: "Write it or say it."
+- assertVisible: "Swipe to skip"
+- assertNotVisible:
+    id: "card-picture"
+# A good sentence: the title itself has the word and a capital first letter
+- copyTextFrom:
+    id: "sentence-title"
+- tapOn: "Your sentence…"
+- inputText: "${maestro.copiedText}."
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Amazing sentence! 👍"
+    timeout: 20000
+- assertNotVisible: "Better: .*"
+- assertVisible: "Swipe to go on"
+- tapOn: "Swipe to go on"
+# The next word: a small fix (a lowercase start)
+- extendedWaitUntil:
+    visible:
+      id: "sentence-title"
+    timeout: 20000
+- copyTextFrom:
+    id: "sentence-title"
+- tapOn: "Your sentence…"
+- inputText: "so ${maestro.copiedText}"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Nice try! One small fix:"
+    timeout: 20000
+- assertVisible: "Better: “So .*"
+- assertVisible: "Swipe to go on"
+- tapOn: "Swipe to go on"
+- stopRecording

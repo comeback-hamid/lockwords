@@ -18,15 +18,22 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
   const { log, rest, info } = getRound();
   const counts = countRound(log);
   const kind = endKind(info, rest.length);
-  const [streak, memory] = await Promise.all([inTime(Promise.resolve().then(() => streakToShow())), inTime(Promise.resolve().then(() => api.fetchMemory()))]);
+  const [streak, memory, profile] = await Promise.all([
+    inTime(Promise.resolve().then(() => streakToShow())),
+    inTime(Promise.resolve().then(() => api.fetchMemory())),
+    inTime(Promise.resolve().then(() => api.fetchProfile())), // V3: "Great job, <name>!"
+  ]);
   const firstToday = streak?.firstToday ?? false;
   const learnedNow = memory ? memory.learning + memory.mastered : 0;
   return {
     counts,
     kind,
+    name: profile?.name?.trim() || null,
     streakDays: streak?.days ?? null,
     big: bigCelebration({ firstToday, learnedNow, newThisRound: memory ? counts.newWords : 0 }),
     bigStreak: firstToday && streak?.days != null && streakMilestone(streak.days),
+    // V3 (docs/product.md 7.0): round 1 of the day ends with the streak card (S1), from a 2-day streak.
+    streakCard: firstToday && streak?.days != null,
     // "That's all the new words for today. Now we practice.": on the round that used up today's new words, when the
     // rounds go on with practice.
     practiceLine: kind === 'more' && !rest.length && !!info.newWordsDone && counts.newWords > 0,

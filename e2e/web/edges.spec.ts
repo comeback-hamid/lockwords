@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { box, card, finishOnboarding, press, say, see, shown, tap, text, throughIntro, WELCOME } from './helpers';
+import { box, card, check, finishOnboarding, onTop, playRound, press, say, see, shown, skipTo, tap, text, throughIntro, throughTutorial, WELCOME } from './helpers';
 
-// What a browser can do that a phone app cannot (found by probing the built web app, 2026-11-25): reload any page,
-// open any address, lose the connection. None of it may end on a blank or a developer page.
+// What a browser can do that a phone app cannot (found by probing the built web app, 2026-11-25; V2/V3 since
+// 2026-12-08): reload any page, open any address, lose the connection, press keys while another tab is open. None of
+// it may end on a blank or a developer page.
 test('reloads, odd addresses and a lost connection', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
@@ -28,42 +29,38 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
 
   await finishOnboarding(page);
 
-  await test.step('fast keys answer one card each; a reload keeps the round', async () => {
-    await see(page, '10 words left');
+  await test.step('fast keys answer one card each; a check takes no arrow key; Backspace undoes', async () => {
+    await onTop(page, 'my word 1');
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
-    await see(page, '6 words left');
+    // Three words, then the quick check: the fourth key does not answer or skip it.
+    await see(page, 'PICK THE MEANING');
+    await page.waitForTimeout(800);
+    await expect(check(page)).toBeVisible();
     await page.keyboard.press('Backspace');
-    await see(page, '7 words left');
-    await page.reload();
-    await see(page, '7 cards due today');
-    await tap(page, 'Let’s start');
-    await see(page, '7 words left');
+    await onTop(page, 'my word 3');
   });
 
-  await test.step('a reload on Use it opens Review, not an empty page', async () => {
-    await card(page).click();
-    await tap(page, 'Use it', true);
-    await see(page, 'Write one sentence with');
+  await test.step('a reload in the first round opens Review: the first round starts again, not an empty page', async () => {
     await page.reload();
-    await see(page, '7 cards due today');
+    // The words answered before the reload were saved: the round goes on with the third word.
+    await throughTutorial(page, 'my word 3');
   });
 
-  await test.step('the first round is finished with the keys; the one-time screens', async () => {
-    await tap(page, 'Let’s start');
-    await see(page, '7 words left');
-    for (let left = 6; left >= 0; left--) {
-      await page.keyboard.press('ArrowRight');
-      if (left > 0) await see(page, `${left} ${left === 1 ? 'word' : 'words'} left`);
-    }
-    await see(page, 'Hard words go to your lock screen');
-    await tap(page, 'Continue', true);
-    await see(page, 'remind you before your trial ends');
-    await tap(page, 'Continue', true);
-    await see(page, 'Keep your words growing');
-    await shown(page.getByRole('button', { name: 'Close' })).click();
+  await test.step('the first round is finished; a reload on the commitment screen keeps it', async () => {
+    await playRound(page, 'Got it');
+    await see(page, 'Day 1 done!');
+    await shown(page.getByTestId('round-card')).click();
+    await see(page, 'Keep it going?');
+    await page.reload();
+    await see(page, 'Keep it going?', 40_000);
+    await press(page, 'Commit to 10 days');
+    // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
+    await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 
   await test.step('the chat box grows with its text up to six lines and gets short again', async () => {
+    await shown(page.getByRole('tab', { name: 'Kai' })).click();
     await expect(box(page)).toBeVisible({ timeout: 40_000 });
     const one = (await box(page).boundingBox())!.height;
     await box(page).click();
@@ -80,39 +77,50 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
   });
 
   await test.step('the card keys do nothing while another tab is open over the round', async () => {
-    await say(page, 'How do I say umbrella?');
-    await see(page, 'Add to Random Words 1', 40_000);
-    await tap(page, 'Add to Random Words 1');
-    await see(page, 'Added');
     await shown(page.getByRole('tab', { name: 'Review' })).click();
-    await see(page, '1 card due today');
-    await tap(page, 'Let’s start');
-    await see(page, '1 word left');
-    await shown(page.getByRole('tab', { name: 'Progress' })).click();
-    await see(page, 'words in your word bank');
+    await skipTo(page, 'my word 11');
+    await shown(page.getByRole('tab', { name: 'Decks' })).click();
+    await see(page, 'YOUR PLAN');
     await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Space');
     await page.waitForTimeout(1500);
     await shown(page.getByRole('tab', { name: 'Review' })).click();
-    await see(page, '1 word left');
+    await onTop(page, 'my word 11');
     await see(page, 'TAP TO FLIP');
+  });
+
+  await test.step('a reload keeps the open round', async () => {
+    await page.keyboard.press('ArrowRight');
+    await skipTo(page, 'my word 12');
+    await page.reload();
+    await expect(shown(page.getByRole('tab', { name: 'Review' }))).toBeVisible({ timeout: 40_000 });
+    await onTop(page, 'my word 12', 40_000);
   });
 
   await test.step('no connection: each tab says so, and Try again works when it is back', async () => {
     await page.route('**/v1/**', (route) => route.abort());
-    await shown(page.getByRole('tab', { name: 'Progress' })).click();
-    await see(page, 'Could not load your progress');
-    // Opened fresh on Review, so only this tab's screen is in the page.
+    // Opened fresh on each tab, so only that tab's screen is in the page.
+    await page.goto('/decks');
+    await see(page, 'Could not load your plan.', 40_000);
     await page.goto('/review');
-    await see(page, 'Could not load your cards');
+    await see(page, 'Could not load your cards.', 40_000);
     await page.unroute('**/v1/**');
     await text(page, 'Try again', true).click();
-    await see(page, '1 card due today');
+    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 
   await test.step('a deck that does not exist says so', async () => {
     await page.goto('/deck/not-a-real-id');
-    await see(page, 'Could not load the deck');
+    await see(page, 'Could not load the deck.');
+  });
+
+  await test.step('Kai\'s chat still works after all that', async () => {
+    await page.goto('/kai');
+    await expect(box(page)).toBeVisible({ timeout: 40_000 });
+    await page.waitForTimeout(3000);
+    await say(page, 'Hello again');
+    await see(page, 'Hello again', 40_000);
   });
 
   // The server's 404 for the made-up deck is expected; a script error is not.

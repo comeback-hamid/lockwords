@@ -21,7 +21,7 @@ import { TextLanguage, translatorFor } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { isStarter } from '@/onboarding/flow';
 import { chatBody, chatTextLanguage, nextBuiltIn, optionLabel, planInOneLanguage, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
-import { isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
+import { askNameVars, isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
 import { startFirstRound } from '@/review/first-round';
@@ -93,7 +93,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const textLanguage = chatTextLanguage(translation.on, speaks, learning);
   const t = translatorFor(textLanguage);
   // Kai types every bubble (dots first, one after another); options wait for the last one.
-  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => (resumed ? [] : kai(script.line('hi'), script.line('askName', { language: learning?.name ?? '' }))));
+  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => (resumed ? [] : kai(script.line('hi'), script.line('askName', ...askNameVars(learning, speaks, loaded !== null)))));
   const [options, setOptions] = useState<Option[]>([]);
   const [waiting, setWaiting] = useState(false); // waiting for the server
   const [composerText, setComposerText] = useState(false);

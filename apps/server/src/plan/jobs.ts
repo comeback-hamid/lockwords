@@ -53,6 +53,9 @@ const PICTURES = 'deck-pictures-again';
 const OWN_PICTURES = 'deck-own-pictures';
 // Each worker takes one job at a time. A plan takes about a minute and a deck about as long, so a few learners can be served at once.
 const WORKERS = 4;
+// Making a plan is nearly all waiting for the models, so more plans run at once (2026-12-08: the 5th of 5 learners
+// waited 75 s in the queue before its plan started).
+const PLAN_WORKERS = 10;
 
 // The real queue (pg-boss, in our Postgres).
 export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promise<PlanJobs> {
@@ -85,10 +88,12 @@ export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promi
   await boss.work<{ deckId: string }>(PICTURES, { pollingIntervalSeconds: 2 }, async ([job]) => {
     if (job) await retryDeckPictures(deps, job.data.deckId, 'auto').catch(() => false);
   });
-  for (let i = 0; i < WORKERS; i++) {
+  for (let i = 0; i < PLAN_WORKERS; i++) {
     await boss.work<{ userId: string }>(MAKE, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
       if (job && (await makePlan(deps, job.data.userId))) await keepPrepared(job.data.userId);
     });
+  }
+  for (let i = 0; i < WORKERS; i++) {
     await boss.work<{ userId: string; deckId: string }>(PREPARE, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
       // A failed try puts the deck back to skeleton (prepareDeck); the next look at the plan starts it again.
       // If the server stops mid-job, pg-boss runs the job again when it is back.

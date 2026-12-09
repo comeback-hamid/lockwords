@@ -16,6 +16,11 @@ export const CONTENT_RULES = `What good content is:
 - A bit easy is better than a bit hard: when two items fit, take the easier one (more common, shorter, more concrete).
 - Beginners (A0–A2) learn mostly short, very common words and survival phrases. No idioms. No long compounds:
   for a Spanish A1 learner "la cesta de la compra" is a bad item; "la compra", "hacer la compra" and "¿Cuánto cuesta?" are good.
+- A0–B1: every item is an everyday word or phrase that most native speakers say every week, and that a learner of this
+  level meets in a simple talk, sign or message. Not the words of an expert, an ad or a form. A topic never makes a hard
+  word right: for an A2 learner looking for a flat, "die Wohnung", "die Miete", "das Zimmer", "die Küche", "der Balkon"
+  and "Wie hoch ist die Miete?" are good; "das Dachgeschoss", "die Wohnfläche", "die Einbauküche" and "die Suche
+  eingrenzen" are too hard (Hamid, 2026-12-08: content a bit easier in general).
 - Advanced learners (C1–C2) learn mostly collocations, useful phrases and advanced words that are common in speaking
   and reading: "weigh up the options", "on the face of it", "a foregone conclusion", "to play devil's advocate".
   Bad C2 items are rare show-off words like "perspicacious" or "sesquipedalian", and basic words the learner already knows.

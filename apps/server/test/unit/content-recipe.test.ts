@@ -162,3 +162,9 @@ test('the word test: gpt-6.2-astra writes it with an OpenAI key, Claude Fable is
   expect(await claudeWordPackMaker('k', fetchFn, 'o').make('Swahili')).toEqual({ A: answer.A, B: answer.B, C: answer.C });
   expect(seen).toEqual([WRITER_MODEL]);
 });
+
+test('A0–B1 items are everyday words: a topic never makes a hard word right (Hamid, 2026-12-08)', () => {
+  expect(CONTENT_RULES).toMatch(/A0–B1/);
+  expect(CONTENT_RULES).toContain('das Dachgeschoss');
+  expect(CONTENT_RULES).toContain('die Miete');
+});

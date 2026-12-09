@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import { checkSkeleton } from '../../src/plan/check.js';
-import { checkLevel, rankOf, tooCommon, type LevelJudge } from '../../src/plan/level.js';
+import { checkLevel, claudeLevelJudge, judgePrompt, rankOf, tooCommon, type LevelJudge } from '../../src/plan/level.js';
 import { levelCode, templateIds, type SkeletonDeck } from '../../src/plan/template.js';
 
 // Round 3 part A: the words fit the learner's level (docs/v2/round-3.md).
@@ -109,4 +109,40 @@ test('a tailored first deck is judged whole before the frequency step: common sp
   const decks = checkSkeleton([first], 'c1', { strictFirst: true, english: true });
   expect(decks[0]!.items[0]!.text).toBe('scrupulous');
   expect(decks[0]!.spares!.map((s) => s.text)).toEqual(['tenacious']);
+});
+
+// Hamid, 2026-12-08: content a bit easier in general. The overnight check found a German A2 flat deck with
+// "das Dachgeschoss" and "die Wohnfläche": the judge only looked for words that were too easy.
+test('A2 and B1: the judge also lists items that are too hard; B2 and up are asked only about too easy', () => {
+  const ask = (from: 'a2' | 'b1' | 'b2') => judgePrompt({ language: 'German', from, knownWords: null, deck: deck('Eine Wohnung finden', ['die Wohnung', 'das Dachgeschoss']) });
+  expect(ask('a2')).toMatch(/too hard/);
+  expect(ask('b1')).toMatch(/too hard/);
+  expect(ask('b2')).not.toMatch(/too hard/);
+});
+
+test('a too-hard item takes the judge\'s easier item first, then a spare; it never stays', async () => {
+  const judge: LevelJudge = {
+    judge: async () => [
+      { text: 'das Dachgeschoss', replacement: { text: 'der Balkon', kind: 'word' }, way: 'hard' },
+      { text: 'die Wohnfläche', replacement: null, way: 'hard' },
+    ],
+  };
+  const { decks, report } = await checkLevel([deck('Eine Wohnung finden', ['die Wohnung', 'das Dachgeschoss', 'die Wohnfläche'], ['das Zimmer'])], { language: 'de', from: 'a2', judge });
+  expect(decks[0]!.items.map((i) => i.text)).toEqual(['die Wohnung', 'der Balkon', 'das Zimmer']);
+  expect(report.swapped).toEqual([
+    { deck: 'Eine Wohnung finden', from: 'das Dachgeschoss', to: 'der Balkon' },
+    { deck: 'Eine Wohnung finden', from: 'die Wohnfläche', to: 'das Zimmer' },
+  ]);
+});
+
+test('the real judge reads both lists; an answer with only tooEasy still works', async () => {
+  const answer = (json: string) => (async () => new Response(JSON.stringify({ content: [{ type: 'text', text: json }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }))) as unknown as typeof fetch;
+  const input = { language: 'German', from: 'a2' as const, knownWords: null, deck: deck('D', ['das Dachgeschoss', 'gut']) };
+  const both = await claudeLevelJudge('k', answer('{"tooEasy": [{"text": "gut", "replacement": {"text": "prima", "kind": "word"}}], "tooHard": [{"text": "das Dachgeschoss", "replacement": {"text": "der Balkon", "kind": "word"}}]}')).judge(input);
+  expect(both).toEqual([
+    { text: 'gut', replacement: { text: 'prima', kind: 'word' }, way: 'easy' },
+    { text: 'das Dachgeschoss', replacement: { text: 'der Balkon', kind: 'word' }, way: 'hard' },
+  ]);
+  const old = await claudeLevelJudge('k', answer('{"tooEasy": []}')).judge(input);
+  expect(old).toEqual([]);
 });

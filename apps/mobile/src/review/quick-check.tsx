@@ -10,10 +10,11 @@ import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
 import { Stamp, type CardRole } from '@/review/flashcard';
-import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
+import { SentenceBody, SpellBody, type SentenceState } from '@/review/practice-cards';
+import { loadVoice, warmUpSpeech } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
 import { useSwipe } from '@/review/use-swipe';
-import { card as cardTokens, colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { colors, layout, lift, radius, space, type } from '@/theme/theme';
 
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
@@ -37,12 +38,16 @@ type Props = {
   // (or the gap's answer) is said by the phone's voice.
   card?: Pick<ReviewCard, 'word' | 'voiceUrl'>;
   role: CardRole;
-  // The option the learner tapped, or null while there is no answer.
+  // The option the learner tapped, or null while there is no answer. Spell it and Make a sentence (V3 batch 3) have no
+  // options: their answer is the check's `answer` when right, another number when wrong.
   picked: number | null;
+  // Make a sentence: the sentence sent and Kai's verdict (the round screen asks the server).
+  sentence?: SentenceState;
   // Set when the check leaves by a tap, not by a swipe: it flies off by itself.
   sentOff?: Direction | null;
   lead: SharedValue<number>;
-  onPick(choice: number): void;
+  onPick(choice: number, text?: string): void;
+  onSentence?(text: string): void;
   onSkip(): void; // any swipe before an answer
   onGoOn(): void; // a tap or a swipe after an answer
 };
@@ -53,10 +58,13 @@ type Props = {
 // Round 5, part C (Figma PR5, PR5b): a play button says the word, as on the word card (the server's sound, the phone's
 // voice as a fallback). Pick the meaning: next to the word, from the start. Fill the gap: the word is the answer, so the
 // button shows only after the answer, in the right option's row. The confetti of a right answer is the round screen's.
-export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, picked, sentOff = null, lead, onPick, onSkip, onGoOn }: Props) {
+// V3 batch 3 (docs/product.md 7.0 "Practice"): no speaker on the card or in the options (the top bar has the word's
+// sound). Two more types without options: Spell it (PR6, A0–A2) and Make a sentence (PR7, B1 and up).
+export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, picked, sentence: written = null, sentOff = null, lead, onPick, onSentence, onSkip, onGoOn }: Props) {
   const t = useT();
   const top = role === 'top';
   const answered = picked !== null;
+  const typed = check.type === 'spell' || check.type === 'sentence';
   const wrong = answered && picked !== check.answer;
   const { pan, cardStyle, labelStyles, flyFromButton } = useSwipe({ enabled: top, lead, onSwipe: () => (answered ? onGoOn() : onSkip()) });
   useEffect(() => {
@@ -68,12 +76,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   useEffect(() => {
     if (top) warmUpSpeech();
   }, [top]);
-  const say = () => sayWord(card?.word ?? check.word ?? check.options[check.answer] ?? '', voiceUrl);
-  const speaker = (size: number) => (
-    <Pressable testID="check-say" accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} hitSlop={space[8]} style={({ pressed }) => [styles.speaker, { width: size, height: size }, pressed && styles.speakerPressed]}>
-      <Icon name="speaker" color={colors.text2} />
-    </Pressable>
-  );
 
   // Once there is an answer, the blank shows the right words.
   const right = check.options[check.answer] ?? '';
@@ -91,14 +93,24 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]} pointerEvents={top ? 'auto' : 'none'} {...(top ? null : UNREAD)}>
         <View style={styles.inner}>
-          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} disabled={!answered} onPress={onGoOn} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
+          {/* No `disabled` before an answer: in a browser it would mark every option inside as disabled. A tap does nothing then. */}
+          <Pressable testID={top ? 'quick-check' : undefined} accessible={false} onPress={answered ? onGoOn : undefined} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
+            {typed ? (
+              <View style={styles.typed}>
+                <View style={styles.typedTag}>
+                  <Tag type={check.type} />
+                </View>
+                {check.type === 'spell' ? (
+                  <SpellBody word={check.prompt} voiceUrl={voiceUrl} top={top} done={answered} onDone={(text, right) => onPick(right ? check.answer : check.answer + 1, text)} />
+                ) : (
+                  <SentenceBody word={check.prompt} sentence={written} onSend={(text) => onSentence?.(text)} />
+                )}
+              </View>
+            ) : (
             <ScrollView scrollEnabled={!!cardHeight && contentHeight > cardHeight + 1} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} onContentSizeChange={(_, h) => setContentHeight(h)}>
             <View style={[styles.head, cardHeight ? { minHeight: headMin } : styles.headShare, wrong && styles.headWrong]}>
               <View style={styles.tags} onLayout={(e) => setTagsHeight(e.nativeEvent.layout.height)}>
-                <View style={styles.tag}>
-                  <Text style={[type.labelTag, styles.white]}>{t('review.check.tag')}</Text>
-                </View>
-                <Text style={[type.labelTag, styles.green]}>{t(check.type === 'gap' ? 'review.check.gap' : 'review.check.meaning')}</Text>
+                <Tag type={check.type} />
               </View>
               <View style={styles.question}>
               {check.type === 'meaning' && check.word ? (
@@ -107,7 +119,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                     <View style={styles.wordText}>
                       <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, directionStyle(check.word)]} />
                     </View>
-                    {speaker(cardTokens.speakerFront)}
                   </View>
                   {/* Figma PR2: "What does it mean?" under the word. The server sends the word itself as the prompt of
                       this check (never show the word twice): then the app asks in its own words. */}
@@ -138,7 +149,6 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                     style={({ pressed }) => [styles.option, pressed && styles.optionPressed, isRight && styles.optionRight, isWrong && styles.optionWrong]}
                   >
                     <FitText testID={`check-option-text-${i}`} text={option} steps={OPTION} maxLines={2} style={[styles.optionText, directionStyle(option), answered && styles.muted, isRight && styles.green, isWrong && styles.red]} />
-                    {isRight && check.type === 'gap' ? speaker(cardTokens.speakerBack) : null}
                     {isRight ? (
                       <View testID={`check-right-${i}`}>
                         <Icon name="check" color={colors.greenText} />
@@ -153,6 +163,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
               })}
             </View>
             </ScrollView>
+            )}
           </Pressable>
           {/* One stamp for every direction. Not on a check that has its answer: a swipe then only goes on. */}
           {role === 'under' || answered ? null : (
@@ -166,6 +177,22 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   );
 });
 
+// One butter pill (Figma V3 PR2b, PR6, PR7): "✧ QUICK CHECK · PICK THE MEANING", "✧ PRACTICE · HEAR IT, SPELL IT".
+const TAGS = { meaning: ['review.check.tag', 'review.check.meaning'], gap: ['review.check.tag', 'review.check.gap'], spell: ['review.check.practice', 'review.check.spell'], sentence: ['review.check.practice', 'review.check.sentence'] } as const;
+const DOT = ' · ';
+function Tag({ type: kind }: { type: QuickCheck['type'] }) {
+  const t = useT();
+  const [first, second] = TAGS[kind];
+  return (
+    <View style={styles.tag}>
+      <Icon name="sparkle" color={colors.text} />
+      <Text style={[type.labelTag, styles.ink]}>{t(first)}</Text>
+      <Text style={[type.labelTag, styles.ink]}>{DOT}</Text>
+      <Text style={[type.labelTag, styles.ink]}>{t(second)}</Text>
+    </View>
+  );
+}
+
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 const styles = StyleSheet.create({
@@ -178,7 +205,9 @@ const styles = StyleSheet.create({
   headShare: { height: HEAD_SHARE },
   headWrong: { backgroundColor: colors.chip },
   tags: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  tag: { height: space[24], justifyContent: 'center', paddingHorizontal: space[8] + 2, borderRadius: radius.pill, backgroundColor: colors.button },
+  tag: { height: space[24] + 4, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space[4], paddingHorizontal: space[12], borderRadius: radius.pill, backgroundColor: colors.tooEasyTint },
+  typed: { flex: 1 },
+  typedTag: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP },
   question: { flex: 1, justifyContent: 'flex-end', gap: HEAD_GAP },
   questionLine: { textAlign: 'left' }, // under the word, on the word's side
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[12] },

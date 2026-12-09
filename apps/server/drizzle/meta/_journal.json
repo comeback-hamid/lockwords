@@ -232,6 +232,13 @@
       "when": 1796684659780,
       "tag": "0032_kai_chat_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796754307470,
+      "tag": "0033_practice_v3",
+      "breakpoints": true
     }
   ]
 }
