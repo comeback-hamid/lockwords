@@ -43,6 +43,7 @@ export type DayRound = {
   // Round 3 (docs/v2/round-3.md C and G):
   seen: RoundCard[]; // words the learner has seen that are not due today, to fill a short round: Hard first, then the lowest stage, then the longest unseen
   waiting: RoundCard[]; // the words of the practice checks that wait in the open round (`later` in `practiced`) and of the kept next round's checks
+  early?: RoundCard[]; // item 107 follow-up: the planted words that are not due today, the nearest day first (an extra round reviews them early)
   filled: boolean; // today's own round was filled up already (it is filled once, when it starts)
   // Round 4 (docs/v2/round-4.md A1):
   newToday?: number; // new words started today (a Too easy word does not count)
@@ -75,7 +76,8 @@ export type ReviewStore = {
   markChecked(userId: string, day: string, cardId: string, at?: Date, check?: { id: string; type: Check['type'] }): Promise<void>;
   // "Continue": keeps the next round and makes room for its new words. prevN: the round it follows (1 = today's own
   // round). false = another call made that round first; read the day again.
-  startNext(userId: string, day: string, prevN: number, next: NextRound, extraNew: number): Promise<boolean>;
+  // clear (item 107 follow-up): words whose "shown again today" mark is taken off, so they can be shown again in this round.
+  startNext(userId: string, day: string, prevN: number, next: NextRound, extraNew: number, clear?: string[]): Promise<boolean>;
   practiceState(userId: string, day: string): Promise<{ next: NextRound | null; practiced: Practiced }>;
   // A practice answer or skip. `event`: a wrong answer moves the word like a Hard swipe. false = this check was
   // already done today: nothing is saved.
@@ -153,6 +155,7 @@ const PRACTICE_KINDS = ['got_it', 'easy', 'hard', ...CHECK_KINDS]; // a word tha
 const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
 const GOT_IT = ['got_it', 'easy'];
 const SEEN_MAX = 30; // seen words read to fill a short round (it needs at most 10)
+const EARLY_MAX = 40; // words read for the early reviews of an extra round (it takes at most 10; today's words are passed over)
 const ALL = 100_000;
 // practiced[cardId][type] = value. keep: a value that is there stays.
 const setPracticed = (cardId: string, type: string, value: string, keep = false) => {
@@ -295,6 +298,17 @@ export function createReviewStore(db: Db): ReviewStore {
             .orderBy(desc(cards.hard), asc(cards.stage), sql`${cards.lastReviewedAt} asc nulls first`, asc(cards.id))
             .limit(SEEN_MAX)
         : [];
+    // Item 107 follow-up: the same words by their day, the nearest first, for the early reviews of an extra round.
+    const earlyRows =
+      today && !deckId
+        ? await db
+            .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
+            .from(cards)
+            .innerJoin(decks, eq(cards.deckId, decks.id))
+            .where(and(live, plantedSql, sql`${cards.dueAt} >= ${today.end}`))
+            .orderBy(asc(cards.dueAt), asc(cards.position), asc(cards.id))
+            .limit(EARLY_MAX)
+        : [];
     // (The words of a kept next round's practice checks too: a word seen before that fills it is not in `reviewed`.)
     const waitIds = [...new Set([...waitingOf(kept_.practiced).map(([id]) => id), ...(kept_.next?.items ?? []).filter((i) => i.checkId || i.again).map((i) => i.cardId)])];
     const waitRows = waitIds.length
@@ -331,6 +345,7 @@ export function createReviewStore(db: Db): ReviewStore {
       room,
       seen,
       waiting: waitingCards,
+      early: earlyRows.map(toCard),
       filled: kept_.filled,
       gapFrom: kept_.gapFrom,
       newToday: startedToday(events),
@@ -510,7 +525,7 @@ export function createReviewStore(db: Db): ReviewStore {
           set: { checked: sql`(${reviewDays.checked} - ${cardId}::text) || ${one}`, lastCheckCardId: cardId, lastCheckAt: at, lastCheckId: check?.id ?? null, ...(check ? { practiced: setPracticed(cardId, check.type, 'first', true) } : {}) },
         });
     },
-    async startNext(userId, day, prevN, next, extraNew) {
+    async startNext(userId, day, prevN, next, extraNew, clear = []) {
       return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
         const [row] = await tx.select({ next: reviewDays.next }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
@@ -519,6 +534,7 @@ export function createReviewStore(db: Db): ReviewStore {
           .insert(reviewDays)
           .values({ userId, reviewDay: day, extraNew, next })
           .onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: { next, extraNew: sql`${reviewDays.extraNew} + ${extraNew}` } });
+        for (const cardId of clear) await tx.update(reviewDays).set({ practiced: dropPracticed(cardId, 'card') }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         return true;
       });
     },

@@ -121,7 +121,7 @@ export type CardsStore = {
   reviewedBefore?(userId: string, day: string): Promise<boolean>;
   // Brings back a card marked "I know it". 'not_known' = the card is not known; 'not_found' = no such card for this user.
   restore?(userId: string, id: string, now: Date): Promise<{ id: string; stage: number; planted?: boolean } | 'not_known' | 'not_found'>;
-  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[] }>;
+  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[]; early?: string[] }>; // early: the words of today's early reviews that were remembered (no history row)
   get(userId: string, id: string): Promise<(ReviewCard & CardState) | null>; // null also for another user's card
   save(id: string, patch: CardState): Promise<void>;
   hardWords(userId: string): Promise<{ word: string; translation: string }[]>;

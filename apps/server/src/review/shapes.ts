@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { backItems, comeBackRound, comingBack, continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt, isPlanted } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -114,6 +114,9 @@ export function canContinue(d: DayRound, items: Items): boolean {
   for (const i of items) if (i.kind === 'check') practiced[i.card.id] = { ...practiced[i.card.id], [i.check.type]: i.practice ? 'right' : 'first' };
   // Round 5 (part D): a word of this round that is swiped comes back in the next one.
   if (items.some((i) => i.kind === 'card' && !i.practice)) return true;
+  // Item 107 follow-up: an extra round always has words while a new word is ready or one planted word waits for its day
+  // (a word of `items` waits too, once it is done).
+  if (items.length > 0 || d.pool.length > 0 || (d.early?.length ?? 0) > 0) return true;
   const inRound = new Set(items.filter((i) => i.kind === 'card').map((i) => i.card.id));
   // Round 4: after the daily cap no new word comes, and a practice round may be all words seen before.
   const capped = capLeftAfter(d, items) <= 0;
@@ -164,10 +167,19 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
       // Build 12 (102): practice is mixed with the word cards, and the types take turns (round.ts `mixed`).
       items = mixed(comeBackRound(back.first, fresh, back.extra, fill));
+      // Item 107 follow-up (docs/product.md 7.5 "Extra rounds"): never an empty round. New words of the next decks (past
+      // the day's cap: the learner asked for more) and early reviews of words whose day has not come, in turns.
+      let clear: string[] = [];
+      if (items.length === 0) {
+        const more = sparesFirst(d.pool, new Set(d.spareIds), EXTRA_ITEMS);
+        const early = earlyOf(d.early ?? [], new Set(d.reviewed.map((card) => card.id)), d.practiced, more.length > 0);
+        items = extraRound(early.words, more);
+        if (early.again) clear = items.filter((i) => i.practice).map((i) => i.card.id);
+      }
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
-        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room)))) continue;
+        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room), clear))) continue;
       }
     }
     const out = itemsOut(c, items);

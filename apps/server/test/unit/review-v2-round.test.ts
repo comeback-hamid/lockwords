@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+// Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
 import { checkType, firstRound, pickNew, withChecks, type Check } from '../../src/review/round.js';
 import { applySwipe, canSwipe, direction } from '../../src/review/srs.js';
 import { todayNumbers } from '../../src/review/summary.js';
@@ -7,7 +8,7 @@ import { todayNumbers } from '../../src/review/summary.js';
 // V2 review rules (docs/product.md 7.2 "V2 changes", 7.5): the pure parts.
 const now = new Date('2026-12-02T10:00:00Z');
 const dayEnd = new Date('2026-12-03T04:00:00Z');
-const card = (id: string, over: Partial<{ stage: number; lastKind: string | null }> = {}) => ({ id, stage: 2, lastKind: 'got_it' as string | null, ...over });
+const card = (id: string, over: Partial<{ stage: number; lastKind: string | null }> = {}) => ({ id, stage: 1, lastKind: 'got_it' as string | null, ...over });
 const check = (cardId: string, type: 'gap' | 'meaning'): Check => ({ id: `${cardId}-${type}`, cardId, type, prompt: 'p', options: ['a', 'b'], answer: 0, optionsIn: 'native' });
 const both = (ids: string[]) => new Map(ids.map((id) => [id, [check(id, 'gap'), check(id, 'meaning')]]));
 const shape = (items: { kind: string; card: { id: string }; check?: Check }[]) => items.map((i) => (i.kind === 'check' ? `?${i.card.id}:${i.check!.type}` : i.card.id));
@@ -44,14 +45,14 @@ test("today's new words: in deck order up to the room; the next deck goes on; a 
   expect(pickNew([deck('a', 2), deck('own', 5, { ready: false, plan: false }), deck('c', 5)], 10)).toEqual({ cards: ['a1', 'a2', 'c1', 'c2', 'c3', 'c4', 'c5'], more: false });
 });
 
-test('the check type follows the stage: pick the meaning at stage 1 and 2, fill the gap from stage 3', () => {
-  expect([1, 2, 3, 4, 5].map(checkType)).toEqual(['meaning', 'meaning', 'gap', 'gap', 'gap']);
+test('the check type follows the stage: pick the meaning for a seed and at stage 1, fill the gap from stage 2', () => {
+  expect([0, 1, 2, 3, 4].map(checkType)).toEqual(['meaning', 'meaning', 'gap', 'gap', 'gap']);
 });
 
 // "1 in every 5 items" became 1 in every 3 (docs/v2/round-2.md 6): test/unit/review-continue.test.ts.
 test('quick checks: a word checked or skipped today is a card; a word with one check type gets that one; none = a card', () => {
   const ids = 'abcdef'.split('');
-  const checks = new Map([['e', [check('e', 'gap')]]]); // stage 2 would get "meaning", but e only has a gap check
+  const checks = new Map([['e', [check('e', 'gap')]]]); // stage 1 would get "meaning", but e only has a gap check
   expect(shape(withChecks(ids.map((id) => card(id)), checks, new Set()))).toEqual(['a', 'b', 'c', 'd', '?e:gap', 'f']);
   expect(shape(withChecks(ids.map((id) => card(id)), both(ids), new Set(['c'])))).toEqual(['a', 'b', 'c', '?d:meaning', 'e', 'f']); // 1 in every 3 since round 2
   expect(shape(withChecks(ids.map((id) => card(id)), new Map(), new Set()))).toEqual(ids);

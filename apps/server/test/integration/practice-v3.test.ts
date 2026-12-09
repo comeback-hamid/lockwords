@@ -76,8 +76,9 @@ async function learnerAt(level: string, cefr: string, stage: number) {
   return me;
 }
 
-test('A2: a word at stage 2 comes as Spell it for a V3 app, as pick the meaning for an older app; spelled right moves it up', async () => {
-  const me = await learnerAt('some_basics', 'A2', 2);
+// Item 107 follow-up (2026-12-09): Spell it starts at stage 1 for A2 (it was stage 2).
+test('A2: a word at stage 1 comes as Spell it for a V3 app, as pick the meaning for an older app; spelled right moves it up', async () => {
+  const me = await learnerAt('some_basics', 'A2', 1);
   const old = checksOf(await json<Round>(me('/v1/review')));
   expect(old.length).toBeGreaterThan(0);
   expect(old.every((c) => c.type === 'meaning')).toBe(true);
@@ -88,11 +89,11 @@ test('A2: a word at stage 2 comes as Spell it for a V3 app, as pick the meaning 
   expect(spell.options).toEqual([]);
   expect(spell.prompt).toMatch(/^word 1-/); // the word: the app plays it and never shows it
   expect((await me(`/v1/checks/${spell.id}/answer`, 'POST', { choice: 0 })).status).toBe(400); // no text
-  expect(await json(me(`/v1/checks/${spell.id}/answer`, 'POST', { choice: 0, text: spell.prompt.toUpperCase() }))).toEqual({ correct: true, stage: 3 });
+  expect(await json(me(`/v1/checks/${spell.id}/answer`, 'POST', { choice: 0, text: spell.prompt.toUpperCase() }))).toEqual({ correct: true, stage: 2 });
   // Once a V3 app was seen, the learner keeps the ladder.
   expect(checksOf(await json<Round>(me('/v1/review'))).every((c) => c.type === 'spell')).toBe(true);
   const other = checksOf(await json<Round>(me('/v1/review', 'GET', undefined, true)))[0];
-  if (other) expect(await json(me(`/v1/checks/${other.id}/answer`, 'POST', { choice: 0, text: 'wrod' }))).toMatchObject({ correct: false, stage: 2 }); // wrong = Hard: the word keeps its stage (item 107)
+  if (other) expect(await json(me(`/v1/checks/${other.id}/answer`, 'POST', { choice: 0, text: 'wrod' }))).toMatchObject({ correct: false, stage: 1 }); // wrong = Hard: the word keeps its stage (item 107)
 });
 
 test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes back with the answer', async () => {

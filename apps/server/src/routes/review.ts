@@ -256,7 +256,7 @@ export function reviewRoutes(deps: Deps) {
       const store = need('cards');
       const { day } = reviewDay(clock(), c.req.header('X-Time-Zone'));
       const h = store.history ? await store.history(c.get('user').id, day) : { name: null, days: [], events: [] };
-      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), today: todayNumbers(h.events) }, 200);
+      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), today: todayNumbers(h.events, h.early) }, 200);
     })
     .openapi(getRules, (c) => {
       const now = clock();

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+// Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
 import { fixtureUseItJudge } from '../../src/llm/fixture.js';
 import { ShortVerdictSchema } from '../../src/llm/use-it.js';
 import { backItems, crowded, fillOf, mixed, practiceCheck, practiceLadder, type Check, type CheckType, type Item } from '../../src/review/round.js';
@@ -64,22 +65,22 @@ test('the same type never comes twice in a row while another type waits', () => 
 
 test('a word takes another type of its level when the practice before it had its type', () => {
   const checks = all(['w']).get('w');
-  // A2, stage 2: Spell it first; after a Spell it, pick the meaning.
-  expect(practiceCheck({ id: 'w', stage: 2 }, checks, {}, practiceLadder('a2'))!.type).toBe('spell');
-  expect(practiceCheck({ id: 'w', stage: 2 }, checks, {}, practiceLadder('a2'), 'spell')!.type).toBe('meaning');
-  // Never a type whose stage has not come: A1 at stage 2 has only pick the meaning.
-  expect(practiceCheck({ id: 'w', stage: 2 }, checks, {}, practiceLadder('a1'), 'meaning')!.type).toBe('meaning');
+  // A2, stage 1: Spell it first; after a Spell it, pick the meaning.
+  expect(practiceCheck({ id: 'w', stage: 1 }, checks, {}, practiceLadder('a2'))!.type).toBe('spell');
+  expect(practiceCheck({ id: 'w', stage: 1 }, checks, {}, practiceLadder('a2'), 'spell')!.type).toBe('meaning');
+  // Never a type whose stage has not come: A1 at stage 1 has only pick the meaning.
+  expect(practiceCheck({ id: 'w', stage: 1 }, checks, {}, practiceLadder('a1'), 'meaning')!.type).toBe('meaning');
   // A type the word had today is not taken again.
-  expect(practiceCheck({ id: 'w', stage: 2 }, checks, { meaning: 'right' }, practiceLadder('a2'), 'spell')!.type).toBe('spell');
+  expect(practiceCheck({ id: 'w', stage: 1 }, checks, { meaning: 'right' }, practiceLadder('a2'), 'spell')!.type).toBe('spell');
   // A check that waits for the word stays the one it gets.
-  expect(practiceCheck({ id: 'w', stage: 2 }, checks, { spell: 'later' }, practiceLadder('a2'), 'spell')!.type).toBe('spell');
+  expect(practiceCheck({ id: 'w', stage: 1 }, checks, { spell: 'later' }, practiceLadder('a2'), 'spell')!.type).toBe('spell');
 });
 
 test('the practice of a round takes turns between the types', () => {
   const ids = ['a', 'b', 'c', 'd'];
-  const fill = fillOf(ids.map((id) => ({ id, stage: 2 })), all(ids), {}, new Set(), 4, practiceLadder('a2'));
+  const fill = fillOf(ids.map((id) => ({ id, stage: 1 })), all(ids), {}, new Set(), 4, practiceLadder('a2'));
   expect(fill.map((f) => f.check.type)).toEqual(['spell', 'meaning', 'spell', 'meaning']);
-  const back = backItems(ids.map((id) => ({ id, stage: 2, lastKind: 'got_it' })), all(ids), {}, practiceLadder('a2'));
+  const back = backItems(ids.map((id) => ({ id, stage: 1, lastKind: 'got_it' })), all(ids), {}, practiceLadder('a2'));
   expect(back.first.map((i) => (i.kind === 'check' ? i.check.type : 'card'))).toEqual(['spell', 'meaning', 'spell', 'meaning']);
 });
 
