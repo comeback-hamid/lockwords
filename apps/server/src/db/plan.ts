@@ -55,7 +55,10 @@ export type LearnerPlanStore = {
   // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
   // for too long). `claimPictures`: failed → making, true only for the one caller that moved it and only when the
   // wait after the last run is over. `picturesState`: how the last run ended.
+  // `wordsWithoutPicture`: single cards with no picture in ready plan decks whose own picture run ended well (a spare
+  // word, a swapped word), a few per look, in plan order.
   failedPictures(userId: string): Promise<string[]>;
+  wordsWithoutPicture(userId: string): Promise<{ deckId: string; cardId: string }[]>;
   claimPictures(deckId: string, by: PictureTrigger): Promise<boolean>;
   picturesState(deckId: string): Promise<{ status: string; tries: number } | null>;
   // A deck's own picture (src/plan/own-pictures.ts). `ownPicturesTodo`: the learner's decks that have none and may be
@@ -71,6 +74,8 @@ export type LearnerPlanStore = {
 type Db = ReturnType<typeof createDb>['db'];
 export const RETRY_AFTER_MS = 10 * 60_000;
 export const STALE_PREPARE_MS = 15 * 60_000;
+// Single cards with no picture that one look at the plan starts again (`wordsWithoutPicture`): each is one image call.
+export const HEAL_PER_LOOK = 10;
 
 export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Date()): LearnerPlanStore {
   const live = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt));
@@ -252,6 +257,18 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
         .from(decks)
         .where(and(live(userId), sql`${decks.kind} <> 'random'`, lt(decks.picturesTries, PICTURE_TRIES), or(eq(decks.picturesStatus, 'failed'), and(eq(decks.picturesStatus, 'making'), lt(decks.picturesTriedAt, stale)))));
       return rows.map((r) => r.id);
+    },
+    async wordsWithoutPicture(userId) {
+      // A card with its content (a skeleton card and a spare word still being made have no translation yet) that the
+      // learner can still meet (not "Too easy", not removed). A deck whose sheet failed or is being drawn is left to
+      // the deck's own retry above, and "Random Words" decks to their backfill (scripts/word-pictures-backfill.ts).
+      return db
+        .select({ deckId: cards.deckId, cardId: cards.id })
+        .from(cards)
+        .innerJoin(decks, eq(cards.deckId, decks.id))
+        .where(and(live(userId), eq(decks.planState, 'ready'), eq(decks.picturesStatus, 'ready'), isNull(cards.removedAt), isNull(cards.pictureId), eq(cards.known, false), sql`${cards.translation} <> ''`))
+        .orderBy(asc(decks.position), asc(cards.position))
+        .limit(HEAL_PER_LOOK);
     },
     async claimPictures(deckId, by) {
       const now = clock();

@@ -118,6 +118,8 @@ const gapJudge = env.ANTHROPIC_API_KEY ? watch('gap_level', JUDGE_MODEL, claudeG
 const checkMaker = gapJudge ? levelCheckedCheckMaker(writtenChecks, gapJudge) : writtenChecks;
 // Round 3: the judge of the level check (src/plan/level.ts). At most 12 s while a plan is made: then the frequency step alone.
 const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', JUDGE_MODEL, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
+// The picture of a single word (a word kept from the chat, a spare word, a swapped word). No image model = no job.
+const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const planJobs = await createQueuedPlanJobs(boss, {
   plan: learnerPlan,
   // Hamid, 2026-12-08: every plan is made live, English too (docs/v2/template-vs-live-2026-12-08.md). The stand-in
@@ -137,6 +139,7 @@ const planJobs = await createQueuedPlanJobs(boss, {
   deckPictures,
   deckSheetMaker: env.OPENAI_API_KEY ? sheetMaker : undefined,
   voices: voiceJobs, // a prepared deck's words get their sounds; the deck never waits for them
+  wordPictures, // a look at the plan also starts the picture of a single card left with none (src/plan/pictures.ts)
 });
 
 // V2, stream H: Kai changes the plan in a background job (one strong model call).
@@ -145,7 +148,6 @@ const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChan
 
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
 const cards = createCardsStore(db);
-const wordPictures = sheetMaker ? await createQueuedWordPictureJobs(boss, { pictures, sheetMaker }) : undefined;
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
 
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
