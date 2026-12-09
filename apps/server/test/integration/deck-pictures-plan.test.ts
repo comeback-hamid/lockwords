@@ -223,6 +223,9 @@ test('an own deck, a deck from a Kai plan change and a single-word deck get a pi
   expect(first.get(own)).toMatchObject({ kind: 'own', pictureUrl: fromLibrary('cafes') });
   expect(first.get(changed)).toMatchObject({ kind: 'plan', state: 'skeleton', pictureUrl: fromLibrary('airport') });
   expect(first.get(single)).toMatchObject({ kind: 'random', pictureUrl: fromLibrary('airport') }); // by its words
+  // The first read started its drawing in the background. Swap the drawer only after that drawing has asked the failing
+  // one: else it may ask the good one, and its sheet would be counted below (CI saw [2, 2] on 2026-12-08).
+  await until(() => sheets.length > 0);
 
   // Then their own pictures: one sheet for the two decks. A single-word deck shows its first word's picture, as before.
   drawer = good;
