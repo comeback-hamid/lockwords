@@ -559,6 +559,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               picked={s.picked}
               sentOff={s.sentOff}
               lead={lead}
+              pull={pull}
               sentence={sentence?.id === s.item.check.id ? sentence.state : null}
               onPick={(choice, text) => pick(s.item as CheckItem, choice, text)}
               onSentence={(text) => askSentence(s.item as CheckItem, text)}

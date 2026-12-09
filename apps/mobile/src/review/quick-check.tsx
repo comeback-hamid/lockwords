@@ -1,7 +1,7 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useSharedValue, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import type { Direction, ReviewCard } from '@/api/client';
 import { Text } from '@/components/app-text';
@@ -13,8 +13,9 @@ import { Picture, Stamp, type CardRole } from '@/review/flashcard';
 import { SentenceBody, SpellBody, type SentenceState } from '@/review/practice-cards';
 import { loadVoice, warmUpSpeech } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
+import { NO_PULL, type Pull } from '@/review/swipe-tint';
 import { useSwipe } from '@/review/use-swipe';
-import { colors, layout, lift, radius, sheetShadow, space, type } from '@/theme/theme';
+import { colors, green, layout, lift, radius, sheetShadow, space, terra, type } from '@/theme/theme';
 
 const UNREAD = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
@@ -32,6 +33,9 @@ const PROMPT: Steps = [type.callout, type.caption, type.caption];
 const OPTION: Steps = [type.bodyStrong, type.calloutMedium, type.captionStrong];
 const MANY = 99;
 const BLANK = /_{3,}/;
+// The side's tint when an answered check leaves by itself: it comes fast and goes while the card flies off.
+const GLOW_IN_MS = 120;
+const GLOW_OUT_MS = 260;
 
 type Props = {
   check: QuickCheck;
@@ -47,6 +51,8 @@ type Props = {
   // Set when the check leaves by a tap, not by a swipe: it flies off by itself.
   sentOff?: Direction | null;
   lead: SharedValue<number>;
+  // The round screen's tint (Figma R3, R4): an answered check lights the side it leaves to, as a word card does.
+  pull?: SharedValue<Pull>;
   onPick(choice: number, text?: string): void;
   onSentence?(text: string): void;
   onSkip(): void; // any swipe before an answer
@@ -61,16 +67,52 @@ type Props = {
 // button shows only after the answer, in the right option's row. The confetti of a right answer is the round screen's.
 // V3 batch 3 (docs/product.md 7.0 "Practice"): no speaker on the card or in the options (the top bar has the word's
 // sound). Two more types without options: Spell it (PR6, A0–A2) and Make a sentence (PR7, B1 and up).
-export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, picked, sentence: written = null, sentOff = null, lead, onPick, onSentence, onSkip, onGoOn }: Props) {
+// Build 18 (Hamid, 2026-12-09, item 113): an answered check leaves as a swiped word card does. A right answer (a good
+// sentence too) flies to the right with the GOT IT stamp and the green side; a wrong one flies to the left with HARD
+// and the terra side. By itself, by a tap, or by a swipe in any direction: the way is the answer's, never the
+// finger's. It is only the look: what is saved is the answer, as before. A skip stays a skip.
+export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, picked, sentence: written = null, sentOff = null, lead, pull, onPick, onSentence, onSkip, onGoOn }: Props) {
   const t = useT();
   const top = role === 'top';
   const answered = picked !== null;
   const typed = check.type === 'spell' || check.type === 'sentence';
   const wrong = answered && picked !== check.answer;
-  const { pan, cardStyle, labelStyles, flyFromButton } = useSwipe({ enabled: top, lead, onSwipe: () => (answered ? onGoOn() : onSkip()) });
+  const way: Direction | null = answered ? (wrong ? 'hard' : 'got_it') : null;
+  // The drag of this card (kept here: a drag before the answer is a skip and tints nothing) and the tint of a check
+  // that leaves by itself. Both go to the round's tint, on the side of the answer.
+  const drag = useSharedValue<Pull>(NO_PULL);
+  const glow = useSharedValue(0);
+  const side = useSharedValue(0); // 1 = right (Got it), -1 = left (Hard), 0 = no answer
+  useEffect(() => side.set(way === 'got_it' ? 1 : way === 'hard' ? -1 : 0), [way, side]);
+  useAnimatedReaction(
+    () => (side.get() ? Math.max(glow.get(), drag.get().gotIt, drag.get().hard) : 0),
+    (now, before) => {
+      if (!pull || now === (before ?? 0)) return;
+      pull.set({ gotIt: side.get() > 0 ? now : 0, hard: side.get() < 0 ? now : 0, tooEasy: 0 });
+    },
+  );
+  const bySwipe = useRef(false);
+  const left = useRef(false);
+  const { pan, cardStyle, labelStyles, flyFromButton } = useSwipe({
+    enabled: top,
+    lead,
+    pull: drag,
+    leaves: way,
+    onSwipe: () => {
+      bySwipe.current = true;
+      if (answered) onGoOn();
+      else onSkip();
+    },
+  });
   useEffect(() => {
-    if (role === 'leaving' && sentOff) flyFromButton(sentOff);
-  }, [role, sentOff, flyFromButton]);
+    const to = way ?? sentOff;
+    if (role !== 'leaving' || !to || left.current) return;
+    left.current = true;
+    flyFromButton(to); // nothing when the finger sent it off already
+    if (way && !bySwipe.current) glow.set(withSequence(withTiming(1, { duration: GLOW_IN_MS }), withTiming(0, { duration: GLOW_OUT_MS })));
+  }, [role, way, sentOff, flyFromButton, glow]);
+  // A card taken away in the middle of its glow (Undo) must not leave the side lit.
+  useEffect(() => () => void (left.current && !bySwipe.current && pull?.set(NO_PULL)), [pull]);
   // The word's sound file is loaded when the check is drawn, so the first tap has no delay (as on the word card).
   const voiceUrl = card?.voiceUrl;
   const spellPicture = check.type === 'spell' ? ((card as (typeof card & { imageUrl?: string | null }) | undefined)?.imageUrl ?? null) : null;
@@ -95,7 +137,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.card, cardStyle]} pointerEvents={top ? 'auto' : 'none'} {...(top ? null : UNREAD)}>
+      <Animated.View testID={role === 'leaving' ? 'check-leaving' : undefined} style={[styles.card, cardStyle]} pointerEvents={top ? 'auto' : 'none'} {...(top ? null : UNREAD)}>
         <View style={styles.inner}>
           {/* No `disabled` before an answer: in a browser it would mark every option inside as disabled. A tap does nothing then. */}
           <Pressable testID={top ? 'quick-check' : undefined} accessible={false} onPress={answered ? onGoOn : undefined} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
@@ -173,10 +215,17 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
             </ScrollView>
             )}
           </Pressable>
-          {/* One stamp for every direction. Not on a check that has its answer: a swipe then only goes on. */}
-          {role === 'under' || answered ? null : (
+          {/* One stamp for every direction. Before the answer: SKIP. After it: the answer's own stamp, as on a word
+              card (no note: the word card's notes are about the swipe, not about a practice). */}
+          {role === 'under' ? null : (
             <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-              <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} tilt="8deg" outline />
+              {way === 'got_it' ? (
+                <Stamp testID="stamp-got-it" style={labelStyles.any} title={t('review.stamp.gotIt')} note={null} color={green.forest} tilt="12deg" />
+              ) : way === 'hard' ? (
+                <Stamp testID="stamp-hard" style={labelStyles.any} title={t('review.stamp.hard')} note={null} color={terra.terracotta} tilt="-12deg" />
+              ) : (
+                <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} tilt="8deg" outline />
+              )}
             </View>
           )}
         </View>
