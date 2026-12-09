@@ -113,10 +113,11 @@ async function notDueYet(l: { sub: string }, numbers: number[]) {
   const names = numbers.map((n) => `'word 1-${n}'`).join(',');
   await db.execute(sql`update cards set due_at = ${new Date(START.getTime() + 5 * DAY)} where word in ${sql.raw(`(${names})`)} and deck_id in (select id from decks where user_id = ${l.sub})`);
 }
-// Words of the first deck that the learner met before (stage 2, due in 5 days), each seen an hour after the one before.
+// Words of the first deck that the learner met before (stage 1, due in 5 days), each seen an hour after the one before.
+// (Stage 1 since the item 107 follow-up: pick the meaning is the type of a seed and of stage 1 for this learner; it was stage 2.)
 async function seenBefore(l: { sub: string }, from: number, to: number) {
   const names = Array.from({ length: to - from + 1 }, (_, i) => `word 1-${from + i}`);
-  await db.execute(sql`update cards set stage = 2, due_at = ${new Date(START.getTime() + 5 * DAY)}, last_reviewed_at = ${new Date('2026-11-01T00:00:00Z')}::timestamptz + (position * interval '1 hour') where word in ${sql.raw(`(${names.map((n) => `'${n}'`).join(',')})`)} and deck_id in (select id from decks where user_id = ${l.sub})`);
+  await db.execute(sql`update cards set stage = 1, due_at = ${new Date(START.getTime() + 5 * DAY)}, last_reviewed_at = ${new Date('2026-11-01T00:00:00Z')}::timestamptz + (position * interval '1 hour') where word in ${sql.raw(`(${names.map((n) => `'${n}'`).join(',')})`)} and deck_id in (select id from decks where user_id = ${l.sub})`);
 }
 
 test('part G: a word swiped Got it gets one practice check later in the same round; not Hard, not Too easy, not in the very first round', async () => {

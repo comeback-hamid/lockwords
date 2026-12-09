@@ -31,8 +31,10 @@ const GOT_IT: EventKind[] = ['got_it', 'easy', 'use_it', 'check_right']; // a go
 const HARD: EventKind[] = ['hard', 'check_wrong']; // a wrong answer is the same as Hard
 const TOO_EASY: EventKind[] = ['too_easy', 'known'];
 
-// `events` are today's swipes and answers that were not undone, oldest first.
-export function todayNumbers(events: TodayEvent[]): TodayNumbers {
+// `events` are today's swipes and answers that were not undone, oldest first. `early` (item 107 follow-up): the words
+// of today's early reviews that were remembered (an extra round; no history row, the word was not due). Each counts
+// as watered, once, unless the word has a row today (then it is counted already).
+export function todayNumbers(events: TodayEvent[], early: string[] = []): TodayNumbers {
   const last = new Map<string, TodayEvent>(); // insertion order = the order the words were first seen
   for (const e of events) last.set(e.cardId, e);
   const finals = [...last.values()];
@@ -47,7 +49,7 @@ export function todayNumbers(events: TodayEvent[]): TodayNumbers {
   const first = new Map<string, TodayEvent>();
   for (const e of events) if (!first.has(e.cardId)) first.set(e.cardId, e);
   const planted = finals.filter((e) => first.get(e.cardId)!.fresh && !TOO_EASY.includes(e.kind)).length;
-  const watered = finals.filter((e) => !first.get(e.cardId)!.fresh).length;
+  const watered = finals.filter((e) => !first.get(e.cardId)!.fresh).length + new Set(early.filter((id) => !last.has(id))).size;
   const top = new Map<string, number>(); // the highest stage a word reached today
   for (const e of events) top.set(e.cardId, Math.max(top.get(e.cardId) ?? 0, e.stage));
   const grew = finals.filter((e) => first.get(e.cardId)!.from !== undefined && top.get(e.cardId)! > first.get(e.cardId)!.from!).length;

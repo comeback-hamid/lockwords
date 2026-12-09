@@ -199,7 +199,8 @@ test('round after round: each check type once a day per word, a skipped word is 
   expect((await l.swipe(beyond.id, 'got_it')).status).toBe(200);
 }, 60_000);
 
-test('no new word is ready: the round is practice only; no practice left either: Continue has nothing', async () => {
+// Item 107 follow-up (2026-12-09) replaced the end: it was "no practice left either: Continue has nothing".
+test('no new word is ready: the round is practice only; no practice left either: an extra round brings today\'s words again', async () => {
   const l = await learner(5);
   await firstRoundDone(l);
   // The next words are not there (stands for: the next deck is still being prepared).
@@ -211,10 +212,14 @@ test('no new word is ready: the round is practice only; no practice left either:
   for (const i of second.items) await (i.kind === 'check' ? l.answer(i.check!.id, i.check!.answer) : l.swipe(i.card.id, 'got_it'));
   const third = await next(l);
   expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'p?word 1-5:gap']);
-  expect(third.canContinue).toBe(false); // after these three every word had both checks today
+  expect(third.canContinue).toBe(true); // after these three every word had both checks today, but an extra round always has words
   for (const i of third.items) await l.answer(i.check!.id, i.check!.answer);
-  expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: false });
-  expect(await next(l)).toMatchObject({ items: [], canContinue: false, canLearnMore: false, cards: [] });
+  expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
+  // No practice type left, no new word, and every planted word was met today: today's words come again as word cards
+  // (early reviews). It was an empty round.
+  const extra = await next(l);
+  expect(shape(extra).sort()).toEqual(['p:word 1-1', 'p:word 1-2', 'p:word 1-3', 'p:word 1-4', 'p:word 1-5']);
+  expect(extra).toMatchObject({ canContinue: true, canLearnMore: false });
   // A new day: the words are due again, and practice starts fresh.
   now = new Date(START.getTime() + 3 * DAY);
   const day4 = await l.round();

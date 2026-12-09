@@ -6,7 +6,7 @@ import { isPlanted } from '../review/srs.js';
 import type { TodayEvent } from '../review/summary.js';
 import type { createDb } from './client.js';
 import { picturePath } from './pictures.js';
-import { cardExamples, cards, decks, profiles, reviewEvents } from './schema.js';
+import { cardExamples, cards, decks, profiles, reviewDays, reviewEvents } from './schema.js';
 
 // The hard words list is the whole list, so it matches the count on the Progress tab. The limit only guards the answer's size.
 const HARD_WORDS_MAX = 500;
@@ -33,6 +33,7 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
     },
     async history(userId, day) {
       const live = and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt));
+      const [marks] = await db.select({ practiced: reviewDays.practiced }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
       const [[profile], dayRows, rows] = await Promise.all([
         db.select({ name: profiles.name }).from(profiles).where(eq(profiles.userId, userId)),
         db.selectDistinct({ day: reviewEvents.reviewDay }).from(reviewEvents).where(live).orderBy(desc(reviewEvents.reviewDay)).limit(1000),
@@ -46,6 +47,8 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
         name: profile?.name ?? null,
         days: dayRows.map((r) => r.day),
         events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage, fresh: !isPlanted(r.before), from: r.before.stage })),
+        // Item 107 follow-up: a word card shown again today and swiped Got it (an early review, or a word that came back).
+        early: Object.entries(marks?.practiced ?? {}).filter(([, had]) => (had as { card?: string }).card === 'right').map(([cardId]) => cardId),
       };
     },
     async get(userId, id) {

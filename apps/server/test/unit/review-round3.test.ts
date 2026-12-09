@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 
+// Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
 import { fillOf, practiceCheck, practiceOf, waitingOf, type Check, type Practiced } from '../../src/review/round.js';
 
 // Round 3 of V2 (docs/v2/round-3.md C and G): the fill of a short round and the practice check that waits. The pure parts.
-const card = (id: string, over: Partial<{ stage: number; lastKind: string | null; hard: boolean }> = {}) => ({ id, stage: 2, lastKind: 'got_it' as string | null, hard: false, ...over });
+const card = (id: string, over: Partial<{ stage: number; lastKind: string | null; hard: boolean }> = {}) => ({ id, stage: 1, lastKind: 'got_it' as string | null, hard: false, ...over });
 const check = (cardId: string, type: 'gap' | 'meaning'): Check => ({ id: `${cardId}-${type}`, cardId, type, prompt: 'p', options: ['a', 'b'], answer: 0, optionsIn: 'native' });
 const both = (ids: string[]) => new Map(ids.map((id) => [id, [check(id, 'gap'), check(id, 'meaning')]]));
 const asked = (list: { card: { id: string }; check: Check }[]) => list.map((p) => `${p.card.id}:${p.check.type}`);

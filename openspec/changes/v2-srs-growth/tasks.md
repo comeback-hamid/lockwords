@@ -25,6 +25,11 @@
 - [x] 5.5 The intro card's times stay as approved (New words · 1 day · 3 days · 1 week · 1 month · Mastered). Not done: a stamp that reads `plantedGotItBackInDays`, because no screen shows a number of days (the stamp says LESS REVIEW).
 - [x] 5.6 The Figma file. (app PR)
 
+## 6. Hamid's answers of 2026-12-09 (server PR "Practice shows early, and an extra round always has words")
+- [x] 6.1 Practice shows early: every type of the ladders one stage earlier; a seed gets pick the meaning. Tests: the first round and the day-2 round hold practice; Make a sentence comes after the light types.
+- [x] 6.2 The intro card's labels stay as they are. Nothing to do.
+- [x] 6.3 Extra rounds: never empty. New words (past the day's cap) and early reviews in turns; an early review that is right changes nothing, a Hard is a Hard; it counts as watered.
+- [x] 6.4 Docs: `docs/product.md` 7.2 and 7.5, `docs/v2/contract.md` 5, `apps/server/CLAUDE.md`, the roadmap.
+
 ## Not done
-- Not done: the practice-type ladders by stage (`docs/product.md` 7.2: gap, spell, sentence from a stage), unchanged. With slow growth they start days later. A question for Hamid.
 - Not done: the V1 Progress forecast (`src/progress/numbers.ts`, "master by" date) still uses the old waits. No V2 screen shows it.
