@@ -18,37 +18,38 @@ const MAX_SENTENCE = 240;
 const key = (s: unknown) => (typeof s === 'string' ? s.trim().toLocaleLowerCase() : '');
 const whole = (s: string) => s.length > 0 && s.length <= MAX_SENTENCE && s.split(GAP).length === 2;
 
-export function levelCheckedCheckMaker(maker: QuickCheckMaker, judge: GapJudge): QuickCheckMaker {
-  return {
-    async checks(learner, words, optionsIn) {
-      const raw = await maker.checks(learner, words, optionsIn);
-      const items = raw.flatMap((r) => (r && typeof r.word === 'string' && typeof r.gap_sentence === 'string' && r.gap_sentence.trim() ? [{ word: r.word, sentence: r.gap_sentence.trim() }] : []));
-      if (items.length === 0) return raw;
-      let out = raw;
-      // A sentence written again is read once more (the live A1 run of 2026-12-08: 10 of 60 new sentences still had
-      // a word above A1). One that is still too hard after the second new one is left out.
-      for (let round = 0, todo = items; round < 3 && todo.length > 0; round++) {
-        let verdicts: GapVerdict[];
-        try {
-          verdicts = await judge.check(learner, todo);
-        } catch (error) {
-          console.warn(`gap level check failed, the sentences stay: ${error instanceof Error ? error.message : String(error)}`);
-          return out;
-        }
-        const asked = new Set(todo.map((t) => key(t.word)));
-        const byWord = new Map(verdicts.filter((v) => v.hardWords.length > 0 && asked.has(key(v.word))).map((v) => [key(v.word), v]));
-        const last = round === 2;
-        out = out.map((r): RawCheck => {
-          const verdict = r ? byWord.get(key(r.word)) : undefined;
-          if (!verdict) return r;
-          const sentence = verdict.sentence.trim().replace(/_{2,}/g, GAP);
-          return { ...r, gap_sentence: !last && whole(sentence) ? sentence : null };
-        });
-        todo = out.flatMap((r) => (r && byWord.has(key(r.word)) && r.gap_sentence ? [{ word: String(r.word), sentence: r.gap_sentence }] : []));
-      }
+// The checks of a deck with every gap sentence at the learner's level. Never throws: a failed judge keeps what it has.
+export async function checkGapLevel(judge: GapJudge, learner: Learner, raw: RawCheck[]): Promise<RawCheck[]> {
+  const items = raw.flatMap((r) => (r && typeof r.word === 'string' && typeof r.gap_sentence === 'string' && r.gap_sentence.trim() ? [{ word: r.word, sentence: r.gap_sentence.trim() }] : []));
+  let out = raw;
+  // A sentence written again is read once more (the live A1 run of 2026-12-08: 10 of 60 new sentences still had a word
+  // above A1). One that is still too hard after the second new one is left out.
+  for (let round = 0, todo = items; round < 3 && todo.length > 0; round++) {
+    let verdicts: GapVerdict[];
+    try {
+      verdicts = await judge.check(learner, todo);
+    } catch (error) {
+      console.warn(`gap level check failed, the sentences stay: ${error instanceof Error ? error.message : String(error)}`);
       return out;
-    },
-  };
+    }
+    const asked = new Set(todo.map((t) => key(t.word)));
+    const byWord = new Map(verdicts.filter((v) => v.hardWords.length > 0 && asked.has(key(v.word))).map((v) => [key(v.word), v]));
+    const last = round === 2;
+    out = out.map((r): RawCheck => {
+      const verdict = r ? byWord.get(key(r.word)) : undefined;
+      if (!verdict) return r;
+      const sentence = verdict.sentence.trim().replace(/_{2,}/g, GAP);
+      return { ...r, gap_sentence: !last && whole(sentence) ? sentence : null };
+    });
+    todo = out.flatMap((r) => (r && byWord.has(key(r.word)) && r.gap_sentence ? [{ word: String(r.word), sentence: r.gap_sentence }] : []));
+  }
+  return out;
+}
+
+// A check maker whose gap sentences are checked before they are given (spare words, next-cards swaps, decks prepared
+// ahead). The first deck of a new plan does not wait for it: src/plan/prepare.ts `gapLater`.
+export function levelCheckedCheckMaker(maker: QuickCheckMaker, judge: GapJudge): QuickCheckMaker {
+  return { checks: async (learner, words, optionsIn) => checkGapLevel(judge, learner, await maker.checks(learner, words, optionsIn)) };
 }
 
 export const GAP_LEVEL_SYSTEM = 'You are a strict, careful language teacher. You check that test sentences for learners use only words they already know.';

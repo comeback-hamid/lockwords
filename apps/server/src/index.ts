@@ -112,7 +112,10 @@ const deckPictures = readLibrary();
 const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', WRITER, claudeContentMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureContentMaker;
 // Walkthrough 2026-12-08: a second model checks that every other word of a gap sentence is at or below the learner's
 // level, and writes a too-hard sentence again (src/llm/gap-level.ts). Every maker of checks uses it.
-const checkMaker = env.ANTHROPIC_API_KEY ? levelCheckedCheckMaker(watch('quick_checks', WRITER, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)), watch('gap_level', JUDGE_MODEL, claudeGapJudge(env.ANTHROPIC_API_KEY, fetch))) : fixtureQuickCheckMaker;
+// The plan's decks get the judge apart (`gapJudge`): the first deck of a new plan is checked after it is saved.
+const writtenChecks = env.ANTHROPIC_API_KEY ? watch('quick_checks', WRITER, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureQuickCheckMaker;
+const gapJudge = env.ANTHROPIC_API_KEY ? watch('gap_level', JUDGE_MODEL, claudeGapJudge(env.ANTHROPIC_API_KEY, fetch)) : undefined;
+const checkMaker = gapJudge ? levelCheckedCheckMaker(writtenChecks, gapJudge) : writtenChecks;
 // Round 3: the judge of the level check (src/plan/level.ts). At most 12 s while a plan is made: then the frequency step alone.
 const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', JUDGE_MODEL, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
 const planJobs = await createQueuedPlanJobs(boss, {
@@ -127,7 +130,8 @@ const planJobs = await createQueuedPlanJobs(boss, {
   sentence: env.ANTHROPIC_API_KEY ? watch('plan_sentence', WRITER, claudeSentenceWriter(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureSentenceWriter,
   texts: env.ANTHROPIC_API_KEY ? watch('plan_texts', WRITER, claudePlanTexts(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanTexts,
   contentMaker,
-  checkMaker,
+  checkMaker: writtenChecks,
+  ...(gapJudge ? { gapJudge } : {}),
   pictures,
   sheetMaker,
   deckPictures,
