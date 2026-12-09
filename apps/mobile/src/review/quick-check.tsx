@@ -176,7 +176,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
           {/* One stamp for every direction. Not on a check that has its answer: a swipe then only goes on. */}
           {role === 'under' || answered ? null : (
             <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-              <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} />
+              <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} tilt="8deg" outline />
             </View>
           )}
         </View>
