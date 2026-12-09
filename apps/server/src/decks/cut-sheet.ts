@@ -51,18 +51,20 @@ async function rawOf(image: Buffer | Sharp): Promise<Raw> {
   return { data, width: info.width, height: info.height, channels: info.channels };
 }
 
-// The colour the picture has most of (in steps of 2, then the true average of those pixels). Typed arrays only: a
-// whole sheet is 1.5 million pixels and this runs on every sheet.
-const bin = (d: Buffer, i: number) => ((d[i]! >> 1) << 14) | ((d[i + 1]! >> 1) << 7) | (d[i + 2]! >> 1);
+// The colour the picture has most of: counted on every 3rd pixel in steps of 4, then the true average of those
+// pixels. Small typed arrays only: a whole sheet is 1.5 million pixels and this runs on every sheet.
+const STRIDE = 3;
+const bin = (d: Buffer, i: number) => ((d[i]! >> 2) << 12) | ((d[i + 1]! >> 2) << 6) | (d[i + 2]! >> 2);
 function backgroundOf({ data, channels }: Raw): [number, number, number] {
-  const seen = new Uint32Array(1 << 21);
+  const seen = new Uint32Array(1 << 18);
+  const step = channels * STRIDE;
   let best = 0;
-  for (let i = 0; i < data.length; i += channels) {
+  for (let i = 0; i < data.length; i += step) {
     const key = bin(data, i);
     if (++seen[key]! > seen[best]!) best = key;
   }
   let r = 0, g = 0, b = 0, n = 0;
-  for (let i = 0; i < data.length; i += channels)
+  for (let i = 0; i < data.length; i += step)
     if (bin(data, i) === best) {
       r += data[i]!;
       g += data[i + 1]!;
@@ -71,11 +73,13 @@ function backgroundOf({ data, channels }: Raw): [number, number, number] {
     }
   return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
 }
+const isPaper = (bg: number[]) => bg.every((v, k) => Math.abs(v - PAPER[k]!) <= 1);
 
-// The picture's pixels with the paper as background, or null when its background is not near the paper.
+// The picture's pixels with the paper as background. Null = keep the picture as it is: its background is already the
+// paper, or is far from it.
 function evenRaw(raw: Raw): Raw | null {
   const bg = backgroundOf(raw);
-  if (bg.some((v, k) => Math.abs(v - PAPER[k]!) > NEAR)) return null;
+  if (isPaper(bg) || bg.some((v, k) => Math.abs(v - PAPER[k]!) > NEAR)) return null; // nothing to do, or not ours
   // Per channel: where a value moves to, and whether it is then near the paper.
   const moved = [0, 1, 2].map((k) => Uint8Array.from({ length: 256 }, (_, v) => Math.min(255, Math.max(0, v + PAPER[k]! - bg[k]!))));
   const near = moved.map((m, k) => Uint8Array.from(m, (v) => (Math.abs(v - PAPER[k]!) <= SNAP ? 1 : 0)));
@@ -101,9 +105,7 @@ const fromRaw = ({ data, width, height, channels }: Raw) => sharp(data, { raw: {
 // A picture already saved (WebP), with the paper as background. Null = nothing to do: its background is already the
 // paper (WebP keeps a colour to 1 shade, so a second run changes nothing) or is far from it.
 export async function evenBackground(picture: Buffer): Promise<Buffer | null> {
-  const raw = await rawOf(picture);
-  if (backgroundOf(raw).every((v, k) => Math.abs(v - PAPER[k]!) <= 1)) return null;
-  const even = evenRaw(raw);
+  const even = evenRaw(await rawOf(picture));
   return even ? fromRaw(even).webp(WEBP).toBuffer() : null;
 }
 
