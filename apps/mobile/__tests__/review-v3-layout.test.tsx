@@ -53,7 +53,14 @@ describe('top bar', () => {
     await waitFor(() => expect(within(screen.getByTestId('round-streak')).getByText('4')).toBeOnTheScreen());
   });
 
-  test('no streak (or no server): no flame', async () => {
+  // Figma V3 O13a (audit 2026-12-09): before Day 1 is done the flame shows 0.
+  test('a streak of 0: the flame with 0', async () => {
+    mockApi.fetchSummary.mockResolvedValue({ day: '2026-12-08', streakDays: 0 } as never);
+    await render(<RoundScreen inTab />);
+    await waitFor(() => expect(within(screen.getByTestId('round-streak')).getByText('0')).toBeOnTheScreen());
+  });
+
+  test('no server: no flame', async () => {
     mockApi.fetchSummary.mockRejectedValue(new Error('offline'));
     await render(<RoundScreen inTab />);
     await waitFor(() => expect(mockApi.fetchSummary).toHaveBeenCalled());
@@ -98,7 +105,7 @@ describe('card', () => {
     expect(screen.queryByRole('button', { name: 'Make a sentence' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with Kai' }));
     expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai');
-    expect(takeKaiStart()).toEqual({ kind: 'word', cardId: 'c1', word: 'tip' });
+    expect(takeKaiStart()).toEqual({ kind: 'word', cardId: 'c1', word: 'tip', translation: 't1', stage: 0 }); // Figma A6: the chip's translation and seed
   });
 
   test('the first round (full screen, onboarding) has no Kai button: there are no tabs to go to', async () => {

@@ -13,7 +13,8 @@ import { colors, flame, paper, radius, space, type } from '@/theme/theme';
 const CHEVRON = ' ›';
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
-// The streak days for the flame. Read once per round screen; null = no streak or no server (no flame).
+// The streak days for the flame. Read once per round screen; null = no server (no flame). 0 shows a flame with 0
+// (Figma V3 O13a: the first round, before Day 1 is done; product.md "the number counts up 0 → 1").
 // It only reads: the round card's `streakToShow` marks the day.
 function useStreakDays() {
   const [days, setDays] = useState<number | null>(null);
@@ -21,7 +22,7 @@ function useStreakDays() {
     let on = true;
     void Promise.resolve()
       .then(() => api.fetchSummary())
-      .then((s) => on && setDays(s.streakDays > 0 ? s.streakDays : null))
+      .then((s) => on && setDays(Math.max(0, s.streakDays ?? 0)))
       .catch(() => {});
     return () => {
       on = false;
@@ -67,7 +68,7 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, 
         {bare ? <View style={styles.space} /> : <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: progress.max, now: Math.min(progress.now, progress.max) }} style={styles.track}>
           <View style={[styles.fill, { width: `${share * 100}%` }]} />
         </View>}
-        {streak ? (
+        {streak !== null ? (
           <View testID="round-streak" accessible accessibilityLabel={t('review.round.streak', { count: streak })} style={styles.streak}>
             <Flame />
             <Text style={[type.bodyStrong, styles.streakText]}>{streak}</Text>
