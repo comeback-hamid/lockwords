@@ -1,5 +1,7 @@
 # V3 batch 2 (Figma O14b): after the Day 1 card of the first round, the commitment screen opens over the Review tab,
 # once. Flows that go on after the first round's card close it with "Not now". Harmless when it is not there.
+# Build 18 (item 118): the commitment page is removed, so this does nothing. It is kept so the flows that call it
+# need no change; remove it with its calls when the page is gone for good.
 appId: com.dailydoses.lockwords
 ---
 - runFlow:

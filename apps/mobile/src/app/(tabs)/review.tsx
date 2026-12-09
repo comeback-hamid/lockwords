@@ -4,7 +4,6 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
 
 import RoundScreen from "@/app/review/round";
 import { api } from "@/auth/boot";
@@ -18,24 +17,26 @@ import * as KeyStore from '@/platform/key-store';
 import { preloadPictures } from "@/review/flashcard";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
-import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { startKaiNotice } from "@/kai-tab/start";
+import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { DayCounts, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/round-end";
+import { watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
-import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { addToRound, backFromUseIt, getRound, joinNext, nextFromRest, putFirst, restOpens, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { ROUND_MIN } from "@/review/rounds";
 import type { Round } from "@/review/types";
-import { colors, green, layout, levelColors, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
+import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
+import { ReminderAsk } from "@/notifications/reminder-ask";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224;
 const KAI_SMALL = 150; // the day-end screen with its two big numbers under Kai
-const KAI_MESSAGE = 210; // Figma KM1: Kai speaking, 210 wide, over the hills
 const KAI_PEEK = 150; // Figma W1: Kai says hello from behind the widget card
-const HILLS = 260; // Figma KM1: "Paper hills", 393 x 260, behind the button
 const CLOSE = 44; // Figma W1: the round close button on the card
 const PRELOAD_FIRST = 3; // the pictures of the next round's first cards are loaded while the round card shows
 // The review day the widget setup card was last shown between rounds: once a day at most (listed in SECURE_KEYS).
@@ -46,10 +47,12 @@ type TabView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'over'; soon: 
 
 // Review tab (round 4, docs/v2/round-4.md part A): the tab is always the stack. No Start, Done or Continue screens.
 // The server's list is cut into rounds of 10 to 15 (round-store.ts). The last card of every round is the round card
-// (Figma RC1 to RC4b). A swipe on it goes on: Kai's message first when Kai has one (Figma KM1: the empty stack with Kai
-// and "Show message"; the chat, KM2 and KM3, opens on top and closing it starts the next round), then the widget setup
-// card once a day while the widget is not set up, then the next round. Nothing more today: Kai and one line.
-// Coming back (another tab, a restart) opens the same card, the same round card or Kai's message (round-keeper.ts).
+// (Figma RC1 to RC4b). A swipe on it goes on: Kai's message first when Kai has one the learner has not read, then the
+// widget setup card once a day while the widget is not set up, then the next round. Nothing more today: Kai and one line.
+// Kai's message (build 18, Hamid 2026-12-09, item 114; it was the empty stack with Kai and "Show message", Figma KM1,
+// and a chat page of its own, KM2 and KM3): the learner is sent to the Kai tab, where Kai says it in the chat, so they
+// learn that Kai lives there. Back on Review the next round starts (or the widget card first).
+// Coming back (another tab, a restart) opens the same card or the same round card (round-keeper.ts).
 
 // The round kept on the phone, put back in the store. false = none (or not before the first round is finished:
 // that round is the onboarding practice, with its own full screen).
@@ -61,10 +64,11 @@ async function reopenKept(): Promise<boolean> {
     if (phase !== 'round') {
       // Between rounds. A round card that says "nothing more today" is not kept: the tab says what is true now.
       if (phase === 'end' && kept.end?.kind !== 'more') return false;
-      // A chat or the widget page that was open is not: the tab shows what opened it again.
-      const back = phase === 'kaiOpen' ? 'kai' : phase === 'widgetOpen' ? 'widget' : phase;
+      // The widget page that was open is not: the tab shows what opened it again. Left while Kai's message was open in
+      // the Kai tab (or on Kai's message of a build before 18): the round card of that round again.
+      const back = phase === 'kaiOpen' || phase === 'kai' ? 'end' : phase === 'widgetOpen' ? 'widget' : phase;
+      if (back === 'end' && kept.end?.kind !== 'more') return false;
       setRound(kept.items, kept.source, kept.index, { rest: kept.rest, info: kept.info, log: kept.log, phase: back, end: kept.end });
-      if (back === 'kai') void loadKaiNotice();
       return true;
     }
     // "Next" rounds are read again with the next round, today's with today's.
@@ -181,9 +185,10 @@ export default function ReviewScreen() {
   // the swipe on the round card then opens it at once. Asking the server again gives the same round back, so an early
   // answer is safe to use. It is dropped when the round on screen changes in another way (a widget tap, a reload).
   const askEarly = useCallback(() => {
-    const { rest, info } = getRound();
+    const { info } = getRound();
     // Not when the next round is the rest of this answer, or when nothing more comes today (the card cannot be swiped).
-    if (rest.length || info.canContinue === false) return void (early.current = null);
+    // Item 128: a few items that wait are not a round of their own, so the server's next round is asked for.
+    if (restOpens() || info.canContinue === false) return void (early.current = null);
     const next = api.nextRound().then(
       (r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r),
       () => null,
@@ -204,6 +209,7 @@ export default function ReviewScreen() {
       early.current = null;
       const next = (asked && (await asked)) || (await api.nextRound());
       if (next.items.length) return startRounds(next, 'next');
+      if (nextFromRest(true)) return; // item 128: the server has no more, so the few items that waited are the round
       over(!!next.wordsMaking);
     } catch {
       setMoreFailed(true);
@@ -217,13 +223,23 @@ export default function ReviewScreen() {
     if (await widgetCardDue()) return setPhase('widget');
     await goNext();
   }, [goNext]);
-  // The round card was swiped or tapped.
+  // Kai's message is said in the Kai tab's chat (item 114): the tab starts with it.
+  const toKai = useCallback(() => {
+    startKaiNotice();
+    router.navigate('/(tabs)/kai');
+  }, [router]);
+  // The round card was swiped or tapped. Kai has a message the learner has not read: off to the Kai tab, once per
+  // message. One that was read there and not answered waits there (the line on top of the Kai tab), and Review goes on.
   const goOn = useCallback(() => {
     void (async () => {
-      if (await loadKaiNotice()) return setPhase('kai');
+      const message = await loadKaiNotice();
+      if (message && isKaiNoticeUnread(message)) {
+        setPhase('kaiOpen');
+        return toKai();
+      }
       await afterKai();
     })();
-  }, [afterKai]);
+  }, [afterKai, toKai]);
   // The round is done: Kai's message is read early, so the swipe on the round card does not wait for it. The widget gets
   // its new plan now: the hard words of this round go to the lock screen without waiting for the app to open again.
   const onDone = useCallback(() => {
@@ -247,6 +263,9 @@ export default function ReviewScreen() {
           if (open) return putFirst(cards[0]);
           setRound(cards);
           setOpenInTab(true);
+          // Item 128: with only a few of today's cards behind it (none when today's round is done) the tapped word
+          // was a round of 1 to 3. The server's next round joins it, so the round card comes after a full round.
+          if (cards.length < ROUND_MIN) void Promise.resolve().then(() => api.nextRound()).then(joinNext, () => {});
         },
         () => {},
       )
@@ -270,14 +289,10 @@ export default function ReviewScreen() {
     if (tapped.isOpening()) return; // the tapped word loads the round itself
     const { items, index, phase: now } = getRound();
     if (roundOpen.current) {
-      // Back from Kai's chat: the next round (or the widget card first). Back from the widget page: the next round.
-      if (now === 'kaiOpen') return void afterKai();
+      // Back from the Kai tab, where Kai said its message: the next round (or the widget card first). Back from the
+      // widget page: the next round.
+      if (now === 'kaiOpen' || now === 'kai') return void afterKai();
       if (now === 'widgetOpen') return void goNext();
-      // Kai's message waits, but it may have been answered from the Decks Kai button: then it is gone, and we go on.
-      if (now === 'kai')
-        return void Promise.resolve()
-          .then(() => loadKaiNotice())
-          .then((n) => (n ? undefined : afterKai()), () => {});
       // The same card or the same round card. Words made meanwhile wait for the next rounds.
       if (now === 'round' && index < items.length && !fromUseIt)
         void Promise.resolve().then(() => api.fetchRoundItems()).then((r) => addToRound(r.items), () => {});
@@ -286,6 +301,7 @@ export default function ReviewScreen() {
     if (fromUseIt) return;
     load();
   }, [load, afterKai, goNext]);
+  useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good round (src/rate/ask.ts)
   useFocusEffect(onFocus);
   const widgetUrl = useWidgetUrl();
 
@@ -316,33 +332,16 @@ export default function ReviewScreen() {
     return (
       <View style={styles.fill}>
         <RoundScreen inTab onDone={onDone} onGoOn={goOn} />
+        {/* Build 18 (item 121): after a round, Kai may ask once if he can send one word a day. */}
+        <ReminderAsk />
         {retryNext ? <View style={styles.retry}>{retryNext}</View> : null}
       </View>
     );
 
   let middle: ReactNode;
   if (nextLoading) middle = <Loading label={t('review.home.loading')} />;
-  else if (inRound && (phase === 'kai' || phase === 'kaiOpen'))
-    // Figma KM1: the title at the top, Kai speaking in the middle, soft green hills at the bottom with the button on them.
-    return (
-      <View testID="kai-message" style={[styles.root, styles.message, { paddingTop: insets.top + space[48] }]}>
-        <PaperHills />
-        <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
-          {t('review.kaiMessage.title')}
-        </Text>
-        <View style={styles.messageKai}>
-          <Kai state="speaking" size={KAI_MESSAGE} appear />
-        </View>
-        <ButtonPrimary
-          label={t('review.kaiMessage.show')}
-          onPress={() => {
-            setPhase('kaiOpen');
-            router.push('/review/kai-notice');
-          }}
-        />
-        {retryNext}
-      </View>
-    );
+  // The learner is in the Kai tab for Kai's message (or just back from it): the next round is on its way.
+  else if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
   else if (inRound && (phase === 'widget' || phase === 'widgetOpen'))
     // The widget setup card (Figma R1b), on the empty stack after a round. X: the next round.
     middle = (
@@ -404,7 +403,7 @@ export default function ReviewScreen() {
         {view.today ? <DayCounts {...view.today} /> : null}
         {notice ? (
           <View style={styles.button}>
-            <ButtonPrimary label={t('review.kaiMessage.show')} onPress={() => router.push('/review/kai-notice')} />
+            <ButtonPrimary label={t('review.kaiMessage.show')} onPress={toKai} />
           </View>
         ) : null}
       </>
@@ -439,10 +438,6 @@ const styles = StyleSheet.create({
   afterKai: { marginTop: space[24] },
   button: { alignSelf: "stretch", marginTop: space[24] },
   line: { maxWidth: 300 },
-  // Figma KM1: the hills sit behind the button, from the bottom of the page.
-  message: { justifyContent: "space-between", overflow: "hidden" },
-  messageKai: { flex: 1, alignItems: "center", justifyContent: "center" },
-  hills: { position: "absolute", left: 0, right: 0, bottom: 0, height: HILLS },
   // Figma W1: a butter card (24 round, 24 inside, 14 between) with the Paper/Lifted shadow; Kai peeks over its top.
   widgetKai: { alignSelf: "flex-end", marginRight: space[24], marginBottom: -space[32], zIndex: 0 },
   widgetCard: { alignSelf: "stretch", alignItems: "center", gap: 14, padding: space[24], borderRadius: radius.card, backgroundColor: ochre.butter, ...lift, shadowOpacity: 0.15, zIndex: 1 },
@@ -460,16 +455,3 @@ const styles = StyleSheet.create({
   widgetHint: { marginTop: space[16] },
   dev: { color: colors.subtle },
 });
-
-// Figma KM1 "Paper hills": soft green hills from the bottom of the page, drawn on a 393 x 260 box that stretches to the width.
-function PaperHills() {
-  return (
-    <View testID="paper-hills" style={styles.hills} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="100%" viewBox="0 0 393 260" preserveAspectRatio="none">
-        <Path d="M0 60 C 80 10, 170 20, 260 50 S 360 60, 393 30 L 393 260 L 0 260 Z" fill={green.mint} />
-        <Path d="M0 110 C 90 80, 200 100, 280 110 S 360 110, 393 100 L 393 260 L 0 260 Z" fill={green.pale} />
-        <Path d="M0 165 C 100 145, 210 160, 300 165 S 370 160, 393 155 L 393 260 L 0 260 Z" fill={levelColors[2]} />
-      </Svg>
-    </View>
-  );
-}

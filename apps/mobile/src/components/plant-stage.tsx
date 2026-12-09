@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useT } from '@/i18n';
 import type { TextKey } from '@/i18n';
@@ -24,25 +25,42 @@ export const stageOf = (stage: number, known = false): number => (known ? 5 : Ma
 
 // `hidden`: not read on its own by a screen reader (the row around it says what it shows).
 // `bare`: no circle behind the plant (a row of many tiny plants, or a big picture of a stage).
-// `unseen`: the word is not planted yet (SRS and growth, 2026-12-09): a small soil dot, no plant.
+// `unseen`: the word is not planted yet (SRS and growth, 2026-12-09): a mound of ground, no plant.
 type Props = { stage: number; known?: boolean; size?: number; testID?: string; hidden?: boolean; bare?: boolean; unseen?: boolean };
 
 // How much of the circle the plant takes. The flower of the last stages may stick out a little, as on a real pot.
 const IN_CIRCLE = 0.8;
-const SOIL_WIDE = 0.42;
-const SOIL_HIGH = 0.16;
+
+// Build 17, item 109 (Hamid: "a real icon: a soft curved mound of ground, in the app's palette, same style as seed /
+// sprout / flower / bloom"). Drawn in the plants' own frame (52 × 52, the ground low in it, as in assets/v3-src), so
+// it sits where a plant's ground sits and is as big as a plant in a row, in a circle and on a card with no picture.
+// It is a drawing, not a PNG: it takes the theme's colors, also in the dark.
+const FRAME = '0 0 52 52';
+const GROUND = 'M25.6 49.76C36.2 49.76 44.8 47.18 44.8 44C44.8 40.82 36.2 38.24 25.6 38.24C15 38.24 6.4 40.82 6.4 44C6.4 47.18 15 49.76 25.6 49.76Z'; // the ground of every plant stage
+const MOUND = 'M11.6 44.2C12.4 37.6 18.4 32.6 25.8 32.6C33.2 32.6 39.2 37.6 40 44.2C40 45.9 33.6 47.3 25.8 47.3C18 47.3 11.6 45.9 11.6 44.2Z';
+const MOUND_LIGHT = 'M17.2 39.4C18.9 36.5 22.3 34.9 25.9 35C23.2 36 21 37.9 19.8 40.4C19.2 41.4 16.6 40.6 17.2 39.4Z';
+function Soil({ size, testID, label }: { size: number; testID: string; label?: string }) {
+  return (
+    <Svg testID={`${testID}-soil`} width={size} height={size} viewBox={FRAME} accessible={label !== undefined} accessibilityLabel={label} accessibilityElementsHidden={label === undefined} importantForAccessibility={label === undefined ? 'no' : 'yes'}>
+      <Path d={GROUND} fill={colors.soilGround} />
+      <Path testID={`${testID}-soil-mound`} d={MOUND} fill={colors.soil} />
+      <Path d={MOUND_LIGHT} fill={colors.soilLight} />
+      <Circle cx={31.4} cy={40.2} r={1.1} fill={colors.soilLight} />
+      <Circle cx={34.6} cy={43.2} r={0.8} fill={colors.soilLight} />
+    </Svg>
+  );
+}
 
 // Build 12 feedback, item 87: next to a word the plant sat low and looked loose. It now stands on a soft cream circle
 // as tall as the word's line (`size`), so a row centers the two. `size` is the circle; the plant is drawn inside it.
 export function PlantStage({ stage, known = false, size = 24, testID = 'plant-stage', hidden = false, bare = false, unseen = false }: Props) {
   const t = useT();
   if (unseen && !known) {
-    // The dot is soil with nothing in it yet: a flat oval, low in its place like the soil of the plants.
-    const dot = <View testID={`${testID}-soil`} accessible={!hidden} accessibilityLabel={hidden ? undefined : t('common.stage.unseen')} style={[styles.soil, { width: Math.max(4, Math.round(size * SOIL_WIDE)), height: Math.max(2, Math.round(size * SOIL_HIGH)), borderRadius: size }]} />;
-    if (bare) return <View style={[styles.bareSoil, { width: size, height: size }]}>{dot}</View>;
+    const label = hidden ? undefined : t('common.stage.unseen');
+    if (bare) return <Soil size={size} testID={testID} label={label} />;
     return (
       <View testID={`${testID}-circle`} style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-        {dot}
+        <Soil size={Math.round(size * IN_CIRCLE)} testID={testID} label={label} />
       </View>
     );
   }
@@ -81,8 +99,6 @@ export function PlantRow({ stages, start = false, oneLine = false, size = 16, te
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.plantCircle },
-  soil: { backgroundColor: colors.soil },
-  bareSoil: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[4] / 2 },
   start: { justifyContent: 'flex-start' },
   oneLine: { flexWrap: 'nowrap', overflow: 'hidden' },

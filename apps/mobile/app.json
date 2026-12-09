@@ -87,7 +87,15 @@
           ]
         }
       ],
-      ["expo-video", { "supportsPictureInPicture": true }]
+      ["expo-video", { "supportsPictureInPicture": true }],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#356d31",
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -17,6 +17,7 @@ import { useFeelSetting } from '@/feel';
 import { useLanguage, useT } from '@/i18n';
 import { applyAppLanguage, ownName } from '@/i18n/app-language';
 import { languageNameIn } from '@/i18n/language-names';
+import { useReminderSwitch } from '@/notifications/use-reminder';
 import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
 import { deleteAccount } from '@/profile/delete-account';
@@ -40,6 +41,7 @@ export default function ProfileScreen() {
   const [profile, setProfile] = useState<ProfileView | null>(null);
   const [memory, setMemory] = useState<Memory | null>(null);
   const [feel, setFeel] = useFeelSetting();
+  const reminder = useReminderSwitch(); // the daily word reminder (item 121); no row in a browser
   const [translations, setTranslations] = useState<boolean | null>(null); // null = not known (the chat did not load)
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<Open>(null);
@@ -196,6 +198,8 @@ export default function ProfileScreen() {
           checked={translations ?? undefined}
           onPress={translations === null ? undefined : () => void toggleTranslations()}
         />
+        {/* Build 18 (item 121): one notification a day with a word. On asks the phone's permission when it was not given. */}
+        {reminder.on === null ? null : <Row icon="bulb" label={t('profile.settings.reminder')} value={reminder.on ? t('profile.settings.on') : t('profile.settings.off')} role="switch" checked={reminder.on} onPress={reminder.toggle} />}
         {/* Round 5, part B: the gentle taps and short sounds (R13's src/feel), on at first. */}
         <Row icon="speaker" label={t('profile.settings.feel')} value={feel ? t('profile.settings.on') : t('profile.settings.off')} role="switch" checked={feel} onPress={() => setFeel(!feel)} last />
       </View>

@@ -8,6 +8,7 @@ import type { KaiStore } from '../kai/chat.js';
 import type { KaiNotices } from '../kai/notice.js';
 import { scriptReader } from '../kai/script.js';
 import type { PlanJobs } from '../plan/jobs.js';
+import { practiceOf } from '../plan/learner.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
@@ -160,8 +161,9 @@ export function reviewRoutes(deps: Deps) {
   const keepTalk = createCardTalk({ kai: deps.kai, script: scriptReader(deps) });
   // The learner's two languages and the language Kai speaks in their chats (their own, unless they picked the learned one).
   const spokenBy = async (userId: string) => {
-    const { learningLanguage, nativeLanguage, chatLanguage } = await need('cards').languages(userId);
-    return { learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? ('target' as const) : ('native' as const) };
+    // Build 18 (item 110): from B1 always the learned language (`practiceOf`), whatever the chat language is.
+    const { learningLanguage, nativeLanguage, chatLanguage, level, cefr } = await need('cards').languages(userId);
+    return { learningLanguage, nativeLanguage, chat: practiceOf({ level, cefr, chatLanguage }) };
   };
   // One translation per line, or none at all (the app shows a translation under its own line).
   // Round 2: the examples Kai must not give again for this card (its own example first, then every one given before),
@@ -236,7 +238,7 @@ export function reviewRoutes(deps: Deps) {
       if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
-      // A swipe on a new (unseen) word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
+      // A swipe on a new (unseen) word: it is one of the last 20, and Kai may have something to say (src/kai/notice.ts).
       if (!isPlanted(card)) void deps.kaiNotices?.check(userId).catch(() => {});
       // Round 3 (part G): a word swiped Got it gets one practice check later in this round. V3 batch 0 (Hamid,
       // 2026-12-08): a word swiped Hard too, so it is practiced in this round and again in the next one.

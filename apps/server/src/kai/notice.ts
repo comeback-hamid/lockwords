@@ -3,18 +3,21 @@ import type { ChangeSummary } from '../llm/change-plan.js';
 import type { PlanChanges } from './plan-change.js';
 import type { ScriptReader } from './script.js';
 
-// Kai notices that the new words are too easy or too hard (docs/v2/round-2.md 7, docs/product.md 7.2).
-// V3 batch 0 (Hamid, 2026-12-08): the count is one round (10 new words), Kai speaks about the next 10 cards, and the
-// plan never changes: step 2 (the plan change) is no longer started. Too easy: Kai tells and watches. Too hard: Kai asks
-// first. While a notice is 'watching', the next cards are made easier or harder by the card picker (not here).
-// The lines below this one are the round 2 and round 4 story, kept for rows made before.
-// The server counts the swipes on new words in windows of 20. Step 1: a window has a sign, Kai asks, nothing
-// changes. A yes: Kai watches the next 20 words. Step 2: the same sign is still there, the plan is changed with the
-// plan-change job of the Kai chat (src/kai/plan-change.ts) and Kai tells with the "What changed" card.
-// After a no or a change Kai does not ask for 7 days.
-export const WINDOW = 10; // one round of new words (it was 20 until batch 0)
-export const EASY_MIN = 4; // so many of the 10 were Too easy
-export const HARD_MIN = 5; // so many of the 10 were Hard
+// Kai notices that the new words are too easy or too hard (docs/product.md 7.2 "Kai notices the level").
+// Build 18 (Hamid, 2026-12-09, item 115: "only ask when the swipes clearly show it ... real data and enough of it"):
+// the count is the learner's LAST 20 swipes on new words, never fewer. Too easy: 8 or more were Too easy and at most 2
+// were Hard (Got it is the normal case and is never a sign). Too hard: 10 or more were Hard. Swipes older than 14 days
+// and swipes made in a quiet time are not read. After Kai spoke, whatever the answer, Kai is quiet for 7 days.
+// V3 batch 0 (Hamid, 2026-12-08): Kai speaks about the next 10 cards, and the plan never changes: step 2 (the plan
+// change) is no longer started. Too easy: Kai tells and watches. Too hard: Kai asks first. While a notice is
+// 'watching', the next cards are made easier or harder by the card picker (not here).
+// The rows of step 2 and the words "window of 20" below are the round 2 and round 4 story, kept for rows made before.
+export const WINDOW = 20; // so many swipes on new words are needed, and looked at (batch 0 had 10, in fixed blocks)
+export const EASY_MIN = 8; // so many of the 20 were Too easy ...
+export const HARD_MAX_FOR_EASY = 2; // ... and at most so many were Hard: "some too easy, some hard" is not a clear sign
+export const HARD_MIN = 10; // so many of the 20 were Hard
+export const WATCH = 10; // after a yes Kai watches the next 10 new words
+export const MAX_AGE_MS = 14 * 86_400_000; // an older swipe says nothing about the words of today
 export const QUIET_MS = 7 * 86_400_000;
 // Round 4, flow 2 (docs/v2/round-4.md B2): the question of step 2 is opened at most this often without an answer.
 export const MAX_SHOWS = 3;
@@ -28,29 +31,30 @@ export type NoticeRow = { id: string; userId: string; kind: Kind; step: 1 | 2; s
 export type Action = { do: 'nothing' } | { do: 'done'; countFrom: Date } | { do: 'ask'; kind: Kind; countFrom: Date } | { do: 'change'; kind: Kind } | { do: 'askChange'; kind: Kind } | { do: 'forget'; countFrom: Date };
 
 const TOO_EASY = ['too_easy', 'known'];
+// The sign of a window. The numbers are for 20 swipes; the watch looks at 10, with the same shares (4, 1 and 5).
 export function signOf(window: Swipe[]): Kind | null {
+  const share = window.length / WINDOW;
   const easy = window.filter((s) => TOO_EASY.includes(s.kind)).length;
   const hard = window.filter((s) => s.kind === 'hard').length;
-  if (hard >= HARD_MIN && hard >= easy) return 'hard';
-  return easy >= EASY_MIN ? 'easy' : hard >= HARD_MIN ? 'hard' : null;
+  if (hard >= Math.ceil(HARD_MIN * share)) return 'hard';
+  return easy >= Math.ceil(EASY_MIN * share) && hard <= Math.floor(HARD_MAX_FOR_EASY * share) ? 'easy' : null;
 }
 
-// What to do now. `latest`: the learner's newest notice row. `swipes`: their swipes on new words after its
-// `countFrom` (all of them when there is no row yet).
+// What to do now. `latest`: the learner's newest notice row. `swipes`: their swipes on new words that count (see
+// `since` in the service: after the row's `countFrom`, after its quiet time, and not older than 14 days).
 export function decide(latest: NoticeRow | null, swipes: Swipe[], now: Date): Action {
   if (latest?.state === 'watching') {
-    // The next 10 cards after the yes. The plan never changes (batch 0): with the same sign still there the watch ends
-    // and Kai is quiet for 7 days; with the sign gone the count starts again.
-    if (swipes.length < WINDOW) return { do: 'nothing' };
-    if (signOf(swipes.slice(0, WINDOW)) === latest.kind) return { do: 'done', countFrom: swipes[WINDOW - 1]!.at };
-    return { do: 'forget', countFrom: swipes[WINDOW - 1]!.at };
+    // The next 10 cards after the yes. The plan never changes (batch 0). Then the watch ends and Kai is quiet for 7
+    // days, with the sign still there ('done') or gone ('forget').
+    if (swipes.length < WATCH) return { do: 'nothing' };
+    if (signOf(swipes.slice(0, WATCH)) === latest.kind) return { do: 'done', countFrom: swipes[WATCH - 1]!.at };
+    return { do: 'forget', countFrom: swipes[WATCH - 1]!.at };
   }
   if (latest && latest.state !== 'closed') return { do: 'nothing' }; // Kai is asking, changing or telling
   if (latest?.quietUntil && now < latest.quietUntil) return { do: 'nothing' };
-  // The newest full window of 20.
-  const full = Math.floor(swipes.length / WINDOW);
-  if (full === 0) return { do: 'nothing' };
-  const window = swipes.slice((full - 1) * WINDOW, full * WINDOW);
+  // The last 20, and never fewer: the newest swipes always count, an older block never does alone.
+  if (swipes.length < WINDOW) return { do: 'nothing' };
+  const window = swipes.slice(-WINDOW);
   const kind = signOf(window);
   return kind ? { do: 'ask', kind, countFrom: window[WINDOW - 1]!.at } : { do: 'nothing' };
 }
@@ -169,6 +173,13 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
     return Promise.all([deps.script(l.learningLanguage), deps.script(l.nativeLanguage)]);
   };
 
+  // From when the swipes are read. Watching: the cards after the yes. Else: after the last notice and its quiet time,
+  // and never older than 14 days (a first notice too: old swipes, of an older build or other words, say nothing).
+  const since = (latest: NoticeRow | null, now: Date): Date => {
+    if (latest?.state === 'watching') return latest.countFrom;
+    return new Date(Math.max(now.getTime() - MAX_AGE_MS, latest?.countFrom.getTime() ?? 0, latest?.quietUntil?.getTime() ?? 0));
+  };
+
   async function check(userId: string): Promise<void> {
     const now = clock();
     const latest = await deps.store.latest(userId);
@@ -180,10 +191,10 @@ export function createKaiNotices(deps: NoticeDeps): KaiNotices {
       else if (change?.state !== 'working') await deps.store.move(latest.id, 'changing', 'closed', quiet(now), now);
       return;
     }
-    const action = decide(latest, await deps.store.swipes(userId, latest ? latest.countFrom : null), now);
+    const action = decide(latest, await deps.store.swipes(userId, since(latest, now)), now);
     if (action.do === 'ask') await deps.store.open({ userId, kind: action.kind, countFrom: action.countFrom }, now);
-    if (action.do === 'done') await deps.store.move(latest!.id, 'watching', 'closed', quiet(now), now);
-    if (action.do === 'forget') await deps.store.move(latest!.id, 'watching', 'closed', { countFrom: action.countFrom }, now);
+    // The watch ended. Kai spoke a few days ago at most: quiet for 7 days, with the sign still there or gone (build 18).
+    if (action.do === 'done' || action.do === 'forget') await deps.store.move(latest!.id, 'watching', 'closed', quiet(now), now);
     if (action.do === 'askChange') await deps.store.askChange?.(latest!, now);
     if (action.do === 'change') {
       const facts = deps.planChanges ? await deps.planChanges.facts(userId) : null;

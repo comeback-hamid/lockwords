@@ -29,17 +29,17 @@ import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
-import { commitAsked } from '@/onboarding/commitment';
 import { DayOneCard } from '@/review/day-one-card';
 import { RoundCard } from '@/review/round-card';
-import { showRoundEnd } from '@/review/round-end';
+import { fastRoundEnd, prefetchRoundEnd, showRoundEnd } from '@/review/round-end';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { NO_PULL, SwipeTint, useHintColor, type Pull } from '@/review/swipe-tint';
 import { GROW_NOTE_MS, GrowNote } from '@/review/grow-note';
 import { grewTo, isNewWord } from '@/review/growth';
 import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
-import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
+import { kaiHintDue, markKaiHintShown } from '@/review/kai-hint';
+import { KaiButtonCoach, STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
 import { syncWidget } from '@/widgets/sync';
@@ -104,6 +104,24 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [step, setStep] = useState<TutorialStep | 0>(withTutorial ? 1 : 0);
   const [practice, setPractice] = useState(0);
   const [practiceGone, setPracticeGone] = useState(false);
+  // The Kai button's coach (build 18, item 117): the first time the back of a card shows its round Kai button, once
+  // per install. Only inside the Review tab (the first round has no Kai button, so never during the swipe lesson).
+  // `kaiCoach` = the card it shows on; it goes when that card is turned back or leaves.
+  const [kaiCoach, setKaiCoach] = useState<string | null>(null);
+  const backId = inTab && !step && card && flippedId === card.id ? card.id : null;
+  useEffect(() => {
+    if (!backId) return;
+    let on = true;
+    void kaiHintDue().then((due) => {
+      if (!on || !due) return;
+      markKaiHintShown();
+      setKaiCoach(backId);
+    });
+    return () => {
+      on = false;
+    };
+  }, [backId]);
+  const coachOn = kaiCoach !== null && kaiCoach === backId;
   // The round card's confetti (A3): once, when the card first comes. A round card that opens again has none.
   const [party, setParty] = useState<{ kind: PartyKind; n: number } | null>(null);
   // A right quick-check answer: confetti over the whole screen (round 5, part C). The number starts a new burst.
@@ -187,6 +205,25 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   // so for one render the round looked done while its last swipe was still on its way. The Review tab then asked the
   // server too early and showed "1 card due today" again (found on Android, 2026-11-25). So the saver has the last word.
   const done = index >= items.length && items.length > 0 && pending === 0 && phase === 'round';
+  // Item 129: no empty card after the last swipe. On the round's last item the round card's extras are read ahead; with
+  // the last swipe the round card comes at once, while that swipe is still being saved. What needs the save (the
+  // widget, Kai's message, going on to the next round) waits for it. A save that fails puts the card back (`putBack`).
+  // Only in the tab: the first round (full screen) ends on the Day 1 card of the tab.
+  const onLast = inTab && !step && phase === 'round' && items.length > 1 && index === items.length - 1;
+  useEffect(() => {
+    if (onLast) prefetchRoundEnd();
+  }, [onLast]);
+  const past = inTab && !step && phase === 'round' && items.length > 0 && index >= items.length;
+  useEffect(() => {
+    if (!past) return;
+    const fast = fastRoundEnd();
+    if (!fast) return;
+    setPhase('end', fast);
+    void savesDone().then(() => {
+      const now = getRound();
+      if (live.current && now.phase === 'end' && now.index >= now.items.length) onDone?.();
+    });
+  }, [past, onDone]);
   useEffect(() => {
     if (!done) return;
     let on = true;
@@ -236,11 +273,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
   useEffect(() => () => void (easyNoteTimer.current && clearTimeout(easyNoteTimer.current)), []);
 
-  // After the Day 1 card, the commitment (Figma O14b) comes over the tab, once (docs/product.md 7.0).
-  const dayOneGoOn = useCallback(() => {
-    onGoOn?.();
-    void commitAsked().then((asked) => !asked && live.current && router.push('/onboarding/commit'));
-  }, [onGoOn, router]);
+  // Going on from the round card asks the server for the next round: the round's last swipe must be saved first.
+  const goOn = useCallback(() => void savesDone().then(() => live.current && onGoOn?.()), [onGoOn]);
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
     setLeaving([]);
@@ -291,7 +325,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         easyNoteTimer.current = setTimeout(() => live.current && setEasyNote(0), TOO_EASY_NOTE_MS);
       }
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
-      record({ key: itemId(current), cardId: current.card.id, kind: isNewWord(current.card) ? 'new' : 'review' });
+      record({ key: itemId(current), cardId: current.card.id, kind: isNewWord(current.card) ? 'new' : 'review', ...(direction === 'too_easy' ? { easy: true } : {}) });
       swiped();
       setFailed(false);
       setCanUndo(true);
@@ -456,7 +490,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   // A real keyboard (the web app): Space flips, the arrows answer, Backspace takes the last swipe back.
   useRoundKeys((action) => {
     if (step) return; // the tutorial is taught by touch
-    if (atEnd) return action === 'undo' || end?.kind !== 'more' ? undefined : onGoOn?.();
+    if (atEnd) return action === 'undo' || end?.kind !== 'more' ? undefined : goOn();
     if (action === 'undo') return canUndo ? void undo() : undefined;
     if (!card) return;
     if (action === 'flip') setFlippedId((id) => (id === card.id ? null : card.id));
@@ -538,6 +572,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               canSwipe={!s.item.card.lookOnly && step !== 1}
               only={step ? STEP_MOVE[step] : null}
               onSwipe={(direction) => commit(direction, false)}
+              kaiHint={coachOn && s.role === 'top'}
               // V3: the round Kai button opens the Kai tab; Kai knows this card. The round stays where it is. Only inside
               // the Review tab: the first round (full screen, onboarding) has no tabs to go to.
               onKai={
@@ -559,6 +594,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               picked={s.picked}
               sentOff={s.sentOff}
               lead={lead}
+              pull={pull}
               sentence={sentence?.id === s.item.check.id ? sentence.state : null}
               onPick={(choice, text) => pick(s.item as CheckItem, choice, text)}
               onSentence={(text) => askSentence(s.item as CheckItem, text)}
@@ -568,6 +604,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           ),
         )}
         {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
+        {coachOn ? <KaiButtonCoach /> : null}
         {waiting ? (
           <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
             <LateSpinner />
@@ -575,8 +612,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
         {grown && !easyNote && !atEnd ? <GrowNote key={grown.n} word={grown.word} stage={grown.stage} /> : null}
-        {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
-        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
+        {atEnd && end?.dayOne ? <DayOneCard onGoOn={() => onGoOn?.()} /> : null}
+        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={goOn} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
@@ -585,7 +622,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       <View style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
         {atEnd && end?.kind === 'more' && !end.dayOne ? (
           // Under the round card (Figma RC): quiet text, and also its button (a screen reader cannot swipe a card).
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.roundCard.goOn')} onPress={() => onGoOn?.()} style={styles.checkLine}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.roundCard.goOn')} onPress={goOn} style={styles.checkLine}>
             <Text style={[type.caption, styles.muted]}>{t(end.practiceLine ? 'review.roundCard.swipeMore' : 'review.roundCard.swipe')}</Text>
           </Pressable>
         ) : step || !item ? null : check ? (

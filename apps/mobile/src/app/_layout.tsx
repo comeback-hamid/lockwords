@@ -6,10 +6,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { LogBox, Platform } from 'react-native';
 
+import { track } from '@/analytics';
+import { startAnalytics } from '@/analytics/start';
+import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
+import { startReminders } from '@/notifications/sync';
 import { installPageStyle } from '@/platform/page-style';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
@@ -28,6 +32,7 @@ SplashScreen.preventAutoHideAsync();
 // that live reload lost its link to the dev server: the app runs on, and the banner covered the word test again.
 LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI']);
 installPageStyle(); // the browser only
+startAnalytics(); // release builds only; nothing in a dev build or in tests (src/analytics, docs/events.md)
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
@@ -36,6 +41,7 @@ export default function RootLayout() {
   const onboardingKnown = useOnboardingFinished() !== null;
   useFollowPhoneScheme(scheme); // light or dark, as the phone; a change starts the app again in the new colors
   useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
+  useAnalytics(); // one `screen` event per route, and the onboarding steps
   const ready = (Platform.OS === 'web' || loaded || error !== null) && onboardingKnown;
 
   useEffect(() => {
@@ -53,9 +59,11 @@ export default function RootLayout() {
       // Closed while the plan was being made: back to "Making your plan", not the start of onboarding (code review A6).
       .then(() => resumeOnStart(isOnboardingFinished(), api, (name) => router.replace({ pathname: '/onboarding/kai', params: { resume: '1', name } })).catch(() => {}))
       .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
-      .then(() => (stopWidgetSync = startWidgetSync())); // the widget gets its hard words when the app opens or comes back
+      .then(() => (stopWidgetSync = startWidgetSync())) // the widget gets its hard words when the app opens or comes back
+      .then(() => (stopReminders = startReminders())); // the daily word reminder: the next 7 days are scheduled again
     let stopWidgetSync = () => {};
-    return () => stopWidgetSync();
+    let stopReminders = () => {};
+    return () => (stopWidgetSync(), stopReminders());
   }, []);
 
   // A tap on the widget opens `lockwords://review?first=<id>`: the router shows the Review tab, and the tab reads the id.
@@ -63,6 +71,7 @@ export default function RootLayout() {
     const note = (url: string | null) => {
       const first = firstFromUrl(url);
       if (first) tapped.set(first);
+      if (first) track('widget_tapped');
     };
     void Linking.getInitialURL().then(note, () => {});
     const sub = Linking.addEventListener('url', (e) => note(e.url));

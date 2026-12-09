@@ -1,7 +1,8 @@
 import { api } from '@/auth/boot';
 import { bigCelebration, countRound, endKind, streakMilestone } from '@/review/rounds';
 import { getRound, setPhase, type RoundEnd } from '@/review/round-store';
-import { streakToShow } from '@/review/streak';
+import { savesDone } from '@/review/saver';
+import { markStreakShown, streakPeek, streakToShow } from '@/review/streak';
 
 // Round 4 (docs/v2/round-4.md, A2 and A3): the round on screen is done and every swipe is saved. The round card is made
 // from the app's own count (the round's log) and what the server said with the round. The streak and the words learned
@@ -48,6 +49,60 @@ export async function makeRoundEnd(): Promise<RoundEnd> {
     celebrated: false,
   };
 }
+
+// Build 18, item 129 (Hamid: "after a swipe an empty card shows for about a second"): that card was the wait after the
+// LAST swipe of a round: first the last save, then up to 1.5 s for the streak, the learned count and the name. Now the
+// extras are read ahead, while the learner looks at the round's last item, and the round card comes with the swipe.
+// Read ahead only counts when an earlier word of this round was swiped and saved before the read: then the server's
+// streak already has today. The last swipe itself is added by the phone (a new word that was planted = one more learned).
+type Warm = { items: unknown; done: number; value: { streak: Awaited<ReturnType<typeof streakPeek>> | null; learned: number | null; name: string | null } | null };
+let warm: Warm | null = null;
+export function prefetchRoundEnd(): void {
+  const { items, log } = getRound();
+  if (warm?.items === items) return;
+  const mine: Warm = (warm = { items, done: log.length, value: null });
+  void savesDone()
+    .then(() =>
+      Promise.all([
+        inTime(Promise.resolve().then(() => api.fetchSummary()).then((s) => streakPeek(s))),
+        inTime(Promise.resolve().then(() => api.fetchMemory())),
+        inTime(Promise.resolve().then(() => api.fetchProfile())),
+      ]),
+    )
+    .then(([streak, memory, profile]) => {
+      mine.value = { streak, learned: memory ? memory.learning + memory.mastered : null, name: profile?.name?.trim() || null };
+    })
+    .catch(() => {});
+}
+// The round card from what was read ahead, with no wait. null = not ready or not sure: `showRoundEnd` makes it the slow way.
+export function fastRoundEnd(): RoundEnd | null {
+  const { items, log, rest, info } = getRound();
+  const got = warm?.items === items ? warm : null;
+  warm = null;
+  if (!got?.value || !got.value.streak || got.value.learned == null) return null;
+  // A word swiped before the read (not practice: a right answer saves nothing), so today is in the server's streak.
+  if (!log.slice(0, got.done).some((d) => d.kind !== 'practice')) return null;
+  const kind = endKind(info, rest.length);
+  if (kind !== 'more') return null; // the day's last card shows the day's numbers: they are read after the last save
+  const counts = countRound(log);
+  const since = counts.newWords - countRound(log.slice(0, got.done)).newWords; // planted with the last swipe
+  const { streak, learned, name } = got.value;
+  if (streak.firstToday) void markStreakShown(streak.day);
+  return {
+    counts,
+    kind,
+    name,
+    today: null,
+    streakDays: streak.days,
+    big: bigCelebration({ firstToday: streak.firstToday, learnedNow: learned + since, newThisRound: counts.newWords }),
+    bigStreak: streak.firstToday && streak.days != null && streakMilestone(streak.days),
+    streakCard: streak.firstToday && streak.days != null,
+    practiceLine: !rest.length && !!info.newWordsDone && counts.newWords > 0,
+    celebrated: false,
+  };
+}
+// Tests only.
+export const resetRoundEndAhead = () => void (warm = null);
 
 // The round card comes on screen (the same card again after a restart: `celebrated` stays as it was).
 // Undo while the card was being made brings a card back: then the round goes on and no round card comes.

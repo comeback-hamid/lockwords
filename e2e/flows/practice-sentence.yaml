@@ -5,6 +5,7 @@
 # stage 4 by `POST /dev/practice-ready` (local stack only). Needs the local stack with the stand-in AI (its judge: the
 # word missing = try again, "we was" = a real problem, else a good sentence; src/llm/fixture.ts). Dev build.
 # Build 12 (item 102): the practice types take turns, so another check may be on top: it is skipped.
+# Build 18 (item 111): the praise is Kai's own line (the stand-in says "Great! 👍").
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -76,7 +77,7 @@ tags:
 - inputText: "${maestro.copiedText}."
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: "Great!"
+    visible: "Great!.*"
     timeout: 20000
 - assertNotVisible: "Better: .*"
 # "Swipe to go on" is the button labelled "Go on"

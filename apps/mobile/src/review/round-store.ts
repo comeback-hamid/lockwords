@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { ReviewCard } from '@/api/client';
-import { cutRound, type Done, type EndKind, type RoundCounts, type RoundInfo } from '@/review/rounds';
+import { cutRound, opensAlone, type Done, type EndKind, type RoundCounts, type RoundInfo } from '@/review/rounds';
 import { asItems, itemId, type Round, type RoundItem } from '@/review/types';
 
 // Today's round: loaded by the Review tab, walked by the round screen, read by Make a sentence.
@@ -18,9 +18,11 @@ export type RoundSource = 'today' | 'next';
 // round on screen; `rest` are the items of the same server answer that wait for the next rounds (`startRounds` cuts
 // them, `nextFromRest` opens the next piece). `info` is what the server said with that answer (a next round, new words
 // used up, words being made). `log` is what the learner did in this round (the round card counts it).
-// `phase`: where the tab is between rounds. 'round' = walking the round; 'end' = the round card (`end`); 'kai' = Kai's
-// message on the empty stack, 'kaiOpen' = its chat was opened; 'widget' = the widget setup card on the empty stack,
-// 'widgetOpen' = its how-to page was opened. Kept on the phone with the round (round-keeper.ts).
+// `phase`: where the tab is between rounds. 'round' = walking the round; 'end' = the round card (`end`); 'kaiOpen' =
+// Kai has a message and the learner was sent to the Kai tab for it (build 18, item 114: back on Review the next round
+// starts); 'widget' = the widget setup card on the empty stack, 'widgetOpen' = its how-to page was opened. Kept on the
+// phone with the round (round-keeper.ts). 'kai' = Kai's message on the empty stack: no longer set (it was a screen of
+// the Review tab before build 18); a round kept by an older build may still have it, and it is read as 'kaiOpen'.
 export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen';
 // The round card: this round's numbers, what it offers next, the streak line, and the celebration. `celebrated`: its
 // confetti ran (a round card that opens again after the app was left has none).
@@ -93,12 +95,31 @@ export function startRounds(server: Pick<Round, 'items' | 'canContinue'> & Round
   const n = cutRound(all.length);
   setRound(all.slice(0, n), from, 0, { rest: all.slice(n), info: infoOf(server) });
 }
-// The round card was swiped: the next piece of the same server answer opens. false = none waits.
-export function nextFromRest(): boolean {
-  if (!rest.length) return false;
+// Item 128: will the items that wait open as the next round (rounds.ts `opensAlone`)? false = none waits, or only a
+// few: then the server's next round is asked for.
+export const restOpens = () => opensAlone(rest.length, info);
+// The round card was swiped: the next piece of the same server answer opens. false = none waits, or too few to be a
+// round of their own (they stay in `rest`). `anyway`: the server had no next round, so the few that wait are the round.
+export function nextFromRest(anyway = false): boolean {
+  if (!rest.length || !(anyway || restOpens())) return false;
   const n = cutRound(rest.length);
   setRound(rest.slice(0, n), source, 0, { rest: rest.slice(n), info });
   return true;
+}
+// Item 128: the server's next round joins the round that is open. For a word tapped on the widget with only a few of
+// today's cards behind it: alone that was a round of 1 to 3. What was done and the card on screen stay; after it come
+// the server's items (they take the place of the cards that were to come). From then on it is a round from "next".
+// Nothing changes when the round ended meanwhile, or when the server has nothing that is not in it.
+export function joinNext(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo) {
+  if (phase !== 'round' || round.index >= round.items.length) return;
+  const kept = round.items.slice(0, round.index + 1);
+  const have = new Set(kept.map(itemId));
+  const more = asItems(server.items).filter((i) => !have.has(itemId(i)));
+  if (!more.length) return;
+  source = 'next';
+  rest = [];
+  info = infoOf(server);
+  set(make([...kept, ...more], round.index, round.added));
 }
 // What the learner did, for the round card (src/review/rounds.ts, `countRound`).
 export function record(done: Done) {
@@ -140,6 +161,11 @@ export function putBack(back: ReviewCard | RoundItem) {
   if (at < 0) return;
   const items = round.items.filter((_, i) => i !== at);
   items.splice(round.index - 1, 0, item);
+  // The round card may be up already (it no longer waits for the last save, item 129): the round goes on instead.
+  if (phase === 'end') {
+    phase = 'round';
+    end = null;
+  }
   set(make(items, round.index - 1));
 }
 // The server took the last step back: that item is current again. A card comes as the server now has it;

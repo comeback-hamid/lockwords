@@ -14,9 +14,11 @@ describe('cutRound: how many items the next round takes', () => {
     expect(cutRound(31)).toBe(11); // 11 + 10 + 10
     expect(cutRound(40)).toBe(14); // 14 + 13 + 13
   });
-  test('16 to 19 cannot be cut into rounds of 10 to 15: two even rounds, a little short', () => {
-    expect(cutRound(16)).toBe(8);
-    expect(cutRound(19)).toBe(10); // 10 + 9
+  // Item 128 (Hamid, 2026-12-09: "every round has at least 10 cards"): it was two even rounds, a little short (8 + 8,
+  // 10 + 9). Now no round is under 10, so these lists are one round, a little long.
+  test('16 to 19 cannot be cut into rounds of 10 to 15: one round, a little long', () => {
+    expect(cutRound(16)).toBe(16);
+    expect(cutRound(19)).toBe(19);
   });
   test('every piece of a long list stays 10 to 15', () => {
     for (let n = 20; n <= 200; n++) {

@@ -111,13 +111,14 @@ async function learner() {
   return { sub, me, notice, noticeSoon, swipeNew, rows };
 }
 
-// Batch 0 (Hamid, 2026-12-08): the count is one round (10 new words) and the plan never changes. These tests were the
+// Build 18 (Hamid, 2026-12-09, item 115): Kai needs 20 swipes on new words with a clear sign, and swipes made in a
+// quiet time do not count. Batch 0 (Hamid, 2026-12-08): the watch is one round (10 new words) and the plan never changes. These tests were the
 // round 2 story (20 words, then a plan change); they now check the same steps with the new rule.
-test('too easy: after 10 new words Kai asks and changes nothing; a yes, and after the next 10 the watch ends with no plan change', async () => {
+test('too easy: after 20 new words Kai asks and changes nothing; a yes, and after the next 10 the watch ends with no plan change', async () => {
   const l = await learner();
   expect(await l.notice()).toBe(null);
-  await l.swipeNew([['too_easy', 4], ['got_it', 5]]);
-  expect(await l.notice()).toBe(null); // 9 words: not yet
+  await l.swipeNew([['too_easy', 8], ['got_it', 11]]);
+  expect(await l.notice()).toBe(null); // 19 words: not yet
   await l.swipeNew([['got_it', 1]]);
 
   // Step 1: Kai asks (an app from before round 4 gets the question). Lines in the learned language, the learner's own under them.
@@ -156,7 +157,7 @@ test('too easy: after 10 new words Kai asks and changes nothing; a yes, and afte
 
 test('too hard: a no keeps everything, the count starts again and Kai does not ask for 7 days; after a yes with the sign gone Kai says nothing', async () => {
   const l = await learner();
-  await l.swipeNew([['hard', 5], ['got_it', 5]]);
+  await l.swipeNew([['hard', 10], ['got_it', 10]]);
   const asked = (await l.noticeSoon())!;
   expect(asked).toMatchObject({ kind: 'hard', step: 1, lines: [{ text: 'I feel these words are **hard** for you. Is that right?' }] });
   expect(asked.options!.map((o) => o.text)).toEqual(['Yes, too hard', 'No, they’re fine']);
@@ -164,17 +165,20 @@ test('too hard: a no keeps everything, the count starts again and Kai does not a
   expect(await json(l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'no' }))).toEqual({ lines: [{ text: 'OK, we keep going.', translation: 'ES OK, we keep going.' }] });
   expect(await l.rows()).toEqual([{ kind: 'hard', step: 1, state: 'closed' }]);
 
-  // The next 10 words are hard again: Kai is quiet for 7 days, then asks again.
+  // The next 20 words are hard again: Kai is quiet for 7 days. Swipes of the quiet time do not count after it
+  // (build 18): Kai asks again only when 20 newer swipes show the sign.
   now = new Date(now.getTime() + DAY);
-  await l.swipeNew([['hard', 5], ['got_it', 5]]);
+  await l.swipeNew([['hard', 10], ['got_it', 10]]);
   await wait(300);
   expect(await l.notice()).toBe(null);
   now = new Date(now.getTime() + 7 * DAY);
+  expect(await l.notice()).toBe(null);
+  await l.swipeNew([['hard', 10], ['got_it', 10]]);
   const again = (await l.noticeSoon())!;
   expect(again).toMatchObject({ kind: 'hard', step: 1 });
   expect(again.id).not.toBe(asked.id);
 
-  // Yes, but the next 10 words are fine: Kai says nothing, nothing changes, the count starts again.
+  // Yes, but the next 10 words are fine: Kai says nothing, nothing changes, and Kai is quiet for 7 days (build 18).
   now = new Date(now.getTime() + 1000);
   expect((await l.me(`/v1/kai/notice/${again.id}/answer`, 'POST', { key: 'yes' })).status).toBe(200);
   await l.swipeNew([['got_it', 10]]);
