@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { ReviewCard } from '@/api/client';
-import { cutRound, type Done, type EndKind, type RoundCounts, type RoundInfo } from '@/review/rounds';
+import { cutRound, opensAlone, type Done, type EndKind, type RoundCounts, type RoundInfo } from '@/review/rounds';
 import { asItems, itemId, type Round, type RoundItem } from '@/review/types';
 
 // Today's round: loaded by the Review tab, walked by the round screen, read by Make a sentence.
@@ -95,12 +95,31 @@ export function startRounds(server: Pick<Round, 'items' | 'canContinue'> & Round
   const n = cutRound(all.length);
   setRound(all.slice(0, n), from, 0, { rest: all.slice(n), info: infoOf(server) });
 }
-// The round card was swiped: the next piece of the same server answer opens. false = none waits.
-export function nextFromRest(): boolean {
-  if (!rest.length) return false;
+// Item 128: will the items that wait open as the next round (rounds.ts `opensAlone`)? false = none waits, or only a
+// few: then the server's next round is asked for.
+export const restOpens = () => opensAlone(rest.length, info);
+// The round card was swiped: the next piece of the same server answer opens. false = none waits, or too few to be a
+// round of their own (they stay in `rest`). `anyway`: the server had no next round, so the few that wait are the round.
+export function nextFromRest(anyway = false): boolean {
+  if (!rest.length || !(anyway || restOpens())) return false;
   const n = cutRound(rest.length);
   setRound(rest.slice(0, n), source, 0, { rest: rest.slice(n), info });
   return true;
+}
+// Item 128: the server's next round joins the round that is open. For a word tapped on the widget with only a few of
+// today's cards behind it: alone that was a round of 1 to 3. What was done and the card on screen stay; after it come
+// the server's items (they take the place of the cards that were to come). From then on it is a round from "next".
+// Nothing changes when the round ended meanwhile, or when the server has nothing that is not in it.
+export function joinNext(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo) {
+  if (phase !== 'round' || round.index >= round.items.length) return;
+  const kept = round.items.slice(0, round.index + 1);
+  const have = new Set(kept.map(itemId));
+  const more = asItems(server.items).filter((i) => !have.has(itemId(i)));
+  if (!more.length) return;
+  source = 'next';
+  rest = [];
+  info = infoOf(server);
+  set(make([...kept, ...more], round.index, round.added));
 }
 // What the learner did, for the round card (src/review/rounds.ts, `countRound`).
 export function record(done: Done) {
