@@ -2,10 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/components/app-text';
-import { PlantStage } from '@/components/plant-stage';
 import { getLanguage, useT } from '@/i18n';
 import { Kai, kaiSizeFor, type KaiState } from '@/kai/kai';
 import { DayCounts } from '@/review/day-counts';
@@ -13,18 +11,20 @@ import type { RoundEnd } from '@/review/round-store';
 import { Flame } from '@/review/round-top';
 import { useSwipe } from '@/review/use-swipe';
 import { TAPE, WashiTape } from '@/review/washi-tape';
-import { card as cardTokens, colors, lift, radius, sky, terra, space, type } from '@/theme/theme';
+import { card as cardTokens, colors, lift, radius, terra, space, type } from '@/theme/theme';
 
 const KAI = kaiSizeFor(180); // Figma RC: Kai 180 tall
-const ICON = 28;
 const BIG_FLAME = 120;
 const DOT = 30;
 const TAPE_MIDDLE = 11; // points below the card's top, as on the Day 1 card (Figma RC, O14)
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
 // The round card (V3 batch 3, Figma RC, RC4a, RC4b and S1; docs/product.md 7.0): the last card of every round, the size
-// and place of a word card. Kai, "Great job, <name>!" in Kai's hand, and one row: seed "N planted" · drop "N watered"
-// (build 12: a side with 0 is left out; the day's last card shows the day's two numbers big, `DayCounts`).
+// and place of a word card. Kai, "Great job, <name>!" in Kai's hand, and under it what the round did, big (`DayCounts`;
+// build 17 feedback, item 127): a big seed, the number under it, a small "planted"; a big water drop, the number, a
+// small "watered". Both = side by side; one = alone in the middle; a side with 0 is left out, and with two 0s there is
+// nothing under the title. The day's last card shows the day's numbers the same way. No line about the seeds here
+// (item 127 took #327's line off this card; the "All done for today" screen of the Review tab keeps it).
 // "Swipe to continue" is under the card (the round screen draws it); a swipe in any direction, or a tap, goes on
 // (`onGoOn`). No Undo, progress or speaker here (the top bar shows only the streak). With nothing more today (`kind`
 // 'soon' or 'allDone') the title says so, with one short line, and the card cannot be swiped.
@@ -51,7 +51,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   const planted = t('review.roundCard.planted', { count: day.planted });
   const watered = t('review.roundCard.watered', { count: day.watered });
   // A screen reader reads the whole card as one line, and the tap is its button.
-  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, day.planted ? `${day.planted} ${planted}` : null, day.watered ? `${day.watered} ${watered}` : null, end.kind !== 'allDone' && counts.newWords ? t('review.roundCard.seedsLine') : null]).filter(Boolean).join('. ');
+  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, day.planted ? `${day.planted} ${planted}` : null, day.watered ? `${day.watered} ${watered}` : null]).filter(Boolean).join('. ');
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
@@ -72,34 +72,8 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
                 {title}
               </Text>
               {line ? <Text style={[type.callout, styles.ink, styles.center, styles.line]}>{line}</Text> : null}
-              {end.kind === 'allDone' ? (
-                // Build 12 (item 96): the day's last card shows the day, big: planted and watered, never a 0.
-                <DayCounts {...day} />
-              ) : counts.newWords || counts.reviewed ? (
-                <View testID="round-counts" style={styles.counts}>
-                  {counts.newWords ? (
-                    <View testID="round-planted" style={styles.count}>
-                      <PlantStage stage={0} size={ICON} hidden bare testID="round-seed" />
-                      <Text style={[type.title, styles.green]}>{counts.newWords}</Text>
-                      <Text style={[type.body, styles.ink]}>{planted}</Text>
-                    </View>
-                  ) : null}
-                  {counts.reviewed ? (
-                    <View testID="round-watered" style={styles.count}>
-                      <Drop />
-                      <Text style={[type.title, styles.green]}>{counts.reviewed}</Text>
-                      <Text style={[type.body, styles.ink]}>{watered}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
-              {/* Extra rounds always have words (Hamid, 2026-12-09), so the day's last card is rare: Kai's line about
-                  the seeds also shows on a round card whose round planted words. */}
-              {end.kind !== 'allDone' && counts.newWords ? (
-                <Text testID="round-seeds-line" style={[type.callout, styles.ink, styles.center, styles.line]}>
-                  {t('review.roundCard.seedsLine')}
-                </Text>
-              ) : null}
+              {/* Item 127: what the round did (the day's last card: what the day did), big. Never a 0, no seeds line. */}
+              <DayCounts {...day} seedsLine={false} />
             </>
           )}
         </Pressable>
@@ -115,18 +89,6 @@ export function roundKai(end: RoundEnd, canGo: boolean): KaiState {
   if (end.big) return 'streak';
   if (canGo) return 'celebrate';
   return end.kind === 'allDone' ? 'sleeping' : end.kind === 'soon' ? 'reviewing' : 'idle';
-}
-
-// The water drop of "N watered" (Figma RC).
-function Drop() {
-  return (
-    <View testID="round-drop" {...HIDDEN}>
-      <Svg width={ICON} height={ICON} viewBox="0 0 24 24">
-        <Path d="M12 2.5C9 7 5.5 10.8 5.5 15a6.5 6.5 0 0 0 13 0c0-4.2-3.5-8-6.5-12.5Z" fill={sky.drop} />
-        <Path d="M9.2 14.2c-.4 1.6.3 3.2 1.6 3.9" stroke={colors.white} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-      </Svg>
-    </View>
-  );
 }
 
 // The week's days, Monday first, in the app's language ("M T W T F S S" in English).
@@ -179,8 +141,6 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   hand: { paddingHorizontal: space[8] }, // Caveat leans right: its last letter needs the room
   line: { maxWidth: 280 },
-  counts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[24], rowGap: space[8], marginTop: space[8] },
-  count: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   streak: { color: colors.streak },
   week: { flexDirection: 'row', gap: space[8], marginTop: space[8] },
   day: { alignItems: 'center', gap: space[4] },
