@@ -33,9 +33,9 @@ tags:
 - assertVisible: "Kai makes a plan of decks for you. It takes about a minute."
 - tapOn: "Make my plan"
 - extendedWaitUntil:
-    visible: "YOUR DECKS · .*"
+    visible: "[0-9]+ decks"
     timeout: 120000
-- assertVisible: "Your next [0-9,]+ words"
+- assertVisible: "YOUR PLAN"
 # The old deck, with its 10 learned words, right after the deck in use
 - tapOn: "Edit"
 - assertVisible:

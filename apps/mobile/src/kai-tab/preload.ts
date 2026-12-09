@@ -11,15 +11,19 @@ type Kept<T> = { value: T; at: number } | null;
 let chat: Kept<KaiChat> = null;
 let opener: Kept<KaiOpener> = null;
 let running: Promise<void> | null = null;
+// A read still on its way when the kept parts are forgotten is not kept either.
+let generation = 0;
 
 const fresh = <T>(k: Kept<T>, now: number) => (k && now - k.at < PRELOAD_FRESH_MS ? k.value : null);
 
 // Reads the chat and the opener; a failed read keeps nothing (the tab then reads them itself, as before).
 export function preloadKai(now = () => Date.now()): Promise<void> {
   if (running) return running;
+  const mine = generation;
   running = Promise.resolve()
     .then(() => Promise.allSettled([api.fetchKaiChat(), api.fetchKaiOpener()]))
     .then(([c, o]) => {
+      if (mine !== generation) return;
       if (c.status === 'fulfilled') chat = { value: c.value, at: now() };
       if (o.status === 'fulfilled') opener = { value: o.value, at: now() };
     })
@@ -45,8 +49,9 @@ export async function takePreloadedOpener(now = () => Date.now()) {
   return value;
 }
 
-// Delete account and tests.
+// Delete account, the end of onboarding (a read before it had no profile: no own language, the default switch) and tests.
 export function forgetPreloadedKai() {
+  generation += 1;
   chat = null;
   opener = null;
   running = null;
