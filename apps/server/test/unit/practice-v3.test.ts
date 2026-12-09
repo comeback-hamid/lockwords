@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { backItems, fillOf, gapFrom, practiceCheck, practiceLadder, spelledRight, typeFor, withChecks, type Check } from '../../src/review/round.js';
+import { backItems, fillOf, gapFrom, practiceCheck, practiceLadder, sentenceFirst, spelledRight, typeFor, withChecks, type Check } from '../../src/review/round.js';
 
 // V3 batch 3 (Hamid, 2026-12-08; docs/product.md 7.0 "Practice" and 7.2 "V3 batch 3"): Spell it for A0–A2, Make a
 // sentence for B1 and up, only for an app that shows them (an older app keeps the two types of batch 0).
@@ -34,4 +34,31 @@ test('spell it: the same letters, case and spaces aside; marks count', () => {
   expect(spelledRight('café', 'cafe')).toBe(false);
   expect(spelledRight('salario', 'salaro')).toBe(false);
   expect(spelledRight('salario', '')).toBe(false);
+});
+
+// Walkthrough 2026-12-08: a B2 learner got no Make a sentence in 4 rounds. A practice answer never moves a word (once
+// a day), and a new word swiped Got it is at stage 2, so stage 4 is about 10 days away. From stage 2, B1 and up get
+// Make a sentence first for one word in three (by the word, so it is the same all day), and a word that had another
+// type today gets Make a sentence next, before the easier pick the meaning.
+test('B1 and up: Make a sentence comes in the first days', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `card-${i}`);
+  const map = all(ids);
+  const firsts = ids.map((id) => practiceCheck({ id, stage: 2 }, map.get(id), {}, practiceLadder('b2'))!.type);
+  expect(firsts.filter((t) => t === 'sentence').length).toBe(ids.filter(sentenceFirst).length);
+  expect(firsts.filter((t) => t === 'sentence').length).toBeGreaterThanOrEqual(2);
+  expect(new Set(firsts)).toEqual(new Set(['gap', 'sentence']));
+  // The same word gets the same first type every time.
+  expect(ids.map((id) => practiceCheck({ id, stage: 2 }, map.get(id), {}, practiceLadder('b2'))!.type)).toEqual(firsts);
+  // The second check of the day is Make a sentence (or fill the gap for a word that had the sentence first).
+  for (const [at, id] of ids.entries()) {
+    const second = practiceCheck({ id, stage: 2 }, map.get(id), { [firsts[at]!]: 'right' }, practiceLadder('b2'))!.type;
+    expect(second).toBe(firsts[at] === 'sentence' ? 'gap' : 'sentence');
+  }
+  // A normal round's check follows the same rule.
+  const w = ids.find(sentenceFirst)!;
+  expect(withChecks([{ id: 'x', stage: 1 }, { id: 'y', stage: 1 }, { id: w, stage: 2, lastKind: 'got_it' }], map, new Set(), practiceLadder('b1'))[2]).toMatchObject({ kind: 'check', check: { type: 'sentence' } });
+  // Stage 1 stays pick the meaning; A0–A2 and an older app never get it.
+  expect(practiceCheck({ id: w, stage: 1 }, map.get(w), {}, practiceLadder('b1'))!.type).toBe('meaning');
+  expect(practiceCheck({ id: w, stage: 2 }, map.get(w), {}, practiceLadder('a2'))!.type).toBe('spell');
+  expect(practiceCheck({ id: w, stage: 2 }, map.get(w), {}, gapFrom('b1'))!.type).toBe('gap');
 });
