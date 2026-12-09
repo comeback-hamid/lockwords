@@ -321,7 +321,7 @@ export default function ReviewScreen() {
           {t('review.kaiMessage.title')}
         </Text>
         <View style={styles.messageKai}>
-          <Kai state="speaking" size={KAI_MESSAGE} />
+          <Kai state="speaking" size={KAI_MESSAGE} appear />
         </View>
         <ButtonPrimary
           label={t('review.kaiMessage.show')}
@@ -386,7 +386,7 @@ export default function ReviewScreen() {
     // Nothing more today (Figma RC4a, RC4b, without the card). Kai's message, if Kai has one, can still be read.
     middle = (
       <>
-        <Kai state="allDone" size={KAI_SIZE} />
+        <Kai state="allDone" size={KAI_SIZE} appear />
         <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai, styles.line]}>
           {t(view.soon ? 'review.roundCard.soon' : 'review.roundCard.allDone')}
         </Text>

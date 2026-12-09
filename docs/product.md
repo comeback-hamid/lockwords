@@ -12,7 +12,7 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | `docs/product.md` | This file. What is decided. Read it first. |
 | `docs/screens.md` | Every Figma screen with a direct link. **Figma V3 (the look, 2026-12-08): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl**. Figma V2 (flow, sizes, copy): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
 | `docs/dev-guide.html` | How we build: stack, repo, agent rules, tests, daily loop, ship. |
-| `docs/design/CHARACTER-KAI-V2.html` | **Kai v2** (the sprout in the pot, Figma V3): the animation guide. Parts and pins, every state with its timing, the garden growth, motion rules, a live playground and the JSON spec (`#kai-spec`). Use it to build Kai's moves. |
+| `docs/design/CHARACTER-KAI-V2.html` | **Kai v2** (the sprout in the pot, Figma V3): the animation guide. The app plays it (2026-12-09), and a tap on Kai makes him squash and spring back. Parts and pins, every state with its timing, the garden growth, motion rules, a live playground and the JSON spec (`#kai-spec`). Use it to build Kai's moves. |
 | `docs/design/CHARACTER.html` | The old pixel Kai (before V3): spec + reference renderer. No longer in the app; kept for history. |
 | `docs/design/speak-prototype.html` | Motion prototype of the Speak talk. |
 | `docs/design/pixel-meadow.html` | Pixel meadow for My words. |
