@@ -257,6 +257,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Review (Figma page "Review"):** the main tab. One round: the words due today, then today's new words.
 - **V2 changes (2026-12-02), they win over older lines below:**
+- **Build 12, copy and translations (Hamid, 2026-12-09, feedback item 106):** in each language the app uses **one word per thing** (deck, word, Review, round, plan, planted, watered, the streak as "N days in a row", Got it, Hard, Too easy, My words), speaks to one learner with the friendly "you" where the language has one, and names the lock screen and the home screen as the iPhone does in that language. Buttons stay short. A translation fixed by hand is kept (`npm run i18n:check` passes it).
 - **Build 12, decks and speed (Hamid, 2026-12-09, feedback items 92, 104, 105):**
   - **Deck page: one line of text at most above the word list.** The paragraph on how the words come is gone. The one hint line stays ("Tap a word for its card · swipe left to remove", or that Kai is making the cards), always on one line.
   - **No loading line or spinner where we can load ahead.** The plan and the words of its first three decks are read when the tabs show and when the app comes to the front, and kept in memory. The Decks tab and a deck page draw at once from what was read last and read again in the background; a read that fails keeps what is on screen. A spinner for a short wait (the end of a round) shows only when the wait is longer than 0.7 s.
