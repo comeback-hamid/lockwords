@@ -89,7 +89,7 @@ export default function EstimateScreen() {
             </Text>
             <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.freshLine', { language: languageName })}</Text>
             {/* Figma O7b: a seed, the start of every word. */}
-            <PlantStage testID="estimate-seed" stage={0} size={SEED} hidden />
+            <PlantStage testID="estimate-seed" stage={0} size={SEED} hidden bare />
           </>
         ) : (
           <>
@@ -100,7 +100,7 @@ export default function EstimateScreen() {
             </View>
             <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.outOf', { n: fmt(estimate.outOf), language: languageName })}</Text>
             <View style={styles.pill}>
-              <PlantStage testID="estimate-level-plant" stage={levelStage(estimate.cefr)} size={PILL_PLANT} hidden />
+              <PlantStage testID="estimate-level-plant" stage={levelStage(estimate.cefr)} size={PILL_PLANT} hidden bare />
               <Text style={[type.bodyStrong, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
             </View>
             {estimate.fakesTicked > 0 ? (
