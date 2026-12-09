@@ -6,9 +6,8 @@ import KaiTab from '@/app/(tabs)/kai';
 import TabsLayout from '@/app/(tabs)/_layout';
 import { api } from '@/auth/boot';
 import { play, tap } from '@/feel';
-import { forgetOpenerSeen } from '@/kai-tab/opener-seen';
 import { startKaiDeck, startKaiWord, takeKaiStart } from '@/kai-tab/start';
-import { clearKaiNotice } from '@/review/kai-notice';
+import { clearKaiNotice, forgetKaiNoticeRead, markKaiNoticeRead } from '@/review/kai-notice';
 
 // Round 5, part A (Figma KT1 to KT4, docs/v2/contract.md 13): what the Kai tab adds to the chat.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
@@ -369,59 +368,66 @@ describe('the feel (round 5 part B, R13’s src/feel)', () => {
   });
 });
 
-describe('the dot on the Kai tab (contract 13d)', () => {
-  test('the server says Kai has something new: the dot shows, also with no message after a round', async () => {
+// Walkthrough 2026-12-08, #12: the Kai tab dot was always on. Today's opener is made ahead every day (no typing dots),
+// so it is not a message the learner is waiting for. The dot shows only for a real unread message: Kai's message after
+// a round, until the learner has opened it.
+describe('the dot on the Kai tab', () => {
+  const tellNotice = { id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never;
+  const askNotice = { id: 'n2', kind: 'hard', step: 1, part: 'ask', lines: [{ text: 'x' }], options: [] } as never;
+  const kaiIcon = () => screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint as string;
+  afterEach(() => forgetKaiNoticeRead());
+
+  test("today's opener alone gives no dot, even when the server says it waits", async () => {
     mockPath = '/review';
     mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: false });
     await render(<TabsLayout />);
     await settle();
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+    expect(kaiIcon()).not.toMatch(/kai-dot/);
   });
 
-  test('the dot route fails (an older server): the message after a round still gives the dot', async () => {
+  test('a message after a round gives the dot', async () => {
     mockPath = '/review';
-    mockApi.fetchKaiDot.mockRejectedValue(new Error('404'));
+    mockApi.fetchKaiNotice.mockResolvedValue(tellNotice);
     await render(<TabsLayout />);
     await settle();
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).not.toMatch(/kai-dot/);
-    mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never);
+    expect(kaiIcon()).toMatch(/kai-dot/);
+  });
+
+  test('the message is read again when the app comes to the front: a new one gives the dot', async () => {
+    mockPath = '/review';
+    let onChange: ((s: string) => void) | undefined;
+    jest.mocked(AppState.addEventListener).mockImplementation(((_: string, l: (s: string) => void) => ((onChange = l), { remove: jest.fn() })) as never);
     await render(<TabsLayout />);
     await settle();
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
-  });
-});
-
-// UX review 2026-12-07, #5: the dot stayed after the learner opened the Kai tab and read today's opener. Opening the tab
-// is enough: the opener's dot stays away for the rest of the review day. A message after a round keeps its dot.
-describe('opening the Kai tab', () => {
-  afterEach(() => forgetOpenerSeen());
-
-  test("clears the dot of today's opener, also after the learner leaves the tab", async () => {
-    mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: false });
-    mockPath = '/review';
-    const { rerender } = await render(<TabsLayout />);
+    expect(kaiIcon()).not.toMatch(/kai-dot/);
+    mockApi.fetchKaiNotice.mockResolvedValue(tellNotice);
+    await act(async () => onChange?.('active'));
     await settle();
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
-    mockPath = '/kai';
-    await rerender(<TabsLayout />);
-    await settle();
-    mockPath = '/decks';
-    await rerender(<TabsLayout />);
-    await settle();
-    expect(mockApi.fetchKaiDot).toHaveBeenCalledTimes(3); // the server still says the opener waits
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).not.toMatch(/kai-dot/);
+    expect(kaiIcon()).toMatch(/kai-dot/);
   });
 
-  test('keeps the dot of a message after a round until it is read', async () => {
-    mockApi.fetchKaiDot.mockResolvedValue({ dot: true, opener: 'new', notice: true });
-    mockApi.fetchKaiNotice.mockResolvedValue({ id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'x' }], options: [] } as never);
+  test('keeps the dot of a message after a round while it is not opened, also after a visit to the Kai tab', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValue(tellNotice);
     mockPath = '/kai';
     const { rerender } = await render(<TabsLayout />);
     await settle();
+    expect(kaiIcon()).not.toMatch(/kai-dot/); // not on the Kai tab itself
     mockPath = '/decks';
     await rerender(<TabsLayout />);
     await settle();
-    expect(screen.getAllByTestId('tab-icon')[2]!.props.accessibilityHint).toMatch(/kai-dot/);
+    expect(kaiIcon()).toMatch(/kai-dot/);
+  });
+
+  test('a question Kai asked (too hard) loses its dot once the learner opened it, answered or not', async () => {
+    mockApi.fetchKaiNotice.mockResolvedValue(askNotice);
+    mockPath = '/decks';
+    const { rerender } = await render(<TabsLayout />);
+    await settle();
+    expect(kaiIcon()).toMatch(/kai-dot/);
+    await act(async () => markKaiNoticeRead(askNotice));
+    await rerender(<TabsLayout />);
+    await settle();
+    expect(kaiIcon()).not.toMatch(/kai-dot/);
   });
 });
 
