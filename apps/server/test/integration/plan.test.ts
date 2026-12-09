@@ -115,12 +115,14 @@ test('make the plan: the template for the level, a personal first deck, the firs
   expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: 'en-a2-b1' }]);
 
   const p = await json<Plan>(me('/v1/plan'));
-  expect(p).toMatchObject({ goalWords: 150, learnedWords: 0, sentence: 'You can reach B1.', deckCount: 7, wordsPerDay: 5 });
+  expect(p).toMatchObject({ goalWords: 140, learnedWords: 0, sentence: 'You can reach B1.', deckCount: 7, wordsPerDay: 5 });
   expect(p.decks.map((d) => d.title)).toEqual(['For you: ordering coffee', 'Deck 1', 'Deck 2', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
   expect(p.decks.map((d) => d.position)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton', 'skeleton', 'skeleton']);
   expect(p.decks[0]).toMatchObject({ kind: 'plan', wordCount: 20, started: false, stages: Array(20).fill(0), pictureUrl: expect.stringMatching(/^http.+\/pictures\//) });
   expect(p.decks[3]).not.toHaveProperty('pictureUrl');
+  // Walkthrough 2026-12-08, #4: the garden (one stage per word of every deck) adds up to the band's number.
+  expect(p.decks.reduce((n, d) => n + d.stages.length, 0)).toBe(p.goalWords);
 
   // Asking again makes nothing new.
   expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
@@ -198,7 +200,7 @@ test('remove a deck: it leaves the plan and the next one is prepared; a finished
   expect(gone.status).toBe(200);
   const p = (await gone.json()) as Plan;
   expect(p.decks.map((d) => d.title)).toEqual(['Deck 1', 'Deck 3', 'Deck 4', 'Deck 5', 'Deck 6']);
-  expect([before.goalWords, p.goalWords]).toEqual([100, 100]); // 120 words, then 100: the number follows the plan
+  expect([before.goalWords, p.goalWords]).toEqual([120, 100]); // 120 words, then 100: the number follows the plan
   expect(states(p)).toEqual(['ready', 'ready', 'ready', 'skeleton', 'skeleton']);
   expect((await me(`/v1/plan/decks/${before.decks[1]!.id}`, 'DELETE')).status).toBe(404);
   expect((await me(`/v1/plan/decks/${crypto.randomUUID()}`, 'DELETE')).status).toBe(404);
