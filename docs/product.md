@@ -103,11 +103,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Garden words and plant stages** (they replace the level squares everywhere)
 - **Planting** = learning a new word. **Watering** = practicing a word. The app uses these words.
 - A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets). **Each plant stands on a soft round cream circle** (Hamid, 2026-12-09, build 12: alone, the icon sat low and looked loose). The circle is as tall as the word and centered with it; the flower may stick out a little. This holds wherever a plant shows in the app: the card, deck word lists, the deck word card, the level page, the garden, Kai's word chip. Not in a row of many tiny plants (a deck card's row), not on the drawn phone, and not on the widgets.
-<<<<<<< HEAD
 - **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; full bloom = **"Mastered"**, with the number of words under each plant. **Nothing under the 4 middle stages** (Hamid, 2026-12-09, build 12: the line that joined them and its "Learning" label are gone).
-=======
-- **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; the 4 middle stages joined by one line with one label **"Learning"**; full bloom = **"Mastered"**, with the number of words under each plant.
->>>>>>> fix/v2-b12-today-counts
 - No green squares anywhere: not on deck rows, not in word lists, not on the lock screen or home screen widget.
 
 **Tab bar:** new icons. Review = two cards at an angle. Decks = a list. Kai = a very simple Kai.
