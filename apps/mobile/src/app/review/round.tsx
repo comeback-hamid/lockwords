@@ -478,7 +478,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
                 inTab
                   ? () => {
                       const c = (s.item as RoundItem & { kind: 'card' }).card;
-                      startKaiWord(c.id, c.word);
+                      startKaiWord(c.id, c.word, { translation: c.translation, stage: c.stage });
                       router.navigate('/(tabs)/kai');
                     }
                   : undefined

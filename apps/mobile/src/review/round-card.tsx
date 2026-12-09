@@ -7,14 +7,14 @@ import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/app-text';
 import { PlantStage } from '@/components/plant-stage';
 import { getLanguage, useT } from '@/i18n';
-import { Kai, type KaiState } from '@/kai/kai';
+import { Kai, kaiSizeFor, type KaiState } from '@/kai/kai';
 import type { RoundEnd } from '@/review/round-store';
 import { Flame } from '@/review/round-top';
 import { useSwipe } from '@/review/use-swipe';
 import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, sky, terra, space, type } from '@/theme/theme';
 
-const KAI = 168;
+const KAI = kaiSizeFor(180); // Figma RC: Kai 180 tall
 const ICON = 28;
 const BIG_FLAME = 120;
 const DOT = 30;

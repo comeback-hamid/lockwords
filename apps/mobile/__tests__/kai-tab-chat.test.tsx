@@ -32,7 +32,10 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-router/native-tabs', () => {
   const { View, Text } = jest.requireActual<typeof import('react-native')>('react-native');
-  const part = (testID: string) => (props: Record<string, unknown>) => <View testID={testID} {...props} />;
+  const part = (testID: string) => {
+    const Part = (props: Record<string, unknown>) => <View testID={testID} {...props} />;
+    return Part;
+  };
   const Trigger = Object.assign(part('tab'), {
     Label: ({ children }: { children: string }) => <Text testID="tab-label">{children}</Text>,
     Icon: ({ src }: { src: unknown }) => <View testID="tab-icon" accessibilityHint={JSON.stringify(src)} />,
@@ -211,6 +214,22 @@ describe('the add row (Figma KT3, KT4)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with “tip”' }));
     await settle(5000);
     expect(mockApi.sendKaiMessage).toHaveBeenCalledWith('Make a sentence with “tip”');
+  });
+
+  // Figma V3 A6 (audit 2026-12-09): under Kai's line, a chip with the word's seed, the word and its translation.
+  test('the Kai button on a card: a word chip (seed, word, translation) under Kai\'s line', async () => {
+    startKaiWord('c1', 'tip', { translation: 'la propina', stage: 2 });
+    await tabOpens();
+    const chip = screen.getByTestId('kai-word-chip');
+    expect(within(chip).getByText('tip')).toBeOnTheScreen();
+    expect(within(chip).getByText('la propina')).toBeOnTheScreen();
+    expect(within(chip).getByTestId('kai-word-chip-seed', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  test('the word chip without a translation shows the word only', async () => {
+    startKaiWord('c1', 'tip');
+    await tabOpens();
+    expect(within(screen.getByTestId('kai-word-chip')).getByText('tip')).toBeOnTheScreen();
   });
 
   // Found on Android (2026-12-06): Kai's normal opening came in under "What should your deck be about?" a few seconds

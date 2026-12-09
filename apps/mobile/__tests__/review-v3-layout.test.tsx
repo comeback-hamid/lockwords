@@ -105,7 +105,7 @@ describe('card', () => {
     expect(screen.queryByRole('button', { name: 'Make a sentence' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with Kai' }));
     expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai');
-    expect(takeKaiStart()).toEqual({ kind: 'word', cardId: 'c1', word: 'tip' });
+    expect(takeKaiStart()).toEqual({ kind: 'word', cardId: 'c1', word: 'tip', translation: 't1', stage: 0 }); // Figma A6: the chip's translation and seed
   });
 
   test('the first round (full screen, onboarding) has no Kai button: there are no tabs to go to', async () => {
