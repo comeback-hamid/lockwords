@@ -346,7 +346,6 @@
   "review.roundCard.streak_one": "🔥 {count} jour d’affilée",
   "review.roundCard.streak_other": "🔥 {count} jours d’affilée",
   "review.roundCard.practiceNow": "Tu as appris tous tes nouveaux mots pour aujourd’hui. Entraîne-toi encore si tu veux.",
-  "review.roundCard.doneButton": "Terminé pour aujourd’hui",
   "review.roundCard.swipeMore": "Balaie pour t’entraîner encore",
   "review.roundCard.soon": "Tes prochains mots sont en préparation.",
   "review.roundCard.soonLine": "Reviens bientôt.",
