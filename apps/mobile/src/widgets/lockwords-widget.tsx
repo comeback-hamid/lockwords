@@ -11,9 +11,13 @@ import type { WidgetProps } from './timeline';
 const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
   'widget';
   const isWord = props.kind === 'word';
+  // Since iOS 17 a widget of every size must name its container background, or iOS draws "Please adopt
+  // containerBackground API" in its place (Hamid's lock screen, build 17). The lock screen sizes sit on the wallpaper:
+  // their background is clear.
+  const onLockScreen = [containerBackground('clear', 'widget'), widgetURL(props.url)];
   // Next to the date: one line of text. iOS decides the font.
   if (environment.widgetFamily === 'accessoryInline') {
-    return <Text modifiers={[widgetURL(props.url)]}>{isWord ? `${props.word} · ${props.meaning}` : props.word}</Text>;
+    return <Text modifiers={onLockScreen}>{isWord ? `${props.word} · ${props.meaning}` : props.word}</Text>;
   }
   // Persian, Arabic and Hebrew start at the right.
   const side = (t: string) => (/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(t) ? 'trailing' : 'leading');
@@ -108,7 +112,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
   }
   // Lock screen, rectangular (160×72; Figma W1): the word with its plant, the meaning. No Kai.
   return (
-    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' }), widgetURL(props.url)]}>
+    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' }), ...onLockScreen]}>
       {wordLine(17, 14, null, true)}
       <Text modifiers={[font({ size: 14 }), opacity(0.82), lineLimit(1), minimumScaleFactor(0.75), ...wide(props.meaning)]}>{props.meaning}</Text>
     </VStack>
