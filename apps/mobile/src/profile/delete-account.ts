@@ -1,3 +1,4 @@
+import { identify, reset } from '@/analytics';
 import { forgetPlan } from '@/decks/plan-cache';
 import { api } from '@/auth/boot';
 import { ensureGuest } from '@/auth/guest';
@@ -22,6 +23,7 @@ import { clearWidget } from '@/widgets/sync';
 // words) and signs in as a new guest. The caller opens the first intro card.
 export async function deleteAccount(): Promise<void> {
   await api.deleteMe();
+  reset(); // analytics: the next guest is a new person
   const quiet = (work: Promise<unknown>) => work.catch(() => {});
   await quiet(clearWidget());
   await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only; the server's rows are gone already
@@ -41,5 +43,7 @@ export async function deleteAccount(): Promise<void> {
   for (const key of SECURE_KEYS) await quiet(sessionStorage.removeItem(key));
   forgetOnboardingFinished();
   // A new guest. With no network the app still opens; the sign-in is tried again at the next start.
-  setMe(await startSession({ clearOnFreshInstall: async () => {}, ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe }));
+  const me = await startSession({ clearOnFreshInstall: async () => {}, ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe });
+  setMe(me);
+  if (me) identify(me.id);
 }

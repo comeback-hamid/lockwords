@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { track } from '@/analytics';
 import { getItemAsync, setItemAsync } from '@/platform/key-store';
 
 // Profile → "Sounds and vibration" (round 5, part B): one switch for every tap and sound. On by default.
@@ -32,6 +33,7 @@ export function setFeelOn(value: boolean) {
   on = value;
   loading = Promise.resolve(value); // a late read never undoes the learner's tap
   tell();
+  track('sounds_set', { on: value });
   void setItemAsync(FEEL_KEY, value ? 'on' : 'off').catch(() => {});
 }
 

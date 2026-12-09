@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/analytics';
 import { Text } from '@/components/app-text';
 import { ButtonPrimary, TextLink } from '@/components/button';
 import { LockPhone } from '@/components/lock-phone';
@@ -41,6 +42,7 @@ export default function IntroScreen() {
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const [welcome, setWelcome] = useState(true);
+  useEffect(() => track('onboarding_intro_card', { card: welcome ? 0 : page + 1 }), [welcome, page]); // analytics: 0 = the welcome screen
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [waves, wave] = useWaves();
   const { learning, speaks } = useAnswers();

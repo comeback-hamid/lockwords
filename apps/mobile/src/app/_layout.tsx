@@ -6,6 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { LogBox, Platform } from 'react-native';
 
+import { track } from '@/analytics';
+import { startAnalytics } from '@/analytics/start';
+import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
@@ -25,6 +28,7 @@ SplashScreen.preventAutoHideAsync();
 // banner sat over the intro's Next button and took the first tap of every test run (found 2026-12-02).
 LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered']);
 installPageStyle(); // the browser only
+startAnalytics(); // release builds only; nothing in a dev build or in tests (src/analytics, docs/events.md)
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
@@ -33,6 +37,7 @@ export default function RootLayout() {
   const onboardingKnown = useOnboardingFinished() !== null;
   useFollowPhoneScheme(scheme); // light or dark, as the phone; a change starts the app again in the new colors
   useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
+  useAnalytics(); // one `screen` event per route, and the onboarding steps
   const ready = (Platform.OS === 'web' || loaded || error !== null) && onboardingKnown;
 
   useEffect(() => {
@@ -60,6 +65,7 @@ export default function RootLayout() {
     const note = (url: string | null) => {
       const first = firstFromUrl(url);
       if (first) tapped.set(first);
+      if (first) track('widget_tapped');
     };
     void Linking.getInitialURL().then(note, () => {});
     const sub = Linking.addEventListener('url', (e) => note(e.url));

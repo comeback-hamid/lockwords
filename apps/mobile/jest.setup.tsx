@@ -49,6 +49,13 @@ jest.mock('expo-widgets', () => ({
   widgetsDirectory: 'file:///widgets/',
 }));
 
+// Analytics (src/analytics, docs/events.md) is off in Jest: no client is started, so `track` does nothing. The PostHog
+// package is replaced too, so no test can reach the network by mistake. A test that checks events gives its own fake
+// client (`setClient`) or its own tracker (`createApi({ analytics })`).
+jest.mock('posthog-react-native', () => ({
+  PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
+}));
+
 // Build 12 (item 105): the plan and decks read ahead are kept in memory (`src/decks/plan-cache.ts`). Every test starts
 // with nothing kept, as after a fresh start of the app.
 beforeEach(() => {
