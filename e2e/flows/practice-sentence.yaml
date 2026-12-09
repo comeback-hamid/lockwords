@@ -29,6 +29,10 @@ tags:
 # The phone may have the next round already: open the app again, so it asks the server for it again.
 - stopApp
 - launchApp
+# Wait for the stack to load (on a slow Android emulator the widget card came after the check below)
+- extendedWaitUntil:
+    visible: "Close it to start the next round.|TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
+    timeout: 30000
 - runFlow:
     when:
       visible:
@@ -40,11 +44,11 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
     timeout: 30000
+# Until a check is on top: only that check has its Skip line (Android also lists the check under a word card, #152)
 - repeat:
     times: 15
     while:
-      notVisible:
-        id: "sentence-title"
+      notVisible: "Skip"
     commands:
       - runFlow:
           when:
@@ -64,6 +68,8 @@ tags:
 # A good sentence: the title itself has the word and a capital first letter
 - copyTextFrom:
     id: "sentence-title"
+    childOf:
+      id: "quick-check"  # the check on top (Android also lists the one under it)
 - tapOn: "Message.*"
 - inputText: "${maestro.copiedText}."
 - tapOn: "Send"
@@ -79,11 +85,11 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
     timeout: 20000
+# Until a check is on top: only that check has its Skip line (Android also lists the check under a word card, #152)
 - repeat:
     times: 15
     while:
-      notVisible:
-        id: "sentence-title"
+      notVisible: "Skip"
     commands:
       - runFlow:
           when:
@@ -96,6 +102,8 @@ tags:
     id: "sentence-title"
 - copyTextFrom:
     id: "sentence-title"
+    childOf:
+      id: "quick-check"  # the check on top (Android also lists the one under it)
 - tapOn: "Message.*"
 - inputText: "so ${maestro.copiedText}"
 - tapOn: "Send"

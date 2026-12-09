@@ -24,9 +24,12 @@ appId: com.dailydoses.lockwords
             notVisible:
               id: "spell-answer"
           commands:
+            # Only the check on top (Android also lists the tiles of a check under it)
             - tapOn:
                 id: "spell-tile-.*"
                 enabled: true
                 index: 0
+                childOf:
+                  id: "quick-check"
 - assertVisible:
     id: "check-wrong-.*|spell-answer"

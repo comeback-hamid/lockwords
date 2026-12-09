@@ -25,7 +25,7 @@ tags:
     timeout: 30000
 - assertVisible: "Quiz me"
 - assertVisible: "In My words"
-- assertVisible: "Message Ask Kai or add a word…"  # the text box: its label, then its hint
+- assertVisible: "(Message )?Ask Kai or add a word…"  # the text box: its label, then its hint (Android: the hint alone)
 # The translation switch
 - tapOn: "Translation, off.*"
 - extendedWaitUntil:
@@ -56,6 +56,9 @@ tags:
 - extendedWaitUntil:
     visible: "Generate"
     timeout: 30000
+# The keyboard down first: the made deck stays pinned in view (round 5, A5), and on Android the keyboard left no room
+# under it for Kai's buttons
+- hideKeyboard
 - tapOn: "Generate"
 # Kai says the deck is ready; its card sits above Kai's last lines
 - extendedWaitUntil:

@@ -46,6 +46,15 @@ tags:
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
+# The next round starts with the Hard word coming back (round 5, docs/v2/round-5.md D): due now, so a widget tap would
+# show it as a normal card (docs/product.md 7.4). Got it on it first: then it is not due today (as lock-widgets.yaml).
+- extendedWaitUntil:
+    visible: "my word 9"
+    timeout: 15000
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    timeout: 15000
 # A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
 - tapOn:

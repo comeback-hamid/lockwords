@@ -58,10 +58,11 @@ tags:
     commands:
       - tapOn: "Close"
 - assertNotVisible: "my word 11"
+# Until the check is on top: only that check has its Skip line (Android also lists a check under a word card, #152)
 - repeat:
     times: 15
     while:
-      notVisible: "QUICK CHECK|PRACTICE"
+      notVisible: "Skip"
     commands:
       - runFlow:
           when:

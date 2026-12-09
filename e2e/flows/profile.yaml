@@ -67,16 +67,12 @@ tags:
     element: "Delete account"
     direction: DOWN
 - assertNotVisible: "Save your progress.*"
-# Your memory: five stops, the numbers, three totals
+# V3 (Figma P1): "YOUR GARDEN", the six plant stages; the same numbers as the old memory card (learning = stages 1 to 4)
 - scrollUntilVisible:
-    element: "Mastered = in your long-term memory."
+    element: "Words at each stage: .*"
     direction: DOWN
-- assertVisible: "YOUR MEMORY"
-- assertVisible:
-    id: "memory-diagram"
-- assertVisible: "Learning, 10"
-- assertVisible: "Mastered, 0"
-- assertVisible: "New, \\d+"
+- assertVisible: "YOUR GARDEN"
+- assertVisible: "Words at each stage: new \\d+, learning 10, mastered 0"
 # A restart keeps the changes
 - stopApp
 - launchApp
