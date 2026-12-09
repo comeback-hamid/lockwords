@@ -88,6 +88,7 @@ const SCHEMA = {
 
 function prompt(language, items, known, problems) {
   const parts = [`Translate these texts of the app into ${language.name} (${language.native}).`];
+  if (language.style) parts.push(`For ${language.name}: ${language.style}`); // e.g. the informal "you" in Persian (src/i18n/languages.json)
   if (Object.keys(known).length) parts.push(`These texts are already translated. Use the same words for the same things:\n${JSON.stringify(known, null, 1)}`);
   if (problems?.length) parts.push(`Your last answer had these problems. Fix them:\n${problems.map((p) => `- ${p.key} ${p.problem}`).join('\n')}`);
   parts.push(`The texts:\n${JSON.stringify(items, null, 1)}`);
@@ -190,7 +191,7 @@ async function translate(language, redo) {
     }
     // Keep what passes the rules; ask again for what does not.
     const draft = { ...table, ...answers };
-    problems = checkTable(en, draft, plural).filter((p) => todo.includes(p.key));
+    problems = checkTable(en, draft, plural, undefined, code).filter((p) => todo.includes(p.key));
     const bad = new Set(problems.map((p) => p.key));
     for (const key of todo) {
       if (bad.has(key) || answers[key] === undefined) continue;
@@ -226,7 +227,7 @@ const report = (code, problems) => {
 };
 
 if (checkOnly) {
-  for (const { code, plural } of chosen) report(code, checkTable(en, tableOf(code), plural, madeFrom[code] ?? {}));
+  for (const { code, plural } of chosen) report(code, checkTable(en, tableOf(code), plural, madeFrom[code] ?? {}, code));
   console.log(failed ? `\n${failed} problems. Run: npm run i18n:translate` : `All ${chosen.length} language files are complete.`);
 } else {
   const queue = [...chosen];

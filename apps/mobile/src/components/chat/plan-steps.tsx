@@ -5,6 +5,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, wi
 import type { PlanStatus } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { useRowSide } from '@/components/row-side';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
 import { colors, levelColors, radius, space, type } from '@/theme/theme';
@@ -26,15 +27,16 @@ const LABEL: Record<StepKey, TextKey> = {
 // being worked on a light green dot, the rest a gray dot. The bar under them fills with the done steps.
 export function PlanSteps({ steps }: { steps: PlanStatus['steps'] }) {
   const t = useT();
+  const side = useRowSide();
   const done = steps.filter((s) => s.done).length;
   const current = steps.findIndex((s) => !s.done);
   return (
     <View testID="plan-steps" style={styles.box} accessible accessibilityLabel={t('onboarding.plan.makingSpoken', { done, total: steps.length })}>
       <Text style={[type.label, styles.muted]}>{t('onboarding.plan.making')}</Text>
       {steps.map((step, i) => (
-        <View key={step.key} testID={step.done ? 'plan-step-done' : 'plan-step'} style={styles.row}>
+        <View key={step.key} testID={step.done ? 'plan-step-done' : 'plan-step'} style={[styles.row, side.row]}>
           <View style={[styles.dot, step.done ? styles.dotDone : i === current ? styles.dotNow : styles.dotLater]}>{step.done ? <Icon name="check" color={colors.white} /> : null}</View>
-          <Text style={[type.callout, step.done || i === current ? styles.ink : styles.muted, styles.label]}>{t(LABEL[step.key])}</Text>
+          <Text style={[type.callout, step.done || i === current ? styles.ink : styles.muted, styles.label, side.text]}>{t(LABEL[step.key])}</Text>
         </View>
       ))}
       <View style={styles.bar}>
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
   dotDone: { backgroundColor: colors.button },
   dotNow: { backgroundColor: levelColors[1] },
   dotLater: { backgroundColor: colors.chip },
-  label: { flex: 1, textAlign: 'left' }, // next to its dot, in every app language
+  label: { flex: 1 }, // next to its dot (`useRowSide`)
   ink: { color: colors.text },
   muted: { color: colors.muted },
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: colors.chip, overflow: 'hidden', marginTop: space[4] },
