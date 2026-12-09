@@ -31,8 +31,10 @@ const INPUT_MAX = MAX_LINES * LINE + space[12];
 // Return on the keyboard sends the text (when it can) and always closes the keyboard.
 // In a browser Enter sends and Shift+Enter is a new line (`sendOnEnter`).
 // The typed text is aligned by its own script (Persian to the right).
-type Props = { placeholder: string; onSend(text: string): void; maxLength?: number; mic?: boolean; defaultValue?: string; canSend?: boolean; onTextChange?(text: string): void };
-export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defaultValue = '', canSend = true, onTextChange }: Props) {
+// `area` (Figma V3 PR7, Make a sentence on a card): a tall pressed-in box with no line, the text at the top and the
+// round button at the bottom right; no page band around it.
+type Props = { placeholder: string; onSend(text: string): void; maxLength?: number; mic?: boolean; defaultValue?: string; canSend?: boolean; onTextChange?(text: string): void; area?: boolean };
+export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defaultValue = '', canSend = true, onTextChange, area = false }: Props) {
   const t = useT();
   const [text, setTextState] = useState(defaultValue);
   const [voice, setVoice] = useState<'off' | 'recording' | 'writing'>('off');
@@ -79,9 +81,9 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
   }
 
   return (
-    <View style={styles.bar}>
+    <View testID="composer" style={area ? styles.areaBar : styles.bar}>
       {note ? <Text style={[type.label, styles.note]}>{note}</Text> : null}
-      <View style={[styles.box, ready && voice === 'off' && styles.boxActive]}>
+      <View testID="composer-box" style={[styles.box, area && styles.area, ready && voice === 'off' && (area ? styles.areaActive : styles.boxActive)]}>
         {voice === 'recording' ? (
           <VoiceRecorder onCancel={() => setVoice('off')} onStop={(uri) => void write(uri)} />
         ) : voice === 'writing' ? (
@@ -108,7 +110,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               placeholderTextColor={colors.muted}
               maxLength={maxLength}
               returnKeyType="send"
-              style={[type.callout, styles.input, directionStyle(text), fontFor(text, type.callout)]}
+              style={[type.callout, styles.input, area && styles.areaInput, directionStyle(text), fontFor(text, type.callout)]}
               selectionColor={colors.button}
             />
             {ready ? (
@@ -128,6 +130,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
 }
 
 const BOX = 48; // Figma V3 composer text box: 48 tall, radius 24
+const AREA = 140; // Figma V3 PR7: the sentence box on a card
 
 const styles = StyleSheet.create({
   // Figma V3 composer (K1): no line over it, the page color around a white box 48 tall with round ends.
@@ -138,6 +141,11 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: INPUT_MIN, maxHeight: INPUT_MAX, paddingTop: space[8] - 1, paddingBottom: space[8] - 1, color: colors.text },
   round: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   send: { backgroundColor: colors.button },
+  // Figma PR7: the sentence box on a card, paper/sunk, 140 tall, corners 22.
+  areaBar: {},
+  areaInput: { alignSelf: 'stretch', maxHeight: undefined, textAlignVertical: 'top' },
+  area: { minHeight: AREA, alignItems: 'flex-end', paddingLeft: space[16], paddingRight: space[8], paddingVertical: space[8], borderRadius: 22, borderWidth: 0, backgroundColor: colors.chip },
+  areaActive: { borderWidth: 2, borderColor: colors.button, paddingVertical: space[8] - 2, paddingLeft: space[16] - 2, paddingRight: space[8] - 2 },
   mic: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, // Figma: a plain mic icon, no circle
   waiting: { opacity: 0.4 },
   writing: { flex: 1, height: 36, flexDirection: 'row', alignItems: 'center', gap: space[8] },
