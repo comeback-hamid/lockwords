@@ -12,7 +12,7 @@ Figma file (V3): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl · same fra
 Hamid's walkthrough of 2026-12-08 changes these frames (redrawn in the same round; some node ids may change, so start from the page link):
 - **Review and every practice page:** the new top bar and row (Undo · deck name link · speaker), the card lower, swipe help with room under the card, swipe labels near the center in reversed colors, the round Kai button in place of "Make a sentence with Kai".
 - **Practice:** pick the meaning with no speaker in the options; **Spell it** with letter slots and spare letters; **Make a sentence** with a big title, no picture, no chat, a small result box; hints as gray text ("Swipe to skip").
-- **Round end:** RC1, RC2 and RC3 are **one** round page ("Great job, Maya!", planted and watered big, each number under its icon (item 127, 2026-12-09; Figma still shows one row until the lead updates it), "Swipe to continue" under the card). **C1 is removed** (commitment only in onboarding). KE1 and KH1 are removed (Kai's messages are chat pages KM2 to KM4).
+- **Round end:** RC1, RC2 and RC3 are **one** round page ("Great job, Maya!", planted and watered big, each number under its icon (item 127, 2026-12-09), "Swipe to continue" under the card). **C1 is removed** (commitment only in onboarding). KE1 and KH1 are removed (Kai's messages are chat pages KM2 to KM4).
 - **Widgets:** W1 lock screen with the plant icon and no Kai next to the word; W2a with two landscape video slots; W3 with the word's picture; the widget story frames (one word in five looks).
 
 | ID | Screen | Figma |
@@ -80,7 +80,13 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | RC3 | **Round 4:** "That's all the new words for today. Now we practice." | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2198) |
 | RC4a / RC4b | **Round 4:** nothing more today: "Come back soon" · "All done for today" (no swipe) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2330) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2456) |
 | KM1 | **Round 4:** Kai's message on the empty stack between rounds: "Kai has a message for you", "Show message" (**not in the app** since build 18, item 114: the app opens the Kai tab) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2582) |
-| KM2 / KM3 | **Round 4:** Kai's message chat with the text box and the mic: step 1 tells (OK 👍) · step 2 asks (Yes / No) (**not in the app** since build 18: the same talk is in the Kai tab's chat; Figma not updated yet) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2734) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2794) |
+| KM2 / KM3 | **Round 4:** Kai's message chat with the text box and the mic: step 1 tells (OK 👍) · step 2 asks (Yes / No) (**not in the app** since build 18: the same talk is in the Kai tab's chat) | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2734) · [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2794) |
+| R1b | **Build 18:** a card with no picture shows the word's plant; a two-line word begins both lines beside the plant (item 124) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-2809) |
+| R2b | **Build 18:** the Kai button's coach on the card back, "Tap Kai to ask about this word" (item 117) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-2916) |
+| PR1d / PR1e | **Build 18:** an answered practice leaves as a swipe: right with GOT IT · left with HARD (item 113) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3016) |
+| KN1 / KN2 / KN3 | **Build 18:** Kai's message as a talk in the Kai tab: typing dots · the message with its answers · "Back to Review" (item 114; KM1 to KM4 and K6 to K8 are marked "REMOVED b18" in the file) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6134-1364) |
+| RA | **Build 18:** Kai asks for the daily word reminder, a sheet over the round card (item 121); the notification is N1, the Profile row is in P1 | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3224) |
+| Garden stage / Unseen | **Build 18:** a word not planted yet is a mound of ground (item 109) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6118-233) |
 | — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Profile
