@@ -40,7 +40,7 @@ tags:
     commands:
       - runFlow:
           when:
-            visible: "QUICK CHECK"
+            visible: "QUICK CHECK|PRACTICE"
           commands:
             - tapOn: "Skip"
       - runFlow:
@@ -63,12 +63,12 @@ tags:
 - repeat:
     times: 6
     while:
-      notVisible: "QUICK CHECK"
+      notVisible: "QUICK CHECK|PRACTICE"
     commands:
       - tapOn: "Got it"
       - waitForAnimationToEnd:
           timeout: 1500
-- assertVisible: "QUICK CHECK"
+- assertVisible: "QUICK CHECK|PRACTICE"
 - assertVisible: "Skip"
 # Any swipe skips the check: nothing changes and its word comes back as a normal card
 - swipe:
@@ -77,7 +77,7 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP"
     timeout: 10000
-- assertNotVisible: "QUICK CHECK"
+- assertNotVisible: "QUICK CHECK|PRACTICE"
 - runScript:
     file: ../scripts/clock.js
     env: { DAYS: "0" }

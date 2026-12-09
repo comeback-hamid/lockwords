@@ -40,7 +40,7 @@ tags:
 # "I set it up": the card goes away and the next round starts
 - tapOn: "I set it up"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
@@ -60,6 +60,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
     timeout: 15000
 - stopRecording

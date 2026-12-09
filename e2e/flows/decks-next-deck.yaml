@@ -48,7 +48,7 @@ tags:
                       timeout: 1500
             - runFlow:
                 when:
-                  visible: "QUICK CHECK"
+                  visible: "QUICK CHECK|PRACTICE"
                 commands:
                   - tapOn: "Skip"
             - runFlow:
