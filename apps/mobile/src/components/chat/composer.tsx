@@ -105,7 +105,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               multiline
               {...sendOnEnter(send)}
               placeholder={placeholder}
-              placeholderTextColor={colors.subtle}
+              placeholderTextColor={colors.muted}
               maxLength={maxLength}
               returnKeyType="send"
               style={[type.callout, styles.input, directionStyle(text), fontFor(text, type.callout)]}
@@ -116,7 +116,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
                 <Icon name="send" color={colors.white} />
               </Pressable>
             ) : !mic ? null : (
-              <Pressable accessibilityRole="button" accessibilityLabel={t('chat.composer.voice')} onPress={() => void startVoice()} style={styles.round}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('chat.composer.voice')} onPress={() => void startVoice()} style={styles.mic}>
                 <Icon name="mic" color={colors.text2} />
               </Pressable>
             )}
@@ -127,14 +127,18 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
   );
 }
 
+const BOX = 48; // Figma V3 composer text box: 48 tall, radius 24
+
 const styles = StyleSheet.create({
-  bar: { paddingHorizontal: layout.sideMargin, paddingTop: space[12], borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.canvas },
+  // Figma V3 composer (K1): no line over it, the page color around a white box 48 tall with round ends.
+  bar: { paddingHorizontal: layout.sideMargin, paddingTop: space[8], backgroundColor: colors.canvas },
   // The round button stays at the bottom while the box grows.
-  box: { minHeight: 52, flexDirection: 'row', alignItems: 'flex-end', gap: space[8], paddingLeft: space[12], paddingRight: space[8], paddingVertical: space[8] - 1, borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  boxActive: { borderWidth: 2, borderColor: colors.button, paddingVertical: space[8] - 2, paddingLeft: space[12] - 1, paddingRight: space[8] - 1 },
+  box: { minHeight: BOX, flexDirection: 'row', alignItems: 'flex-end', gap: space[8], paddingLeft: space[16], paddingRight: 6, paddingVertical: space[4] - 1, borderRadius: BOX / 2, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  boxActive: { borderWidth: 2, borderColor: colors.button, paddingVertical: space[4] - 2, paddingLeft: space[16] - 1, paddingRight: 5 },
   input: { flex: 1, minHeight: INPUT_MIN, maxHeight: INPUT_MAX, paddingTop: space[8] - 1, paddingBottom: space[8] - 1, color: colors.text },
   round: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   send: { backgroundColor: colors.button },
+  mic: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, // Figma: a plain mic icon, no circle
   waiting: { opacity: 0.4 },
   writing: { flex: 1, height: 36, flexDirection: 'row', alignItems: 'center', gap: space[8] },
   muted: { color: colors.muted },
