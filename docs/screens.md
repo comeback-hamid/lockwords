@@ -12,7 +12,7 @@ Figma file (V3): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl · same fra
 Hamid's walkthrough of 2026-12-08 changes these frames (redrawn in the same round; some node ids may change, so start from the page link):
 - **Review and every practice page:** the new top bar and row (Undo · deck name link · speaker), the card lower, swipe help with room under the card, swipe labels near the center in reversed colors, the round Kai button in place of "Make a sentence with Kai".
 - **Practice:** pick the meaning with no speaker in the options; **Spell it** with letter slots and spare letters; **Make a sentence** with a big title, no picture, no chat, a small result box; hints as gray text ("Swipe to skip").
-- **Round end:** RC1, RC2 and RC3 are **one** round page ("Great job, Maya!", planted · watered on one row, "Swipe to continue" under the card). **C1 is removed** (commitment only in onboarding). KE1 and KH1 are removed (Kai's messages are chat pages KM2 to KM4).
+- **Round end:** RC1, RC2 and RC3 are **one** round page ("Great job, Maya!", planted and watered big, each number under its icon (item 127, 2026-12-09; Figma still shows one row until the lead updates it), "Swipe to continue" under the card). **C1 is removed** (commitment only in onboarding). KE1 and KH1 are removed (Kai's messages are chat pages KM2 to KM4).
 - **Widgets:** W1 lock screen with the plant icon and no Kai next to the word; W2a with two landscape video slots; W3 with the word's picture; the widget story frames (one word in five looks).
 
 | ID | Screen | Figma |
