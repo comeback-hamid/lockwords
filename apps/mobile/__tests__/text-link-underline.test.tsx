@@ -11,12 +11,14 @@ const flatText = (s: unknown): TextStyle => StyleSheet.flatten(s as StyleProp<Te
 const flatView = (s: unknown): ViewStyle => StyleSheet.flatten(s as StyleProp<ViewStyle>) ?? {};
 
 describe('link underlines', () => {
-  it('TextLink draws a thin line of its own, not the font underline', async () => {
+  // V3 (Figma O0a "I already have an account", O4, O7c): the link is green Paper/Small strong text with no underline at all.
+  it('TextLink is green text with no underline (Figma V3), never the font underline', async () => {
     await render(<TextLink label="I already have an account" onPress={() => {}} />);
-    expect(flatText(screen.getByText('I already have an account').props.style).textDecorationLine).toBeUndefined();
-    const line = flatView(screen.getByTestId('link-line').props.style);
-    expect(line.borderBottomWidth).toBe(1);
-    expect(line.borderBottomColor).toBe(colors.muted);
+    const text = flatText(screen.getByText('I already have an account').props.style);
+    expect(text.textDecorationLine).toBeUndefined();
+    expect(text.color).toBe(colors.button);
+    expect(text.fontSize).toBe(14);
+    expect(screen.queryByTestId('link-line')).toBeNull();
   });
 
   it('"Try again" draws a thin line of its own too', async () => {

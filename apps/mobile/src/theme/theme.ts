@@ -68,6 +68,7 @@ export const colors = {
   tooEasyTint: ochre.butter,
   streak: terra.deep, // the streak number
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
+  buttonLift: '#24512a', // Figma Paper/Button: the hard 3 pt edge under a primary button, the same in both modes
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
   knobOff: dark ? ink.tertiary : '#ffffff', // a switch's knob while it is off (on dark a light knob, so it shows on the gray track)
