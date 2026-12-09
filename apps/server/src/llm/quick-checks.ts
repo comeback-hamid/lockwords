@@ -4,7 +4,7 @@ import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { scriptRule } from '../plan/content-rules.js';
 import { levelCode } from '../plan/template.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
 // - gap: a sentence with a blank and 2 options (the word and one wrong word). No picture, the word is not shown.
@@ -87,7 +87,7 @@ export function buildChecks(card: { word: string; translation: string; meaning?:
 export const CHECKS_SYSTEM = 'You write short test questions for a vocabulary app. Every sentence is natural and correct. A wrong option is clearly wrong for a careful learner, but not silly.';
 
 export function checksPrompt(l: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): string {
-  const language = languageName(l.learningLanguage), native = languageName(l.nativeLanguage);
+  const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
   return `A learner who speaks ${native} learns these ${words.length} ${language} items (level ${l.cefr ?? l.level}):
 ${words.map((w, i) => `${i + 1}. ${w.word}`).join('\n')}
 

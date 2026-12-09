@@ -4,7 +4,7 @@ import { deckSize } from '../plan/check.js';
 import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 import { bandRule, CONTENT_RULES, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 
 // AI task: tailor a plan skeleton to one learner (docs/product.md 7.1 step 8, 7.7). One strong model call gets the
@@ -53,7 +53,7 @@ const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abro
 export function learnerLines(l: Learner, from: LevelCode, to: LevelCode): string {
   const goal = l.goal === 'other' && l.goalOther ? `other (in their words: "${l.goalOther}")` : l.goal === 'exam' ? `passing an exam (${l.exam ?? 'not named'})` : (GOAL[l.goal] ?? l.goal);
   return [
-    `Learning: ${languageName(l.learningLanguage)}. Own language: ${languageName(l.nativeLanguage)}.`,
+    `Learning: ${promptLanguage(l.learningLanguage)}. Own language: ${promptLanguage(l.nativeLanguage)}.`,
     `Level now: ${from.toUpperCase()}${l.knownWords != null ? ` (a word test says they know about ${l.knownWords.toLocaleString('en-US')} of the 5,000 most common words)` : ''}. This plan takes them to ${to.toUpperCase()}.`,
     `Main goal: ${goal}.`,
     `Job or field of study: ${l.occupation?.trim() || 'not said'}.`,
@@ -72,7 +72,7 @@ export const TAILOR_SYSTEM =
   'You plan vocabulary for one learner of a language-learning app. You get a ready plan (a list of decks with their words) and what the learner told us. You change the plan so it fits this learner, and you change as little as needed. You are careful: every word you add is real, common and correctly spelled.\n\n' + CONTENT_RULES;
 
 export function tailorPrompt({ learner, from, to, template }: TailorInput): string {
-  const language = languageName(learner.learningLanguage), native = languageName(learner.nativeLanguage);
+  const language = promptLanguage(learner.learningLanguage), native = promptLanguage(learner.nativeLanguage);
   const decks = template.decks.map((d, i) => `${i + 1}. ${d.title}${d.situation ? ` (${d.situation})` : ''}: ${d.items.map((item) => item.text).join('; ')}`).join('\n');
   return `The learner:
 ${learnerLines(learner, from, to)}
@@ -103,7 +103,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
   return {
     tailor: (input) => askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, prompt: tailorPrompt(input), schema: TAILOR_SCHEMA, maxTokens: 8000, timeoutMs: 120_000, effort: 'low' }),
     async skeleton({ learner, from, to }) {
-      const language = languageName(learner.learningLanguage);
+      const language = promptLanguage(learner.learningLanguage);
       const who = `The learner:\n${learnerLines(learner, from, to)}`;
       const outline = OutlineSchema.parse(
         await askJson({
