@@ -54,7 +54,6 @@ class HardWordsWidget : AppWidgetProvider() {
     // Kai cannot move in a widget, so it gets a new still pose with every look: waves, rests, thinks, speaks, cheers
     // (the same order as on iOS: src/widgets/timeline.ts, poseOf).
     private val POSES = intArrayOf(R.drawable.lw_kai_greeting, R.drawable.lw_kai_idle, R.drawable.lw_kai_thinking, R.drawable.lw_kai_speaking, R.drawable.lw_kai_celebrate)
-    private val DOTS = intArrayOf(R.id.lw_dot1, R.id.lw_dot2, R.id.lw_dot3, R.id.lw_dot4, R.id.lw_dot5)
     // V3 (Figma W3): the plant stage icons, 0 = seed … 5 = full bloom (the app's assets/stages).
     private val PLANTS = intArrayOf(R.drawable.lw_plant_0, R.drawable.lw_plant_1, R.drawable.lw_plant_2, R.drawable.lw_plant_3, R.drawable.lw_plant_4, R.drawable.lw_plant_5)
 
@@ -101,9 +100,7 @@ class HardWordsWidget : AppWidgetProvider() {
       val plant = PLANTS.getOrNull(entry.stage)
       v.setViewVisibility(R.id.lw_plant, if (isWord && plant != null) View.VISIBLE else View.GONE)
       if (plant != null) v.setImageViewResource(R.id.lw_plant, plant)
-      // Five round dots: filled up to this look. A word always has them: at night it can still have 0 looks.
-      v.setViewVisibility(R.id.lw_dots, if (isWord) View.VISIBLE else View.GONE)
-      DOTS.forEachIndexed { i, dot -> v.setImageViewResource(dot, if (i < entry.look) R.drawable.lw_dot_on else R.drawable.lw_dot_off) }
+      // No dots under the meaning (build 12 feedback, item 98): they were left over from the old level squares.
       v.setImageViewResource(R.id.lw_kai, POSES.getOrElse(entry.look - 1) { R.drawable.lw_kai_idle })
       // A tap opens the app on this word (the same address as the iOS widget).
       val open = Intent(Intent.ACTION_VIEW, Uri.parse(entry.url)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

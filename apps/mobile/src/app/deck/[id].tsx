@@ -129,7 +129,7 @@ export default function DeckScreen() {
                       divider={i < cards.length - 1}
                       rowStyle={styles.row}
                     >
-                      <PlantStage stage={card.stage} size={24} testID="word-square" />
+                      <PlantStage stage={card.stage} size={26} testID="word-square" />
                       <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
                       <LangText numberOfLines={1} style={[type.callout, styles.muted, styles.meaning]}>
                         {card.translation}

@@ -102,7 +102,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Garden words and plant stages** (they replace the level squares everywhere)
 - **Planting** = learning a new word. **Watering** = practicing a word. The app uses these words.
-- A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets).
+- A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets). **Each plant stands on a soft round cream circle** (Hamid, 2026-12-09, build 12: alone, the icon sat low and looked loose). The circle is as tall as the word and centered with it; the flower may stick out a little. This holds wherever a plant shows in the app: the card, deck word lists, the deck word card, the level page, the garden, Kai's word chip. Not in a row of many tiny plants (a deck card's row), not on the drawn phone, and not on the widgets.
 - **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; the 4 middle stages joined by one line with one label **"Learning"**; full bloom = **"Mastered"**, with the number of words under each plant.
 - No green squares anywhere: not on deck rows, not in word lists, not on the lock screen or home screen widget.
 
@@ -169,7 +169,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Profile:** "Your memory" shows the 6 plants with the same legend (New · Learning · Mastered).
 
 **Widgets**
-- **Lock screen widget:** the word, its meaning, the word's plant. No small Kai next to the word, no squares.
+- **Lock screen widget:** the word, its meaning, the word's plant. No small Kai next to the word, no squares. **No dots** under the meaning, on any widget, iOS and Android (Hamid, 2026-12-09: they were left from the old squares and mean nothing now).
 - **Home screen widget:** the **word's own picture** (not an icon).
 - **The widget shows the word fast** (today it takes 5 to 6 seconds, also during setup): the app sends the words and pictures ahead.
 - **How-to page (iOS):** the step video is a **landscape** video in each part. An **Android widget video** is made too (today only iOS has videos).
@@ -205,6 +205,10 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **Every plan is made live** by the model for that learner, in every language, English too (Hamid, 2026-12-08, after the blind test in `docs/v2/template-vs-live-2026-12-08.md`). In a blind test of 10 English learners, live plans beat template + tailoring on lesson structure, personalization, level fit and usefulness (4.14 vs 2.94 of 5, preferred in 9 of 10). The cost: "Making your plan" takes about 85 s instead of 40 s, and a plan costs about $1.20 in AI calls instead of $0.40. The English templates (7.7) stay in the repo, unused by the live server.
 
 ### 7.2 Tabs: Decks · Review · Kai
+**Translation divider (Hamid, 2026-12-09, build 12):** with the translation on, a thin line sits between Kai's line and its translation, in every chat (Figma O10b, K-chat). It replaces V3's "no line between".
+
+**Text is never cut (Hamid, 2026-12-09, build 12):** no text may lose the top of its letters, in any language (Persian lost the dots of ف and the top of آ). Every text gets a little room above its first line.
+
 **Kai chat, V3 batch 0 (Hamid, 2026-12-08):** Kai says hello **once**: the day's opener is Kai's only hello, and Kai never says hello in the middle of a talk (no hello when the chat had a message in the last 12 hours). The Kai tab opens with **no typing dots**: the app reads the chat and the day's opener ahead, and the opener shows at once. Every new Kai message comes with a soft sound and a gentle tap (also in Kai's message after a round). The translation switch is **one switch** for every screen: a change on Profile or in Kai's message shows at once in the Kai tab. The translation line under a bubble shows **no emojis** (they are on the line above). Kai's voice: short warm lines, first a reaction to what the learner said, at most one question (the last line), no lists. In the onboarding chat Kai's first question comes with no second "Hi NAME".
 
 **Changed 2026-12-05 (V2 round 5, Figma page "Kai tab · round 5"):** the third tab is **Kai** (a chat bubble icon). Kai's chat is that tab: no pop-up, no Close. **Profile** is a round button at the top right of the Kai tab and opens the Profile page with a back arrow. The translation switch sits at the top left. The text box says "Ask Kai or add a word…". The round Kai button on Decks is gone. When Kai has something to say after a round, the Kai tab icon has a **red dot** and a green line on top of the chat ("Kai has a message for you" · "Show message") opens it. Every deck picture sits in a thin frame with round corners (the line color), on Decks and at the top of a deck page.
