@@ -27,3 +27,10 @@ test('Kai: celebrates after a round, holds a card for "come back soon", sleeps w
   expect(roundKai(end({ kind: 'soon' }), false)).toBe('reviewing');
   expect(roundKai(end({ kind: 'allDone' }), false)).toBe('sleeping');
 });
+
+// Figma V3 RC (audit 2026-12-09): Kai on the round card is about 180 pt tall (it was 120).
+test('Kai on the round card is the Figma size: 180 pt tall', async () => {
+  const { kaiSizeFor } = jest.requireActual('@/kai/kai') as typeof import('@/kai/kai');
+  await show(<RoundCard end={end()} onGoOn={jest.fn()} />);
+  expect(screen.getByTestId('kai-canvas', { includeHiddenElements: true }).props.width).toBe(kaiSizeFor(180));
+});
