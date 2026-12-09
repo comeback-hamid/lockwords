@@ -21,9 +21,13 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
   // V3 (Figma W1, W3): the word's plant stage icon next to the word.
   const plant = (size: number, accented: boolean) =>
     props.plant ? <Image uiImage={props.plant} modifiers={[resizable(), widgetAccentedRenderingMode(accented ? 'accentedDesaturated' : 'fullColor'), frame({ width: size, height: size })]} /> : null;
-  const wordLine = (size: number, plantSize: number, color: string | null, accented: boolean) => (
+  // A long word or phrase (more than about 12 letters) on the home screen gets a smaller font and may take two lines;
+  // it also shrinks a little more when it still does not fit, so it is never cut ("a burning sensat…", walkthrough
+  // 2026-12-08). A short word keeps one line at its full size.
+  const long = [...props.word].length > 12;
+  const wordLine = (size: number, plantSize: number, color: string | null, accented: boolean, lines = 1) => (
     <HStack spacing={6} modifiers={[frame({ maxWidth: 10000, alignment: side(props.word) })]}>
-      <Text modifiers={[font({ size, weight: 'semibold' }), ...(color ? [foregroundStyle(color)] : []), lineLimit(1), minimumScaleFactor(0.6)]}>{props.word}</Text>
+      <Text modifiers={[font({ size, weight: 'semibold' }), ...(color ? [foregroundStyle(color)] : []), lineLimit(lines), minimumScaleFactor(0.6), multilineTextAlignment(side(props.word))]}>{props.word}</Text>
       {isWord ? plant(plantSize, accented) : null}
     </HStack>
   );
@@ -61,8 +65,8 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
       if (isWord && props.picture) {
         return (
           <VStack alignment="leading" spacing={4} modifiers={[...background, fill]}>
-            {picture(126, 58)}
-            {wordLine(19, 16, c.text, true)}
+            {picture(126, long ? 50 : 58)}
+            {long ? wordLine(16, 16, c.text, true, 2) : wordLine(19, 16, c.text, true)}
             {meaning(1)}
             <Spacer minLength={0} />
             {dots(c.dotOn, c.dotOff, 6)}
@@ -74,7 +78,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
         <ZStack alignment="bottomTrailing" modifiers={background}>
           <VStack alignment="leading" spacing={3} modifiers={[fill]}>
             {label}
-            {wordLine(isWord ? 20 : 18, 16, c.text, true)}
+            {long ? wordLine(17, 16, c.text, true, 2) : wordLine(isWord ? 20 : 18, 16, c.text, true)}
             {meaning(2)}
             <Spacer minLength={0} />
             {dots(c.dotOn, c.dotOff, 6)}
@@ -87,7 +91,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     const text = (
       <VStack alignment="leading" spacing={3} modifiers={[fill]}>
         {label}
-        {wordLine(props.word.length > 12 ? 18 : 24, 18, c.text, true)}
+        {long ? wordLine(18, 18, c.text, true, 2) : wordLine(24, 18, c.text, true)}
         {meaning(1)}
         {isWord && props.example ? (
           <Text markdownEnabled modifiers={[font({ size: 12 }), foregroundStyle(c.text), lineLimit(2), minimumScaleFactor(0.85), ...wide(props.example)]}>

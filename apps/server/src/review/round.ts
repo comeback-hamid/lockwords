@@ -60,6 +60,20 @@ export const typeFor = (stage: number, from: From = GAP_FROM): CheckType => {
   return [...ladder].reverse().find((t) => stage >= t.from)?.type ?? ladder[0]!.type;
 };
 export const checkType = (stage: number): Check['type'] => typeFor(stage);
+// Walkthrough 2026-12-08: a B2 learner got no Make a sentence in 4 rounds. A practice answer never moves a word, and a
+// new word swiped Got it is at stage 2, so stage 4 is about 10 days away. So from stage 2, B1 and up get Make a
+// sentence first for one word in three (by the word: the same all day and every day), and a word that had another
+// type today gets Make a sentence next, before pick the meaning (docs/product.md 7.2 "V3 batch 3").
+export function sentenceFirst(cardId: string): boolean {
+  let h = 0;
+  for (const ch of cardId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 3 === 0;
+}
+const hasSentence = (from: From) => ladderOf(from).some((t) => t.type === 'sentence');
+export function typeOfCard(card: { id: string; stage: number }, from: From = GAP_FROM): CheckType {
+  const type = typeFor(card.stage, from);
+  return type === 'gap' && hasSentence(from) && sentenceFirst(card.id) ? 'sentence' : type;
+}
 const pick = (checks: Check[] | undefined, type: Check['type']) => checks?.find((c) => c.type === type) ?? checks?.[0];
 // Spell it is right with the same letters: case and spaces do not count, accents and other marks do.
 export const spelledRight = (word: string, text: string) => {
@@ -77,7 +91,7 @@ const GOT_IT = ['got_it', 'easy'];
 export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from: From = GAP_FROM): Item<C>[] {
   let since = 0;
   return cards.map((card) => {
-    const check = since >= EVERY - 1 && card.stage > 0 && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeFor(card.stage, from)) : undefined;
+    const check = since >= EVERY - 1 && card.stage > 0 && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
     since = check ? 0 : since + 1;
     return check ? { kind: 'check' as const, card, check } : { kind: 'card' as const, card };
   });
@@ -136,8 +150,10 @@ export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had:
   if (!checks || Object.values(had).includes('skip')) return undefined;
   const waiting = TYPES.find((t) => had[t] === 'later');
   if (waiting) return checks.find((c) => c.type === waiting);
-  const first = typeFor(card.stage, from);
-  const types = ladderOf(from).map((t) => t.type);
+  const first = typeOfCard(card, from);
+  const ladder = ladderOf(from).map((t) => t.type);
+  // B1 and up: Make a sentence next, then the type of the stage, then the rest.
+  const types = hasSentence(from) ? [...new Set<CheckType>(['sentence', typeFor(card.stage, from), ...ladder])] : ladder;
   return [first, ...types.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
 }
 
