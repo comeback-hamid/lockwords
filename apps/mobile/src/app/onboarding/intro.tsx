@@ -7,16 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { ButtonPrimary, TextLink } from '@/components/button';
-import { LevelChain } from '@/components/level-chain';
 import { LockPhone } from '@/components/lock-phone';
 import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
+import { boldLead } from '@/onboarding/intro-copy';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
-import { colors, green, layout, levelColors, lift, ochre, radius, sky, space, type } from '@/theme/theme';
+import { colors, decksLook, green, layout, levelColors, lift, ochre, radius, sky, space, type } from '@/theme/theme';
 
 const CARDS = 4;
 type Copy = { head: TextKey; line?: TextKey };
@@ -63,7 +63,7 @@ export default function IntroScreen() {
 
   if (welcome)
     return (
-      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
+      <View testID="intro-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
         <View style={styles.welcomeTop}>{logo}</View>
         <View style={styles.welcomeMiddle}>
           <View testID="welcome-kai">
@@ -104,7 +104,12 @@ export default function IntroScreen() {
             <Image testID="intro-deck-picture" source={DECK_PICTURES[i]} style={styles.deckPicture} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
             <View style={styles.deckText}>
               <Text style={[type.calloutMedium, styles.ink, styles.deckTitle]}>{deck.title}</Text>
-              <LevelChain stages={[...deck.stages]} start />
+              {/* Figma O0c, product 7.0: a progress bar only for a deck that is started; a new deck has none. */}
+              {deck.progress > 0 ? (
+                <View testID="intro-deck-bar" style={styles.deckBar}>
+                  <View style={[styles.deckBarFill, { width: `${deck.progress * 100}%` }]} />
+                </View>
+              ) : null}
             </View>
           </View>
         ))}
@@ -133,7 +138,7 @@ export default function IntroScreen() {
   ];
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
+    <View testID="intro-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) + space[32] }]}>
       <ScrollView
         ref={scroll}
         testID="intro-cards"
@@ -150,7 +155,7 @@ export default function IntroScreen() {
               <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
                 {t(copy.head)}
               </Text>
-              {copy.line ? <Text style={[type.body, styles.muted, styles.center]}>{t(copy.line)}</Text> : null}
+              {copy.line ? <Line text={t(copy.line)} /> : null}
             </View>
           </View>
         ))}
@@ -179,6 +184,9 @@ const PLANT = 44; // Figma O0e: six plants in a row on the card
 const DROP = 10;
 const HILLS_HEIGHT = 200;
 const SUN = 56;
+const DOT = 8;
+const DOT_ON = 20;
+const DECK_BAR = 120; // Figma O0c: the started deck's bar under its name
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
@@ -208,10 +216,14 @@ const styles = StyleSheet.create({
   rowLine: { borderTopWidth: 1, borderTopColor: colors.divider },
   deckPicture: { width: DECK_ROW, height: DECK_ROW, backgroundColor: colors.canvas },
   deckText: { flex: 1, gap: space[8] },
-  deckTitle: { textAlign: 'left' }, // next to its picture, over its squares, in every app language
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },
-  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.line },
-  dotOn: { width: 16, backgroundColor: colors.button },
+  deckTitle: { textAlign: 'left' }, // next to its picture, over its bar, in every app language
+  deckBar: { width: DECK_BAR, height: decksLook.rowBar, borderRadius: radius.pill, backgroundColor: colors.line, overflow: 'hidden' },
+  deckBarFill: { height: decksLook.rowBar, borderRadius: radius.pill, backgroundColor: colors.button },
+  bold: { fontFamily: type.bodyStrong.fontFamily, color: colors.text },
+  // Figma "Dots · 1 of 4": 8 pt dots, the lit one 20 wide, 20 pt above the button.
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center', marginBottom: space[12] },
+  dot: { width: DOT, height: DOT, borderRadius: radius.pill, backgroundColor: colors.line },
+  dotOn: { width: DOT_ON, backgroundColor: colors.button },
   footer: { paddingHorizontal: layout.sideMargin, alignItems: 'center', gap: space[8] },
   hills: { marginBottom: space[16] },
   sun: { position: 'absolute', right: '14%', top: -SUN / 2, width: SUN, height: SUN, borderRadius: SUN / 2, backgroundColor: ochre.ochre },
@@ -230,5 +242,23 @@ function Hills() {
         <Path d="M0 215 C 110 205, 220 215, 393 205 L 393 260 L 0 260 Z" fill={green.leaf} />
       </Svg>
     </View>
+  );
+}
+
+// An intro card's line. Each line's lead up to its colon is bold, as in Figma O0d ("Swipe right: Got it, less review.").
+function Line({ text }: { text: string }) {
+  return (
+    <Text style={[type.body, styles.muted, styles.center]}>
+      {text.split('\n').map((line, i) => {
+        const [lead, rest] = boldLead(line);
+        return (
+          <Text key={i}>
+            {i > 0 ? '\n' : ''}
+            {lead ? <Text style={styles.bold}>{lead}</Text> : null}
+            {rest}
+          </Text>
+        );
+      })}
+    </Text>
   );
 }

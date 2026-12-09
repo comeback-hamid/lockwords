@@ -21,8 +21,9 @@ export function sampleWord(learning: LanguageChoice | null, speaks: LanguageChoi
 // The intro cards (O0a to O0d) come before the language is picked: their sample words are the Figma samples.
 export const INTRO_CARD = { deck: 'Eating out', word: 'leave a tip' } as const;
 export const INTRO_DECKS = [
-  { title: 'Meetings at work', stages: [3, 3, 2, 2, 1, 0, 0, 0] },
-  { title: 'Eating out', stages: [0, 0, 0, 0, 0, 0, 0, 0] },
-  { title: 'Your trip to Toronto', stages: [0, 0, 0, 0, 0, 0, 0, 0] },
+  // progress: the started share of the deck (Figma O0c: the first deck is started, the others are new).
+  { title: 'Meetings at work', progress: 0.35 },
+  { title: 'Eating out', progress: 0 },
+  { title: 'Your trip to Toronto', progress: 0 },
 ] as const;
 export const INTRO_LOCK_WORD = { word: 'the bill', translation: 'la cuenta' } as const;
