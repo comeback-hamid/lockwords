@@ -13,7 +13,7 @@ import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
 import { onReviewDay, reviewDay } from '../review/day.js';
-import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, RoundItemSchema, roundOut, RoundSchema } from '../review/shapes.js';
+import { cardOut, checkOut, isUuid, nextOut, QuickCheckSchema, ReviewCardSchema, RoundItemSchema, roundOut, RoundSchema } from '../review/shapes.js';
 import type { SpareJobs } from '../review/spare.js';
 import { leftOf } from '../review/round.js';
 import { applySwipe, canSwipe, isPlanted, stateOf, direction as swipeDirection } from '../review/srs.js';
@@ -187,7 +187,17 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
       void deps.planJobs?.openDeck(userId).catch(() => {}); // a round starts: pictures that failed are drawn again (src/plan/pictures.ts)
       void deps.spareJobs?.retry(userId).catch(() => {});
-      return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
+      const round = await roundOut(c, need('cards'), userId, now, today, { deckId, first });
+      // Never an empty round while there is more to do (Hamid, build 16, 2026-12-09: "Let's practice your first deck"
+      // opened an empty screen for a learner whose own round of today was done). Today's own round is over and
+      // "Continue" has something: this is the next round, the one `POST /v1/review/next` gives. Not for one deck or a
+      // tapped word: they ask for exactly that.
+      if (deckId === undefined && first === undefined && round.items.length === 0 && round.canContinue) {
+        const next = await nextOut(c, need('cards'), userId, now, today);
+        if (next.items.length > 0) void deps.planJobs?.keepPrepared(userId).catch(() => {}); // new words started
+        return c.json(next, 200);
+      }
+      return c.json(round, 200);
     })
     .openapi(getHardWords, async (c) => c.json({ words: await need('cards').hardWords(c.get('user').id) }, 200))
     .openapi(postSwipe, async (c) => {
