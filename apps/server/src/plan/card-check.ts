@@ -1,4 +1,4 @@
-import { languageName } from '../llm/make-deck.js';
+import { promptLanguage } from '../llm/make-deck.js';
 import type { CardContent } from './card-content.js';
 import type { Learner } from './learner.js';
 import { askJson, JUDGE_MODEL, list, obj, str, type Fetch } from './model.js';
@@ -36,7 +36,7 @@ export function applyCardFixes<C extends Omit<CardContent, 'pictureHint'>>(words
 export const CARD_CHECK_SYSTEM = 'You are a strict, careful language teacher who checks flashcards of a vocabulary app before learners see them. You fix real mistakes only and never rewrite a card that is fine.';
 
 export function cardCheckPrompt(l: Learner, deck: { title: string; situation: string | null }, cards: CheckedCard[]): string {
-  const language = languageName(l.learningLanguage), native = languageName(l.nativeLanguage);
+  const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
   const lines = cards.map((c, i) => `${i + 1}. ${c.word} | translation: ${c.translation} | example: ${c.example} | example translation: ${c.exampleTranslation}${c.meaning ? ` | meaning: ${c.meaning}` : ''}`).join('\n');
   return `A learner of ${language} (level ${levelCode(l).toUpperCase()}, own language ${native}) will study this deck: "${deck.title}"${deck.situation ? ` (${deck.situation})` : ''}.
 Each card: the item in ${language}, its translation in ${native}, an example in ${language}, the example's translation in ${native}${cards.some((c) => c.meaning) ? `, and a short meaning in ${language}` : ''}.

@@ -1,7 +1,7 @@
 import type { Learner } from '../plan/learner.js';
 import { askJson, JUDGE_MODEL, list, obj, str, type Fetch } from '../plan/model.js';
 import { levelCode } from '../plan/template.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 import { GAP, type QuickCheckMaker, type RawCheck } from './quick-checks.js';
 
 // The level check of the gap sentences (walkthrough 2026-12-08: an A1 Spanish sentence was "No quiero pescado;
@@ -55,7 +55,7 @@ export function levelCheckedCheckMaker(maker: QuickCheckMaker, judge: GapJudge):
 export const GAP_LEVEL_SYSTEM = 'You are a strict, careful language teacher. You check that test sentences for learners use only words they already know.';
 
 export function gapLevelPrompt(l: Learner, items: { word: string; sentence: string }[]): string {
-  const language = languageName(l.learningLanguage), level = levelCode(l).toUpperCase().replace('A0', 'A0 (complete beginner)');
+  const language = promptLanguage(l.learningLanguage), level = levelCode(l).toUpperCase().replace('A0', 'A0 (complete beginner)');
   return `A learner of ${language} at level ${level} gets these fill-the-gap sentences. ${GAP} is where the learner puts the item.
 ${items.map((x, i) => `${i + 1}. item: ${x.word} | sentence: ${x.sentence}`).join('\n')}
 

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
+import { inFull } from '../llm/make-deck.js';
 import { reviewDay } from '../review/day.js';
 import type { Profile } from '../onboarding/profile.js';
 import type { AddWordResult } from '../decks/random-words.js';
@@ -101,8 +102,10 @@ export function defaultTranslationOn(saved: boolean | null, cefr: string | null,
   return level === 'beginner';
 }
 
-// The profile keeps a code ("es") for a listed language and the typed name for any other. Kai is told the name.
-const languageName = (saved: string) => listedLanguage(saved)?.name ?? saved;
+// The profile keeps a code ("es") for a listed language and the typed name for any other. Kai is told the name
+// (Traditional Chinese in full: `inFull`).
+export const kaiLanguageName = (saved: string) => inFull(listedLanguage(saved)?.name ?? saved);
+const languageName = kaiLanguageName;
 
 export type TurnResult =
   | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview }
