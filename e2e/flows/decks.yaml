@@ -76,6 +76,16 @@ tags:
 - assertNotVisible:
     id: "card-popup"
 - tapOn: "Back"
+# Back to the top of the list (the drag below uses screen points)
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "50%, 35%"
+          end: "50%, 85%"
+          duration: 300
+- waitForAnimationToEnd:
+    timeout: 2000
 # Edit: started decks cannot move; drag the 3rd row above the 2nd; swipe a row left and remove it
 - tapOn: "Edit"
 - assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
