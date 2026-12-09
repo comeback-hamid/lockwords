@@ -41,7 +41,7 @@ tags:
       - tapOn: "Close"
 # Closing the chat starts the next round
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 - runFlow:

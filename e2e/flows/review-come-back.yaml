@@ -1,7 +1,7 @@
 # Swiped words come back in the next round (round 5, docs/v2/round-5.md D), and the play button on quick checks (C).
 # The first round swiped "my word 9" Hard and the other words Got it. The next round starts with the words coming back:
-# Hard first, as its word card again; then the Got it words as practice checks. A check that asks for the meaning has
-# the play button ("Say the word") before the answer. Needs the local stack with the stand-in AI. Dev build.
+# Hard first, as its word card again; then the Got it words as practice checks. A Spell it practice check has the play
+# button ("Tap to hear it again"; V3 batch 3: quick checks have none). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -20,20 +20,28 @@ tags:
 - tapOn: "Got it"
 # Then the Got it words of the round before come back as practice checks
 - extendedWaitUntil:
-    visible: "QUICK CHECK"
+    visible: "QUICK CHECK|PRACTICE"
     timeout: 15000
-- assertVisible: "my word [0-9]+|.*my word [0-9]+.*"
-# The play button on a check that asks for the meaning (until one comes, other checks are skipped)
+# A quick check shows its word; a Spell it practice card (V3, A0 to A2) only says it
+- runFlow:
+    when:
+      visible: "QUICK CHECK"
+    commands:
+      - assertVisible: "my word [0-9]+|.*my word [0-9]+.*"
+# The play button on a check (V3 batch 3): a quick check has no speaker any more; a Spell it practice card plays the
+# word with "Tap to hear it again" (until one comes, other checks are skipped)
 - repeat:
     times: 8
     while:
       notVisible:
-        id: "check-say"
+        id: "spell-play"
     commands:
       - runFlow:
           when:
             visible: "QUICK CHECK"
           commands:
+            - assertNotVisible:
+                id: "check-say"
             - tapOn: "Skip"
       - runFlow:
           when:
@@ -42,7 +50,8 @@ tags:
             - tapOn: "Got it"
       - waitForAnimationToEnd:
           timeout: 1500
-- assertVisible: "PICK THE MEANING"
+- assertVisible: "HEAR IT, SPELL IT"
 - tapOn:
-    id: "check-say"
+    id: "spell-play"
+- assertVisible: "Tap to hear it again"
 - stopRecording
