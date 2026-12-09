@@ -255,6 +255,20 @@ test('the next round cannot be loaded: Try again', async () => {
   await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
 });
 
+test('while the next round loads, the tab says so: no empty card under an old "Swipe to continue" (walkthrough 2026-12-08: about 30 s)', async () => {
+  await render(<ReviewScreen />);
+  await finishRound();
+  let give: (r: Round) => void = () => {};
+  mockApi.nextRound.mockImplementationOnce(() => new Promise<Round>((r) => (give = r)));
+  await fireEvent.press(screen.getByTestId('round-card'));
+  await waitFor(() => expect(screen.getByText('Loading your cards…')).toBeOnTheScreen());
+  expect(screen.queryByTestId('round-card')).toBeNull();
+  expect(screen.queryByText('Swipe to continue')).toBeNull();
+  await act(async () => give(round(2)));
+  await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
+  expect(screen.queryByText('Loading your cards…')).toBeNull();
+});
+
 test('two fast taps on the round card ask once', async () => {
   await render(<ReviewScreen />);
   await finishRound();
