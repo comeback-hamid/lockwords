@@ -127,8 +127,8 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `sounds_set` | the "Sounds and vibration" switch is changed | `on` (true/false) | `feel/setting.ts` `setFeelOn` |
 | `account_deleted` | the account is deleted | none | Client `deleteMe` |
 
-### Named now, built later
-These names are in `events.ts`. The code that fires them comes with notifications and the review prompt; that work only calls `track`.
+### Notifications and the rating prompt
+Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` is `word` (the daily word reminder); `in_hours` is not sent yet.
 
 | Event | Fired when | Properties |
 |---|---|---|
