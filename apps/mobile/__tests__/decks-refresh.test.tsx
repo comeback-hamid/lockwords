@@ -101,10 +101,10 @@ describe('Deck page', () => {
     mockApi.fetchDeck.mockResolvedValueOnce(deck('preparing')).mockResolvedValueOnce(deck('preparing')).mockResolvedValue(deck('ready'));
     await render(<DeckScreen />);
     await tick(0);
-    expect(screen.getByText('Kai is making the cards of this deck now. Come back in a minute.')).toBeOnTheScreen();
+    expect(screen.getByText('Kai is making these cards now.')).toBeOnTheScreen();
     await tick(10_000);
     expect(screen.queryByText(/Kai is making the cards/)).toBeNull();
-    expect(screen.getByText('Tap a word to see its card · swipe left to remove it')).toBeOnTheScreen();
+    expect(screen.getByText('Tap a word for its card · swipe left to remove')).toBeOnTheScreen();
     expect(screen.getByText('fecha límite')).toBeOnTheScreen();
     const calls = mockApi.fetchDeck.mock.calls.length;
     await tick(60_000);

@@ -36,7 +36,7 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
         db.select({ name: profiles.name }).from(profiles).where(eq(profiles.userId, userId)),
         db.selectDistinct({ day: reviewEvents.reviewDay }).from(reviewEvents).where(live).orderBy(desc(reviewEvents.reviewDay)).limit(1000),
         db
-          .select({ cardId: reviewEvents.cardId, kind: reviewEvents.kind, at: reviewEvents.createdAt, after: reviewEvents.after })
+          .select({ cardId: reviewEvents.cardId, kind: reviewEvents.kind, at: reviewEvents.createdAt, before: reviewEvents.before, after: reviewEvents.after })
           .from(reviewEvents)
           .where(and(live, eq(reviewEvents.reviewDay, day)))
           .orderBy(asc(reviewEvents.createdAt)),
@@ -44,7 +44,7 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
       return {
         name: profile?.name ?? null,
         days: dayRows.map((r) => r.day),
-        events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage })),
+        events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage, fresh: r.before.stage === 0 })),
       };
     },
     async get(userId, id) {

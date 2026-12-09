@@ -104,9 +104,10 @@ test('the next round: Hard words first as their card (their check later), then G
   const l = await learner(5);
   await firstRoundDone(l);
   const second = await next(l);
-  // w4 was Hard: its card again first, and its meaning check (gap was used today) after the new words.
+  // w4 was Hard: its card again first, and its meaning check (gap was used today) at least 3 items later.
   // w1, w3, w5 were Got it: a check of the type of their stage. w2 had its meaning check in the first round: gap.
-  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'word 1-6', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-4:meaning']);
+  // Build 12 (102): the practice is mixed in between the word cards, never two practice items next to each other.
+  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'word 1-6', 'p?word 1-2:gap', 'word 1-7', 'p?word 1-3:meaning', 'word 1-8', 'p?word 1-5:meaning', 'word 1-9', 'p?word 1-4:meaning', 'word 1-10']);
   expect(second.canContinue).toBe(true);
   expect(shape(await next(l))).toEqual(shape(second)); // asked again: the same round
 }, 60_000);
@@ -155,8 +156,11 @@ test('a word card shown again is practice: Hard is a Hard, Got it and Too easy c
   const third = await next(l);
   // Back from round 2: w4 (its card swiped Hard: card again, no check left) and the new words swiped Got it (they had
   // their meaning check inside round 2: now gap). w1, w2, w3, w5 ended right: they do not come back. w6 was Too easy.
-  expect(shape(third).slice(0, 5)).toEqual(['p:word 1-4', 'p?word 1-7:gap', 'p?word 1-8:gap', 'p?word 1-9:gap', 'p?word 1-10:gap']);
-  expect(shape(third).slice(5, 10)).toEqual(['spare 1-1', 'word 1-11', 'word 1-12', 'word 1-13', 'word 1-14']);
+  // Build 12 (102): mixed in between the word cards.
+  expect(shape(third).filter((w) => w.startsWith('p'))).toEqual(['p:word 1-4', 'p?word 1-7:gap', 'p?word 1-8:gap', 'p?word 1-9:gap', 'p?word 1-10:gap']);
+  expect(shape(third).filter((w) => !w.startsWith('p'))).toEqual(['spare 1-1', 'word 1-11', 'word 1-12', 'word 1-13', 'word 1-14']);
+  expect(shape(third)[0]).toBe('p:word 1-4');
+  expect(third.items.every((i, at) => at === 0 || i.kind !== 'check' || third.items[at - 1]!.kind !== 'check')).toBe(true);
   expect(third.items.length).toBeLessThanOrEqual(15);
 }, 90_000);
 
@@ -186,9 +190,12 @@ test('the next round holds at most 15 items: the words that come back are all in
   }
   const second = await next(l);
   expect(second.items).toHaveLength(15);
-  // The 3 Hard words first, as cards; then the 7 Got it words as checks; then 5 new words. No room for the Hard checks.
-  expect(second.items.slice(0, 3).every((i) => i.kind === 'card' && i.practice)).toBe(true);
-  expect(second.items.slice(3, 10).every((i) => i.kind === 'check' && i.practice)).toBe(true);
-  expect(second.items.slice(10).every((i) => i.kind === 'card' && !i.practice)).toBe(true);
-  expect(new Set(second.items.slice(0, 10).map((i) => i.card.id)).size).toBe(10);
+  // The 3 Hard words as cards, before the 5 new words; the 7 Got it words as checks. No room for the Hard checks.
+  // Build 12 (102): the checks are mixed in, one between every two word cards.
+  const cards = second.items.filter((i) => i.kind === 'card'), checks = second.items.filter((i) => i.kind === 'check');
+  expect(cards.map((i) => !!i.practice)).toEqual([true, true, true, false, false, false, false, false]);
+  expect(checks).toHaveLength(7);
+  expect(checks.every((i) => i.practice)).toBe(true);
+  expect(second.items.map((i) => i.kind)).toEqual(Array.from({ length: 15 }, (_, at) => (at % 2 ? 'check' : 'card')));
+  expect(new Set([...cards.slice(0, 3), ...checks].map((i) => i.card.id)).size).toBe(10);
 }, 90_000);

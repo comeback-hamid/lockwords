@@ -24,7 +24,7 @@ export type RoundSource = 'today' | 'next';
 export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen';
 // The round card: this round's numbers, what it offers next, the streak line, and the celebration. `celebrated`: its
 // confetti ran (a round card that opens again after the app was left has none).
-export type RoundEnd = { counts: RoundCounts; kind: EndKind; name?: string | null; streakDays: number | null; big: boolean; bigStreak: boolean; streakCard?: boolean; practiceLine: boolean; celebrated: boolean; dayOne?: boolean };
+export type RoundEnd = { counts: RoundCounts; kind: EndKind; today?: { planted: number; watered: number } | null; name?: string | null; streakDays: number | null; big: boolean; bigStreak: boolean; streakCard?: boolean; practiceLine: boolean; celebrated: boolean; dayOne?: boolean };
 type RoundState = {
   items: RoundItem[];
   cards: ReviewCard[];
@@ -161,11 +161,27 @@ export function undone(card?: ReviewCard | null) {
 // Round 3, part G: the server answered a Got it swipe of `cardId` with a practice check of that word. It comes after at
 // least 3 other items, counted from the word (the answer may come late), never before the current item, and at the
 // end when fewer are left. A check already in the round is not added again.
+//
+// Build 12 (Hamid, 2026-12-09, item 102; docs/product.md 7.0 "Practice"): practice is mixed with the word cards. From
+// that place on, the check takes the first place where no other practice item is next to it, and where the practice
+// before and after it is of another type. When no place has both, a place with no practice next to it wins; with no
+// word card left to go between, it comes last.
 const PRACTICE_GAP = 3;
 export function practiceLater(item: RoundItem, cardId: string) {
   if (round.items.some((it) => itemId(it) === itemId(item))) return;
   const word = round.items.findIndex((it) => it.kind === 'card' && it.card.id === cardId);
-  const at = Math.min(Math.max(word + 1 + PRACTICE_GAP, round.index), round.items.length);
+  const from = Math.min(Math.max(word + 1 + PRACTICE_GAP, round.index), round.items.length);
+  const typeOf = (it: RoundItem | undefined) => (it?.kind === 'check' ? it.check.type : null);
+  const mine = typeOf(item);
+  // How bad a place is: 2 for a practice item right before or after it, 1 for the same type as the practice around it.
+  const cost = (at: number) => {
+    const beside = typeOf(round.items[at - 1]) || typeOf(round.items[at]) ? 2 : 0;
+    const before = round.items.slice(0, at).map(typeOf).filter(Boolean).pop();
+    const after = round.items.slice(at).map(typeOf).find(Boolean);
+    return beside + (mine && (before === mine || after === mine) ? 1 : 0);
+  };
+  let at = round.items.length;
+  for (let p = round.items.length; p >= from; p--) if (cost(p) <= cost(at)) at = p; // the first of the best places
   const items = [...round.items];
   items.splice(at, 0, item);
   if (item.kind === 'check') later = { ...later, [cardId]: item.check.id };

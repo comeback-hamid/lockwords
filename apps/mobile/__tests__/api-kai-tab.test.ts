@@ -17,7 +17,7 @@ const TURN = { userMessage: null, messages: [], options: [], action: null };
 test('a message typed in the Kai tab is a tab turn', async () => {
   const { api, seen } = apiWith(() => json({ ...TURN, review: { cardId: 'c', word: 'w', good: true, counted: true, stage: 2 } }));
   const result = await api.sendKaiMessage('hello');
-  expect(seen[0]).toEqual({ method: 'POST', path: '/v1/kai/chat/turns', body: { text: 'hello', tab: true } });
+  expect(seen[0]).toEqual({ method: 'POST', path: '/v1/kai/chat/turns', body: { text: 'hello', tab: true, manyWords: true } }); // build 12: every tab turn says the app can show several words
   expect(result.ok && (result.turn as { review?: unknown }).review).toEqual({ cardId: 'c', word: 'w', good: true, counted: true, stage: 2 });
 });
 
@@ -30,7 +30,7 @@ test('a message in Kai’s message chat (noticeId) is not a tab turn', async () 
 test('an answer to the app’s own question carries asked', async () => {
   const { api, seen } = apiWith(() => json(TURN));
   await api.sendKaiAsked('negotiate', 'add_word');
-  expect(seen[0]!.body).toEqual({ text: 'negotiate', tab: true, asked: 'add_word' });
+  expect(seen[0]!.body).toEqual({ text: 'negotiate', tab: true, asked: 'add_word', manyWords: true });
 });
 
 test('too many messages is told apart from a failure', async () => {

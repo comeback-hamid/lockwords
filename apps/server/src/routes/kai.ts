@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { KaiScriptStore, ProfilesStore } from '../app.js';
@@ -96,7 +97,8 @@ export function kaiRoutes(deps: Deps) {
       const profile = ((await deps.profiles?.get(c.get('user').id)) ?? null) as ({ learningLanguage: string; nativeLanguage: string; name?: string | null } | null);
       const reply = await deps.kaiReplier.reply({ step, text, options, learningLanguage: profile?.learningLanguage ?? '', nativeLanguage: profile?.nativeLanguage ?? '', name: profile?.name ?? null, chat });
       return c.json(checkReply(step, reply), 200);
-    } catch {
+    } catch (error) {
+      logAiFailure('kai-reply', c.get('user').id, error);
       return c.json({ error: 'kai_unavailable' as const }, 502);
     }
   });

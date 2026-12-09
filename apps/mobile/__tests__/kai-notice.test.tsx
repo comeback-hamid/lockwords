@@ -69,7 +69,7 @@ describe('step 1: Kai asks', () => {
     mockApi.answerKaiNotice.mockResolvedValue([{ text: 'OK. I’ll watch your next 20 words. If they are still easy, I’ll change your decks to match your level.' }]);
     await open(easy);
     await fireEvent.press(await screen.findByRole('button', { name: 'Yes, too easy' }));
-    expect(mockApi.answerKaiNotice).toHaveBeenCalledWith('n1', 'yes');
+    expect(mockApi.answerKaiNotice).toHaveBeenCalledWith('n1', 'yes', 'Yes, too easy'); // build 12: with the option's text
     expect(screen.getByLabelText('You: Yes, too easy')).toBeOnTheScreen();
     await said('OK. I’ll watch your next 20 words. If they are still easy, I’ll change your decks to match your level.');
     expect(screen.queryByTestId('reply-options')).toBeNull();
@@ -81,7 +81,7 @@ describe('step 1: Kai asks', () => {
     mockApi.answerKaiNotice.mockResolvedValue([{ text: 'OK, we keep going.' }]);
     await open(easy);
     await fireEvent.press(await screen.findByRole('button', { name: 'No, they’re fine' }));
-    expect(mockApi.answerKaiNotice).toHaveBeenCalledWith('n1', 'no');
+    expect(mockApi.answerKaiNotice).toHaveBeenCalledWith('n1', 'no', 'No, they’re fine');
     await said('OK, we keep going.');
   });
 

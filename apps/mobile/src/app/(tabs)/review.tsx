@@ -19,7 +19,9 @@ import { preloadPictures } from "@/review/flashcard";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { DayCounts, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
+import { dayNumbers } from "@/review/round-end";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import type { Round } from "@/review/types";
@@ -30,6 +32,7 @@ import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224;
+const KAI_SMALL = 150; // the day-end screen with its two big numbers under Kai
 const KAI_MESSAGE = 210; // Figma KM1: Kai speaking, 210 wide, over the hills
 const KAI_PEEK = 150; // Figma W1: Kai says hello from behind the widget card
 const HILLS = 260; // Figma KM1: "Paper hills", 393 x 260, behind the button
@@ -39,7 +42,7 @@ const PRELOAD_FIRST = 3; // the pictures of the next round's first cards are loa
 export const WIDGET_CARD_DAY = 'lockwords.widgetCardDay';
 
 // Not a round: loading, a load that failed, or nothing more today (the next words are being made, or all done).
-type TabView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'over'; soon: boolean };
+type TabView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'over'; soon: boolean; today?: DayNumbers | null };
 
 // Review tab (round 4, docs/v2/round-4.md part A): the tab is always the stack. No Start, Done or Continue screens.
 // The server's list is cut into rounds of 10 to 15 (round-store.ts). The last card of every round is the round card
@@ -117,9 +120,16 @@ export default function ReviewScreen() {
   // The next round, asked for when a round ends (see askEarly).
   const early = useRef<{ next: Promise<Round | null> } | null>(null);
 
+  // Nothing more today. Build 12 (item 96): the screen shows what was planted and watered today; the numbers come a
+  // moment later (an older server, or no network: the screen stays without them).
   const over = useCallback((soon: boolean) => {
     setOpenInTab(false);
     setView({ kind: 'over', soon });
+    if (soon) return;
+    void Promise.resolve()
+      .then(() => api.fetchSummary())
+      .then((summary) => setView((now) => (now.kind === 'over' && !now.soon ? { ...now, today: dayNumbers(summary?.today) } : now)))
+      .catch(() => {});
   }, []);
 
   // A load that a widget tap overtakes is dropped.
@@ -386,11 +396,12 @@ export default function ReviewScreen() {
     // Nothing more today (Figma RC4a, RC4b, without the card). Kai's message, if Kai has one, can still be read.
     middle = (
       <>
-        <Kai state="allDone" size={KAI_SIZE} appear />
+        <Kai state="allDone" size={view.today && (view.today.planted || view.today.watered) ? KAI_SMALL : KAI_SIZE} appear />
         <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai, styles.line]}>
           {t(view.soon ? 'review.roundCard.soon' : 'review.roundCard.allDone')}
         </Text>
         <Text style={[type.callout, styles.ink, styles.center]}>{t(view.soon ? 'review.roundCard.soonLine' : 'review.roundCard.allDoneLine')}</Text>
+        {view.today ? <DayCounts {...view.today} /> : null}
         {notice ? (
           <View style={styles.button}>
             <ButtonPrimary label={t('review.kaiMessage.show')} onPress={() => router.push('/review/kai-notice')} />

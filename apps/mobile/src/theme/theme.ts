@@ -205,8 +205,6 @@ export const decksLook = {
   addIcon: 18,
   plant: 40, // one stage of the garden
   gardenRadius: 16,
-  legendTick: 4,
-  legendLine: 1.5,
   shrinkAt: 120, // how far the list scrolls before the small bar starts to show
   shrinkOver: 80, // and over how many points it fades in
 } as const;

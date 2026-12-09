@@ -50,7 +50,7 @@ test('no microphone permission, a failed writing, and silence each say so and ke
   await fireEvent.press(screen.getByRole('button', { name: 'Voice message' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Stop recording' })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole('button', { name: 'Stop recording' }));
-  await waitFor(() => expect(screen.getByText('I could not write that. Try again.')).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByText('I could not write that down. Type it, or try again.')).toBeOnTheScreen());
 
   mockWrite.mockResolvedValueOnce('');
   await fireEvent.press(screen.getByRole('button', { name: 'Voice message' }));

@@ -29,12 +29,13 @@ import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
 import { dayLabels } from '@/kai-tab/day-label';
 import { NoticeLine } from '@/kai-tab/notice-line';
-import { AddRow } from '@/kai-tab/add-row';
+import { cardChips, type Chip } from '@/kai-tab/card-chips';
 import { MadeDeckCard } from '@/kai-tab/made-deck-card';
 import { withOpener } from '@/kai-tab/opener';
 import { ReviewLine } from '@/kai-tab/review-line';
 import { takePreloadedChat, takePreloadedOpener } from '@/kai-tab/preload';
 import { takeKaiStart, type KaiWordInfo } from '@/kai-tab/start';
+import { WordTable } from '@/kai-tab/word-table';
 import { WordChip } from '@/kai-tab/word-chip';
 import { WordAdd } from '@/kai-tab/word-add';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -74,13 +75,16 @@ export default function KaiChatScreen() {
   const [changing, setChanging] = useState<string | null>(null);
   const toldChanges = useRef(new Set<string>());
   const [busy, setBusy] = useState(false); // waiting for the server
-  // Round 5: the app asked Kai's question itself ("+ Add a word", "+ Make your own deck"); the next text answers it.
+  // Round 5: the app asked Kai's question itself ("Add your own deck" on Decks); the next text answers it.
   const asked = useRef<KaiAsked | null>(null);
+  // Build 12 (contract 13i): the Kai button on a card opened the tab; the next text goes to Kai with that card.
+  const aboutCard = useRef<string | null>(null);
   const askLine = useRef<string | null>(null); // the line of that question, while it is the newest
   // Round 5: a sentence that counted as a review, shown under the last Kai line of its turn (line id → word).
   const [reviews, setReviews] = useState<Record<string, string>>({});
-  // Figma A6: the word chip under Kai's line about a card's word (local lines only, by line id).
-  const [chips, setChips] = useState<Record<string, { word: string } & KaiWordInfo>>({});
+  // Figma A6: the word chip under Kai's line about a card's word. These are the app's own lines, by line id; the
+  // server's lines about a card bring theirs (`cardChips`).
+  const [chips, setChips] = useState<Record<string, Chip>>({});
   const [greeting, setGreeting] = useState(false);
   const [failed, setFailed] = useState<string | null>(null); // the text of a turn that did not go through
   const [draft, setDraft] = useState({ key: 0, text: '' }); // a new key puts `text` back in the composer
@@ -204,35 +208,36 @@ export default function KaiChatScreen() {
     void makeDeck(deck);
   }
 
-  // Round 5 (Figma KT3, KT4): "+ Add a word" and "+ Make your own deck". Kai asks at once, with the app's own line
-  // (no wait, no model); the server saves the same question when the answer comes (`asked`, contract 13b).
-  const ask = useCallback(
-    (kind: 'word' | 'deck') => {
-      if (!quiet.current) return;
-      touch();
-      unpin();
-      tap('light');
-      asked.current = kind === 'word' ? 'add_word' : 'make_deck';
-      setOptions([]);
-      setMenuOn(false);
-      setGreeting(false);
-      // A second tap before the answer changes the question instead of adding another.
-      const question = local('kai', t(kind === 'word' ? 'kai.tab.askWord' : 'kai.tab.askDeck'));
-      const before = askLine.current;
-      askLine.current = question.id;
-      setLines((all) => (before !== null && all.at(-1)?.id === before ? [...all.slice(0, -1), question] : [...all, question]));
-      tap('soft');
-      play('pop');
-    },
-    [t, touch, unpin],
-  );
+  // "Add your own deck" on Decks (Figma D1). Kai asks at once, with the app's own line (no wait, no model); the server
+  // saves the same question when the answer comes (`asked`, contract 13b). Build 12 (item 94): the two buttons above
+  // the text box are gone. Kai teaches "add your own words" and "make a deck" in the chat (the day's opener).
+  const askDeck = useCallback(() => {
+    if (!quiet.current) return;
+    touch();
+    unpin();
+    tap('light');
+    asked.current = 'make_deck';
+    aboutCard.current = null;
+    setOptions([]);
+    setMenuOn(false);
+    setGreeting(false);
+    // Asked again before the answer: the question shows once.
+    const question = local('kai', t('kai.tab.askDeck'));
+    const before = askLine.current;
+    askLine.current = question.id;
+    setLines((all) => (before !== null && all.at(-1)?.id === before ? [...all.slice(0, -1), question] : [...all, question]));
+    tap('soft');
+    play('pop');
+  }, [t, touch, unpin]);
   // V3 (docs/product.md 7.0; Figma A6): the round Kai button on a review card opens the tab about that word. Kai says
-  // which word, and offers: make a sentence, more examples, or a question. A pick goes to Kai as the learner's own
-  // text, so Kai knows the word (the server has no card context yet).
+  // which word, and offers: make a sentence, more examples, or a question. What the learner says next goes to Kai
+  // with the card (build 12, contract 13i): the server saves Kai's line about the word, and Kai knows the word.
   const aboutWord = useCallback(
-    (word: string, info: KaiWordInfo = {}) => {
+    (cardId: string, word: string, info: KaiWordInfo = {}) => {
       touch();
       unpin();
+      aboutCard.current = cardId;
+      asked.current = null;
       setMenuOn(false);
       setGreeting(true);
       const line = local('kai', t('kai.tab.aboutWord', { word }));
@@ -248,12 +253,12 @@ export default function KaiChatScreen() {
   const open = useCallback(async () => {
     if (!quiet.current) return;
     const start = takeKaiStart();
-    // "+ New deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
-    if (start === 'deck') return ask('deck');
-    if (start) return aboutWord(start.word, { translation: start.translation, stage: start.stage });
-    // Kai asked a question of the add row ("+ Add a word", "+ Make your own deck") and waits for the answer: the
-    // opening or the day's opener would come in under it (found on Android, 2026-12-06).
-    if (asked.current) return;
+    // "Add your own deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
+    if (start === 'deck') return askDeck();
+    if (start) return aboutWord(start.cardId, start.word, { translation: start.translation, stage: start.stage });
+    // Kai asked the app's own question (a deck, a card's word) and waits for the answer: the opening or the day's
+    // opener would come in under it (found on Android, 2026-12-06).
+    if (asked.current || aboutCard.current) return;
     quiet.current = false;
     // First a plan change that was left half way: still running, or over while the learner was away.
     const change = pendingChange(shown.current, toldChanges.current);
@@ -312,7 +317,7 @@ export default function KaiChatScreen() {
     } else {
       quiet.current = true;
     }
-  }, [take, makeDeck, sayReady, ask, aboutWord]);
+  }, [take, makeDeck, sayReady, askDeck, aboutWord]);
 
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -529,8 +534,10 @@ export default function KaiChatScreen() {
     setCelebrate(0);
     setBusy(true);
     const answering = asked.current;
+    const card = aboutCard.current;
     asked.current = null;
-    const result = answering ? await api.sendKaiAsked(text, answering) : await api.sendKaiMessage(text);
+    aboutCard.current = null;
+    const result = answering ? await api.sendKaiAsked(text, answering) : card ? await api.sendKaiAboutCard(text, card) : await api.sendKaiMessage(text);
     setBusy(false);
     if (result.ok) {
       // The composer cleared itself on send. After a retry the text was put back by us, so take it out again.
@@ -545,6 +552,7 @@ export default function KaiChatScreen() {
     // Nothing was saved: take the bubble back, and give the learner their text and the options again.
     quiet.current = true;
     asked.current = answering;
+    aboutCard.current = card;
     setLines((all) => all.filter((l) => l.id !== mine.id));
     setOptions(before);
     setFailed(text);
@@ -564,6 +572,16 @@ export default function KaiChatScreen() {
       setCelebrate((n) => n + 1);
     }
     return already ? ('already' as const) : ('added' as const);
+  }
+  // "Add all" under a table of words (build 12, contract 13g).
+  async function addWords(messageId: string) {
+    touch();
+    tap('light');
+    const { words } = await api.addKaiWords(messageId);
+    if (words.every((w) => w.already)) return;
+    if (lines.at(-1)?.id === messageId) followAdded.current = true;
+    void showReviewDot();
+    setCelebrate((n) => n + 1);
   }
 
   function toggleTranslation() {
@@ -620,6 +638,7 @@ export default function KaiChatScreen() {
     ) : null;
 
   const days = dayLabels(lines, new Date(), getLanguage());
+  const wordChips = { ...cardChips(lines), ...chips };
 
   if (!ready)
     return (
@@ -684,11 +703,11 @@ export default function KaiChatScreen() {
             ) : (
               <ChatBubble from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
             )}
-            {chips[l.id] ? <WordChip {...chips[l.id]!} /> : null}
+            {wordChips[l.id] ? <WordChip {...wordChips[l.id]!} /> : null}
             {l.planChanged?.state === 'done' ? <PlanChangeCard card={l.planChanged} /> : null}
-            {/* The button names the deck as the Decks tab does: "Random words · December". */}
-            {/* Round 5 (Figma KT2, KT3): "+ Add to my words" under every word Kai explains. */}
+            {/* Under every word Kai explains: its card with "Add to my words". Several words: one table with "Add all". */}
             {l.word ? <WordAdd word={l.word} onAdd={() => addWord(l.id)} /> : null}
+            {l.words?.length ? <WordTable words={l.words} onAddAll={() => addWords(l.id)} /> : null}
             {l.decks?.length ? deckCards(l.decks) : null}
             {reviews[l.id] ? <ReviewLine word={reviews[l.id]!} /> : null}
           </Fragment>
@@ -707,7 +726,6 @@ export default function KaiChatScreen() {
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
-        <AddRow disabled={typing || making !== null} onAddWord={() => ask('word')} onMakeDeck={() => ask('deck')} />
         <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.tab.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>

@@ -120,11 +120,12 @@ test('the first round (full screen) moves to the tab at once: the confetti falls
   const full = await render(<RoundScreen />);
   await finishRound();
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'));
-  expect(screen.queryByTestId('round-confetti', hidden)).toBeNull();
+  // Build 12 (item 97): the first round ends with the Day 1 card, and that card gets the long streak confetti.
+  expect(screen.queryByTestId('round-confetti-streak', hidden)).toBeNull();
   expect(getRound().end?.celebrated).toBeFalsy();
   await full.unmount();
   await render(<RoundScreen inTab />);
-  await waitFor(() => expect(screen.getByTestId('round-confetti', hidden)).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByTestId('round-confetti-streak', hidden)).toBeOnTheScreen());
   expect(getRound().end?.celebrated).toBe(true);
 });
 
@@ -142,7 +143,7 @@ test('the first round card of the day is a big celebration', async () => {
   jest.mocked(streakToShow).mockResolvedValue({ days: 7, firstToday: true });
   await render(<ReviewScreen />);
   await finishRound();
-  expect(screen.getByTestId('round-confetti-big', hidden)).toBeOnTheScreen();
+  expect(screen.getByTestId('round-confetti-streak', hidden)).toBeOnTheScreen(); // build 12 (item 97): the streak card's own, longer confetti
   expect(screen.getByTestId('streak-days')).toHaveTextContent('7');
   expect(screen.getByText('days in a row!')).toBeOnTheScreen();
 });

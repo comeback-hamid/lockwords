@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import type { CardsStore, ProfilesStore } from '../app.js';
 import { asksForExample } from '../llm/examples.js';
 import { GAP, OpenerSchema, type AboutLearner, type OpenerInput, type OpenerWriter } from '../llm/kai-opener.js';
@@ -223,7 +224,8 @@ export function createKaiTab(deps: KaiTabDeps) {
           if (made) break;
           try {
             made = await make(kind, c);
-          } catch {
+          } catch (error) {
+            logAiFailure('kai-opener', userId, error);
             made = fallback(c); // the model failed or wrote a wrong shape
           }
         }
@@ -340,7 +342,8 @@ export function createKaiTab(deps: KaiTabDeps) {
     try {
       const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);
       verdict = UseItSchema.parse(await deps.useItJudge.check({ word: card.word, translation: card.translation, sentence: text, learningLanguage, nativeLanguage, chat: 'target' }));
-    } catch {
+    } catch (error) {
+      logAiFailure('kai-sentence', userId, error);
       return { ok: false, error: 'kai_unavailable' };
     }
     const translations = verdict.translations && verdict.translations.length === verdict.lines.length ? verdict.translations : null;

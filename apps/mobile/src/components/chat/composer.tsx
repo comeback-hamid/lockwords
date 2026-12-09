@@ -73,9 +73,9 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
     try {
       const spoken = await transcribeRecording(uri);
       if (spoken) setText(addSpoken(text, spoken).slice(0, maxLength));
-      else setNote('I heard nothing. Try again.');
+      else setNote(t('chat.voice.heardNothing'));
     } catch {
-      setNote('I could not write that. Try again.');
+      setNote(t('chat.voice.failed')); // build 12 (item 92): the AI could not write it; the note says what to do
     }
     setVoice('off');
   }
@@ -110,7 +110,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               placeholderTextColor={colors.muted}
               maxLength={maxLength}
               returnKeyType="send"
-              style={[type.callout, styles.input, area && styles.areaInput, directionStyle(text), fontFor(text, type.callout)]}
+              style={[area ? type.body : type.callout, styles.input, area && styles.areaInput, directionStyle(text), fontFor(text, area ? type.body : type.callout)]}
               selectionColor={colors.button}
             />
             {ready ? (
@@ -131,6 +131,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
 
 const BOX = 48; // Figma V3 composer text box: 48 tall, radius 24
 const AREA = 140; // Figma V3 PR7: the sentence box on a card
+const AREA_MOST = 220;
 
 const styles = StyleSheet.create({
   // Figma V3 composer (K1): no line over it, the page color around a white box 48 tall with round ends.
@@ -141,10 +142,11 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: INPUT_MIN, maxHeight: INPUT_MAX, paddingTop: space[8] - 1, paddingBottom: space[8] - 1, color: colors.text },
   round: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   send: { backgroundColor: colors.button },
-  // Figma PR7: the sentence box on a card, paper/sunk, 140 tall, corners 22.
-  areaBar: {},
+  // Figma PR7: the sentence box on a card, paper/sunk, at least 140 tall, corners 22.
+  // Build 12 (item 100): it takes the room the card has left (up to AREA_MOST), so it is never squeezed.
+  areaBar: { flexGrow: 1, maxHeight: AREA_MOST },
   areaInput: { alignSelf: 'stretch', maxHeight: undefined, textAlignVertical: 'top' },
-  area: { minHeight: AREA, alignItems: 'flex-end', paddingLeft: space[16], paddingRight: space[8], paddingVertical: space[8], borderRadius: 22, borderWidth: 0, backgroundColor: colors.chip },
+  area: { flexGrow: 1, minHeight: AREA, alignItems: 'flex-end', paddingLeft: space[16], paddingRight: space[8], paddingVertical: space[8], borderRadius: 22, borderWidth: 0, backgroundColor: colors.chip },
   areaActive: { borderWidth: 2, borderColor: colors.button, paddingVertical: space[8] - 2, paddingLeft: space[16] - 2, paddingRight: space[8] - 2 },
   mic: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, // Figma: a plain mic icon, no circle
   waiting: { opacity: 0.4 },

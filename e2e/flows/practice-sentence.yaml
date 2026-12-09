@@ -1,9 +1,10 @@
 # V3 batch 3 (docs/product.md 7.0 and 7.2; Figma PR7, PR7b, PR7c): Make a sentence, the practice card for B1 and up.
 # It replaces use-it-rules (the V2 Use it chat has no way in since the round Kai button, #219; Kai's own chat is
-# kai-tab-chat). A good sentence gets a short verdict and thumbs up; a sentence with a small mistake gets the verdict
-# and the better sentence; both wait for "Swipe to go on". The learner is made B1 with their seen words at stage 4 by
-# `POST /dev/practice-ready` (local stack only). Needs the local stack with the stand-in AI (its judge: the word missing
-# = try again, a lowercase start = one small fix, else a good sentence; src/llm/fixture.ts). Dev build.
+# kai-tab-chat). Build 12 (items 99, 100): a good sentence gets "Great!" and thumbs up; a real grammar problem gets one
+# short line with the fix in bold; both wait for "Swipe to go on". The learner is made B1 with their seen words at
+# stage 4 by `POST /dev/practice-ready` (local stack only). Needs the local stack with the stand-in AI (its judge: the
+# word missing = try again, "we was" = a real problem, else a good sentence; src/llm/fixture.ts). Dev build.
+# Build 12 (item 102): the practice types take turns, so another check may be on top: it is skipped.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -38,7 +39,7 @@ tags:
 # A check needs 2 other items before it in a normal round (server round.ts, EVERY = 3): swipe the word cards Got it
 # until the Make a sentence card is on top.
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
+    visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
     timeout: 30000
 - repeat:
     times: 15
@@ -53,31 +54,37 @@ tags:
             - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
+      - runFlow:
+          when:
+            visible: "QUICK CHECK|HEAR IT, SPELL IT"
+          commands:
+            - tapOn: "Skip"
+            - waitForAnimationToEnd:
+                timeout: 1500
 - assertVisible:
     id: "sentence-title"
-- assertVisible: "Make a sentence with .*"
+- assertVisible: "MAKE A SENTENCE"
 - assertVisible: "Write it or say it."
 # The quiet hint under the card is a button: Maestro reads its label ("Skip"), not the text "Swipe to skip"
 - assertVisible: "Skip"
 - assertNotVisible:
     id: "card-picture"
-# A good sentence: the title itself has the word and a capital first letter
+# A good sentence: the word itself, with a full stop (a tiny slip, like no capital letter, is still great)
 - copyTextFrom:
     id: "sentence-title"
 - tapOn: "Message.*"
 - inputText: "${maestro.copiedText}."
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: "Amazing sentence! 👍"
+    visible: "Great!"
     timeout: 20000
 - assertNotVisible: "Better: .*"
 # "Swipe to go on" is the button labelled "Go on"
 - assertVisible: "Go on"
 - tapOn: "Go on"
-# The next word: a small fix (a lowercase start). It may come next (a practice round has its checks one after another)
-# or after a few word cards.
+# The next word: a real grammar problem ("we was"). It comes after a few word cards or other checks.
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
+    visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
     timeout: 20000
 - repeat:
     times: 15
@@ -92,17 +99,25 @@ tags:
             - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
+      - runFlow:
+          when:
+            visible: "QUICK CHECK|HEAR IT, SPELL IT"
+          commands:
+            - tapOn: "Skip"
+            - waitForAnimationToEnd:
+                timeout: 1500
 - assertVisible:
     id: "sentence-title"
 - copyTextFrom:
     id: "sentence-title"
 - tapOn: "Message.*"
-- inputText: "so ${maestro.copiedText}"
+- inputText: "we was at the ${maestro.copiedText}"
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: "Nice try! One small fix:"
+    visible: "Almost! 💪"
     timeout: 20000
-- assertVisible: "Better: “So .*"
+- assertVisible: "Use were, not was."
+- assertNotVisible: "Better: .*"
 # "Swipe to go on" is the button labelled "Go on"
 - assertVisible: "Go on"
 - tapOn: "Go on"

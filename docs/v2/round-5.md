@@ -51,7 +51,7 @@ Decided by the lead session where Hamid left it open: marked **(lead)**.
 - A daily limit on chat turns as today (the cost limits of round 1 hold).
 
 ### A5. Adding words and decks, easy to find
-- **Two buttons always there**, in one row right above the text box: **"+ Add a word"** and **"+ Make your own deck"**.
+- (Changed 2026-12-09, build 12 item 94: the two buttons are gone, Kai teaches both in the chat. See `docs/product.md` 7.3a.) **Two buttons always there**, in one row right above the text box: **"+ Add a word"** and **"+ Make your own deck"**.
 - A tap shows **Kai's question at once**, with **no typing dots**: "Which word do you want to add?" / "What should your deck be about?" These lines are fixed text in the app (20 languages), not a model call. **(lead)**
 - **"+ Add to my words"** under every word Kai explains: in answers, fun facts and openers. One tap adds it ("Random words · <month>" as today).
 - **A clear result:**

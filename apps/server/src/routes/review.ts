@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
@@ -86,7 +87,7 @@ const SummarySchema = z
     name: z.string().nullable(),
     streakDays: z.number().int(),
     // gotIt, hard, tooEasy: each word counts once, by its last swipe or answer today. easy and known are the V1 names of gotIt and tooEasy.
-    today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()) }),
+    today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional() }), // optional: an older server has none. planted: new words met today · watered: older words reviewed today (build 12)
   })
   .openapi('ReviewSummary');
 const getSummary = createRoute({ method: 'get', path: '/review/summary', security, responses: { 200: json(SummarySchema, 'The streak and what was done today'), ...unauthorized } });
@@ -296,7 +297,8 @@ export function reviewRoutes(deps: Deps) {
         const may = (t: typeof today) => card.stage < 5 && !t.usedItToday && canSwipe(card, t, end);
         const movedUp = may(today) && (await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after }, may));
         return c.json({ ...answer, movedUp, stage: movedUp ? next.stage : card.stage }, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('use-it', userId, error);
         return c.json({ error: 'check_failed' as const }, 502);
       }
     })
@@ -322,7 +324,8 @@ export function reviewRoutes(deps: Deps) {
         await keepExamples(card.id, result);
         await keepTalk(userId, card, { user: question, lines: result.lines, ...translated(result) }, languages, clock());
         return c.json({ lines: result.lines, ...translated(result) }, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('ask-word', userId, error);
         return c.json({ error: 'ask_failed' as const }, 502);
       }
     });

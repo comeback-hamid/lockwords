@@ -8,6 +8,7 @@ import { Text } from '@/components/app-text';
 import { PlantStage } from '@/components/plant-stage';
 import { getLanguage, useT } from '@/i18n';
 import { Kai, kaiSizeFor, type KaiState } from '@/kai/kai';
+import { DayCounts } from '@/review/day-counts';
 import type { RoundEnd } from '@/review/round-store';
 import { Flame } from '@/review/round-top';
 import { useSwipe } from '@/review/use-swipe';
@@ -22,7 +23,8 @@ const TAPE_MIDDLE = 11; // points below the card's top, as on the Day 1 card (Fi
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
 // The round card (V3 batch 3, Figma RC, RC4a, RC4b and S1; docs/product.md 7.0): the last card of every round, the size
-// and place of a word card. Kai, "Great job, <name>!" in Kai's hand, and one row: seed "N planted" · drop "N watered".
+// and place of a word card. Kai, "Great job, <name>!" in Kai's hand, and one row: seed "N planted" · drop "N watered"
+// (build 12: a side with 0 is left out; the day's last card shows the day's two numbers big, `DayCounts`).
 // "Swipe to continue" is under the card (the round screen draws it); a swipe in any direction, or a tap, goes on
 // (`onGoOn`). No Undo, progress or speaker here (the top bar shows only the streak). With nothing more today (`kind`
 // 'soon' or 'allDone') the title says so, with one short line, and the card cannot be swiped.
@@ -44,10 +46,12 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   const streakCard = canGo && !!end.streakCard && end.streakDays != null;
   const title = end.kind === 'soon' ? t('review.roundCard.soon') : end.kind === 'allDone' ? t('review.roundCard.allDone') : end.name ? t('review.roundCard.greatJobName', { name: end.name }) : t('review.roundCard.greatJob');
   const line = end.kind === 'soon' ? t('review.roundCard.soonLine') : end.kind === 'allDone' ? t('review.roundCard.allDoneLine') : doneToday ? t('review.roundCard.practiceNow') : null;
-  const planted = t('review.roundCard.planted', { count: counts.newWords });
-  const watered = t('review.roundCard.watered', { count: counts.reviewed });
+  // The day's last card counts the day (the server's numbers; the round's own when it has none). Other cards: the round.
+  const day = end.kind === 'allDone' ? (end.today ?? { planted: counts.newWords, watered: counts.reviewed }) : { planted: counts.newWords, watered: counts.reviewed };
+  const planted = t('review.roundCard.planted', { count: day.planted });
+  const watered = t('review.roundCard.watered', { count: day.watered });
   // A screen reader reads the whole card as one line, and the tap is its button.
-  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, `${counts.newWords} ${planted}`, `${counts.reviewed} ${watered}`]).filter(Boolean).join('. ');
+  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, day.planted ? `${day.planted} ${planted}` : null, day.watered ? `${day.watered} ${watered}` : null]).filter(Boolean).join('. ');
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
@@ -68,18 +72,27 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
                 {title}
               </Text>
               {line ? <Text style={[type.callout, styles.ink, styles.center, styles.line]}>{line}</Text> : null}
-              <View testID="round-counts" style={styles.counts}>
-                <View style={styles.count}>
-                  <PlantStage stage={0} size={ICON} hidden bare testID="round-seed" />
-                  <Text style={[type.title, styles.green]}>{counts.newWords}</Text>
-                  <Text style={[type.body, styles.ink]}>{planted}</Text>
+              {end.kind === 'allDone' ? (
+                // Build 12 (item 96): the day's last card shows the day, big: planted and watered, never a 0.
+                <DayCounts {...day} />
+              ) : counts.newWords || counts.reviewed ? (
+                <View testID="round-counts" style={styles.counts}>
+                  {counts.newWords ? (
+                    <View testID="round-planted" style={styles.count}>
+                      <PlantStage stage={0} size={ICON} hidden bare testID="round-seed" />
+                      <Text style={[type.title, styles.green]}>{counts.newWords}</Text>
+                      <Text style={[type.body, styles.ink]}>{planted}</Text>
+                    </View>
+                  ) : null}
+                  {counts.reviewed ? (
+                    <View testID="round-watered" style={styles.count}>
+                      <Drop />
+                      <Text style={[type.title, styles.green]}>{counts.reviewed}</Text>
+                      <Text style={[type.body, styles.ink]}>{watered}</Text>
+                    </View>
+                  ) : null}
                 </View>
-                <View style={styles.count}>
-                  <Drop />
-                  <Text style={[type.title, styles.green]}>{counts.reviewed}</Text>
-                  <Text style={[type.body, styles.ink]}>{watered}</Text>
-                </View>
-              </View>
+              ) : null}
             </>
           )}
         </Pressable>
