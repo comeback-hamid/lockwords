@@ -5,7 +5,8 @@ import type { Profile } from '@/api/client';
 import { StyleSheet } from 'react-native';
 
 import { Text } from '@/components/app-text';
-import { LevelMark, OptionBox } from '@/components/option-box';
+import { OptionBox } from '@/components/option-box';
+import { PlantStage } from '@/components/plant-stage';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLanguage, useT, type TextKey } from '@/i18n';
 import { appLanguageFor, whichAppLanguage } from '@/i18n/app-language';
@@ -49,11 +50,14 @@ export default function LevelScreen() {
           router.push(afterLevel(level));
         },
       }}>
-      <OptionBox<Profile['level']> value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.value, label: t(l.text), description: t(l.note), leading: <LevelMark n={l.n} /> }))} />
+      <OptionBox<Profile['level']> value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.value, label: t(l.text), description: t(l.note), leading: <PlantStage testID={`level-plant-${l.n}`} stage={l.n} size={LEVEL_PLANT} hidden /> }))} />
       {next !== shown && nextName ? <Text style={[type.callout, styles.note]}>{t('onboarding.level.switchNote', { language: nextName })}</Text> : null}
     </QuestionScreen>
   );
 }
+
+// Figma V3 O3: a plant stage per level (seed → flower), not the V2 level squares (docs/product.md 7.0).
+const LEVEL_PLANT = 28;
 
 const styles = StyleSheet.create({
   note: { color: colors.muted, marginTop: space[16] },
