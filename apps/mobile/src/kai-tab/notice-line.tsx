@@ -4,8 +4,9 @@ import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
-// Kai's message after a round (round 4) is waiting: one line on top of the Kai tab. "Show message" opens it in its own
-// chat (/review/kai-notice), the same one "Show message" on the Review tab opens.
+// Kai's message after a round (round 4) is waiting: one line on top of the Kai tab. "Show message": Kai says it in the
+// tab's chat (build 18, item 114; before that it opened a chat page of its own). The line shows when the learner
+// opens the Kai tab alone, and for a question that was read but not answered.
 export function NoticeLine({ onShow }: { onShow(): void }) {
   const t = useT();
   return (

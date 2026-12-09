@@ -211,9 +211,11 @@ test('no new word is ready: the round is practice only; no practice left either:
   expect(second.canContinue).toBe(true);
   for (const i of second.items) await (i.kind === 'check' ? l.answer(i.check!.id, i.check!.answer) : l.swipe(i.card.id, 'got_it'));
   const third = await next(l);
-  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p?word 1-3:gap', 'p?word 1-5:gap']);
-  expect(third.canContinue).toBe(true); // after these three every word had both checks today, but an extra round always has words
-  for (const i of third.items) await l.answer(i.check!.id, i.check!.answer);
+  // Item 128 (2026-12-09, "every round has at least 10 cards"): it was a round of these 3 practice items alone. Now
+  // the round is filled with what there is: the two other words of today come again as word cards.
+  expect(shape(third)).toEqual(['p?word 1-1:gap', 'p:word 1-2', 'p?word 1-3:gap', 'p:word 1-4', 'p?word 1-5:gap']);
+  expect(third.canContinue).toBe(true); // after these every word had both checks today, but an extra round always has words
+  for (const i of third.items) await (i.kind === 'check' ? l.answer(i.check!.id, i.check!.answer) : l.swipe(i.card.id, 'got_it'));
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
   // No practice type left, no new word, and every planted word was met today: today's words come again as word cards
   // (early reviews). It was an empty round.

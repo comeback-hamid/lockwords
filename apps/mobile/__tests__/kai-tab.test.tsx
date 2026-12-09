@@ -110,13 +110,18 @@ describe('the Kai tab (Figma KT1)', () => {
     expect(screen.getByPlaceholderText('Ask Kai or add a word…')).toBeOnTheScreen();
   });
 
-  test('Kai’s message after a round waits: a line on top of the chat opens it', async () => {
+  // Build 18 (Hamid, 2026-12-09, item 114): "Show message" no longer opens a page of its own. Kai says the message in
+  // the tab's chat (the whole talk: kai-tab-b18.test.tsx).
+  test('Kai’s message after a round waits: a line on top of the chat; "Show message" and Kai says it in the chat', async () => {
     mockApi.fetchKaiNotice.mockResolvedValue(NOTICE);
     await render(<KaiTab />);
     await settle();
     expect(screen.getByText('Kai has a message for you')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Show message' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+    for (let i = 0; i < 15; i++) await act(async () => void (await jest.advanceTimersByTimeAsync(100)));
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Kai: These words look easy for you.')).toBeOnTheScreen();
+    expect(screen.queryByText('Kai has a message for you')).toBeNull();
   });
 
   test('no message: no line on top', async () => {

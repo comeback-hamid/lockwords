@@ -12,6 +12,7 @@ import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
+import { forgetKaiHint } from '@/review/kai-hint';
 import { forgetKaiNoticeRead } from '@/review/kai-notice';
 import { setRound } from '@/review/round-store';
 import { saveSpeechLanguage } from '@/review/speech-language';
@@ -34,6 +35,7 @@ export async function deleteAccount(): Promise<void> {
   applyAppLanguage({}); // the phone's language (else English), as on a fresh install
   await clearReviewDot();
   forgetKaiNoticeRead();
+  forgetKaiHint();
   forgetPreloadedKai();
   rememberTranslation(null);
   await saveSpeechLanguage(null);

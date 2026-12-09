@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, lateWords, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt, isPlanted } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -149,41 +149,58 @@ const notePractice = async (c: Context, store: CardsStore, userId: string) => {
 export async function nextOut(c: Context, store: CardsStore, userId: string, now: Date, today: ReviewDay) {
   await notePractice(c, store, userId);
   if (!store.day || !store.startNext) return roundOut(c, store, userId, now, today);
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const d = await store.day(userId, now, today);
-    if (!d.next && d.due.length + d.fresh.length > 0) return roundOut(c, store, userId, now, today);
-    let items = mixed(nextLeft(d));
-    if (items.length === 0) {
-      // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
-      const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
-      const fresh = sparesFirst(d.pool, new Set(d.spareIds), Math.min(NEXT_NEW, capLeft));
-      // Round 5 (part D): the words of the round before come back first (Hard first), then the new words, then (round
-      // 3) the fill of practice of words seen before up to 10, at most 15 in all.
-      const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced, d.gapFrom);
-      const base = back.first.length + fresh.length + back.extra.length;
-      const taken = new Set([...back.first.map((i) => i.card.id), ...fresh.map((f) => f.id)]);
-      // Nothing comes back and no new word: practice of today's words goes on while one has a check type left.
-      const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1, d.gapFrom).length > 0;
-      const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
-      // Build 12 (102): practice is mixed with the word cards, and the types take turns (round.ts `mixed`).
-      items = mixed(comeBackRound(back.first, fresh, back.extra, fill));
-      // Item 107 follow-up (docs/product.md 7.5 "Extra rounds"): never an empty round. New words of the next decks (past
-      // the day's cap: the learner asked for more) and early reviews of words whose day has not come, in turns.
-      let clear: string[] = [];
-      if (items.length === 0) {
-        const more = sparesFirst(d.pool, new Set(d.spareIds), EXTRA_ITEMS);
-        const early = earlyOf(d.early ?? [], new Set(d.reviewed.map((card) => card.id)), d.practiced, more.length > 0);
-        items = extraRound(early.words, more);
-        if (early.again) clear = items.filter((i) => i.practice).map((i) => i.card.id);
-      }
-      if (items.length > 0) {
-        const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
-        // Another call made this round at the same moment: read it.
-        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room), clear))) continue;
-      }
+    // The practice checks that wait in today's own round (`later`). They wait in the round that starts now too.
+    const waits = d.next ? [] : waitingItems(d);
+    // Today's own round is still open: that round, as it is. Item 128: but not when it is over and only a few new words
+    // came late (round.ts `lateWords`): they would be a round of 2 or 3, so they start the next round.
+    if (!d.next && d.due.length + d.fresh.length > 0 && !lateWords({ started: d.started === true, due: d.due.length, fresh: d.fresh.length, left: todaysItems(d).length + waits.length })) return roundOut(c, store, userId, now, today);
+    const items = d.next ? mixed(nextLeft(d)) : [];
+    if (items.length > 0) {
+      const out = itemsOut(c, items);
+      return { items: out, canLearnMore: false, canContinue: canContinue(d, items), ...capFlags(d, items), cards: uniqueCards(out) };
     }
-    const out = itemsOut(c, items);
-    return { items: out, canLearnMore: false, canContinue: items.length > 0 && canContinue(d, items), ...capFlags(d, items), cards: uniqueCards(out) };
+    // A new next round.
+    // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
+    const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
+    const spares = new Set(d.spareIds);
+    const fresh = sparesFirst(d.pool, spares, Math.min(NEXT_NEW, capLeft));
+    // Round 5 (part D): the words of the round before come back first (Hard first), then the new words, then (round
+    // 3) the fill of practice of words seen before up to 10, at most 15 in all.
+    const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced, d.gapFrom);
+    const backChecks = new Set([...back.first.flatMap((i) => (i.kind === 'check' ? [i.check.id] : [])), ...back.extra.map((e) => e.check.id)]);
+    const waiting = waits.filter((i) => i.kind === 'check' && !backChecks.has(i.check.id)); // they join the round when it is read (nextLeft)
+    const base = back.first.length + fresh.length + back.extra.length + waiting.length;
+    const taken = new Set([...back.first.map((i) => i.card.id), ...fresh.map((f) => f.id), ...waiting.map((i) => i.card.id)]);
+    // Nothing comes back and no new word: practice of today's words goes on while one has a check type left.
+    const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1, d.gapFrom).length > 0;
+    const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
+    // Build 12 (102): practice is mixed with the word cards, and the types take turns (round.ts `mixed`).
+    let made: Items = mixed(comeBackRound(back.first, fresh, back.extra, fill));
+    // Item 107 follow-up (docs/product.md 7.5 "Extra rounds"): never an empty round. New words of the next decks (past
+    // the day's cap: the learner asked for more) and early reviews of words whose day has not come, in turns.
+    // Item 128 (docs/product.md 7.2): a round that starts has at least 10 items, so a short round gets the same words
+    // for what is missing. A word that is in the round already is not added.
+    const size = made.length + waiting.length;
+    if (size < MIN_ITEMS) {
+      const inRound = new Set([...made, ...waiting].map((i) => i.card.id));
+      const more = sparesFirst(d.pool.filter((card) => !inRound.has(card.id)), spares, EXTRA_ITEMS);
+      const early = earlyOf((d.early ?? []).filter((card) => !inRound.has(card.id)), new Set(d.reviewed.map((card) => card.id)), d.practiced, more.length > 0);
+      const added: Items = extraRound(early.words, more, MIN_ITEMS - size);
+      made = made.length === 0 ? added : mixed([...made, ...added]);
+    }
+    // A word card that is shown again and has its mark of an earlier round today (a Hard word that comes back once
+    // more, today's words that come again): the mark is taken off when the round is kept, so the card is still to do.
+    const clear = made.filter((i) => i.kind === 'card' && i.practice && d.practiced[i.card.id]?.card).map((i) => i.card.id);
+    if (made.length === 0) {
+      if (waiting.length === 0) return { items: [], canLearnMore: false, canContinue: false, ...capFlags(d, []), cards: [] };
+      const out = itemsOut(c, mixed(waiting)); // only the checks that wait, and nothing to keep as a next round
+      return { items: out, canLearnMore: false, canContinue: canContinue(d, waiting), ...capFlags(d, waiting), cards: uniqueCards(out) };
+    }
+    const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: made.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
+    await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, made.filter((i) => i.kind === 'card' && !i.practice).length - d.room), clear);
+    // Kept (or another call made this round at the same moment): it is read as it is kept, so asking again gives the same.
   }
   return { items: [], canLearnMore: false, canContinue: false, newWordsDone: false, wordsMaking: false, cards: [] };
 }
