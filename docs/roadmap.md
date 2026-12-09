@@ -220,7 +220,6 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-garden-count` | 2026-12-08 | Server: the plan's number ("Your next 495 words", "10 of 495 words") is the exact count of the plan's words, no longer rounded to the nearest 50. The garden counts the same words, so it adds up (it said 500 over a garden of 495). Rule in docs/product.md. Found by the live walkthrough |
 | `feature/random-words-picture` | 2026-12-08 | The "Random words" deck gets its own V3 picture (a cup, a book, a leaf and a key on the paper colour), drawn with the server's deck-picture style and model. It replaces the V2 jar in the app (`assets/decks/random-words.png`, 360x360) and the mint square in Figma V3 D1 and D2. The 3 options are in `research/lockscreen-words/v3-overnight/random-words/` |
 | `fix/v3-level-plants` | 2026-12-08 | The level page (O3) shows a plant stage per level: seed, sprout, young plant, bud, flower (Figma V3 O3, no green squares anywhere). Found by the onboarding Figma audit |
-| `fix/v3-level-plants` | 2026-12-08 | The level page (O3) shows a plant stage per level: seed, sprout, young plant, bud, flower (Figma V3 O3, no green squares anywhere). Found by the onboarding Figma audit |
 | `fix/v3-question-frame` | 2026-12-08 | Onboarding question pages (O1 to O9): a 6 pt progress track in paper/sunk, the step counter in Paper/Caption (not mono), 24 pt sides, the title closer to the top bar. Found by the onboarding Figma audit |
 
 ## Later (not v1)
