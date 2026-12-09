@@ -3775,8 +3775,11 @@ export interface components {
         };
         SentenceFeedback: {
             good: boolean;
+            /** @description The feedback line: short praise ("Great! 👍"), or a kind "Next time, …" line for a poor sentence. Always there; it reads well alone. */
             verdict: string;
+            /** @description The whole sentence said right. Only with a tip; for app builds that do not show `tip`. */
             fix: string | null;
+            /** @description The tip, for its own small box: one short line, only when really needed, the words to show bold between two stars. Null most of the time. */
             tip?: string | null;
         };
         CheckChoice: {

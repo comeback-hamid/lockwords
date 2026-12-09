@@ -4,6 +4,7 @@ import type { CardsStore, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import type { PlanJobs } from '../plan/jobs.js';
+import { practiceOf } from '../plan/learner.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { resetLooks } from '../widget/plan.js';
 import { onReviewDay, reviewDay } from './day.js';
@@ -41,7 +42,16 @@ const postNext = createRoute({ method: 'post', path: '/review/next', security, r
 // feedback (V3 batch 3, Make a sentence): Kai's short verdict and, only when needed, the fixed sentence.
 // tip (build 12): only for a real grammar problem: one short line that names the fix, the words in **bold**
 // ("Use **were**, not **was**."). A fine sentence, or one with only a tiny slip, has no `fix` and no `tip`.
-const FeedbackSchema = z.object({ good: z.boolean(), verdict: z.string(), fix: z.string().nullable(), tip: z.string().nullable().optional() }).openapi('SentenceFeedback');
+// Build 18 (item 111): two parts, shown apart. `verdict` = the feedback line (short praise, or a kind "Next time, …"
+// for a poor sentence; it reads well alone). `tip` = its own small box, only when really needed.
+const FeedbackSchema = z
+  .object({
+    good: z.boolean(),
+    verdict: z.string().openapi({ description: 'The feedback line: short praise ("Great! 👍"), or a kind "Next time, …" line for a poor sentence. Always there; it reads well alone.' }),
+    fix: z.string().nullable().openapi({ description: 'The whole sentence said right. Only with a tip; for app builds that do not show `tip`.' }),
+    tip: z.string().nullable().optional().openapi({ description: 'The tip, for its own small box: one short line, only when really needed, the words to show bold between two stars. Null most of the time.' }),
+  })
+  .openapi('SentenceFeedback');
 const AnswerSchema = z
   .object({ correct: z.boolean().optional(), stage: z.number().int(), feedback: FeedbackSchema.optional() }) // correct: left out for a skipped check. stage: the word's stage after the answer
   .openapi('CheckAnswer');
@@ -122,8 +132,9 @@ export function reviewPlanRoutes(deps: Deps) {
         const judge = deps.useItJudge?.short;
         if (!judge) return c.json({ error: 'check_failed' as const }, 502);
         try {
-          const { learningLanguage, nativeLanguage, chatLanguage } = await s.languages(userId);
-          const v = await judge({ word: card.word, translation: card.translation, sentence: text!, learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? 'target' : 'native' });
+          // Build 18 (item 110): from B1 Kai's verdict and tip are in the learned language, whatever the chat language is.
+          const { learningLanguage, nativeLanguage, chatLanguage, level, cefr } = await s.languages(userId);
+          const v = await judge({ word: card.word, translation: card.translation, sentence: text!, learningLanguage, nativeLanguage, chat: practiceOf({ level, cefr, chatLanguage }) });
           feedback = { good: v.good, verdict: v.verdict, fix: v.fix ?? null, tip: v.tip ?? null };
         } catch {
           return c.json({ error: 'check_failed' as const }, 502);

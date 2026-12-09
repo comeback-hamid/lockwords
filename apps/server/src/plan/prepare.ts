@@ -4,7 +4,7 @@ import { drawDeckPictures } from '../decks/pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 import type { PlanTexts } from '../llm/plan-texts.js';
 import { checkGapLevel, type GapJudge } from '../llm/gap-level.js';
-import { buildChecks, checkFor, type NewCheck, type QuickCheckMaker, type RawCheck } from '../llm/quick-checks.js';
+import { buildChecks, checkFor, shortRights, type NewCheck, type QuickCheckMaker, type RawCheck } from '../llm/quick-checks.js';
 import { checkContent, meaningFor, type CardContentMaker } from './card-content.js';
 import { applyCardFixes, type CardChecker } from './card-check.js';
 import { checkLevel, type LevelJudge } from './level.js';
@@ -40,8 +40,11 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     const { deck, swapped, spares } = levelDone || !deps.level ? { deck: found, swapped: new Map<string, SkeletonItem>(), spares: null } : await judgeLevel(deps.level, learner, found);
     const words = deck.cards.map((c) => ({ text: c.word, kind: c.kind }));
     const lang = optionsIn(levelCode(learner));
-    const [content, rawChecks] = await Promise.all([
-      twice(async () => checkContent(words, await deps.contentMaker.content(learner, deck, words), meaningFor(learner))).then((made) => checkCards(deps.cardChecker, learner, deck, words.map((w) => w.text), made, deckId)),
+    // Build 18 (item 112): a right option longer than 5 words gets a short form, made while the checks are still written.
+    const [{ content, shorts }, rawChecks] = await Promise.all([
+      twice(async () => checkContent(words, await deps.contentMaker.content(learner, deck, words), meaningFor(learner)))
+        .then((made) => checkCards(deps.cardChecker, learner, deck, words.map((w) => w.text), made, deckId))
+        .then(async (content) => ({ content, shorts: await shortRights(deps.checkMaker, learner, content.map((c, at) => ({ word: deck.cards[at]!.word, translation: c.translation, meaning: c.meaning })), lang) })),
       // The checks are extra: a deck whose checks failed is still a deck. Its cards just have none.
       twice(() => deps.checkMaker.checks(learner, deck.cards.map((c) => ({ word: c.word })), lang))
         .catch((): RawCheck[] => [])
@@ -51,7 +54,7 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     for (const [at, card] of deck.cards.entries()) {
       const mine = content[at]!;
       const others = content.filter((_, i) => i !== at).map((c) => c.translation).sort(() => Math.random() - 0.5);
-      for (const check of buildChecks({ word: card.word, translation: mine.translation, meaning: mine.meaning }, checkFor(rawChecks, deck.cards, at), lang, others)) checks.push({ ...check, cardId: card.id });
+      for (const check of buildChecks({ word: card.word, translation: mine.translation, meaning: mine.meaning, short: shorts[at] }, checkFor(rawChecks, deck.cards, at), lang, others)) checks.push({ ...check, cardId: card.id });
     }
     const cards = content.map((c, at) => {
       const id = deck.cards[at]!.id, swap = swapped.get(id);
