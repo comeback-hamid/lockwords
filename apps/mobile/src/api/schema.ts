@@ -1935,6 +1935,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/notifications/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The word of the daily notification for today and the next 6 days, one a day at most. The phone schedules them itself */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationWords"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kai/script": {
         parameters: {
             query?: never;
@@ -3731,8 +3775,11 @@ export interface components {
         };
         SentenceFeedback: {
             good: boolean;
+            /** @description The feedback line: short praise ("Great! 👍"), or a kind "Next time, …" line for a poor sentence. Always there; it reads well alone. */
             verdict: string;
+            /** @description The whole sentence said right. Only with a tip; for app builds that do not show `tip`. */
             fix: string | null;
+            /** @description The tip, for its own small box: one short line, only when really needed, the words to show bold between two stars. Null most of the time. */
             tip?: string | null;
         };
         CheckChoice: {
@@ -3814,6 +3861,19 @@ export interface components {
             example?: string;
             imageUrl?: string;
             stage?: number;
+        };
+        NotificationWords: {
+            /** @enum {string} */
+            language: "native" | "target";
+            words: components["schemas"]["NotificationWord"][];
+        };
+        NotificationWord: {
+            day: string;
+            cardId: string;
+            word: string;
+            translation: string;
+            /** @enum {string} */
+            kind: "hard" | "next";
         };
         KaiScript: {
             native: {

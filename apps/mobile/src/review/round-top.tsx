@@ -8,9 +8,11 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { roundFrame } from '@/review/frame';
-import { colors, flame, paper, radius, space, type } from '@/theme/theme';
+import { colors, flame, paper, space, type } from '@/theme/theme';
 
 const CHEVRON = ' ›';
+const CORNER_ICON = 24;
+const EDGE = (roundFrame.controls - CORNER_ICON) / 2; // the room around the icon inside its 44 pt place
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
 // The streak days for the flame. Read once per round screen; null = no server (no flame). 0 shows a flame with 0
@@ -57,6 +59,10 @@ type Props = {
 // V3 top bar of a round (docs/product.md 7.0; Figma component "Review top bar", Sound=On/Off). Row 1: the round's
 // progress and the streak flame with its number. Row 2: Undo · "<deck> deck ›" (a quiet link to the deck's word list)
 // · the speaker (on = every swipe says the word).
+// Build 17, item 108 (Hamid: "Remove the circle around the top-corner speaker, and remove the circle around Undo too,
+// so the two corner buttons match"): both are bare icons, 24 pt, in the text color, with no circle; the speaker on the
+// card keeps its filled circle, so the two speakers no longer look alike. Each still has 44 × 44 to touch. With no
+// circle, the icon itself lines up with the ends of the progress row above (`EDGE`).
 export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, bare = false }: Props) {
   const t = useT();
   const streak = useStreakDays();
@@ -91,8 +97,8 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, 
           <View style={styles.deck} />
         )}
         <View style={[styles.side, styles.sideEnd]}>
-          <Pressable accessibilityRole="switch" accessibilityLabel={t('review.round.wordSound')} accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={({ pressed }) => [styles.circle, pressed && styles.pressed]}>
-            <Icon name={sound ? 'speaker' : 'mute'} color={sound ? colors.text : colors.muted} />
+          <Pressable accessibilityRole="switch" accessibilityLabel={t('review.round.wordSound')} accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={({ pressed }) => [styles.corner, pressed && styles.pressed]}>
+            <Icon name={sound ? 'speaker' : 'mute'} size={CORNER_ICON} color={sound ? colors.text : colors.muted} />
           </Pressable>
         </View>
       </View>}
@@ -100,11 +106,11 @@ export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, 
   );
 }
 
-// The round Undo button in the second row (Figma: undo, 44 × 44).
+// The round's Undo in the second row: a bare icon in a 44 × 44 place to touch, the twin of the speaker.
 export function UndoButton({ label, onPress }: { label: string; onPress(): void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => [styles.circle, pressed && styles.pressed]}>
-      <Icon name="undo" color={colors.text} />
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => [styles.corner, pressed && styles.pressed]}>
+      <Icon name="undo" size={CORNER_ICON} color={colors.text} />
     </Pressable>
   );
 }
@@ -118,11 +124,11 @@ const styles = StyleSheet.create({
   streak: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   streakText: { color: colors.streak },
   row2: { height: roundFrame.controls, flexDirection: 'row', alignItems: 'center', zIndex: 3 },
-  side: { width: roundFrame.controls + space[8], flexDirection: 'row' },
-  sideEnd: { justifyContent: 'flex-end' },
+  side: { width: roundFrame.controls + space[8], flexDirection: 'row', marginLeft: -EDGE },
+  sideEnd: { justifyContent: 'flex-end', marginLeft: 0, marginRight: -EDGE },
   deck: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   underline: { flexShrink: 1, borderBottomWidth: 1, borderBottomColor: colors.text2 },
   deckText: { color: colors.text2 },
-  circle: { width: roundFrame.controls, height: roundFrame.controls, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  pressed: { backgroundColor: colors.chip },
+  corner: { width: roundFrame.controls, height: roundFrame.controls, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.5 },
 });

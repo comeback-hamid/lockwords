@@ -9,6 +9,7 @@ import { createCardsStore } from './db/cards.js';
 import { createKaiScriptStore } from './db/kai-scripts.js';
 import { createPlanStore } from './db/plans.js';
 import { createWidgetStore } from './db/widget.js';
+import { createNotificationStore } from './db/notifications.js';
 import { createProgressStore } from './db/progress.js';
 import { createDb } from './db/client.js';
 import { createDecksStore } from './db/decks.js';
@@ -200,6 +201,7 @@ const app = createApp({
   progress: createProgressStore(db),
   plans: createPlanStore(db),
   widget: createWidgetStore(db),
+  notifications: createNotificationStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', STRONG, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
   kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), nextCards, now: standInPictures ? clock.now : undefined }),
