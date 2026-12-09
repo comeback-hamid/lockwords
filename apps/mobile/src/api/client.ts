@@ -92,9 +92,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     }
     return status;
   };
+  // A listed language is a code ("es", "zh-Hant"). One typed in the Other box is the learner's own text: sent as "other".
+  const languageFact = (value: string) => (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(value) ? value : 'other');
   const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; wordsPerDay?: number }) => ({
-    learning_language: p.learningLanguage,
-    native_language: p.nativeLanguage,
+    learning_language: languageFact(p.learningLanguage),
+    native_language: languageFact(p.nativeLanguage),
     level: p.level,
     cefr: p.cefr,
     goal: p.goal,
@@ -216,7 +218,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     async fetchWordTest(language: string): Promise<WordTest> {
       const test = unwrap(await client.GET('/v1/word-test', { params: { query: { language } } }));
-      track('word_test_started', { language });
+      track('word_test_started', { language: languageFact(language) });
       return test;
     },
     // After page B or C: which page comes next, or null when the test is over. The server knows the made-up words.

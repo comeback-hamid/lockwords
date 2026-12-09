@@ -195,6 +195,13 @@ test('the profile of onboarding: the event and the person, without the typed goa
   expect(JSON.stringify([events, people])).not.toContain('secret');
 });
 
+test('a language typed in the Other box is the learner’s own text: it goes as "other"', async () => {
+  const { api, events, people } = apiWith(() => json(PROFILE));
+  await api.saveProfile({ ...PROFILE, interests: [], learningLanguage: 'My village dialect', nativeLanguage: 'zh-Hant' });
+  expect(events[0]![1]).toMatchObject({ learning_language: 'other', native_language: 'zh-Hant' });
+  expect(people[0]).toMatchObject({ learning_language: 'other', native_language: 'zh-Hant' });
+});
+
 test('the profile read at app start keeps the person up to date, without the name', async () => {
   const { api, events, people } = apiWith(() => json({ learningLanguage: 'es', nativeLanguage: 'fa', learningName: 'Spanish', nativeName: 'Persian', level: 'beginner', cefr: 'A1', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 15, appLanguage: 'native', name: 'Hamid', occupation: 'Founder', targetDate: null, targetNote: null }));
   await api.fetchProfile();

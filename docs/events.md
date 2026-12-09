@@ -16,7 +16,7 @@ This file is the full list. The same list as code: `apps/mobile/src/analytics/ev
 - Their name, job, email, or any token.
 - Kai's lines.
 - The text of a word. Words and decks go as **ids only** (`card_id`, `deck_id`).
-- A language typed in the "Other" box during the onboarding steps (sent as `other`).
+- A language typed in the "Other" box. It is sent as `other`, in every event and on the person. A listed language is sent as its code (`es`, `zh-Hant`).
 - The body of a server error. Only the status and the route name.
 
 `src/analytics/clean.ts` checks every event again before it leaves: a field named `text`, `name`, `sentence`, `message`, `word`, `topic`, `token`, `email` (and more) is dropped, and so is any list or object.
@@ -30,7 +30,7 @@ Person properties:
 
 | Property | Type | Example | Set when |
 |---|---|---|---|
-| `learning_language` | text | `es` | profile saved or read |
+| `learning_language` | text | `es` (a typed language: `other`) | profile saved or read |
 | `native_language` | text | `fa` | profile saved or read |
 | `level` | text | `beginner` | profile saved or read |
 | `cefr` | text or null | `A2` | profile saved or read |
