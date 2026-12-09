@@ -5,7 +5,6 @@ import Animated, { useSharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/components/app-text';
-import { ButtonPrimary } from '@/components/button';
 import { PlantStage } from '@/components/plant-stage';
 import { getLanguage, useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
@@ -27,10 +26,11 @@ const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: '
 // 'soon' or 'allDone') the title says so, with one short line, and the card cannot be swiped.
 // The first round card of a day with a streak (`streakCard`, from 2 days) is the streak card (S1): a big flame, the
 // number, "days in a row!" and the week's days.
-// The round that used up today's new words (`practiceLine`) has a line and a button to stop (`onDone`, to Decks); a
-// swipe still goes on to practice (UX review 2026-12-07, #9).
+// The round that used up today's new words (`practiceLine`) has a line that says so (UX review 2026-12-07, #9). Its one
+// exit is the same swipe or tap: Figma V3 RC has no button (walkthrough 2026-12-08, #5: a "Done for today" button and
+// "Swipe to practice more" were two exits).
 // The confetti (and a big celebration's buzz) is the round screen's: it covers the whole screen.
-export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): void; onDone?: () => void }) {
+export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   const t = useT();
   const lead = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,11 +78,6 @@ export function RoundCard({ end, onGoOn, onDone }: { end: RoundEnd; onGoOn(): vo
                   <Text style={[type.body, styles.ink]}>{watered}</Text>
                 </View>
               </View>
-              {doneToday && onDone ? (
-                <View style={styles.done}>
-                  <ButtonPrimary label={t('review.roundCard.doneButton')} onPress={onDone} />
-                </View>
-              ) : null}
             </>
           )}
         </Pressable>
@@ -153,7 +148,6 @@ const styles = StyleSheet.create({
   line: { maxWidth: 280 },
   counts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[24], rowGap: space[8], marginTop: space[8] },
   count: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  done: { alignSelf: 'stretch', marginTop: space[16] },
   streak: { color: colors.streak },
   week: { flexDirection: 'row', gap: space[8], marginTop: space[8] },
   day: { alignItems: 'center', gap: space[4] },
