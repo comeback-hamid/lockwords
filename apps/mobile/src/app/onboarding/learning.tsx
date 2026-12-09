@@ -5,7 +5,7 @@ import { stepFor } from '@/onboarding/flow';
 import { LanguageScreen } from '@/onboarding/language-screen';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 
-// O1 I'm learning (+ O1b Other).
+// O1 I'm learning (+ O1b Other). Figma 6062:10232: a back arrow and the account link under Continue.
 export default function LearningScreen() {
   const t = useT();
   const router = useRouter();
@@ -13,7 +13,9 @@ export default function LearningScreen() {
     <LanguageScreen
       title={t('onboarding.learning.title')}
       step={stepFor('learning')}
-      back={false}
+      // Back to the intro cards when they are there; none when O1 is the first page (a learner who comes back).
+      back={router.canGoBack()}
+      link={{ label: t('onboarding.welcome.haveAccount'), onPress: () => router.push('/login') }}
       initial={getAnswers().learning}
       onContinue={(learning) => {
         // A new language means the old word test and estimate no longer fit.

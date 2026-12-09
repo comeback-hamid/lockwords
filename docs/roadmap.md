@@ -231,6 +231,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-kai-added-word-card` | 2026-12-08 | Kai tab, "+ Add to my words": the added card has Figma K3's sizes (a small seed beside the word, the meaning in small secondary text, the "Added to My words" line small and green). On the last line, the chat scrolls once so the taller card is not left under the add row. Found by the Figma audit (Kai tab) |
 | `fix/v3-button-link-look` | 2026-12-08 | Text links are green Paper/Small strong with no underline, and the primary button has the hard 3 pt dark green edge of Figma V3 Paper/Button. Found by the onboarding Figma audit |
 | `fix/v3-question-frame` | 2026-12-08 | Onboarding question pages (O1 to O9): a 6 pt progress track in paper/sunk, the step counter in Paper/Caption (not mono), 24 pt sides, the title closer to the top bar. Found by the onboarding Figma audit |
+| `fix/v3-language-pages` | 2026-12-08 | O1 language page: a back arrow to the intro cards, the "I already have an account" link under Continue, and "Yes, <language>" as a white raised secondary button (Figma O1, O1b). Found by the onboarding Figma audit |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
