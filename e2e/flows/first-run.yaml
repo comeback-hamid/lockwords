@@ -15,7 +15,7 @@ tags:
     id: "plan-steps"
 - assertVisible:
     id: "plan-box"
-- assertVisible: "Your next [0-9,]+ words"
+- assertVisible: "YOUR PLAN"
 - assertVisible: "45 DECKS"
 - assertVisible: "10 A DAY"
 - assertVisible: "FIRST DECK"
@@ -26,7 +26,7 @@ tags:
 - tapOn: "Show the plan"
 - assertVisible:
     id: "plan-sheet"
-- assertVisible: "YOUR DECKS · 45"
+- assertVisible: "45 decks"
 - assertVisible: "Meeting and greeting people.*"
 - tapOn: "Close"
 - assertNotVisible:

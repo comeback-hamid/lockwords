@@ -17,7 +17,7 @@ tags:
 - tapOn:
     id: "card-front"
 - assertVisible: "≈ my word 11"
-- tapOn: "Make a sentence"
+- tapOn: "Make a sentence with Kai"  # V3 batch 1 (#219): the round Kai button on the card back
 - extendedWaitUntil:
     visible: ".*Write one sentence with my word 11.*"
     timeout: 20000

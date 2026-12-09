@@ -26,6 +26,7 @@ import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
 import { startFirstRound } from '@/review/first-round';
 import { colors, layout, space } from '@/theme/theme';
+import { forgetPreloadedKai } from '@/kai-tab/preload';
 
 type Message = { from: 'kai'; text: string; translation?: string } | { from: 'user'; text: string; tapped?: boolean } | { from: 'steps' } | { from: 'plan' };
 const kai = (...lines: ScriptLine[]): Message[] => lines.map((line) => ({ from: 'kai', ...line }));
@@ -221,6 +222,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       // The plan is on the server: onboarding is done, even if the app is closed before Practice (code review A6).
       // A restart then opens the tabs, and the Review tab starts the first round's tutorial by itself.
       void markOnboardingFinished().catch(() => {});
+      forgetPreloadedKai(); // the Kai tab reads the chat again, now with the learner's profile
       say(...kai(name.current ? script.line('planReady', { name: name.current }) : script.line('planReadyNoName')), { from: 'plan' });
     } catch {
       if (!live.current) return;
@@ -256,6 +258,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
     setStarting(true);
     setSheet(false);
     await markOnboardingFinished();
+    forgetPreloadedKai();
     const ok = await startFirstRound();
     router.replace(ok ? '/review/round?tutorial=1' : '/(tabs)/review');
   }

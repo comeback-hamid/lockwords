@@ -218,6 +218,14 @@ describe('O3 Level', () => {
     expect(screen.getByText('I can order food')).toBeOnTheScreen();
   });
 
+  test('each level and Continue have a fixed test ID, so test flows work in any app language', async () => {
+    await render(<LevelScreen />);
+    for (const id of ['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced']) expect(screen.getByTestId(`option-${id}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('option-intermediate'));
+    await fireEvent.press(screen.getByTestId('question-continue'));
+    expect(getAnswers().level).toBe('intermediate');
+  });
+
   test('Brand new skips the word test', async () => {
     await render(<LevelScreen />);
     await fireEvent.press(screen.getByRole('radio', { name: 'Brand new' }));

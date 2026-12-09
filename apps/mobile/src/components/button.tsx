@@ -3,12 +3,13 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/app-text';
 import { colors, layout, radius, type } from '@/theme/theme';
 
-type Props = { label: string; onPress(): void; disabled?: boolean };
+type Props = { label: string; onPress(): void; disabled?: boolean; testID?: string };
 
 // Figma Button/Primary: 56 tall, green. One per screen.
-export function ButtonPrimary({ label, onPress, disabled = false }: Props) {
+export function ButtonPrimary({ label, onPress, disabled = false, testID }: Props) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
