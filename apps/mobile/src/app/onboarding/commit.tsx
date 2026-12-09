@@ -44,7 +44,7 @@ export default function CommitScreen() {
   return (
     <View testID="commit-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
       <View style={styles.top}>
-        <Kai state="celebrate" size={KAI} />
+        <Kai state="celebrate" size={KAI} appear />
         <Text accessibilityRole="header" style={[type.handTitle, styles.title]}>
           {t('onboarding.commit.title')}
         </Text>

@@ -63,7 +63,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
             <StreakBody days={end.streakDays!} />
           ) : (
             <>
-              <Kai state={roundKai(end, canGo)} size={KAI} />
+              <Kai state={roundKai(end, canGo)} size={KAI} appear />
               <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center, styles.hand]}>
                 {title}
               </Text>
