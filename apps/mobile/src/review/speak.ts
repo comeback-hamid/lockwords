@@ -70,7 +70,14 @@ function playFile(voiceUrl: string): boolean {
     if (speaking) void Speech.stop();
     if (playing && playing !== player) playing.pause();
     setAudioMode('word'); // a feedback sound (`@/feel`) may have set the quiet-on-silent mode
-    void player.seekTo(0).catch(() => {}); // a second tap starts the word again
+    // A second tap starts the word again. A file that played to its end sometimes ignores `play` until the seek is
+    // done (the replay button that "sometimes does nothing", build 12 feedback, item 101): it is started again then.
+    void player
+      .seekTo(0)
+      .then(() => {
+        if (playing === player && !player.playing) player.play();
+      })
+      .catch(() => {});
     player.play();
     playing = player;
     return true;
