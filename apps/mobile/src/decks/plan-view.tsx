@@ -16,6 +16,8 @@ import { colors, decksLook, goalType, layout, radius, sheetShadow, space, type }
 export const DECK_ROW_HEIGHT = decksLook.rowPicture + 2 * space[12];
 export const DECK_ROW_STEP = DECK_ROW_HEIGHT + decksLook.rowGap;
 // V2 round 5, part E: a deck picture in a thin round frame (the deck page, a deck made in the Kai chat).
+// Figma D1: from "YOUR PLAN" to the bar is 130 pt (Kai's height); the bar row pulls up 4, so the top row keeps 134.
+const BAND_TOP = 134;
 const FRAME_ROW = 70;
 const FRAME_PAD = space[4];
 
@@ -38,7 +40,7 @@ export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: nu
   const t = useT();
   return (
     <View style={[styles.band, { paddingTop: topInset + space[16] }]}>
-      <View style={styles.bandTop}>
+      <View testID="plan-band-top" style={styles.bandTop}>
         <View style={styles.bandTexts}>
           {/* Not a header: the onboarding pop-up has its own "Your plan" title. */}
           <Text style={[type.label, styles.forest]}>
@@ -291,7 +293,7 @@ const styles = StyleSheet.create({
   forest: { color: colors.button },
   onGreen: { color: colors.surface },
   band: { backgroundColor: colors.greenBg, paddingHorizontal: decksLook.bandSide, paddingBottom: space[16] + 4, borderBottomLeftRadius: decksLook.bandRadius, borderBottomRightRadius: decksLook.bandRadius, overflow: 'hidden' },
-  bandTop: { flexDirection: 'row', alignItems: 'flex-start' },
+  bandTop: { flexDirection: 'row', alignItems: 'flex-start', minHeight: BAND_TOP },
   bandTexts: { flex: 1, maxWidth: decksLook.goalWidth, gap: space[4] + 2 },
   bandKai: { marginLeft: 'auto', marginRight: -space[16] },
   bandProgress: { gap: space[8], marginTop: -space[4] },
