@@ -1079,6 +1079,12 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "planted": {
+                "type": "integer"
+              },
+              "watered": {
+                "type": "integer"
               }
             },
             "required": [

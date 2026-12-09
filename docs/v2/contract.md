@@ -220,7 +220,7 @@ The app shows the steps in the "Making your plan" box and polls every second.
 
 `POST /v1/review/undo` → `{ "card": ReviewCard, "check?": QuickCheck }`. As in V1, and it also takes back a quick-check answer: then `check` is that check, to show again. Undoing a Too easy swipe also takes its spare word out of the deck again. A skipped check is not an action: undo then takes back the swipe before it.
 
-`GET /v1/review/summary` → `today` has `words`, `minutes`, `gotIt`, `hard`, `tooEasy`, `stages`. A right answer and a good sentence count as Got it, a wrong answer as Hard. **(B2)** `easy` and `known` (the V1 names, same numbers) stay until stream D is merged.
+`GET /v1/review/summary` → `today` has `words`, `minutes`, `gotIt`, `hard`, `tooEasy`, `stages`. A right answer and a good sentence count as Got it, a wrong answer as Hard. **(B2)** `easy` and `known` (the V1 names, same numbers) stay until stream D is merged. **(Build 12, 2026-12-09)** `today` also has `planted` (new words met today; a new word that was Too easy is not planted) and `watered` (older words reviewed today). A word is one or the other, by its first swipe or answer of the day. The app reads them as optional.
 
 `GET /v1/review/rules` → `{ "gotItBackInDays": [3, 3, 7, 14, 30, 30] }` by the card's stage now (0 to 5), for the stamp "GOT IT · BACK IN 3 DAYS". `easyBackInDays` is the V1 name.
 
