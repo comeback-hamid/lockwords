@@ -352,7 +352,7 @@ export default function ReviewScreen() {
             </View>
           </View>
           <Text style={[type.heading, styles.ink, styles.center]}>{t(widgetTexts().title)}</Text>
-          <Text style={[type.small, styles.text2, styles.center]}>{t('review.widgetCard.line')}</Text>
+          <Text style={[type.small, styles.text2, styles.center]}>{t('review.widgetCard.lineLong')}</Text>
           <View style={styles.widgetButton}>
             <ButtonPrimary
               label={t('review.widgetCard.button')}
@@ -366,6 +366,8 @@ export default function ReviewScreen() {
             <Icon name="close" color={colors.text} />
           </Pressable>
         </View>
+        {/* Figma W1: a quiet line under the card says what the X does. */}
+        <Text style={[type.caption, styles.muted, styles.center, styles.widgetHint]}>{t('review.widgetCard.closeHint')}</Text>
         {retryNext}
       </>
     );
@@ -443,6 +445,8 @@ const styles = StyleSheet.create({
   text2: { color: colors.text2 },
   white: { color: colors.white },
   center: { textAlign: "center" },
+  muted: { color: colors.muted },
+  widgetHint: { marginTop: space[16] },
   dev: { color: colors.subtle },
 });
 

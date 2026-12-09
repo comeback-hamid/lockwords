@@ -57,6 +57,12 @@ test('O7c: the title and line are centered', async () => {
   expect(flat(screen.getByText(/You tapped 9 made-up words/).props.style).textAlign).toBe('center');
 });
 
+test('O7c: the line is the short Figma line', async () => {
+  jest.mocked(api.fetchEstimate).mockResolvedValue(result({ reliable: false, fakesTicked: 9 }));
+  await render(<EstimateScreen />);
+  expect(await screen.findByText('You tapped 9 made-up words.')).toBeOnTheScreen();
+});
+
 test('levelStage: a higher level is a bigger plant', () => {
   expect(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', '?'].map(levelStage)).toEqual([0, 1, 2, 3, 4, 5, 5, 0]);
 });
