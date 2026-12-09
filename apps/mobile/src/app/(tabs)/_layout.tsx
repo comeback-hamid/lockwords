@@ -1,17 +1,15 @@
 import { Redirect, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { api } from '@/auth/boot';
 import { useTabTap } from '@/feel/tab-tap';
 import { useT } from '@/i18n';
 import { preloadKai } from '@/kai-tab/preload';
-import { loadOpenerSeen, markOpenerSeen, openerSeenToday, useOpenerSeenDay } from '@/kai-tab/opener-seen';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
-import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
+import { loadKaiNotice, loadKaiNoticeRead, useKaiNoticeUnread } from '@/review/kai-notice';
 import { colors } from '@/theme/theme';
 
 // V2 round 5 (Figma TB): Decks on the left, Review in the middle, Kai on the right. Profile is a round button on the
@@ -29,40 +27,24 @@ export default function TabsLayout() {
   useEffect(() => {
     if (onReview && dot) void clearReviewDot();
   }, [onReview, dot]);
-  // The dot on the Kai tab: Kai's message after a round waits (round 4). Read once when the tabs show; the Review tab
-  // and the Kai tab read it again when it can change.
-  const notice = useKaiNotice();
-  useEffect(() => void loadKaiNotice(), []);
-  // Round 5 (contract 13d): the server also says when Kai has something new (today's opener). Asked when the tab changes
-  // and when the app comes to the front. A server without the route answers nothing: then only the message counts.
-  const [kaiNew, setKaiNew] = useState(false);
+  // The dot on the Kai tab (walkthrough 2026-12-08, #12): only for a real unread message, Kai's message after a round
+  // that the learner has not opened yet. Today's opener gives no dot: it is made ahead every day, so a dot for it was
+  // on all the time. The message is read again when the tab changes and when the app comes to the front.
+  const unread = useKaiNoticeUnread();
+  useEffect(() => void loadKaiNoticeRead(), []);
   useEffect(() => {
-    const ask = () =>
-      Promise.resolve()
-        .then(() => api.fetchKaiDot())
-        .then(
-        (d) => setKaiNew(d.dot),
-        () => setKaiNew(false),
-      );
     // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
     const ahead = () => path !== '/kai' && void preloadKai();
-    void ask();
+    void loadKaiNotice();
     ahead();
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
-      void ask();
+      void loadKaiNotice();
       ahead();
     });
     return () => sub.remove();
   }, [path]);
-  // Opening the Kai tab is enough for today's opener: its dot stays away for the rest of the review day (UX review
-  // 2026-12-07, #5). Kai's message after a round keeps its dot until it is read.
-  useOpenerSeenDay(); // draws again when the kept day changes
-  useEffect(() => void loadOpenerSeen(), []);
-  useEffect(() => {
-    if (path === '/kai') markOpenerSeen();
-  }, [path]);
-  const kaiDot = (notice !== null || (kaiNew && !openerSeenToday())) && path !== '/kai';
+  const kaiDot = unread && path !== '/kai';
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
