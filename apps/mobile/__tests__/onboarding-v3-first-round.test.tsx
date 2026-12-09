@@ -2,11 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { StyleSheet } from 'react-native';
 
 import type { ReviewCard } from '@/api/client';
-import CommitScreen from '@/app/onboarding/commit';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
-import { commitAsked, COMMIT_KEY } from '@/onboarding/commitment';
 import { startFirstRound, takeTutorial } from '@/review/first-round';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
@@ -14,7 +12,8 @@ import { colors, green } from '@/theme/theme';
 
 // V3 batch 2, the end of onboarding (docs/product.md 7.0 "Onboarding"; Figma O12b, O14, O14b):
 // the swipe lesson says "more review" and "less review" on a green coach; the first round ends with the Day 1 streak
-// card (flame, the number counts up, "Day 1 done!"), then the commitment (5, 10 or 15 days) on a plain screen, once.
+// card (flame, the number counts up, "Day 1 done!"). Build 18 (Hamid, 2026-12-09, item 118): the commitment page
+// (5, 10 or 15 days) is removed for now: nothing opens after the Day 1 card but what the Review tab does next.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 let mockParams: { tutorial?: string } = {};
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
@@ -57,7 +56,7 @@ test('the swipe lesson: "Swipe left: more review", "Swipe right: less review", o
   expect(screen.getByText('Swipe right: less review')).toBeOnTheScreen();
 });
 
-test('the first round ends with the Day 1 card; a swipe goes on and opens the commitment once', async () => {
+test('the first round ends with the Day 1 card; a swipe goes on, and no commitment page opens (item 118)', async () => {
   setRound([two[0]!]);
   const full = await render(<RoundScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
@@ -80,7 +79,8 @@ test('the first round ends with the Day 1 card; a swipe goes on and opens the co
 
   await fireEvent.press(screen.getByTestId('round-card'));
   await waitFor(() => expect(onGoOn).toHaveBeenCalled());
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/commit');
+  await new Promise((r) => setTimeout(r, 20));
+  expect(mockRouter.push).not.toHaveBeenCalled();
 });
 
 // Walkthrough 2026-12-08 (#7), Figma O14 (6062:15633): the Day 1 card has the washi tape strip on its top edge and the
@@ -109,47 +109,8 @@ test('the Day 1 card looks like Figma O14: tape strip, confetti, no bar under th
   await waitFor(() => expect(screen.queryAllByTestId(/^round-confetti/, { includeHiddenElements: true }).length).toBeGreaterThan(0));
 });
 
-test('the Day 1 card does not open the commitment when it was asked before', async () => {
-  kept().set(COMMIT_KEY, 'none');
-  setRound([two[0]!]);
-  const full = await render(<RoundScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'), { timeout: 3000 });
-  await full.unmount();
-  const onGoOn = jest.fn();
-  await render(<RoundScreen inTab onGoOn={onGoOn} />);
-  await fireEvent.press(await screen.findByTestId('round-card'));
-  await waitFor(() => expect(onGoOn).toHaveBeenCalled());
-  expect(mockRouter.push).not.toHaveBeenCalledWith('/onboarding/commit');
-});
-
-test('the commitment: 5, 10 or 15 days on a plain screen; 10 is picked first; the choice is kept on the phone', async () => {
-  await render(<CommitScreen />);
-  expect(screen.getByText('Keep it going?')).toBeOnTheScreen();
-  expect(screen.getByText("Pick a goal. I'll cheer you on every day.")).toBeOnTheScreen();
-  expect(screen.getAllByRole('radio')).toHaveLength(3);
-  expect(screen.getByRole('radio', { name: '🔥 10 days · Strong' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: '🔥 5 days · Good start' })).not.toBeChecked();
-  expect(screen.getByRole('radio', { name: '🔥 15 days · Unstoppable' })).toBeOnTheScreen();
-  // Plain screen: no progress bar, Undo or speaker.
-  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
-  expect(screen.queryByTestId('round-progress')).toBeNull();
-
-  await fireEvent.press(screen.getByRole('radio', { name: '🔥 5 days · Good start' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Commit to 5 days' }));
-  await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
-  expect(kept().get(COMMIT_KEY)).toBe('5');
-  expect(await commitAsked()).toBe(true);
-});
-
-test('"Not now" keeps no goal, but it was asked: it does not come again', async () => {
-  await render(<CommitScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
-  await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
-  expect(kept().get(COMMIT_KEY)).toBe('none');
-  expect(await commitAsked()).toBe(true);
-});
-
-test('the commitment is forgotten on a fresh install and on Delete account', () => {
-  expect(SECURE_KEYS).toContain(COMMIT_KEY);
+// The page is gone (item 118), but a phone that kept an answer from an older build still loses it on a fresh install
+// and on Delete account. Nothing reads the key any more.
+test('an old commitment answer is forgotten on a fresh install and on Delete account', () => {
+  expect(SECURE_KEYS).toContain('lockwords.commitment');
 });

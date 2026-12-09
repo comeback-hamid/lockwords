@@ -123,7 +123,7 @@ The rules are in `docs/product.md` 7.0. These are the parts a picture cannot sho
 - "Making your plan": while one step waits, a soft light moves along its progress bar again and again (shimmer). Reduce Motion: no light.
 - Kai greets by name once. The line after the name question goes on with the next question.
 - Swipe lesson: the coach panel covers the bottom third. Its text types in letter by letter, with a gentle vibration at the start of each step.
-- Streak card after the first round: the flame moves (a short flicker) and the number counts up from yesterday's streak to today's (0 → 1 on day 1). Text: "Day 1 done!" or "Great job!". Then the swipe or tap goes on to the commitment.
+- Streak card after the first round: the flame moves (a short flicker) and the number counts up from yesterday's streak to today's (0 → 1 on day 1). Text: "Day 1 done!" or "Great job!". Then the swipe or tap goes on (build 18: no commitment page).
 - Commitment: on the plain screen, no card frame, no top bar. Three choices: 5, 10 or 15 days. Then the paywall when it exists; today it goes to Review.
 
 ### Review
@@ -131,7 +131,7 @@ The rules are in `docs/product.md` 7.0. These are the parts a picture cannot sho
 - A tap on the deck name opens that deck's word list on top of the round. Closing it goes back to the same card.
 - Speaker on: the word's sound plays on every swipe of a word card (not on quick checks or the round page). Speaker off: no word sound on swipe; a tap on a word's own play button still plays it. The setting is kept on the phone.
 - Swipe labels show near the middle of the screen while the card moves, in reversed colors.
-- The round Kai button on the card: a tap opens the Kai tab with the card's word as context. Kai's first line offers: make a sentence, more examples, or a question (2 to 3 buttons). Leaving the Kai tab and coming back to Review opens the same card.
+- The round Kai button on the card: a tap opens the Kai tab with the card's word as context. Kai types, then its first line offers: make a sentence, more examples, or a question (2 to 3 buttons). The first time the button shows, a green coach beside it says "Tap Kai to ask about this word" (build 18). Leaving the Kai tab and coming back to Review opens the same card.
 - Practice: a right answer shows right (confetti, as in round 5) and then waits; the learner swipes to go on. A wrong answer shows the right one and the check stays until a swipe. "Swipe to skip" / "Swipe to go on" is gray text, not a button.
 - Spell it: the word plays once at the start (play button to hear it again). Slots, one per letter; tiles under them with 2 to 4 spare letters. A tap on a tile fills the next slot; a tap on a filled slot gives its letter back. When all slots are full: right or wrong, then it waits for a swipe.
 - Make a sentence (practice): write or record (the mic as in every chat). After sending, one small box: a short verdict and at most one short fix line. A good sentence: thumbs-up emojis float from the bottom to the top for about 1 second. Reduce Motion: none.

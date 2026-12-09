@@ -5,7 +5,8 @@ import ReviewScreen from '@/app/(tabs)/review';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
 import { isIntroDone } from '@/review/intro';
-import { clearKaiNotice } from '@/review/kai-notice';
+import { takeKaiStart } from '@/kai-tab/start';
+import { clearKaiNotice, forgetKaiNoticeRead, loadKaiNotice, markKaiNoticeRead } from '@/review/kai-notice';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
 import { streakToShow } from '@/review/streak';
 import type { KaiNotice, Round } from '@/review/types';
@@ -15,7 +16,7 @@ import { itemsLeft } from '../test-utils/round';
 // Round 4 (docs/v2/round-4.md, part A and B1): the Review tab is always the stack. Rounds of 10 to 15, a round card at
 // the end of each, then Kai's message (when Kai has one), the widget card (once a day while the widget is not set up),
 // and the next round. This replaces the tests of Review home and All done (review-v2-home, review-screens).
-const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 let mockFocus: () => void = () => {};
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
@@ -72,6 +73,8 @@ beforeEach(() => {
   setRound([]);
   setOpenInTab(false);
   clearKaiNotice();
+  forgetKaiNoticeRead();
+  takeKaiStart();
   (jest.requireMock('@/platform/key-store') as { mockClear(): void }).mockClear();
   jest.mocked(isIntroDone).mockResolvedValue(true);
   jest.mocked(streakToShow).mockResolvedValue({ days: 4, firstToday: false });
@@ -158,32 +161,53 @@ test('rounds that wait open with no server call', async () => {
   expect(mockApi.nextRound).not.toHaveBeenCalled();
 });
 
-test('Kai has a message: the empty stack with Kai; the chat opens; closing it starts the next round', async () => {
+// Build 18 (Hamid, 2026-12-09, item 114; it was: the empty stack with Kai and "Show message", then a chat page of its
+// own): the learner is sent to the Kai tab, where Kai says the message in the chat. Back on Review the round goes on.
+test('Kai has a message: the learner is sent to the Kai tab, no page of its own opens; back on Review the next round starts', async () => {
   await render(<ReviewScreen />);
   await finishRound();
   mockApi.fetchKaiNotice.mockResolvedValue(notice);
   await fireEvent.press(screen.getByTestId('round-card'));
-  await waitFor(() => expect(screen.getByRole('header', { name: 'Kai has a message for you' })).toBeOnTheScreen());
-  await fireEvent.press(screen.getByRole('button', { name: 'Show message' }));
-  expect(mockRouter.push).toHaveBeenCalledWith('/review/kai-notice');
+  await waitFor(() => expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai'));
+  expect(takeKaiStart()).toBe('notice'); // the Kai tab starts with the message
+  expect(mockRouter.push).not.toHaveBeenCalled();
+  expect(screen.queryByRole('header', { name: 'Kai has a message for you' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show message' })).toBeNull();
   expect(getRound().phase).toBe('kaiOpen');
   mockApi.fetchKaiNotice.mockResolvedValue(null);
-  await act(async () => mockFocus()); // the chat was closed: the tab is in view again
+  await act(async () => mockFocus()); // the learner comes back to the Review tab
   await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
   expect(getRound().phase).toBe('round');
 });
 
-test('Kai\'s message answered from the Decks Kai button: back on Review the message is gone and the next round starts (found by the e2e flow kai-notice-no)', async () => {
+// It was: "answered from the Decks Kai button: back on Review the message is gone and the next round starts".
+test('Kai\'s question read in the Kai tab but not answered: back on Review the next round starts, and the learner is not sent again', async () => {
+  const ask: KaiNotice = { ...notice, id: 'n2', part: 'ask', options: [{ key: 'yes', text: 'Yes' }, { key: 'no', text: 'No' }] };
   await render(<ReviewScreen />);
   await finishRound();
-  mockApi.fetchKaiNotice.mockResolvedValue(notice);
+  mockApi.fetchKaiNotice.mockResolvedValue(ask); // a question stays on the server until it is answered
   await fireEvent.press(screen.getByTestId('round-card'));
-  await waitFor(() => expect(screen.getByRole('header', { name: 'Kai has a message for you' })).toBeOnTheScreen());
-  mockApi.fetchKaiNotice.mockResolvedValue(null); // answered in the chat opened from Decks
+  await waitFor(() => expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai'));
+  await act(async () => markKaiNoticeRead(ask)); // Kai said it in the Kai tab
   await act(async () => mockFocus()); // the Review tab is in view again
   await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c2', 'c3']));
   expect(getRound().phase).toBe('round');
-  expect(screen.queryByRole('header', { name: 'Kai has a message for you' })).toBeNull();
+  // The next round card: the message is read, so it waits in the Kai tab (its line on top) and Review goes on.
+  await finishRound();
+  await fireEvent.press(screen.getByTestId('round-card'));
+  await waitFor(() => expect(getRound().cards.map((c) => c.id)).toEqual(['c4', 'c5']));
+  expect(mockRouter.navigate).toHaveBeenCalledTimes(1);
+});
+
+test('nothing more today and Kai has a message: "Show message" opens the Kai tab with it', async () => {
+  mockApi.fetchRoundItems.mockResolvedValue(round(0, { canContinue: false }));
+  mockApi.fetchKaiNotice.mockResolvedValue(notice);
+  await render(<ReviewScreen />);
+  await act(async () => void (await loadKaiNotice())); // the tabs read it when they show
+  await fireEvent.press(await screen.findByRole('button', { name: 'Show message' }));
+  expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/kai');
+  expect(takeKaiStart()).toBe('notice');
+  expect(mockRouter.push).not.toHaveBeenCalled();
 });
 
 test('the widget card shows after a round while the widget is not set up, once a day; X starts the next round', async () => {
