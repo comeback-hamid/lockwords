@@ -53,7 +53,7 @@ export function SwipeDemo() {
         </View>
         <View style={styles.front}>
           <View style={styles.wordRow}>
-            <PlantStage stage={0} size={20} hidden />
+            <PlantStage stage={0} size={40} hidden />
             <LangText style={[type.wordXL, styles.word]}>{INTRO_CARD.word}</LangText>
           </View>
           <View style={styles.speaker}>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small (2 by 2 cells): the label, the word, its meaning, five dots for the look, the plant stage next to the word, Kai in the bottom corner.
+<!-- Small (2 by 2 cells): the label, the word, its meaning, the plant stage next to the word, Kai in the bottom corner.
      Figma: Widgets, Home Screen, small. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/lw_root"
@@ -87,18 +87,5 @@
       android:textColor="@color/lw_muted"
       android:textDirection="firstStrong"
       android:textSize="15sp" />
-    <!-- Pushes the dots to the bottom. (A widget may not use the Space view.) -->
-    <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-    <LinearLayout
-      android:id="@+id/lw_dots"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:orientation="horizontal">
-      <ImageView android:id="@+id/lw_dot1" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" android:src="@drawable/lw_dot_off" />
-      <ImageView android:id="@+id/lw_dot2" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" android:src="@drawable/lw_dot_off" />
-      <ImageView android:id="@+id/lw_dot3" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" android:src="@drawable/lw_dot_off" />
-      <ImageView android:id="@+id/lw_dot4" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" android:src="@drawable/lw_dot_off" />
-      <ImageView android:id="@+id/lw_dot5" android:layout_width="7dp" android:layout_height="7dp" android:importantForAccessibility="no" android:src="@drawable/lw_dot_off" />
-    </LinearLayout>
   </LinearLayout>
 </FrameLayout>

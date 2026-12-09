@@ -18,5 +18,6 @@ test('the added card has the sizes of Figma K3', async () => {
   const added = flat(screen.getByText('Added to My words. It comes in your next round.'));
   expect(added.fontSize).toBe(type.caption.fontSize);
   expect(added.color).toBe(colors.button);
-  expect(screen.getByTestId('added-word-seed').props.style).toEqual(expect.objectContaining({ width: space[24] }));
+  // Build 12, item 87: the seed stands on a cream circle; the circle has the Figma size.
+  expect(screen.getByTestId('added-word-seed-circle').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ width: space[24] })]));
 });

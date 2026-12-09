@@ -3,7 +3,7 @@ import { Text as NativeText, StyleSheet, type TextStyle } from 'react-native';
 
 import { isRtl } from '@/components/chat/direction';
 import { isRightToLeft, useLanguage } from '@/i18n';
-import { fontFor, scriptOf } from '@/theme/script-font';
+import { fontFor, scriptOf, topRoom } from '@/theme/script-font';
 import { handLean } from '@/theme/theme';
 
 // The Text every screen uses (import { Text } from '@/components/app-text', never from 'react-native').
@@ -44,7 +44,7 @@ export function Text({ style, children, ...rest }: ComponentProps<typeof NativeT
   // A Persian text in an English app (a translation from the server) is right-aligned too (walkthrough 2026-12-08).
   const side = !free ? null : isRtl(text) ? RIGHT_TO_LEFT : rightToLeft ? RIGHT : null;
   return (
-    <NativeText {...rest} style={[style, handRoom(style), fontFor(text, style) ?? labelFont(text, style), side]}>
+    <NativeText {...rest} style={[style, handRoom(style), fontFor(text, style) ?? labelFont(text, style), side, topRoom(text, style)]}>
       {children}
     </NativeText>
   );

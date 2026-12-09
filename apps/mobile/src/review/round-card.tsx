@@ -70,7 +70,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
               {line ? <Text style={[type.callout, styles.ink, styles.center, styles.line]}>{line}</Text> : null}
               <View testID="round-counts" style={styles.counts}>
                 <View style={styles.count}>
-                  <PlantStage stage={0} size={ICON} hidden testID="round-seed" />
+                  <PlantStage stage={0} size={ICON} hidden bare testID="round-seed" />
                   <Text style={[type.title, styles.green]}>{counts.newWords}</Text>
                   <Text style={[type.body, styles.ink]}>{planted}</Text>
                 </View>
