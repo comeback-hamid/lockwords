@@ -15,9 +15,11 @@ tags:
 - tapOn: "Continue"
 - tapOn: "Persian"
 - tapOn: "Continue"
-- assertVisible: "Your English level"
-- tapOn: "Brand new"
-- tapOn: "Continue"
+# Since #206 the app is in the learner's own language from the moment it is picked: the level page is in Persian.
+- assertVisible: "سطح .* تو"
+- assertNotVisible: "Your English level"
+- tapOn: "از صفر"
+- tapOn: "ادامه"
 # No word test: straight to the goal, in Persian
 - extendedWaitUntil:
     visible: "چرا یاد می‌گیری؟"
