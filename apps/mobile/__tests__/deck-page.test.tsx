@@ -134,7 +134,7 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
   // V3 batch 1 (Hamid's yes, 2026-12-08): the level squares became plant stages (a seed = never reviewed).
   test('a word never reviewed is a seed in the list, a reviewed word a plant of its stage', async () => {
     await loaded();
-    expect(screen.getAllByTestId('word-square').map((n) => n.props.accessibilityLabel)).toEqual(['Seed, a new word', 'Sprout', 'Young plant']);
+    expect(screen.getAllByTestId('word-square').map((n) => n.props.accessibilityLabel)).toEqual(['Seed, a planted word', 'Sprout', 'Young plant']);
   });
 
   test('no flip, no swipe buttons, no "Make a sentence"', async () => {

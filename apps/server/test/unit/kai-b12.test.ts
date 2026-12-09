@@ -75,6 +75,39 @@ test('the teaching rules: only what was never done, adding a word first, one mom
   expect(teachOf('quiz')).toBeNull();
 });
 
+// Hamid, 2026-12-09: the two changes to the teaching rules (docs/product.md 7.7).
+test('once the learner did the thing, it is never taught again, however long ago it was taught or however few times', () => {
+  const taught = (...t: [TeachState['taught'][number]['what'], number][]) => t.map(([what, days]) => ({ what, at: ago(days) }));
+  // Taught once, long ago, then they added a word: the 14 days are over and 2 times are left, but it never comes again.
+  const didWord: TeachState = { addedWord: true, madeDeck: false, taught: taught(['add_word', 40]) };
+  expect(mayTeach(didWord, NOW)).toEqual(['make_deck']);
+  expect(mayTeach(didWord, NOW, { firstDay: true })).toEqual(['make_deck']);
+  const didDeck: TeachState = { addedWord: false, madeDeck: true, taught: taught(['make_deck', 40]) };
+  expect(mayTeach(didDeck, NOW)).toEqual(['add_word']);
+  // Both done: nothing, on any day, the first day too.
+  const both: TeachState = { addedWord: true, madeDeck: true, taught: taught(['add_word', 40], ['make_deck', 30]) };
+  for (let days = 0; days < 400; days += 7) expect(mayTeach(both, new Date(NOW.getTime() + days * 86_400_000))).toEqual([]);
+  expect(dueTeach(both, NOW, { firstDay: true })).toBeNull();
+});
+
+test('day 1: a teaching moment comes even though no 2 days have passed; it still counts, and the other rules stay', () => {
+  const state = (...t: [TeachState['taught'][number]['what'], number][]): TeachState => ({ ...NOTHING_TAUGHT, taught: t.map(([what, days]) => ({ what, at: ago(days) })) });
+  expect(dueTeach(NOTHING_TAUGHT, NOW, { firstDay: true })).toBe('add_word');
+  // Kai brought one up in a talk an hour ago: on another day nothing is taught, on day 1 the other one is.
+  const justNow = state(['add_word', 1 / 24]);
+  expect(dueTeach(justNow, NOW)).toBeNull();
+  expect(dueTeach(justNow, NOW, { firstDay: true })).toBe('make_deck');
+  // The same one is not said twice in 14 days, on day 1 too; both said = nothing.
+  expect(dueTeach(state(['add_word', 1 / 24], ['make_deck', 1 / 48]), NOW, { firstDay: true })).toBeNull();
+  // What they did is never taught, on day 1 too.
+  expect(dueTeach({ ...NOTHING_TAUGHT, addedWord: true }, NOW, { firstDay: true })).toBe('make_deck');
+  // The day-1 moment is one of the 3 times: after it, two more and then never again.
+  const times = (n: number) => state(...Array.from({ length: n }, (_, i): ['add_word', number] => ['add_word', 20 * (i + 1)]));
+  expect(mayTeach(times(TEACH_TIMES - 1), NOW)).toContain('add_word');
+  expect(mayTeach(times(TEACH_TIMES), NOW)).not.toContain('add_word');
+  expect(mayTeach(times(TEACH_TIMES), NOW, { firstDay: true })).not.toContain('add_word');
+});
+
 test('the teaching moments are in Kai\'s plan only in a talk, when one is allowed; `taught` is one of the two names or nothing', () => {
   const talk = ctx({ memory: memory() });
   expect(teachNow(talk)).toEqual(['add_word', 'make_deck']);

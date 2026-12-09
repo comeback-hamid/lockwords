@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
+import { plantedSql } from '../db/growth.js';
 import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, profiles, reviewEvents } from '../db/schema.js';
 import { readTeach } from '../db/kai-memory.js';
 import { randomDeckLabel, studiedDeck, type AddWordResult } from '../decks/random-words.js';
@@ -48,8 +49,8 @@ export function createKaiTabStore(db: Db) {
     const [count] = await q.select({ n: sql<number>`count(*)::int` }).from(cards).where(and(eq(cards.deckId, have.deckId), isNull(cards.removedAt)));
     return { deckId: have.deckId, deckTitle: have.deckTitle, deckLabel: have.kind === 'random' ? await randomDeckLabel(q, userId, have.deckId) : have.deckTitle, count: count?.n ?? 0, already: true };
   }
-  // Cards the learner has met: in a deck of theirs, not removed, not "Too easy", stage 1 or more.
-  const learned = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), eq(cards.known, false), gte(cards.stage, 1));
+  // Cards the learner has met: in a deck of theirs, not removed, not "Too easy", planted (a seed counts).
+  const learned = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), eq(cards.known, false), plantedSql);
 
   return {
     async opener(userId: string, day: string): Promise<OpenerRow | null> {

@@ -33,3 +33,6 @@ export function reviewDay(now: Date, timeZone?: string): ReviewDay {
   const guess = new Date(wallEnd - offsetMinutes(now, zone) * 60_000);
   return { day, end: new Date(wallEnd - offsetMinutes(guess, zone) * 60_000) };
 }
+
+// Was that moment on this review day? (A second miss on the same review day does not count again: srs.ts.)
+export const onReviewDay = (at: Date | null | undefined, day: string, timeZone?: string): boolean => !!at && reviewDay(at, timeZone).day === day;

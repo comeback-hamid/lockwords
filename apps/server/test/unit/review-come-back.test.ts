@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 
+// Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
 import { backItems, comeBackRound, comingBack, type Check } from '../../src/review/round.js';
 
 // Round 5 (docs/v2/round-5.md D): how the words of the round before come back. Pure.
 const check = (cardId: string, type: Check['type']): Check => ({ id: `${cardId}-${type}`, cardId, type, prompt: '', options: ['a', 'b'], answer: 0, optionsIn: 'native' });
-const word = (id: string, lastKind: string, stage = 2) => ({ id, stage, lastKind });
+const word = (id: string, lastKind: string, stage = 1) => ({ id, stage, lastKind });
 const both = (id: string) => [check(id, 'meaning'), check(id, 'gap')];
 const show = (items: { kind: string; card: { id: string }; check?: Check; practice?: true }[]) => items.map((i) => (i.kind === 'check' ? `?${i.check!.cardId}:${i.check!.type}` : `${i.practice ? 'p:' : ''}${i.card.id}`));
 
@@ -26,7 +27,7 @@ test('a later next round: only the swiped new words and the practice that ended 
 });
 
 test('the round: what comes back, the new words, the fill; a Hard check at least 3 items after its card; at most 15', () => {
-  const card = (id: string) => ({ id, stage: 2, lastKind: 'hard' });
+  const card = (id: string) => ({ id, stage: 1, lastKind: 'hard' });
   const h = card('h');
   const first = [{ kind: 'card' as const, card: h, practice: true as const }];
   const fill = [{ card: card('f1'), check: check('f1', 'gap') }];

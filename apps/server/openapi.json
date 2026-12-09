@@ -641,6 +641,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "hard": {
             "type": "boolean"
           },
@@ -826,6 +829,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "canUseIt": {
             "type": "boolean"
           },
@@ -946,6 +952,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "known": {
             "type": "boolean"
           },
@@ -972,6 +981,9 @@
               },
               "word": {
                 "type": "string"
+              },
+              "planted": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -1085,6 +1097,9 @@
               },
               "watered": {
                 "type": "integer"
+              },
+              "grew": {
+                "type": "integer"
               }
             },
             "required": [
@@ -1116,6 +1131,12 @@
             }
           },
           "easyBackInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "plantedGotItBackInDays": {
             "type": "array",
             "items": {
               "type": "integer"
@@ -1174,6 +1195,9 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "planted": {
+            "type": "boolean"
           },
           "known": {
             "type": "boolean",
@@ -2599,6 +2623,9 @@
           "learnedWords": {
             "type": "integer"
           },
+          "plantedWords": {
+            "type": "integer"
+          },
           "sentence": {
             "type": "string"
           },
@@ -2684,6 +2711,15 @@
               "type": "integer"
             }
           },
+          "growth": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "planted": {
+            "type": "integer"
+          },
           "started": {
             "type": "boolean"
           }
@@ -2758,6 +2794,9 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "planted": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2802,6 +2841,21 @@
             "type": "integer"
           },
           "gapsInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "unseen": {
+            "type": "integer"
+          },
+          "planted": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "waitsInDays": {
             "type": "array",
             "items": {
               "type": "integer"
@@ -4962,7 +5016,7 @@
         },
         "responses": {
           "200": {
-            "description": "Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes",
+            "description": "Right, for a planted word that is due: up one stage. Wrong: the same as Hard (the same stage, back tomorrow; two misses in a row: down one stage). Skipped: nothing changes",
             "content": {
               "application/json": {
                 "schema": {

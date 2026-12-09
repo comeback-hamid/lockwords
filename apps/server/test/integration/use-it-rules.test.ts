@@ -47,8 +47,8 @@ test('first review day: every card offers Use it; a good sentence counts like Ea
   const cards = await round();
   expect(cards.map((c) => c.canUseIt)).toEqual([true, true, true]);
   const a = cards[0]!;
-  expect(await useIt(a.id, 'Mi palabra0 es buena.')).toMatchObject({ good: true, movedUp: true, stage: 2, followUp: 'Can I say it another way?' });
-  expect(await useIt(a.id, 'Otra palabra0 aquí.')).toMatchObject({ good: true, movedUp: false, stage: 2 }); // the same day again
+  expect(await useIt(a.id, 'Mi palabra0 es buena.')).toMatchObject({ good: true, movedUp: true, stage: 0, followUp: 'Can I say it another way?' }); // item 107: a new word is planted as a seed
+  expect(await useIt(a.id, 'Otra palabra0 aquí.')).toMatchObject({ good: true, movedUp: false, stage: 0 }); // the same day again
   expect(await eventsOf(a.id)).toEqual(['use_it']);
   expect((await round()).map((c) => c.id)).not.toContain(a.id); // done for today
   expect((await swipe(a.id, 'easy')).status).toBe(409);
@@ -64,13 +64,13 @@ test('a weak sentence changes nothing and has no follow-up', async () => {
 test('later days: Use it is offered on every card, and a good sentence moves any card of the round', async () => {
   await userWith(2);
   const [a, b] = await round();
-  await swipe(a!.id, 'easy'); // day 1: stage 2
+  await swipe(a!.id, 'easy'); // day 1: a seed
   await swipe(b!.id, 'easy');
   await db.execute(sql`update cards set stage = 3, due_at = ${new Date('2026-11-23T09:00:00Z')} where id = ${b!.id}`);
   now = new Date('2026-11-23T10:00:00Z'); // both are due
   const later = await round();
   expect(Object.fromEntries(later.map((c) => [c.word, c.canUseIt]))).toEqual({ palabra0: true, palabra1: true });
-  expect(await useIt(a!.id, 'Mi palabra0 otra vez.')).toMatchObject({ good: true, movedUp: true, stage: 3 });
+  expect(await useIt(a!.id, 'Mi palabra0 otra vez.')).toMatchObject({ good: true, movedUp: true, stage: 1 });
   expect(await useIt(b!.id, 'Mi palabra1 otra vez.')).toMatchObject({ good: true, movedUp: true, stage: 4 });
 });
 
@@ -78,7 +78,7 @@ test('a card that is not in today’s round gets the feedback but does not move'
   await userWith(1);
   const [a] = await round();
   await swipe(a!.id, 'easy');
-  expect(await useIt(a!.id, 'Mi palabra0 es buena.')).toMatchObject({ good: true, movedUp: false, stage: 2 });
+  expect(await useIt(a!.id, 'Mi palabra0 es buena.')).toMatchObject({ good: true, movedUp: false, stage: 0 });
 });
 
 test('undo gives the card back with its Use it flag; ask never changes the card', async () => {

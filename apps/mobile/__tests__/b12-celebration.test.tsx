@@ -34,7 +34,7 @@ describe('96: planted and watered at the end of the day', () => {
     expect(screen.getByTestId('day-can', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('day-planted-count', { includeHiddenElements: true })).toHaveTextContent('5');
     expect(screen.getByTestId('day-watered-count', { includeHiddenElements: true })).toHaveTextContent('12');
-    expect(screen.getByLabelText('5 planted. 12 watered')).toBeOnTheScreen();
+    expect(screen.getByLabelText('5 planted. 12 watered. Come back tomorrow. Your seeds sprout when you remember them.')).toBeOnTheScreen();
   });
 
   test('nothing planted: only the watered side, and no 0 anywhere', async () => {
@@ -69,6 +69,16 @@ describe('96: planted and watered at the end of the day', () => {
     expect(screen.getByTestId('round-watered', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('0', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByRole('button').props.accessibilityLabel).toBe('Great job!. 8 watered. Next round');
+  });
+
+  // Hamid, 2026-12-09: an extra round always has words, so the day's last card is rare. Kai's line about the seeds
+  // also shows on a round card whose round planted words (SRS and growth, item 107).
+  test('a round card between rounds says when the seeds sprout, only when the round planted words', async () => {
+    const view = await show(<RoundCard end={end({ counts: { newWords: 5, reviewed: 3, practiceRight: 0, practiceTotal: 0 } })} onGoOn={jest.fn()} />);
+    expect(screen.getByText('Come back tomorrow. Your seeds sprout when you remember them.', { includeHiddenElements: true })).toBeTruthy();
+    await view.unmount();
+    await show(<RoundCard end={end({ counts: { newWords: 0, reviewed: 8, practiceRight: 0, practiceTotal: 0 } })} onGoOn={jest.fn()} />);
+    expect(screen.queryByTestId('round-seeds-line', { includeHiddenElements: true })).toBeNull();
   });
 });
 

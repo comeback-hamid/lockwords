@@ -69,6 +69,7 @@ export const colors = {
   streak: terra.deep, // the streak number
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
   buttonLift: '#24512a', // Figma Paper/Button: the hard 3 pt edge under a primary button, the same in both modes
+  soil: dark ? '#6b5a3c' : '#cdb78a', // the small soil dot of a word not planted yet (SRS and growth, 2026-12-09)
   plantCircle: dark ? '#33372a' : '#f1e6c9', // the soft cream circle behind a plant stage (build 12, item 87)
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',

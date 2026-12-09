@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { askJson, list, obj, str, type Fetch } from '../plan/model.js';
 import { fitLine } from './kai-chat.js';
 import { INFORMAL_YOU, levelVoice } from './kai-voice.js';
+import { inFull } from './make-deck.js';
 import { nameRule } from './name.js';
 
 // AI task: Kai's daily opener in the Kai tab (docs/v2/round-5.md A3, docs/v2/contract.md 13a). One fast call a day per
@@ -71,8 +72,8 @@ function aboutLines(a: AboutLearner | undefined): string[] {
 }
 
 export function openerPrompt(i: OpenerInput): { system: string; prompt: string } {
-  const L = i.learningLanguage;
-  const N = i.nativeLanguage;
+  const L = inFull(i.learningLanguage);
+  const N = inFull(i.nativeLanguage);
   const system = [
     `You are Kai, the friendly tutor inside Lockwords, a flashcard app. You speak first in the learner's Kai chat, once a day.`,
     `The learner speaks ${N} and is learning ${L} (CEFR ${i.cefr ?? 'A1'}).`,

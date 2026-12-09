@@ -51,7 +51,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
   const planted = t('review.roundCard.planted', { count: day.planted });
   const watered = t('review.roundCard.watered', { count: day.watered });
   // A screen reader reads the whole card as one line, and the tap is its button.
-  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, day.planted ? `${day.planted} ${planted}` : null, day.watered ? `${day.watered} ${watered}` : null]).filter(Boolean).join('. ');
+  const spoken = (streakCard ? [t('review.roundCard.streak', { count: end.streakDays! })] : [title, line, day.planted ? `${day.planted} ${planted}` : null, day.watered ? `${day.watered} ${watered}` : null, end.kind !== 'allDone' && counts.newWords ? t('review.roundCard.seedsLine') : null]).filter(Boolean).join('. ');
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
@@ -92,6 +92,13 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
                     </View>
                   ) : null}
                 </View>
+              ) : null}
+              {/* Extra rounds always have words (Hamid, 2026-12-09), so the day's last card is rare: Kai's line about
+                  the seeds also shows on a round card whose round planted words. */}
+              {end.kind !== 'allDone' && counts.newWords ? (
+                <Text testID="round-seeds-line" style={[type.callout, styles.ink, styles.center, styles.line]}>
+                  {t('review.roundCard.seedsLine')}
+                </Text>
               ) : null}
             </>
           )}

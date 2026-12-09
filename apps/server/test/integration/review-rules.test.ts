@@ -16,10 +16,10 @@ let now = new Date('2026-11-20T10:00:00Z');
 let userId: string;
 let call: (path: string, method?: string, body?: unknown) => Promise<Response>;
 
-type Card = { id: string; word: string; stage: number };
+type Card = { id: string; word: string; stage: number; planted?: boolean };
 const round = async () => ((await (await call('/v1/review')).json()) as { cards: Card[] }).cards;
 const swipe = (id: string, direction: string) => call(`/v1/cards/${id}/swipe`, 'POST', { direction });
-const row = async (id: string) => (await db.execute(sql`select stage, hard, known from cards where id = ${id}`)).rows[0];
+const row = async (id: string) => (await db.execute(sql`select stage, hard, known, planted_at is not null as planted from cards where id = ${id}`)).rows[0];
 const events = async () => Number((await db.execute(sql`select count(*) as n from review_events where user_id = ${userId}`)).rows[0]?.n);
 
 // A user with one ready deck of `n` new words.
@@ -49,7 +49,11 @@ test('new words per day (V2, 2026-12-02): 10 a day with no profile; the rest com
   for (const c of first) expect((await swipe(c.id, 'easy')).status).toBe(200);
   expect(await round()).toEqual([]); // today's new words are done
   now = new Date('2026-11-21T10:00:00Z');
-  expect((await round()).map((c) => c.word)).toEqual(Array.from({ length: 10 }, (_, i) => `w${10 + i}`));
+  // Item 107: yesterday's ten are seeds, due today as review cards. They take none of today's ten new words.
+  const second = await round();
+  expect(second.filter((c) => c.planted).map((c) => c.word)).toEqual(Array.from({ length: 10 }, (_, i) => `w${i}`));
+  expect(second.filter((c) => !c.planted).map((c) => c.word)).toEqual(Array.from({ length: 10 }, (_, i) => `w${10 + i}`));
+  expect(second.slice(0, 10).every((c) => c.planted)).toBe(true); // due words first
 });
 
 test('a card is due for its whole review day, and the day starts at 04:00', async () => {
@@ -62,13 +66,13 @@ test('a card is due for its whole review day, and the day starts at 04:00', asyn
   expect(await round()).toEqual([]);
   now = new Date('2026-11-21T08:00:00Z'); // next morning: due, long before 23:00
   expect((await round()).map((c) => c.id)).toEqual([card!.id]);
-  expect(await (await swipe(card!.id, 'easy')).json()).toMatchObject({ stage: 2, backInDays: 3 });
+  expect(await (await swipe(card!.id, 'easy')).json()).toMatchObject({ stage: 2, backInDays: 7 }); // item 107: a young plant waits 7 days
 });
 
 test('Hard does not come back the same day; a second swipe is refused (Hamid, 2026-11-24)', async () => {
   await userWith(2);
   const [a, b] = await round();
-  expect(await (await swipe(a!.id, 'hard')).json()).toMatchObject({ stage: 1, hard: true, backInDays: 1, again: false });
+  expect(await (await swipe(a!.id, 'hard')).json()).toMatchObject({ stage: 0, planted: true, hard: true, backInDays: 1, again: false }); // item 107: planted as a seed
   expect((await round()).map((c) => c.id)).toEqual([b!.id]);
   const second = await swipe(a!.id, 'easy');
   expect(second.status).toBe(409);
@@ -77,15 +81,16 @@ test('Hard does not come back the same day; a second swipe is refused (Hamid, 20
   expect((await round()).map((c) => c.id)).toEqual([a!.id, b!.id]); // due the next day, before the new word
 });
 
-test('after Hard, Easy the next day gives stage 2 and the word stays hard until stage 3', async () => {
+// Item 107 (2026-12-09) replaced "Easy the next day gives stage 2" and "hard until stage 3".
+test('after Hard, Easy the next day makes a sprout and the word stays hard until it is remembered twice in a row', async () => {
   await userWith(1);
   const [a] = await round();
   await swipe(a!.id, 'hard');
   now = new Date('2026-11-21T10:00:00Z');
-  expect(await (await swipe(a!.id, 'easy')).json()).toMatchObject({ stage: 2, hard: true, backInDays: 3, again: false });
+  expect(await (await swipe(a!.id, 'easy')).json()).toMatchObject({ stage: 1, hard: true, backInDays: 3, again: false });
   expect(await (await call('/v1/hard-words')).json()).toEqual({ words: [{ word: 'w0', translation: 't' }] });
   now = new Date('2026-11-24T10:00:00Z');
-  expect(await (await swipe(a!.id, 'easy')).json()).toMatchObject({ stage: 3, hard: false });
+  expect(await (await swipe(a!.id, 'easy')).json()).toMatchObject({ stage: 2, hard: false });
   expect(await (await call('/v1/hard-words')).json()).toEqual({ words: [] });
 });
 
@@ -94,12 +99,14 @@ test('a double send and a swipe on a card that is not due change nothing; every 
   const [a] = await round();
   expect((await swipe(a!.id, 'easy')).status).toBe(200);
   expect((await swipe(a!.id, 'easy')).status).toBe(409); // the same swipe again
-  expect(await row(a!.id)).toMatchObject({ stage: 2 });
+  expect(await row(a!.id)).toMatchObject({ stage: 0, planted: true }); // item 107: planted once, a seed
   expect(await events()).toBe(1);
   const event = (await db.execute(sql`select kind, review_day::text as day, before, after from review_events where user_id = ${userId}`)).rows[0]!;
-  expect(event).toMatchObject({ kind: 'got_it', day: '2026-11-20', before: { stage: 0, known: false, hard: false, dueAt: null }, after: { stage: 2, known: false, hard: false } });
-  now = new Date('2026-11-21T10:00:00Z'); // due in 3 days: not yet
+  expect(event).toMatchObject({ kind: 'got_it', day: '2026-11-20', before: { stage: 0, known: false, hard: false, dueAt: null, plantedAt: null, misses: 0 }, after: { stage: 0, known: false, hard: false, plantedAt: '2026-11-20T10:00:00.000Z', misses: 0 } });
+  now = new Date('2026-11-21T10:00:00Z'); // the seed is due
+  expect((await swipe(a!.id, 'easy')).status).toBe(200);
+  now = new Date('2026-11-22T10:00:00Z'); // the sprout is due in 3 days: not yet
   expect((await swipe(a!.id, 'known')).status).toBe(409);
-  expect(await row(a!.id)).toMatchObject({ known: false });
-  expect(await events()).toBe(1);
+  expect(await row(a!.id)).toMatchObject({ known: false, stage: 1 });
+  expect(await events()).toBe(2);
 });

@@ -80,8 +80,36 @@ export function formalYou(code: string, table: Table): Problem[] {
     .map(([key]) => ({ key, problem: 'uses the formal "you" (شما, -ید): use the informal "you" (تو)' }));
 }
 
+// The other languages' own style rules (their `style` in src/i18n/languages.json says the same to the model):
+// - Dutch speaks with je and jij, never the formal u or uw;
+// - Hebrew never speaks to "you all" (אתם), never writes both genders with a slash (הקש/י), and has no vowel points;
+// - Malay says "anda", never awak, kamu or engkau;
+// - Traditional Chinese has no Simplified letters (a text that was only half changed) and says 你, never 您.
+const SIMPLIFIED = /[们这说词学习设锁画单组计复练简语级继续关闭删记忆进图为发现选择输请还没时间颗种浇连欢试错误确认个张开对难让会来过话读写听声页题测验应该帮码号邮录储档载链网络线击动态换点钟岁历标备觉实际总数变样经长门问车见气爱乐东买卖饭馆吗么给]/u;
+const STYLE: Record<string, [RegExp, string][]> = {
+  nl: [[/(?<![\p{L}{])(?:u|uw|uzelf)(?![\p{L}}])/iu, 'uses the formal "you" (u, uw): use je, jij, jouw']],
+  he: [
+    [/(?<!\p{L})(?:אתם|אתן)(?!\p{L})/u, 'uses the plural "you" (אתם): speak to one learner'],
+    [/\p{L}\/[יהת](?!\p{L})/u, 'writes both genders with a slash (הקש/י): use a form that fits both, or the masculine'],
+    [/[\u0591-\u05C7]/u, 'has vowel points (nikud)'],
+  ],
+  ms: [[/(?<!\p{L})(?:awak|kamu|engkau|kau)(?!\p{L})/iu, 'uses awak, kamu or engkau: say "anda"']],
+  'zh-Hant': [
+    [SIMPLIFIED, 'has Simplified Chinese letters: write Traditional Chinese as in Taiwan'],
+    [/您/u, 'uses the formal 您: use 你'],
+  ],
+};
+export function styleProblems(code: string, table: Table): Problem[] {
+  const problems = formalYou(code, table);
+  for (const [key, text] of Object.entries(table)) {
+    const hit = STYLE[code]?.find(([rule]) => rule.test(text));
+    if (hit) problems.push({ key, problem: hit[1] });
+  }
+  return problems;
+}
+
 // Everything wrong with one language's file. `madeFrom` (key → mark of the English text) is optional: with it,
-// a text made from an older English text is a problem too. `code` (optional) adds the language's own rules (`formalYou`).
+// a text made from an older English text is a problem too. `code` (optional) adds the language's own rules (`styleProblems`).
 export function checkTable(en: Table, table: Table, plural: string[], madeFrom?: Record<string, string>, code?: string): Problem[] {
   const problems: Problem[] = [];
   const needed = neededKeys(en, plural);
@@ -95,7 +123,7 @@ export function checkTable(en: Table, table: Table, plural: string[], madeFrom?:
     const base = pluralBase(key, en);
     const english = base !== null ? en[`${base}_other`] : en[key];
     const problem = checkText(key, english, text, base !== null && match ? match[2] : null);
-    const formal = code ? formalYou(code, { [key]: text })[0] : undefined;
+    const formal = code ? styleProblems(code, { [key]: text })[0] : undefined;
     if (problem) problems.push({ key, problem });
     else if (formal) problems.push(formal);
     else if (madeFrom && madeFrom[key] !== mark(sourceOf(key, en) ?? '')) problems.push({ key, problem: 'was made from an older English text' });

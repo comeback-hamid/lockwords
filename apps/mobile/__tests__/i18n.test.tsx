@@ -51,6 +51,9 @@ describe('t()', () => {
     expect(isRightToLeft('fa')).toBe(true);
     expect(isRightToLeft('ar')).toBe(true);
     expect(isRightToLeft('es')).toBe(false);
+    expect(isRightToLeft('he')).toBe(true);
+    expect(isRightToLeft('he-IL')).toBe(true);
+    for (const code of ['nl', 'ms', 'zh', 'zh-Hant']) expect(isRightToLeft(code)).toBe(false);
   });
 });
 

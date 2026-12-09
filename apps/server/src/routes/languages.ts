@@ -2,7 +2,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { AuthUser } from '../auth.js';
 import { LanguageCheckSchema, type LanguageChecker } from '../llm/check-language.js';
-import { listedLanguage } from '../onboarding/languages.js';
+import { isTraditionalChinese, listedLanguage, TRADITIONAL_CHINESE } from '../onboarding/languages.js';
 import { UnauthorizedSchema } from './me.js';
 
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
@@ -30,8 +30,12 @@ const postCheck = createRoute({
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+const traditional = (text: string): Result => ({ result: same(TRADITIONAL_CHINESE.name, text) ? 'match' : 'suggestion', language: { ...TRADITIONAL_CHINESE, listed: false } });
+
 // The rule: listed names need no AI; the AI's answer becomes match (same spelling), suggestion or unknown.
+// Traditional Chinese is known without the AI too, and is never turned into the listed "Chinese".
 async function judge(text: string, checker: LanguageChecker): Promise<Result | null> {
+  if (isTraditionalChinese(text)) return traditional(text);
   const listed = listedLanguage(text);
   if (listed) return { result: 'match', language: { ...listed, listed: true } };
   let answer;
@@ -42,6 +46,7 @@ async function judge(text: string, checker: LanguageChecker): Promise<Result | n
   }
   if (!answer.isLanguage) return { result: 'unknown', language: null };
   if (!answer.name || !answer.code) return null;
+  if (isTraditionalChinese(answer.name) || isTraditionalChinese(answer.code)) return traditional(text);
   const known = listedLanguage(answer.code) ?? listedLanguage(answer.name);
   const language = known ? { ...known, listed: true } : { code: answer.code.toLowerCase(), name: answer.name, listed: false };
   return { result: same(language.name, text) ? 'match' : 'suggestion', language };

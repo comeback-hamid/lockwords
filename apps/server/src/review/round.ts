@@ -1,4 +1,5 @@
 import type { LevelCode } from '../plan/template.js';
+import { isPlanted } from './srs.js';
 
 // What a review round holds (docs/product.md 7.2 "V2 changes", docs/v2/contract.md 5). Pure: everything is passed in.
 // A round is the words due today, then today's new words. Some items are a quick check in place of a card.
@@ -35,24 +36,29 @@ export type CheckType = 'gap' | 'meaning' | 'spell' | 'sentence';
 export type Check = { id: string; cardId: string; type: CheckType; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
 // practice: a check of a next round ("Continue"); on a card (round 5, part D), a word card shown again: it never moves the word up.
 export type Item<C> = { kind: 'card'; card: C; practice?: true } | { kind: 'check'; card: C; check: Check; practice?: true };
-type RoundCard = { id: string; stage: number; lastKind?: string | null };
+type RoundCard = { id: string; stage: number; plantedAt?: Date | null; lastKind?: string | null };
 
-// Decided (B2, 2026-12-02): pick the meaning while the word is young (stage 1 and 2), fill the gap from stage 3.
+// Decided (B2, 2026-12-02): pick the meaning while the word is young, fill the gap after. The numbers in the next
+// three notes are the ones from before item 107's follow-up; today's are one stage lower (see GAP_FROM below).
 // V3 batch 0 (Hamid, 2026-12-08): the practice type fits the level. `gapFrom` = the stage where fill the gap starts:
 // A0 and A1 from 4 (pick the meaning is simpler), A2 from 3 (the rule before), B1 and up from 2. With no level: 3.
-export const GAP_FROM = 3;
-export const gapFrom = (level: LevelCode): number => (level === 'a0' || level === 'a1' ? 4 : level === 'a2' ? 3 : 2);
+// Item 107 follow-up (Hamid, 2026-12-09: "practice must show early"): growth is slow now (a new word is a seed, a
+// sprout on day 2, a young plant on day 5), so every type starts ONE STAGE EARLIER than above, and pick the meaning
+// is the type of a seed (stage 0). `gapFrom`: A0 and A1 from 3, A2 from 2, B1 and up from 1. With no level: 2.
+export const GAP_FROM = 2;
+export const gapFrom = (level: LevelCode): number => (level === 'a0' || level === 'a1' ? 3 : level === 'a2' ? 2 : 1);
 // V3 batch 3 (Hamid, 2026-12-08; docs/product.md 7.2 "V3 batch 3"): a ladder = the types of a level, each from a stage.
 // Spell it for A0–A2, Make a sentence for B1 and up. Only for an app that shows them (users.practice_v3); an older
 // app gets the batch 0 number (`gapFrom`): pick the meaning, then fill the gap.
 export type Ladder = readonly { type: CheckType; from: number }[];
 // Where a function takes `from`: a number (batch 0) or a ladder (V3).
 export type From = number | Ladder;
-export const ladderOf = (from: From): Ladder => (typeof from === 'number' ? [{ type: 'meaning', from: 1 }, { type: 'gap', from }] : from);
+export const ladderOf = (from: From): Ladder => (typeof from === 'number' ? [{ type: 'meaning', from: 0 }, { type: 'gap', from }] : from);
+// Item 107 follow-up: one stage earlier than before (it was meaning 1, spell 3 / 2, gap 4 / 3 / 2, sentence 4).
 export function practiceLadder(level: LevelCode): Ladder {
-  if (level === 'a0' || level === 'a1') return [{ type: 'meaning', from: 1 }, { type: 'spell', from: 3 }, { type: 'gap', from: 4 }];
-  if (level === 'a2') return [{ type: 'meaning', from: 1 }, { type: 'spell', from: 2 }, { type: 'gap', from: 3 }];
-  return [{ type: 'meaning', from: 1 }, { type: 'gap', from: 2 }, { type: 'sentence', from: 4 }];
+  if (level === 'a0' || level === 'a1') return [{ type: 'meaning', from: 0 }, { type: 'spell', from: 2 }, { type: 'gap', from: 3 }];
+  if (level === 'a2') return [{ type: 'meaning', from: 0 }, { type: 'spell', from: 1 }, { type: 'gap', from: 2 }];
+  return [{ type: 'meaning', from: 0 }, { type: 'gap', from: 1 }, { type: 'sentence', from: 3 }];
 }
 // The type of a stage: the last type of the ladder that has started.
 export const typeFor = (stage: number, from: From = GAP_FROM): CheckType => {
@@ -60,10 +66,10 @@ export const typeFor = (stage: number, from: From = GAP_FROM): CheckType => {
   return [...ladder].reverse().find((t) => stage >= t.from)?.type ?? ladder[0]!.type;
 };
 export const checkType = (stage: number): Check['type'] => typeFor(stage);
-// Walkthrough 2026-12-08: a B2 learner got no Make a sentence in 4 rounds. A practice answer never moves a word, and a
-// new word swiped Got it is at stage 2, so stage 4 is about 10 days away. So from stage 2, B1 and up get Make a
-// sentence first for one word in three (by the word: the same all day and every day), and a word that had another
-// type today gets Make a sentence next, before pick the meaning (docs/product.md 7.2 "V3 batch 3").
+// Walkthrough 2026-12-08: a B2 learner got no Make a sentence in 4 rounds. A practice answer never moves a word, and
+// the stage of Make a sentence is about 10 days away. So from the stage of fill the gap (a sprout since item 107; never
+// a seed), B1 and up get Make a sentence first for one word in three (by the word: the same all day and every day), and
+// a word that had another type today gets Make a sentence next, before pick the meaning (docs/product.md 7.2 "V3 batch 3").
 export function sentenceFirst(cardId: string): boolean {
   let h = 0;
   for (const ch of cardId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -91,7 +97,7 @@ const GOT_IT = ['got_it', 'easy'];
 export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from: From = GAP_FROM): Item<C>[] {
   let since = 0;
   return cards.map((card) => {
-    const check = since >= EVERY - 1 && card.stage > 0 && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
+    const check = since >= EVERY - 1 && isPlanted(card) && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
     since = check ? 0 : since + 1;
     return check ? { kind: 'check' as const, card, check } : { kind: 'card' as const, card };
   });
@@ -161,10 +167,10 @@ export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had:
   const now = typesNow(card, from);
   return can.find((c) => c.type !== avoid && now.includes(c.type)) ?? can[0];
 }
-// The types a word can have now: the types of its level whose stage has come (and Make a sentence from stage 2, B1 and up).
+// The types a word can have now: the types of its level whose stage has come (and Make a sentence from stage 1, B1 and
+// up: one stage earlier since item 107, like the ladder). A seed has pick the meaning only.
 export const typesNow = (card: { stage: number }, from: From = GAP_FROM): CheckType[] => [
-  ...ladderOf(from).filter((t) => card.stage >= t.from).map((t) => t.type),
-  ...(hasSentence(from) && card.stage >= 2 ? (['sentence'] as const) : []),
+  ...new Set<CheckType>([...ladderOf(from).filter((t) => card.stage >= t.from).map((t) => t.type), ...(hasSentence(from) && card.stage >= 1 ? (['sentence'] as const) : [])]),
 ];
 // One check per word, in this order, the types taking turns (build 12, 102).
 function inTurn<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From): { card: C; check: Check }[] {
@@ -292,6 +298,35 @@ export function comeBackRound<C extends RoundCard, N>(first: Item<C>[], fresh: N
     const at = items.findIndex((i) => i.kind === 'card' && i.card === e.card);
     const spot = Math.min(items.length, Math.max(notBefore, at + LATER_AFTER + 1));
     items.splice(spot, 0, { kind: 'check', card: e.card, check: e.check, practice: true });
+  }
+  return items;
+}
+
+// ---- Item 107 follow-up (Hamid, 2026-12-09; docs/product.md 7.5 "Extra rounds") ----
+// "If users wish to swipe more rounds, we must always show some words." When a next round would be empty (nothing
+// comes back, the day's new words are used up, no practice type is left), it is an extra round: new words of the next
+// decks and EARLY REVIEWS take turns, about half and half. An early review is the word card of a planted word whose
+// day has not come, shown again (`practice: true`, like a word that comes back in round 5): Got it and Too easy change
+// nothing (the word was not due), Hard is a Hard.
+export const EXTRA_ITEMS = 10;
+// The words for the early reviews. `waits`: the planted words that are not due today, the nearest day first.
+// A word met today (swiped or answered: `metToday`) or shown again today (`card` in `practiced`) is left out. When that
+// leaves none and no new word is ready either, every word that waits comes again (`again`: their marks of today are
+// cleared when the round is kept), so the round is never empty while the learner has one planted word.
+export function earlyOf<C extends { id: string }>(waits: C[], metToday: Set<string>, practiced: Practiced, hasNew: boolean): { words: C[]; again: boolean } {
+  const words = waits.filter((c) => !metToday.has(c.id) && !practiced[c.id]?.card);
+  if (words.length > 0 || hasNew) return { words, again: false };
+  return { words: waits, again: waits.length > 0 };
+}
+// The round: an early review, a new word, and so on. Half of each; when one side is short the other fills the round.
+export function extraRound<C extends { id: string }, N extends { id: string }>(early: C[], fresh: N[], size = EXTRA_ITEMS): Item<C | N>[] {
+  const half = Math.ceil(size / 2);
+  const e = Math.min(early.length, Math.max(half, size - fresh.length));
+  const n = Math.min(fresh.length, size - e);
+  const items: Item<C | N>[] = [];
+  for (let k = 0; k < Math.max(e, n); k++) {
+    if (k < e) items.push({ kind: 'card', card: early[k]!, practice: true });
+    if (k < n) items.push({ kind: 'card', card: fresh[k]! });
   }
   return items;
 }

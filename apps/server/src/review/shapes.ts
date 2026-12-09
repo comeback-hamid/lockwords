@@ -6,14 +6,14 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { backItems, comeBackRound, comingBack, continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
-import { canUseIt } from './srs.js';
+import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { canUseIt, isPlanted } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
 export const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
 export const ReviewCardSchema = z
-  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), deckTitleTranslation: z.string().optional(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none
+  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), deckTitleTranslation: z.string().optional(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), planted: z.boolean().optional(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none. planted (item 107): false = an unseen word, not a plant yet; true = a plant at `stage` (0 = seed). Optional: an older server sends none
   .openapi('ReviewCard');
 export const QuickCheckSchema = z
   .object({
@@ -53,7 +53,7 @@ export const RoundSchema = z
 // sent only for a card that has them (like `meaning`).
 export function cardOut(c: Context, card: ReviewCard) {
   const { imageUrl: path, voiceUrl: voice, ...rest } = card;
-  return ReviewCardSchema.parse({ ...rest, canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
+  return ReviewCardSchema.parse({ ...rest, planted: isPlanted(card), canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
 }
 export const checkOut = (check: Check, card: { word: string }) => ({ id: check.id, cardId: check.cardId, type: check.type, prompt: check.prompt, ...(check.type === 'meaning' ? { word: card.word } : {}), options: check.options, answer: check.answer, optionsIn: check.optionsIn });
 
@@ -114,6 +114,9 @@ export function canContinue(d: DayRound, items: Items): boolean {
   for (const i of items) if (i.kind === 'check') practiced[i.card.id] = { ...practiced[i.card.id], [i.check.type]: i.practice ? 'right' : 'first' };
   // Round 5 (part D): a word of this round that is swiped comes back in the next one.
   if (items.some((i) => i.kind === 'card' && !i.practice)) return true;
+  // Item 107 follow-up: an extra round always has words while a new word is ready or one planted word waits for its day
+  // (a word of `items` waits too, once it is done).
+  if (items.length > 0 || d.pool.length > 0 || (d.early?.length ?? 0) > 0) return true;
   const inRound = new Set(items.filter((i) => i.kind === 'card').map((i) => i.card.id));
   // Round 4: after the daily cap no new word comes, and a practice round may be all words seen before.
   const capped = capLeftAfter(d, items) <= 0;
@@ -121,7 +124,7 @@ export function canContinue(d: DayRound, items: Items): boolean {
   return continueHas({ waiting: capped ? 0 : d.pool.filter((card) => !inRound.has(card.id)).length, words, checks: d.checks, practiced, from: d.gapFrom });
 }
 // Round 4 (docs/v2/round-4.md A1): new words that may still start today once `items` are done (its new words count as started).
-const capLeftAfter = (d: DayRound, items: Items) => (d.cap ?? Infinity) - (d.newToday ?? 0) - items.filter((i) => i.kind === 'card' && i.card.stage === 0).length;
+const capLeftAfter = (d: DayRound, items: Items) => (d.cap ?? Infinity) - (d.newToday ?? 0) - items.filter((i) => i.kind === 'card' && !isPlanted(i.card)).length;
 // What the round card says after this round: the cap is reached ("Now we practice"), or the next words are still being made.
 export function capFlags(d: DayRound, items: Items): { newWordsDone: boolean; wordsMaking: boolean } {
   const newWordsDone = capLeftAfter(d, items) <= 0;
@@ -164,10 +167,19 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
       // Build 12 (102): practice is mixed with the word cards, and the types take turns (round.ts `mixed`).
       items = mixed(comeBackRound(back.first, fresh, back.extra, fill));
+      // Item 107 follow-up (docs/product.md 7.5 "Extra rounds"): never an empty round. New words of the next decks (past
+      // the day's cap: the learner asked for more) and early reviews of words whose day has not come, in turns.
+      let clear: string[] = [];
+      if (items.length === 0) {
+        const more = sparesFirst(d.pool, new Set(d.spareIds), EXTRA_ITEMS);
+        const early = earlyOf(d.early ?? [], new Set(d.reviewed.map((card) => card.id)), d.practiced, more.length > 0);
+        items = extraRound(early.words, more);
+        if (early.again) clear = items.filter((i) => i.practice).map((i) => i.card.id);
+      }
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
-        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room)))) continue;
+        if (!(await store.startNext(userId, today.day, next.n - 1, next, Math.max(0, items.filter((i) => i.kind === 'card' && !i.practice).length - d.room), clear))) continue;
       }
     }
     const out = itemsOut(c, items);

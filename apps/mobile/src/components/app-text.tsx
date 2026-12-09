@@ -7,7 +7,7 @@ import { fontFor, scriptOf, topRoom } from '@/theme/script-font';
 import { handLean } from '@/theme/theme';
 
 // The Text every screen uses (import { Text } from '@/components/app-text', never from 'react-native').
-// It does two things for the app's own texts, which can be in 20 languages (src/i18n):
+// It does two things for the app's own texts, which can be in 24 languages (src/i18n):
 // - the font of the text's script (src/theme/script-font.ts): Mona Sans has Latin letters only;
 // - when the app is in Persian, Arabic, Urdu or Hebrew: text with no alignment of its own is right-aligned. A text
 //   that is itself mostly Persian, Arabic, Urdu or Hebrew is right-aligned in any app language.

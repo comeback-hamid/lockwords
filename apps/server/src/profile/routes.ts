@@ -14,7 +14,10 @@ const security = [{ bearer: [] }];
 const count = z.number().int();
 
 const MemorySchema = z
-  .object({ byStage: z.array(count), new: count, learning: count, mastered: count, gapsInDays: z.array(count) }) // byStage[0] = new … byStage[5] = mastered
+  // byStage[0] = stage 0 (unseen words and seeds together) … byStage[5] = mastered. Item 107, optional (an older server
+  // has none): unseen = words not met yet; planted = the planted words at stage 0 to 5, so planted[0] = seeds only;
+  // waitsInDays = the days a word waits at stage 0 to 5. gapsInDays: the waits at stage 1 to 5.
+  .object({ byStage: z.array(count), new: count, learning: count, mastered: count, gapsInDays: z.array(count), unseen: count.optional(), planted: z.array(count).optional(), waitsInDays: z.array(count).optional() })
   .openapi('Memory');
 const ProfileViewSchema = z
   .object({
@@ -67,7 +70,7 @@ export function profileRoutes(deps: Deps) {
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
   return app
-    .openapi(getMemory, async (c) => c.json(memoryOf(await store().stages(c.get('user').id)), 200))
+    .openapi(getMemory, async (c) => c.json(memoryOf(await store().words(c.get('user').id)), 200))
     .openapi(getProfile, async (c) => {
       const profile = await store().view(c.get('user').id);
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);

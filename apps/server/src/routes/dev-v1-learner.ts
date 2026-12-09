@@ -20,7 +20,7 @@ export async function makeV1Learner(db: Db, userId: string): Promise<{ keptDecks
     const kept = await tx.execute(sql`
       update decks set plan_state = null, position = null, situation = null, spares = null, status = 'ready'
       where user_id = ${userId} and plan_state is not null and removed_at is null
-        and exists (select 1 from cards c where c.deck_id = decks.id and c.removed_at is null and (c.stage > 0 or c.known))
+        and exists (select 1 from cards c where c.deck_id = decks.id and c.removed_at is null and (c.planted_at is not null or c.stage > 0 or c.known))
       returning id`);
     await tx.execute(sql`update decks set removed_at = now() where user_id = ${userId} and plan_state is not null and removed_at is null`);
     return { keptDecks: kept.rows.length };
