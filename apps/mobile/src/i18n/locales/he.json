@@ -323,6 +323,7 @@
   "deck.card.picturesMade": "{n} / {total} תמונות",
   "deck.ideas.page": "חפיסה {n} מתוך {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "כולן חדשות",
   "deck.page.growth": "{planted} נזרעו · נשארו {toGo}",
   "deck.page.learning_one": "{count} בלמידה",

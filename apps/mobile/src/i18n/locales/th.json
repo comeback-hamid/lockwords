@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "{n} / {total} รูป",
   "deck.ideas.page": "ชุดคำที่ {n} จาก {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "ใหม่ทั้งหมด",
   "deck.page.growth": "ปลูกแล้ว {planted} · เหลืออีก {toGo}",
   "deck.page.learning_other": "กำลังเรียน {count} คำ",

@@ -329,6 +329,7 @@
   "deck.card.picturesMade": "КАРТИНОК: {n} / {total}",
   "deck.ideas.page": "Колода {n} з {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "УСІ НОВІ",
   "deck.page.growth": "{planted} ПОСАДЖЕНО · {toGo} ЗАЛИШИЛОСЬ",
   "deck.page.learning_one": "ВИВЧАЄШ: {count}",

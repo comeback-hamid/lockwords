@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} RESİM",
   "deck.ideas.page": "Deste {n} / {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "HEPSİ YENİ",
   "deck.page.growth": "{planted} EKİLDİ · {toGo} KALDI",
   "deck.page.learning_one": "{count} ÖĞRENİLİYOR",

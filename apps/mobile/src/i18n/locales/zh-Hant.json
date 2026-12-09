@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "{n} / {total} 張圖片",
   "deck.ideas.page": "第 {n} 個字卡組，共 {total} 個",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "全是新的",
   "deck.page.growth": "已種下 {planted} 個 · 還剩 {toGo} 個",
   "deck.page.learning_other": "{count} 個學習中",

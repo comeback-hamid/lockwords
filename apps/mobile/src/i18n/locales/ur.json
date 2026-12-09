@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} تصویریں",
   "deck.ideas.page": "{total} میں سے ڈیک {n}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "سب نئے",
   "deck.page.growth": "{planted} بوئے گئے · {toGo} باقی",
   "deck.page.learning_one": "{count} سیکھا جا رہا ہے",

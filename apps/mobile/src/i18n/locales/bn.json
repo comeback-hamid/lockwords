@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total}টি ছবি",
   "deck.ideas.page": "{total}টির মধ্যে ডেক {n}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "সব নতুন",
   "deck.page.growth": "{planted}টি লাগানো · {toGo}টি বাকি",
   "deck.page.learning_one": "{count}টি শিখছ",

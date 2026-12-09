@@ -329,6 +329,7 @@
   "deck.card.picturesMade": "OBRAZKI: {n} / {total}",
   "deck.ideas.page": "Talia {n} z {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "WSZYSTKIE NOWE",
   "deck.page.growth": "ZASADZONE: {planted} · ZOSTAŁO: {toGo}",
   "deck.page.learning_one": "{count} W NAUCE",

@@ -223,7 +223,7 @@ export default function ProfileScreen() {
         <Text style={[type.small, styles.text2]}>{t('profile.memory.intro')}</Text>
         {memory ? (
           <View style={styles.garden}>
-            <Garden counts={(memory as { planted?: number[] }).planted ?? memory.byStage} />
+            <Garden counts={memory.planted ?? memory.byStage} />
           </View>
         ) : null}
       </View>

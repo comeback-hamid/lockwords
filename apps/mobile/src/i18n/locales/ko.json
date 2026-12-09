@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "그림 {n} / {total}장",
   "deck.ideas.page": "덱 {total}개 중 {n}번째",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "모두 새 단어",
   "deck.page.growth": "{planted}개 심음 · {toGo}개 남음",
   "deck.page.learning_other": "{count}개 배우는 중",

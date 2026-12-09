@@ -82,6 +82,7 @@ export default function DeckScreen() {
   }
   // Back to where the learner came from. A deck opened by a link has nothing behind it.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/decks'));
+  const grown = !(!prepared && place && of) && !!growth && growth.planted > 0; // the counts say how many words: the line stays on one line
   const status = !prepared && place && of ? t('deck.page.place', { place, of }) : growth && growth.planted > 0 ? t('deck.page.growth', { planted: growth.planted, toGo: growth.toGo }) : growth ? t('deck.page.allNew') : learning > 0 ? t('deck.page.learning', { count: learning }) : t('deck.page.allNew');
 
   return (
@@ -105,7 +106,7 @@ export default function DeckScreen() {
                   <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
                     {shownTitle(deck)}
                   </LangText>
-                  <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
+                  <Text style={[type.label, styles.muted, styles.meta]}>{grown ? t('deck.page.metaGrowth', { level: deck.cefr, status }) : t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
                 </View>
                 {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
               </View>

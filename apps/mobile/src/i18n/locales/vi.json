@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "{n} / {total} HÌNH",
   "deck.ideas.page": "Bộ thẻ {n} trên {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "TOÀN TỪ MỚI",
   "deck.page.growth": "ĐÃ GIEO {planted} · CÒN {toGo}",
   "deck.page.learning_other": "{count} ĐANG HỌC",

@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} تصویر",
   "deck.ideas.page": "دستهٔ {n} از {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "همه جدید",
   "deck.page.growth": "{planted} کاشته‌شده · {toGo} مانده",
   "deck.page.learning_one": "{count} در حال یادگیری",

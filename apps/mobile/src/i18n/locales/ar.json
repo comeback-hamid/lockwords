@@ -341,6 +341,7 @@
   "deck.card.picturesMade": "{n} / {total} صورة",
   "deck.ideas.page": "المجموعة {n} من {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "كلها جديدة",
   "deck.page.growth": "{planted} مزروعة · {toGo} متبقية",
   "deck.page.learning_zero": "{count} قيد التعلّم",

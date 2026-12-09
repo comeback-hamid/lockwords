@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "絵 {n} / {total}枚",
   "deck.ideas.page": "デッキ {n} / {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "すべて新しい",
   "deck.page.growth": "{planted}語植えた · あと{toGo}語",
   "deck.page.learning_other": "{count}語 学習中",

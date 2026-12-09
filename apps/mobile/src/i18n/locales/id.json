@@ -311,6 +311,7 @@
   "deck.card.picturesMade": "{n} / {total} GAMBAR",
   "deck.ideas.page": "Dek {n} dari {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "SEMUA BARU",
   "deck.page.growth": "{planted} DITANAM · {toGo} LAGI",
   "deck.page.learning_other": "{count} DIPELAJARI",

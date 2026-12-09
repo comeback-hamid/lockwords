@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} IMÁGENES",
   "deck.ideas.page": "Mazo {n} de {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "TODAS NUEVAS",
   "deck.page.growth": "{planted} PLANTADAS · FALTAN {toGo}",
   "deck.page.learning_one": "{count} EN CURSO",

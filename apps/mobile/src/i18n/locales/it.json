@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} IMMAGINI",
   "deck.ideas.page": "Mazzo {n} di {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "TUTTE NUOVE",
   "deck.page.growth": "{planted} PIANTATE · {toGo} DA PIANTARE",
   "deck.page.learning_one": "{count} IN STUDIO",

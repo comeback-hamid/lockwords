@@ -317,6 +317,7 @@
   "deck.card.picturesMade": "{n} / {total} IMAGENS",
   "deck.ideas.page": "Baralho {n} de {total}",
   "deck.page.meta": "{words} · {level} · {status}",
+  "deck.page.metaGrowth": "{level} · {status}",
   "deck.page.allNew": "TODAS NOVAS",
   "deck.page.growth": "{planted} PLANTADAS · FALTAM {toGo}",
   "deck.page.learning_one": "{count} APRENDENDO",

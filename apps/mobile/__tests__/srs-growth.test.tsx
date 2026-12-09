@@ -83,3 +83,11 @@ describe('growth: what the learner sees', () => {
     expect(screen.getByTestId('grow-note-plant', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 });
+
+// Seen on the simulator (2026-12-09): "20 WORDS · A2 · 10 PLANTED · 10 TO GO" took two lines. Above a deck's word
+// list one line at most (build 12, item 104), so with the planted count the number of words is left out.
+test('the deck page line with planted words has no word count', () => {
+  const en = jest.requireActual('@/i18n/en.json') as Record<string, string>;
+  expect(en['deck.page.metaGrowth']).toBe('{level} · {status}');
+  expect(en['deck.page.growth']).toBe('{planted} PLANTED · {toGo} TO GO');
+});
