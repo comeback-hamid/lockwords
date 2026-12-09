@@ -12,6 +12,7 @@ import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
 import { Kai, kaiSidePad, kaiSizeFor, type KaiState } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
+import { boldLead } from '@/onboarding/intro-copy';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
@@ -62,7 +63,7 @@ export default function IntroScreen() {
 
   if (welcome)
     return (
-      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
+      <View testID="intro-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
         <View style={styles.welcomeTop}>{logo}</View>
         <View style={styles.welcomeMiddle}>
           <View testID="welcome-kai">
@@ -132,7 +133,7 @@ export default function IntroScreen() {
   ];
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
+    <View testID="intro-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) + space[32] }]}>
       <ScrollView
         ref={scroll}
         testID="intro-cards"
@@ -149,7 +150,7 @@ export default function IntroScreen() {
               <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
                 {t(copy.head)}
               </Text>
-              {copy.line ? <Text style={[type.body, styles.muted, styles.center]}>{t(copy.line)}</Text> : null}
+              {copy.line ? <Line text={t(copy.line)} /> : null}
             </View>
           </View>
         ))}
@@ -180,6 +181,8 @@ type KaiSpot = { tall: number; right: number; bottom: number };
 const KAI_1: KaiSpot = { tall: 130, right: 13, bottom: -11 };
 const KAI_2: KaiSpot = { tall: 130, right: -24, bottom: -65 };
 const KAI_4: KaiSpot = { tall: 120, right: 12, bottom: -70 };
+const DOT = 8;
+const DOT_ON = 20;
 const PHONE_H = 339; // Figma O0b "Phone peek"
 const PLAN_W = 300; // Figma O0c
 const GARDEN_H = 260; // Figma O0e
@@ -219,9 +222,11 @@ const styles = StyleSheet.create({
   deckBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
   deckText: { flex: 1, gap: space[8] },
   deckTitle: { textAlign: 'left' }, // next to its picture, over its squares, in every app language
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },
-  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.line },
-  dotOn: { width: 16, backgroundColor: colors.button },
+  // Figma "Dots · 1 of 4": 8 pt dots, the lit one 20 wide, 20 pt above the button.
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center', marginBottom: space[12] },
+  dot: { width: DOT, height: DOT, borderRadius: radius.pill, backgroundColor: colors.line },
+  dotOn: { width: DOT_ON, backgroundColor: colors.button },
+  bold: { fontFamily: type.bodyStrong.fontFamily, color: colors.text },
   footer: { paddingHorizontal: layout.sideMargin, alignItems: 'center', gap: space[8] },
   hills: { marginBottom: space[16] },
   sun: { position: 'absolute', right: '14%', top: -SUN / 2, width: SUN, height: SUN, borderRadius: SUN / 2, backgroundColor: ochre.ochre },
@@ -251,5 +256,23 @@ function Hills() {
         <Path d="M0 215 C 110 205, 220 215, 393 205 L 393 260 L 0 260 Z" fill={green.leaf} />
       </Svg>
     </View>
+  );
+}
+
+// An intro card's line. Each line's lead up to its colon is bold, as in Figma O0d ("Swipe right: Got it, less review.").
+function Line({ text }: { text: string }) {
+  return (
+    <Text style={[type.body, styles.muted, styles.center]}>
+      {text.split('\n').map((line, i) => {
+        const [lead, rest] = boldLead(line);
+        return (
+          <Text key={i}>
+            {i > 0 ? '\n' : ''}
+            {lead ? <Text style={styles.bold}>{lead}</Text> : null}
+            {rest}
+          </Text>
+        );
+      })}
+    </Text>
   );
 }

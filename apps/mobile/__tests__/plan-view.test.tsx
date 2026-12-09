@@ -88,3 +88,11 @@ test("deck names are in the learner's own language while the app is, and change 
   expect(screen.getByText('Your job interview')).toBeOnTheScreen();
   await act(async () => applyAppLanguage({}));
 });
+
+// Figma D1 (audit 2026-12-09): the bar sits 130 pt under "YOUR PLAN" (the height of Kai), not right under the goal line.
+test('the plan bar keeps Kai’s height under the goal line', async () => {
+  const { StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
+  await render(<PlanView plan={plan()} />);
+  const top = StyleSheet.flatten(screen.getByTestId('plan-band-top').props.style);
+  expect(top.minHeight).toBe(134);
+});

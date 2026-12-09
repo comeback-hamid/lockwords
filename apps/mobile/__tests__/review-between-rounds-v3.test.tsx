@@ -7,7 +7,7 @@ import { clearKaiNotice } from '@/review/kai-notice';
 import { setOpenInTab, setRound } from '@/review/round-store';
 import { streakToShow } from '@/review/streak';
 import type { KaiNotice, Round } from '@/review/types';
-import { ochre } from '@/theme/theme';
+import { colors, ochre } from '@/theme/theme';
 
 // Figma V3 KM1 and W1 (audit 2026-12-09): the pages between two rounds. KM1: the title on top, Kai speaking in the
 // middle, soft green hills at the bottom under "Show message". W1: a butter card with a small lock screen picture, Kai
@@ -89,4 +89,15 @@ test('W1: a butter card with the lock screen picture, a centered title and a rou
   const close = within(widget).getByTestId('widget-close');
   expect(StyleSheet.flatten(close.props.style)).toMatchObject({ width: 44, height: 44, position: 'absolute' });
   await waitFor(() => expect(within(widget).getByRole('button', { name: 'Set up the widget' })).toBeOnTheScreen());
+});
+
+test('W1: the card has the longer Figma line, and a quiet hint under it says the X starts the next round', async () => {
+  mockApi.fetchReviewHome.mockResolvedValue({ newCount: 0, dueCount: 0, widgetCardOpen: true });
+  const setPhase = await betweenRounds();
+  await act(async () => setPhase('widget'));
+  const widget = await screen.findByTestId('widget-card');
+  expect(within(widget).getByText('Every word you swipe Hard waits there for you. It takes 1 minute.')).toBeOnTheScreen();
+  const hint = screen.getByText('Close it to start the next round.');
+  expect(within(widget).queryByText('Close it to start the next round.')).toBeNull();
+  expect(StyleSheet.flatten(hint.props.style)).toMatchObject({ color: colors.muted, fontSize: 13 });
 });
