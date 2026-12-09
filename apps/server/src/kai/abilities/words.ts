@@ -45,17 +45,26 @@ export const wordInHistory = (text: string, word: KaiWord | undefined, words?: r
 
 // L = the learning language, N = the learner's own language.
 // many: the app can show several words under one line (a table with "Add all"). Apps before build 13 cannot.
+// Build 18 (item 125): a request for several phrases ("four phrases to say…", also in ${N}) is answered at once with
+// that many cards. Before, "words" was only for words the learner named, so Kai asked first or wrote "a / b / c / d".
 export function wordPromptPart(L: string, N: string, many = false): string[] {
   return [
     `Word cards:`,
     `- Give a word card when the learner asks how to say something in ${L}, asks what a word means, or names a word they want to keep. Then write 1 short line and set "word": {"word", "translation", "example", "exampleTranslation"}.`,
     `- "word": the ${L} word or short phrase (at most ${MAX_WORD_CHARS} characters), as a dictionary shows it (nouns with their article where ${L} has one). "translation": its meaning in ${N}, short. "example": one natural, simple sentence in ${L} that uses the word, with the word marked in **bold**. "exampleTranslation": that sentence in ${N}, plain text.`,
+    `- A phrase, an expression, an idiom or a short everyday sentence is a word card like any single word: "word" is then the whole phrase.`,
+    `- The learner may ask in ${N}, and often by voice, so the text can have small slips. Read the request by its meaning. A number with the ${N} word for phrase, expression, sentence, idiom or "way to say" asks for that many ${L} phrases: it is never a request for a deck and never a request for single words.`,
     ...(many
       ? [
           `- One card per answer when the learner asks about one word. Every other language question (grammar, the difference between two words, culture) gets a short answer with no card: leave "word" null.`,
-          `- When the learner names 2 or more words they want to keep (a list, often spoken: "add apple, bread and cheese"), leave "word" null and set "words": a list with one entry per word they named, in their order, at most ${MAX_WORDS}, each with the same four fields as a word card. Then write 1 short line. Never use "words" for one word, and never add words they did not name.`,
+          `- When the learner names 2 or more words they want to keep (a list, often spoken: "add apple, bread and cheese"), leave "word" null and set "words": a list with one entry per word they named, in their order, at most ${MAX_WORDS}, each with the same four fields as a word card. Then write 1 short line. When they named the words themselves, never add words they did not name.`,
+          `- When the learner asks for several words or phrases at once ("four phrases to say I feel sick", "3 idioms about money", "some ways to say thank you"), give them in this same answer: leave "word" null and set "words" with one entry per phrase, exactly as many as they asked for (3 when they gave no number, at most ${MAX_WORDS}), each a different natural way a native speaker says it, each with the four card fields. Then write 1 short line. Never ask first if they want them, and never put several phrases in one line (no "a / b / c").`,
+          `- Never use "words" for one word.`,
         ]
-      : [`- One card per answer, for the most useful word. Every other language question (grammar, the difference between two words, culture) gets a short answer with no card: leave "word" null.`]),
+      : [
+          `- One card per answer, for the most useful word. Every other language question (grammar, the difference between two words, culture) gets a short answer with no card: leave "word" null.`,
+          `- When the learner asks for several words or phrases at once, give the best one as the card in this same answer, and the option that means "Another way to say it". Never ask first if they want it, and never put several phrases in one line.`,
+        ]),
     `- The four card fields have no emoji. Only "example" has bold marks.`,
     `- After a word card you may give the one option that means "Another way to say it" in ${L}. When the learner says or taps that, answer with a new card: a different ${L} word or phrase with the same meaning as the last card (never the same word again). If there is no other common way, say so in one line with no card.`,
     `- In the chat so far, "[word card: …]" (or "[word cards: …]") after one of your lines is what you gave then. Never write that mark yourself.`,
@@ -79,6 +88,26 @@ export function fixtureWordsAnswer(text: string) {
   return {
     lines: [{ text: '¡Buenas **palabras**! 📝', translation: 'Good words!' }],
     words: named.map((w) => ({ word: w, translation: `${w} (meaning)`, example: `Me gusta **${w}**.`, exampleTranslation: `I like ${w}.` })),
+  };
+}
+// Build 18 (item 125): how many words or phrases a request asks for ("four phrases…", "۳ تا جمله…"). null = it is not
+// such a request. Only for the stand-in: the real model reads the request itself, in any language.
+const NUMBERS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, some: 3, several: 3, 'a few': 3, دو: 2, سه: 3, چهار: 4, پنج: 5, شش: 6, هفت: 7, هشت: 8, نه: 9, ده: 10, چند: 3 };
+const digits = (t: string) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+const SEVERAL = new RegExp(`(?:^|\\s)(\\d+|${Object.keys(NUMBERS).join('|')})\\s+(?:تا\\s+)?(?:(?:useful|common|natural|short|good)\\s+)?(?:phrases|expressions|idioms|sentences|sayings|ways|عبارت|جمله|اصطلاح)`, 'i');
+export function severalAsked(text: string): number | null {
+  const found = SEVERAL.exec(digits(text))?.[1]?.toLowerCase();
+  if (!found) return null;
+  const n = NUMBERS[found] ?? Number(found);
+  return n >= 2 ? Math.min(n, MAX_WORDS) : null;
+}
+const PHRASES = ['no me siento bien', 'estoy fatal', 'me encuentro mal', 'no estoy para nada bien', 'estoy hecho polvo', 'tengo mal cuerpo', 'no ando muy bien', 'me siento débil', 'estoy un poco pachucho', 'no me encuentro nada bien'];
+export function fixtureSeveralAnswer(text: string) {
+  const n = severalAsked(text);
+  if (!n) return null;
+  return {
+    lines: [{ text: `¡Claro! Aquí tienes **${n} frases** 🙂`, translation: `Sure! Here are ${n} phrases.` }],
+    words: PHRASES.slice(0, n).map((p) => ({ word: p, translation: 'I do not feel well', example: `Hoy **${p}**.`, exampleTranslation: 'Today I do not feel well.' })),
   };
 }
 export function fixtureWordAnswer(text: string) {

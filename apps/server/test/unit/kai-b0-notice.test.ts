@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { decide, flow2Lines, signOf, WINDOW, type NoticeRow, type Swipe } from '../../src/kai/notice.js';
+import { decide, flow2Lines, signOf, WATCH, WINDOW, type NoticeRow, type Swipe } from '../../src/kai/notice.js';
 import { ENGLISH_SCRIPT } from '../../src/kai/script.js';
 
 // V3 batch 0 (Hamid, 2026-12-08, feedback F23–F25): too easy / too hard.
@@ -10,16 +10,20 @@ import { ENGLISH_SCRIPT } from '../../src/kai/script.js';
 // - The plan never changes: only the next cards.
 const T0 = new Date('2026-12-08T10:00:00Z');
 const at = (i: number) => new Date(T0.getTime() + i * 1000);
-const swipes = (tooEasy: number, hard: number, total = WINDOW): Swipe[] => Array.from({ length: total }, (_, i) => ({ kind: i < tooEasy ? 'too_easy' : i < tooEasy + hard ? 'hard' : 'got_it', at: at(i + 1) }));
+const swipes = (tooEasy: number, hard: number, total = WATCH): Swipe[] => Array.from({ length: total }, (_, i) => ({ kind: i < tooEasy ? 'too_easy' : i < tooEasy + hard ? 'hard' : 'got_it', at: at(i + 1) }));
 const row = (over: Partial<NoticeRow>): NoticeRow => ({ id: 'n1', userId: 'u1', kind: 'easy', step: 1, state: 'watching', countFrom: T0, quietUntil: null, planChangeId: null, flow: 2, ...over });
 
-test('one round: the count is 10 new words, so Kai can speak after round 1', () => {
-  expect(WINDOW).toBe(10);
-  expect(signOf(swipes(4, 0))).toBe('easy');
-  expect(signOf(swipes(3, 0))).toBeNull();
-  expect(signOf(swipes(0, 5))).toBe('hard');
-  expect(signOf(swipes(0, 4))).toBeNull();
-  expect(decide(null, swipes(4, 0), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(10) });
+// Build 18 (Hamid, 2026-12-09, item 115) changed the count: Kai needs 20 swipes on new words before speaking (one
+// round with 4 swipes up asked too soon). The watch after a yes is still one round of 10, with these numbers.
+test('the watch is one round: 10 new words, with 4 Too easy or 5 Hard; Kai first speaks after 20', () => {
+  expect(WATCH).toBe(10);
+  expect(WINDOW).toBe(20);
+  expect(signOf(swipes(4, 0, 10))).toBe('easy');
+  expect(signOf(swipes(3, 0, 10))).toBeNull();
+  expect(signOf(swipes(0, 5, 10))).toBe('hard');
+  expect(signOf(swipes(0, 4, 10))).toBeNull();
+  expect(decide(null, swipes(4, 0, 10), T0)).toEqual({ do: 'nothing' });
+  expect(decide(null, swipes(8, 0, 20), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
 });
 
 test('the plan never changes: after the next 10 cards the watch just ends', () => {
