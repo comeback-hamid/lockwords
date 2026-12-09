@@ -20,7 +20,7 @@ const OUT_MS = 650;
 const HOLD_MS = 1100;
 const BACK_MS = 450;
 const REST_MS = 500;
-const SHIFT = 64; // how far the card goes to each side
+const SHIFT = 32; // how far the card goes to each side (the 300 pt card stays on the screen)
 const TILT = 7; // degrees
 
 export function SwipeDemo() {
