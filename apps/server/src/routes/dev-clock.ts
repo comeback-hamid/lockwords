@@ -5,6 +5,8 @@ import { Hono } from 'hono';
 //
 // Why: a Maestro flow checks "the next day" (due words come back, today's new words start again). The review routes
 // read the time from `reviewNow`; this route moves that clock forward by whole days. The flow puts it back to 0.
+// GET says how far it is moved: a dev build on the local stack moves the phone's review day by as many days
+// (apps/mobile/src/review/dev-clock.ts), because the open round kept on the phone belongs to the phone's day.
 const DAY_MS = 86_400_000;
 const MAX_DAYS = 400;
 
@@ -17,6 +19,7 @@ export function devClock(base: () => number = Date.now): DevClock {
 
 export function devClockRoutes(clock: DevClock) {
   const app = new Hono();
+  app.get('/dev/clock', (c) => c.json({ days: clock.days(), now: clock.now().toISOString() }));
   app.post('/dev/clock', async (c) => {
     const body: unknown = await c.req.json().catch(() => null);
     const days = body && typeof body === 'object' ? (body as { days?: unknown }).days : undefined;
