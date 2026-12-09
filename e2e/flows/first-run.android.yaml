@@ -51,15 +51,11 @@ tags:
     visible:
       id: "round-card"
     timeout: 20000
-# Go on: the commitment (O14b, once: 5, 10 or 15 days, "Not now"), then the widget setup card waits on the empty
+# Go on: no commitment page (build 18, item 118: O14b is removed). The widget setup card waits on the empty
 # stack once (A6); closing it starts the next round
 - tapOn:
     id: "round-card"
-- extendedWaitUntil:
-    visible: "Keep it going\\?"
-    timeout: 10000
-- assertVisible: "Commit to 10 days"
-- tapOn: "Not now"
+- assertNotVisible: "Keep it going\\?"
 - extendedWaitUntil:
     visible: "Put your hard words on your home screen"
     timeout: 15000
