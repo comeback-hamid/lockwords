@@ -45,24 +45,32 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
     timeout: 30000
-# Until a check is on top: only that check has its Skip line (Android also lists the check under a word card, #152)
+# Until the sentence check is on top (`quick-check` is the top check only: Android also lists the item under it, #152).
+# So the Got it and Skip taps are optional: on Android the other item's text is seen too.
 - repeat:
     times: 15
     while:
-      notVisible: "Skip"
+      notVisible:
+        id: "sentence-title"
+        childOf:
+          id: "quick-check"
     commands:
       - runFlow:
           when:
             visible: "TAP TO FLIP"
           commands:
-            - tapOn: "Got it"
+            - tapOn:
+                text: "Got it"
+                optional: true
             - waitForAnimationToEnd:
                 timeout: 1500
       - runFlow:
           when:
             visible: "QUICK CHECK|HEAR IT, SPELL IT"
           commands:
-            - tapOn: "Skip"
+            - tapOn:
+                text: "Skip"
+                optional: true
             - waitForAnimationToEnd:
                 timeout: 1500
 - assertVisible:
@@ -92,24 +100,32 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
     timeout: 20000
-# Until a check is on top: only that check has its Skip line (Android also lists the check under a word card, #152)
+# Until the sentence check is on top (`quick-check` is the top check only: Android also lists the item under it, #152).
+# So the Got it and Skip taps are optional: on Android the other item's text is seen too.
 - repeat:
     times: 15
     while:
-      notVisible: "Skip"
+      notVisible:
+        id: "sentence-title"
+        childOf:
+          id: "quick-check"
     commands:
       - runFlow:
           when:
             visible: "TAP TO FLIP"
           commands:
-            - tapOn: "Got it"
+            - tapOn:
+                text: "Got it"
+                optional: true
             - waitForAnimationToEnd:
                 timeout: 1500
       - runFlow:
           when:
             visible: "QUICK CHECK|HEAR IT, SPELL IT"
           commands:
-            - tapOn: "Skip"
+            - tapOn:
+                text: "Skip"
+                optional: true
             - waitForAnimationToEnd:
                 timeout: 1500
 - assertVisible:
