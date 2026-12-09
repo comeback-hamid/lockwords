@@ -13,15 +13,15 @@ tags:
 - tapOn: "Decks"
 # The band: a word counts once it was swiped Got it or Hard (10 in the first round)
 - extendedWaitUntil:
-    visible: "Your next [0-9,]+ words"
+    visible: "YOUR PLAN"
     timeout: 15000
-- assertVisible: "10 OF [0-9,]+ WORDS"
+- assertVisible: "10 of [0-9,]+ words"
 - assertVisible:
     id: "plan-bar"
 - assertVisible:
     id: "plan-sentence"
 # The strip and the rows: the deck in use first, the plan in order
-- assertVisible: "YOUR DECKS · 45"
+- assertVisible: "45 decks"
 - assertVisible: "Edit"
 - assertVisible: "Open deck, For you: Words for my interview"
 - assertVisible: "Open deck, Meeting and greeting people"
@@ -46,7 +46,7 @@ tags:
 - assertVisible: "Say the word"
 - assertVisible: "I use my word 2 every day."
 - assertNotVisible: "TAP TO FLIP"
-- assertNotVisible: "Make a sentence"
+- assertNotVisible: "Make a sentence.*"  # V3: the round Kai button is "Make a sentence with Kai"
 - tapOn: "Close"
 - assertNotVisible:
     id: "card-popup"
@@ -96,13 +96,13 @@ tags:
     notVisible: "Cafés and restaurants, .*"
     timeout: 10000
 - tapOn: "Done"
-- assertVisible: "YOUR DECKS · 44"
+- assertVisible: "44 decks"
 # The order is kept after a restart
 - stopApp
 - launchApp
 - tapOn: "Decks"
 - extendedWaitUntil:
-    visible: "YOUR DECKS · 44"
+    visible: "44 decks"
     timeout: 15000
 - assertVisible:
     text: "Open deck, Meeting and greeting people"
