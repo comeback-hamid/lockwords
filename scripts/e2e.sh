@@ -47,6 +47,8 @@ done
 # Android: the Metro port is part of the debug build (`npx expo run:android --port <port>`), so nothing to rewrite.
 # Android: after a data wipe the debug build gets all its code from Metro again, and that takes 10 to 25 seconds on the
 # emulator while Maestro watches the screen (measured 2026-11-25). So the wait for the first screen is 60 seconds there.
+# On a very busy Mac the first start can take 90 seconds or more (measured 2026-12-08): LOCKWORDS_E2E_FIRST_SCREEN_MS
+# sets a longer wait for that run.
 # Android: `hideKeyboard` is the Back key. With the keyboard already closed, Back leaves the screen (from the Review tab
 # it opens the first tab, from the first tab it leaves the app), and a flow goes wrong for no real reason. So on Android
 # a flow presses it only while the keyboard is open ("Emoji button" is a key of the Android keyboard).
@@ -58,8 +60,14 @@ if [[ "$platform" == android ]]; then
   find "$src/flows" "$src/subflows" -name '*.yaml' -exec perl -pi -e 's/^appId: .*$/appId: $ENV{ANDROID_APP_ID}/' {} +
 fi
 if [[ "$platform" == android ]]; then
+  FIRST_MS=${LOCKWORDS_E2E_FIRST_SCREEN_MS:-60000}
+  export FIRST_MS
+  # Live Kai never stops moving, and Maestro on Android waits for a still screen before each step: without the switch a
+  # step takes minutes (e2e/README.md, "Android").
+  grep -qx 'EXPO_PUBLIC_KAI_STILL=1' apps/mobile/.env.local 2>/dev/null ||
+    echo "warning: apps/mobile/.env.local has no EXPO_PUBLIC_KAI_STILL=1: Kai keeps moving and every step is slow" >&2
   find "$src/flows" "$src/subflows" -name '*.yaml' -exec perl -0pi -e \
-    's/(visible: "(?:I\.m Kai,(?: welcome to Lockwords|\.\*)|Hello, I\.m Kai)"\n\s+timeout: )15000/${1}60000/g;
+    's/(visible: "(?:I\.m Kai,(?: welcome to Lockwords|\.\*)|Hello, I\.m Kai)"\n\s+timeout: )15000/${1}$ENV{FIRST_MS}/g;
      s/^( *)- hideKeyboard[ \t]*$/$1- runFlow:\n$1    when:\n$1      visible: "Emoji button"\n$1    commands:\n$1      - hideKeyboard/mg' {} +
 fi
 if [[ -n "${LOCKWORDS_METRO:-}" && "$platform" == ios ]]; then
