@@ -88,6 +88,16 @@ export const LINES = {
   openerNewWordNo: 'Not today',
   openerPraise: 'You learned **{count}** words so far, like **{first}** and **{second}** 🎉',
   openerPraiseTry: 'Try a sentence',
+  // Build 12 (93, 94, 95): the line over a table of several words, the teaching moments, Kai's line about a card.
+  tabAddWords: 'Here are your **{count}** words. Shall I add them all?',
+  teachWord: 'Did you know you can **add your own words**? Tell me one you’d like to learn ✏️',
+  teachWordSurprise: 'Surprise me',
+  teachLater: 'Maybe later',
+  teachDeck: 'You can make a **deck** on any topic 📚 Which topic?',
+  teachDeckTravel: 'Travel',
+  teachDeckFood: 'Food',
+  teachDeckWork: 'My work',
+  tabAboutWord: 'Let’s look at **{word}**. What do you want to do with it?',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

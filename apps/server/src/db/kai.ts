@@ -4,9 +4,10 @@ import { toChatDecks } from '../kai/abilities/decks.js';
 import { toCard } from '../kai/abilities/plan.js';
 import { STALE_MS } from './plan-changes.js';
 import { nextRandomDeckTitle } from '../decks/random-words.js';
-import { OPENING_GAP_MS, type KaiMessage, type KaiStore } from '../kai/chat.js';
+import { OPENING_GAP_MS, type KaiMessage, type KaiStore, type TalkSource } from '../kai/chat.js';
 import type { createDb } from './client.js';
-import { cards, decks, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles } from './schema.js';
+import { readMemory } from './kai-memory.js';
+import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The chat's order, newest first: by time, then by the order the rows were saved in. Never by time and `position`
@@ -18,21 +19,29 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
   type Row = typeof kaiMessages.$inferSelect;
   // Rows → messages. A word card also says which Random Words deck takes it now (or took it) and what happened to it.
   const toMessages = async (reader: Pick<typeof db, 'select'>, userId: string, rows: Row[]): Promise<KaiMessage[]> => {
-    const next = rows.some((r) => r.word && !r.word.result) ? await nextRandomDeckTitle(reader, userId) : { title: '', label: '' };
+    const next = rows.some((r) => (r.word && !r.word.result) || r.words?.some((w) => !w.result)) ? await nextRandomDeckTitle(reader, userId) : { title: '', label: '' };
     // Round 5 (the Kai tab): the opener a line ends, and the word a line asks a sentence with.
     const openerIds = [...new Set(rows.flatMap((r) => (r.openerId ? [r.openerId] : [])))];
-    const cardIds = [...new Set(rows.flatMap((r) => (r.sentenceCardId ? [r.sentenceCardId] : [])))];
+    // Build 12 (95): the card a line is about (the word chip under it).
+    const cardIds = [...new Set(rows.flatMap((r) => [r.sentenceCardId, r.cardId].filter((id): id is string => id !== null)))];
     const [openers, asked] = await Promise.all([
       openerIds.length ? reader.select({ id: kaiOpeners.id, kind: kaiOpeners.kind }).from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), inArray(kaiOpeners.id, openerIds))) : [],
-      cardIds.length ? reader.select({ id: cards.id, word: cards.word }).from(cards).where(inArray(cards.id, cardIds)) : [],
+      cardIds.length ? reader.select({ id: cards.id, word: cards.word, translation: cards.translation, stage: cards.stage }).from(cards).where(inArray(cards.id, cardIds)) : [],
     ]);
+    type SavedWord = NonNullable<Row['word']>;
+    const shown = ({ result, ...word }: SavedWord) => ({ ...word, addTo: result?.deckTitle ?? next.title, addToLabel: result?.deckLabel ?? result?.deckTitle ?? next.label, added: result ? !result.already : false, already: result?.already ?? false });
     return rows.map((r) => {
       const opener = openers.find((o) => o.id === r.openerId);
       const card = asked.find((c) => c.id === r.sentenceCardId);
-      const base = { ...toMessage(r), ...(opener ? { opener: { id: opener.id, kind: opener.kind } } : {}), ...(card ? { sentence: { cardId: card.id, word: card.word } } : {}) };
-      if (!r.word) return base;
-      const { result, ...word } = r.word;
-      return { ...base, word: { ...word, addTo: result?.deckTitle ?? next.title, addToLabel: result?.deckLabel ?? result?.deckTitle ?? next.label, added: result ? !result.already : false, already: result?.already ?? false } };
+      const about = asked.find((c) => c.id === r.cardId);
+      return {
+        ...toMessage(r),
+        ...(opener ? { opener: { id: opener.id, kind: opener.kind } } : {}),
+        ...(card ? { sentence: { cardId: card.id, word: card.word } } : {}),
+        ...(about ? { card: { cardId: about.id, word: about.word, translation: about.translation, stage: about.stage } } : {}),
+        ...(r.word ? { word: shown(r.word) } : {}),
+        ...(r.words?.length ? { words: r.words.map(shown) } : {}),
+      };
     });
   };
   // Ability "decks": the deck cards under each line. `current` = the user's newest line that has decks.
@@ -81,7 +90,10 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
     opening: r.opening,
     createdAt: r.createdAt,
     ...(r.choices ? { choices: r.choices } : {}),
+    ...(r.source === 'onboarding' || r.source === 'card' || r.source === 'notice' ? { source: r.source } : {}),
   });
+  // What a new row has when nothing special is on it.
+  const PLAIN = { deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null, choices: null as KaiMessage['choices'] | null, planChangeId: null as string | null, planChangedId: null as string | null, sentenceCardId: null as string | null, quizCardId: null as string | null, words: null as Row['words'], source: null as TalkSource | null, cardId: null as string | null };
   return {
     async messages(userId, limit) {
       const rows = await db.select().from(kaiMessages).where(eq(kaiMessages.userId, userId)).orderBy(...newestFirst).limit(limit);
@@ -125,7 +137,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
       const ready = and(eq(decks.userId, userId), eq(decks.status, 'ready'), isNull(decks.removedAt), isNull(cards.removedAt)); // removed cards and decks do not count
       const live = and(ready, eq(cards.known, false));
       const mine = () => db.select({ n: sql<number>`count(*)::int` }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id));
-      const [[p], [total], [reviewed], [due], [fresh], sample] = await Promise.all([
+      const [[p], [total], [reviewed], [due], [fresh], sample, memory] = await Promise.all([
         db.select({ name: profiles.name, on: profiles.kaiTranslationOn }).from(profiles).where(eq(profiles.userId, userId)),
         mine().where(live),
         // "I know it" is practice too, so known cards count here.
@@ -139,6 +151,8 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
           .where(live)
           .orderBy(desc(cards.hard), desc(cards.createdAt), asc(cards.position))
           .limit(10),
+        // Build 12 (95): what Kai remembers. A failed read costs only the memory, never the turn.
+        readMemory(db, userId, now).catch(() => undefined),
       ]);
       // Ability "decks": the newest topics the learner has, and the ideas that were only offered.
       const topics = (status: 'made' | 'offered') =>
@@ -150,7 +164,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
           .limit(status === 'made' ? 30 : 15);
       const [made, offered] = await Promise.all([topics('made'), topics('offered')]);
       const deckFacts = { newWordsLeft: fresh?.n ?? 0, topics: made.map((d) => d.topic), offered: offered.map((d) => d.topic) };
-      return { name: p?.name ?? null, translationOn: p?.on ?? null, decks: deckFacts, words: { total: total?.n ?? 0, reviewedLastDay: reviewed?.n ?? 0, dueNow: (due?.n ?? 0) + (fresh?.n ?? 0), sample } }; // what Review shows today: due cards plus the new ones of a round
+      return { name: p?.name ?? null, translationOn: p?.on ?? null, decks: deckFacts, ...(memory ? { memory } : {}), words: { total: total?.n ?? 0, reviewedLastDay: reviewed?.n ?? 0, dueNow: (due?.n ?? 0) + (fresh?.n ?? 0), sample } }; // what Review shows today: due cards plus the new ones of a round
     },
     async setTranslation(userId, on) {
       const rows = await db.update(profiles).set({ kaiTranslationOn: on }).where(eq(profiles.userId, userId)).returning({ id: profiles.userId });
@@ -223,10 +237,15 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         const saved = new Set((await tx.select({ text: kaiNotes.text }).from(kaiNotes).where(eq(kaiNotes.userId, userId))).map((n) => n.text));
         const notesToAdd = turn.notes.add.filter((n) => !saved.has(n));
         const values = [
-          ...(turn.asked && turn.user !== null ? [{ role: 'kai', text: turn.asked.text, translation: turn.asked.translation as string | null, options: [] as string[], word: null }] : []),
+          ...(turn.asked && turn.user !== null ? [{ role: 'kai', text: turn.asked.text, translation: turn.asked.translation, options: [] as string[], word: null }] : []),
           ...(turn.user === null ? [] : [{ role: 'user', text: turn.user, translation: null as string | null, options: [] as string[], word: null }]),
           ...turn.kai.map((l, i) => ({ role: 'kai', text: l.text, translation: l.translation as string | null, options: i === turn.kai.length - 1 ? turn.options : [], word: i === turn.kai.length - 1 ? (turn.word ?? null) : null })),
-        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, deckIds: [] as string[], readyDeckId: null as string | null, picturesDeckId: null as string | null, choices: null as KaiMessage['choices'] | null, planChangeId: null as string | null, planChangedId: null as string | null, sentenceCardId: null as string | null, quizCardId: null as string | null }));
+        ].map((v, position) => ({ ...v, userId, position, opening: turn.opening, createdAt: now, ...PLAIN }));
+        // Kai's fixed question: the card it is about, and the place it was said in (build 12, 95).
+        if (turn.asked && turn.user !== null) {
+          values[0]!.cardId = turn.asked.cardId ?? null;
+          values[0]!.source = turn.asked.source ?? (turn.asked.cardId ? 'card' : null);
+        }
         // Kai's last line carries the turn's deck cards and the "ready" mark.
         const last = values.at(-1)!;
         last.deckIds = deckIds;
@@ -239,6 +258,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         last.planChangeId = planChangeId;
         last.sentenceCardId = turn.sentenceCardId ?? null;
         last.quizCardId = turn.quizCardId ?? null;
+        if (last.role === 'kai' && turn.words?.length) last.words = turn.words;
         // "I changed your plan": the card goes under Kai's first line of the turn (Figma K5).
         if (turn.planChangedId) values.find((v) => v.role === 'kai')!.planChangedId = turn.planChangedId;
         const rows = await withDecks(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.seq - b.seq));
@@ -248,9 +268,31 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         }
         // One millisecond apart, so "oldest first" is the order they were said in.
         if (notesToAdd.length) await tx.insert(kaiNotes).values(notesToAdd.map((text, i) => ({ userId, text, createdAt: new Date(now.getTime() + i) })));
+        // A teaching moment Kai brought up in a talk (build 12, 94): counted like the opener's, so it is not taught again soon.
+        if (turn.taught) await tx.insert(kaiEvents).values({ userId, name: 'taught', details: { what: turn.taught, by: 'kai' }, createdAt: now });
         // Kai's fixed question (round 5) is saved before the learner's line; the answer has only what came after it.
         const at = turn.user === null ? -1 : turn.asked ? 1 : 0;
         return { userMessage: at < 0 ? null : rows[at]!, messages: rows.slice(at + 1) };
+      });
+    },
+    async addTalk(userId, talk, now) {
+      if (talk.lines.length === 0) return [];
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+        if (talk.once) {
+          const [have] = await tx.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.source, talk.source))).limit(1);
+          if (have) return [];
+        }
+        // Kai's line that opens the talk is said once: not when the newest line is about that card, and with no card
+        // not when it is one of the newest lines already.
+        let opens = false;
+        if (talk.opens) {
+          const newest = await tx.select({ role: kaiMessages.role, text: kaiMessages.text, cardId: kaiMessages.cardId }).from(kaiMessages).where(eq(kaiMessages.userId, userId)).orderBy(...newestFirst).limit(20);
+          opens = talk.cardId ? newest[0]?.cardId !== talk.cardId : !newest.some((m) => m.role === 'kai' && m.text === talk.opens!.text);
+        }
+        const lines = [...(opens ? [{ from: 'kai' as const, ...talk.opens! }] : []), ...talk.lines];
+        const values = lines.map((l, position) => ({ userId, role: l.from, text: l.text, translation: l.from === 'kai' ? (l.translation ?? null) : null, options: [] as string[], word: null, position, opening: false, createdAt: now, ...PLAIN, source: talk.source, cardId: talk.cardId ?? null }));
+        return toMessages(tx, userId, (await tx.insert(kaiMessages).values(values).returning()).sort((a, b) => a.seq - b.seq));
       });
     },
   };
