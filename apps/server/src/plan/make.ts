@@ -90,7 +90,8 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
     if (state !== 'ready') {
       await plan.claim(first, true);
       // The plan judged its first decks above: the first deck is not judged again (it would only make the learner wait).
-      if (!(await prepareWords(deps, userId, first, { levelDone: true }))) {
+      // Its gap sentences are checked after it is saved (gapLater): the learner waits on "Making your plan".
+      if (!(await prepareWords(deps, userId, first, { levelDone: true, gapLater: true }))) {
         await plan.release(first);
         throw new Error('first deck failed');
       }

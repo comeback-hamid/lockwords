@@ -38,7 +38,8 @@ jest.mock('expo-video', () => {
   };
 });
 jest.mock('@/widgets/installed', () => ({ useInstalledWidgets: jest.fn(() => null) }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
+let mockParams: { from?: string } = {};
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }), useLocalSearchParams: () => mockParams }));
 jest.mock('@/auth/boot', () => ({ api: { closeWidgetCard: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -48,6 +49,7 @@ const appState = new Set<(s: string) => void>();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
   for (const k of Object.keys(mockPlayers)) delete mockPlayers[k];
   mockPipSupported.mockReturnValue(true);
   installed(null);
@@ -178,4 +180,17 @@ test('Android: none of the iPhone videos, only the home screen part', async () =
   expect(screen.queryByTestId('guide-video-home')).toBeNull();
   expect(screen.getByRole('button', { name: 'Set up home screen widget' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Set up lock screen widget' })).toBeNull();
+});
+
+// Figma V3 W2a to W2d: the back link names the page it goes back to, in green ("‹ Profile"). From the card on Review it
+// says Review.
+test('the back link says Profile when the page was opened from Profile', async () => {
+  mockParams = { from: 'profile' };
+  await render(<WidgetHowToScreen />);
+  expect(screen.getByRole('button', { name: 'Back' })).toHaveTextContent('Profile');
+});
+
+test('the back link says Review when the page was opened from the card on Review', async () => {
+  await render(<WidgetHowToScreen />);
+  expect(screen.getByRole('button', { name: 'Back' })).toHaveTextContent('Review');
 });

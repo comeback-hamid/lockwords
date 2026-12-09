@@ -46,7 +46,7 @@ export function Radio({ on }: { on: boolean }) {
 // Figma Code badge: 32×24 outline with a 2-letter language code.
 export function CodeBadge({ code, selected }: { code: string; selected: boolean }) {
   return (
-    <View style={[styles.badge, { borderColor: selected ? levelColors[3] : colors.line }]}>
+    <View testID="code-tag" style={[styles.badge, { backgroundColor: selected ? colors.knowTint : colors.chip }]}>
       <Text style={[type.badge, { color: selected ? colors.greenText : colors.text2 }]}>{code.toUpperCase()}</Text>
     </View>
   );
@@ -77,7 +77,8 @@ const styles = StyleSheet.create({
   radio: { width: 20, height: 20, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderWidth: 0, backgroundColor: colors.button },
   radioDot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.white },
-  badge: { width: 32, height: 24, borderWidth: 1, borderRadius: radius.badge, alignItems: 'center', justifyContent: 'center' },
+  // Figma code tag: 36 × 26, a filled tag (paper/sunk, green/pale when picked), no edge.
+  badge: { width: 36, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   mark: { width: 22, height: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   markSquare: { width: 10, height: 10, borderRadius: 2 },
   markEmpty: { backgroundColor: levelColors[0], borderWidth: 1, borderColor: colors.divider },

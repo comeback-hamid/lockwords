@@ -56,5 +56,5 @@ export default function WordsADayScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: space[16] },
-  note: { color: colors.muted },
+  note: { color: colors.muted, textAlign: 'center' }, // Figma O9: centered under the options
 });

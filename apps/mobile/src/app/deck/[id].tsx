@@ -80,7 +80,7 @@ export default function DeckScreen() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
-          <Icon name="back" size={24} color={colors.text} />
+          <Icon name="back" size={24} color={colors.greenText} />
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[24] }]}>
@@ -91,11 +91,16 @@ export default function DeckScreen() {
         ) : (
           <>
             <View style={styles.head}>
-              {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
-              <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
-                {shownTitle(deck)}
-              </LangText>
-              <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
+              {/* Figma V3 D3: the title and its meta line on the left, the deck's picture (72 pt) on the right. */}
+              <View testID="deck-head" style={styles.headRow}>
+                <View style={styles.headTexts}>
+                  <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
+                    {shownTitle(deck)}
+                  </LangText>
+                  <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
+                </View>
+                {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
+              </View>
               {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
               {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
@@ -142,7 +147,7 @@ export default function DeckScreen() {
   );
 }
 
-const TOP_PICTURE = 100; // Figma D3 (round 5): the same frame as the Decks list, bigger
+const TOP_PICTURE = 72; // Figma V3 D3: the same frame as the Decks list, on the right of the title
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
@@ -151,8 +156,10 @@ const styles = StyleSheet.create({
   danger: { color: colors.hard },
   content: { paddingHorizontal: layout.sideMargin, paddingTop: space[16], gap: space[24] },
   head: { gap: space[8] },
+  headRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space[12] },
+  headTexts: { flex: 1, gap: space[4] },
   // The lines of the page stay on the title's edge when the app is in Persian or Arabic (the page is not mirrored).
-  meta: { paddingTop: space[16], textAlign: 'left' },
+  meta: { paddingTop: space[8], textAlign: 'left' },
   hint: { textAlign: 'left' },
   list: { gap: space[12] },
   ink: { color: colors.text },

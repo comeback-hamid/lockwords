@@ -8,13 +8,17 @@ import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { sayWord } from '@/review/speak';
-import { isSpelled, spellSlots, spellTiles } from '@/review/spell';
+import { evenRows, isSpelled, spellRows, spellSlots, spellTiles } from '@/review/spell';
 import type { SentenceFeedback } from '@/review/types';
-import { colors, radius, space, type } from '@/theme/theme';
+import { colors, layout, radius, space, type } from '@/theme/theme';
 
 const SLOT_W = 38;
 const SLOT_H = 44;
+const SLOT_LEAST = 30; // a long word gets smaller slots before it takes a second line
 const TILE = 48;
+// The room for the boxes before the card is measured: the card's width less its sides.
+const FIRST_WIDTH = layout.frameWidth - 2 * layout.sideMargin - 2 * space[16];
+const SLOT_SIZES = { box: SLOT_W, least: SLOT_LEAST, gap: space[8], wordGap: space[12] };
 const PLAY = 60;
 
 // V3 batch 3 (Figma PR6): Spell it. The word is heard (it plays when the card comes to the top, and on each tap of the
@@ -35,6 +39,11 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
   const right = done && isSpelled(word, letters);
   const used = new Set(placed.filter((p): p is number => p !== null));
   const nextSlot = slots.findIndex((l, i) => l !== ' ' && placed[i] === null);
+  // The boxes are laid out in rows here, never left to wrap: no box alone on a line (walkthrough 2026-12-08).
+  const [width, setWidth] = useState(FIRST_WIDTH);
+  const slotRows = useMemo(() => spellRows(slots, width, SLOT_SIZES), [slots, width]);
+  const tileRows = useMemo(() => evenRows(tiles.length, Math.max(1, Math.floor((width + space[8]) / (TILE + space[8])))), [tiles.length, width]);
+  const slotWidth = slotRows.box;
 
   const put = (tile: number) => {
     if (done || nextSlot < 0) return;
@@ -56,44 +65,55 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
         <Icon name="speaker" color={colors.white} />
       </Pressable>
       <Text style={[type.caption, styles.text2]}>{t('review.check.hearAgain')}</Text>
-      <View testID="spell-slots" style={styles.row} accessibilityLabel={done ? undefined : t('review.check.spellSlots', { count: slots.filter((l) => l !== ' ').length })}>
-        {slots.map((l, i) =>
-          l === ' ' ? (
-            <View key={i} style={styles.gap} />
-          ) : (
-            <Pressable
-              key={i}
-              testID={`spell-slot-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={letters[i] || t('review.check.emptySlot')}
-              disabled={done || placed[i] === null}
-              onPress={() => takeBack(i)}
-              style={[styles.slot, placed[i] !== null && styles.slotFilled, i === nextSlot && !done && styles.slotActive, done && (right ? styles.slotRight : styles.slotWrong)]}
-            >
-              <Text style={[type.title, styles.ink, done && (right ? styles.green : styles.red)]}>{letters[i]}</Text>
-            </Pressable>
-          ),
-        )}
+      <View testID="spell-slots" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.rows} accessibilityLabel={done ? undefined : t('review.check.spellSlots', { count: slots.filter((l) => l !== ' ').length })}>
+        {slotRows.rows.map((row) => (
+          <View key={row[0]} style={styles.row}>
+            {row.map((i) =>
+              slots[i] === ' ' ? (
+                <View key={i} style={styles.gap} />
+              ) : (
+                <Pressable
+                  key={i}
+                  testID={`spell-slot-${i}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={letters[i] || t('review.check.emptySlot')}
+                  disabled={done || placed[i] === null}
+                  onPress={() => takeBack(i)}
+                  style={[styles.slot, { width: slotWidth }, placed[i] !== null && styles.slotFilled, i === nextSlot && !done && styles.slotActive, done && (right ? styles.slotRight : styles.slotWrong)]}
+                >
+                  <Text style={[type.title, styles.ink, done && (right ? styles.green : styles.red)]}>{letters[i]}</Text>
+                </Pressable>
+              ),
+            )}
+          </View>
+        ))}
       </View>
       {done && !right ? (
         <Text testID="spell-answer" style={[type.calloutMedium, styles.green, directionStyle(word)]}>
           {t('review.check.spellAnswer', { word })}
         </Text>
       ) : null}
-      <View style={[styles.row, styles.tiles]}>
-        {tiles.map((l, i) => (
-          <Pressable
-            key={i}
-            testID={`spell-tile-${i}`}
-            accessibilityRole="button"
-            accessibilityLabel={l}
-            accessibilityState={{ disabled: used.has(i) || done }}
-            disabled={used.has(i) || done}
-            onPress={() => put(i)}
-            style={({ pressed }) => [styles.tile, pressed && styles.tilePressed, (used.has(i) || done) && styles.tileUsed]}
-          >
-            <Text style={[type.title, styles.ink]}>{used.has(i) ? '' : l}</Text>
-          </Pressable>
+      <View style={[styles.rows, styles.tiles]}>
+        {tileRows.map((row) => (
+          <View key={row[0]} style={styles.row}>
+            {row.map((i) => {
+              const l = tiles[i]!;
+              return (
+                <Pressable
+                  key={i}
+                  testID={`spell-tile-${i}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={l}
+                  accessibilityState={{ disabled: used.has(i) || done }}
+                  disabled={used.has(i) || done}
+                  onPress={() => put(i)}
+                  style={({ pressed }) => [styles.tile, pressed && styles.tilePressed, (used.has(i) || done) && styles.tileUsed]}
+                >
+                  <Text style={[type.title, styles.ink]}>{used.has(i) ? '' : l}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         ))}
       </View>
     </View>
@@ -182,7 +202,8 @@ const styles = StyleSheet.create({
   spell: { flex: 1, alignItems: 'center', paddingHorizontal: space[16], paddingTop: space[16], paddingBottom: space[24], gap: space[12] },
   play: { width: PLAY, height: PLAY, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.button },
   playPressed: { backgroundColor: colors.buttonPressed },
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
+  rows: { alignSelf: 'stretch', alignItems: 'center', gap: space[8] },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: space[8] },
   gap: { width: space[12] },
   slot: { width: SLOT_W, height: SLOT_H, borderRadius: radius.badge + 2, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   slotFilled: { backgroundColor: colors.greenBg, borderColor: colors.greenBg },

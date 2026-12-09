@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,6 +25,20 @@ export default function WidgetHowToScreen() {
   return Platform.OS === 'ios' ? <IosGuide /> : <AndroidHowTo />;
 }
 
+// Figma V3 W2a to W2d: "‹ Profile" in green. The page opens from Profile (`from=profile`) or from the card on Review.
+function BackLink({ onPress }: { onPress(): void }) {
+  const t = useT();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  return (
+    <View style={styles.topBar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onPress} hitSlop={space[8]} style={styles.back}>
+        <Icon name="back" size={24} color={colors.greenText} />
+        <Text style={[type.bodyStrong, styles.green]}>{t(from === 'profile' ? 'tabs.profile' : 'tabs.review')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const PARTS: { kind: WidgetKind; titleKey: TextKey; doneKey: TextKey }[] = [
   { kind: 'lock', titleKey: 'profile.widget.lockPart', doneKey: 'profile.widget.lockDone' },
   { kind: 'home', titleKey: 'profile.widget.homePart', doneKey: 'profile.widget.homeDone' },
@@ -38,11 +52,7 @@ function IosGuide() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.topBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
-          <Icon name="back" size={24} color={colors.text} />
-        </Pressable>
-      </View>
+      <BackLink onPress={back} />
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, space[24]) }]}>
         <View style={styles.head}>
           <View style={styles.title}>
@@ -85,11 +95,7 @@ function AndroidHowTo() {
   };
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.topBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} style={styles.back}>
-          <Icon name="back" size={24} color={colors.text} />
-        </Pressable>
-      </View>
+      <BackLink onPress={back} />
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, space[24]) }]}>
         <View style={styles.head}>
           <View style={styles.title}>
@@ -114,7 +120,8 @@ function AndroidHowTo() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
-  back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
+  back: { minHeight: layout.minTapTarget, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space[8] },
+  green: { color: colors.greenText },
   scroll: { flex: 1 },
   content: { paddingHorizontal: layout.sideMargin, paddingTop: space[16], paddingBottom: space[24], gap: space[16] },
   muted: { color: colors.muted },

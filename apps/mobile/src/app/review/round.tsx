@@ -33,6 +33,7 @@ import { RoundCard } from '@/review/round-card';
 import { showRoundEnd } from '@/review/round-end';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
+import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
@@ -98,6 +99,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [party, setParty] = useState<{ big: boolean; n: number } | null>(null);
   // A right quick-check answer: confetti over the whole screen (round 5, part C). The number starts a new burst.
   const [burst, setBurst] = useState(0);
+  // A swipe up (Too easy): a short note says it worked (walkthrough 2026-12-08). The number starts a new note.
+  const [easyNote, setEasyNote] = useState(0);
+  const easyNoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     prepareSounds(); // so the first sound of the round has no delay
@@ -181,6 +185,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     return onRoundChange(celebrate);
   }, [inTab]);
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
+  useEffect(() => () => void (easyNoteTimer.current && clearTimeout(easyNoteTimer.current)), []);
 
   // After the Day 1 card, the commitment (Figma O14b) comes over the tab, once (docs/product.md 7.0).
   const dayOneGoOn = useCallback(() => {
@@ -232,6 +237,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       }
       tap('light'); // a swipe: a light tap
       if (wordSoundOn()) sayWord(current.card.word, current.card.voiceUrl); // V3: the speaker is on
+      if (direction === 'too_easy') {
+        setEasyNote((n) => n + 1);
+        if (easyNoteTimer.current) clearTimeout(easyNoteTimer.current);
+        easyNoteTimer.current = setTimeout(() => live.current && setEasyNote(0), TOO_EASY_NOTE_MS);
+      }
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
       record({ key: itemId(current), cardId: current.card.id, kind: current.card.stage === 0 ? 'new' : 'review' });
       swiped();
@@ -354,6 +364,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       const before = await api.undoSwipe();
       if (!live.current) return;
       undone(before);
+      setEasyNote(0); // the Too easy swipe was taken back
       setPicked(null); // a check that comes back has no answer
       setSentence(null);
       startOver();
@@ -491,6 +502,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
             <ActivityIndicator color={colors.muted} />
           </View>
         ) : null}
+        {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
         {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
         {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
       </View>
