@@ -332,6 +332,7 @@
   "review.done.kai": "Kai'nin sana söyleyecekleri var",
   "review.round.saving": "Kaydediliyor…",
   "review.round.undo": "Geri al",
+  "review.round.tooEasyNote": "Çok kolay: daha zor bir kelime gelir.",
   "review.round.next": "Sonraki",
   "review.round.saveFailed": "Kaydedilemedi. Yeniden dene.",
   "review.round.progress": "Tur ilerlemesi",

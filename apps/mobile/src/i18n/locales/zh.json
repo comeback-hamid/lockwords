@@ -324,6 +324,7 @@
   "review.done.kai": "Kai 有话对你说",
   "review.round.saving": "正在保存…",
   "review.round.undo": "撤销",
+  "review.round.tooEasyNote": "太简单：下一个单词会更难。",
   "review.round.next": "下一个",
   "review.round.saveFailed": "没能保存，再试一次。",
   "review.round.progress": "本轮进度",

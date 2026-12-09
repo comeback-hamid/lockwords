@@ -332,6 +332,7 @@
   "review.done.kai": "Kai tiene algo que decirte",
   "review.round.saving": "Guardando…",
   "review.round.undo": "Deshacer",
+  "review.round.tooEasyNote": "Demasiado fácil: viene una palabra más difícil.",
   "review.round.next": "Siguiente",
   "review.round.saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
   "review.round.progress": "Progreso de la ronda",
