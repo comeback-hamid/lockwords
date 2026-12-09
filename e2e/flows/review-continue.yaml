@@ -33,7 +33,11 @@ tags:
     visible: "QUICK CHECK|PRACTICE"
     timeout: 10000
 - runFlow: ../subflows/check-wrong.yaml
-- tapOn: "Go on"
+# The check goes on by itself after 1.5 s (build 12, item 103)
+- extendedWaitUntil:
+    notVisible:
+      id: "check-wrong-.*"
+    timeout: 10000
 # The rest of the round: practice skipped, Got it on each new word, up to the round card
 - runFlow:
     file: ../subflows/play-round.yaml

@@ -49,8 +49,8 @@ appId: com.dailydoses.lockwords
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
-- assertVisible: "Go on"  # the hint "TAP TO GO ON" is inside the button, read by its name
-- tapOn: "Go on"
+# Build 12 (item 103): an answered check goes on by itself (1 s right, 1.5 s wrong). Its "Go on" shows only for that
+# second, so the flow neither checks nor taps it (a late tap would flip the next card).
 - extendedWaitUntil:
     visible: "my word 4"
     timeout: 10000
@@ -71,7 +71,7 @@ appId: com.dailydoses.lockwords
 - tapOn: "not my word 6"
 - assertVisible:
     id: "check-wrong-.*"
-- tapOn: "Go on"
+# It goes on by itself (build 12, item 103)
 - extendedWaitUntil:
     visible: "my word 8"
     timeout: 10000
