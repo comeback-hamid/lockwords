@@ -18,12 +18,17 @@ tags:
 - assertVisible: "Day 1 done!.*"  # V3 batch 2: the first round ends with the Day 1 card
 - assertNotVisible: "Continue"
 - assertNotVisible: "Learn 5 more words"
-# Round 2: practice for the words of the first round, Hard words first (my word 9): skip that one, then answer the
-# next practice check wrong (a word that was Got it).
+# Round 2: the words of the first round come back (round 5, docs/v2/round-5.md D). The Hard word (my word 9) first, as
+# its word card: Got it. Then practice checks for the Got it words: skip one, then answer the next one wrong.
 - runFlow: ../subflows/next-round.yaml
 - extendedWaitUntil:
-    visible: "Skip"
+    visible: "my word 9"
     timeout: 20000
+- assertVisible: "TAP TO FLIP"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
