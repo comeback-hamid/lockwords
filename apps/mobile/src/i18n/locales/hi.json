@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "लगाने का तरीका",
   "profile.settings.translations": "चैट में अनुवाद",
   "profile.settings.feel": "आवाज़ और वाइब्रेशन",
+  "profile.settings.reminder": "रोज़ के शब्द का रिमाइंडर",
   "profile.settings.on": "चालू",
   "profile.settings.off": "बंद",
   "profile.account.title": "अकाउंट",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "चलो **{word}** को देखते हैं। इसके साथ क्या करना है?",
   "kai.tab.wordSentence": "“{word}” से वाक्य बनाओ",
   "kai.tab.wordExamples": "“{word}” के और उदाहरण",
-  "kai.tab.wordQuestion": "“{word}” के बारे में मेरा एक सवाल है"
+  "kai.tab.wordQuestion": "“{word}” के बारे में मेरा एक सवाल है",
+  "notifications.remember.title": "क्या तुम्हें यह शब्द याद है?",
+  "notifications.channel": "रोज़ का शब्द",
+  "notifications.ask.line": "क्या मैं तुम्हें रोज़ एक शब्द भेजूँ, ताकि तुम उसे भूलो नहीं?",
+  "notifications.ask.yes": "हाँ, याद दिलाओ",
+  "notifications.ask.no": "अभी नहीं",
+  "notifications.refused.title": "सूचनाएँ बंद हैं",
+  "notifications.refused.message": "अपने फ़ोन की सेटिंग्ज़ में Lockwords के लिए सूचनाएँ चालू करो। फिर इसे दोबारा चालू करो।"
 }

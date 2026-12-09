@@ -75,6 +75,7 @@
   "profile.settings.widgetValue": "Як налаштувати",
   "profile.settings.translations": "Переклад у чаті",
   "profile.settings.feel": "Звуки й вібрація",
+  "profile.settings.reminder": "Щоденне нагадування про слово",
   "profile.settings.on": "Увімк.",
   "profile.settings.off": "Вимк.",
   "profile.account.title": "АКАУНТ",
@@ -467,5 +468,12 @@
   "kai.tab.aboutWord": "Подивімося на слово **{word}**. Що хочеш із ним зробити?",
   "kai.tab.wordSentence": "Склади речення зі словом «{word}»",
   "kai.tab.wordExamples": "Ще приклади зі словом «{word}»",
-  "kai.tab.wordQuestion": "У мене є питання про слово «{word}»"
+  "kai.tab.wordQuestion": "У мене є питання про слово «{word}»",
+  "notifications.remember.title": "Пам’ятаєш це слово?",
+  "notifications.channel": "Слово дня",
+  "notifications.ask.line": "Можна надсилати тобі одне слово на день, щоб воно не забувалося?",
+  "notifications.ask.yes": "Так, нагадуй",
+  "notifications.ask.no": "Не зараз",
+  "notifications.refused.title": "Сповіщення вимкнено",
+  "notifications.refused.message": "Увімкни сповіщення для Lockwords у «Параметрах» телефона. Потім увімкни це нагадування знову."
 }

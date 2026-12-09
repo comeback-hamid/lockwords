@@ -29,6 +29,7 @@ import { colors, green, layout, levelColors, lift, ochre, radius, sheetShadow, s
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
+import { ReminderAsk } from "@/notifications/reminder-ask";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224;
@@ -316,6 +317,8 @@ export default function ReviewScreen() {
     return (
       <View style={styles.fill}>
         <RoundScreen inTab onDone={onDone} onGoOn={goOn} />
+        {/* Build 18 (item 121): after a round, Kai may ask once if he can send one word a day. */}
+        <ReminderAsk />
         {retryNext ? <View style={styles.retry}>{retryNext}</View> : null}
       </View>
     );

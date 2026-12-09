@@ -16,6 +16,7 @@ export type Deck = components['schemas']['Deck'];
 export type ProfileChat = components['schemas']['ProfileChat'];
 export type ReviewCard = components['schemas']['ReviewCard'];
 export type WidgetPlan = components['schemas']['WidgetPlan'];
+export type NotificationWords = components['schemas']['NotificationWords'];
 export type SwipeResult = components['schemas']['SwipeResult'];
 export type ReviewSummary = components['schemas']['ReviewSummary'];
 export type Plan = components['schemas']['Plan'];
@@ -290,6 +291,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // The hard words for the widget, one per 30-minute slot. The server decides the words, the order and the looks.
     async fetchWidgetPlan(): Promise<WidgetPlan> {
       return unwrap(await client.GET('/v1/widget/plan'));
+    },
+    // The word of the daily reminder for today and the next 6 days (src/notifications/). The server picks the words.
+    async fetchNotificationWords(): Promise<NotificationWords> {
+      return unwrap(await client.GET('/v1/notifications/words'));
     },
     // Brings back a word marked "I know it".
     async restoreCard(id: string): Promise<void> {

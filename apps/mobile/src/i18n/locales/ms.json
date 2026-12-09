@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "Cara menyediakannya",
   "profile.settings.translations": "Terjemahan dalam sembang",
   "profile.settings.feel": "Bunyi dan getaran",
+  "profile.settings.reminder": "Peringatan perkataan harian",
   "profile.settings.on": "Aktif",
   "profile.settings.off": "Tidak aktif",
   "profile.account.title": "AKAUN",
@@ -425,5 +426,12 @@
   "kai.tab.aboutWord": "Mari lihat **{word}**. Apa yang anda mahu buat dengannya?",
   "kai.tab.wordSentence": "Bina ayat dengan “{word}”",
   "kai.tab.wordExamples": "Lagi contoh “{word}”",
-  "kai.tab.wordQuestion": "Saya ada soalan tentang “{word}”"
+  "kai.tab.wordQuestion": "Saya ada soalan tentang “{word}”",
+  "notifications.remember.title": "Anda ingat perkataan ini?",
+  "notifications.channel": "Perkataan harian",
+  "notifications.ask.line": "Boleh saya hantar satu perkataan sehari, supaya anda tidak lupa?",
+  "notifications.ask.yes": "Ya, ingatkan saya",
+  "notifications.ask.no": "Bukan sekarang",
+  "notifications.refused.title": "Pemberitahuan dimatikan",
+  "notifications.refused.message": "Hidupkan pemberitahuan untuk Lockwords dalam Tetapan telefon anda. Kemudian hidupkan ini semula."
 }

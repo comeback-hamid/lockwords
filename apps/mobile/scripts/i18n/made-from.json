@@ -70,6 +70,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -440,7 +441,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "tr": {
     "common.back": "yjmdam",
@@ -513,6 +521,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -883,7 +892,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "pt": {
     "common.back": "yjmdam",
@@ -956,6 +972,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -1326,7 +1343,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "fa": {
     "common.back": "yjmdam",
@@ -1399,6 +1423,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -1769,7 +1794,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ar": {
     "common.back": "yjmdam",
@@ -1854,6 +1886,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -2268,7 +2301,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "fr": {
     "common.back": "yjmdam",
@@ -2341,6 +2381,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -2711,7 +2752,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "de": {
     "common.back": "yjmdam",
@@ -2784,6 +2832,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -3154,7 +3203,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "it": {
     "common.back": "yjmdam",
@@ -3227,6 +3283,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -3597,7 +3654,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ru": {
     "common.back": "yjmdam",
@@ -3676,6 +3740,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -4068,7 +4133,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "pl": {
     "common.back": "yjmdam",
@@ -4147,6 +4219,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -4539,7 +4612,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "uk": {
     "common.back": "yjmdam",
@@ -4618,6 +4698,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -5010,7 +5091,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "hi": {
     "common.back": "yjmdam",
@@ -5083,6 +5171,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -5453,7 +5542,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ur": {
     "common.back": "yjmdam",
@@ -5526,6 +5622,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -5896,7 +5993,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "id": {
     "common.back": "yjmdam",
@@ -5966,6 +6070,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -6325,7 +6430,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "vi": {
     "common.back": "yjmdam",
@@ -6395,6 +6507,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -6754,7 +6867,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "bn": {
     "common.back": "yjmdam",
@@ -6827,6 +6947,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -7197,7 +7318,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "zh": {
     "common.back": "yjmdam",
@@ -7267,6 +7395,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -7626,7 +7755,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ja": {
     "common.back": "yjmdam",
@@ -7696,6 +7832,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -8055,7 +8192,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "th": {
     "common.back": "yjmdam",
@@ -8125,6 +8269,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -8484,7 +8629,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ko": {
     "common.back": "yjmdam",
@@ -8554,6 +8706,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -8913,7 +9066,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "zh-Hant": {
     "common.back": "yjmdam",
@@ -8983,6 +9143,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -9342,7 +9503,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "ms": {
     "common.back": "yjmdam",
@@ -9771,7 +9939,15 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "profile.settings.reminder": "1uxmtrw",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "nl": {
     "common.back": "yjmdam",
@@ -9844,6 +10020,7 @@
     "profile.settings.widgetValue": "16rtnpw",
     "profile.settings.translations": "1q2h5gk",
     "profile.settings.feel": "u0nmb0",
+    "profile.settings.reminder": "1uxmtrw",
     "profile.settings.on": "3hnb8",
     "profile.settings.off": "376dgq",
     "profile.account.title": "tr1kro",
@@ -10214,7 +10391,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   },
   "he": {
     "common.back": "yjmdam",
@@ -10671,6 +10855,14 @@
     "kai.tab.aboutWord": "18o1ie",
     "kai.tab.wordSentence": "g0s6a4",
     "kai.tab.wordExamples": "6k19xn",
-    "kai.tab.wordQuestion": "88m0e5"
+    "kai.tab.wordQuestion": "88m0e5",
+    "profile.settings.reminder": "1uxmtrw",
+    "notifications.remember.title": "tngqhp",
+    "notifications.channel": "1ouz0gi",
+    "notifications.ask.line": "vdv90c",
+    "notifications.ask.yes": "5iskyf",
+    "notifications.ask.no": "1f5nb52",
+    "notifications.refused.title": "141shu",
+    "notifications.refused.message": "1fybakt"
   }
 }

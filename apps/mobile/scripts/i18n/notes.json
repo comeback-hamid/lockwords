@@ -113,6 +113,13 @@
     "kai.composer.placeholder": "Gray hint in the text box of the chat with Kai. Kai is a name: keep it.",
     "onboarding.intro.time": "Tiny label under one plant in a row of six growth stages: how long after the last review the word comes back. Very short; it may take two lines.",
     "onboarding.intro.swipeLine": "Two lines, each 'Swipe <side>: <what it does>'. Keep the colon and the line break; the part after the colon is drawn bold. No period at the end.",
-    "onboarding.intro.plantsLine": "One short sentence that names spaced repetition (use the usual name for it in this language). At most about 70 letters."
+    "onboarding.intro.plantsLine": "One short sentence that names spaced repetition (use the usual name for it in this language). At most about 70 letters.",
+    "notifications.remember.title": "Title of a phone notification, shown once a day on the lock screen. Under it stands one vocabulary word the learner is learning. A friendly question to one person. Short.",
+    "notifications.channel": "Name of the notification kind in the phone's Settings (Android notification channel): the daily word reminder. Two or three words.",
+    "notifications.ask": "A small card in the app after a review round. Kai, the app's friendly character, asks if he may send one notification a day with a word. Kai speaks warmly, to one person.",
+    "notifications.ask.yes": "Button: yes, send me the daily reminder. Short.",
+    "notifications.ask.no": "Button: not now. Short.",
+    "notifications.refused": "System pop-up shown when the learner turns the daily reminder on but notifications are blocked for the app in the phone's Settings. Lockwords is the app's name: keep it. Use the name the phone uses for its Settings app in this language.",
+    "profile.settings.reminder": "A settings row on the Profile page with an on/off switch: one notification a day with a word. Short label."
   }
 }

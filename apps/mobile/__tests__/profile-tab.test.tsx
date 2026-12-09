@@ -90,14 +90,15 @@ describe('Profile (Figma P1)', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/kai');
   });
 
-  test('the settings rows, with their values; no daily reminder and no voice row', async () => {
+  // Build 18 (Hamid, 2026-12-09, feedback item 121): the daily word reminder is a row now, off until the learner turns it on.
+  test('the settings rows, with their values; the daily word reminder is off at first; no voice row', async () => {
     await shown();
     expect(row(/^Languages, English · Spanish$/)).toBeOnTheScreen();
     expect(row(/^Words a day, 10$/)).toBeOnTheScreen();
     expect(row(/^App language, English$/)).toBeOnTheScreen();
     expect(row(/^Lock screen widget, How to set it up$/)).toBeOnTheScreen();
     expect(row(/^Translations in chat, On$/)).toBeOnTheScreen();
-    expect(screen.queryByText(/reminder/i)).toBeNull();
+    await waitFor(() => expect(row(/^Daily word reminder, Off$/)).toBeOnTheScreen());
     expect(screen.queryByText(/^Voice/)).toBeNull();
     expect(screen.queryByText(/subscription/i)).toBeNull();
   });

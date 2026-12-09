@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "روش راه‌اندازی",
   "profile.settings.translations": "ترجمه در گفتگو",
   "profile.settings.feel": "صدا و لرزش",
+  "profile.settings.reminder": "یادآور روزانهٔ کلمه",
   "profile.settings.on": "روشن",
   "profile.settings.off": "خاموش",
   "profile.account.title": "حساب",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "بیا **{word}** را با هم ببینیم. می‌خواهی با آن چه کار کنی؟",
   "kai.tab.wordSentence": "با «{word}» جمله بساز",
   "kai.tab.wordExamples": "مثال‌های بیشتر برای «{word}»",
-  "kai.tab.wordQuestion": "دربارهٔ «{word}» سؤال دارم"
+  "kai.tab.wordQuestion": "دربارهٔ «{word}» سؤال دارم",
+  "notifications.remember.title": "این کلمه یادت هست؟",
+  "notifications.channel": "کلمهٔ روزانه",
+  "notifications.ask.line": "می‌توانم هر روز یک کلمه برایت بفرستم تا یادت نرود؟",
+  "notifications.ask.yes": "بله، یادآوری کن",
+  "notifications.ask.no": "الان نه",
+  "notifications.refused.title": "اعلان‌ها خاموش است",
+  "notifications.refused.message": "در «تنظیمات» گوشی‌ات، اعلان‌ها را برای Lockwords روشن کن. بعد این را دوباره روشن کن."
 }

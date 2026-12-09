@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "لگانے کا طریقہ",
   "profile.settings.translations": "چیٹ میں ترجمہ",
   "profile.settings.feel": "آوازیں اور وائبریشن",
+  "profile.settings.reminder": "روزانہ لفظ کی یاد دہانی",
   "profile.settings.on": "آن",
   "profile.settings.off": "آف",
   "profile.account.title": "اکاؤنٹ",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "آئیں **{word}** کو دیکھتے ہیں۔ اس کے ساتھ کیا کرنا ہے؟",
   "kai.tab.wordSentence": "”{word}“ سے جملہ بنائیں",
   "kai.tab.wordExamples": "”{word}“ کی مزید مثالیں",
-  "kai.tab.wordQuestion": "”{word}“ کے بارے میں میرا ایک سوال ہے"
+  "kai.tab.wordQuestion": "”{word}“ کے بارے میں میرا ایک سوال ہے",
+  "notifications.remember.title": "کیا آپ کو یہ لفظ یاد ہے؟",
+  "notifications.channel": "روز کا لفظ",
+  "notifications.ask.line": "کیا میں آپ کو روز ایک لفظ بھیجوں، تاکہ آپ اسے بھول نہ جائیں؟",
+  "notifications.ask.yes": "ہاں، یاد دلائیں",
+  "notifications.ask.no": "ابھی نہیں",
+  "notifications.refused.title": "اطلاعات بند ہیں",
+  "notifications.refused.message": "اپنے فون کی ترتیبات میں Lockwords کے لیے اطلاعات آن کریں۔ پھر اسے دوبارہ آن کریں۔"
 }

@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "Comment l’installer",
   "profile.settings.translations": "Traductions dans la discussion",
   "profile.settings.feel": "Sons et vibrations",
+  "profile.settings.reminder": "Rappel du mot du jour",
   "profile.settings.on": "Oui",
   "profile.settings.off": "Non",
   "profile.account.title": "COMPTE",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "Regardons **{word}**. Qu’est-ce que tu veux en faire ?",
   "kai.tab.wordSentence": "Faire une phrase avec « {word} »",
   "kai.tab.wordExamples": "Plus d’exemples avec « {word} »",
-  "kai.tab.wordQuestion": "J’ai une question sur « {word} »"
+  "kai.tab.wordQuestion": "J’ai une question sur « {word} »",
+  "notifications.remember.title": "Tu te souviens de ce mot ?",
+  "notifications.channel": "Mot du jour",
+  "notifications.ask.line": "Je peux t’envoyer un mot par jour, pour que tu ne l’oublies pas ?",
+  "notifications.ask.yes": "Oui, rappelle-le-moi",
+  "notifications.ask.no": "Pas maintenant",
+  "notifications.refused.title": "Les notifications sont désactivées",
+  "notifications.refused.message": "Active les notifications pour Lockwords dans les Réglages de ton téléphone. Ensuite, réactive ce rappel."
 }

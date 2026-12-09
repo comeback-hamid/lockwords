@@ -75,6 +75,7 @@
   "profile.settings.widgetValue": "Как настроить",
   "profile.settings.translations": "Перевод в чате",
   "profile.settings.feel": "Звуки и вибрация",
+  "profile.settings.reminder": "Напоминание о слове дня",
   "profile.settings.on": "Вкл.",
   "profile.settings.off": "Выкл.",
   "profile.account.title": "АККАУНТ",
@@ -467,5 +468,12 @@
   "kai.tab.aboutWord": "Давай посмотрим на слово **{word}**. Что ты хочешь с ним сделать?",
   "kai.tab.wordSentence": "Составить предложение со словом «{word}»",
   "kai.tab.wordExamples": "Ещё примеры со словом «{word}»",
-  "kai.tab.wordQuestion": "У меня вопрос о слове «{word}»"
+  "kai.tab.wordQuestion": "У меня вопрос о слове «{word}»",
+  "notifications.remember.title": "Помнишь это слово?",
+  "notifications.channel": "Слово дня",
+  "notifications.ask.line": "Можно я буду присылать тебе по одному слову в день, чтобы оно не забылось?",
+  "notifications.ask.yes": "Да, напоминай",
+  "notifications.ask.no": "Не сейчас",
+  "notifications.refused.title": "Уведомления выключены",
+  "notifications.refused.message": "Включи уведомления для Lockwords в Настройках телефона. Потом включи напоминание снова."
 }

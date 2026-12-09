@@ -81,6 +81,7 @@
   "profile.settings.widgetValue": "طريقة الإعداد",
   "profile.settings.translations": "الترجمة في المحادثة",
   "profile.settings.feel": "الأصوات والاهتزاز",
+  "profile.settings.reminder": "تذكير يومي بكلمة",
   "profile.settings.on": "تشغيل",
   "profile.settings.off": "إيقاف",
   "profile.account.title": "الحساب",
@@ -495,5 +496,12 @@
   "kai.tab.aboutWord": "لنلقِ نظرة على **{word}**. ماذا تريد أن تفعل بها؟",
   "kai.tab.wordSentence": "كوّن جملة بكلمة «{word}»",
   "kai.tab.wordExamples": "أمثلة أخرى على «{word}»",
-  "kai.tab.wordQuestion": "عندي سؤال عن «{word}»"
+  "kai.tab.wordQuestion": "عندي سؤال عن «{word}»",
+  "notifications.remember.title": "هل تتذكر هذه الكلمة؟",
+  "notifications.channel": "الكلمة اليومية",
+  "notifications.ask.line": "هل أرسل لك كلمة واحدة كل يوم حتى لا تنساها؟",
+  "notifications.ask.yes": "نعم، ذكّرني",
+  "notifications.ask.no": "ليس الآن",
+  "notifications.refused.title": "الإشعارات متوقفة",
+  "notifications.refused.message": "شغّل إشعارات Lockwords من «الإعدادات» في هاتفك. ثم شغّل هذا الخيار من جديد."
 }

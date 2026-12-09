@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "How to set it up",
   "profile.settings.translations": "Translations in chat",
   "profile.settings.feel": "Sounds and vibration",
+  "profile.settings.reminder": "Daily word reminder",
   "profile.settings.on": "On",
   "profile.settings.off": "Off",
   "profile.account.title": "ACCOUNT",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "Let's look at **{word}**. What do you want to do with it?",
   "kai.tab.wordSentence": "Make a sentence with “{word}”",
   "kai.tab.wordExamples": "More examples of “{word}”",
-  "kai.tab.wordQuestion": "I have a question about “{word}”"
+  "kai.tab.wordQuestion": "I have a question about “{word}”",
+  "notifications.remember.title": "Do you remember this word?",
+  "notifications.channel": "Daily word",
+  "notifications.ask.line": "Can I send you one word a day, so you don’t forget it?",
+  "notifications.ask.yes": "Yes, remind me",
+  "notifications.ask.no": "Not now",
+  "notifications.refused.title": "Notifications are off",
+  "notifications.refused.message": "Turn on notifications for Lockwords in your phone’s Settings. Then switch this on again."
 }

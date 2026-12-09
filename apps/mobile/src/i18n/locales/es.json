@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "Cómo configurarlo",
   "profile.settings.translations": "Traducciones en el chat",
   "profile.settings.feel": "Sonidos y vibración",
+  "profile.settings.reminder": "Recordatorio diario de palabra",
   "profile.settings.on": "Sí",
   "profile.settings.off": "No",
   "profile.account.title": "CUENTA",
@@ -439,5 +440,12 @@
   "kai.tab.aboutWord": "Veamos la palabra **{word}**. ¿Qué quieres hacer con ella?",
   "kai.tab.wordSentence": "Haz una frase con «{word}»",
   "kai.tab.wordExamples": "Más ejemplos de «{word}»",
-  "kai.tab.wordQuestion": "Tengo una pregunta sobre «{word}»"
+  "kai.tab.wordQuestion": "Tengo una pregunta sobre «{word}»",
+  "notifications.remember.title": "¿Te acuerdas de esta palabra?",
+  "notifications.channel": "Palabra diaria",
+  "notifications.ask.line": "¿Te mando una palabra al día para que no se te olvide?",
+  "notifications.ask.yes": "Sí, avísame",
+  "notifications.ask.no": "Ahora no",
+  "notifications.refused.title": "Las notificaciones están desactivadas",
+  "notifications.refused.message": "Activa las notificaciones de Lockwords en los Ajustes de tu teléfono. Luego vuelve a activar esta opción."
 }

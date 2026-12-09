@@ -72,6 +72,7 @@
   "profile.settings.widgetValue": "איך להגדיר",
   "profile.settings.translations": "תרגומים בצ׳אט",
   "profile.settings.feel": "צלילים ורטט",
+  "profile.settings.reminder": "תזכורת מילה יומית",
   "profile.settings.on": "פועל",
   "profile.settings.off": "כבוי",
   "profile.account.title": "חשבון",
@@ -453,5 +454,12 @@
   "kai.tab.aboutWord": "נסתכל על המילה **{word}**. מה נעשה איתה?",
   "kai.tab.wordSentence": "לבנות משפט עם ״{word}״",
   "kai.tab.wordExamples": "עוד דוגמאות עם ״{word}״",
-  "kai.tab.wordQuestion": "יש לי שאלה על ״{word}״"
+  "kai.tab.wordQuestion": "יש לי שאלה על ״{word}״",
+  "notifications.remember.title": "המילה הזאת זכורה לך?",
+  "notifications.channel": "מילה יומית",
+  "notifications.ask.line": "אפשר לשלוח לך מילה אחת ביום, כדי שלא תישכח?",
+  "notifications.ask.yes": "כן, להזכיר לי",
+  "notifications.ask.no": "לא עכשיו",
+  "notifications.refused.title": "ההתראות כבויות",
+  "notifications.refused.message": "צריך לאפשר התראות ל-Lockwords בהגדרות הטלפון. אחר כך אפשר להפעיל את זה שוב."
 }
