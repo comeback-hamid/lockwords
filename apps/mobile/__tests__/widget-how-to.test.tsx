@@ -16,7 +16,7 @@ const mockViewProps: Record<string, { onPictureInPictureStop?: () => void }> = {
 jest.mock('expo-video', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const kindOf = (source: unknown) => { const s = JSON.stringify(source ?? ''); return s.includes('android') ? 'android' : s.includes('home') ? 'home' : 'lock'; };
+  const kindOf = (source: unknown) => { const s = JSON.stringify(source ?? ''); return s.includes('steps-android') ? 'android' : s.includes('steps-home') ? 'home' : 'lock'; }; // by file name: a folder name may say android too
   return {
     isPictureInPictureSupported: () => mockPipSupported(),
     useVideoPlayer: (source: unknown, setup?: (p: Player) => void) => {

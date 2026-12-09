@@ -55,7 +55,7 @@ type Props = {
 export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
   const t = useT();
   const top = role === 'top';
-  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top && canSwipe, lead, onSwipe, only });
+  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only });
   // A tap, unless the finger dragged the card on its way.
   const tap = (action: () => void) => () => {
     if (!wasDrag()) action();
