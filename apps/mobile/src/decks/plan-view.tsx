@@ -145,7 +145,8 @@ export function DeckPicture({ deck, size, inRow = true }: { deck: Pick<PlanDeck,
   );
   const picture =
     deck.kind === 'random' ? (
-      <Image source={require('../../assets/decks/random-words.png')} style={[styles.picture, corner, box]} contentFit="cover" />
+      // Figma V3 D1 / D1c: Random words has a plain mint square, no picture.
+      <View testID="deck-picture-random" style={[styles.picture, corner, box]} />
     ) : url ? (
       <>
         {loaded !== url ? icon('deck-picture-loading') : null}

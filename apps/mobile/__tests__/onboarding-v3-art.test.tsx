@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import IntroScreen from '@/app/onboarding/intro';
 import LoginScreen from '@/app/login';
 import { resetAnswers } from '@/onboarding/store';
+import { colors } from '@/theme/theme';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
@@ -48,7 +49,8 @@ test('card 3: the swipe card has the V3 café picture and no deck tag', async ()
   expect(screen.getAllByText('Eating out', all)).toHaveLength(1); // the deck row on card 2 only
 });
 
-test('Log in (Figma O0-L): Kai, not the V2 cloud picture', async () => {
+test('Log in (Figma P3 6062:15934): Kai says hello in a soft square, not the V2 cloud picture', async () => {
   await render(<LoginScreen />);
-  expect(screen.getByTestId('login-kai', all)).toBeTruthy();
+  expect(screen.getByTestId('login-kai', all)).toHaveStyle({ width: 260, height: 260, backgroundColor: colors.chip });
+  expect(kaiIn('login-kai')).toBe('greeting');
 });
