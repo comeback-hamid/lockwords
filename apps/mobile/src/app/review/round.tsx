@@ -504,7 +504,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
         {atEnd && end?.dayOne ? <DayOneCard onGoOn={dayOneGoOn} /> : null}
-        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} onDone={inTab ? () => router.replace('/(tabs)/decks') : undefined} /> : null}
+        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={() => onGoOn?.()} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
