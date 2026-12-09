@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "設定方法",
   "profile.settings.translations": "聊天中的翻譯",
   "profile.settings.feel": "音效和震動",
+  "profile.settings.reminder": "每日單字提醒",
   "profile.settings.on": "開啟",
   "profile.settings.off": "關閉",
   "profile.account.title": "帳號",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "我們來看看 **{word}**。你想用它做什麼？",
   "kai.tab.wordSentence": "用「{word}」造句",
   "kai.tab.wordExamples": "「{word}」的更多例句",
-  "kai.tab.wordQuestion": "我想問「{word}」的問題"
+  "kai.tab.wordQuestion": "我想問「{word}」的問題",
+  "notifications.remember.title": "還記得這個單字嗎？",
+  "notifications.channel": "每日單字",
+  "notifications.ask.line": "我可以每天傳一個單字給你嗎？這樣你就不會忘記了。",
+  "notifications.ask.yes": "好，提醒我",
+  "notifications.ask.no": "先不要",
+  "notifications.refused.title": "通知已關閉",
+  "notifications.refused.message": "請到手機的「設定」打開 Lockwords 的通知，然後再回來打開這個開關。"
 }

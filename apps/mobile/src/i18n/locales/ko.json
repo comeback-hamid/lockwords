@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "설정 방법",
   "profile.settings.translations": "채팅 번역",
   "profile.settings.feel": "소리와 진동",
+  "profile.settings.reminder": "매일 단어 알림",
   "profile.settings.on": "켬",
   "profile.settings.off": "끔",
   "profile.account.title": "계정",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "**{word}**, 같이 살펴봐요. 이 단어로 뭘 해 볼까요?",
   "kai.tab.wordSentence": "“{word}” 단어로 문장 만들기",
   "kai.tab.wordExamples": "“{word}” 예문 더 보기",
-  "kai.tab.wordQuestion": "“{word}”에 대해 궁금한 게 있어요"
+  "kai.tab.wordQuestion": "“{word}”에 대해 궁금한 게 있어요",
+  "notifications.remember.title": "이 단어 기억나요?",
+  "notifications.channel": "오늘의 단어",
+  "notifications.ask.line": "잊어버리지 않게 하루에 단어 하나씩 보내 드릴까요?",
+  "notifications.ask.yes": "네, 알려 주세요",
+  "notifications.ask.no": "나중에",
+  "notifications.refused.title": "알림이 꺼져 있어요",
+  "notifications.refused.message": "휴대폰 설정에서 Lockwords 알림을 켜 주세요. 그런 다음 여기서 다시 켜 주세요."
 }

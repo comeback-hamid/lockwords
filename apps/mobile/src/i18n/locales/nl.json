@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "Zo stel je hem in",
   "profile.settings.translations": "Vertalingen in de chat",
   "profile.settings.feel": "Geluid en trillen",
+  "profile.settings.reminder": "Dagelijkse woordherinnering",
   "profile.settings.on": "Aan",
   "profile.settings.off": "Uit",
   "profile.account.title": "ACCOUNT",
@@ -433,5 +434,12 @@
   "kai.tab.aboutWord": "Laten we naar **{word}** kijken. Wat wil je ermee doen?",
   "kai.tab.wordSentence": "Een zin maken met “{word}”",
   "kai.tab.wordExamples": "Meer voorbeelden van “{word}”",
-  "kai.tab.wordQuestion": "Ik heb een vraag over “{word}”"
+  "kai.tab.wordQuestion": "Ik heb een vraag over “{word}”",
+  "notifications.remember.title": "Ken je dit woord nog?",
+  "notifications.channel": "Dagelijks woord",
+  "notifications.ask.line": "Mag ik je elke dag één woord sturen, zodat je het niet vergeet?",
+  "notifications.ask.yes": "Ja, herinner me",
+  "notifications.ask.no": "Niet nu",
+  "notifications.refused.title": "Meldingen staan uit",
+  "notifications.refused.message": "Zet meldingen voor Lockwords aan in de Instellingen van je telefoon. Zet dit daarna weer aan."
 }

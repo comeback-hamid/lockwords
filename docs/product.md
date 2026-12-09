@@ -183,7 +183,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Before launch** (must be in before the App Store release)
 - **Ask for an App Store rating** (the in-app review prompt). We have none today. When and how often to ask: (open). Only after a good moment; never fake reviews (section 9).
 - **PostHog** (behavior), **Sentry** (errors), **Langfuse** (prompts), **evals**: which and how: (open).
-- **A daily notification** with one hard word ("Do you remember this hard word?" / "Want to learn a new hard word?"): (open), idea only.
+- **A daily notification** with one word: decided and built 2026-12-09 (feedback item 121). The rule is 7.4a.
 - **Word sound:** ElevenLabs for languages that sound bad today (Arabic and others), after a price check against OpenAI: (open).
 - **Template or live plans:** decided, every plan is live (7.1, Hamid 2026-12-08).
 
@@ -348,7 +348,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Profile (Figma page "Profile"):** replaces Progress.
 - **You:** name, "Learning English · speaks Spanish", level, words a day.
 - **Your goal:** its own box, one or two lines, with Change.
-- **Settings:** Languages · Words a day · App language · Lock screen widget (how to set it up) · Translations in chat. No daily reminder and no voice choice in this version.
+- **Settings:** Languages · Words a day · App language · Lock screen widget (how to set it up) · Translations in chat · **Daily word reminder** (a switch, build 18, 7.4a; not in the web app) · Sounds and vibration. No voice choice in this version.
 - **Account:** Save your progress (log in; hidden for now, see section 8) · Delete account (section 8). No subscription row.
 - **Your memory:** a diagram of spaced repetition: five stops with longer and longer gaps (1 day, 3 days, 1 week, 2 weeks, then mastered), a green square per stop that gets darker, the **number of words at each stop**, and three totals: **New · Learning · Mastered**. "Mastered = in your long-term memory."
 - **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons.
@@ -427,6 +427,20 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - The web app in any window (2026-11-25, Figma page "Web"): under 600 px it looks like the phone; from 600 px it is one centered column; from 1024 px the three tabs are a side bar on the left. Onboarding, Use it and deck pages are one centered column with no side bar. On a wide window the review card's keys are named under the card. It can be added to a phone's home screen. Kai and the meadow move as on the phone.
 - The web app and a reload (2026-11-25): a reload in the middle of onboarding starts onboarding again (as a restart of the phone app does); a reload on Use it opens Review; an address that does not exist opens the app's start.
 - The web app with a real keyboard (2026-11-25): in a chat box **Enter sends** and Shift+Enter makes a new line. In a review round **Space or Enter flips** the card, **← is Hard, ↑ is Know it, → is Easy**, and Backspace (or Z) takes the last swipe back. The mouse drags the card like a finger.
+
+### 7.4a The daily word reminder (build 18, 2026-12-09, feedback item 121)
+Hamid: "a daily 'Do you remember this word?' with a word from the next deck the learner likely doesn't know, or a word recently swiped Hard. High level = in English; low level = in their own language." He left the timing and the limits to us.
+- **One notification a day, never more.** Title: "Do you remember this word?". Body: the word, nothing else (the meaning is behind the tap).
+- **At 19:00 on the phone's clock.** Never between 22:00 and 08:00. The learner cannot change the hour yet.
+- **Not after practice:** a learner who finished a round today gets none today. A reminder that is due while the app is open is not shown.
+- **Which word:** the server decides (`docs/v2/contract.md` 5b). Words swiped Hard (newest first) and words not met yet of the deck in use and the next deck (the hardest first) take turns, a day each. No word twice in a week.
+- **The language** of the title is the app's language (7.6): the learner's own for Brand new and Beginner, the learned language for everyone else, and Profile → App language wins. The word is never translated.
+- **Scheduled on the phone, not sent by us.** Expo push and Firebase are blocked for many learners. So the app schedules the next 7 days itself and makes them again each time it starts, comes to the front, or a round ends. A learner who does not open the app for more than 7 days gets none after that, until they open it again.
+- **We ask at a good moment, once.** Never on first open and never after the very first round. After the 2nd finished round, or after a round finished on a later day, Kai asks on the round card: "Can I send you one word a day, so you don't forget it?" with **Yes, remind me** and **Not now**. Only a yes shows the phone's own question, so "Not now" does not use it up. After any answer we never ask again by ourselves.
+- **Profile → Daily word reminder** turns it on or off at any time. On asks the phone's question when it was not asked. When the phone blocks notifications, the app says they are turned on in the phone's Settings.
+- **A tap opens Review on that word,** as a tap on the widget does.
+- **Delete account** cancels every waiting notification.
+- iOS and Android. The web app has no reminder.
 
 ### 7.5 SRS (owned by the server)
 **Rewritten 2026-12-09 (Hamid, feedback item 107: "SRS and plant growth").** This is the only rule. The older lines it replaces are named at the end, so there are never two truths.
@@ -596,6 +610,6 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 10. (V3) PostHog, Sentry, Langfuse and evals: which, and how.
 11. (V3) Word sound: ElevenLabs or OpenAI (price check first).
 12. (V3) The practice type for each level with the new V3 types. (Batch 0, 2026-12-08: the two types of today by level, and Hard = once in the same round and once in the next; 7.2.)
-13. (V3) A daily notification with one hard word.
+13. ~~(V3) A daily notification with one hard word.~~ Decided 2026-12-09 (7.4a). Still open there: the hour as a setting, and another title for a word the learner has not met.
 14. (V3) How "too easy" / "too hard" changes the next 10 cards without changing the plan. (Batch 0, 2026-12-08: the next 10 unmet new words get an easier or harder word each, in place; 7.2.)
 15. (V3) How to make Kai's chat more engaging.
