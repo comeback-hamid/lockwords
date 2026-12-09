@@ -67,3 +67,12 @@ test('a picture already evened is not changed again', async () => {
   const even = await evenBackground(await sharp(await offSheet(768, 512, 1, 1)).webp({ quality: 88 }).toBuffer());
   expect(await evenBackground(even!)).toBeNull();
 });
+
+test('a picture whose background is right but whose edge is shaded gets an even edge too', async () => {
+  // Live pictures, 2026-12-08: the sheet's background was the paper, but a band at its left edge was 250/245/236.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="512"><rect width="100%" height="100%" fill="#fbf7ee"/><rect width="6" height="512" fill="rgb(250,245,236)"/><rect x="300" y="200" width="160" height="120" fill="#3a5a40"/></svg>`;
+  const saved = await sharp(await sharp(Buffer.from(svg)).png().toBuffer()).webp({ quality: 88 }).toBuffer();
+  const even = await evenBackground(saved);
+  expect(even).not.toBeNull();
+  for (const y of [100, 256, 400]) for (const [k, v] of (await pixel(even!, 2, y)).entries()) expect(Math.abs(v - PAPER[k]!)).toBeLessThanOrEqual(1);
+});

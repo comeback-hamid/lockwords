@@ -8,7 +8,7 @@ import { evenBackground } from '../src/decks/cut-sheet.js';
 //   DATABASE_URL=… npx tsx scripts/picture-background-fix.ts         count only, changes nothing
 //   DATABASE_URL=… npx tsx scripts/picture-background-fix.ts --run   fix them
 //
-// Safe to run again: a picture whose background is already the paper colour is skipped. Phones that already keep a
+// Safe to run again: an evened picture says so in its file and is skipped. Phones that already keep a
 // picture show the old one until their cache lets it go (a day for the server's header).
 // The cloud database: its CA file goes in NODE_EXTRA_CA_CERTS (see .do/with-db-ca.sh).
 const url = process.env.DATABASE_URL;
@@ -37,5 +37,5 @@ for (;;) {
   }
   after = rows.at(-1)!.id;
 }
-console.log(`${seen} word pictures, ${todo} with a background off the app's colour.${run ? ` Fixed ${done}.` : ' Counted only. Add --run to fix them.'}`);
+console.log(`${seen} word pictures, ${todo} not evened yet.${run ? ` Fixed ${done}.` : ' Counted only. Add --run to fix them.'}`);
 await pool.end();
