@@ -127,7 +127,7 @@ Every text the app itself shows or reads aloud lives in `src/i18n/en.json`. Neve
 - Reanimated and Gesture Handler work in Jest (`jest.setup.tsx` + the jest `resolver` in `package.json`): animations jump to their end value. Change a shared value with `.set()` / `.get()`, not `.value` (the lint rule for the React Compiler).
 - RN Testing Library v14: `render` is async. Write `await render(...)`.
 - Every screen test covers its states: loading, empty, error, locked.
-- iOS Keychain survives deleting the app: every secure key is in `SECURE_KEYS` (`src/auth/session-storage.ts`) and is cleared on a fresh install.
+- iOS Keychain survives deleting the app: every secure key is in `SECURE_KEYS` (`src/auth/session-storage.ts`) and is cleared on a fresh install. The login client renews an old session at start and can write it back after that clearing, so `bootSession` calls `forgetOldSession` before the guest sign-in: it waits for the client and removes the session once more (build 16 fix, 2026-12-09: a deleted and installed app was back in its old account).
 - Which server the app talks to: `src/config/backend.ts`. No settings = the cloud (a release build can never point at a Mac). The local stack = the three `EXPO_PUBLIC_*` values in `.env.local` (git-ignored, written by `npm run dev:up`; names in `.env.example`); set all three or none. `npm run start:cloud` runs the dev build against the cloud even when `.env.local` exists.
 - Maestro reads a row's accessibility label, not the texts inside a labelled row: put what a flow must check into the label.
 - A word's color is `levelColor(stage, known)` from the theme, everywhere (new = lightest green, "I know it" = mastered = darkest). Never `levelColors[stage]` for a word. No red mark for hard words anywhere.
