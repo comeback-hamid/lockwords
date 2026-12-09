@@ -70,7 +70,7 @@ afterAll(async () => {
 });
 
 type PlanDeck = { id: string; position: number; title: string; titleTranslation: string | null; kind: string; wordCount: number; state: string; pictureUrl?: string; stages: number[]; started: boolean };
-type Plan = { goalWords: number; learnedWords: number; sentence: string; deckCount: number; wordsPerDay: number; decks: PlanDeck[] };
+type Plan = { goalWords: number; learnedWords: number; plantedWords?: number; sentence: string; deckCount: number; wordsPerDay: number; decks: PlanDeck[] };
 type Status = { state: string; steps: { key: string; done: boolean }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
@@ -134,7 +134,7 @@ test('make the plan: the template for the level, a personal first deck, the firs
   expect(ready).toMatchObject({ state: 'ready', status: 'ready' });
   expect(ready.cards).toHaveLength(20);
   expect(ready.cards.every((c) => c.cardReady && c.translation && c.imageUrl)).toBe(true);
-  expect(await json(me(`/v1/cards/${ready.cards[0]!.id}`))).toEqual({ id: ready.cards[0]!.id, word: 'word 1-1', translation: '≈ word 1-1', example: 'I use word 1-1 every day.', exampleTranslation: '≈ I use word 1-1 every day.', pictureUrl: expect.stringContaining('/pictures/'), stage: 0 });
+  expect(await json(me(`/v1/cards/${ready.cards[0]!.id}`))).toEqual({ id: ready.cards[0]!.id, word: 'word 1-1', translation: '≈ word 1-1', example: 'I use word 1-1 every day.', exampleTranslation: '≈ I use word 1-1 every day.', pictureUrl: expect.stringContaining('/pictures/'), stage: 0, planted: false });
   expect((await db.execute(sql`select type, options_in, cardinality(options) as n from quick_checks where card_id = ${ready.cards[0]!.id} order by type`)).rows).toEqual([{ type: 'gap', options_in: 'target', n: 2 }, { type: 'meaning', options_in: 'native', n: 3 }]);
   expect(Number((await db.execute(sql`select count(*) as n from quick_checks q join cards c on c.id = q.card_id where c.deck_id = ${p.decks[1]!.id}`)).rows[0]!.n)).toBe(40);
 
@@ -184,7 +184,9 @@ test('change the order: a deck moved up is prepared; a started deck cannot move;
   expect((await me(`/v1/cards/${first.cards[0]!.id}/swipe`, 'POST', { direction: 'easy' })).status).toBe(200);
   expect((await me('/v1/plan/order', 'PUT', { deckIds: [f, a, b, c, d, e] })).status).toBe(409);
   const after = await json<Plan>(me('/v1/plan'));
-  expect(after.decks[0]).toMatchObject({ started: true, stages: [2, ...Array(19).fill(0)] });
+  // Item 107: the word is a seed (stage 0). `growth` tells it from the words not met yet (-1).
+  expect(after.decks[0]).toMatchObject({ started: true, stages: Array(20).fill(0), growth: [0, ...Array(19).fill(-1)], planted: 1 });
+  expect(after.plantedWords).toBe(1);
   expect(after.learnedWords).toBe(1);
   // Too easy does not count as learned; an undone swipe does not either.
   await me(`/v1/cards/${first.cards[1]!.id}/swipe`, 'POST', { direction: 'known' });

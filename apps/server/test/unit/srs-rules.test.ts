@@ -5,21 +5,23 @@ import { applySwipe, canSwipe } from '../../src/review/srs.js';
 const now = new Date('2026-11-20T10:00:00Z');
 const dayEnd = new Date('2026-11-21T04:00:00Z');
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000);
-const card = (over: Partial<{ stage: number; known: boolean; hard: boolean; dueAt: Date | null }> = {}) => ({ stage: 0, known: false, hard: false, dueAt: null, ...over });
+const card = (over: Partial<{ stage: number; known: boolean; hard: boolean; dueAt: Date | null; misses: number }> = {}) => ({ stage: 0, known: false, hard: false, dueAt: null, ...over });
 const none = { swipesToday: [] as ('easy' | 'hard' | 'known')[], newStartedToday: 0 };
 
-test('Easy on a new card gives stage 2, back in 3 days; other cards go up one stage', () => {
-  expect(applySwipe(card(), 'easy', now)).toMatchObject({ stage: 2, backInDays: 3, dueAt: days(3) });
-  expect(applySwipe(card({ stage: 1 }), 'easy', now)).toMatchObject({ stage: 2, backInDays: 3 });
-  expect(applySwipe(card({ stage: 2 }), 'easy', now)).toMatchObject({ stage: 3, backInDays: 7 });
-  expect(applySwipe(card({ stage: 5 }), 'easy', now)).toMatchObject({ stage: 5, backInDays: 30 });
+// Item 107 (2026-12-09) replaced the rule "Easy on a new card gives stage 2": a new card is planted as a seed.
+test('Easy on a new card plants a seed, back in 1 day; other cards go up one stage', () => {
+  expect(applySwipe(card(), 'easy', now)).toMatchObject({ stage: 0, plantedAt: now, backInDays: 1, dueAt: days(1) });
+  expect(applySwipe(card({ stage: 1 }), 'easy', now)).toMatchObject({ stage: 2, backInDays: 7 });
+  expect(applySwipe(card({ stage: 2 }), 'easy', now)).toMatchObject({ stage: 3, backInDays: 30 });
+  expect(applySwipe(card({ stage: 5 }), 'easy', now)).toMatchObject({ stage: 5, backInDays: 90 });
 });
 
-test('a hard word stays hard until it reaches stage 3; known clears it', () => {
-  expect(applySwipe(card({ stage: 1, hard: true }), 'easy', now)).toMatchObject({ stage: 2, hard: true });
-  expect(applySwipe(card({ stage: 2, hard: true }), 'easy', now)).toMatchObject({ stage: 3, hard: false });
+// Item 107 replaced "hard until stage 3" and "Hard sends a word to stage 1".
+test('a hard word stays hard until it is remembered twice in a row; known clears it; Hard keeps the stage', () => {
+  expect(applySwipe(card({ stage: 1, hard: true, misses: 1 }), 'easy', now)).toMatchObject({ stage: 2, hard: true, misses: 0 });
+  expect(applySwipe(card({ stage: 2, hard: true, misses: 0 }), 'easy', now)).toMatchObject({ stage: 3, hard: false });
   expect(applySwipe(card({ stage: 1, hard: true }), 'known', now)).toMatchObject({ known: true, hard: false });
-  expect(applySwipe(card({ stage: 4 }), 'hard', now)).toMatchObject({ stage: 1, hard: true, backInDays: 1 });
+  expect(applySwipe(card({ stage: 4 }), 'hard', now)).toMatchObject({ stage: 4, hard: true, backInDays: 1 });
 });
 
 test('a card can be swiped only when it is in today’s round', () => {

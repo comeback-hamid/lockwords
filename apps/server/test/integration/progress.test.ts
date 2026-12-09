@@ -59,13 +59,13 @@ test('progress counts real words: new, learning, mastered (stage 5 and known), t
   const food = await deck('food', 10, 20);
   await deck('draft', 10, 5, 'proposed'); // not made yet: not counted
   const [a, b, c, d] = await cardsOf(food);
-  await swipe(a!.id, 'easy'); // stage 2
-  await swipe(b!.id, 'hard'); // stage 1, hard
+  await swipe(a!.id, 'easy'); // a seed (item 107)
+  await swipe(b!.id, 'hard'); // a seed, hard
   await swipe(c!.id, 'known');
   await db.execute(sql`update cards set stage = 5, due_at = now() + interval '30 days' where id = ${d!.id}`);
   const p = await get<Progress>('/v1/progress');
   expect(p).toMatchObject({ total: 10, new: 6, learning: 2, mastered: 2, decks: 1, goal: 100 });
-  expect(p.grid).toEqual([5, 5, 2, 1, 0, 0, 0, 0, 0, 0]); // the "I know it" word is in the map too, as mastered
+  expect(p.grid).toEqual([5, 5, 0, 0, 0, 0, 0, 0, 0, 0]); // the "I know it" word is in the map too, as mastered
   // 3 words started (a, b and the stage 5 one); 3 new words started this week → pace 5; (100 − 3) / 5 = 20 days, + 24
   expect(p.masterBy).toBe('2027-01-03');
 });
@@ -79,7 +79,7 @@ test('deck list: newest first, with counts and levels; flags on the deck’s car
   await swipe(z!.id, 'known');
   const { decks } = await get<{ decks: DeckRow[] }>('/v1/decks');
   expect(decks.map((d) => d.id)).toEqual([newer, older]);
-  expect(decks[0]).toMatchObject({ topic: 'newer', words: 3, learning: 2, hard: 1, stages: [5, 2, 1] });
+  expect(decks[0]).toMatchObject({ topic: 'newer', words: 3, learning: 2, hard: 1, stages: [5, 0, 0] }); // item 107: the two met words are seeds
   expect(decks[1]).toMatchObject({ topic: 'older', words: 10, learning: 0, hard: 0 });
   const cards = await cardsOf(newer);
   expect(cards.map((c) => [c.hard ?? false, c.known ?? false])).toEqual([[false, false], [true, false], [false, true]]);
@@ -93,12 +93,12 @@ test('restore: a known word is back in the round; a word that is not known is re
   const [a, b] = await cardsOf(food);
   await swipe(a!.id, 'easy');
   now = new Date('2026-11-23T10:00:00Z');
-  await swipe(a!.id, 'known'); // a stage 2 word, marked "I know it"
+  await swipe(a!.id, 'known'); // a planted word (a seed, item 107), marked "I know it"
   await swipe(b!.id, 'known'); // a new word, marked "I know it"
   expect((await get<{ cards: Card[] }>('/v1/review')).cards).toEqual([]);
   const restored = await call(`/v1/cards/${a!.id}/restore`, 'POST');
   expect(restored.status).toBe(200);
-  expect(await restored.json()).toEqual({ id: a!.id, stage: 2, known: false });
+  expect(await restored.json()).toEqual({ id: a!.id, stage: 0, known: false, planted: true });
   await call(`/v1/cards/${b!.id}/restore`, 'POST');
   expect((await get<{ cards: Card[] }>('/v1/review')).cards.map((c) => c.id)).toEqual([a!.id, b!.id]); // due first, then new
   const again = await call(`/v1/cards/${a!.id}/restore`, 'POST');
@@ -127,10 +127,10 @@ test('language from the profile, and one tree per deck (oldest first) with the l
   const older = await deck('older', 10, 30);
   await deck('newer', 5, 10);
   const [a, b, c] = await cardsOf(older);
-  await swipe(a!.id, 'easy'); // stage 2
+  await swipe(a!.id, 'easy'); // a seed (item 107): met, so it is in the tree
   await swipe(b!.id, 'known'); // counts as 5
   await db.execute(sql`update cards set stage = 5 where id = ${c!.id}`);
   const p = await get<Progress & { language: string; trees: number[][] }>('/v1/progress');
   expect(p.language).toBe('Spanish');
-  expect(p.trees).toEqual([[5, 5, 2], []]);
+  expect(p.trees).toEqual([[5, 5, 0], []]);
 });

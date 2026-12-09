@@ -92,7 +92,7 @@ test('A2: a word at stage 2 comes as Spell it for a V3 app, as pick the meaning 
   // Once a V3 app was seen, the learner keeps the ladder.
   expect(checksOf(await json<Round>(me('/v1/review'))).every((c) => c.type === 'spell')).toBe(true);
   const other = checksOf(await json<Round>(me('/v1/review', 'GET', undefined, true)))[0];
-  if (other) expect(await json(me(`/v1/checks/${other.id}/answer`, 'POST', { choice: 0, text: 'wrod' }))).toMatchObject({ correct: false, stage: 1 }); // wrong = Hard
+  if (other) expect(await json(me(`/v1/checks/${other.id}/answer`, 'POST', { choice: 0, text: 'wrod' }))).toMatchObject({ correct: false, stage: 2 }); // wrong = Hard: the word keeps its stage (item 107)
 });
 
 test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes back with the answer', async () => {
@@ -113,5 +113,5 @@ test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes
   expect(await json(slip(`/v1/checks/${s.id}/answer`, 'POST', { choice: 0, text: `the ${s.prompt} is here` }))).toMatchObject({ correct: true, feedback: { good: true, verdict: 'Great! 👍', fix: null, tip: null } });
   const third = await learnerAt('intermediate', 'B1', 4);
   const c = checksOf(await json<Round>(third('/v1/review', 'GET', undefined, true)))[0]!;
-  expect(await json(third(`/v1/checks/${c.id}/answer`, 'POST', { choice: 0, text: 'I like apples.' }))).toEqual({ correct: false, stage: 1, feedback: { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null } });
+  expect(await json(third(`/v1/checks/${c.id}/answer`, 'POST', { choice: 0, text: 'I like apples.' }))).toEqual({ correct: false, stage: 4, feedback: { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null } }); // a first miss keeps the stage (item 107)
 }, 15_000); // four learners are set up here: on CI this ran right at the 5 s limit and timed out twice (2026-12-09)

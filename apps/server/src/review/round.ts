@@ -1,4 +1,5 @@
 import type { LevelCode } from '../plan/template.js';
+import { isPlanted } from './srs.js';
 
 // What a review round holds (docs/product.md 7.2 "V2 changes", docs/v2/contract.md 5). Pure: everything is passed in.
 // A round is the words due today, then today's new words. Some items are a quick check in place of a card.
@@ -35,7 +36,7 @@ export type CheckType = 'gap' | 'meaning' | 'spell' | 'sentence';
 export type Check = { id: string; cardId: string; type: CheckType; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
 // practice: a check of a next round ("Continue"); on a card (round 5, part D), a word card shown again: it never moves the word up.
 export type Item<C> = { kind: 'card'; card: C; practice?: true } | { kind: 'check'; card: C; check: Check; practice?: true };
-type RoundCard = { id: string; stage: number; lastKind?: string | null };
+type RoundCard = { id: string; stage: number; plantedAt?: Date | null; lastKind?: string | null };
 
 // Decided (B2, 2026-12-02): pick the meaning while the word is young (stage 1 and 2), fill the gap from stage 3.
 // V3 batch 0 (Hamid, 2026-12-08): the practice type fits the level. `gapFrom` = the stage where fill the gap starts:
@@ -91,7 +92,7 @@ const GOT_IT = ['got_it', 'easy'];
 export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from: From = GAP_FROM): Item<C>[] {
   let since = 0;
   return cards.map((card) => {
-    const check = since >= EVERY - 1 && card.stage > 0 && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
+    const check = since >= EVERY - 1 && isPlanted(card) && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
     since = check ? 0 : since + 1;
     return check ? { kind: 'check' as const, card, check } : { kind: 'card' as const, card };
   });

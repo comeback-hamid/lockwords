@@ -1,8 +1,9 @@
-import { and, asc, eq, gte, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, notInArray, or, sql } from 'drizzle-orm';
 
 import type { ChangeDeck, ChangeResult, ChangeSummary } from '../llm/change-plan.js';
 import type { SkeletonDeck, SkeletonItem } from '../plan/template.js';
 import type { createDb } from './client.js';
+import { plantedSql } from './growth.js';
 import { cards, decks, planChanges } from './schema.js';
 
 // A plan change the learner asked Kai for (stream H, src/kai/plan-change.ts). The row is made with Kai's line that
@@ -83,7 +84,7 @@ export function createPlanChangeStore(db: Db, now: () => Date = () => new Date()
           const [met] = await tx
             .select({ n: sql<number>`count(*)::int` })
             .from(cards)
-            .where(and(inArray(cards.deckId, touched), or(isNotNull(cards.lastReviewedAt), ne(cards.stage, 0), eq(cards.known, true))));
+            .where(and(inArray(cards.deckId, touched), or(isNotNull(cards.lastReviewedAt), plantedSql, eq(cards.known, true))));
           if (still.length !== touched.length || (met?.n ?? 0) > 0) return false;
         }
         // The plan's order now (decks that have a place), and the level its decks were made for.
