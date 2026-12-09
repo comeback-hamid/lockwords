@@ -6,9 +6,9 @@ import type { TextKey } from '@/i18n';
 export const GOALS: { value: Profile['goal']; text: TextKey; icon: IconName }[] = [
   { value: 'travel', text: 'onboarding.goal.travel', icon: 'travel' },
   { value: 'work', text: 'onboarding.goal.work', icon: 'work' },
-  { value: 'move_abroad', text: 'onboarding.goal.moveAbroad', icon: 'globe' },
-  { value: 'family_friends', text: 'onboarding.goal.familyFriends', icon: 'people' },
-  { value: 'brain', text: 'onboarding.goal.brain', icon: 'bulb' },
+  { value: 'move_abroad', text: 'onboarding.goal.moveAbroad', icon: 'home' }, // Figma Icon/house
+  { value: 'family_friends', text: 'onboarding.goal.familyFriends', icon: 'health' }, // Figma Icon/heart
+  { value: 'brain', text: 'onboarding.goal.brain', icon: 'sparkle' },
   { value: 'school', text: 'onboarding.goal.school', icon: 'books' },
   { value: 'exam', text: 'onboarding.goal.exam', icon: 'check' },
   { value: 'other', text: 'common.other', icon: 'pencil' },
