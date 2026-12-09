@@ -19,7 +19,7 @@ import { useT } from '@/i18n';
 import { typingMs } from '@/new-words/chat';
 import { CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS } from '@/new-words/plan-change';
 import { PlanChangeCard } from '@/new-words/plan-change-card';
-import { clearKaiNotice, getKaiNotice, noticeLabel } from '@/review/kai-notice';
+import { clearKaiNotice, getKaiNotice, markKaiNoticeRead, noticeLabel } from '@/review/kai-notice';
 import { NoticeChangedCard } from '@/review/kai-notice-card';
 import type { KaiNotice, NoticeLine, NoticeOption } from '@/review/types';
 import { colors, layout, space } from '@/theme/theme';
@@ -120,6 +120,7 @@ export default function KaiNoticeScreen() {
   useEffect(() => {
     // The `changed` message keeps the id of the question it answers: one `seen` per id and part.
     if (!notice) return;
+    if (shown) markKaiNoticeRead(notice); // on screen: the Kai tab's dot goes, also for a question not answered yet
     const key = `${notice.id}:${notice.part ?? notice.step}`;
     if (!shown || seenSent.current.has(key)) return;
     if (!notice.part && notice.step === 1) return; // round 2: step 1 is closed by its answer

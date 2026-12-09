@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Refused } from '@/api/refused';
 import KaiNoticeScreen from '@/app/review/kai-notice';
 import { api } from '@/auth/boot';
-import { clearKaiNotice, getKaiNotice } from '@/review/kai-notice';
+import { clearKaiNotice, forgetKaiNoticeRead, getKaiNotice, isKaiNoticeUnread } from '@/review/kai-notice';
 import type { KaiNotice } from '@/review/types';
 
 // Round 4, part B (docs/v2/round-4.md; docs/v2/contract.md 12b): Kai's message, flow 2. A `tell` message (OK 👍), an
@@ -49,6 +49,18 @@ beforeEach(() => {
   clearKaiNotice();
   mockApi.seenKaiNotice.mockResolvedValue(undefined);
   mockApi.fetchKaiChat.mockResolvedValue({ messages: [], options: [], translationOn: false, nativeLanguage: 'es' } as never);
+});
+
+// Walkthrough 2026-12-08, #12: the Kai tab dot is for an unread message. A question the learner opened is read, also
+// while it waits for its answer.
+test('an ask message that shows on screen is read: the Kai tab loses its dot, the message stays', async () => {
+  forgetKaiNoticeRead();
+  expect(isKaiNoticeUnread(ask)).toBe(true);
+  await open(ask);
+  await said('They are still easy. Shall I make your next decks harder?');
+  await waitFor(() => expect(isKaiNoticeUnread(ask)).toBe(false));
+  expect(isKaiNoticeUnread(changed)).toBe(true); // the answer to it is a new message
+  forgetKaiNoticeRead();
 });
 
 test('a tell message: seen once when shown; OK 👍 closes the chat (the next round starts) and nothing more is asked', async () => {
