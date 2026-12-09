@@ -3,7 +3,8 @@ import type { LearnerPlanStore } from '../db/plan.js';
 import { drawDeckPictures } from '../decks/pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 import type { PlanTexts } from '../llm/plan-texts.js';
-import { buildChecks, checkFor, type NewCheck, type QuickCheckMaker } from '../llm/quick-checks.js';
+import { checkGapLevel, type GapJudge } from '../llm/gap-level.js';
+import { buildChecks, checkFor, GAP, type NewCheck, type QuickCheckMaker, type RawCheck } from '../llm/quick-checks.js';
 import { checkContent, meaningFor, type CardContentMaker } from './card-content.js';
 import { applyCardFixes, type CardChecker } from './card-check.js';
 import { checkLevel, type LevelJudge } from './level.js';
@@ -21,12 +22,15 @@ import { logFailure } from '../log.js';
 // `level`: the level judge (src/plan/level.ts). Every deck is judged when it is prepared, unless the plan already judged
 // it (`levelDone`). `cardChecker`: a second model checks and fixes the cards before they are saved (src/plan/card-check.ts).
 // Both were added after the live-plan test (Hamid, 2026-12-08): before, only the first 3 decks were judged and no card was checked.
-export type PrepareDeps = { level?: LevelJudge; cardChecker?: CardChecker; plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'>; texts?: PlanTexts; picturesLater?: (deckId: string, afterMs: number) => void };
+// `gapJudge`: the level check of the gap sentences (src/llm/gap-level.ts, walkthrough 2026-12-08). A deck prepared ahead
+// waits for it; the first deck of a new plan (`gapLater`, the learner waits on "Making your plan") is saved with the
+// writer's sentences and the check fixes them right after, in the background.
+export type PrepareDeps = { gapJudge?: GapJudge; level?: LevelJudge; cardChecker?: CardChecker; plan: LearnerPlanStore; contentMaker: CardContentMaker; checkMaker: QuickCheckMaker; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; voices?: Pick<VoiceJobs, 'start'>; texts?: PlanTexts; picturesLater?: (deckId: string, afterMs: number) => void };
 
 const twice = async <T>(run: () => Promise<T>): Promise<T> => run().catch(() => run());
 
 // The words: content and quick checks. true = saved. The deck must be claimed (`preparing`) by the caller.
-export async function prepareWords(deps: PrepareDeps, userId: string, deckId: string, { levelDone = false } = {}): Promise<boolean> {
+export async function prepareWords(deps: PrepareDeps, userId: string, deckId: string, { levelDone = false, gapLater = false } = {}): Promise<boolean> {
   try {
     const [learner, found] = await Promise.all([deps.plan.learner(userId), deps.plan.words(userId, deckId)]);
     if (!learner || !found || found.cards.length === 0) return false;
@@ -39,7 +43,9 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     const [content, rawChecks] = await Promise.all([
       twice(async () => checkContent(words, await deps.contentMaker.content(learner, deck, words), meaningFor(learner))).then((made) => checkCards(deps.cardChecker, learner, deck, words.map((w) => w.text), made, deckId)),
       // The checks are extra: a deck whose checks failed is still a deck. Its cards just have none.
-      twice(() => deps.checkMaker.checks(learner, deck.cards.map((c) => ({ word: c.word })), lang)).catch(() => []),
+      twice(() => deps.checkMaker.checks(learner, deck.cards.map((c) => ({ word: c.word })), lang))
+        .catch((): RawCheck[] => [])
+        .then((raw) => (deps.gapJudge && !gapLater ? checkGapLevel(deps.gapJudge, learner, raw) : raw)),
     ]);
     const checks: (NewCheck & { cardId: string })[] = [];
     for (const [at, card] of deck.cards.entries()) {
@@ -53,6 +59,7 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     });
     await deps.plan.saveWords(deckId, cards, checks, !!(deps.pictures && deps.sheetMaker), spares ?? undefined);
     void deps.voices?.start({ deckId }).catch(() => {});
+    if (deps.gapJudge && gapLater) void gapSentencesLater(deps, deps.gapJudge, learner, deck.cards, rawChecks, deckId);
     return true;
   } catch (error) {
     logFailure('prepare-deck', deckId, error);
@@ -107,4 +114,20 @@ export async function prepareDeck(deps: PrepareDeps, userId: string, deckId: str
   }
   await finishDeck(deps, deckId);
   return true;
+}
+
+// The first deck's gap sentences, checked after it is saved. Only a sentence that was written again changes; a
+// sentence still too hard stays as it is (its check may already be in the learner's first round). Never throws.
+async function gapSentencesLater(deps: PrepareDeps, judge: GapJudge, learner: Parameters<GapJudge['check']>[0], cards: { id: string; word: string }[], raw: RawCheck[], deckId: string): Promise<void> {
+  try {
+    const fixed = await checkGapLevel(judge, learner, raw);
+    const sentence = (r: RawCheck | undefined) => (typeof r?.gap_sentence === 'string' ? r.gap_sentence.trim().replace(/_{2,}/g, GAP).slice(0, 240) : '');
+    const changes = cards.flatMap((card, at) => {
+      const before = sentence(checkFor(raw, cards, at)), after = sentence(checkFor(fixed, cards, at));
+      return before && after && after !== before ? [{ cardId: card.id, prompt: after }] : [];
+    });
+    if (changes.length) await deps.plan.fixGapSentences?.(changes);
+  } catch (error) {
+    logFailure('gap-level', deckId, error);
+  }
 }
