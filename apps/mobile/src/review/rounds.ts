@@ -21,12 +21,13 @@ export function opensAlone(waiting: number, info: RoundInfo): boolean {
 // What the learner did in this round, one entry per swipe or answer (Undo takes the last one back).
 // `kind`: a word card swiped while new ('new'), a word card of a word seen before ('review'), any quick check answered
 // ('practice': the round card's "practice right" row counts every check of the round). `right`: a check's answer. `key` is the item's id (src/review/types.ts, `itemId`).
-export type Done = { key: string; cardId: string; kind: 'new' | 'review' | 'practice'; right?: boolean };
+// `easy`: a new word swiped Too easy. It is replaced, not planted, so the round card does not count it (item 126).
+export type Done = { key: string; cardId: string; kind: 'new' | 'review' | 'practice'; right?: boolean; easy?: boolean };
 export type RoundCounts = { newWords: number; reviewed: number; practiceRight: number; practiceTotal: number };
 // The round card's numbers: words are counted once (a Hard word that came back, a check of a new word), practice as
 // right of answered.
 export function countRound(log: readonly Done[]): RoundCounts {
-  const fresh = new Set(log.filter((d) => d.kind === 'new').map((d) => d.cardId));
+  const fresh = new Set(log.filter((d) => d.kind === 'new' && !d.easy).map((d) => d.cardId));
   const seen = new Set(log.filter((d) => d.kind === 'review' && !fresh.has(d.cardId)).map((d) => d.cardId));
   const practice = log.filter((d) => d.kind === 'practice');
   return { newWords: fresh.size, reviewed: seen.size, practiceRight: practice.filter((d) => d.right).length, practiceTotal: practice.length };
