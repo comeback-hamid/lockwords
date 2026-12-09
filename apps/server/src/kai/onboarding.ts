@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { languageName } from '../llm/make-deck.js';
+import { INFORMAL_YOU } from '../llm/kai-voice.js';
 import { nameRule } from '../llm/name.js';
 import type { Learner } from '../plan/learner.js';
 import { levelCode } from '../plan/template.js';
@@ -107,6 +108,7 @@ What you may ask about, in this order, each at most once:
 4. What they want to learn first. Last question. Give 2 to 4 options that fit their goal and their level, plus they can type.
 
 Rules:
+- ${INFORMAL_YOU}
 - Never ask for the learner's level and never talk about their level, their test or how many words they know.
 - Do not ask about anything you already know from "What we know".
 - Options only when most people would pick one of them. Each option is 1 to 4 words, written as the learner would say it. Open questions have an empty list.
