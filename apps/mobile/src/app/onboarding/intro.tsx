@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { ButtonPrimary, TextLink } from '@/components/button';
-import { LevelChain } from '@/components/level-chain';
 import { LockPhone } from '@/components/lock-phone';
 import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
@@ -85,9 +84,9 @@ export default function IntroScreen() {
     <View key="lock">
       {logo}
       <View>
-        <LockPhone word={lock.word} translation={lock.translation} height={300} />
-        <View style={styles.cornerKai}>
-          <Kai state="greeting" playKey={waves} size={SMALL_KAI} onPress={wave} />
+        <LockPhone word={lock.word} translation={lock.translation} height={330} stage={0} />
+        <View testID="intro-kai-1" style={styles.cornerKai}>
+          <Kai state="reading" size={SMALL_KAI} />
         </View>
       </View>
     </View>,
@@ -104,12 +103,17 @@ export default function IntroScreen() {
             <Image testID="intro-deck-picture" source={DECK_PICTURES[i]} style={styles.deckPicture} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
             <View style={styles.deckText}>
               <Text style={[type.calloutMedium, styles.ink, styles.deckTitle]}>{deck.title}</Text>
-              <LevelChain stages={[...deck.stages]} start />
+              {/* Figma O0c (V3): only the deck already started has a bar; no level squares. */}
+              {deck.started ? (
+                <View testID="intro-deck-bar" style={styles.deckBar}>
+                  <View style={[styles.deckBarFill, { width: `${deck.started * 100}%` }]} />
+                </View>
+              ) : null}
             </View>
           </View>
         ))}
       </View>
-      <View style={styles.cornerKai}>
+      <View testID="intro-kai-2" style={styles.cornerKai}>
         <Kai state="idle" size={SMALL_KAI} />
       </View>
     </View>,
@@ -126,8 +130,8 @@ export default function IntroScreen() {
           ))}
         </View>
       </View>
-      <View style={styles.plantsKai}>
-        <Kai state="celebrate" size={SMALL_KAI} />
+      <View testID="intro-kai-4" style={styles.plantsKai}>
+        <Kai state="proud" size={SMALL_KAI} />
       </View>
     </View>,
   ];
@@ -167,9 +171,10 @@ export default function IntroScreen() {
   );
 }
 
-// The drawings of intro card 3's three decks, exported from Figma O0c (the row's square deck picture).
-const DECK_PICTURES = [require('../../../assets/intro/deck-work.png'), require('../../../assets/intro/deck-eating-out.png'), require('../../../assets/intro/deck-trip.png')];
-const DECK_ROW = 72;
+// The paper pictures of intro card 2's three decks, exported from Figma V3 O0c at 3x (56 pt squares).
+const DECK_PICTURES = [require('../../../assets/intro/v3-deck-work.png'), require('../../../assets/intro/v3-deck-eating-out.png'), require('../../../assets/intro/v3-deck-trip.png')];
+const DECK_ROW = 73;
+const DECK_PICTURE = 56;
 
 // Whole points per Kai unit (the spec's view box is 28 wide) keep the pixels crisp.
 const HELLO_KAI = 308; // Figma O0a: Kai is about 200 wide
@@ -204,9 +209,11 @@ const styles = StyleSheet.create({
   band: { backgroundColor: colors.greenBg, padding: space[16], gap: space[8] },
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface },
   barFill: { width: '14%', height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
-  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingRight: space[16], height: DECK_ROW },
+  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] - 2, paddingLeft: space[12], paddingRight: space[16], height: DECK_ROW },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.divider },
-  deckPicture: { width: DECK_ROW, height: DECK_ROW, backgroundColor: colors.canvas },
+  deckPicture: { width: DECK_PICTURE, height: DECK_PICTURE, borderRadius: radius.badge, backgroundColor: colors.canvas },
+  deckBar: { width: 120, height: 6, borderRadius: radius.pill, backgroundColor: colors.chip },
+  deckBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
   deckText: { flex: 1, gap: space[8] },
   deckTitle: { textAlign: 'left' }, // next to its picture, over its squares, in every app language
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },

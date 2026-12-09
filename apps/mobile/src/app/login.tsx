@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { Kai } from '@/kai/kai';
 import { useT, type TextKey } from '@/i18n';
 import { colors, layout, pure, radius, scheme, space, type } from '@/theme/theme';
 
@@ -14,6 +15,8 @@ const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'email', text: 'login.email' },
 ];
 
+const ART = 260; // Figma P3: the square
+const LOGIN_KAI = 260; // Kai about 140 pt wide inside it (Kai fills about half of its box)
 const MARKS = { apple: require('../../assets/profile/apple.svg'), google: require('../../assets/profile/google.svg') };
 
 // Log in (Figma P3), opened from Profile → Save your progress: one illustration, two lines and the three ways in.
@@ -32,7 +35,10 @@ export default function LoginScreen() {
         </Pressable>
       </View>
       <View style={styles.middle}>
-        <Image source={require('../../assets/profile/login.png')} style={styles.art} contentFit="contain" accessibilityElementsHidden importantForAccessibility="no" />
+        {/* Figma V3 P3 (6062:15934): Kai says hello in a soft square over the title (the V2 cloud picture is gone). */}
+        <View testID="login-kai" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.art}>
+          <Kai state="greeting" size={LOGIN_KAI} />
+        </View>
         <Text accessibilityRole="header" style={[type.title, styles.ink]}>
           {t('login.title')}
         </Text>
@@ -57,7 +63,7 @@ const styles = StyleSheet.create({
   topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
   back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[12], paddingHorizontal: layout.sideMargin },
-  art: { width: 240, height: 240, marginBottom: space[12] },
+  art: { width: ART, height: ART, borderRadius: radius.card, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: space[12] },
   buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
   button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   mark: { width: 20, height: 20 },
