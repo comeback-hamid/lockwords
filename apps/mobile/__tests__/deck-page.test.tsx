@@ -46,7 +46,7 @@ describe('Deck page (Figma D3, D4)', () => {
     await act(async () => answer(deck()));
     expect(mockApi.fetchDeck).toHaveBeenCalledWith('d1');
     expect(screen.getByText('3 WORDS · B1 · 2 LEARNING')).toBeOnTheScreen();
-    expect(screen.getByText('Tap a word to see its card · swipe left to remove it')).toBeOnTheScreen();
+    expect(screen.getByText('Tap a word for its card · swipe left to remove')).toBeOnTheScreen();
     expect(screen.getByText('deadline')).toBeOnTheScreen();
     expect(screen.getByText('fecha límite')).toBeOnTheScreen();
     // V3 batch 4 (Hamid's yes, 2026-12-08): a plant stage beside each word, no level-square strip (Figma D3).
@@ -64,13 +64,17 @@ describe('Deck page (Figma D3, D4)', () => {
     for (const name of ['Review this deck', 'Practice these words', 'Start this deck now', 'Remove deck']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
-  // UX review 2026-12-07, #4: people opened a deck to study it and found no button and no word on how it works.
-  test('one line says how the words of a deck come, on a prepared deck and on one that is not prepared yet', async () => {
-    const line = 'Its words come to you in Review, one round at a time, in the order of your plan. Want them sooner? Move this deck up in Edit on Decks.';
+  // Build 12, item 104 (Hamid, 2026-12-09): "the 3-4 lines of text above the word list are not needed; one line at
+  // most". The paragraph on how the words come (UX review 2026-12-07, #4) is gone; the one hint line stays, on one line.
+  test('above the word list there is one line of text at most', async () => {
     await loaded();
-    expect(screen.getByText(line)).toBeOnTheScreen();
+    expect(screen.queryByText(/Its words come to you in Review/)).toBeNull();
+    const hint = screen.getByTestId('deck-hint');
+    expect(hint).toHaveTextContent('Tap a word for its card · swipe left to remove');
+    expect(hint.props.numberOfLines).toBe(1);
     await loaded(skeleton());
-    expect(screen.getByText(line)).toBeOnTheScreen();
+    expect(screen.queryByText(/Its words come to you in Review/)).toBeNull();
+    expect(screen.getAllByTestId('deck-hint').at(-1)!.props.numberOfLines).toBe(1);
   });
 
   test('a "Too easy" word left the deck: it is not listed or counted', async () => {
@@ -168,7 +172,7 @@ describe('A deck that is not prepared yet (Figma D4)', () => {
     await loaded(skeleton());
     expect(screen.getByText('3 WORDS · B1 · DECK 6 OF 40')).toBeOnTheScreen();
     expect(screen.getByText('Cards come when you get close to this deck.')).toBeOnTheScreen();
-    expect(screen.queryByText('Tap a word to see its card · swipe left to remove it')).toBeNull();
+    expect(screen.queryByText('Tap a word for its card · swipe left to remove')).toBeNull();
     expect(screen.getByText('deadline')).toBeOnTheScreen();
   });
 
@@ -216,7 +220,7 @@ describe('Removing a word', () => {
     expect(screen.getByText('1 WORD · B1 · ALL NEW')).toBeOnTheScreen();
     await fireEvent(row('follow up'), 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(screen.getByText('No words in this deck.')).toBeOnTheScreen();
-    expect(screen.queryByText('Tap a word to see its card · swipe left to remove it')).toBeNull();
+    expect(screen.queryByText('Tap a word for its card · swipe left to remove')).toBeNull();
   });
 
   test('the server fails: the word is back in its place and the page says so', async () => {

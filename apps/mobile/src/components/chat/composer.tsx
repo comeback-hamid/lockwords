@@ -73,9 +73,9 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
     try {
       const spoken = await transcribeRecording(uri);
       if (spoken) setText(addSpoken(text, spoken).slice(0, maxLength));
-      else setNote('I heard nothing. Try again.');
+      else setNote(t('chat.voice.heardNothing'));
     } catch {
-      setNote('I could not write that. Try again.');
+      setNote(t('chat.voice.failed')); // build 12 (item 92): the AI could not write it; the note says what to do
     }
     setVoice('off');
   }

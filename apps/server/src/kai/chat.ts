@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { z } from 'zod';
 
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
@@ -182,7 +183,8 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   let answer: KaiAnswer | null;
   try {
     answer = await ask(deps.kaiChat, ctx);
-  } catch {
+  } catch (error) {
+    logAiFailure('kai-chat', userId, error);
     answer = null;
   }
   if (!answer) return { ok: false, error: 'kai_unavailable' };

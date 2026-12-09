@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { AuthUser } from '../auth.js';
@@ -44,7 +45,8 @@ export function transcribeRoutes(transcriber: Transcriber | undefined, spoken?: 
       const names = spoken ? await spoken(c.get('user').id).catch(() => null) : null;
       const speaks = { learning: names ? codeOf(names.learningLanguage) : null, native: names ? codeOf(names.nativeLanguage) : null };
       return c.json({ text: await transcribeFor(transcriber, bytes, format, speaks) }, 200);
-    } catch {
+    } catch (error) {
+      logAiFailure('transcribe', c.get('user').id, error);
       return c.json({ error: 'transcribe_failed' as const }, 502);
     }
   });

@@ -1,6 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon } from '@/components/icon';
+import { LateSpinner } from '@/components/load-state';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
 import { play, prepareSounds, tap, tapRoll } from '@/feel';
@@ -532,7 +533,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
         {waiting ? (
           <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
-            <ActivityIndicator color={colors.muted} />
+            <LateSpinner />
           </View>
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}

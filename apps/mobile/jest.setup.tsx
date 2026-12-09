@@ -45,3 +45,9 @@ jest.mock('expo-widgets', () => ({
   createWidget: () => ({ updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn() }),
   widgetsDirectory: 'file:///widgets/',
 }));
+
+// Build 12 (item 105): the plan and decks read ahead are kept in memory (`src/decks/plan-cache.ts`). Every test starts
+// with nothing kept, as after a fresh start of the app.
+beforeEach(() => {
+  (jest.requireActual('@/decks/plan-cache') as typeof import('@/decks/plan-cache')).forgetPlan();
+});

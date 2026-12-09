@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { AuthUser } from '../auth.js';
@@ -51,7 +52,8 @@ export function kaiOnboardingRoutes(deps: OnboardingKaiDeps) {
         if (!deps.onboardingKai) break;
         const reply: OnboardingReply = checkTurn(input, await deps.onboardingKai.next(input));
         return c.json(reply, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('onboarding-kai', c.get('user').id, error);
         // try once more, then 502
       }
     }

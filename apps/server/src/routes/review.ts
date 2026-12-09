@@ -1,3 +1,4 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
@@ -288,7 +289,8 @@ export function reviewRoutes(deps: Deps) {
         const may = (t: typeof today) => card.stage < 5 && !t.usedItToday && canSwipe(card, t, end);
         const movedUp = may(today) && (await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after }, may));
         return c.json({ ...answer, movedUp, stage: movedUp ? next.stage : card.stage }, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('use-it', userId, error);
         return c.json({ error: 'check_failed' as const }, 502);
       }
     })
@@ -313,7 +315,8 @@ export function reviewRoutes(deps: Deps) {
         const result = await askNew(async () => AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
         return c.json({ lines: result.lines, ...translated(result) }, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('ask-word', userId, error);
         return c.json({ error: 'ask_failed' as const }, 502);
       }
     });

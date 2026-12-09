@@ -1,3 +1,4 @@
+import { keepDeck, keptDeck } from '@/decks/plan-cache';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,8 +26,10 @@ type Card = Deck['cards'][number];
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
 // V3: each word shows its plant stage (a seed until its first review). No row of plants under the name (Figma D3).
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
-// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. One line
-// under the name says so.
+// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit.
+// Build 12 (item 104): above the word list there is one line of text at most (the hint); the paragraph on how the
+// words come is gone. Build 12 (item 105): the page draws at once from the deck read ahead (`plan-cache.ts`) and reads
+// it again in the background, so "Loading words…" shows only for a deck never read before.
 export default function DeckScreen() {
   const t = useT();
   const router = useRouter();
@@ -36,7 +39,10 @@ export default function DeckScreen() {
   const { id, place, of, kind, picture } = useLocalSearchParams<{ id: string; place?: string; of?: string; kind?: 'plan' | 'own' | 'random'; picture?: string }>();
   const topPicture = pictureFromParams({ kind, picture });
   const load = useCallback(() => api.fetchDeck(id), [id]);
-  const { data: deck, failed, retry, refresh } = useLoad(load);
+  const { data: deck, failed, retry, refresh } = useLoad(load, false, keptDeck(id));
+  useEffect(() => {
+    if (deck) keepDeck(deck);
+  }, [deck]);
   // Batch 0 (2026-12-08): "Kai is making the cards" stayed until the learner left and came back. While the server
   // makes this deck's cards, read it again every few seconds, for a few minutes at most.
   const refreshUntil = useRef(0); // set when the page shows
@@ -101,8 +107,6 @@ export default function DeckScreen() {
                 </View>
                 {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
               </View>
-              {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
-              {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
             {problem ? (
               <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>
@@ -113,7 +117,7 @@ export default function DeckScreen() {
               <Text style={[type.callout, styles.muted]}>{t('deck.page.empty')}</Text>
             ) : (
               <View style={styles.list}>
-                <Text style={[type.caption, styles.muted, styles.hint]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
+                <Text testID="deck-hint" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[type.caption, styles.muted, styles.hint]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
                 <View style={styles.box}>
                   {cards.map((card, i) => (
                     <SwipeRow

@@ -3,8 +3,10 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { api } from '@/auth/boot';
 import { useTabTap } from '@/feel/tab-tap';
 import { useT } from '@/i18n';
+import { preloadPlan } from '@/decks/plan-cache';
 import { preloadKai } from '@/kai-tab/preload';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
@@ -35,7 +37,11 @@ export default function TabsLayout() {
   useEffect(() => void loadKaiNoticeRead(), []);
   useEffect(() => {
     // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
-    const ahead = () => path !== '/kai' && void preloadKai();
+    // Build 12 (item 105): the plan and its first decks too, so the Decks tab and a deck open with no loading line.
+    const ahead = () => {
+      if (path !== '/kai') void preloadKai();
+      if (path !== '/decks') void preloadPlan(api);
+    };
     void loadKaiNotice();
     ahead();
     const sub = AppState.addEventListener('change', (state) => {

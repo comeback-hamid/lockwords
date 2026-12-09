@@ -34,7 +34,7 @@ tags:
 - extendedWaitUntil:
     visible: "20 WORDS · A2 · 10 LEARNING"
     timeout: 15000
-- assertVisible: "Tap a word to see its card · swipe left to remove it"
+- assertVisible: "Tap a word for its card · swipe left to remove"
 - assertNotVisible: "Practice these words"
 - assertNotVisible: "Start this deck"
 - tapOn: "my word 2, ≈ my word 2"

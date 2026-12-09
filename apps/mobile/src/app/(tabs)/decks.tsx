@@ -1,3 +1,4 @@
+import { keepPlan, keptPlan } from '@/decks/plan-cache';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -33,7 +34,12 @@ export default function DecksScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   // undefined = not loaded yet; null = the server has no plan for this learner.
-  const [plan, setPlan] = useState<Plan | null | undefined>(undefined);
+  // Build 12 (item 105): it starts from the plan read ahead (`plan-cache.ts`), so the tab opens with no loading line,
+  // and every plan it reads or changes is kept for the next time.
+  const [plan, setPlan] = useState<Plan | null | undefined>(() => keptPlan());
+  useEffect(() => {
+    if (plan !== undefined) keepPlan(plan);
+  }, [plan]);
   const [failed, setFailed] = useState(false);
   const [making, setMaking] = useState<'no' | 'yes' | 'failed'>('no');
   const [editing, setEditing] = useState(false);
