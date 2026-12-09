@@ -8,10 +8,10 @@ import { forgetEditHint } from '@/decks/edit-hint';
 import { applyAppLanguage } from '@/i18n/app-language';
 import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
-import { forgetOpenerSeen } from '@/kai-tab/opener-seen';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
+import { forgetKaiNoticeRead } from '@/review/kai-notice';
 import { setRound } from '@/review/round-store';
 import { saveSpeechLanguage } from '@/review/speech-language';
 import { clearWidget } from '@/widgets/sync';
@@ -31,7 +31,7 @@ export async function deleteAccount(): Promise<void> {
   forgetEditHint();
   applyAppLanguage({}); // the phone's language (else English), as on a fresh install
   await clearReviewDot();
-  forgetOpenerSeen();
+  forgetKaiNoticeRead();
   forgetPreloadedKai();
   rememberTranslation(null);
   await saveSpeechLanguage(null);
