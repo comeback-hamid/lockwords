@@ -20,7 +20,7 @@ export type TextVars = Record<string, string | number>;
 export type TextTable = Partial<Record<RawKey | PluralPart, string>>;
 export type Translate = (key: TextKey, vars?: TextVars) => string;
 
-// English, and the 20 languages made ahead of time by scripts/translate.mjs (src/i18n/locales/).
+// English, and the 24 languages made ahead of time by scripts/translate.mjs (src/i18n/locales/).
 const tables: Record<string, TextTable> = { en, ...locales };
 const RIGHT_TO_LEFT = ['ar', 'fa', 'he', 'ur'];
 

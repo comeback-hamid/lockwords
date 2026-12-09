@@ -152,6 +152,9 @@ describe('part 1: one line, never two', () => {
     expect(chatTextLanguage(false, { code: 'fa', name: 'Persian' }, { code: 'en', name: 'English' })).toBe('en');
     expect(chatTextLanguage(false, { code: 'fa', name: 'Persian' }, { code: 'es', name: 'Spanish' })).toBe('es');
     expect(chatTextLanguage(true, { code: null, name: 'Klingon' }, { code: 'en', name: 'English' })).toBe('en');
+    // A typed language with app texts (2026-12-09).
+    expect(chatTextLanguage(true, { code: null, name: 'Hebrew' }, { code: 'en', name: 'English' })).toBe('he');
+    expect(chatTextLanguage(true, { code: null, name: 'Traditional Chinese' }, { code: 'en', name: 'English' })).toBe('zh-Hant');
   });
 
   test('the plan in one language: names and sentence by the switch; a plan from an older server keeps its one sentence', async () => {

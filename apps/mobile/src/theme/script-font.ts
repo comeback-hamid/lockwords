@@ -13,8 +13,9 @@ export type Script = 'latin' | 'arabic' | 'other';
 
 const ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/;
 // Letters of any script that Mona Sans does not have: Greek and Cyrillic up to the end of the old scripts, then
-// Chinese, Japanese, Korean and their full-width forms. Signs, arrows and emoji are not letters.
-const NOT_LATIN = /[Ͱ-᷿Ⰰ-ⷿ⺀-퟿豈-﫿＀-￯]/;
+// Chinese, Japanese, Korean and their full-width forms, and Hebrew letters joined with their points. Signs, arrows
+// and emoji are not letters.
+const NOT_LATIN = /[Ͱ-᷿Ⰰ-ⷿ⺀-퟿豈-﫿\uFB1D-\uFB4F＀-￯]/;
 
 export const scriptOf = (text: string): Script => (ARABIC.test(text) ? 'arabic' : NOT_LATIN.test(text) ? 'other' : 'latin');
 
