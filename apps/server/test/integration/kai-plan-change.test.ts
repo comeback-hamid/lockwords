@@ -122,7 +122,7 @@ test('harder: only decks that are not started change; a prepared one is a skelet
   expect(turn.choices).toEqual([]);
   const change = turn.messages[0]!.planChange!;
   expect(change).toMatchObject({ state: 'working', told: false });
-  expect(seen.at(-1)!.plan).toEqual({ goalWords: 100, decks: 6, canChange: 5, titles: ['Deck 2', 'Deck 3', 'Travel problems', 'Deck 5', 'Deck 6'], working: false });
+  expect(seen.at(-1)!.plan).toEqual({ goalWords: 120, decks: 6, canChange: 5, titles: ['Deck 2', 'Deck 3', 'Travel problems', 'Deck 5', 'Deck 6'], working: false });
   // The inline job is done when the turn returns.
   expect(await json(me(`/v1/kai/plan-changes/${change.id}`))).toEqual({ id: change.id, state: 'done' });
   expect((await db.execute(sql`select request, state from plan_changes where user_id = ${sub}`)).rows).toEqual([{ request: 'These are too easy. Make it harder', state: 'done' }]);
