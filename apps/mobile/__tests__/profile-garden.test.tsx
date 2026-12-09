@@ -5,7 +5,7 @@ import ProfileScreen from '@/app/profile';
 import { api } from '@/auth/boot';
 
 // V3 batch 4 (Figma P1 "your garden (memory)"): the last card is "YOUR GARDEN": the intro line, then the six plant
-// stages with the number of words at each and the New · Learning · Mastered legend. No level squares.
+// stages with the number of words at each and the Planted · Growing · Mastered legend (SRS and growth, 2026-12-09; it was New · Mastered). No level squares.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -38,10 +38,10 @@ test('Your garden: six plant stages with their counts and the legend; no squares
   mockApi.fetchMemory.mockResolvedValue(memory);
   await shown();
   expect(screen.getByText('YOUR GARDEN')).toBeOnTheScreen();
-  expect(screen.getByText('Each review grows a word by one stage. The breaks get longer, until the word stays in your long-term memory.')).toBeOnTheScreen();
+  expect(screen.getByText('A word grows one stage each time you remember it after its break. The breaks get longer, until the word stays in your long-term memory.')).toBeOnTheScreen();
   expect(screen.getAllByTestId('garden-stage', { includeHiddenElements: true })).toHaveLength(6);
   expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['40', '62', '48', '41', '29', '140']);
-  expect(screen.getByLabelText('Words at each stage: new 40, learning 180, mastered 140')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Words at each stage: planted 40, growing 180, mastered 140')).toBeOnTheScreen();
   expect(screen.queryByTestId('memory-square')).toBeNull();
 });
 

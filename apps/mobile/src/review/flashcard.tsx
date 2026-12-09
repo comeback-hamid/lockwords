@@ -1,3 +1,4 @@
+import { isUnseen } from '@/review/growth';
 import { Image } from 'expo-image';
 import { exampleMark } from './example-mark';
 import { memo, useEffect, useState, type ReactNode } from 'react';
@@ -276,13 +277,13 @@ function frontWordHeight(word: string): number {
 // The word with its plant stage (V3): centered on the front, from the start on the back (`start`). The plant sits on
 // the first line, its soil near the baseline. One or two lines, never three; a word is never cut: the font gets
 // smaller instead (src/review/word-size.ts).
-function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean; start?: boolean }) {
+function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'> & { planted?: boolean }; heading?: boolean; start?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   return (
     <View style={[styles.wordRow, start && styles.wordRowStart]}>
       <View style={{ marginTop: Math.max(0, lineHeight - tokens.plant) / 2 }}>
-        <PlantStage stage={card.stage} size={tokens.plant} testID="card-plant" />
+        <PlantStage stage={card.stage} unseen={isUnseen(card)} size={tokens.plant} testID="card-plant" />
       </View>
       <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, start && styles.wordStart, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
