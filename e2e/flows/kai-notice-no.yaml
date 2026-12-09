@@ -1,6 +1,7 @@
-# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2): Kai tells (step 1, "Cool, I'll keep swiping 👍"), 20 words
-# later asks; "No, keep them" → "OK, we keep going.", nothing changes, the dot goes away, the next round starts.
-# The step-2 message is opened from the line on top of the Kai tab (round 5). Needs the local stack with the stand-in AI. Dev build.
+# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2; build 18, item 114: the talk is in the Kai
+# tab). Kai tells (step 1, "Cool, I'll keep swiping 👍"), later asks; "No, keep them" → "OK, we keep going.", nothing
+# changes, "Back to Review" goes back and the next round starts. Needs the local stack with the stand-in AI. Dev build.
+# Not run since build 18 (the helper that changed it had no simulator): run it once and fix what differs.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -13,17 +14,17 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-- tapOn: "Show message"
-# V3 batch 0 (#214): step 1's answer was "OK 👍"
+# V3 batch 0 (#214): step 1's answer was "OK 👍". It goes back to Review by itself.
 - extendedWaitUntil:
     visible: "Cool, I.ll keep swiping 👍"
     timeout: 30000
 - tapOn: "Cool, I.ll keep swiping 👍"
 - waitForAnimationToEnd:
-    timeout: 2000
+    timeout: 3000
 - runFlow:
     when:
-      visible: "Close"
+      visible:
+        id: "widget-card"
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
@@ -32,14 +33,10 @@ tags:
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
+# Step 2: Kai asks, in the Kai tab
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-# Step 2 from the Kai tab (round 5: the second way in is the line on top of the tab)
-- runFlow: ../subflows/kai-tab.yaml
-- assertVisible:
-    id: "kai-notice-line"
-- tapOn: "Show message"
 - extendedWaitUntil:
     visible: ".*still .*easy.* for you.*Shall I.*"
     timeout: 30000
@@ -47,10 +44,11 @@ tags:
 - extendedWaitUntil:
     visible: ".*OK, we keep going.*"
     timeout: 30000
-- tapOn: "Close|Back"
-- runFlow: ../subflows/kai-tab.yaml
 - assertNotVisible:
     id: "kai-notice-line"
-- tapOn: "Review"
+- tapOn: "Back to Review"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 - stopRecording

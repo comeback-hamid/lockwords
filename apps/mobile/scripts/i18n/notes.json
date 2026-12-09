@@ -105,6 +105,8 @@
     "review.check.tapOn": "Hint after an answer: tap anywhere to go to the next card.",
     "review.check.goOn": "Screen reader name: go to the next card.",
     "review.tutorial.waits": "Small line in the tutorial: Kai waits until the learner does the gesture.",
+    "review.tutorial.kai": "Short line in a small green coach bubble on the back of a word card, beside the round button with Kai's face. A tap on that button opens the Kai tab to ask about this word. 'Kai' is a name: keep it.",
+    "kai.tab.backToReview": "Reply button in the chat with Kai: a tap takes the learner back to the Review tab, where the next round of cards starts. Use the same word for 'Review' as the tab's name (tabs.review). Short.",
     "kai.planChange": "A small card in the chat with Kai, the tutor. It lists what Kai changed in the learner's plan of decks. {titles} is a list of deck names in the language being learned; keep it at the end.",
     "kai.planChange.title": "The card's small heading, in capital letters where the language has them.",
     "kai.tab.addAll": "Button under a short table of words (word and meaning per row) in the chat with Kai. A tap adds all of them to the learner's words. Short.",

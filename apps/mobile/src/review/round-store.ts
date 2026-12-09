@@ -18,9 +18,11 @@ export type RoundSource = 'today' | 'next';
 // round on screen; `rest` are the items of the same server answer that wait for the next rounds (`startRounds` cuts
 // them, `nextFromRest` opens the next piece). `info` is what the server said with that answer (a next round, new words
 // used up, words being made). `log` is what the learner did in this round (the round card counts it).
-// `phase`: where the tab is between rounds. 'round' = walking the round; 'end' = the round card (`end`); 'kai' = Kai's
-// message on the empty stack, 'kaiOpen' = its chat was opened; 'widget' = the widget setup card on the empty stack,
-// 'widgetOpen' = its how-to page was opened. Kept on the phone with the round (round-keeper.ts).
+// `phase`: where the tab is between rounds. 'round' = walking the round; 'end' = the round card (`end`); 'kaiOpen' =
+// Kai has a message and the learner was sent to the Kai tab for it (build 18, item 114: back on Review the next round
+// starts); 'widget' = the widget setup card on the empty stack, 'widgetOpen' = its how-to page was opened. Kept on the
+// phone with the round (round-keeper.ts). 'kai' = Kai's message on the empty stack: no longer set (it was a screen of
+// the Review tab before build 18); a round kept by an older build may still have it, and it is read as 'kaiOpen'.
 export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen';
 // The round card: this round's numbers, what it offers next, the streak line, and the celebration. `celebrated`: its
 // confetti ran (a round card that opens again after the app was left has none).
