@@ -35,5 +35,10 @@ export function levelVoice(cefr: string | null, L: string, N: string): string[] 
   }
 }
 
+// Kai and the app speak to the learner with the informal "you" (walkthrough 2026-12-08: Kai's Persian said
+// "می‌خواهید"). Every prompt that writes to the learner, or translates a line for them, has this rule.
+export const INFORMAL_YOU =
+  'Speak to the learner with the informal, friendly "you" in every language that has one, in every line and every translation: in Persian تو (می‌خواهی، داری، بزن), never شما or the formal ending -ید (not می‌خواهید، دارید، بزنید); in Spanish tú, in French tu, in German du.';
+
 // A0 lines may be in the learner's own language: the rule "always answer in L" does not hold for them.
 export const ownLanguageFirst = (cefr: string | null) => band(cefr) === 'a0';
