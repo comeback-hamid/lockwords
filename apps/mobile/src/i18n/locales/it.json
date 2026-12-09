@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "Come configurarlo",
   "profile.settings.translations": "Traduzioni in chat",
   "profile.settings.feel": "Suoni e vibrazione",
+  "profile.settings.reminder": "Promemoria parola del giorno",
   "profile.settings.on": "Sì",
   "profile.settings.off": "No",
   "profile.account.title": "ACCOUNT",
@@ -433,5 +434,12 @@
   "kai.tab.aboutWord": "Guardiamo insieme **{word}**. Cosa vuoi fare con questa parola?",
   "kai.tab.wordSentence": "Fai una frase con «{word}»",
   "kai.tab.wordExamples": "Altri esempi con «{word}»",
-  "kai.tab.wordQuestion": "Ho una domanda su «{word}»"
+  "kai.tab.wordQuestion": "Ho una domanda su «{word}»",
+  "notifications.remember.title": "Ti ricordi questa parola?",
+  "notifications.channel": "Parola del giorno",
+  "notifications.ask.line": "Posso mandarti una parola al giorno, così non la dimentichi?",
+  "notifications.ask.yes": "Sì, ricordamelo",
+  "notifications.ask.no": "Non ora",
+  "notifications.refused.title": "Le notifiche sono disattivate",
+  "notifications.refused.message": "Attiva le notifiche per Lockwords nelle Impostazioni del telefono. Poi riattiva questa opzione."
 }

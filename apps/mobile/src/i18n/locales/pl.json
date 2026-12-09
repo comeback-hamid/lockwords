@@ -75,6 +75,7 @@
   "profile.settings.widgetValue": "Jak ustawić",
   "profile.settings.translations": "Tłumaczenia w czacie",
   "profile.settings.feel": "Dźwięki i wibracje",
+  "profile.settings.reminder": "Codzienne przypomnienie o słowie",
   "profile.settings.on": "Wł.",
   "profile.settings.off": "Wył.",
   "profile.account.title": "KONTO",
@@ -461,5 +462,12 @@
   "kai.tab.aboutWord": "Przyjrzyjmy się słowu **{word}**. Co chcesz z nim zrobić?",
   "kai.tab.wordSentence": "Ułóż zdanie ze słowem „{word}”",
   "kai.tab.wordExamples": "Więcej przykładów ze słowem „{word}”",
-  "kai.tab.wordQuestion": "Mam pytanie o słowo „{word}”"
+  "kai.tab.wordQuestion": "Mam pytanie o słowo „{word}”",
+  "notifications.remember.title": "Pamiętasz to słowo?",
+  "notifications.channel": "Codzienne słowo",
+  "notifications.ask.line": "Mogę wysyłać ci jedno słowo dziennie, żeby nie wyleciało ci z głowy?",
+  "notifications.ask.yes": "Tak, przypominaj",
+  "notifications.ask.no": "Nie teraz",
+  "notifications.refused.title": "Powiadomienia są wyłączone",
+  "notifications.refused.message": "Włącz powiadomienia dla Lockwords w Ustawieniach telefonu. Potem włącz tę opcję jeszcze raz."
 }

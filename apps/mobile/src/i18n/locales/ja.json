@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "設定方法",
   "profile.settings.translations": "チャットの翻訳",
   "profile.settings.feel": "サウンドとバイブレーション",
+  "profile.settings.reminder": "毎日の単語リマインダー",
   "profile.settings.on": "オン",
   "profile.settings.off": "オフ",
   "profile.account.title": "アカウント",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "**{word}** を見てみよう。この単語で何をしますか？",
   "kai.tab.wordSentence": "「{word}」で文を作る",
   "kai.tab.wordExamples": "「{word}」の例文をもっと見る",
-  "kai.tab.wordQuestion": "「{word}」について質問がある"
+  "kai.tab.wordQuestion": "「{word}」について質問がある",
+  "notifications.remember.title": "この単語、覚えてる?",
+  "notifications.channel": "毎日の単語",
+  "notifications.ask.line": "忘れないように、1日に1つ単語を送ってもいい?",
+  "notifications.ask.yes": "うん、知らせて",
+  "notifications.ask.no": "今はしない",
+  "notifications.refused.title": "通知がオフになってるよ",
+  "notifications.refused.message": "スマホの「設定」でLockwordsの通知をオンにしてね。そのあと、もう一度これをオンにしてね。"
 }

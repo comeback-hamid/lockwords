@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "怎么设置",
   "profile.settings.translations": "聊天翻译",
   "profile.settings.feel": "声音和振动",
+  "profile.settings.reminder": "每日单词提醒",
   "profile.settings.on": "开",
   "profile.settings.off": "关",
   "profile.account.title": "账号",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "我们来看看 **{word}**。你想用它做什么？",
   "kai.tab.wordSentence": "用“{word}”造句",
   "kai.tab.wordExamples": "“{word}”的更多例句",
-  "kai.tab.wordQuestion": "我想问个关于“{word}”的问题"
+  "kai.tab.wordQuestion": "我想问个关于“{word}”的问题",
+  "notifications.remember.title": "还记得这个单词吗？",
+  "notifications.channel": "每日单词",
+  "notifications.ask.line": "我每天给你发一个单词好吗？这样你就不会忘啦。",
+  "notifications.ask.yes": "好，提醒我",
+  "notifications.ask.no": "以后再说",
+  "notifications.refused.title": "通知已关闭",
+  "notifications.refused.message": "请在手机的“设置”里打开 Lockwords 的通知，然后再把这个开关打开。"
 }
