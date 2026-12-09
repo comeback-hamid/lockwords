@@ -72,3 +72,12 @@ test('each settings row starts with its icon', () => {
   for (const name of ['globe', 'books', 'lock', 'sparkle', 'speaker']) expect(screen.getAllByTestId(`icon-${name}`).length).toBeGreaterThan(0);
   expect(screen.getAllByTestId('icon-globe')).toHaveLength(2); // Languages and App language
 });
+
+// Figma P1: the line between two settings rows stops at the row's text side, it does not run to the box's edges.
+test('the lines between settings rows are inset from both sides', () => {
+  const lines = screen.getAllByTestId('profile-row-line');
+  expect(lines.length).toBeGreaterThan(0);
+  const line = flat(lines[0].props.style);
+  expect(line).toMatchObject({ height: 1, backgroundColor: colors.divider });
+  expect(line.marginHorizontal).toBeGreaterThan(0);
+});

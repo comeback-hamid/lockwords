@@ -253,7 +253,7 @@ function Row({ icon, strong = false, label, value, onPress, open = false, danger
   );
   const spoken = value ? `${label}, ${value}` : label;
   return (
-    <View style={!last && styles.divider}>
+    <View>
       {onPress ? (
         <Pressable accessibilityRole={role ?? 'button'} accessibilityLabel={spoken} accessibilityState={role === 'switch' ? { checked } : { expanded: children ? open : undefined }} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
           {body}
@@ -264,6 +264,7 @@ function Row({ icon, strong = false, label, value, onPress, open = false, danger
         </View>
       )}
       {open ? children : null}
+      {last ? null : <View testID="profile-row-line" style={styles.divider} />}
     </View>
   );
 }
@@ -306,7 +307,8 @@ const styles = StyleSheet.create({
   goal: { gap: space[8] + 2 },
   goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   box: { borderRadius: radius.sheet, backgroundColor: colors.surface, paddingVertical: space[4], ...sheetShadow },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
+  // Figma P1: the line is inset on both sides, like the row's text.
+  divider: { height: 1, marginHorizontal: space[16] + 4, backgroundColor: colors.divider },
   row: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: CARD_PAD + 1 },
   // The row is not mirrored for Persian or Arabic: the name stays on the left edge, its value on the right.
   rowLabel: { flex: 1, textAlign: 'left' },

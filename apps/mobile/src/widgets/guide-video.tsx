@@ -6,7 +6,7 @@ import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
-import { colors, paper, radius, space, type } from '@/theme/theme';
+import { colors, paper, radius, sheetShadow, space, type } from '@/theme/theme';
 
 // One part of the iOS widget how-to page (openspec widget-guide-page): the step video (English only, muted, in a loop)
 // and a big button. The button moves the video to a picture in picture window, so the learner can follow it while
@@ -71,26 +71,28 @@ export function GuideVideo({ kind, onSetUp }: { kind: VideoKind; onSetUp?: () =>
 
   return (
     <View style={styles.part}>
-      <Pressable testID={`guide-card-${kind}`} accessibilityRole="button" accessibilityLabel={t(texts.play)} onPress={() => player.play()} style={styles.frame}>
-        {failed ? (
-          <Image testID={`guide-still-${kind}`} source={STILL[kind]} style={styles.video} resizeMode="contain" />
-        ) : (
-          <VideoView
-            ref={view}
-            testID={`guide-video-${kind}`}
-            player={player}
-            style={styles.video}
-            contentFit="contain"
-            nativeControls={false}
-            allowsPictureInPicture
-            onPictureInPictureStart={() => (floating.current = true)}
-            onPictureInPictureStop={() => {
-              floating.current = false;
-              player.play();
-            }}
-          />
-        )}
-      </Pressable>
+      <View testID={`guide-card-shadow-${kind}`} style={styles.lift}>
+        <Pressable testID={`guide-card-${kind}`} accessibilityRole="button" accessibilityLabel={t(texts.play)} onPress={() => player.play()} style={styles.frame}>
+          {failed ? (
+            <Image testID={`guide-still-${kind}`} source={STILL[kind]} style={styles.video} resizeMode="contain" />
+          ) : (
+            <VideoView
+              ref={view}
+              testID={`guide-video-${kind}`}
+              player={player}
+              style={styles.video}
+              contentFit="contain"
+              nativeControls={false}
+              allowsPictureInPicture
+              onPictureInPictureStart={() => (floating.current = true)}
+              onPictureInPictureStop={() => {
+                floating.current = false;
+                player.play();
+              }}
+            />
+          )}
+        </Pressable>
+      </View>
       <ButtonPrimary label={t(texts.button)} onPress={() => void setUp()} />
       {line ? <Text style={[type.callout, styles.line]}>{t(line)}</Text> : null}
     </View>
@@ -100,7 +102,9 @@ export function GuideVideo({ kind, onSetUp }: { kind: VideoKind; onSetUp?: () =>
 const styles = StyleSheet.create({
   part: { gap: space[12] },
   // V3 (Figma W2a): the video fills a paper card with round corners; the video's own background is the same paper.
-  frame: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: paper.sunk },
+  // Figma W2a/W2b: 16 pt corners and the soft sheet shadow (on an outer view: the frame clips).
+  lift: { borderRadius: radius.control, ...sheetShadow },
+  frame: { borderRadius: radius.control, overflow: 'hidden', backgroundColor: paper.sunk },
   video: { width: '100%', aspectRatio: 16 / 9 },
-  line: { color: colors.text, textAlign: 'center' },
+  line: { color: colors.muted, textAlign: 'center' },
 });
