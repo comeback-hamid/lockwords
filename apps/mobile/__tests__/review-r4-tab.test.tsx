@@ -230,6 +230,19 @@ test('today’s new words are used up: the round card says practice comes now', 
   expect(screen.queryByText('You learned all your new words for today. Practice more if you like.')).toBeNull();
 });
 
+// Walkthrough 2026-12-08 (#5): Sara saw "Done for today" on the card and "Swipe to practice more" under it, two exits.
+// Figma V3 RC (6010:612) has one exit: the swipe (or a tap) under the card's own hint line.
+test('today’s new words are used up by this round: one exit, no Done for today button', async () => {
+  const fresh = { ...card(next++), stage: 0 };
+  mockApi.fetchRoundItems.mockResolvedValue(round(0, { newWordsDone: true, items: [{ kind: 'card', card: fresh }], cards: [fresh] }));
+  await render(<ReviewScreen />);
+  await act(async () => void (await fireEvent.press(await screen.findByRole('button', { name: 'Got it' }))));
+  await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 3000 });
+  expect(screen.getByText('You learned all your new words for today. Practice more if you like.')).toBeOnTheScreen();
+  expect(screen.queryByText('Done for today', hidden)).toBeNull();
+  expect(screen.getByText('Swipe to practice more')).toBeOnTheScreen();
+});
+
 test('nothing at all today: Kai and one line, no button', async () => {
   mockApi.fetchRoundItems.mockResolvedValue(round(0, { canContinue: false, wordsMaking: true }));
   await render(<ReviewScreen />);
