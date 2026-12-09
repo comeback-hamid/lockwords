@@ -2,7 +2,7 @@ import type { PgBoss } from 'pg-boss';
 
 import type { LearnerPlanStore } from '../db/plan.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
-import { buildChecks, type QuickCheckMaker } from '../llm/quick-checks.js';
+import { buildChecks, shortRights, type QuickCheckMaker } from '../llm/quick-checks.js';
 import { checkContent, meaningFor, type CardContentMaker } from '../plan/card-content.js';
 import { optionsIn } from '../plan/learner.js';
 import { levelCode } from '../plan/template.js';
@@ -43,7 +43,8 @@ export async function prepareSpare(deps: SpareDeps, userId: string, cardId: stri
       twice(() => deps.checkMaker.checks(learner, [{ word: todo.word }], lang)).catch(() => []),
     ]);
     const others = todo.others.sort(() => Math.random() - 0.5);
-    const checks = buildChecks({ word: todo.word, translation: content!.translation, meaning: content!.meaning }, raw[0], lang, others).map((c) => ({ ...c, cardId }));
+    const [short] = await shortRights(deps.checkMaker, learner, [{ word: todo.word, translation: content!.translation, meaning: content!.meaning }], lang); // item 112
+    const checks = buildChecks({ word: todo.word, translation: content!.translation, meaning: content!.meaning, short }, raw[0], lang, others).map((c) => ({ ...c, cardId }));
     await deps.plan.saveWords(todo.deckId, [{ ...content!, cardId }], checks, false);
     // Handed over, never waited for: a card with no picture or sound yet is still a card.
     await deps.wordPictures?.start(todo.deckId, cardId).catch(() => {});
