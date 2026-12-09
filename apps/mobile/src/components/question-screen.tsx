@@ -41,10 +41,10 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
         </View>
         {step ? (
           <>
-            <View style={styles.progress}>
+            <View testID="question-progress" style={styles.progress}>
               <View style={[styles.fill, { width: `${(step / TOTAL_STEPS) * 100}%` }]} />
             </View>
-            <Text style={[type.label, styles.counter]}>{t('onboarding.step', { step, total: TOTAL_STEPS })}</Text>
+            <Text style={[type.caption, styles.counter]}>{t('onboarding.step', { step, total: TOTAL_STEPS })}</Text>
           </>
         ) : null}
       </View>
@@ -62,7 +62,7 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
         ) : null}
         {children}
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
+      <View testID="question-footer" style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
         {message ? <Text style={[type.caption, styles.message]}>{message}</Text> : null}
         <ButtonPrimary {...button} testID="question-continue" />
         <View style={styles.linkSlot}>{link ? <TextLink {...link} /> : null}</View>
@@ -71,17 +71,23 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
   );
 }
 
+// Figma V3 question pages: 24 pt sides (the button is 345 wide on 393), a 6 pt progress track.
+const SIDE = space[24];
+const TRACK = 6;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
-  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 18, paddingLeft: 2, paddingRight: layout.sideMargin },
+  // Figma V3 Top bar: back at 10, the 6 pt track from 66 to 306, the counter (Paper/Caption) ending 24 from the edge.
+  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingLeft: space[8] + 2, paddingRight: SIDE },
   back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
-  progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2, backgroundColor: colors.button },
+  progress: { flex: 1, height: TRACK, borderRadius: TRACK / 2, backgroundColor: colors.chip, overflow: 'hidden' },
+  fill: { height: TRACK, borderRadius: TRACK / 2, backgroundColor: colors.button },
   counter: { width: 44, textAlign: 'right', color: colors.muted },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: layout.sideMargin, paddingTop: space[24], paddingBottom: space[24], gap: space[32] },
+  // Figma: the title 15 pt under the top bar, the options 24 pt under the title, 24 pt sides.
+  content: { paddingHorizontal: SIDE, paddingTop: space[12], paddingBottom: space[24], gap: space[24] },
   title: { color: colors.text },
-  footer: { paddingHorizontal: layout.sideMargin },
+  footer: { paddingHorizontal: SIDE },
   message: { color: colors.hard, textAlign: 'center', marginBottom: space[8] },
   linkSlot: { height: layout.minTapTarget, alignItems: 'center' },
 });
