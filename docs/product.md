@@ -455,7 +455,7 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - **A word not met yet is not a plant:** it shows a small empty soil dot. The seed is a planted word. (An app talking to a server from before this rule shows a seed for every new word, as it did.)
 - **Decks:** the plan's line is "12 planted · 488 to go". A deck row says "12 planted · 8 to go" ("20 words · all new" before its first word). The deck page says "A2 · 12 PLANTED · 8 TO GO", on one line.
 - **The garden's legend:** Planted (under the seed) · Growing (under the four middle stages) · Mastered (under the full bloom). It replaces "New … Mastered". The garden counts planted words only.
-- **The day's end:** under "N planted", Kai's line: "Come back tomorrow. Your seeds sprout when you remember them." Only on a day with planted words.
+- **The day's end:** under "N planted", Kai's line: "Come back tomorrow. Your seeds sprout when you remember them." Only on a day with planted words. The same line shows on a round card between rounds when that round planted words (an extra round always has words, so the day's last card is rare).
 - **A word grew:** when a remembered word moves up a stage, a small note shows over the bottom of the card for about 2 seconds: the word's new plant pops up, with "<word> grew".
 - **Intro card 4** keeps its times: New words · 1 day · 3 days · 1 week · 1 month · Mastered.
 
