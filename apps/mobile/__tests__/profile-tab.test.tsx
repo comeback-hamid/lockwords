@@ -228,13 +228,13 @@ describe('Profile (Figma P1)', () => {
   });
 
   // V3 batch 4 (Hamid's yes, 2026-12-08): "Your memory" became "Your garden" (Figma P1): the six plant stages with the
-  // words at each and the New · Learning · Mastered legend. The three totals are now in its spoken line.
+  // words at each and the Planted · Growing · Mastered legend (SRS and growth, 2026-12-09; it was New · Mastered). The three totals are now in its spoken line.
   test('Your garden: the six stages with their counts, the legend, and the three totals', async () => {
     await shown();
     expect(screen.getByText('YOUR GARDEN')).toBeOnTheScreen();
     expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['40', '62', '48', '41', '29', '140']);
-    expect(screen.getByLabelText('Words at each stage: new 40, learning 180, mastered 140')).toBeOnTheScreen();
-    for (const name of ['New', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Words at each stage: planted 40, growing 180, mastered 140')).toBeOnTheScreen();
+    for (const name of ['Planted', 'Growing', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
     // Build 12 feedback, item 83: no line over the four middle stages and no "Learning" label.
     expect(screen.queryByText('Learning', { includeHiddenElements: true })).toBeNull();
   });

@@ -11,7 +11,8 @@ export const grouped = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3}
 // How many words sit at each of the six stages, from lists of word stages (the decks of a plan).
 export function gardenCounts(stageLists: number[][]): number[] {
   const counts = [0, 0, 0, 0, 0, 0];
-  for (const list of stageLists) for (const stage of list) counts[stageOf(stage)]! += 1;
+  // -1 = a word not planted yet (SRS and growth, 2026-12-09): it is in no stage.
+  for (const list of stageLists) for (const stage of list) if (stage >= 0) counts[stageOf(stage)]! += 1;
   return counts;
 }
 
@@ -38,18 +39,22 @@ export function Garden({ counts }: { counts: number[] }) {
   );
 }
 
-// The stage legend: New under the seed, Mastered under the full bloom. Nothing under the four middle stages (build 12
-// feedback, item 83: the line that joined them and its "Learning" label are gone). The same 40 point slots as the stages.
+// The stage legend (SRS and growth, Hamid 2026-12-09): Planted under the seed, Growing under the four middle stages,
+// Mastered under the full bloom. No line joins them (build 12, item 83). The same 40 point slots as the stages.
 export function StageLegend() {
   const t = useT();
   return (
     <View style={styles.legend}>
       <View style={styles.slot}>
         <Text numberOfLines={1} style={[type.tab, styles.legendText]}>
-          {t('profile.memory.new')}
+          {t('garden.legend.planted')}
         </Text>
       </View>
-      <View style={styles.middle} />
+      <View style={styles.middle}>
+        <Text numberOfLines={1} style={[type.tab, styles.legendText]}>
+          {t('garden.legend.growing')}
+        </Text>
+      </View>
       <View style={styles.slot}>
         <Text numberOfLines={1} style={[type.tab, styles.legendText]}>
           {t('profile.memory.mastered')}
@@ -67,6 +72,6 @@ const styles = StyleSheet.create({
   ink: { color: colors.text },
   legend: { flexDirection: 'row', height: 22 },
   slot: { width: SLOT, alignItems: 'center', paddingTop: space[8], overflow: 'visible' },
-  middle: { flex: 1 },
+  middle: { flex: 1, alignItems: 'center', paddingTop: space[8] },
   legendText: { color: colors.text2, textAlign: 'center', width: 70 },
 });

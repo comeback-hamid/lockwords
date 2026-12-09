@@ -24,15 +24,28 @@ export const stageOf = (stage: number, known = false): number => (known ? 5 : Ma
 
 // `hidden`: not read on its own by a screen reader (the row around it says what it shows).
 // `bare`: no circle behind the plant (a row of many tiny plants, or a big picture of a stage).
-type Props = { stage: number; known?: boolean; size?: number; testID?: string; hidden?: boolean; bare?: boolean };
+// `unseen`: the word is not planted yet (SRS and growth, 2026-12-09): a small soil dot, no plant.
+type Props = { stage: number; known?: boolean; size?: number; testID?: string; hidden?: boolean; bare?: boolean; unseen?: boolean };
 
 // How much of the circle the plant takes. The flower of the last stages may stick out a little, as on a real pot.
 const IN_CIRCLE = 0.8;
+const SOIL_WIDE = 0.42;
+const SOIL_HIGH = 0.16;
 
 // Build 12 feedback, item 87: next to a word the plant sat low and looked loose. It now stands on a soft cream circle
 // as tall as the word's line (`size`), so a row centers the two. `size` is the circle; the plant is drawn inside it.
-export function PlantStage({ stage, known = false, size = 24, testID = 'plant-stage', hidden = false, bare = false }: Props) {
+export function PlantStage({ stage, known = false, size = 24, testID = 'plant-stage', hidden = false, bare = false, unseen = false }: Props) {
   const t = useT();
+  if (unseen && !known) {
+    // The dot is soil with nothing in it yet: a flat oval, low in its place like the soil of the plants.
+    const dot = <View testID={`${testID}-soil`} accessible={!hidden} accessibilityLabel={hidden ? undefined : t('common.stage.unseen')} style={[styles.soil, { width: Math.max(4, Math.round(size * SOIL_WIDE)), height: Math.max(2, Math.round(size * SOIL_HIGH)), borderRadius: size }]} />;
+    if (bare) return <View style={[styles.bareSoil, { width: size, height: size }]}>{dot}</View>;
+    return (
+      <View testID={`${testID}-circle`} style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
+        {dot}
+      </View>
+    );
+  }
   const n = stageOf(stage, known);
   const plant = bare ? size : Math.round(size * IN_CIRCLE);
   const picture = (
@@ -59,7 +72,7 @@ export function PlantRow({ stages, start = false, oneLine = false, size = 16, te
     <View accessible={label !== undefined} accessibilityLabel={label} style={[styles.row, start && styles.start, oneLine && styles.oneLine]}>
       {stages.map((stage, i) => (
         <View key={i} style={oneLine ? styles.shrink : undefined}>
-          <PlantStage stage={stage} size={size} testID={testID} hidden bare />
+          <PlantStage stage={stage} unseen={stage < 0} size={size} testID={testID} hidden bare />
         </View>
       ))}
     </View>
@@ -68,6 +81,8 @@ export function PlantRow({ stages, start = false, oneLine = false, size = 16, te
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.plantCircle },
+  soil: { backgroundColor: colors.soil },
+  bareSoil: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[4] / 2 },
   start: { justifyContent: 'flex-start' },
   oneLine: { flexWrap: 'nowrap', overflow: 'hidden' },
