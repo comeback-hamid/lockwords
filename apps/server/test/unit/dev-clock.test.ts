@@ -29,3 +29,15 @@ test('a wrong value is refused and changes nothing', async () => {
   }
   expect(clock.days()).toBe(3);
 });
+
+// A dev build on the local stack reads how far the clock was moved, so the phone's review day moves too (the open
+// round kept on the phone belongs to the phone's day; review-next-day.yaml).
+test('GET says how many days the clock is moved', async () => {
+  const clock = devClock(() => T0);
+  const app = devClockRoutes(clock);
+  expect(await (await app.request('/dev/clock')).json()).toEqual({ days: 0, now: '2026-12-02T10:00:00.000Z' });
+  clock.set(4);
+  const res = await app.request('/dev/clock');
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ days: 4, now: '2026-12-06T10:00:00.000Z' });
+});
