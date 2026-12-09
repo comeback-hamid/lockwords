@@ -3,25 +3,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Profile } from '@/api/client';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { TextField } from '@/components/text-field';
-import { useT, type TextKey } from '@/i18n';
+import { useT } from '@/i18n';
 import { afterGoal, stepFor } from '@/onboarding/flow';
+import { GOALS } from '@/onboarding/goals';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, space } from '@/theme/theme';
-
-const GOALS: { value: Profile['goal']; text: TextKey; icon: IconName }[] = [
-  { value: 'travel', text: 'onboarding.goal.travel', icon: 'travel' },
-  { value: 'work', text: 'onboarding.goal.work', icon: 'work' },
-  { value: 'move_abroad', text: 'onboarding.goal.moveAbroad', icon: 'globe' },
-  { value: 'family_friends', text: 'onboarding.goal.familyFriends', icon: 'people' },
-  { value: 'brain', text: 'onboarding.goal.brain', icon: 'bulb' },
-  { value: 'school', text: 'onboarding.goal.school', icon: 'school' },
-  { value: 'exam', text: 'onboarding.goal.exam', icon: 'school' },
-  { value: 'other', text: 'common.other', icon: 'pencil' },
-];
 
 // O8 Goal. "Pass an exam" leads to Which exam? (O8c). Other opens the "Your reason" box (Figma O8b).
 export default function GoalScreen() {
