@@ -37,7 +37,14 @@ tags:
     while:
       notVisible: "Meeting and greeting people"
     commands:
-      - runFlow: ../subflows/next-round.yaml
+      # Only from the round card. Android can see the deck name for a moment on a card that is leaving: then the inner
+      # loop stops while a word card is still on top, and this pass goes on with the words (found 2026-12-08).
+      - runFlow:
+          when:
+            visible:
+              id: "round-card"
+          commands:
+            - runFlow: ../subflows/next-round.yaml
       - repeat:
           times: 30
           while:

@@ -1,0 +1,14 @@
+# Android twin of kai-tab.yaml (e2e/README.md, "Android"). One difference: Android has no "Tab Bar" element to look
+# inside; the tab's label is the navigation bar's label view (as decks-next-deck.android.yaml). Its text is "Kai", or
+# "Kai, Kai has something to say" while the dot shows.
+# Ends when the chat is there: the add row ("+ Add a word", "+ Make your own deck") sits above the text box.
+appId: com.dailydoses.lockwords
+---
+# The tab, not Kai's picture (also named "Kai", on the Review screen)
+- tapOn:
+    id: ".*navigation_bar_item_small_label_view"
+    text: "Kai(, Kai has something to say)?"
+- extendedWaitUntil:
+    visible:
+      id: "kai-add-row"
+    timeout: 20000
