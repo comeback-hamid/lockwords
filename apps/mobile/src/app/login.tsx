@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { Kai } from '@/kai/kai';
 import { useT, type TextKey } from '@/i18n';
 import { colors, layout, pure, radius, scheme, space, type } from '@/theme/theme';
 
@@ -14,6 +15,7 @@ const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'email', text: 'login.email' },
 ];
 
+const LOGIN_KAI = 236; // Figma O0-L: Kai is about 120 pt wide (the size is the box, Kai fills about half)
 const MARKS = { apple: require('../../assets/profile/apple.svg'), google: require('../../assets/profile/google.svg') };
 
 // Log in (Figma P3), opened from Profile → Save your progress: one illustration, two lines and the three ways in.
@@ -32,7 +34,10 @@ export default function LoginScreen() {
         </Pressable>
       </View>
       <View style={styles.middle}>
-        <Image source={require('../../assets/profile/login.png')} style={styles.art} contentFit="contain" accessibilityElementsHidden importantForAccessibility="no" />
+        {/* Figma V3 O0-L: Kai, idle, over the title (the V2 cloud picture is gone). */}
+        <View testID="login-kai" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.art}>
+          <Kai state="idle" size={LOGIN_KAI} />
+        </View>
         <Text accessibilityRole="header" style={[type.title, styles.ink]}>
           {t('login.title')}
         </Text>
@@ -57,7 +62,7 @@ const styles = StyleSheet.create({
   topBar: { height: 44, paddingLeft: 2, flexDirection: 'row', alignItems: 'center' },
   back: { width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[12], paddingHorizontal: layout.sideMargin },
-  art: { width: 240, height: 240, marginBottom: space[12] },
+  art: { marginBottom: space[12] },
   buttons: { paddingHorizontal: layout.sideMargin, gap: space[8] },
   button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   mark: { width: 20, height: 20 },
