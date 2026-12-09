@@ -24,8 +24,9 @@ SplashScreen.preventAutoHideAsync();
 // A harmless React Native notice in the dev build (an animation with a listener runs on the native side). Its yellow
 // banner sat over the intro's Next button and took the first tap of every test run (found 2026-12-02).
 // The same for expo-router's own notice that it read isFocused() while drawing the root screen (no call of ours): with
-// no debugger open its banner covered the word test's "I don't know any of these" (found 2026-12-09).
-LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering']);
+// no debugger open its banner covered the word test's "I don't know any of these" (found 2026-12-09). And Expo's notice
+// that live reload lost its link to the dev server: the app runs on, and the banner covered the word test again.
+LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI']);
 installPageStyle(); // the browser only
 
 export default function RootLayout() {
