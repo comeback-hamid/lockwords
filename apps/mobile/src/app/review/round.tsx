@@ -431,7 +431,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
             </View>
           ) : null
         }
-        deck={card && !practiceGone ? { id: card.deckId, name: shownTitle({ title: card.deckTopic, titleTranslation: card.deckTitleTranslation }) } : null}
+        // A check carries its word's card: its deck link shows too (Figma PR1 to PR4).
+        deck={item && !practiceGone ? { id: item.card.deckId, name: shownTitle({ title: item.card.deckTopic, titleTranslation: item.card.deckTitleTranslation }) } : null}
         onDeck={(id) => router.push(`/deck/${id}`)}
         sound={sound}
         onSound={setSound}

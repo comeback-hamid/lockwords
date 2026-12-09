@@ -49,3 +49,12 @@ test('a deck with no translation keeps its name, also in the learner’s own lan
   await render(<RoundScreen />);
   expect(screen.getByText(/At the airport/)).toBeOnTheScreen();
 });
+
+// Figma PR1, PR2b, PR3, PR4: a quick check shows its word's deck link too (walkthrough 2026-12-08: it was empty).
+test('a quick check shows its word’s deck link', async () => {
+  await act(async () => applyAppLanguage({ ...sara, appLanguage: 'target' }));
+  const c = card();
+  setRound([{ kind: 'check', card: c, check: { id: 'k1', cardId: c.id, type: 'meaning', word: c.word, prompt: c.word, options: ['a', 'b', 'c'], answer: 0, optionsIn: 'native' } }]);
+  await render(<RoundScreen />);
+  expect(screen.getByRole('link', { name: /At the airport/ })).toBeOnTheScreen();
+});
