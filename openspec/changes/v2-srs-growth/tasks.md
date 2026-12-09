@@ -18,12 +18,12 @@
 - [x] 4.1 `docs/product.md` 7.5, `docs/v2/contract.md`, `docs/architecture.md`, `apps/server/CLAUDE.md`, `docs/roadmap.md`.
 
 ## 5. The app (app PR)
-- [ ] 5.1 A word not met yet has no plant (a soil dot); a seed is a planted word. Read `planted`; fall back to `stage === 0`. (app PR)
-- [ ] 5.2 "N planted · M to go" on a deck. (app PR)
-- [ ] 5.3 The grow animation when a word reaches a higher stage. (app PR)
-- [ ] 5.4 Kai's day-1 line. (app PR)
-- [ ] 5.5 The stamp reads `plantedGotItBackInDays` for a planted word. The intro card's times. (app PR)
-- [ ] 5.6 The Figma file. (app PR)
+- [x] 5.1 A word not met yet has no plant (a soil dot); a seed is a planted word. Read `planted`; fall back to `stage === 0`. (app PR)
+- [x] 5.2 "N planted · M to go" on a deck. (app PR)
+- [x] 5.3 The grow animation when a word reaches a higher stage. (app PR)
+- [x] 5.4 Kai's day-1 line. (app PR)
+- [x] 5.5 The intro card's times stay as approved (New words · 1 day · 3 days · 1 week · 1 month · Mastered). Not done: a stamp that reads `plantedGotItBackInDays`, because no screen shows a number of days (the stamp says LESS REVIEW).
+- [x] 5.6 The Figma file. (app PR)
 
 ## Not done
 - Not done: the practice-type ladders by stage (`docs/product.md` 7.2: gap, spell, sentence from a stage), unchanged. With slow growth they start days later. A question for Hamid.
