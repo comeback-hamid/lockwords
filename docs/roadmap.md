@@ -242,6 +242,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-chat-header` | 2026-12-08 | Kai chat header and bubbles: a 96 pt header with an 84 pt Kai, back and switch level with Kai; Kai's bubble without the translation divider, Figma corners and shadow (Figma Kai chat header, Chat / Kai). Found by the onboarding Figma audit |
 | `fix/v3-goal-icons-figma` | 2026-12-08 | Goal page (O8): Move abroad = house, Family & friends = heart, Keep my brain active = sparkle, as in Figma O8. Found by the onboarding Figma audit |
 | `fix/v3-review-between-rounds` | 2026-12-08 | Review, between two rounds: "Kai has a message for you" has the title on top, Kai speaking in the middle and soft green hills under "Show message" (Figma V3 KM1). The widget card is the butter card of Figma W1: a small lock screen picture with a hard word, Kai saying hello over its top, the title and line centered, a round close button. Found by the Figma audit (Review area) |
+| `fix/v3-first-round` | 2026-12-08 | First round like Figma V3: the Day 1 card fills the screen with no tab bar under it (O14), and the streak flame shows 0 before Day 1 is done (O13a). Found by the Figma audit (Review area) |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
