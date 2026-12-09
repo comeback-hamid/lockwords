@@ -3668,6 +3668,8 @@ export interface components {
                 easy: number;
                 known: number;
                 stages: number[];
+                planted?: number;
+                watered?: number;
             };
         };
         ReviewRules: {
