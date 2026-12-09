@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fixtureDecks, type DeckFacts, type DeckReady, type PlanDeck } from '../kai/abilities/decks.js';
 import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '../kai/abilities/plan.js';
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
-import { levelVoice, ownLanguageFirst } from './kai-voice.js';
+import { INFORMAL_YOU, levelVoice, ownLanguageFirst } from './kai-voice.js';
 import { nameRule } from './name.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
@@ -118,6 +118,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- At most one emoji in a line, and not in every line. Put the key words in **bold** (markdown).`,
     `- Give every line a "translation": the same line in ${N}, plain text, no markdown.`,
     ...levelVoice(c.cefr, L, N),
+    `- ${INFORMAL_YOU}`,
     ownLanguageFirst(c.cefr)
       ? `- When you write a line in ${N}, its "translation" is the same text.`
       : `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,

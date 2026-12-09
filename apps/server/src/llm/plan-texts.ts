@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { languageName } from './make-deck.js';
+import { INFORMAL_YOU } from './kai-voice.js';
 
 // AI task: the plan's texts in the learner's own language (docs/product.md 7.6): the sentence on the plan band and the
 // name of every deck. One cheap call for all of them. A beginner cannot read "Ready for Istanbul in March 2027." or
@@ -20,7 +21,7 @@ export function checkTexts(input: PlanTextsInput, raw: unknown): { sentence: str
   return { sentence: input.sentence ? tidy(answer.sentence) : null, titles: answer.titles.map(tidy) };
 }
 
-export const TEXTS_SYSTEM = 'You translate short texts of a language-learning app into the learner\'s own language. You write the way people really speak it: natural, short, friendly, never word for word.';
+export const TEXTS_SYSTEM = 'You translate short texts of a language-learning app into the learner\'s own language. You write the way people really speak it: natural, short, friendly, never word for word. ' + INFORMAL_YOU;
 
 export function textsPrompt(input: PlanTextsInput): string {
   const language = languageName(input.learningLanguage), native = languageName(input.nativeLanguage);
