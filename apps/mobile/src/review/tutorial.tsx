@@ -31,6 +31,9 @@ const MOVE_ICON: Record<Direction, IconName> = { hard: 'left', got_it: 'right', 
 export const PANEL_SHARE = '34%'; // about one third of the screen
 const TYPE_MS = 22; // per letter
 const HINT = 56;
+const COACH_KAI = 52; // Figma O12b: the small Kai on the coach sheet
+const COACH_TITLE = 26;
+const COACH_LINE = 18;
 const SLIDE = 36; // how far the hint slides, in points
 // Steps 2 and 3 are on the card's back, where the word and the speaker sit right under the picture. The side hints
 // sit on the picture: their middle is the middle of the shortest the back picture can get (walkthrough 2026-12-08:
@@ -86,12 +89,12 @@ export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; botto
   return (
     <View testID="tutorial-panel" pointerEvents="none" style={[styles.panel, { paddingBottom: bottomInset + space[16] }]}>
       <View style={styles.panelHead}>
-        <Kai state="idle" size={72} />
+        <Kai state="idle" size={COACH_KAI} />
         <Text style={[type.label, styles.stepLabel]}>{t('review.tutorial.step', { n: step, total: TUTORIAL_STEPS })}</Text>
       </View>
-      <Typed text={title} shown={titleShown} style={[type.title, styles.white]} />
-      <Typed text={line} shown={lineShown} style={[type.headline, styles.line]} />
-      <Text style={[type.caption, styles.waits]}>{t('review.tutorial.waits')}</Text>
+      <Typed text={title} shown={titleShown} style={[type.title, styles.title]} />
+      <Typed text={line} shown={lineShown} style={[type.smallStrong, styles.line]} />
+      <Text style={[type.small, styles.waits]}>{t('review.tutorial.waits')}</Text>
     </View>
   );
 }
@@ -124,7 +127,7 @@ export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(dire
       <Animated.View style={[styles.hintPlace, place, style]} pointerEvents={move ? 'auto' : 'none'}>
         {move ? (
           <Pressable testID="tutorial-hint" accessibilityRole="button" accessibilityLabel={t(MOVE_NAME[move])} onPress={() => onMove(move)} style={styles.hint}>
-            <Icon name={MOVE_ICON[move]} color={colors.greenText} />
+            <Icon name={MOVE_ICON[move]} size={24} color={ink.onGreen} />
           </Pressable>
         ) : (
           <View testID="tutorial-hint" style={styles.hint}>
@@ -139,10 +142,11 @@ export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(dire
 const styles = StyleSheet.create({
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: PANEL_SHARE, zIndex: 10, paddingHorizontal: space[24], paddingTop: space[24], gap: space[8], borderTopLeftRadius: radius.card + space[8], borderTopRightRadius: radius.card + space[8], backgroundColor: green.forest },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: space[12], marginBottom: space[8] },
-  stepLabel: { color: green.pale },
-  white: { color: ink.onGreen },
-  line: { color: ink.onGreen }, // Figma O12b: the line is as strong as the title, one size smaller
-  waits: { color: green.pale, marginTop: space[8] },
+  stepLabel: { color: green.mint },
+  // Figma O12b coach sheet: title 26 semibold, line 18 medium, "Kai waits until you do it" 14 at 80 % at the bottom.
+  title: { color: ink.onGreen, fontSize: COACH_TITLE, lineHeight: COACH_TITLE + 6 },
+  line: { color: ink.onGreen, fontSize: COACH_LINE, lineHeight: COACH_LINE + 7 },
+  waits: { color: green.mint, opacity: 0.8, marginTop: 'auto', paddingTop: space[16] },
   clear: { color: 'transparent' },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
   hintPlace: { position: 'absolute', width: HINT, height: HINT },
@@ -150,6 +154,7 @@ const styles = StyleSheet.create({
   hintRight: { right: space[16] + SLIDE, top: SIDE_TOP, marginTop: -HINT / 2 },
   hintTop: { alignSelf: 'center', top: space[24] + SLIDE },
   hintMiddle: { alignSelf: 'center', top: '40%' },
-  hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.button, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  dot: { width: space[16] + space[4], height: space[16] + space[4], borderRadius: radius.pill, backgroundColor: colors.button },
+  // Figma "gesture marker": a filled green circle with a white arrow.
+  hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.button, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  dot: { width: space[16] + space[4], height: space[16] + space[4], borderRadius: radius.pill, backgroundColor: ink.onGreen },
 });
