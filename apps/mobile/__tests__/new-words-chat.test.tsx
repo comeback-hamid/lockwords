@@ -99,6 +99,8 @@ describe('chat parts', () => {
   });
   test('language code: listed codes and names, then the first two letters', () => {
     expect([languageCode('en'), languageCode('Persian'), languageCode('Swedish'), languageCode(null)]).toEqual(['EN', 'FA', 'SW', '']);
+    // A typed language the app has texts for shows its real code, not its first two letters ("TR" would read as Turkish).
+    expect([languageCode('Dutch'), languageCode('Hebrew'), languageCode('Malay'), languageCode('Traditional Chinese'), languageCode('Polish')]).toEqual(['NL', 'HE', 'MS', 'ZH', 'PL']);
   });
   test('typing time: about one second, longer for a long line', () => {
     expect(typingMs('¡Hola!')).toBe(800);

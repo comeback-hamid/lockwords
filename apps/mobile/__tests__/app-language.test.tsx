@@ -66,7 +66,7 @@ describe('which language the app is in', () => {
 
   it('is English for a language we have no file for', () => {
     expect(appLanguageFor({ ...maya, nativeLanguage: 'Swahili' })).toBe('en');
-    expect(appLanguageFor({ ...maya, nativeLanguage: 'he' })).toBe('en');
+    expect(appLanguageFor({ ...maya, nativeLanguage: 'sv' })).toBe('en'); // was 'he' until Hebrew got its file (2026-12-09)
   });
 
   it('knows a language by its code or by a typed name', () => {
@@ -78,6 +78,48 @@ describe('which language the app is in', () => {
     expect(languageCode('English')).toBe('en');
     expect(languageCode('Klingon')).toBeNull();
     expect(appLanguageFor({ ...maya, nativeLanguage: 'Hindi' })).toBe('hi');
+  });
+
+  // 2026-12-09: Dutch, Hebrew, Malay and Traditional Chinese.
+  it('has Dutch, Hebrew and Malay: by code, by a typed name, by their own name, by the phone', () => {
+    for (const [value, code] of [['nl', 'nl'], ['Dutch', 'nl'], ['Nederlands', 'nl'], ['nl-BE', 'nl'], ['he', 'he'], ['Hebrew', 'he'], ['עברית', 'he'], ['he-IL', 'he'], ['iw', 'he'], ['ms', 'ms'], ['Malay', 'ms'], ['Bahasa Melayu', 'ms'], ['ms-MY', 'ms']] as const) {
+      expect([value, languageCode(value)]).toEqual([value, code]);
+      expect([value, appLanguageFor({ ...maya, nativeLanguage: value })]).toEqual([value, code]);
+    }
+    mockPhone.mockReturnValue('he-IL');
+    expect(appLanguageFor({})).toBe('he');
+  });
+
+  it('knows Traditional Chinese from Simplified by the name or the code', () => {
+    for (const value of ['zh-Hant', 'zh-hant', 'zh_Hant', 'zh-Hant-TW', 'zh-Hant-HK', 'zh-TW', 'zh-HK', 'zh-MO', 'zh_TW', 'Traditional Chinese', 'Chinese (Traditional)', '繁體中文', '繁体中文']) expect([value, languageCode(value)]).toEqual([value, 'zh-Hant']);
+    for (const value of ['zh', 'Chinese', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-CN', 'zh-Hans-TW', 'Chinese (Simplified)', 'Simplified Chinese', '简体中文']) expect([value, languageCode(value)]).toEqual([value, 'zh']);
+    expect(appLanguageFor({ ...maya, nativeLanguage: 'Traditional Chinese' })).toBe('zh-Hant');
+    expect(appLanguageFor({ ...maya, nativeLanguage: 'zh' })).toBe('zh');
+    expect(ownName('zh-Hant', 'x')).toBe('繁體中文');
+    expect(ownName('zh', 'x')).toBe('简体中文');
+  });
+
+  // The list of onboarding has one "Chinese" (zh). The phone says which writing the learner reads.
+  it('shows Traditional Chinese to a learner whose language is Chinese on a phone set to Taiwan or Hong Kong', () => {
+    const chinese = { ...maya, nativeLanguage: 'zh' };
+    for (const phone of ['zh-Hant-TW', 'zh-Hant-HK', 'zh-TW', 'zh-HK', 'zh-Hant']) {
+      mockPhone.mockReturnValue(phone);
+      expect([phone, appLanguageFor(chinese)]).toEqual([phone, 'zh-Hant']);
+      expect([phone, appLanguageFor({ ...chinese, level: null })]).toEqual([phone, 'zh-Hant']); // right after the pick
+      expect([phone, appLanguageFor({})]).toEqual([phone, 'zh-Hant']); // the first pages
+      expect([phone, appLanguageFor({ nativeLanguage: 'en', learningLanguage: 'Chinese', level: 'advanced' })]).toEqual([phone, 'zh-Hant']);
+    }
+    for (const phone of ['zh-Hans-CN', 'zh-CN', 'zh-SG', 'zh', 'en-US', 'ja-JP', null]) {
+      mockPhone.mockReturnValue(phone);
+      expect([phone, appLanguageFor(chinese)]).toEqual([phone, 'zh']);
+    }
+    // The phone never changes another language, and never a learner who said Traditional or Simplified themselves.
+    mockPhone.mockReturnValue('zh-TW');
+    expect(appLanguageFor(maya)).toBe('es');
+    expect(appLanguageFor({ ...maya, nativeLanguage: 'Simplified Chinese' })).toBe('zh');
+    mockPhone.mockReturnValue('zh-CN');
+    expect(appLanguageFor({ ...maya, nativeLanguage: 'Traditional Chinese' })).toBe('zh-Hant');
+    expect(appLanguageFor({})).toBe('zh');
   });
 
   it('names a language in its own letters', () => {
@@ -199,6 +241,11 @@ describe("the phone's language on the I speak page", () => {
     mockPhone.mockReturnValue('en-GB');
     expect(phoneChoice(english)).toBeNull(); // the learned language is blocked there
     mockPhone.mockReturnValue('sw');
+    expect(phoneChoice(english)).toBeNull();
+    // A phone in Traditional Chinese: the list has one Chinese.
+    mockPhone.mockReturnValue('zh-Hant-TW');
+    expect(phoneChoice(english)).toEqual({ code: 'zh', name: 'Chinese' });
+    mockPhone.mockReturnValue('nl-NL'); // an app language that is not on the list
     expect(phoneChoice(english)).toBeNull();
     mockPhone.mockReturnValue(null);
     expect(phoneChoice(english)).toBeNull();

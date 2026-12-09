@@ -54,7 +54,9 @@ describe('languageNameIn', () => {
 
   test('every listed language has its own name in every app language', () => {
     const codes = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar', 'fa', 'tr', 'ja', 'zh', 'ko'];
-    const apps = ['fa', 'ar', 'tr', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'uk', 'pl', 'hi', 'ur', 'bn', 'id', 'vi', 'th', 'ja', 'ko', 'zh'];
+    const apps = ['fa', 'ar', 'tr', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'uk', 'pl', 'hi', 'ur', 'bn', 'id', 'vi', 'th', 'ja', 'ko', 'zh', 'nl', 'he', 'ms', 'zh-Hant'];
+    // The four languages of 2026-12-09 are named in every app language too (a typed "Dutch" on the level page).
+    for (const app of apps) for (const code of ['nl', 'he', 'ms', 'zh-Hant']) expect([app, code, (names as Record<string, Record<string, string>>)[app]?.[code]]).toEqual([app, code, expect.any(String)]);
     for (const app of apps) for (const code of codes) expect([app, code, (names as Record<string, Record<string, string>>)[app]?.[code]]).toEqual([app, code, expect.any(String)]);
   });
 });

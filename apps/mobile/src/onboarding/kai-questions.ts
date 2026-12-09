@@ -1,6 +1,5 @@
 import type { KaiOnboardingReply, KaiOnboardingTurn, Plan } from '@/api/client';
-import { hasLanguage } from '@/i18n';
-import { languageCode } from '@/i18n/app-language';
+import { withFile } from '@/i18n/app-language';
 
 import type { LanguageChoice } from './store';
 
@@ -21,8 +20,7 @@ export const optionLabel = (o: Option, translationOn: boolean) => (translationOn
 // they learn while it is off (docs/v2/round-2.md part 1: one line, never two). A language we have no texts for is English.
 export function chatTextLanguage(translationOn: boolean, speaks: LanguageChoice | null, learning: LanguageChoice | null): string {
   const picked = translationOn ? speaks : learning;
-  const code = languageCode(picked ? (picked.code ?? picked.name) : null);
-  return code !== null && hasLanguage(code) ? code : 'en';
+  return withFile(picked ? (picked.code ?? picked.name) : null) ?? 'en';
 }
 
 // The plan with one line per text, by the switch: each deck has one name (its translation while the switch is on, when
