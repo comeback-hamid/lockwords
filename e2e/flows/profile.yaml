@@ -70,7 +70,7 @@ tags:
 - assertVisible: "YOUR GARDEN"
 - assertVisible:
     id: "profile-garden"
-- assertVisible: "Words at each stage: new \\d+, learning 10, mastered 0"
+- assertVisible: "Words at each stage: planted 10, growing 0, mastered 0"  # item 107: the 10 words of round 1 are seeds
 # A restart keeps the changes
 - stopApp
 - launchApp

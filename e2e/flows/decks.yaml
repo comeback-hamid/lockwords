@@ -12,11 +12,11 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 - tapOn: "Decks"
-# The band: a word counts once it was swiped Got it or Hard (10 in the first round)
+# The band: a word counts once it was swiped Got it or Hard (10 in the first round). Item 107: it says "N planted · M to go"
 - extendedWaitUntil:
     visible: "YOUR PLAN"
     timeout: 15000
-- assertVisible: "10 of [0-9,]+ words"
+- assertVisible: "10 planted · [0-9,]+ to go"
 - assertVisible:
     id: "plan-bar"
 - assertVisible:

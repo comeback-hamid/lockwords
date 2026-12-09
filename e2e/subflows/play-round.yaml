@@ -8,6 +8,7 @@ appId: com.dailydoses.lockwords
       notVisible:
         id: "round-card"
     commands:
+      - runFlow: close-reminder-ask.yaml  # build 18: the reminder sheet after round 2 covers the round card
       - runFlow:
           when:
             visible: "QUICK CHECK|PRACTICE"
@@ -20,6 +21,7 @@ appId: com.dailydoses.lockwords
             - tapOn: ${ANSWER}
       - waitForAnimationToEnd:
           timeout: 1500
+- runFlow: close-reminder-ask.yaml
 - extendedWaitUntil:
     visible:
       id: "round-card"

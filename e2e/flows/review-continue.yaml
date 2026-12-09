@@ -26,6 +26,19 @@ tags:
     timeout: 20000
 - assertVisible: "TAP TO FLIP"
 - tapOn: "Got it"
+# Build 12 (item 102): checks are spread between the word cards, so word cards can come before the first check
+- repeat:
+    times: 12
+    while:
+      notVisible: "QUICK CHECK|PRACTICE"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE"
     timeout: 15000

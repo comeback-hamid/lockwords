@@ -14,7 +14,7 @@ tags:
 - runFlow: ../subflows/kai-tab.yaml
 # Kai's opener first, then the learner asks
 - extendedWaitUntil:
-    visible: "Tell me more"
+    visible: "Maybe later"  # #321: the first opener teaches "add your own words"
     timeout: 30000
 - tapOn: "Message.*"
 - inputText: "Cambiar mi plan"
