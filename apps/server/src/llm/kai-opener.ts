@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { askJson, list, obj, str, type Fetch } from '../plan/model.js';
 import { fitLine } from './kai-chat.js';
-import { levelVoice } from './kai-voice.js';
+import { INFORMAL_YOU, levelVoice } from './kai-voice.js';
 import { nameRule } from './name.js';
 
 // AI task: Kai's daily opener in the Kai tab (docs/v2/round-5.md A3, docs/v2/contract.md 13a). One fast call a day per
@@ -78,6 +78,7 @@ export function openerPrompt(i: OpenerInput): { system: string; prompt: string }
     `The learner speaks ${N} and is learning ${L} (CEFR ${i.cefr ?? 'A1'}).`,
     `Write 1 or 2 short lines (3 for A0; at most ${MAX_OPENER_LINE} characters each) in ${L}, in words a CEFR ${i.cefr ?? 'A1'} learner can read. Use one emoji per line and put the key word in **bold**.`,
     ...levelVoice(i.cefr, L, N),
+    INFORMAL_YOU,
     `Give every line a "translation" in ${N} (plain text). Buttons ("choices") are short replies the learner taps (at most 40 characters), in ${L}, each with its "translation".`,
     `Make it about their life when you can: use at most one fact about them (their job, interests, goal, or your last talk), a different one each day. Do not start with a greeting and their name: start with the content, and start differently each day.`,
     `Never invent numbers. Use the learner's name at most once. Use digits 0 to 9 for numbers.`,

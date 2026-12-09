@@ -37,6 +37,9 @@ export const ochre = { ochre: '#e9b83a', butter: dark ? '#4a3d1c' : '#f6e3ad', d
 export const sky = { drop: dark ? '#7fb4cc' : '#9cc8dc' };
 // The streak flame (Figma Review top bar): outer and inner flame. The same in both modes.
 export const flame = { outer: '#e07a3e', inner: '#f2c14e' } as const;
+// The drawn lock screen (Figma V3 O0b "Phone peek"): a dark green phone screen, white text, a see-through widget.
+// The same in both modes: it is a picture of a phone.
+export const lockScreen = { screen: '#24512a', frame: '#1d1d1b', text: '#ffffff', muted: 'rgba(255,255,255,0.72)', widget: 'rgba(255,255,255,0.14)' } as const;
 // A shadow: ink on paper, black on dark (a light shadow would glow).
 const shadowInk = dark ? '#000000' : ink.primary;
 
