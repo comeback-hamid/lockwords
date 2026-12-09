@@ -107,10 +107,10 @@ describe('Make a sentence (PR7)', () => {
     expect(screen.getByTestId('sentence-waiting')).toBeOnTheScreen();
   });
 
-  // Build 12 (item 99; it was Kai's own words, "Amazing sentence! 👍"): a good sentence gets "Great!".
-  test('a good sentence: "Great!" in the green box, thumbs up, no fix (PR7b)', async () => {
+  // Build 18 (item 111; build 12 showed the app's own "Great!"): a good sentence gets Kai's own short praise.
+  test('a good sentence: Kai’s praise in green, thumbs up, no fix (PR7b)', async () => {
     await show(<Card c={sentence} picked={0} sentence={{ state: 'done', text: 'The negotiation went well.', feedback: { good: true, verdict: 'Amazing sentence! 👍', fix: null } }} />);
-    expect(screen.getByText('Great!')).toBeOnTheScreen();
+    expect(screen.getByText('Amazing sentence! 👍')).toBeOnTheScreen();
     expect(screen.getByTestId('thumbs-up')).toBeOnTheScreen();
     expect(screen.queryByText(/^Better:/)).toBeNull();
   });

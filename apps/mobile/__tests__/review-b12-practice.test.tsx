@@ -201,9 +201,10 @@ describe('99 and 100: Make a sentence', () => {
     expect(screen.getByTestId('composer-box')).toBeOnTheScreen();
   });
 
-  test('a fine sentence, or one with a tiny slip: "Great!" and thumbs up, nothing else', async () => {
+  // Build 18 (item 111; it was the app's own "Great!"): the praise is Kai's own short line.
+  test('a fine sentence, or one with a tiny slip: praise and thumbs up, nothing else', async () => {
     await show(<Card c={sentence} picked={0} sentence={{ state: 'done', text: 'the negotiation went well', feedback: { good: true, verdict: 'Amazing sentence! 👍', fix: null, tip: null } }} />);
-    expect(screen.getByTestId('sentence-feedback')).toHaveTextContent('Great!');
+    expect(screen.getByTestId('sentence-feedback')).toHaveTextContent('Amazing sentence! 👍');
     expect(screen.getByTestId('thumbs-up')).toBeOnTheScreen();
     expect(screen.queryByText(/^Better:/)).toBeNull();
   });

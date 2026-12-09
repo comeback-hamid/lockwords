@@ -11,6 +11,7 @@ import { applyAppLanguage } from '@/i18n/app-language';
 import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
+import { forgetReminders } from '@/notifications/sync';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
 import { forgetKaiHint } from '@/review/kai-hint';
@@ -27,6 +28,7 @@ export async function deleteAccount(): Promise<void> {
   reset(); // analytics: the next guest is a new person
   const quiet = (work: Promise<unknown>) => work.catch(() => {});
   await quiet(clearWidget());
+  await quiet(forgetReminders()); // no reminder waits for a learner who is gone
   await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only; the server's rows are gone already
   // What is kept in memory, so the app is new without a restart.
   setMe(null);

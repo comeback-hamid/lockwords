@@ -13,6 +13,7 @@ import { api, bootSession } from '@/auth/boot';
 import { clearOnFreshInstall } from '@/auth/session-storage';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
+import { startReminders } from '@/notifications/sync';
 import { installPageStyle } from '@/platform/page-style';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
@@ -55,9 +56,11 @@ export default function RootLayout() {
       // Closed while the plan was being made: back to "Making your plan", not the start of onboarding (code review A6).
       .then(() => resumeOnStart(isOnboardingFinished(), api, (name) => router.replace({ pathname: '/onboarding/kai', params: { resume: '1', name } })).catch(() => {}))
       .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
-      .then(() => (stopWidgetSync = startWidgetSync())); // the widget gets its hard words when the app opens or comes back
+      .then(() => (stopWidgetSync = startWidgetSync())) // the widget gets its hard words when the app opens or comes back
+      .then(() => (stopReminders = startReminders())); // the daily word reminder: the next 7 days are scheduled again
     let stopWidgetSync = () => {};
-    return () => stopWidgetSync();
+    let stopReminders = () => {};
+    return () => (stopWidgetSync(), stopReminders());
   }, []);
 
   // A tap on the widget opens `lockwords://review?first=<id>`: the router shows the Review tab, and the tab reads the id.

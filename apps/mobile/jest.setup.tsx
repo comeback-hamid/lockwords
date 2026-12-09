@@ -56,6 +56,23 @@ jest.mock('posthog-react-native', () => ({
   PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
 }));
 
+// Notifications are native. Tests get a stand-in: nothing was asked yet, nothing waits, nobody tapped one.
+// `__tests__/notifications-device.test.ts` checks what the app hands to it.
+jest.mock('expo-notifications', () => ({
+  IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+  AndroidImportance: { DEFAULT: 5 },
+  getPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', ios: { status: 0 } })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true, status: 'granted', ios: { status: 2 } })),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
+  scheduleNotificationAsync: jest.fn(async () => 'id'),
+  setNotificationHandler: jest.fn(),
+  getLastNotificationResponse: jest.fn(() => null),
+  clearLastNotificationResponse: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
+
 // Build 12 (item 105): the plan and decks read ahead are kept in memory (`src/decks/plan-cache.ts`). Every test starts
 // with nothing kept, as after a fresh start of the app.
 beforeEach(() => {

@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "So richtest du es ein",
   "profile.settings.translations": "Übersetzungen im Chat",
   "profile.settings.feel": "Töne und Vibration",
+  "profile.settings.reminder": "Tägliche Wort-Erinnerung",
   "profile.settings.on": "Ein",
   "profile.settings.off": "Aus",
   "profile.account.title": "KONTO",
@@ -433,5 +434,12 @@
   "kai.tab.aboutWord": "Schauen wir uns **{word}** an. Was möchtest du damit machen?",
   "kai.tab.wordSentence": "Einen Satz mit „{word}“ bilden",
   "kai.tab.wordExamples": "Mehr Beispiele für „{word}“",
-  "kai.tab.wordQuestion": "Ich habe eine Frage zu „{word}“"
+  "kai.tab.wordQuestion": "Ich habe eine Frage zu „{word}“",
+  "notifications.remember.title": "Kennst du dieses Wort noch?",
+  "notifications.channel": "Wort des Tages",
+  "notifications.ask.line": "Darf ich dir jeden Tag ein Wort schicken, damit du es nicht vergisst?",
+  "notifications.ask.yes": "Ja, erinnere mich",
+  "notifications.ask.no": "Jetzt nicht",
+  "notifications.refused.title": "Mitteilungen sind aus",
+  "notifications.refused.message": "Schalte die Mitteilungen für Lockwords in den Einstellungen deines Handys ein. Schalte das hier dann wieder ein."
 }

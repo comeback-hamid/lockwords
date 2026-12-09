@@ -69,6 +69,7 @@
   "profile.settings.widgetValue": "Nasıl kurulur",
   "profile.settings.translations": "Sohbette çeviri",
   "profile.settings.feel": "Ses ve titreşim",
+  "profile.settings.reminder": "Günlük kelime hatırlatması",
   "profile.settings.on": "Açık",
   "profile.settings.off": "Kapalı",
   "profile.account.title": "HESAP",
@@ -433,5 +434,12 @@
   "kai.tab.aboutWord": "**{word}** kelimesine bakalım. Bu kelimeyle ne yapmak istersin?",
   "kai.tab.wordSentence": "“{word}” kelimesiyle cümle kur",
   "kai.tab.wordExamples": "“{word}” için daha fazla örnek",
-  "kai.tab.wordQuestion": "“{word}” hakkında bir sorum var"
+  "kai.tab.wordQuestion": "“{word}” hakkında bir sorum var",
+  "notifications.remember.title": "Bu kelimeyi hatırlıyor musun?",
+  "notifications.channel": "Günlük kelime",
+  "notifications.ask.line": "Unutmaman için sana günde bir kelime göndereyim mi?",
+  "notifications.ask.yes": "Evet, hatırlat",
+  "notifications.ask.no": "Şimdi değil",
+  "notifications.refused.title": "Bildirimler kapalı",
+  "notifications.refused.message": "Telefonunda Ayarlar’a gir ve Lockwords için bildirimleri aç. Sonra bunu yeniden aç."
 }

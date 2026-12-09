@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "วิธีตั้งค่า",
   "profile.settings.translations": "คำแปลในแชท",
   "profile.settings.feel": "เสียงและการสั่น",
+  "profile.settings.reminder": "แจ้งเตือนคำประจำวัน",
   "profile.settings.on": "เปิด",
   "profile.settings.off": "ปิด",
   "profile.account.title": "บัญชี",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "มาดูคำว่า **{word}** กัน อยากทำอะไรกับคำนี้ดี",
   "kai.tab.wordSentence": "แต่งประโยคด้วยคำว่า “{word}”",
   "kai.tab.wordExamples": "ดูตัวอย่างคำว่า “{word}” เพิ่ม",
-  "kai.tab.wordQuestion": "มีคำถามเกี่ยวกับคำว่า “{word}”"
+  "kai.tab.wordQuestion": "มีคำถามเกี่ยวกับคำว่า “{word}”",
+  "notifications.remember.title": "จำคำนี้ได้ไหม",
+  "notifications.channel": "คำประจำวัน",
+  "notifications.ask.line": "ให้ Kai ส่งคำให้วันละ 1 คำได้ไหม จะได้ไม่ลืม",
+  "notifications.ask.yes": "ได้ เตือนด้วยนะ",
+  "notifications.ask.no": "ไว้ทีหลัง",
+  "notifications.refused.title": "การแจ้งเตือนปิดอยู่",
+  "notifications.refused.message": "เปิดการแจ้งเตือนของ Lockwords ใน “การตั้งค่า” ของโทรศัพท์ แล้วกลับมาเปิดตรงนี้อีกครั้ง"
 }

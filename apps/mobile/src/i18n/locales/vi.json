@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "Cách cài",
   "profile.settings.translations": "Bản dịch khi trò chuyện",
   "profile.settings.feel": "Âm thanh và rung",
+  "profile.settings.reminder": "Nhắc từ mỗi ngày",
   "profile.settings.on": "Bật",
   "profile.settings.off": "Tắt",
   "profile.account.title": "TÀI KHOẢN",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "Cùng xem từ **{word}** nhé. Bạn muốn làm gì với từ này?",
   "kai.tab.wordSentence": "Đặt câu với “{word}”",
   "kai.tab.wordExamples": "Thêm ví dụ về “{word}”",
-  "kai.tab.wordQuestion": "Tôi có câu hỏi về “{word}”"
+  "kai.tab.wordQuestion": "Tôi có câu hỏi về “{word}”",
+  "notifications.remember.title": "Bạn còn nhớ từ này không?",
+  "notifications.channel": "Từ mỗi ngày",
+  "notifications.ask.line": "Mình gửi bạn mỗi ngày một từ để bạn khỏi quên nhé?",
+  "notifications.ask.yes": "Có, nhắc mình nhé",
+  "notifications.ask.no": "Để sau",
+  "notifications.refused.title": "Thông báo đang tắt",
+  "notifications.refused.message": "Hãy bật thông báo cho Lockwords trong Cài đặt của điện thoại. Sau đó bật lại mục này nhé."
 }

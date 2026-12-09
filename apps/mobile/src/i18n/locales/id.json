@@ -66,6 +66,7 @@
   "profile.settings.widgetValue": "Cara memasang",
   "profile.settings.translations": "Terjemahan di chat",
   "profile.settings.feel": "Suara dan getaran",
+  "profile.settings.reminder": "Pengingat kata harian",
   "profile.settings.on": "Nyala",
   "profile.settings.off": "Mati",
   "profile.account.title": "AKUN",
@@ -419,5 +420,12 @@
   "kai.tab.aboutWord": "Yuk, kita lihat **{word}**. Kamu mau melakukan apa dengan kata ini?",
   "kai.tab.wordSentence": "Buat kalimat dengan “{word}”",
   "kai.tab.wordExamples": "Contoh lain untuk “{word}”",
-  "kai.tab.wordQuestion": "Aku punya pertanyaan tentang “{word}”"
+  "kai.tab.wordQuestion": "Aku punya pertanyaan tentang “{word}”",
+  "notifications.remember.title": "Masih ingat kata ini?",
+  "notifications.channel": "Kata harian",
+  "notifications.ask.line": "Boleh aku kirim satu kata setiap hari, supaya kamu tidak lupa?",
+  "notifications.ask.yes": "Ya, ingatkan aku",
+  "notifications.ask.no": "Nanti saja",
+  "notifications.refused.title": "Pemberitahuan mati",
+  "notifications.refused.message": "Nyalakan pemberitahuan untuk Lockwords di Pengaturan ponselmu. Lalu nyalakan ini lagi."
 }
