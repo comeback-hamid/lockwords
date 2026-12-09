@@ -14,7 +14,7 @@ jest.mock('expo-video', () => {
   const player = { play: jest.fn(), pause: jest.fn(), addListener: () => ({ remove: () => {} }) };
   return { isPictureInPictureSupported: () => false, useVideoPlayer: () => player, VideoView: (p: { testID?: string }) => <View testID={p.testID} /> };
 });
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }), Redirect: () => null }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }), useLocalSearchParams: () => ({}), Redirect: () => null }));
 jest.mock('@/auth/boot', () => ({ api: { closeWidgetCard: jest.fn(async () => {}) } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
