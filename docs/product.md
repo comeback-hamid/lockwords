@@ -12,7 +12,8 @@ This file is the big picture: **why** Lockwords exists, **who** it is for, **wha
 | `docs/product.md` | This file. What is decided. Read it first. |
 | `docs/screens.md` | Every Figma screen with a direct link. **Figma V3 (the look, 2026-12-08): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl**. Figma V2 (flow, sizes, copy): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW (V1, the live app: HSABWihDUDlsVz85aixHiT) |
 | `docs/dev-guide.html` | How we build: stack, repo, agent rules, tests, daily loop, ship. |
-| `docs/design/CHARACTER.html` | **Kai** spec + reference renderer. Data copied to `apps/mobile/src/kai/character-spec.json`. |
+| `docs/design/CHARACTER-KAI-V2.html` | **Kai v2** (the sprout in the pot, Figma V3): the animation guide. Parts and pins, every state with its timing, the garden growth, motion rules, a live playground and the JSON spec (`#kai-spec`). Use it to build Kai's moves. |
+| `docs/design/CHARACTER.html` | The old pixel Kai (before V3): spec + reference renderer. No longer in the app; kept for history. |
 | `docs/design/speak-prototype.html` | Motion prototype of the Speak talk. |
 | `docs/design/pixel-meadow.html` | Pixel meadow for My words. |
 | `docs/design/ILLUSTRATION-STYLE.md` | The one picture style for card and deck pictures. |
@@ -498,7 +499,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 - Type: **Mona Sans** (400/500/600). Mono only for numbers and small caps labels.
 - Frame 393×852, side margin 20, radius 12 (buttons, cards), 20 (flashcard). Buttons 56 tall. Tap targets ≥ 44.
 - Deck progress (V3): **a bar, only on a deck that is started**. No squares. (Before V3: a chain of squares.) Loading = a plain bar.
-- Kai art = instances of the **"Kai"** component set in Figma. Never detach it. Kai spec: `docs/design/CHARACTER.html`.
+- Kai art = instances of the **"Kai"** component set in Figma. Never detach it. Kai spec and animation guide: `docs/design/CHARACTER-KAI-V2.html` (the old pixel Kai: `docs/design/CHARACTER.html`).
 
 ---
 
