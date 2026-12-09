@@ -35,10 +35,18 @@ export function DayCounts({ planted, watered }: DayNumbers) {
   if (!sides.length) return null;
   const spoken = sides.map((side) => (side === 'planted' ? `${planted} ${t('review.roundCard.planted', { count: planted })}` : `${watered} ${t('review.roundCard.watered', { count: watered })}`)).join('. ');
   return (
-    <View testID="day-counts" accessible accessibilityLabel={spoken} style={styles.row}>
+    <View testID="day-counts" accessible accessibilityLabel={planted > 0 ? `${spoken}. ${t('review.roundCard.seedsLine')}` : spoken}>
+      <View style={styles.row}>
       {sides.map((side, i) => (
         <Side key={side} side={side} count={side === 'planted' ? planted : watered} label={t(side === 'planted' ? 'review.roundCard.planted' : 'review.roundCard.watered', { count: side === 'planted' ? planted : watered })} order={i} />
       ))}
+      </View>
+      {/* SRS and growth (Hamid, 2026-12-09): the day's seeds do not grow today. Kai says when they will. */}
+      {planted > 0 ? (
+        <Text testID="day-seeds-line" style={[type.callout, styles.seeds]}>
+          {t('review.roundCard.seedsLine')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -122,6 +130,7 @@ function Drops({ move }: { move: SharedValue<number> }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: space[32], marginTop: space[16] },
   side: { alignItems: 'center', minWidth: 120 },
+  seeds: { color: colors.text2, textAlign: 'center', marginTop: space[16], paddingHorizontal: space[24] },
   icon: { width: ICON, height: ICON, marginBottom: space[4] },
   circle: { width: ICON, height: ICON, borderRadius: ICON / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.plantCircle },
   drops: { position: 'absolute', left: -4, top: ICON * 0.52 },
