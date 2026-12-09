@@ -179,15 +179,14 @@ test('an app that cannot show a table gets one word card; "Add all" on a line wi
 }, 60_000);
 
 // ---- 94: the teaching moments ----
-test('the day\'s opener teaches: adding a word on the second day, making a deck two days later, then the kinds go on; nothing is taught twice in two weeks', async () => {
+test('the day\'s opener teaches: adding a word on day 1, making a deck two days later, then the kinds go on; nothing is taught twice in two weeks', async () => {
   const l = await learner();
-  expect((await opener(l.me)).opener!.kind).toBe('fun_fact'); // the first visit is for fun
-  nextDay();
+  // Day 1 (Hamid, 2026-12-09): the learner's first opener is a lesson, not a kind.
   const word = await opener(l.me);
   expect(word.opener!.kind).toBe('teach_word');
   expect(word.messages.map((m) => m.text)).toEqual(['Did you know you can **add your own words**? Tell me one you’d like to learn ✏️']);
   expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Surprise me', 'Maybe later']);
-  expect(written).toHaveLength(1); // no model call for a teaching moment
+  expect(written).toHaveLength(0); // no model call for a teaching moment
   expect((await events(l.sub)).filter((e) => e.name === 'taught')).toEqual([{ name: 'taught', details: { what: 'add_word', by: 'opener' } }]);
   // The learner answers it with a word: Kai knows what it asked, and the opener counts as answered.
   const t = await turn(l.me, { text: 'How do I say para llevar', tab: true, manyWords: true });
@@ -195,9 +194,9 @@ test('the day\'s opener teaches: adding a word on the second day, making a deck 
   expect(buildKaiPrompt(seen.at(-1)!).user).toContain('You told them they can add their own words');
   expect(t.messages.at(-1)!.word).toMatchObject({ word: 'para llevar' });
   expect((await opener(l.me)).opener!.answered).toBe(true);
-  // The next day is the kinds' turn again, where it was (after the fun fact: a quiz), not a second lesson.
+  // The next day is the kinds' turn (its start: a fun fact), not a second lesson.
   nextDay();
-  expect((await opener(l.me)).opener!.kind).toBe('quiz');
+  expect((await opener(l.me)).opener!.kind).toBe('fun_fact');
   nextDay();
   const deck = await opener(l.me);
   expect(deck.opener!.kind).toBe('teach_deck');
@@ -220,13 +219,12 @@ test('the day\'s opener teaches: adding a word on the second day, making a deck 
   expect((await opener(l.me)).opener!.kind).toBe('teach_word');
 }, 180_000);
 
-test('a learner who added a word is not taught it; a streak day comes before a lesson; a switched-off tab never teaches', async () => {
+test('a learner who added a word is not taught it, on day 1 too; with both done no lesson comes again', async () => {
   const l = await learner();
-  await opener(l.me);
-  const t = await turn(l.me, { text: 'How do I say para llevar', tab: true });
+  // They add a word before the day's opener is made (Kai's chat opens from a card too).
+  const t = await turn(l.me, { text: 'How do I say para llevar', tab: true, manyWords: true });
   expect((await l.me(`/v1/kai/chat/messages/${t.messages.at(-1)!.id}/add-word`, 'POST')).status).toBe(200);
-  nextDay();
-  // They added a word, so the first lesson is the deck.
+  // Day 1 and they added a word: the lesson is the deck.
   expect((await opener(l.me)).opener!.kind).toBe('teach_deck');
   const deck = await l.me('/v1/decks', 'POST', { topic: 'Sports' });
   expect((await l.me(`/v1/decks/${(await json<{ id: string }>(deck)).id}/generate`, 'POST')).status).toBe(200);
@@ -237,9 +235,33 @@ test('a learner who added a word is not taught it; a streak day comes before a l
   expect((await opener(l.me)).opener!.kind).not.toMatch(/^teach_/);
 }, 60_000);
 
+// Hamid, 2026-12-09: once the learner did the thing, Kai never teaches it again.
+test('a lesson the learner then did never comes back: taught on day 1, a word added, and not again after 14 days', async () => {
+  const l = await learner();
+  expect((await opener(l.me)).opener!.kind).toBe('teach_word');
+  const t = await turn(l.me, { text: 'How do I say para llevar', tab: true, manyWords: true });
+  expect((await l.me(`/v1/kai/chat/messages/${t.messages.at(-1)!.id}/add-word`, 'POST')).status).toBe(200);
+  // 30 days: the 14 days are long over and it was taught once only, but they did it.
+  const kinds: string[] = [];
+  for (let d = 0; d < 30; d++) {
+    nextDay();
+    kinds.push((await opener(l.me)).opener!.kind);
+  }
+  expect(kinds).not.toContain('teach_word');
+  expect(kinds).toContain('teach_deck'); // the thing they never did is still taught
+  // In a talk too: Kai's plan has only the deck.
+  nextDay(20);
+  await turn(l.me, { text: 'What else can you do?', tab: true });
+  const system = buildKaiPrompt(seen.at(-1)!).system;
+  expect(system).not.toContain('never added a word of their own');
+  // The word is removed later: it still counts as done.
+  await db.execute(sql`update cards set removed_at = now() where deck_id in (select id from decks where user_id = ${l.sub} and kind = 'random')`);
+  nextDay(20);
+  expect((await opener(l.me)).opener!.kind).not.toBe('teach_word');
+}, 180_000);
+
 test('Kai may bring a lesson up in a talk: it is in its plan, it is counted, and then the opener does not repeat it', async () => {
   const l = await learner();
-  await opener(l.me);
   const t = await turn(l.me, { text: 'What else can you do?', tab: true });
   const asked = seen.at(-1)!;
   expect(buildKaiPrompt(asked).system).toContain('Teaching moments');
@@ -252,11 +274,11 @@ test('Kai may bring a lesson up in a talk: it is in its plan, it is counted, and
   expect(after.system).not.toContain('Teaching moments');
   expect(after.user).toContain('You already taught them about adding their own words (1 time');
   expect((await events(l.sub)).filter((e) => e.name === 'taught')).toHaveLength(1);
-  // The next day's opener is a kind, not the same lesson again; two days later the other lesson comes.
-  nextDay();
-  expect((await opener(l.me)).opener!.kind).toBe('quiz');
-  nextDay();
+  // Day 1's opener still teaches (the 2 days do not count on day 1), but not the same lesson again: the other one.
   expect((await opener(l.me)).opener!.kind).toBe('teach_deck');
+  // After day 1 the 2 days count: the next day's opener is a kind.
+  nextDay();
+  expect((await opener(l.me)).opener!.kind).toBe('fun_fact');
   // A lesson the model names when none is allowed is not counted.
   kaiChat = { answer: async () => ({ lines: [{ text: 'You can add words!', translation: 'x' }], taught: 'add_word' }) };
   await turn(l.me, { text: 'ok', tab: true, asked: 'add_word' });
@@ -348,10 +370,12 @@ test('Kai\'s memory: what it asked before, how the learner behaves, and what the
   const a = await opener(l.me);
   await turn(l.me, { text: 'Tell me more', tab: true });
   nextDay();
-  await opener(l.me); // the lesson of day 2, not answered
+  const b = await opener(l.me); // day 2: a kind, not answered (the lesson was day 1's opener)
   await turn(l.me, { text: 'I work in a hospital', tab: true, asked: 'add_word' });
   const m = seen.at(-1)!.memory!;
-  expect(m.asked.map((x) => [x.day, x.kind, x.answered])).toEqual([['2026-12-03', 'teach_word', false], ['2026-12-02', a.opener!.kind, true]]);
+  expect(m.asked.map((x) => [x.day, x.kind, x.answered])).toEqual([['2026-12-03', b.opener!.kind, false], ['2026-12-02', 'teach_word', true]]);
+  expect(a.opener!.kind).toBe('teach_word');
+  expect(b.opener!.kind).not.toMatch(/^teach_/);
   expect(m.behaviour).toMatchObject({ activeDays: 1, swipes: { gotIt: 5, hard: 0, tooEasy: 0 }, openers: { shown: 2, answered: 1 }, wordsAdded: 0, decksMade: 0 });
   expect(m.teach).toMatchObject({ addedWord: false, madeDeck: false });
   expect(m.teach.taught).toHaveLength(1);

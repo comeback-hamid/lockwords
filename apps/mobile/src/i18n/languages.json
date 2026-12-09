@@ -18,5 +18,9 @@
   { "code": "th", "name": "Thai", "native": "ไทย", "plural": ["other"] },
   { "code": "zh", "name": "Chinese (Simplified)", "native": "简体中文", "plural": ["other"] },
   { "code": "ja", "name": "Japanese", "native": "日本語", "plural": ["other"] },
-  { "code": "ko", "name": "Korean", "native": "한국어", "plural": ["other"] }
+  { "code": "ko", "name": "Korean", "native": "한국어", "plural": ["other"] },
+  { "code": "nl", "name": "Dutch", "native": "Nederlands", "plural": ["one", "other"], "style": "Always the informal \"you\": je, jij, jou, jouw. Never the formal u or uw. Dutch of the Netherlands. Apple's own names: toegangsscherm (Lock Screen), beginscherm (Home Screen), widget, Instellingen, Gereed." },
+  { "code": "he", "name": "Hebrew", "native": "עברית", "plural": ["one", "two", "other"], "rtl": true, "style": "Write so that the text fits a man and a woman where Hebrew allows it: a noun or an infinitive for a button (המשך, ביטול, להוסיף), a sentence without a gendered verb. Where a verb must speak to the learner, use the masculine singular (הקש, החלק, אתה), the usual form in Hebrew apps and in iOS. Never the plural \"you\" (אתם, הקישו) and never slashes such as הקש/י. No vowel points (nikud). Apple's own names: מסך נעילה (Lock Screen), מסך הבית (Home Screen), וידג׳ט (widget), הגדרות, סיום." },
+  { "code": "ms", "name": "Malay", "native": "Bahasa Melayu", "plural": ["other"], "style": "Malay of Malaysia, not Indonesian: perkataan (word), telefon, tetapan, kad, Selesai. The friendly \"anda\" for \"you\", in lower case, as Malaysian apps and iOS do; never awak, kamu or engkau, and never tuan/puan. Apple's own names: Skrin Kunci (Lock Screen), Skrin Utama (Home Screen), widget, Tetapan, Selesai." },
+  { "code": "zh-Hant", "name": "Traditional Chinese", "native": "繁體中文", "plural": ["other"], "style": "Traditional Chinese as written in Taiwan (台灣正體中文), with Taiwan's own words, not Simplified text changed letter by letter: 單字 (word), 螢幕, 設定, 軟體, 影片, 網路, 資料, 登入, 儲存, 預設, 透過. The informal 你, never 您. Full-width punctuation (，。！？：) and the quote marks 「」. Apple's own names: 鎖定畫面 (Lock Screen), 主畫面 (Home Screen), 小工具 (widget), 設定, 完成." }
 ]

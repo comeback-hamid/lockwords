@@ -63,6 +63,44 @@ describe('Text', () => {
     expect(style.textAlign).toBeUndefined();
     expect(style.fontFamily).not.toBe(StyleSheet.flatten(type.title)?.fontFamily);
   });
+
+  // Hebrew is an app language since 2026-12-09: right to left like Persian, but in the phone's own Hebrew font.
+  it("right-aligns Hebrew and draws it in the phone's font, never Vazirmatn", async () => {
+    await render(<Title />);
+    await act(async () => setLanguage('he')); // the real file, src/i18n/locales/he.json
+    const style = styleOf('המשך');
+    expect(style.textAlign).toBe('right');
+    expect(style.writingDirection).toBe('rtl');
+    expect(style.fontFamily).not.toMatch(/Vazirmatn|MonaSans/);
+    expect(style.letterSpacing).toBe(0);
+  });
+
+  it('right-aligns an English text in a Hebrew app, and keeps centered text centered', async () => {
+    await act(async () => setLanguage('he'));
+    await render(
+      <>
+        <Text>Lockwords.</Text>
+        <Title center />
+      </>,
+    );
+    expect(styleOf('Lockwords.').textAlign).toBe('right');
+    expect(styleOf('Lockwords.').writingDirection).toBeUndefined();
+    expect(styleOf('המשך').textAlign).toBe('center');
+  });
+
+  it('a Hebrew text in an English app (a translation from the server) is right-aligned', async () => {
+    await render(<Text style={type.body}>מה תרצה ללמוד היום?</Text>);
+    expect(styleOf('מה תרצה ללמוד היום?')).toMatchObject({ textAlign: 'right', writingDirection: 'rtl' });
+  });
+
+  it('leaves Dutch, Malay and Traditional Chinese left-aligned', async () => {
+    await render(<Title />);
+    for (const [code, text] of [['nl', 'Doorgaan'], ['ms', 'Teruskan'], ['zh-Hant', '繼續']] as const) {
+      await act(async () => setLanguage(code));
+      expect([code, styleOf(text).textAlign]).toEqual([code, undefined]);
+    }
+    expect(styleOf('繼續').fontFamily).not.toMatch(/Vazirmatn|MonaSans/);
+  });
 });
 
 describe('screens', () => {

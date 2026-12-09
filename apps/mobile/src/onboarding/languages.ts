@@ -23,7 +23,7 @@ export const LANGUAGES = [
 // "What language do you speak?" starts with the phone's language picked (UX review 2026-12-07, #1), when it is one of
 // the listed languages and not the one being learned.
 export function phoneChoice(learning: LanguageChoice | null): LanguageChoice | null {
-  const code = languageCode(phoneLanguage());
+  const code = languageCode(phoneLanguage())?.split('-')[0]; // "zh" for a phone in Traditional Chinese (zh-Hant) too
   const listed = LANGUAGES.find((l) => l.code === code);
   return listed && listed.code !== learning?.code ? { ...listed } : null;
 }

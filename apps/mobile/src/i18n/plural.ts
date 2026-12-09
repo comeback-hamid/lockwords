@@ -30,11 +30,14 @@ function arabic(n: number): PluralForm {
   return 'other';
 }
 
+// Hebrew: one, a form for two (יומיים, "two days"), and one form for every other number.
+const hebrew = (n: number): PluralForm => (n === 1 ? 'one' : n === 2 ? 'two' : 'other');
+
 const RULES: Record<string, (n: number) => PluralForm> = {
-  en: oneOnly, de: oneOnly, it: oneOnly, es: oneOnly, tr: oneOnly, ur: oneOnly,
+  en: oneOnly, de: oneOnly, it: oneOnly, es: oneOnly, tr: oneOnly, ur: oneOnly, nl: oneOnly,
   fa: zeroOrOne, hi: zeroOrOne, bn: zeroOrOne, fr: zeroOrOne, pt: zeroOrOne,
-  ru: slavic, uk: slavic, pl: polish, ar: arabic,
-  id: none, vi: none, th: none, zh: none, ja: none, ko: none,
+  ru: slavic, uk: slavic, pl: polish, ar: arabic, he: hebrew,
+  id: none, ms: none, vi: none, th: none, zh: none, ja: none, ko: none, // "zh" is both Simplified and Traditional (zh-Hant)
 };
 
 // "one", "few", "other" and so on for a count, by the language's own rule. A language not listed here asks the

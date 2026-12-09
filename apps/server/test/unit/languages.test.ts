@@ -49,6 +49,35 @@ test('a listed name or code is a match without the AI', async () => {
   expect(calls).toEqual([]);
 });
 
+// 2026-12-09: the app has its texts in Traditional Chinese (zh-Hant). The list has one "Chinese", so a learner who
+// types "Traditional Chinese" keeps that name: the app shows its Traditional texts and the model writes meanings in it.
+const TRADITIONAL = { code: 'zh-Hant', name: 'Traditional Chinese', listed: false };
+test('Traditional Chinese is its own language, known without the AI', async () => {
+  for (const name of ['Traditional Chinese', ' traditional chinese ']) expect(await (await check({ name })).json()).toEqual({ result: 'match', language: TRADITIONAL });
+  for (const name of ['Chinese (Traditional)', '繁體中文', '繁体中文', '正體中文', 'zh-TW', 'zh-Hant', 'zh_HK']) expect([name, await (await check({ name })).json()]).toEqual([name, { result: 'suggestion', language: TRADITIONAL }]);
+  expect(calls).toEqual([]);
+});
+
+test('plain Chinese stays the listed Chinese', async () => {
+  for (const name of ['Chinese', 'zh']) expect(await (await check({ name })).json()).toEqual({ result: 'match', language: { code: 'zh', name: 'Chinese', listed: true } });
+  answer = { isLanguage: true, name: 'Chinese', code: 'zh' };
+  expect(await (await check({ name: '中文' })).json()).toEqual({ result: 'suggestion', language: { code: 'zh', name: 'Chinese', listed: true } });
+});
+
+test("the AI's Traditional Chinese is not turned into the listed Chinese", async () => {
+  answer = { isLanguage: true, name: 'Traditional Chinese', code: 'zh' };
+  expect(await (await check({ name: 'Taiwan Chinese' })).json()).toEqual({ result: 'suggestion', language: TRADITIONAL });
+  answer = { isLanguage: true, name: 'Chinese', code: 'zh-Hant' };
+  expect(await (await check({ name: 'tradisional chinese' })).json()).toEqual({ result: 'suggestion', language: TRADITIONAL });
+});
+
+test('a language the app has texts for but the list does not: its English name is kept (Dutch, Hebrew, Malay)', async () => {
+  for (const [typed, name, code] of [['dutch', 'Dutch', 'nl'], ['hebrew', 'Hebrew', 'he'], ['malay', 'Malay', 'ms']] as const) {
+    answer = (await fixtureLanguageChecker.check(typed))!;
+    expect(await (await check({ name: typed })).json()).toEqual({ result: 'match', language: { code, name, listed: false } });
+  }
+});
+
 test('a real language spelled right is a match', async () => {
   answer = { isLanguage: true, name: 'Swedish', code: 'sv' };
   expect(await (await check({ name: 'swedish' })).json()).toEqual({ result: 'match', language: { code: 'sv', name: 'Swedish', listed: false } });
