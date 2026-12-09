@@ -21,7 +21,10 @@ export function LoadError({ message, onRetry, withKai = false }: { message: stri
       <Text style={[type.callout, withKai ? styles.ink : styles.muted]}>{message}</Text>
       {withKai ? <Text style={[type.caption, styles.muted]}>{t('common.loadHint')}</Text> : null}
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.tryAgain')} onPress={onRetry} style={styles.retry}>
-        <Text style={[type.calloutMedium, styles.retryLabel]}>{t('common.tryAgain')}</Text>
+        {/* A thin line of its own: iOS drew the font's underline as a thick, broken bar. */}
+        <View testID="link-line" style={styles.retryLine}>
+          <Text style={[type.calloutMedium, styles.retryLabel]}>{t('common.tryAgain')}</Text>
+        </View>
       </Pressable>
     </View>
   );
@@ -32,5 +35,6 @@ const styles = StyleSheet.create({
   ink: { color: colors.text, textAlign: 'center' },
   error: { alignItems: 'center', gap: space[4] },
   retry: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16] },
-  retryLabel: { color: colors.greenText, textDecorationLine: 'underline' },
+  retryLabel: { color: colors.greenText },
+  retryLine: { borderBottomWidth: 1, borderBottomColor: colors.greenText },
 });
