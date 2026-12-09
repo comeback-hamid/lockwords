@@ -5,8 +5,9 @@ import * as KeyStore from '@/platform/key-store';
 import type { KaiNotice } from '@/review/types';
 
 // Kai's notice (round 2, part 7): Kai saw that the new words are too easy or too hard and has something to say.
-// Read when "All cards done" shows and when the Decks tab opens. While there is one, "All cards done" has a line with
-// Kai and the round Kai button on the Decks tab has a dot. A tap on either opens the chat with it (/review/kai-notice).
+// Read when a round card is swiped, when the tabs show and when the Decks tab opens. Build 18 (item 114): Kai says it
+// in the Kai tab's chat (`src/kai-tab/notice-talk.ts`). After a round the Review tab sends the learner there, once per
+// message; while one waits, the Kai tab has a line on top and (unread) a dot.
 let notice: KaiNotice | null = null;
 const listeners = new Set<() => void>();
 const set = (next: KaiNotice | null) => {
