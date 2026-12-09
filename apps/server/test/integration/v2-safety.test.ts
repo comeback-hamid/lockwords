@@ -155,7 +155,7 @@ test('a second learner reaches none of the first learner’s plan, decks, cards,
   // A's data is as A left it: A's deck still there, A's card moved only by A's own swipe.
   expect((await a.me(`/v1/decks/${skeleton.id}`)).status).toBe(200);
   expect((await db.execute(sql`select count(*)::int as n from cards where deck_id = ${skeleton.id} and removed_at is null`)).rows[0]).toEqual({ n: 20 });
-  expect((await db.execute(sql`select stage from cards where id = ${card.id}`)).rows[0]).toEqual({ stage: 2 });
+  expect((await db.execute(sql`select stage, planted_at is not null as planted from cards where id = ${card.id}`)).rows[0]).toEqual({ stage: 0, planted: true }); // item 107: planted as a seed
   expect(before.rows[0]).toMatchObject({ stage: 0, removed_at: null });
 });
 
@@ -363,6 +363,6 @@ test('learned words: a removed word does not count; a word moved by a good sente
   expect((await a.me(`/v1/cards/${x!.id}`, 'DELETE')).status).toBe(204);
   expect((await json<{ learnedWords: number }>(a.me('/v1/plan'))).learnedWords).toBe(1);
   // A new word moved by Use it (no Got it row): it was met, so it counts.
-  await db.execute(sql`update cards set stage = 2 where id = (select id from cards where deck_id = ${x!.deckId} and stage = 0 and removed_at is null order by position limit 1)`);
+  await db.execute(sql`update cards set stage = 2 where id = (select id from cards where deck_id = ${x!.deckId} and stage = 0 and planted_at is null and removed_at is null order by position limit 1)`);
   expect((await json<{ learnedWords: number }>(a.me('/v1/plan'))).learnedWords).toBe(2);
 });

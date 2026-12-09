@@ -65,8 +65,8 @@ test('the next day: Hard or Easy keeps the word hard, "I know it" takes it out',
   for (const c of await round()) await swipe(c.id, c.word === 'w3' ? 'easy' : 'hard');
   expect(await round()).toEqual([]); // a Hard word does not come back the same day
   now = new Date('2026-11-24T10:00:00Z');
-  const again = await round(); // the three Hard cards are due
-  expect(again.map((c) => c.word).sort()).toEqual(['w0', 'w1', 'w2']);
+  const again = await round(); // the three Hard cards are due, and the Easy one too: a seed comes back the next day (item 107)
+  expect(again.map((c) => c.word).sort()).toEqual(['w0', 'w1', 'w2', 'w3']);
   const by = (word: string) => again.find((c) => c.word === word)!.id;
   await swipe(by('w0'), 'hard');
   await swipe(by('w1'), 'easy');
@@ -75,15 +75,16 @@ test('the next day: Hard or Easy keeps the word hard, "I know it" takes it out',
   expect(await hardCount()).toBe(2);
 });
 
-test('a hard word leaves the list when it reaches level 3', async () => {
+// Item 107 (2026-12-09) replaced "until it reaches level 3": growth is slow now, so the rule is two in a row.
+test('a hard word leaves the list when it is remembered twice in a row', async () => {
   await userWith(1);
   const [card] = await round();
-  await swipe(card!.id, 'hard'); // level 1
+  await swipe(card!.id, 'hard'); // a seed, one miss
   now = new Date('2026-11-24T10:00:00Z'); // due the next day
-  await swipe(card!.id, 'easy'); // level 2, still hard
+  await swipe(card!.id, 'easy'); // the first Got it after a miss: a sprout, still hard
   expect(await hardCount()).toBe(1);
-  now = new Date('2026-11-27T10:00:00Z'); // due again
-  await swipe(card!.id, 'easy'); // level 3
+  now = new Date('2026-11-27T10:00:00Z'); // due again, 3 days later
+  await swipe(card!.id, 'easy'); // remembered twice in a row
   expect(await hardWords()).toEqual([]);
   expect(await hardCount()).toBe(0);
 });

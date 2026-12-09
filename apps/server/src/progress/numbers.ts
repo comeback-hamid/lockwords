@@ -1,8 +1,10 @@
 // The numbers of the Progress tab (Figma P1–P3). Pure: rows in, numbers out. Hamid's rules of 2026-11-20:
-// new = not reviewed yet; learning = stage 1 to 4; mastered = stage 5, and every "I know it" word.
+// new = not met yet (unseen); learning = met and under stage 5 (a seed counts, item 107); mastered = stage 5, and every "I know it" word.
 // One rule for every picture (Hamid, 2026-11-25): an "I know it" word is a mastered word everywhere, level 5. The
 // words map, the meadow and a deck's squares all draw the same levels the numbers count.
-export type Word = { stage: number; known: boolean; hard: boolean };
+// planted (item 107): the learner met the word; a seed (stage 0) counts. Left out = a stage above 0.
+export type Word = { stage: number; known: boolean; hard: boolean; planted?: boolean };
+const met = (w: Word) => w.planted === true || w.stage > 0;
 
 const MASTERED_STAGE = 5;
 const GOAL_STEP = 100;
@@ -20,11 +22,11 @@ export function bankNumbers(words: Word[]) {
   const toLearn = words.filter((w) => !w.known);
   return {
     total: words.length,
-    new: toLearn.filter((w) => w.stage === 0).length,
-    learning: toLearn.filter((w) => w.stage > 0 && w.stage < MASTERED_STAGE).length,
+    new: toLearn.filter((w) => !met(w)).length,
+    learning: toLearn.filter((w) => met(w) && w.stage < MASTERED_STAGE).length,
     mastered: words.filter((w) => w.known || w.stage >= MASTERED_STAGE).length,
     toLearn: toLearn.length, // the bank without "I know it" words
-    started: toLearn.filter((w) => w.stage > 0).length,
+    started: toLearn.filter(met).length,
     grid: words.map(levelOf).sort(highestFirst), // one square per word of the bank; "I know it" = level 5
   };
 }
@@ -48,7 +50,7 @@ export function masterBy(today: string, goal: number, started: number, pace: num
 export function deckSummary(words: Word[]) {
   return {
     words: words.length,
-    learning: words.filter((w) => !w.known && w.stage > 0 && w.stage < MASTERED_STAGE).length,
+    learning: words.filter((w) => !w.known && met(w) && w.stage < MASTERED_STAGE).length,
     hard: words.filter((w) => w.hard && !w.known).length,
     stages: words.map(levelOf).sort(highestFirst),
   };
@@ -57,7 +59,7 @@ export function deckSummary(words: Word[]) {
 // One tree of the meadow: the levels of the deck's words that were met (stage 1 or higher; known = 5), highest first.
 export const treeLevels = (words: Word[]) =>
   words
-    .filter((w) => w.known || w.stage > 0)
+    .filter((w) => w.known || met(w))
     .map((w) => (w.known ? MASTERED_STAGE : w.stage))
     .sort(highestFirst);
 

@@ -1,5 +1,5 @@
 // The order rules of a learner's plan. Pure functions over the learner's decks (src/db/plan.ts reads them).
-export type PlanCard = { stage: number; known: boolean; reviewed: boolean };
+export type PlanCard = { stage: number; known: boolean; reviewed: boolean; planted?: boolean }; // planted: the learner met the word (a seed counts)
 export type PlanRow = {
   id: string;
   title: string;
@@ -15,8 +15,10 @@ export type PlanRow = {
 };
 
 export const isStarted = (d: PlanRow) => d.cards.some((c) => c.reviewed);
+// Is the word a plant (item 107)? A seed counts. A row with no `planted` (older callers): a stage above 0.
+export const isMet = (c: PlanCard) => c.planted === true || c.stage > 0;
 // Every word was met at least once (or marked Too easy): the learner is done with this deck's new words.
-export const isFinished = (d: PlanRow) => d.cards.length > 0 && d.cards.every((c) => c.stage > 0 || c.known);
+export const isFinished = (d: PlanRow) => d.cards.length > 0 && d.cards.every((c) => isMet(c) || c.known);
 
 const byAge = (a: PlanRow, b: PlanRow) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id);
 // The plan's own order: decks with a place, then decks that have none yet.

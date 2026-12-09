@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
@@ -8,6 +8,7 @@ import { OWN_PICTURE_TRIES, OWN_PICTURE_WAIT_MS } from '../plan/own-pictures.js'
 import { PICTURE_TRIES, picturesWait, STALE_PICTURES_MS, type PictureTrigger } from '../plan/pictures.js';
 import type { SkeletonDeck } from '../plan/template.js';
 import type { createDb } from './client.js';
+import { plantedSql } from './growth.js';
 import { voicePath } from '../voice/store.js';
 import { picturePath } from './pictures.js';
 import { cardPictures, cards, decks, plans, profiles, quickChecks } from './schema.js';
@@ -19,7 +20,7 @@ export const PLAN_STEPS = ['pick', 'tailor', 'check', 'level', 'first_deck', 'pi
 // sends it only to an app that asks for it (`?with=level`), src/plan/routes.ts.
 export type PlanStep = (typeof PLAN_STEPS)[number];
 export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; sentenceNative: string | null; templateId: string | null };
-export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number };
+export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number; planted?: boolean };
 
 export type LearnerPlanStore = {
   learner(userId: string): Promise<Learner | null>; // null = no profile yet
@@ -84,7 +85,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     const [deckRows, cardRows] = await Promise.all([
       db.select().from(decks).where(live(userId)),
       db
-        .select({ deckId: cards.deckId, stage: cards.stage, known: cards.known, reviewed: sql<boolean>`${cards.lastReviewedAt} is not null`, pictureId: cards.pictureId, word: cards.word })
+        .select({ deckId: cards.deckId, stage: cards.stage, known: cards.known, planted: sql<boolean>`${plantedSql}`, reviewed: sql<boolean>`${cards.lastReviewedAt} is not null`, pictureId: cards.pictureId, word: cards.word })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
         .where(and(live(userId), isNull(cards.removedAt)))
@@ -107,7 +108,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
           pictureId: mine.find((c) => c.pictureId)?.pictureId ?? null,
           ownPictureId: d.pictureId,
           words: mine.map((c) => c.word),
-          cards: mine.map((c) => ({ stage: c.stage, known: c.known, reviewed: c.reviewed || c.stage > 0 || c.known })),
+          cards: mine.map((c) => ({ stage: c.stage, known: c.known, planted: c.planted, reviewed: c.reviewed || c.planted || c.known })),
         };
       });
   }
@@ -204,13 +205,13 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       await db.transaction((tx) => setOrder(tx, userId, deckIds));
     },
     async learnedWords(userId) {
-      // Words met at least once and still in the plan: a stage above 0 (Got it, Hard, a good sentence; an undo puts the
-      // stage back), not "Too easy", not removed. Counted from the cards, so V1 words and removed words come out right.
+      // Words met at least once and still in the plan: planted (Got it, Hard, a good sentence; an undo makes the word
+      // unseen again; a seed counts: item 107), not "Too easy", not removed. Counted from the cards, so V1 words and removed words come out right.
       const [row] = await db
         .select({ n: sql<number>`count(*)::int` })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
-        .where(and(live(userId), isNull(cards.removedAt), gt(cards.stage, 0), eq(cards.known, false)));
+        .where(and(live(userId), isNull(cards.removedAt), plantedSql, eq(cards.known, false)));
       return row?.n ?? 0;
     },
     async claim(deckId, force = false) {
@@ -320,7 +321,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       const c = row.card;
       if (!c.translation) return 'not_ready';
       const path = picturePath(c.pictureId), voice = voicePath(c.voiceId);
-      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage };
+      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage, planted: c.plantedAt != null || c.stage > 0 };
     },
   };
 }

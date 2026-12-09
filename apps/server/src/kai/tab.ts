@@ -5,7 +5,7 @@ import { GAP, OpenerSchema, type AboutLearner, type OpenerInput, type OpenerWrit
 import { UseItSchema, type UseItJudge } from '../llm/use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { reviewDay } from '../review/day.js';
-import { applySwipe, canSwipe } from '../review/srs.js';
+import { applySwipe, canSwipe, stateOf } from '../review/srs.js';
 import { streakDays } from '../review/summary.js';
 import type { Choice } from './abilities/plan.js';
 import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
@@ -355,10 +355,10 @@ export function createKaiTab(deps: KaiTabDeps) {
     if (verdict.good && deps.cards.today && deps.cards.saveSwipe) {
       const { day, end } = reviewDay(now, zone);
       const next = applySwipe(card, 'got_it', now);
-      const after = { stage: next.stage, known: next.known, hard: next.hard, dueAt: next.dueAt };
+      const after = stateOf(next);
       const may = (t: Awaited<ReturnType<NonNullable<typeof deps.cards.today>>>) => card.stage < 5 && !t.usedItToday && canSwipe(card, t, end);
       const today = await deps.cards.today(userId, card.id, day);
-      counted = may(today) && (await deps.cards.saveSwipe(userId, card.id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after }, may));
+      counted = may(today) && (await deps.cards.saveSwipe(userId, card.id, { kind: 'use_it', day, at: now, before: stateOf(card), after }, may));
       if (counted) stage = next.stage;
     }
     const follow: Choice[] = verdict.good && verdict.followUp ? [{ text: verdict.followUp, translation: null, action: null }] : [];

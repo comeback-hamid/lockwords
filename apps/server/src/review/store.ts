@@ -1,11 +1,13 @@
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import type { ReviewCard } from '../app.js';
 import type { createDb } from '../db/client.js';
+import { plantedSql, unseenSql } from '../db/growth.js';
 import { picturePath } from '../db/pictures.js';
 import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, type ReviewEventState } from '../db/schema.js';
 import { sameLook } from '../llm/quick-checks.js';
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
+import { isEnglish } from '../plan/level.js';
 import { levelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 import { voicePath } from '../voice/store.js';
@@ -13,7 +15,8 @@ import type { ReviewDay } from './day.js';
 import { crowded, dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
-import type { CardState, Today } from './srs.js';
+import { pickSpare } from './harder.js';
+import { isPlanted, stateOf, type CardState, type Today } from './srs.js';
 import type { EventKind } from './summary.js';
 
 // The review rules' part of the database (V2, docs/v2/contract.md 5): today's round, the history of swipes and
@@ -50,7 +53,7 @@ export type DayRound = {
 // Round 5 (part D): `type: 'card'` = a word card shown again (`checkId` is then the card's own id, so Undo knows it).
 export type PracticeAnswer = { cardId: string; checkId: string; type: Check['type'] | 'card'; result: 'right' | 'wrong' | 'skip' };
 export type SwipeEvent = { kind: EventKind; day: string; at: Date; before: CardState; after: CardState };
-export type Replacement = { id: string; deckId: string; word: string };
+export type Replacement = { id: string; deckId: string; word: string; planted?: boolean }; // planted: false, but for a spare the learner met before the word was restored and swiped Too easy again
 export type SpareWork = { deckId: string; word: string; kind: string | null; others: string[] };
 
 export type ReviewStore = {
@@ -62,7 +65,8 @@ export type ReviewStore = {
   // Takes back the newest swipe or answer of the day. `check`: the undone row was a quick-check answer; this is its check.
   undoLast(userId: string, day: string): Promise<(RoundCard & { check?: Check }) | null>;
   reviewedBefore(userId: string, day: string): Promise<boolean>;
-  // The deck's first spare word becomes a new card at the end of the deck. null = no spare (or not a plan deck).
+  // One of the deck's spare words, a harder one than the word that left (harder.ts), becomes a new card at the end of
+  // the deck. null = no spare (or not a plan deck).
   takeSpare(userId: string, cardId: string): Promise<Replacement | null>;
   spare(userId: string, cardId: string): Promise<SpareWork | null>; // a spare card that still needs its content; null = nothing to do
   staleSpares(userId: string, before: Date): Promise<string[]>; // spare cards made before then that still have no content
@@ -120,9 +124,18 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
   known: r.card.known,
   hard: r.card.hard,
   dueAt: r.card.dueAt,
+  plantedAt: r.card.plantedAt,
+  misses: r.card.misses,
+  lastMissAt: r.card.lastMissAt,
   ...(r.lastKind !== undefined ? { lastKind: r.lastKind } : {}),
 });
-const toState = (c: CardState): ReviewEventState => ({ stage: c.stage, known: c.known, hard: c.hard, dueAt: c.dueAt ? c.dueAt.toISOString() : null });
+const iso = (d: Date | null) => (d ? d.toISOString() : null);
+const toState = (c: CardState): ReviewEventState => {
+  const s = stateOf(c);
+  return { stage: s.stage, known: s.known, hard: s.hard, dueAt: iso(s.dueAt), plantedAt: iso(s.plantedAt), misses: s.misses, lastMissAt: iso(s.lastMissAt) };
+};
+// Was the word unseen before this history row (item 107)? In SQL: src/db/growth.ts.
+const wasUnseen = (before: ReviewEventState) => !isPlanted(before);
 // Checks saved before 2026-12-08 can have a right "meaning" option that looks unlike the others: made alike here too.
 const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.type === 'meaning' || q.type === 'gap' ? sameLook(q.options, q.answer) : q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
 export const WIDGET_CARD_BACK_MS = 2 * 86_400_000; // a widget card closed once comes back this long after (product.md 7.2)
@@ -159,7 +172,7 @@ export function createReviewStore(db: Db): ReviewStore {
       .where(and(eq(reviewEvents.userId, userId), eq(reviewEvents.reviewDay, day), isNull(reviewEvents.undoneAt)))
       .orderBy(asc(reviewEvents.createdAt));
   // New words that started today. A Too easy word left the deck: it does not use up one of today's new words.
-  const startedToday = (events: { cardId: string; kind: string; before: ReviewEventState }[]) => new Set(events.filter((e) => e.before.stage === 0 && !TOO_EASY.includes(e.kind)).map((e) => e.cardId)).size;
+  const startedToday = (events: { cardId: string; kind: string; before: ReviewEventState }[]) => new Set(events.filter((e) => wasUnseen(e.before) && !TOO_EASY.includes(e.kind)).map((e) => e.cardId)).size;
   async function dayRow(userId: string, day: string | undefined, q: Q = db) {
     const [profile] = await q.select({ wordsPerDay: profiles.wordsPerDay, level: profiles.level, cefr: profiles.cefr, v3: users.practiceV3 }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(eq(profiles.userId, userId));
     const [row] = day ? await q.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))) : [];
@@ -233,17 +246,17 @@ export function createReviewStore(db: Db): ReviewStore {
         .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
-        .where(and(live, gt(cards.stage, 0), today ? lt(cards.dueAt, today.end) : lte(cards.dueAt, now)))
+        .where(and(live, plantedSql, today ? lt(cards.dueAt, today.end) : lte(cards.dueAt, now)))
         .orderBy(asc(cards.dueAt), asc(cards.position)),
-      // New words of prepared decks. A spare word whose card is not made yet (translation '') waits.
-      cardRows(db).where(and(live, eq(cards.stage, 0), sql`${cards.translation} <> ''`)).orderBy(asc(cards.position), asc(cards.createdAt)),
+      // New (unseen) words of prepared decks. A spare word whose card is not made yet (translation '') waits.
+      cardRows(db).where(and(live, unseenSql, sql`${cards.translation} <> ''`)).orderBy(asc(cards.position), asc(cards.createdAt)),
       db.select({ id: decks.id, title: decks.title, titleTranslation: decks.titleTranslation, kind: decks.kind, status: decks.status, planState: decks.planState, position: decks.position, createdAt: decks.createdAt }).from(decks).where(and(eq(decks.userId, userId), isNull(decks.removedAt))),
       // Decks that are not prepared yet and still hold new words: they keep their turn (pickNew).
       db
         .select({ deckId: cards.deckId })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
-        .where(and(kept(userId), sql`${decks.status} <> 'ready'`, eq(cards.stage, 0), eq(cards.known, false)))
+        .where(and(kept(userId), sql`${decks.status} <> 'ready'`, unseenSql, eq(cards.known, false)))
         .groupBy(cards.deckId),
       dayRow(userId, today?.day),
       today ? todaysEvents(userId, today.day) : [],
@@ -278,7 +291,7 @@ export function createReviewStore(db: Db): ReviewStore {
             .select({ card: cards, deckTopic: decks.topic, deckTitleTranslation: decks.titleTranslation, lastKind })
             .from(cards)
             .innerJoin(decks, eq(cards.deckId, decks.id))
-            .where(and(live, gt(cards.stage, 0), sql`${cards.dueAt} >= ${today.end}`))
+            .where(and(live, plantedSql, sql`${cards.dueAt} >= ${today.end}`))
             .orderBy(desc(cards.hard), asc(cards.stage), sql`${cards.lastReviewedAt} asc nulls first`, asc(cards.id))
             .limit(SEEN_MAX)
         : [];
@@ -297,7 +310,7 @@ export function createReviewStore(db: Db): ReviewStore {
     // The very first round: nothing reviewed before today, and no "5 more" yet (its 2 checks belong to today's own words).
     let first: RoundCard[] | null = null;
     if (today && !deckId && kept_.extraNew === 0 && !(await reviewedBefore(userId, today.day))) {
-      const ids = [...new Set(events.filter((e) => e.before.stage === 0).map((e) => e.cardId))];
+      const ids = [...new Set(events.filter((e) => wasUnseen(e.before)).map((e) => e.cardId))];
       const seen = ids.length ? (await cardRows(db).where(and(kept(userId), inArray(cards.id, ids)))).map(toCard) : [];
       first = ids.flatMap((id) => seen.filter((c) => c.id === id));
     }
@@ -341,7 +354,7 @@ export function createReviewStore(db: Db): ReviewStore {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
         if (guard && !guard(await todayOf(tx, userId, cardId, event.day))) return false;
         const [card] = await tx.select({ last: cards.lastReviewedAt }).from(cards).where(eq(cards.id, cardId));
-        await tx.update(cards).set({ ...event.after, lastReviewedAt: event.at }).where(eq(cards.id, cardId));
+        await tx.update(cards).set({ ...stateOf(event.after), lastReviewedAt: event.at }).where(eq(cards.id, cardId));
         const before = { ...toState(event.before), lastReviewedAt: card?.last ? card.last.toISOString() : null };
         await tx.insert(reviewEvents).values({ userId, cardId, kind: event.kind, reviewDay: event.day, before, after: toState(event.after), createdAt: event.at });
         return true;
@@ -385,11 +398,15 @@ export function createReviewStore(db: Db): ReviewStore {
         if (!live) return null;
         const b = last.before;
         // lastReviewedAt goes back too (rows from 2026-12-02 keep it): a deck swiped once by mistake and undone is not "started".
-        await tx.update(cards).set({ stage: b.stage, known: b.known, hard: b.hard, dueAt: b.dueAt ? new Date(b.dueAt) : null, ...(b.lastReviewedAt !== undefined ? { lastReviewedAt: b.lastReviewedAt ? new Date(b.lastReviewedAt) : null } : {}) }).where(eq(cards.id, last.cardId));
+        // Item 107: the planted day and the misses go back too, so the undo of a first sight makes the word unseen again.
+        // A row from before item 107 has none of them: a word that was at stage 0 was unseen.
+        const date = (s: string | null) => (s ? new Date(s) : null);
+        const growth = b.plantedAt !== undefined ? { plantedAt: date(b.plantedAt), misses: b.misses ?? 0, lastMissAt: date(b.lastMissAt ?? null) } : b.stage === 0 ? { plantedAt: null, misses: 0, lastMissAt: null } : {};
+        await tx.update(cards).set({ stage: b.stage, known: b.known, hard: b.hard, dueAt: date(b.dueAt), ...growth, ...(b.lastReviewedAt !== undefined ? { lastReviewedAt: date(b.lastReviewedAt) } : {}) }).where(eq(cards.id, last.cardId));
         await tx.update(reviewEvents).set({ undoneAt: new Date() }).where(eq(reviewEvents.id, last.id));
         if (TOO_EASY.includes(last.kind)) {
           // The word is back in its deck: its spare word goes back to the deck's spares, unless the learner already met it.
-          const [spare] = await tx.select().from(cards).where(and(eq(cards.replacesCardId, last.cardId), isNull(cards.removedAt), eq(cards.stage, 0), eq(cards.known, false), isNull(cards.lastReviewedAt)));
+          const [spare] = await tx.select().from(cards).where(and(eq(cards.replacesCardId, last.cardId), isNull(cards.removedAt), unseenSql, eq(cards.known, false), isNull(cards.lastReviewedAt)));
           if (spare) {
             await tx.update(cards).set({ removedAt: new Date() }).where(eq(cards.id, spare.id));
             await tx.update(decks).set({ spares: sql`${JSON.stringify([{ text: spare.word, kind: spare.kind ?? 'word' }])}::jsonb || coalesce(${decks.spares}, '[]'::jsonb)`, wordCount: wordCount(spare.deckId) }).where(eq(decks.id, spare.deckId));
@@ -418,17 +435,17 @@ export function createReviewStore(db: Db): ReviewStore {
     reviewedBefore,
     async takeSpare(userId, cardId) {
       return db.transaction(async (tx) => {
-        const [row] = await tx.select({ deckId: cards.deckId, spares: decks.spares }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id)).where(and(kept(userId), eq(cards.id, cardId))).for('update', { of: decks });
+        const [row] = await tx.select({ deckId: cards.deckId, word: cards.word, spares: decks.spares }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id)).where(and(kept(userId), eq(cards.id, cardId))).for('update', { of: decks });
         if (!row) return null;
         // Too easy, restored, Too easy again: the word already has its spare.
-        const [had] = await tx.select({ id: cards.id, word: cards.word }).from(cards).where(and(eq(cards.replacesCardId, cardId), isNull(cards.removedAt)));
-        if (had) return { id: had.id, deckId: row.deckId, word: had.word };
+        const [had] = await tx.select({ id: cards.id, word: cards.word, stage: cards.stage, plantedAt: cards.plantedAt }).from(cards).where(and(eq(cards.replacesCardId, cardId), isNull(cards.removedAt)));
+        if (had) return { id: had.id, deckId: row.deckId, word: had.word, planted: isPlanted(had) };
         // Too easy, undone, Too easy again: the same spare card comes back with the content it already has, so a
         // swipe-and-undo loop never makes (and pays for) a new card each time. Its word leaves the deck's spares again.
         const [undone] = await tx
           .select({ id: cards.id, word: cards.word })
           .from(cards)
-          .where(and(eq(cards.replacesCardId, cardId), eq(cards.deckId, row.deckId), isNotNull(cards.removedAt), eq(cards.stage, 0), isNull(cards.lastReviewedAt)))
+          .where(and(eq(cards.replacesCardId, cardId), eq(cards.deckId, row.deckId), isNotNull(cards.removedAt), unseenSql, isNull(cards.lastReviewedAt)))
           .orderBy(desc(cards.createdAt))
           .limit(1);
         if (undone) {
@@ -436,10 +453,16 @@ export function createReviewStore(db: Db): ReviewStore {
           const at = spares.findIndex((s) => s.text === undone.word);
           await tx.update(cards).set({ removedAt: null }).where(eq(cards.id, undone.id));
           await tx.update(decks).set({ spares: at < 0 ? spares : [...spares.slice(0, at), ...spares.slice(at + 1)], wordCount: wordCount(row.deckId) }).where(eq(decks.id, row.deckId));
-          return { id: undone.id, deckId: row.deckId, word: undone.word };
+          return { id: undone.id, deckId: row.deckId, word: undone.word, planted: false };
         }
-        const [next, ...rest] = row.spares ?? [];
+        // Item 107 (point 6): the word that takes the place is harder than the word that left (harder.ts), not just the
+        // deck's next spare. The card is saved in the top band.
+        const all = row.spares ?? [];
+        const [learner] = await tx.select({ language: profiles.learningLanguage }).from(profiles).where(eq(profiles.userId, userId));
+        const at = pickSpare(row.word, all, isEnglish(learner?.language ?? ''));
+        const next = all[at];
         if (!next) return null;
+        const rest = [...all.slice(0, at), ...all.slice(at + 1)];
         const [{ last } = { last: null }] = await tx.select({ last: sql<number | null>`max(${cards.position})` }).from(cards).where(eq(cards.deckId, row.deckId));
         // A skeleton card: only its word. Its content is made in the background (spare.ts); until then it is in no round.
         const [made] = await tx
@@ -447,7 +470,7 @@ export function createReviewStore(db: Db): ReviewStore {
           .values({ deckId: row.deckId, position: (last ?? -1) + 1, word: next.text, translation: '', example: '', exampleTranslation: '', kind: next.kind, band: 'stretch', replacesCardId: cardId })
           .returning({ id: cards.id });
         await tx.update(decks).set({ spares: rest, wordCount: wordCount(row.deckId) }).where(eq(decks.id, row.deckId));
-        return { id: made!.id, deckId: row.deckId, word: next.text };
+        return { id: made!.id, deckId: row.deckId, word: next.text, planted: false };
       });
     },
     async spare(userId, cardId) {
@@ -514,7 +537,7 @@ export function createReviewStore(db: Db): ReviewStore {
           .where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
         if (event) {
           const [card] = await tx.select({ last: cards.lastReviewedAt }).from(cards).where(eq(cards.id, answer.cardId));
-          await tx.update(cards).set({ ...event.after, lastReviewedAt: event.at }).where(eq(cards.id, answer.cardId));
+          await tx.update(cards).set({ ...stateOf(event.after), lastReviewedAt: event.at }).where(eq(cards.id, answer.cardId));
           const before = { ...toState(event.before), lastReviewedAt: card?.last ? card.last.toISOString() : null };
           await tx.insert(reviewEvents).values({ userId, cardId: answer.cardId, kind: event.kind, reviewDay: event.day, before, after: toState(event.after), createdAt: event.at });
         }
@@ -590,7 +613,7 @@ export function createReviewStore(db: Db): ReviewStore {
     },
     async swapWord(userId, cardId, word, content, checks) {
       return db.transaction(async (tx) => {
-        const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, cardId), eq(cards.stage, 0), eq(cards.known, false), isNull(cards.lastReviewedAt)));
+        const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, cardId), unseenSql, eq(cards.known, false), isNull(cards.lastReviewedAt)));
         if (!row) return false;
         const [met] = await tx.select({ id: reviewEvents.id }).from(reviewEvents).where(and(eq(reviewEvents.cardId, cardId), isNull(reviewEvents.undoneAt))).limit(1);
         if (met) return false;

@@ -44,7 +44,7 @@ export const DeckSchema = z
     // V2: skeleton = the words only (no card opens), preparing, ready = every word has its card. Always set by the server.
     state: z.enum(['skeleton', 'preparing', 'ready']).optional(),
     // imageUrl: the address of the card's picture (a WebP). Left out when the card has none (yet), like `meaning`.
-    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
+    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), planted: z.boolean().optional() /* item 107: false = unseen, not a plant yet; true = a plant at `stage` (0 = seed) */, hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
   })
   .openapi('Deck');
 export type Deck = z.infer<typeof DeckSchema>;

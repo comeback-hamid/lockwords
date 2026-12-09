@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import type { CardsStore } from '../app.js';
 import { cardRows, createReviewStore, kept, toCard, type ReviewStore } from '../review/store.js';
+import { isPlanted } from '../review/srs.js';
 import type { TodayEvent } from '../review/summary.js';
 import type { createDb } from './client.js';
 import { picturePath } from './pictures.js';
@@ -26,9 +27,9 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
       const [row] = await mine().where(and(kept(userId), eq(cards.id, id)));
       if (!row) return 'not_found';
       if (!row.card.known) return 'not_known';
-      // Back in the word list. A word that was reviewed before is due today; a new one waits its turn as a new word.
-      await db.update(cards).set({ known: false, dueAt: row.card.stage > 0 ? now : null }).where(eq(cards.id, id));
-      return { id, stage: row.card.stage };
+      // Back in the word list. A planted word is due today; an unseen one waits its turn as a new word.
+      await db.update(cards).set({ known: false, dueAt: isPlanted(row.card) ? now : null }).where(eq(cards.id, id));
+      return { id, stage: row.card.stage, planted: isPlanted(row.card) };
     },
     async history(userId, day) {
       const live = and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt));
@@ -44,7 +45,7 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
       return {
         name: profile?.name ?? null,
         days: dayRows.map((r) => r.day),
-        events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage, fresh: r.before.stage === 0 })),
+        events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage, fresh: !isPlanted(r.before), from: r.before.stage })),
       };
     },
     async get(userId, id) {

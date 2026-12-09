@@ -12,11 +12,11 @@ import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
 import type { UseItJudge } from '../llm/use-it.js';
 import { UseItSchema } from '../llm/use-it.js';
-import { reviewDay } from '../review/day.js';
+import { onReviewDay, reviewDay } from '../review/day.js';
 import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, RoundItemSchema, roundOut, RoundSchema } from '../review/shapes.js';
 import type { SpareJobs } from '../review/spare.js';
 import { leftOf } from '../review/round.js';
-import { applySwipe, canSwipe, direction as swipeDirection } from '../review/srs.js';
+import { applySwipe, canSwipe, isPlanted, stateOf, direction as swipeDirection } from '../review/srs.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
@@ -37,13 +37,15 @@ const SwipeResultSchema = z
   .object({
     id: z.string(),
     stage: z.number().int(),
+    planted: z.boolean().optional(), // item 107: the word is a plant now (a first Got it or Hard plants it as a seed, stage 0). false after Too easy on an unseen word
     known: z.boolean(), // true after Too easy: the word left its deck
     hard: z.boolean(),
     backInDays: z.number().int().nullable(),
     again: z.boolean(),
-    // Too easy only: the spare word that took the place, as a new card at the end of the deck. Its card is being made
-    // in the background; it comes into a later round when it is ready. Left out when the deck has no spare word.
-    replacement: z.object({ id: z.string(), deckId: z.string(), word: z.string() }).optional(),
+    // Too easy only: the spare word that took the place, as a new card at the end of the deck: a harder word than the
+    // one that left (item 107). Its card is being made in the background; it comes into a later round when it is
+    // ready. Left out when the deck has no spare word.
+    replacement: z.object({ id: z.string(), deckId: z.string(), word: z.string(), planted: z.boolean().optional() }).optional(),
     // Round 3 (Got it only): a practice check of this word. The app puts it into the open round after at least 3
     // other items (at the end when fewer are left). Left out when the word has no check left today, and in the
     // learner's very first round. Older builds leave it out: the round's next read lists it at its end.
@@ -87,13 +89,15 @@ const SummarySchema = z
     name: z.string().nullable(),
     streakDays: z.number().int(),
     // gotIt, hard, tooEasy: each word counts once, by its last swipe or answer today. easy and known are the V1 names of gotIt and tooEasy.
-    today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional() }), // optional: an older server has none. planted: new words met today · watered: older words reviewed today (build 12)
+    today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional(), grew: z.number().int().optional() }), // optional: an older server has none. planted: words first met today · watered: planted words reviewed today (build 12) · grew: words whose stage went up today (item 107)
   })
   .openapi('ReviewSummary');
 const getSummary = createRoute({ method: 'get', path: '/review/summary', security, responses: { 200: json(SummarySchema, 'The streak and what was done today'), ...unauthorized } });
 // The Got it label on a card says "BACK IN N DAYS" while the finger still moves, before the swipe is saved.
 // The app reads the numbers here; it never works them out itself.
-const RulesSchema = z.object({ gotItBackInDays: z.array(z.number().int()), easyBackInDays: z.array(z.number().int()) }).openapi('ReviewRules'); // by the card's stage now: 0 (new) … 5. easyBackInDays: the V1 name, the same numbers
+// By the card's stage now: 0 … 5. gotItBackInDays[0] is for an unseen word (it is planted and comes back tomorrow).
+// plantedGotItBackInDays (item 107): the same for a planted word, so [0] is for a seed. easyBackInDays: the V1 name of gotItBackInDays.
+const RulesSchema = z.object({ gotItBackInDays: z.array(z.number().int()), easyBackInDays: z.array(z.number().int()), plantedGotItBackInDays: z.array(z.number().int()).optional() }).openapi('ReviewRules');
 const getRules = createRoute({ method: 'get', path: '/review/rules', security, responses: { 200: json(RulesSchema, 'Days until a Got it card comes back, by stage'), ...unauthorized } });
 const postUseIt = createRoute({
   method: 'post',
@@ -116,7 +120,7 @@ const postRestore = createRoute({
   security,
   request: { params: idParam },
   responses: {
-    200: json(z.object({ id: z.string(), stage: z.number().int(), known: z.literal(false) }).openapi('Restored'), 'The word is back in the word list'),
+    200: json(z.object({ id: z.string(), stage: z.number().int(), planted: z.boolean().optional(), known: z.literal(false) }).openapi('Restored'), 'The word is back in the word list'),
     404: json(NotFound, 'No such card'),
     409: json(NotKnown, 'The card is not marked "I know it"'),
     ...unauthorized,
@@ -194,8 +198,11 @@ export function reviewRoutes(deps: Deps) {
       const card = isUuid(id) ? await store.get(userId, id) : null;
       if (!card) return c.json({ error: 'not_found' as const }, 404);
       const now = clock();
-      const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
-      const { backInDays, ...next } = applySwipe(card, direction, now);
+      const zone = c.req.header('X-Time-Zone');
+      const { day, end } = reviewDay(now, zone);
+      // A second miss on the same review day does not count again (srs.ts).
+      const { backInDays, ...next } = applySwipe(card, direction, now, { missedToday: onReviewDay(card.lastMissAt, day, zone) });
+      const planted = isPlanted(next);
       // A store with no history (some tests) cannot tell what happened today: it saves the swipe as it comes.
       // A word swiped Hard again starts its widget looks at 0.
       const afterHard = async () => {
@@ -205,19 +212,19 @@ export function reviewRoutes(deps: Deps) {
       if (!store.today || !store.saveSwipe) {
         await store.save(id, next);
         await afterHard();
-        return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200);
+        return c.json({ id, stage: next.stage, planted, known: next.known, hard: next.hard, backInDays, again: false }, 200);
       }
-      const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
+      const before = stateOf(card);
       // Round 5 (part D): a word card shown again in the open next round is practice. Hard is a Hard; Got it and Too
       // easy change nothing (the word was judged today already). Never 409 while it waits in the round.
       const kept = store.practiceState && store.practice ? await store.practiceState(userId, day) : null;
       if (kept?.next && leftOf(kept.next, kept.practiced, new Set()).some((i) => i.again && i.cardId === id)) {
         const hard = direction === 'hard';
         const saved = await store.practice!(userId, day, { cardId: id, checkId: id, type: 'card', result: hard ? 'wrong' : 'right' }, now, hard ? { kind: 'hard', day, at: now, before, after: next } : undefined);
-        if (!(saved && hard)) return c.json({ id, stage: card.stage, known: card.known, hard: card.hard, backInDays: null, again: false }, 200);
+        if (!(saved && hard)) return c.json({ id, stage: card.stage, planted: isPlanted(card), known: card.known, hard: card.hard, backInDays: null, again: false }, 200);
         await afterHard();
         void deps.planJobs?.keepPrepared(userId).catch(() => {});
-        return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false }, 200);
+        return c.json({ id, stage: next.stage, planted, known: next.known, hard: next.hard, backInDays, again: false }, 200);
       }
       const today = await store.today(userId, id, day);
       if (!canSwipe(card, today, end, direction)) return c.json({ error: 'not_due' as const }, 409); // also: today's new words are used up
@@ -229,13 +236,13 @@ export function reviewRoutes(deps: Deps) {
       if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
-      // A swipe on a new word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
-      if (card.stage === 0) void deps.kaiNotices?.check(userId).catch(() => {});
+      // A swipe on a new (unseen) word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
+      if (!isPlanted(card)) void deps.kaiNotices?.check(userId).catch(() => {});
       // Round 3 (part G): a word swiped Got it gets one practice check later in this round. V3 batch 0 (Hamid,
       // 2026-12-08): a word swiped Hard too, so it is practiced in this round and again in the next one.
       const later = (direction === 'got_it' || direction === 'hard') && store.practiceLater ? await store.practiceLater(userId, day, id).catch(() => null) : null;
       const practiceLater = later ? { kind: 'check' as const, check: checkOut(later.check, later.card), card: cardOut(c, later.card), practice: true as const } : undefined;
-      return c.json({ id, stage: next.stage, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}), ...(practiceLater ? { practiceLater } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
+      return c.json({ id, stage: next.stage, planted, known: next.known, hard: next.hard, backInDays, again: false, ...(replacement ? { replacement } : {}), ...(practiceLater ? { practiceLater } : {}) }, 200); // `again` stays in the answer for older app builds: a card never comes back the same day now
     })
     .openapi(postUndo, async (c) => {
       const store = need('cards');
@@ -253,8 +260,9 @@ export function reviewRoutes(deps: Deps) {
     })
     .openapi(getRules, (c) => {
       const now = clock();
-      const gotItBackInDays = [0, 1, 2, 3, 4, 5].map((stage) => applySwipe({ stage, known: false, hard: false, dueAt: null }, 'got_it', now).backInDays ?? 0);
-      return c.json({ gotItBackInDays, easyBackInDays: gotItBackInDays }, 200);
+      const days = (plantedAt: Date | null) => [0, 1, 2, 3, 4, 5].map((stage) => applySwipe({ stage, known: false, hard: false, dueAt: null, plantedAt }, 'got_it', now).backInDays ?? 0);
+      const gotItBackInDays = days(null);
+      return c.json({ gotItBackInDays, easyBackInDays: gotItBackInDays, plantedGotItBackInDays: days(now) }, 200);
     })
     .openapi(postUseIt, async (c) => {
       const userId = c.get('user').id;
@@ -284,7 +292,7 @@ export function reviewRoutes(deps: Deps) {
         // A good sentence counts like a Got it swipe.
         const now = clock();
         const next = applySwipe(card, 'got_it', now);
-        const after = { stage: next.stage, known: next.known, hard: next.hard, dueAt: next.dueAt };
+        const after = stateOf(next);
         // A store with no history (some tests): the old rule, a level for every good sentence under the top stage.
         if (!store.today || !store.saveSwipe) {
           const movedUp = card.stage < 5;
@@ -295,7 +303,7 @@ export function reviewRoutes(deps: Deps) {
         const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
         const today = await store.today(userId, id, day);
         const may = (t: typeof today) => card.stage < 5 && !t.usedItToday && canSwipe(card, t, end);
-        const movedUp = may(today) && (await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt }, after }, may));
+        const movedUp = may(today) && (await store.saveSwipe(userId, id, { kind: 'use_it', day, at: now, before: stateOf(card), after }, may));
         return c.json({ ...answer, movedUp, stage: movedUp ? next.stage : card.stage }, 200);
       } catch (error) {
         logAiFailure('use-it', userId, error);
