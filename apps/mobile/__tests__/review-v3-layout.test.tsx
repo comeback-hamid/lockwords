@@ -76,21 +76,37 @@ describe('top bar', () => {
 });
 
 describe('speaker on/off', () => {
-  test('on by default: every swipe says the word', async () => {
+  // Build 12 feedback, items 88 and 89: the card that shows says its word, never the card that left.
+  test('on by default: each card says its own word as it shows', async () => {
     await render(<RoundScreen inTab />);
     expect(screen.getByRole('switch', { name: 'Word sound' })).toBeChecked();
+    await waitFor(() => expect(sayWord).toHaveBeenCalledWith('tip', undefined));
+    expect(sayWord).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
-    expect(sayWord).toHaveBeenCalledWith('tip', undefined);
     await next('the bill');
-    await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
-    expect(sayWord).toHaveBeenCalledWith('the bill', undefined);
+    await waitFor(() => expect(sayWord).toHaveBeenLastCalledWith('the bill', undefined));
+    expect(sayWord).toHaveBeenCalledTimes(2); // the swipe itself said nothing
+  });
+
+  test('a practice card says its word too; fill the gap does not (the word is the answer)', async () => {
+    const check = (type: 'meaning' | 'gap') => ({ id: `q-${type}`, cardId: 'c1', type, prompt: type === 'gap' ? 'Leave a ___.' : 'tip', word: 'tip', options: ['a', 'b'], answer: 0, optionsIn: 'native' as const });
+    setRound([{ kind: 'check', check: check('meaning'), card: card(1, 'tip') }]);
+    await render(<RoundScreen inTab />);
+    await waitFor(() => expect(sayWord).toHaveBeenCalledWith('tip', undefined));
+    jest.mocked(sayWord).mockClear();
+    setRound([{ kind: 'check', check: check('gap'), card: card(1, 'tip') }]);
+    await waitFor(() => expect(screen.getByText(/Leave a/)).toBeOnTheScreen());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sayWord).not.toHaveBeenCalled();
   });
 
   test('off: a swipe is silent, and the choice is kept for the next round', async () => {
     await render(<RoundScreen inTab />);
     await fireEvent.press(screen.getByRole('switch', { name: 'Word sound' }));
     expect(screen.getByRole('switch', { name: 'Word sound' })).not.toBeChecked();
+    jest.mocked(sayWord).mockClear(); // the first card was said before the switch was turned off
     await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+    await next('the bill');
     expect(sayWord).not.toHaveBeenCalled();
     // The next round (or the next app start) reads the saved choice.
     resetWordSound();
