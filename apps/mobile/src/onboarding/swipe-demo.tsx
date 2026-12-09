@@ -47,28 +47,28 @@ export function SwipeDemo() {
     <View testID="swipe-demo" style={styles.stage} accessible accessibilityLabel={t('onboarding.intro.swipeSpoken')}>
       <View style={[styles.card, styles.under2]} />
       <View style={[styles.card, styles.under1]} />
-      <Animated.View style={[styles.card, styles.top, card]}>
+      <Animated.View testID="demo-card" style={[styles.card, styles.top, card]}>
         <View style={styles.picture}>
           <Image testID="demo-card-picture" source={CARD_PICTURE} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
         </View>
         <View style={styles.front}>
           <View style={styles.wordRow}>
             <PlantStage stage={0} size={20} hidden />
-            <LangText style={[type.title, styles.word]}>{INTRO_CARD.word}</LangText>
+            <LangText style={[type.wordXL, styles.word]}>{INTRO_CARD.word}</LangText>
           </View>
           <View style={styles.speaker}>
             <Icon name="speaker" color={colors.text2} />
           </View>
-          <Text style={[type.labelTag, styles.flip]}>{t('review.card.tapToFlip')}</Text>
+          <Text style={[type.caption, styles.flip]}>{t('onboarding.intro.tapMeaning')}</Text>
         </View>
         <Animated.View testID="demo-stamp-got-it" style={[styles.stamp, styles.stampGotIt, gotIt]}>
-          <Text style={[type.headline, styles.stampWord, styles.green]}>{t('onboarding.intro.gotIt')}</Text>
-          <Text style={[type.labelTag, styles.green]}>{t('onboarding.intro.gotItNote')}</Text>
+          <Text style={[type.stamp, styles.onFill]}>{t('onboarding.intro.gotIt')}</Text>
+          <Text style={[type.labelTag, styles.onFill]}>{t('onboarding.intro.gotItNote')}</Text>
         </Animated.View>
         <Animated.View testID="demo-stamp-hard" style={[styles.stamp, styles.stampHard, hard]}>
-          <Text style={[type.headline, styles.stampWord, styles.red]}>{t('onboarding.intro.hard')}</Text>
+          <Text style={[type.stamp, styles.onFill]}>{t('onboarding.intro.hard')}</Text>
           {/* Android has no lock screen widgets: the stamp says home screen there, as on the real card (round 4 Android run). */}
-          <Text style={[type.labelTag, styles.red, styles.center]}>{t(Platform.OS === 'android' ? 'onboarding.intro.hardNoteHome' : 'onboarding.intro.hardNote')}</Text>
+          <Text style={[type.labelTag, styles.onFill, styles.center]}>{t(Platform.OS === 'android' ? 'onboarding.intro.hardNoteHome' : 'onboarding.intro.hardNote')}</Text>
         </Animated.View>
       </Animated.View>
     </View>
@@ -76,29 +76,28 @@ export function SwipeDemo() {
 }
 
 // The card's paper picture, exported from Figma V3 O0d (the "tip" card). V3 has no deck tag on the card.
+// Figma O0d: a big card (about 300 × 440) on two cards, the word in the big word type, filled stamps.
 const CARD_PICTURE = require('../../assets/intro/v3-card-tip.jpg');
 
-const CARD_W = 248;
-const CARD_H = 350;
+const CARD_W = 300;
+const CARD_H = 440;
 
 const styles = StyleSheet.create({
   stage: { height: CARD_H + space[24], alignItems: 'center', justifyContent: 'flex-start' },
   card: { position: 'absolute', top: 0, width: CARD_W, height: CARD_H, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider },
-  under1: { top: 8, transform: [{ scale: 0.96 }] },
-  under2: { top: 16, transform: [{ scale: 0.92 }] },
+  under1: { top: 6, transform: [{ rotate: '-3deg' }] },
+  under2: { top: 12, transform: [{ rotate: '3deg' }] },
   top: { overflow: 'hidden', ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  picture: { height: '55%', backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  picture: { height: '56%', backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.divider },
   front: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[16], paddingHorizontal: space[16] },
   speaker: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   square: { width: 14, height: 14, borderRadius: 3, backgroundColor: levelColors[0], borderWidth: 1, borderColor: colors.divider },
   word: { color: colors.text },
   flip: { color: colors.subtle },
-  stamp: { position: 'absolute', top: '30%', alignSelf: 'center', alignItems: 'center', paddingHorizontal: space[16], paddingVertical: space[8], borderWidth: 2, borderRadius: radius.badge, backgroundColor: colors.surface, maxWidth: CARD_W - space[24] },
-  stampGotIt: { borderColor: colors.know, transform: [{ rotate: '6deg' }] },
-  stampHard: { borderColor: colors.hard, transform: [{ rotate: '-6deg' }] },
-  stampWord: { fontFamily: type.stamp.fontFamily, letterSpacing: 1.2 },
-  green: { color: colors.know },
-  red: { color: colors.hard },
+  stamp: { position: 'absolute', top: '28%', alignSelf: 'center', alignItems: 'center', paddingHorizontal: space[24], paddingVertical: space[12], borderRadius: radius.control, maxWidth: CARD_W - space[32], ...lift, shadowOpacity: 0.18 },
+  stampGotIt: { backgroundColor: colors.know, transform: [{ rotate: '-8deg' }] },
+  stampHard: { backgroundColor: colors.hard, transform: [{ rotate: '8deg' }] },
+  onFill: { color: colors.white },
   center: { textAlign: 'center' },
 });

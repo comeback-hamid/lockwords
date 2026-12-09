@@ -28,7 +28,7 @@ test('the welcome screen: Kai says hello, with Let’s start and a way in for an
   expect(screen.getByTestId('welcome-kai')).toBeOnTheScreen();
   expect(screen.queryByTestId('intro-dot-on')).toBeNull();
   await fireEvent.press(button('I already have an account'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/login');
+  expect(mockRouter.push).toHaveBeenCalledWith('/welcome-back'); // Log in as Figma O0-L
 });
 
 test('Let’s start opens the 4 intro cards; card 4 is Words grow like plants, with every plant stage', async () => {

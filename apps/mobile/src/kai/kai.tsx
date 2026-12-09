@@ -24,6 +24,11 @@ type Props = {
   onPress?: () => void;
 };
 
+// Figma's "Kai / …" instances are the 240 × 260 figure. Kai's box is as tall as the figure and wider (28 × 20), so a
+// Figma height H needs size H · 28/20; the figure is H · 240/260 wide, centered, with `kaiSidePad` on each side.
+export const kaiSizeFor = (figmaHeight: number) => Math.round((figmaHeight * 28) / 20);
+export const kaiSidePad = (figmaHeight: number) => (kaiSizeFor(figmaHeight) - (figmaHeight * 240) / 260) / 2;
+
 // Live Kai: the V3 sprout in a pot (src/kai/v3). Use this everywhere Kai shows in the app.
 export function Kai({ state = 'idle', talking = false, listening = false, playKey = 0, progress, size = 150, onPress }: Props) {
   const t = useT();
