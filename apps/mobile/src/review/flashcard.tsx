@@ -50,13 +50,15 @@ type Props = {
   onSwipe(direction: Direction): void;
   // The round Kai button on the back (V3): opens the Kai tab about this card. None = no button (the onboarding round).
   onKai?: () => void;
+  // The Kai button's coach is on screen (build 18, item 117): a green ring around the button.
+  kaiHint?: boolean;
   // The first-round tutorial: the one swipe that counts now. Every other swipe goes back to its place.
   only?: Direction | null;
 };
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai, kaiHint = false }: Props) {
   const t = useT();
   const top = role === 'top';
   const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only, pull });
@@ -133,7 +135,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
               </Face>
 
               <Face testID="card-back" style={backStyle} shown={flipped}>
-                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} />
+                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} kaiHint={kaiHint} />
               </Face>
             </View>
           </Pressable>
@@ -159,7 +161,7 @@ export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | '
 // button when `onKai` is given (V3: it replaces "Make a sentence"; Kai offers it in the Kai tab). Left-aligned. One
 // part for the review card and for the card on the deck page (round 2, part 4), so both have the same sizes and the
 // same picture crop.
-function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; heading?: boolean }) {
+function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; kaiHint?: boolean; heading?: boolean }) {
   const t = useT();
   const fit = wordLayout(card.word);
   const bare = exampleMark(card.word, card.example); // the part of the example to color
@@ -187,7 +189,7 @@ function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: Bac
         <View style={styles.grow} />
         {/* The round Kai button (Figma "Kai button"): the Kai tab opens about this card. Kept clear of the text above. */}
         {onKai ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, pressed && styles.kaiPressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, kaiHint && styles.kaiHint, pressed && styles.kaiPressed]}>
             <View style={styles.kaiFace}>
               <Image source={KAI_FACE} style={styles.kaiGlyph} contentFit="contain" accessibilityElementsHidden />
             </View>
@@ -374,6 +376,7 @@ const styles = StyleSheet.create({
   white: { color: colors.white },
   rule: { height: 1, backgroundColor: colors.divider },
   kai: { alignSelf: 'flex-end', width: tokens.kaiButton, height: tokens.kaiButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: green.forest, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  kaiHint: { borderWidth: 3, borderColor: colors.button }, // the coach's ring, as around Undo in the swipe lesson
   kaiPressed: { backgroundColor: colors.chip },
   kaiFace: { width: tokens.kaiFace, height: tokens.kaiFace, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: green.mint },
   kaiGlyph: { width: 30, height: 30 },

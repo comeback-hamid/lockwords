@@ -29,6 +29,7 @@ import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
 import { dayLabels } from '@/kai-tab/day-label';
 import { NoticeLine } from '@/kai-tab/notice-line';
+import { useNoticeTalk } from '@/kai-tab/notice-talk';
 import { cardChips, type Chip } from '@/kai-tab/card-chips';
 import { MadeDeckCard } from '@/kai-tab/made-deck-card';
 import { withOpener } from '@/kai-tab/opener';
@@ -43,23 +44,27 @@ import { colors, layout, radius, space, type } from '@/theme/theme';
 // Kai's lines that still wait behind a typing bubble, and what comes after the last one.
 // keepOptions: a line the app adds by itself (making a deck failed) leaves the options as they are.
 // changeId: the turn started a plan change; after the last line the chat waits for it.
-type Coming = { lines: Line[]; options: KaiChoice[]; action: 'review' | null; keepOptions?: boolean; changeId?: string };
+// after: called once the last line is on screen (Kai's message after a round is then read).
+type Coming = { lines: Line[]; options: KaiChoice[]; action: 'review' | null; keepOptions?: boolean; changeId?: string; after?: () => void };
 const NONE: Coming = { lines: [], options: [], action: null };
 const KEEP_PLACE = { minIndexForVisible: 0 };
 let localId = 0;
 const LOCAL = 'local-'; // a line the app made itself; the server does not know its id
-const local = (from: Line['from'], text: string, tapped = false): Line => ({ id: `${LOCAL}${localId++}`, from, text, translation: null, tapped });
+const local = (from: Line['from'], text: string, tapped = false, translation: string | null = null): Line => ({ id: `${LOCAL}${localId++}`, from, text, translation, tapped });
 
 // The Kai tab (round 5, Figma KT1 to KT4): one long chat with Kai that keeps its history. Profile is the round button
 // at the top right. The chat itself is the V1 New words chat (Figma N1, N1b, N8): Kai's lines come from the server.
 // V2 (stream H): it opens with four options (K1), every option shows in one language only, and Kai can change the
 // plan (K5): the chat waits for the change, then Kai says what changed with a card and "Show my plan".
+// Build 18 (Hamid, 2026-12-09, items 114 and 116): Kai's message after a round is said here, in the chat
+// (`useNoticeTalk`; it was a page of its own). And when the app sends the learner here (Add your own deck, Kai's
+// message, the card's Kai button), Kai types first: the dots, then one line with a pop and a soft tap, then the options.
 export default function KaiChatScreen() {
   const t = useT();
   const router = useRouter();
   const me = useMe();
   const reviewDot = useReviewDot();
-  // Kai's message after a round (round 4) waits: a line on top of the chat opens it.
+  // Kai's message after a round (round 4) waits: a line on top of the chat. "Show message": Kai says it in the chat.
   const notice = useKaiNotice();
   // Batch 0 (G27): the chat read ahead by the tabs (`preloadKai`) shows at once; the tab reads it itself only without one.
   const [preloaded] = useState(() => takePreloadedChat());
@@ -121,6 +126,26 @@ export default function KaiChatScreen() {
     oopsTimer.current = setTimeout(() => setOops(false), OOPS_MS);
   }, []);
   useEffect(() => () => clearTimeout(oopsTimer.current), []);
+  const quiet = useRef(true); // false while a turn runs, a deck is made or Kai's lines are still showing
+  const noticeTalk = useNoticeTalk({
+    isQuiet: () => quiet.current,
+    setQuiet: (q) => void (quiet.current = q),
+    line: (from, text, translation) => local(from, text, from === 'user', translation),
+    say: setComing,
+    add: (line) => setLines((all) => [...all, line]),
+    remove: (id) => setLines((all) => all.filter((l) => l.id !== id)),
+    setOptions,
+    setBusy,
+    setFailed,
+    fail,
+    goReview: () => router.navigate('/review'),
+  });
+  const leaveNotice = noticeTalk.leave;
+  // The newest talk, for the callbacks below (they must not change with every render).
+  const talk = useRef(noticeTalk);
+  useEffect(() => {
+    talk.current = noticeTalk;
+  });
   // Anything the learner does (typing, a tap, a scroll) starts the quiet clock again.
   const [activity, setActivity] = useState(0);
   const touch = useCallback(() => setActivity((a) => a + 1), []);
@@ -156,7 +181,6 @@ export default function KaiChatScreen() {
 
   // Kai opens the chat when it has something new to say (the server decides: at most once in 12 hours).
   // Asked when the tab is in view with the chat loaded, and when the app comes back to the front.
-  const quiet = useRef(true); // false while a turn runs, a deck is made or Kai's lines are still showing
   const focused = useRef(false);
 
   // The deck is made: Kai says so (the server answers once per deck). False when Kai has nothing to add.
@@ -208,14 +232,31 @@ export default function KaiChatScreen() {
     void makeDeck(deck);
   }
 
+  // Kai's message after a round (build 18, item 114): Kai says it in the chat. False = nothing to say now.
+  const showNotice = useCallback(
+    (bySend: boolean) => {
+      if (!talk.current.show(bySend)) return false;
+      touch();
+      unpin();
+      asked.current = null;
+      aboutCard.current = null;
+      setMenuOn(false);
+      setGreeting(false);
+      setFailed(null);
+      return true;
+    },
+    [touch, unpin],
+  );
   // "Add your own deck" on Decks (Figma D1). Kai asks at once, with the app's own line (no wait, no model); the server
-  // saves the same question when the answer comes (`asked`, contract 13b). Build 12 (item 94): the two buttons above
+  // saves the same question when the answer comes (`asked`, contract 13b). "At once" = no server call: Kai still types it. Build 12 (item 94): the two buttons above
   // the text box are gone. Kai teaches "add your own words" and "make a deck" in the chat (the day's opener).
   const askDeck = useCallback(() => {
     if (!quiet.current) return;
+    quiet.current = false; // until the question is on screen
     touch();
     unpin();
     tap('light');
+    leaveNotice();
     asked.current = 'make_deck';
     aboutCard.current = null;
     setOptions([]);
@@ -225,40 +266,44 @@ export default function KaiChatScreen() {
     const question = local('kai', t('kai.tab.askDeck'));
     const before = askLine.current;
     askLine.current = question.id;
-    setLines((all) => (before !== null && all.at(-1)?.id === before ? [...all.slice(0, -1), question] : [...all, question]));
-    tap('soft');
-    play('pop');
-  }, [t, touch, unpin]);
+    if (before !== null) setLines((all) => (all.at(-1)?.id === before ? all.slice(0, -1) : all));
+    // Build 18 (item 116): Kai types it (the dots), then the line comes with its pop and soft tap.
+    setComing({ lines: [question], options: [], action: null });
+  }, [t, touch, unpin, leaveNotice]);
   // V3 (docs/product.md 7.0; Figma A6): the round Kai button on a review card opens the tab about that word. Kai says
   // which word, and offers: make a sentence, more examples, or a question. What the learner says next goes to Kai
   // with the card (build 12, contract 13i): the server saves Kai's line about the word, and Kai knows the word.
   const aboutWord = useCallback(
     (cardId: string, word: string, info: KaiWordInfo = {}) => {
+      quiet.current = false; // until the line is on screen
       touch();
       unpin();
+      leaveNotice();
       aboutCard.current = cardId;
       asked.current = null;
       setMenuOn(false);
       setGreeting(true);
       const line = local('kai', t('kai.tab.aboutWord', { word }));
       setChips((c) => ({ ...c, [line.id]: { word, ...info } }));
-      setLines((all) => [...all, line]);
       const offer = (key: 'kai.tab.wordSentence' | 'kai.tab.wordExamples' | 'kai.tab.wordQuestion'): KaiChoice => ({ text: t(key, { word }), translation: null, action: null });
-      setOptions([offer('kai.tab.wordSentence'), offer('kai.tab.wordExamples'), offer('kai.tab.wordQuestion')]);
-      tap('soft');
-      play('pop');
+      // Build 18 (item 116): Kai types it (the dots), then the line, then the three options.
+      setOptions([]);
+      setComing({ lines: [line], options: [offer('kai.tab.wordSentence'), offer('kai.tab.wordExamples'), offer('kai.tab.wordQuestion')], action: null });
     },
-    [t, touch, unpin],
+    [t, touch, unpin, leaveNotice],
   );
   const open = useCallback(async () => {
     if (!quiet.current) return;
     const start = takeKaiStart();
     // "Add your own deck" on Decks: the tab shows with "Make your own deck" started, instead of Kai's opening.
     if (start === 'deck') return askDeck();
-    if (start) return aboutWord(start.cardId, start.word, { translation: start.translation, stage: start.stage });
+    // Kai's message after a round (build 18, item 114): Kai says it here. Answered meanwhile: the chat opens as usual.
+    if (start === 'notice') {
+      if (showNotice(true)) return;
+    } else if (start) return aboutWord(start.cardId, start.word, { translation: start.translation, stage: start.stage });
     // Kai asked the app's own question (a deck, a card's word) and waits for the answer: the opening or the day's
     // opener would come in under it (found on Android, 2026-12-06).
-    if (asked.current || aboutCard.current) return;
+    if (asked.current || aboutCard.current || talk.current.id()) return;
     quiet.current = false;
     // First a plan change that was left half way: still running, or over while the learner was away.
     const change = pendingChange(shown.current, toldChanges.current);
@@ -317,7 +362,7 @@ export default function KaiChatScreen() {
     } else {
       quiet.current = true;
     }
-  }, [take, makeDeck, sayReady, askDeck, aboutWord]);
+  }, [take, makeDeck, sayReady, askDeck, aboutWord, showNotice]);
 
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -403,6 +448,7 @@ export default function KaiChatScreen() {
       tap('soft'); // round 5: each new Kai bubble comes with a soft tap and a pop
       play('pop');
       if (rest.length === 0) {
+        coming.after?.();
         if (!coming.keepOptions) setOptions(coming.options);
         if (coming.changeId) setChanging(coming.changeId); // the turn is not over: Kai is changing the plan
         else if (coming.action !== 'review') quiet.current = true;
@@ -432,6 +478,16 @@ export default function KaiChatScreen() {
     const finish = async () => {
       toldChanges.current.add(changing);
       setBusy(true);
+      // A change that Kai's message started (a yes): the message tells its end, with the "What changed" card.
+      const told = await talk.current.changeEnded(changing);
+      if (told !== undefined) {
+        if (!live) return;
+        setBusy(false);
+        setChanging(null);
+        if (!told) return void (quiet.current = true);
+        if (told.lines.some((l) => l.planChanged?.state === 'done')) setCelebrate((n) => n + 1);
+        return setComing(told);
+      }
       const result = await api.planChanged(changing);
       if (!live) return;
       setBusy(false);
@@ -537,9 +593,12 @@ export default function KaiChatScreen() {
     const card = aboutCard.current;
     asked.current = null;
     aboutCard.current = null;
-    const result = answering ? await api.sendKaiAsked(text, answering) : card ? await api.sendKaiAboutCard(text, card) : await api.sendKaiMessage(text);
+    // While Kai's message after a round is being talked about, the text goes to Kai with it (on a question: the answer).
+    const about = answering || card ? null : noticeTalk.id();
+    const result = answering ? await api.sendKaiAsked(text, answering) : card ? await api.sendKaiAboutCard(text, card) : about ? await api.sendKaiMessage(text, about) : await api.sendKaiMessage(text);
     setBusy(false);
     if (result.ok) {
+      if (about) noticeTalk.typed();
       // The composer cleared itself on send. After a retry the text was put back by us, so take it out again.
       if (retry) {
         setDraft((d) => ({ key: d.key + 1, text: '' }));
@@ -608,6 +667,7 @@ export default function KaiChatScreen() {
   function pick(label: string) {
     const choice = offered.find((c) => optionLabel(c, translation.on) === label);
     if (choice?.action === 'show_plan') return showPlan();
+    if (choice && noticeTalk.pick(choice, label)) return touch();
     void send(label, true);
   }
   const header = (
@@ -665,7 +725,7 @@ export default function KaiChatScreen() {
     <KeyboardAvoidingView style={styles.root} behavior={avoidKeyboard()}>
       {header}
       {devId}
-      {notice ? <NoticeLine onShow={() => router.push('/review/kai-notice')} /> : null}
+      {notice && !noticeTalk.on ? <NoticeLine onShow={() => showNotice(false)} /> : null}
       <View style={styles.scroll}>
       <ScrollView
         ref={scroll}
@@ -713,7 +773,7 @@ export default function KaiChatScreen() {
           </Fragment>
         ))}
         {typing ? <TypingBubble /> : null}
-        {failed ? <LoadError message={t('newWords.answerFailed')} onRetry={() => void send(failed)} /> : null}
+        {failed ? <LoadError message={t('newWords.answerFailed')} onRetry={() => (noticeTalk.retry(failed) ? undefined : void send(failed))} /> : null}
         <ReplyOptions options={typing || making ? [] : offered.map((c) => optionLabel(c, translation.on))} onPick={pick} hint={false} />
         </ScrollView>
         {loadingOlder ? (

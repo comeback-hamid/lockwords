@@ -57,23 +57,15 @@ async function betweenRounds() {
   return setPhase;
 }
 
-test('KM1: the title first, then Kai, then the button over soft green hills', async () => {
+// Build 18 (Hamid, 2026-12-09, item 114): KM1 (the empty stack with Kai, "Kai has a message for you" and "Show
+// message") is gone. The learner is sent to the Kai tab for the message; the Review tab has no page for it.
+test('Kai’s message: no page of its own between rounds (KM1 is gone)', async () => {
   mockApi.fetchKaiNotice.mockResolvedValue(notice);
   const setPhase = await betweenRounds();
-  await act(async () => setPhase('kai'));
-  const page = await screen.findByTestId('kai-message');
-  expect(within(page).getByTestId('paper-hills', hidden)).toBeOnTheScreen();
-  // Top to bottom: the hills (behind), the title, Kai, the button. `rowOf` is the page child an element sits in.
-  const rows = page.children.filter((c): c is Exclude<typeof c, string> => typeof c !== 'string');
-  const rowOf = (el: typeof page) => {
-    let at: typeof page | null = el;
-    while (at && !rows.includes(at)) at = at.parent;
-    return at ? rows.indexOf(at) : -1;
-  };
-  const titleRow = rowOf(within(page).getByRole('header', { name: 'Kai has a message for you' }));
-  const buttonRow = rowOf(within(page).getByRole('button', { name: 'Show message' }));
-  expect(titleRow).toBeGreaterThan(rowOf(within(page).getByTestId('paper-hills', hidden)));
-  expect(buttonRow).toBe(titleRow + 2); // Kai sits between them
+  await act(async () => setPhase('kaiOpen'));
+  expect(screen.queryByTestId('kai-message')).toBeNull();
+  expect(screen.queryByRole('header', { name: 'Kai has a message for you' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show message' })).toBeNull();
 });
 
 test('W1: a butter card with the lock screen picture, a centered title and a round close button', async () => {

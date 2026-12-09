@@ -181,7 +181,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchKaiChat(before?: string): Promise<KaiChat> {
       return unwrap(await client.GET('/v1/kai/chat', before ? { params: { query: { before } } } : {}));
     },
-    // `noticeId` (round 4): typed in Kai's message chat. Kai is told what the message said; on a question it is the answer.
+    // `noticeId` (round 4): typed while Kai's message after a round is talked about (build 18: in the Kai tab's chat). Kai is told what the message said; on a question it is the answer.
     // Round 5: without `noticeId` the text was typed in the Kai tab (its only other caller), so it is a tab turn (`tab: true`).
     sendKaiMessage: (text: string, noticeId?: string) => (noticeId ? kaiTurn({ text, noticeId }) : kaiTabTurn({ text, tab: true })),
     openKaiChat: () => kaiTurn({ open: true }),

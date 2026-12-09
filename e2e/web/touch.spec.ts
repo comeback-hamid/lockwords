@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { box, card, finishOnboarding, onTop, playRound, press, see, shown, skipTo } from './helpers';
+import { box, card, finishOnboarding, onTop, playRound, see, shown, skipTo } from './helpers';
 
 // A phone's browser (Chrome on a Pixel, touch screen): the card follows a finger, a text box does not make the
 // browser zoom, and the page can be added to the home screen. V2/V3: Got it · Hard · Too easy, quick checks, the Kai tab.
@@ -55,7 +55,6 @@ test('a phone browser with a touch screen', async ({ page }) => {
   await test.step('the next round: up is Too easy; a tap flips', async () => {
     await playRound(page, 'Got it');
     await shown(page.getByTestId('round-card')).tap();
-    await press(page, 'Not now');
     await skipTo(page, 'my word 11');
     await swipe(page, 0, -200); // Too easy
     await skipTo(page, 'my word 12');
