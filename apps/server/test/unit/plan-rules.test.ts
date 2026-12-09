@@ -119,14 +119,16 @@ test('the sentence without the model, and the language of quick-check options', 
   expect([optionsIn('a0'), optionsIn('b1'), optionsIn('b2'), optionsIn('c1')]).toEqual(['native', 'native', 'target', 'target']);
 });
 
-test('the goal of the band: the words of the plan, to the nearest 50, never under what is learned', () => {
-  expect(goalWords(547, 10)).toBe(550); // en-a0-a1: "Your next 550 words"
-  expect(goalWords(1012, 0)).toBe(1000);
-  expect(goalWords(975, 0)).toBe(1000);
-  expect(goalWords(574, 500)).toBe(550);
-  expect(goalWords(574, 560)).toBe(560); // rounded down, but never under what is learned
-  expect(goalWords(574, 574)).toBe(574); // every word learned: the bar is full, never "574 of 550"
-  expect(goalWords(20, 0)).toBe(20); // a tiny plan is not rounded down to nothing
+// Walkthrough 2026-12-08, #4: the band said "500 words" while the garden under it counted 495 (rounded to 50). The
+// garden counts every word of the plan, so the band says the same exact number: the two always add up.
+test('the goal of the band: the exact words of the plan (the garden adds up to it), never under what is learned', () => {
+  expect(goalWords(547, 10)).toBe(547); // en-a0-a1: "Your next 547 words", as the garden counts them
+  expect(goalWords(495, 0)).toBe(495); // was 500 (Tom's plan in the walkthrough)
+  expect(goalWords(949, 0)).toBe(949); // was 950 (Sara's plan)
+  expect(goalWords(1012, 0)).toBe(1012);
+  expect(goalWords(574, 500)).toBe(574);
+  expect(goalWords(574, 580)).toBe(580); // never under what is learned: the bar is full, never "580 of 574"
+  expect(goalWords(20, 0)).toBe(20);
   expect(goalWords(0, 0)).toBe(1000); // the plan is still being made
 });
 
