@@ -51,35 +51,48 @@ async function rawOf(image: Buffer | Sharp): Promise<Raw> {
   return { data, width: info.width, height: info.height, channels: info.channels };
 }
 
-// The colour the picture has most of (in steps of 2, then the true average of those pixels).
+// The colour the picture has most of (in steps of 2, then the true average of those pixels). Typed arrays only: a
+// whole sheet is 1.5 million pixels and this runs on every sheet.
+const bin = (d: Buffer, i: number) => ((d[i]! >> 1) << 14) | ((d[i + 1]! >> 1) << 7) | (d[i + 2]! >> 1);
 function backgroundOf({ data, channels }: Raw): [number, number, number] {
-  const seen = new Map<number, number>();
+  const seen = new Uint32Array(1 << 21);
+  let best = 0;
   for (let i = 0; i < data.length; i += channels) {
-    const key = ((data[i]! >> 1) << 16) | ((data[i + 1]! >> 1) << 8) | (data[i + 2]! >> 1);
-    seen.set(key, (seen.get(key) ?? 0) + 1);
+    const key = bin(data, i);
+    if (++seen[key]! > seen[best]!) best = key;
   }
-  let best = 0, most = -1;
-  for (const [key, n] of seen) if (n > most) [best, most] = [key, n];
-  const sum = [0, 0, 0];
-  let n = 0;
+  let r = 0, g = 0, b = 0, n = 0;
   for (let i = 0; i < data.length; i += channels)
-    if ((((data[i]! >> 1) << 16) | ((data[i + 1]! >> 1) << 8) | (data[i + 2]! >> 1)) === best) {
-      for (let k = 0; k < 3; k++) sum[k]! += data[i + k]!;
+    if (bin(data, i) === best) {
+      r += data[i]!;
+      g += data[i + 1]!;
+      b += data[i + 2]!;
       n++;
     }
-  return sum.map((v) => Math.round(v / n)) as [number, number, number];
+  return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
 }
 
 // The picture's pixels with the paper as background, or null when its background is not near the paper.
 function evenRaw(raw: Raw): Raw | null {
   const bg = backgroundOf(raw);
   if (bg.some((v, k) => Math.abs(v - PAPER[k]!) > NEAR)) return null;
-  const step = bg.map((v, k) => PAPER[k]! - v);
+  // Per channel: where a value moves to, and whether it is then near the paper.
+  const moved = [0, 1, 2].map((k) => Uint8Array.from({ length: 256 }, (_, v) => Math.min(255, Math.max(0, v + PAPER[k]! - bg[k]!))));
+  const near = moved.map((m, k) => Uint8Array.from(m, (v) => (Math.abs(v - PAPER[k]!) <= SNAP ? 1 : 0)));
+  const [m0, m1, m2] = moved as [Uint8Array, Uint8Array, Uint8Array];
+  const [n0, n1, n2] = near as [Uint8Array, Uint8Array, Uint8Array];
   const data = Buffer.from(raw.data);
   for (let i = 0; i < data.length; i += raw.channels) {
-    const moved = [0, 1, 2].map((k) => Math.min(255, Math.max(0, data[i + k]! + step[k]!)));
-    const paper = moved.every((v, k) => Math.abs(v - PAPER[k]!) <= SNAP);
-    for (let k = 0; k < 3; k++) data[i + k] = paper ? PAPER[k]! : moved[k]!;
+    const r = data[i]!, g = data[i + 1]!, b = data[i + 2]!;
+    if (n0[r]! & n1[g]! & n2[b]!) {
+      data[i] = PAPER[0];
+      data[i + 1] = PAPER[1];
+      data[i + 2] = PAPER[2];
+    } else {
+      data[i] = m0[r]!;
+      data[i + 1] = m1[g]!;
+      data[i + 2] = m2[b]!;
+    }
   }
   return { ...raw, data };
 }
