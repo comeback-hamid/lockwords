@@ -49,6 +49,7 @@ export type DayRound = {
   newToday?: number; // new words started today (a Too easy word does not count)
   cap?: number; // the daily cap of new words: 20, or 2 × words a day if that is more
   making?: boolean; // a deck of the plan is not made yet (its new words come later)
+  started?: boolean; // item 128: the learner swiped or answered something today
   gapFrom?: From; // V3 batch 0: the stage where fill the gap starts, by the learner's level (round.ts gapFrom); V3 batch 3: the level's ladder for an app that shows Spell it and Make a sentence
 };
 // Round 5 (part D): `type: 'card'` = a word card shown again (`checkId` is then the card's own id, so Undo knows it).
@@ -349,6 +350,7 @@ export function createReviewStore(db: Db): ReviewStore {
       filled: kept_.filled,
       gapFrom: kept_.gapFrom,
       newToday: startedToday(events),
+      started: events.some((e) => e.kind !== 'use_it'),
       cap: dailyCap(kept_.wordsPerDay),
       making: order.some((d) => d.plan && !d.ready),
     };

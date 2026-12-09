@@ -197,7 +197,10 @@ export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, 
 }
 
 // ---- Round 3 (docs/v2/round-3.md C and G) ----
-export const MIN_ITEMS = 10; // a round that starts has at least this many items, filled up with practice
+// The one number of "every round has at least 10 cards" (Hamid, 2026-12-09, item 128; docs/product.md 7.2): a round
+// that starts has at least this many items while the learner has enough words. It is filled up in this order: practice
+// of words seen before (round 3), then early reviews and new words past the day's number (`extraRound` below).
+export const MIN_ITEMS = 10;
 export const LATER_AFTER = 3; // a word swiped Got it gets its practice check after at least this many other items
 // Practice that fills a short round: words the learner has seen, Hard words first (a word that is hard now, or whose
 // last swipe or answer was Hard or wrong), each with the check it can be practiced with now. `skip`: words already in
@@ -308,7 +311,7 @@ export function comeBackRound<C extends RoundCard, N>(first: Item<C>[], fresh: N
 // decks and EARLY REVIEWS take turns, about half and half. An early review is the word card of a planted word whose
 // day has not come, shown again (`practice: true`, like a word that comes back in round 5): Got it and Too easy change
 // nothing (the word was not due), Hard is a Hard.
-export const EXTRA_ITEMS = 10;
+export const EXTRA_ITEMS = MIN_ITEMS;
 // The words for the early reviews. `waits`: the planted words that are not due today, the nearest day first.
 // A word met today (swiped or answered: `metToday`) or shown again today (`card` in `practiced`) is left out. When that
 // leaves none and no new word is ready either, every word that waits comes again (`again`: their marks of today are
@@ -329,6 +332,18 @@ export function extraRound<C extends { id: string }, N extends { id: string }>(e
     if (k < n) items.push({ kind: 'card', card: fresh[k]! });
   }
   return items;
+}
+
+// ---- Item 128 (Hamid, 2026-12-09: "every round has at least 10 cards"; docs/product.md 7.2) ----
+// A next round that is still short after its practice is filled up to 10 the way an extra round is made (`extraRound`
+// above, with the size that is missing): early reviews and new words in turns, about half each, also past the day's
+// cap. So a round is never 2 or 3 practice items alone.
+// Is today's own round over, with only a few new words that came late (a spare word of a Too easy word, a word from
+// Kai, a deck made meanwhile)? Then "Continue" does not give them as a round of 2 or 3: they are the first new words
+// of a full next round. Never for a day that was not started (its own round keeps the day's number of new words), and
+// never while a word is due (a due word is reviewed in today's own round).
+export function lateWords(d: { started: boolean; due: number; fresh: number; left: number }): boolean {
+  return d.started && d.due === 0 && d.fresh > 0 && d.left < MIN_ITEMS;
 }
 
 // ---- Build 12, item 102 (Hamid, 2026-12-09; docs/product.md 7.0 "Practice") ----
