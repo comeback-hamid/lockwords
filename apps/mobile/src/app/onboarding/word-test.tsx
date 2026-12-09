@@ -12,7 +12,7 @@ import { useT } from '@/i18n';
 import { languageValue, stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers, useAnswers } from '@/onboarding/store';
 import { isPage, PAGE_TITLE, PAGES } from '@/onboarding/word-test-pages';
-import { colors, levelColors, radius, space, type } from '@/theme/theme';
+import { colors, radius, space, type } from '@/theme/theme';
 
 // O4–O6 Word test, one screen per page (?page=A..D), following docs/vocab-engine.md.
 export default function WordTestScreen() {
@@ -118,7 +118,7 @@ export default function WordTestScreen() {
                   onPress={() => setSelected(on ? selected.filter((x) => x !== w) : [...selected, w])}
                   style={[styles.chip, rd ? styles.chipTall : null, on && styles.chipOn]}>
                   {/* Selected = green background only, no check mark (Hamid, 2026-11-17: a check makes chips wider and messy). */}
-                  <Text style={[type.callout, { color: on ? colors.greenText : colors.text }]}>{w}</Text>
+                  <Text style={[type.callout, { color: on ? colors.button : colors.text }]}>{w}</Text>
                   {rd ? <Text style={[type.caption, { color: on ? colors.greenText : colors.muted }]}>{rd}</Text> : null}
                 </Pressable>
               );
@@ -136,7 +136,8 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted },
   count: { color: colors.greenText },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  chip: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[16], borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  chip: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   chipTall: { paddingVertical: space[4] },
-  chipOn: { borderColor: levelColors[3], backgroundColor: colors.greenBg },
+  // Figma Chip/Selected: green/pale with a 1.5 pt forest edge, forest text.
+  chipOn: { borderWidth: 1.5, borderColor: colors.button, backgroundColor: colors.knowTint },
 });
