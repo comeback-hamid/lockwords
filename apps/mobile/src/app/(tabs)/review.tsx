@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 
 import RoundScreen from "@/app/review/round";
 import { api } from "@/auth/boot";
@@ -11,6 +12,7 @@ import { useMe } from "@/auth/me-store";
 import { ButtonPrimary } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { LoadError, Loading } from "@/components/load-state";
+import { PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
 import * as KeyStore from '@/platform/key-store';
 import { preloadPictures } from "@/review/flashcard";
@@ -21,14 +23,17 @@ import { appNow, syncDevClock } from "@/review/dev-clock";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import type { Round } from "@/review/types";
-import { colors, layout, radius, space, type } from "@/theme/theme";
+import { colors, green, layout, levelColors, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
 import { syncWidget, useWidgetUrl } from "@/widgets/sync";
 import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224;
-const KAI_SMALL = 168;
+const KAI_MESSAGE = 210; // Figma KM1: Kai speaking, 210 wide, over the hills
+const KAI_PEEK = 150; // Figma W1: Kai says hello from behind the widget card
+const HILLS = 260; // Figma KM1: "Paper hills", 393 x 260, behind the button
+const CLOSE = 44; // Figma W1: the round close button on the card
 const PRELOAD_FIRST = 3; // the pictures of the next round's first cards are loaded while the round card shows
 // The review day the widget setup card was last shown between rounds: once a day at most (listed in SECURE_KEYS).
 export const WIDGET_CARD_DAY = 'lockwords.widgetCardDay';
@@ -308,53 +313,57 @@ export default function ReviewScreen() {
   let middle: ReactNode;
   if (nextLoading) middle = <Loading label={t('review.home.loading')} />;
   else if (inRound && (phase === 'kai' || phase === 'kaiOpen'))
-    // Figma KM1: the empty stack, Kai, and the message waiting.
-    middle = (
-      <>
-        <Kai state="speaking" size={KAI_SIZE} />
-        <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center, styles.afterKai]}>
+    // Figma KM1: the title at the top, Kai speaking in the middle, soft green hills at the bottom with the button on them.
+    return (
+      <View testID="kai-message" style={[styles.root, styles.message, { paddingTop: insets.top + space[48] }]}>
+        <PaperHills />
+        <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
           {t('review.kaiMessage.title')}
         </Text>
-        <View style={styles.button}>
-          <ButtonPrimary
-            label={t('review.kaiMessage.show')}
-            onPress={() => {
-              setPhase('kaiOpen');
-              router.push('/review/kai-notice');
-            }}
-          />
+        <View style={styles.messageKai}>
+          <Kai state="speaking" size={KAI_MESSAGE} />
         </View>
+        <ButtonPrimary
+          label={t('review.kaiMessage.show')}
+          onPress={() => {
+            setPhase('kaiOpen');
+            router.push('/review/kai-notice');
+          }}
+        />
         {retryNext}
-      </>
+      </View>
     );
   else if (inRound && (phase === 'widget' || phase === 'widgetOpen'))
     // The widget setup card (Figma R1b), on the empty stack after a round. X: the next round.
     middle = (
       <>
-        <Kai state="idle" size={KAI_SMALL} />
+        {/* Figma W1: Kai says hello from behind the butter card; the card has a small lock screen with a hard word. */}
+        <View style={styles.widgetKai}>
+          <Kai state="greeting" size={KAI_PEEK} />
+        </View>
         <View testID="widget-card" style={styles.widgetCard}>
-          <View style={styles.widgetHead}>
-            <View style={styles.widgetIcon}>
-              <Icon name="lock" color={colors.text2} />
+          <View testID="widget-phone" style={styles.widgetPhone} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={[type.title, styles.onGreen, styles.center]}>9:41</Text>
+            <View style={styles.widgetWord}>
+              <Text style={[type.smallStrong, styles.onGreen, styles.widgetWordText]} numberOfLines={1}>
+                {getRound().cards.at(-1)?.word ?? ''}
+              </Text>
+              <PlantStage stage={1} size={space[16]} testID="widget-plant" hidden />
             </View>
-            <View style={styles.widgetText}>
-              <Text style={[type.bodyStrong, styles.ink]}>{t(widgetTexts().title)}</Text>
-              <Text style={[type.callout, styles.text2]}>{t('review.widgetCard.line')}</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={closeWidgetCard} hitSlop={12} style={styles.widgetClose}>
-              <Icon name="close" color={colors.muted} />
-            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('review.widgetCard.button')}
-            onPress={() => {
-              setPhase('widgetOpen');
-              router.push('/widget-how-to');
-            }}
-            style={({ pressed }) => [styles.widgetButton, pressed && styles.widgetButtonPressed]}
-          >
-            <Text style={[type.calloutMedium, styles.white]}>{t('review.widgetCard.button')}</Text>
+          <Text style={[type.heading, styles.ink, styles.center]}>{t(widgetTexts().title)}</Text>
+          <Text style={[type.small, styles.text2, styles.center]}>{t('review.widgetCard.line')}</Text>
+          <View style={styles.widgetButton}>
+            <ButtonPrimary
+              label={t('review.widgetCard.button')}
+              onPress={() => {
+                setPhase('widgetOpen');
+                router.push('/widget-how-to');
+              }}
+            />
+          </View>
+          <Pressable testID="widget-close" accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={closeWidgetCard} hitSlop={8} style={styles.widgetClose}>
+            <Icon name="close" color={colors.text} />
           </Pressable>
         </View>
         {retryNext}
@@ -417,16 +426,35 @@ const styles = StyleSheet.create({
   afterKai: { marginTop: space[24] },
   button: { alignSelf: "stretch", marginTop: space[24] },
   line: { maxWidth: 300 },
-  widgetCard: { alignSelf: "stretch", gap: space[12], padding: space[16], marginTop: space[24], borderRadius: radius.card, backgroundColor: colors.greenBg },
-  widgetHead: { flexDirection: "row", alignItems: "flex-start", gap: space[12] },
-  widgetIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
-  widgetText: { flex: 1, gap: space[4] },
-  widgetClose: { width: space[24], height: space[24], alignItems: "center", justifyContent: "center" },
-  widgetButton: { height: layout.minTapTarget, alignItems: "center", justifyContent: "center", borderRadius: radius.control, backgroundColor: colors.button },
-  widgetButtonPressed: { backgroundColor: colors.buttonPressed },
+  // Figma KM1: the hills sit behind the button, from the bottom of the page.
+  message: { justifyContent: "space-between", overflow: "hidden" },
+  messageKai: { flex: 1, alignItems: "center", justifyContent: "center" },
+  hills: { position: "absolute", left: 0, right: 0, bottom: 0, height: HILLS },
+  // Figma W1: a butter card (24 round, 24 inside, 14 between) with the Paper/Lifted shadow; Kai peeks over its top.
+  widgetKai: { alignSelf: "flex-end", marginRight: space[24], marginBottom: -space[32], zIndex: 0 },
+  widgetCard: { alignSelf: "stretch", alignItems: "center", gap: 14, padding: space[24], borderRadius: radius.card, backgroundColor: ochre.butter, ...lift, shadowOpacity: 0.15, zIndex: 1 },
+  widgetPhone: { width: 132, height: 170, borderRadius: 22, backgroundColor: green.deep, paddingTop: 22, paddingHorizontal: 14, gap: 22, overflow: "hidden" },
+  widgetWord: { height: 50, flexDirection: "row", alignItems: "center", gap: space[4], paddingHorizontal: 10, borderRadius: space[12], backgroundColor: green.forest },
+  widgetWordText: { flexShrink: 1 },
+  widgetClose: { position: "absolute", top: space[8], right: space[8], width: CLOSE, height: CLOSE, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, ...sheetShadow },
+  widgetButton: { alignSelf: "stretch" },
+  onGreen: { color: colors.white },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
   white: { color: colors.white },
   center: { textAlign: "center" },
   dev: { color: colors.subtle },
 });
+
+// Figma KM1 "Paper hills": soft green hills from the bottom of the page, drawn on a 393 x 260 box that stretches to the width.
+function PaperHills() {
+  return (
+    <View testID="paper-hills" style={styles.hills} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%" viewBox="0 0 393 260" preserveAspectRatio="none">
+        <Path d="M0 60 C 80 10, 170 20, 260 50 S 360 60, 393 30 L 393 260 L 0 260 Z" fill={green.mint} />
+        <Path d="M0 110 C 90 80, 200 100, 280 110 S 360 110, 393 100 L 393 260 L 0 260 Z" fill={green.pale} />
+        <Path d="M0 165 C 100 145, 210 160, 300 165 S 370 160, 393 155 L 393 260 L 0 260 Z" fill={levelColors[2]} />
+      </Svg>
+    </View>
+  );
+}
