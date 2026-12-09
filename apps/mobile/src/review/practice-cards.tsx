@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
@@ -177,7 +177,9 @@ function Tile({ id, label, font, width, slotWidth, slot, slotViews, done, onPres
   // When the answer shows, the slots show the result: the tiles on them go away.
   const hidden = done && flown;
   const pale = done || (slot !== null && !flown);
-  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: size.get() }], opacity: hidden ? 0 : pale ? PALE : 1 }), [hidden, pale]);
+  // The list is for the web only: on the phone Reanimated ignores it and warns, and a dev build shows that as a banner.
+  const deps = Platform.OS === 'web' ? [hidden, pale] : undefined;
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: size.get() }], opacity: hidden ? 0 : pale ? PALE : 1 }), deps);
   return (
     <FlyingPressable
       ref={(view: unknown) => void (me.current = view as Host)}
