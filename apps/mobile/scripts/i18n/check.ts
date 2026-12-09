@@ -65,9 +65,24 @@ function checkText(key: string, english: string, text: string, form: string | nu
   return null;
 }
 
+// Persian speaks to the learner with the informal "you" (تو: می‌خواهی، بزن), never the formal one (شما: می‌خواهید،
+// بزنید). Walkthrough 2026-12-08. Found: the word شما, a verb with می‌ and the ending ید (but not آید/اید, "it comes"),
+// and the common formal verbs.
+const END = '(?=$|[\\s.,،؛؟!?»):])';
+const FORMAL_FA = new RegExp(
+  `(?:^|[\\s«(])شما${END}|(?:^|[\\s«(])ن?می\u200c?\\S*?[^اآ\\s]ید${END}|(?:^|[\\s«(])(?:خواهید|هستید|دارید|بلدید|بزنید|بکنید|کنید|بروید|بخوانید|ببینید|بدهید|بگیرید|بگذارید|بکشید|بیایید|باشید|بگویید)${END}`,
+  'u',
+);
+export function formalYou(code: string, table: Table): Problem[] {
+  if (code !== 'fa') return [];
+  return Object.entries(table)
+    .filter(([, text]) => FORMAL_FA.test(text))
+    .map(([key]) => ({ key, problem: 'uses the formal "you" (شما, -ید): use the informal "you" (تو)' }));
+}
+
 // Everything wrong with one language's file. `madeFrom` (key → mark of the English text) is optional: with it,
-// a text made from an older English text is a problem too.
-export function checkTable(en: Table, table: Table, plural: string[], madeFrom?: Record<string, string>): Problem[] {
+// a text made from an older English text is a problem too. `code` (optional) adds the language's own rules (`formalYou`).
+export function checkTable(en: Table, table: Table, plural: string[], madeFrom?: Record<string, string>, code?: string): Problem[] {
   const problems: Problem[] = [];
   const needed = neededKeys(en, plural);
   for (const key of needed) {
@@ -80,7 +95,9 @@ export function checkTable(en: Table, table: Table, plural: string[], madeFrom?:
     const base = pluralBase(key, en);
     const english = base !== null ? en[`${base}_other`] : en[key];
     const problem = checkText(key, english, text, base !== null && match ? match[2] : null);
+    const formal = code ? formalYou(code, { [key]: text })[0] : undefined;
     if (problem) problems.push({ key, problem });
+    else if (formal) problems.push(formal);
     else if (madeFrom && madeFrom[key] !== mark(sourceOf(key, en) ?? '')) problems.push({ key, problem: 'was made from an older English text' });
   }
   for (const key of Object.keys(table)) if (!needed.includes(key)) problems.push({ key, problem: 'is not a key of en.json (or not a plural form of this language)' });
