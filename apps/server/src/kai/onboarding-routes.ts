@@ -1,8 +1,10 @@
+import { logAiFailure } from '../log.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { AuthUser } from '../auth.js';
 import type { Learner } from '../plan/learner.js';
 import { UnauthorizedSchema } from '../routes/me.js';
+import type { KaiStore } from './chat.js';
 import { checkTurn, type OnboardingKai, type OnboardingReply } from './onboarding.js';
 
 // POST /v1/kai/onboarding: one turn of the onboarding chat (docs/v2/contract.md 8).
@@ -34,7 +36,8 @@ const postTurn = createRoute({
   },
 });
 
-export type OnboardingKaiDeps = { onboardingKai?: OnboardingKai; onboardingLearner?: (userId: string) => Promise<Learner | null>; onboardingNow?: () => Date };
+// kai (build 12, 95): Kai is one chat. When Kai is done, the questions and answers join the Kai thread, once per learner.
+export type OnboardingKaiDeps = { onboardingKai?: OnboardingKai; onboardingLearner?: (userId: string) => Promise<Learner | null>; onboardingNow?: () => Date; kai?: Pick<KaiStore, 'addTalk'> };
 const TRIES = 2; // a wrong answer is asked for once more
 
 export function kaiOnboardingRoutes(deps: OnboardingKaiDeps) {
@@ -50,8 +53,14 @@ export function kaiOnboardingRoutes(deps: OnboardingKaiDeps) {
       try {
         if (!deps.onboardingKai) break;
         const reply: OnboardingReply = checkTurn(input, await deps.onboardingKai.next(input));
+        // The first chat is over: it joins the Kai thread (the turns, then Kai's last lines). A failed save costs nothing.
+        if (reply.done && deps.kai?.addTalk)
+          await deps.kai
+            .addTalk(c.get('user').id, { source: 'onboarding', once: true, lines: [...turns, ...reply.lines.map((l) => ({ from: 'kai' as const, text: l.text, translation: l.translation ?? null }))] }, deps.onboardingNow?.() ?? new Date())
+            .catch(() => {});
         return c.json(reply, 200);
-      } catch {
+      } catch (error) {
+        logAiFailure('onboarding-kai', c.get('user').id, error);
         // try once more, then 502
       }
     }

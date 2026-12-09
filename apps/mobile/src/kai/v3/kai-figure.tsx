@@ -1,110 +1,204 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-  type AnimatedStyle,
-  type SharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
-import { kaiAfter, kaiLook, type KaiMotion } from './moods';
-import { KAI_BASE, KAI_BOX, KAI_MOODS } from './parts';
+import { kaiBasePose, kaiSet, kaiStep, kaiStill, newKaiMem, type KaiDrawn, type KaiMem } from './engine';
+import { useFrames } from './frames';
+import { KaiProp } from './kai-prop';
+import SPEC from './kai-spec.json';
+import { kaiAfter, kaiLook, kaiPlays, kaiRests, kaiReturnsToPrevious, type KaiMotion } from './moods';
 
-export type KaiFigureProps = { state: string; playKey: number; still: boolean; width: number };
+export type KaiFigureProps = {
+  state: string;
+  playKey: number;
+  still: boolean;
+  width: number;
+  /** Change it to play the tap reaction (a squash and a spring) over what Kai is doing. */
+  tapKey?: number;
+  /** Where Kai looks while his state is `curious`: x and y from -1 to 1. */
+  look?: SharedValue<{ x: number; y: number }>;
+  /** Kai pops in first (guide: "enter"), then plays his state. For a Kai that arrives with his screen. */
+  appear?: boolean;
+};
 
 // The box keeps the old Kai's proportions (28 × 20), so every screen keeps its layout. Kai fits it by height.
 const BOX_RATIO = 20 / 28;
+const [BOX_W, BOX_H] = SPEC.box;
+const PIN = SPEC.pivots;
+const PARTS = SPEC.parts;
+const TAP_MS = (SPEC.states.tap as { holdMs: number }).holdMs;
+const ENTER_MS = (SPEC.states.enter as { holdMs: number }).holdMs;
+const NO_PROPS_UNDER = 64; // guide, "sizes": a prop is too small to read under 64 pt
+const REST_FADE_MS = 1500; // the small moves fade out, then the frame loop stops
 
-// Pivots in the 240 × 260 Figma box.
-const RIM: [number, number] = [120, 182]; // the head breathes from the rim
-const STEM: [number, number] = [120, 68]; // the leaves sway from the top of the head
-const SHOULDER_R: [number, number] = [186, 157]; // the waving arm (Hello mood)
-const FEET: [number, number] = [120, 250]; // squash and stretch from the ground
-
-const smooth = Easing.inOut(Easing.sin);
+const q = (svg: string) => svg.replace(/'/g, '"');
+const doc = (inner: string, viewBox = `0 0 ${BOX_W} ${BOX_H}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${q(inner)}</svg>`;
+const FULL = Object.fromEntries(Object.entries(PARTS).map(([id, svg]) => [id, doc(svg)])) as Record<keyof typeof PARTS, string>;
+// Face shapes are drawn around their own pin, each in a small view of its own.
+const EYE = { w: 28, h: 32 };
+const MOUTH = { w: 36, h: 32, pinY: 10 };
+const BROWS = { x: 78, y: 104, w: 84, h: 24 };
+const EYES = Object.entries(SPEC.eyes).map(([name, svg]) => ({ name, xml: doc(svg, `${-EYE.w / 2} ${-EYE.h / 2} ${EYE.w} ${EYE.h}`) }));
+const MOUTHS = Object.entries(SPEC.mouths).map(([name, svg]) => ({ name, xml: doc(svg, `${-MOUTH.w / 2} ${-MOUTH.pinY} ${MOUTH.w} ${MOUTH.h}`) }));
+const BROW_SHAPES = Object.entries(SPEC.brows).filter(([, svg]) => svg).map(([name, svg]) => ({ name, xml: doc(svg, `${BROWS.x} ${BROWS.y} ${BROWS.w} ${BROWS.h}`) }));
 
 /**
- * The V3 Kai: a sprout in a terracotta pot (Figma r8NCAP58oDg6gIE0vaaFjl, "Kai · character").
- * Drawn from the Figma moods with react-native-svg, moved with Reanimated, so it works the same on the phone and on the web.
- * Idle breathes, blinks and sways its leaves for a few breaths, then rests still (`kaiRest`). Hello waves. Happy hops. Thinking bobs its question mark. Sleepy breathes slowly.
- * `still` (Reduce Motion, or a screen that is not in front) shows the pose with no motion.
+ * The V3 Kai: a sprout in a terracotta pot (Figma r8NCAP58oDg6gIE0vaaFjl, "Kai · character"), as one puppet.
+ * How he moves is the animation guide, docs/design/CHARACTER-KAI-V2.html: the engine (engine.ts) works out a pose every
+ * frame on the UI thread, and this file turns the pose into view transforms (the guide's table "transforms").
+ * Drawn with react-native-svg and moved with Reanimated, so it is the same on the phone and on the web.
+ * `still` (Reduce Motion, or a screen that is not in front) shows the state's pose with no motion.
  */
-export function KaiFigure({ state, playKey, still, width }: KaiFigureProps) {
+export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appear = false }: KaiFigureProps) {
+  // A Kai that arrives with his screen pops in first, then plays his state from its beginning.
+  const [entered, setEntered] = useState(!appear);
+  useEffect(() => {
+    if (entered) return;
+    const t = setTimeout(() => setEntered(true), still ? 0 : ENTER_MS);
+    return () => clearTimeout(t);
+  }, [entered, still]);
+  const entering = !entered && !still;
+
   // A one-shot state (a wave, a hop…) plays for its hold time, then Kai shows the state it returns to.
-  // A new playKey plays it again.
+  // A new playKey plays it again. It starts after the pop-in.
   const play = `${state}:${playKey}`;
   const [ended, setEnded] = useState<string | null>(null);
   useEffect(() => {
     const after = kaiAfter(state);
-    if (!after) return;
+    if (!after || entering) return;
     const t = setTimeout(() => setEnded(play), after.afterMs);
     return () => clearTimeout(t);
-  }, [state, play]);
+  }, [state, play, entering]);
+  // The mood Kai was in before a reaction: a tap, a yes or a cheer goes back to it.
+  const [mood, setMood] = useState(kaiAfter(state) ? 'idle' : state);
+  if (!kaiAfter(state) && mood !== state) setMood(state);
   const after = kaiAfter(state);
-  const shown = after && ended === play ? after.next : state;
+  const shown = after && ended === play ? (kaiReturnsToPrevious(state) ? mood : after.next) : state;
 
-  const { mood, motion } = kaiLook(shown);
-  const parts = KAI_MOODS[mood];
+  // A tap plays over whatever Kai shows.
+  const [tapDone, setTapDone] = useState(tapKey);
+  useEffect(() => {
+    if (tapKey === tapDone) return;
+    const t = setTimeout(() => setTapDone(tapKey), TAP_MS);
+    return () => clearTimeout(t);
+  }, [tapKey, tapDone]);
+  const tapping = tapKey !== tapDone && !still;
+
+  const guide = entering ? 'enter' : tapping ? 'tap' : kaiPlays(shown);
+  const under = tapping ? kaiPlays(shown) : kaiPlays(mood);
   const height = Math.round(width * BOX_RATIO);
-  const k = height / KAI_BOX.height;
-  const figureW = KAI_BOX.width * k;
+  const k = height / BOX_H;
+  const figureW = BOX_W * k;
 
-  const a = useMotion(motion, still, playKey, shown);
-  // Pivots in points, worked out here so the style worklets only read numbers.
-  const at = (p: [number, number]): [number, number, number] => [p[0] * k, p[1] * k, 0];
-  const feet = at(FEET), rim = at(RIM), stem = at(STEM), shoulder = at(SHOULDER_R), eyeLine = at([120, parts.eyeY ?? 138]);
+  const pose = useKaiEngine({ guide, under, still, look, startKey: `${play}:${shown}:${tapKey}:${entering}`, rest: entering || tapping ? null : kaiRests(shown) });
 
-  const body = useAnimatedStyle(() => ({
-    transformOrigin: feet,
-    transform: [{ translateY: -a.hop.get() * 26 * k }, { scaleY: 1 - a.squash.get() * 0.08 }, { scaleX: 1 + a.squash.get() * 0.05 }],
-  }));
-  const shadow = useAnimatedStyle(() => ({
-    transformOrigin: feet,
-    opacity: 1 - a.hop.get() * 0.4,
-    transform: [{ scale: 1 - a.hop.get() * 0.3 }],
-  }));
-  const upper = useAnimatedStyle(() => ({
-    transformOrigin: rim,
-    transform: [{ scaleY: 1 + a.breath.get() * 0.025 + a.hop.get() * 0.04 }, { scaleX: 1 - a.breath.get() * 0.01 }],
-  }));
-  const sprout = useAnimatedStyle(() => ({ transformOrigin: stem, transform: [{ rotate: `${(a.sway.get() - 0.5) * 6}deg` }] }));
-  const eyes = useAnimatedStyle(() => ({
-    transformOrigin: eyeLine,
-    transform: [{ scaleY: 1 - a.blink.get() * 0.9 }],
-  }));
-  const armR = useAnimatedStyle(() => ({ transformOrigin: shoulder, transform: [{ rotate: `${(a.wave.get() - 0.5) * 36}deg` }] }));
-  const extra = useAnimatedStyle(() => ({
-    opacity: 1 - a.float.get() * 0.35,
-    transform: [{ translateY: (a.bob.get() - 0.5) * 6 * k - a.float.get() * 8 * k }],
-  }));
+  // The prop is the state's own (a timeline never changes it). The one before it fades out.
+  const prop = height >= NO_PROPS_UNDER ? kaiBasePose(guide, under).prop : null;
+  const [props, setProps] = useState<{ now: string | null; before: string | null }>({ now: prop, before: null });
+  if (props.now !== prop) setProps({ now: prop, before: props.now });
 
-  const layer = (xml: string, style?: AnimatedStyle<ViewStyle>) => (xml ? <Part xml={xml} w={figureW} h={height} style={style} /> : null);
+  // Pins in points, worked out here so the style worklets only read numbers.
+  const at = (p: number[]): [number, number, number] => [p[0] * k, p[1] * k, 0];
+  const ground = at(PIN.ground), shadowAt = at(PIN.shadow), leanAt = at(PIN.lean), stretchAt = at(PIN.stretch);
+  const stemAt = at(PIN.stemBase), leavesAt = at(PIN.leaves), shoulderL = at(PIN.shoulderL), shoulderR = at(PIN.shoulderR);
+
+  const whole = useAnimatedStyle(() => {
+    const d = pose.get();
+    return { transformOrigin: ground, opacity: Math.max(0, Math.min(1, d.alpha)), transform: [{ scale: d.scale }] };
+  });
+  const shadow = useAnimatedStyle(() => {
+    const h = Math.max(0, Math.min(1, pose.get().lift / 26));
+    return { transformOrigin: shadowAt, opacity: 1 - 0.4 * h, transform: [{ scale: 1 - 0.3 * h }] };
+  });
+  const body = useAnimatedStyle(() => {
+    const d = pose.get();
+    return { transformOrigin: ground, transform: [{ translateY: -d.lift * k }, { rotate: `${d.tilt}deg` }, { scaleX: d.sx }, { scaleY: d.sy }] };
+  });
+  const lean = useAnimatedStyle(() => ({ transformOrigin: leanAt, transform: [{ rotate: `${pose.get().lean}deg` }] }));
+  const stretch = useAnimatedStyle(() => {
+    const s = pose.get().stretch;
+    return { transformOrigin: stretchAt, transform: [{ scaleX: 1 - 0.75 * s }, { scaleY: 1 + s }] };
+  });
+  const sprout = useAnimatedStyle(() => ({ transformOrigin: stemAt, transform: [{ rotate: `${pose.get().stem}deg` }] }));
+  const leafL = useAnimatedStyle(() => ({ transformOrigin: leavesAt, transform: [{ rotate: `${pose.get().leafL}deg` }] }));
+  const leafR = useAnimatedStyle(() => ({ transformOrigin: leavesAt, transform: [{ rotate: `${-pose.get().leafR}deg` }] }));
+  const armL = useAnimatedStyle(() => ({ transformOrigin: shoulderL, transform: [{ rotate: `${pose.get().armL}deg` }] }));
+  const armR = useAnimatedStyle(() => ({ transformOrigin: shoulderR, transform: [{ rotate: `${-pose.get().armR}deg` }] }));
+  const face = useAnimatedStyle(() => {
+    const d = pose.get();
+    return { transform: [{ translateX: d.faceDx * k }, { translateY: d.faceDy * k }] };
+  });
+  const cheeks = useAnimatedStyle(() => ({ opacity: pose.get().cheek }));
+  const eye = useAnimatedStyle(() => {
+    const d = pose.get();
+    const s = Math.max(0.02, d.eyeS);
+    return { transform: [{ translateX: d.eyeDx * k }, { translateY: d.eyeDy * k }, { scaleX: s }, { scaleY: s * d.blink }] };
+  });
+  const mouthPin: [number, number, number] = [(MOUTH.w / 2) * k, MOUTH.pinY * k, 0];
+  const mouth = useAnimatedStyle(() => {
+    const d = pose.get();
+    return { transformOrigin: mouthPin, transform: [{ scaleX: d.mouthW }, { scaleY: d.mouthH }] };
+  });
+
+  const part = (id: keyof typeof PARTS, style?: AnimatedStyle<ViewStyle>) => (
+    <Animated.View pointerEvents="none" style={[styles.fill, style]}>
+      <SvgXml xml={FULL[id]} width={figureW} height={height} />
+    </Animated.View>
+  );
+  const eyeAt = (pin: number[]) => ({ left: (pin[0] - EYE.w / 2) * k, top: (pin[1] - EYE.h / 2) * k, width: EYE.w * k, height: EYE.h * k });
+  const eyeView = (pin: number[]) => (
+    <Animated.View pointerEvents="none" style={[styles.at, eyeAt(pin), eye]}>
+      {EYES.map((s) => (
+        <Shape key={s.name} pose={pose} field="eyes" name={s.name} xml={s.xml} w={EYE.w * k} h={EYE.h * k} />
+      ))}
+    </Animated.View>
+  );
+  const propProps = { pose, k, still, speaking: guide === 'speaking', listening: guide === 'listening' };
 
   return (
     <View testID="kai-figure" style={{ width, height }}>
-      <View testID={`kai-mood-${mood}`} style={[styles.fill, { left: (width - figureW) / 2, width: figureW }]}>
-        {layer(KAI_BASE.shadow, shadow)}
-        <Group style={body}>
-          {layer(KAI_BASE.feet)}
-          {layer(KAI_BASE.pot)}
-          <Group style={upper}>
-            {layer(parts.sprout, sprout)}
-            {layer(parts.head)}
-            {layer(parts.face)}
-            {layer(parts.eyes, eyes)}
-            {layer(parts.armL)}
-            {layer(parts.armR, motion === 'wave' ? armR : undefined)}
+      <View testID={`kai-mood-${kaiLook(shown).mood}`} style={[styles.fill, { left: (width - figureW) / 2, width: figureW }]}>
+        <Group style={whole}>
+          {part('shadow', shadow)}
+          <Group style={body}>
+            {part('feet')}
+            {part('pot')}
+            <Group style={lean}>
+              <Group style={stretch}>
+                <Group style={sprout}>
+                  {part('stem')}
+                  {part('leafL', leafL)}
+                  {part('leafR', leafR)}
+                </Group>
+                {part('head')}
+                <Group style={face}>
+                  {part('cheeks', cheeks)}
+                  <View pointerEvents="none" style={[styles.at, { left: BROWS.x * k, top: BROWS.y * k, width: BROWS.w * k, height: BROWS.h * k }]}>
+                    {BROW_SHAPES.map((s) => (
+                      <Shape key={s.name} pose={pose} field="brows" name={s.name} xml={s.xml} w={BROWS.w * k} h={BROWS.h * k} />
+                    ))}
+                  </View>
+                  {eyeView(PIN.eyeL)}
+                  {eyeView(PIN.eyeR)}
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[styles.at, { left: (PIN.mouth[0] - MOUTH.w / 2) * k, top: (PIN.mouth[1] - MOUTH.pinY) * k, width: MOUTH.w * k, height: MOUTH.h * k }, mouth]}
+                  >
+                    {MOUTHS.map((s) => (
+                      <Shape key={s.name} pose={pose} field="mouth" name={s.name} xml={s.xml} w={MOUTH.w * k} h={MOUTH.h * k} />
+                    ))}
+                  </Animated.View>
+                </Group>
+                {part('armL', armL)}
+                {part('armR', armR)}
+              </Group>
+            </Group>
+            {part('rim')}
           </Group>
-          {layer(KAI_BASE.rim)}
+          {props.before && props.before !== props.now ? <KaiProp key={props.before} name={props.before} shown={false} {...propProps} /> : null}
+          {props.now ? <KaiProp key={props.now} name={props.now} shown {...propProps} /> : null}
         </Group>
-        {layer(parts.extra, extra)}
       </View>
     </View>
   );
@@ -118,20 +212,75 @@ function Group({ style, children }: { style: AnimatedStyle<ViewStyle>; children:
   );
 }
 
-function Part({ xml, w, h, style }: { xml: string; w: number; h: number; style?: AnimatedStyle<ViewStyle> }) {
-  const doc = useMemo(() => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${KAI_BOX.width} ${KAI_BOX.height}">${xml}</svg>`, [xml]);
+/** One face shape. All shapes of a part are drawn; only the pose's one shows (shapes swap, they never bend). */
+function Shape({ pose, field, name, xml, w, h }: { pose: SharedValue<KaiDrawn>; field: 'eyes' | 'brows' | 'mouth'; name: string; xml: string; w: number; h: number }) {
+  const style = useAnimatedStyle(() => ({ opacity: pose.get()[field] === name ? 1 : 0 }));
   return (
     <Animated.View pointerEvents="none" style={[styles.fill, style]}>
-      <SvgXml xml={doc} width={w} height={h} />
+      <SvgXml xml={xml} width={w} height={h} />
     </Animated.View>
   );
 }
 
-type Motion = Record<'breath' | 'sway' | 'blink' | 'wave' | 'hop' | 'squash' | 'bob' | 'float', SharedValue<number>>;
+type EngineArgs = {
+  guide: string;
+  under: string;
+  still: boolean;
+  look?: SharedValue<{ x: number; y: number }>;
+  /** A new value starts the state again from its beginning. */
+  startKey: string;
+  rest: { activeMs: number; wakeAfterMs: number } | null;
+};
 
-const BREATH_MS = { breathe: 1600, sleep: 2800 } as const;
-const BREATHS = { breathe: 3, sleep: 2 } as const;
-const WAKE_AFTER_MS = 20000;
+/** Runs the engine on the UI thread, one step per frame, and gives the pose to draw. */
+function useKaiEngine({ guide, under, still, look, startKey, rest }: EngineArgs): SharedValue<KaiDrawn> {
+  const pose = useSharedValue<KaiDrawn>(kaiStill(still ? guide : 'idle', under));
+  const mem = useSharedValue<KaiMem | null>(null);
+  const cmd = useSharedValue({ guide, under, n: 0 });
+  const seen = useSharedValue(-1);
+  const resting = useSharedValue(false);
+  const frame = useFrames((dt) => {
+    'worklet';
+    const c = cmd.get();
+    let m = mem.get();
+    if (!m) m = newKaiMem('idle', 'idle'); // Kai starts in his idle pose and moves into his state
+    if (seen.get() !== c.n) {
+      seen.set(c.n);
+      kaiSet(m, c.guide, c.under);
+    }
+    const l = look ? look.get() : null;
+    pose.set(kaiStep(m, dt, { level: -1, lookX: l ? l.x : 0, lookY: l ? l.y : 0, rest: resting.get() }, Math.random));
+    mem.set(m);
+  });
+  // A resting Kai wakes again by itself: a new number starts its few breaths again.
+  const [wake, setWake] = useState(0);
+  const activeMs = rest?.activeMs, wakeAfterMs = rest?.wakeAfterMs;
+  useEffect(() => {
+    if (still) {
+      frame.setActive(false);
+      mem.set(null);
+      seen.set(-1);
+      pose.set(kaiStill(guide, under));
+      return;
+    }
+    cmd.set({ guide, under, n: cmd.get().n + 1 });
+    resting.set(false);
+    frame.setActive(true);
+    if (activeMs == null || wakeAfterMs == null) return () => frame.setActive(false);
+    const timers = [
+      setTimeout(() => resting.set(true), activeMs),
+      setTimeout(() => frame.setActive(false), activeMs + REST_FADE_MS),
+      setTimeout(() => setWake((w) => w + 1), activeMs + wakeAfterMs),
+    ];
+    return () => {
+      timers.forEach(clearTimeout);
+      frame.setActive(false);
+    };
+    // The shared values and the frame callback are stable; a new startKey or wake starts the state again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guide, under, still, startKey, wake, activeMs, wakeAfterMs]);
+  return pose;
+}
 
 /**
  * Resting Kai (idle, sleepy) moves for a few breaths, then holds still until something happens (a new state, a tap,
@@ -140,89 +289,10 @@ const WAKE_AFTER_MS = 20000;
  */
 export function kaiRest(motion: KaiMotion): { activeMs: number; wakeAfterMs: number } | null {
   if (motion !== 'breathe' && motion !== 'sleep') return null;
-  return { activeMs: BREATH_MS[motion] * 2 * BREATHS[motion], wakeAfterMs: WAKE_AFTER_MS };
+  return kaiRests(motion === 'sleep' ? 'sleeping' : 'idle');
 }
 
-/** Starts the moves of a motion. Every value rests at its still value, so `still` is the Figma pose. */
-function useMotion(motion: KaiMotion, still: boolean, playKey: number, shown: string): Motion {
-  const m: Motion = {
-    breath: useSharedValue(0),
-    sway: useSharedValue(0.5),
-    blink: useSharedValue(0),
-    wave: useSharedValue(0.5),
-    hop: useSharedValue(0),
-    squash: useSharedValue(0),
-    bob: useSharedValue(0.5),
-    float: useSharedValue(0),
-  };
-  // A resting Kai wakes again by itself: a new number starts its few breaths again.
-  const [wake, setWake] = useState(0);
-  useEffect(() => {
-    const all = Object.values(m);
-    all.forEach(cancelAnimation);
-    m.breath.set(0);
-    m.sway.set(0.5);
-    m.blink.set(0);
-    m.wave.set(0.5);
-    m.hop.set(0);
-    m.squash.set(0);
-    m.bob.set(0.5);
-    m.float.set(0);
-    if (still) return;
-
-    const rest = kaiRest(motion);
-    const slow = motion === 'sleep';
-    const breathMs = slow ? BREATH_MS.sleep : BREATH_MS.breathe;
-    // Half breaths: an even number ends where it started (0, the Figma pose). -1 = until the state changes.
-    const halves = rest ? 2 * BREATHS[slow ? 'sleep' : 'breathe'] : -1;
-    m.breath.set(withRepeat(withTiming(1, { duration: breathMs, easing: smooth }), halves, true));
-    const swayMs = slow ? 3600 : 2200;
-    const swing = withSequence(
-      withTiming(0.8, { duration: swayMs / 2, easing: smooth }),
-      withTiming(0.2, { duration: swayMs, easing: smooth }),
-      withTiming(0.5, { duration: swayMs / 2, easing: smooth }),
-    );
-    m.sway.set(withRepeat(swing, rest ? Math.max(1, Math.floor(rest.activeMs / (2 * swayMs))) : -1));
-    const blink = () => withSequence(withTiming(1, { duration: 70 }), withTiming(0, { duration: 90 }));
-    m.blink.set(rest ? withSequence(withDelay(1200, blink()), withDelay(2200, blink())) : withRepeat(withSequence(withDelay(3200, withTiming(1, { duration: 70 })), withTiming(0, { duration: 90 })), -1));
-    const bobMs = motion === 'think' ? 700 : 1100;
-    const bob = withSequence(withTiming(1, { duration: bobMs / 2, easing: smooth }), withTiming(0, { duration: bobMs, easing: smooth }), withTiming(0.5, { duration: bobMs / 2, easing: smooth }));
-    m.bob.set(withRepeat(bob, rest ? Math.max(1, Math.floor(rest.activeMs / (2 * bobMs))) : -1));
-
-    if (motion === 'wave') {
-      m.wave.set(0.1);
-      m.wave.set(withRepeat(withTiming(0.9, { duration: 260, easing: smooth }), -1, true));
-    }
-    if (motion === 'sleep') {
-      const zs = Math.max(1, Math.floor((rest?.activeMs ?? 2400) / 2400));
-      m.float.set(withSequence(withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), zs), withTiming(0, { duration: 0 })));
-    }
-    if (motion === 'hop') {
-      // Crouch, jump, land with a squash. Two hops.
-      const hop = withSequence(
-        withDelay(120, withTiming(1, { duration: 230, easing: Easing.out(Easing.quad) })),
-        withTiming(0, { duration: 210, easing: Easing.in(Easing.quad) }),
-        withDelay(80, withTiming(0, { duration: 160 })),
-      );
-      const squash = withSequence(
-        withTiming(1, { duration: 120 }),
-        withTiming(-0.6, { duration: 230 }),
-        withTiming(0, { duration: 210 }),
-        withTiming(0.8, { duration: 80 }),
-        withTiming(0, { duration: 160 }),
-      );
-      m.hop.set(withRepeat(hop, 2));
-      m.squash.set(withRepeat(squash, 2));
-    }
-    const t = rest ? setTimeout(() => setWake((w) => w + 1), rest.activeMs + rest.wakeAfterMs) : undefined;
-    return () => {
-      if (t) clearTimeout(t);
-      all.forEach(cancelAnimation);
-    };
-    // The shared values are stable; a new playKey, shown state or wake starts the motion again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [motion, still, playKey, shown, wake]);
-  return m;
-}
-
-const styles = StyleSheet.create({ fill: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 } });
+const styles = StyleSheet.create({
+  fill: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
+  at: { position: 'absolute' },
+});

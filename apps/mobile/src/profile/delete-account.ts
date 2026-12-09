@@ -1,3 +1,4 @@
+import { forgetPlan } from '@/decks/plan-cache';
 import { api } from '@/auth/boot';
 import { ensureGuest } from '@/auth/guest';
 import { setMe } from '@/auth/me-store';
@@ -29,6 +30,7 @@ export async function deleteAccount(): Promise<void> {
   setRound([]);
   resetAnswers();
   forgetEditHint();
+  forgetPlan(); // the plan and decks read ahead (build 12)
   applyAppLanguage({}); // the phone's language (else English), as on a fresh install
   await clearReviewDot();
   forgetKaiNoticeRead();

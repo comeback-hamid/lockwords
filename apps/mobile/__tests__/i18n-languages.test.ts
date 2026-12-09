@@ -66,6 +66,11 @@ describe('plural rules', () => {
     ['pl', { 1: 'one', 3: 'few', 5: 'many', 21: 'many', 22: 'few' }],
     ['ar', { 0: 'zero', 1: 'one', 2: 'two', 3: 'few', 10: 'few', 11: 'many', 99: 'many', 100: 'other', 103: 'few' }],
     ['ja', { 1: 'other', 2: 'other' }],
+    ['nl', { 0: 'other', 1: 'one', 2: 'other', 21: 'other' }],
+    // Hebrew: one, a form for two (יומיים), and one form for every other number (Unicode rules since CLDR 42).
+    ['he', { 0: 'other', 1: 'one', 2: 'two', 3: 'other', 10: 'other', 11: 'other', 20: 'other', 100: 'other' }],
+    ['ms', { 0: 'other', 1: 'other', 2: 'other' }],
+    ['zh-Hant', { 0: 'other', 1: 'other', 2: 'other' }],
   ])('%s', (language, forms) => {
     for (const [count, form] of Object.entries(forms)) expect(`${count} ${pluralForm(language, Number(count))}`).toBe(`${count} ${form}`);
   });
@@ -75,13 +80,13 @@ describe('plural rules', () => {
   });
 });
 
-describe('the 20 language files', () => {
+describe('the 24 language files', () => {
   const dir = join(__dirname, '../src/i18n/locales');
   const madeFrom: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(__dirname, '../scripts/i18n/made-from.json'), 'utf8'));
   afterEach(() => setLanguage('en'));
 
-  it('are the 20 of docs/product.md 7.6', () => {
-    expect(languages.map((l) => l.code)).toEqual(['fa', 'ar', 'tr', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'uk', 'pl', 'hi', 'ur', 'bn', 'id', 'vi', 'th', 'zh', 'ja', 'ko']);
+  it('are the 24 of docs/product.md 7.6', () => {
+    expect(languages.map((l) => l.code)).toEqual(['fa', 'ar', 'tr', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'uk', 'pl', 'hi', 'ur', 'bn', 'id', 'vi', 'th', 'zh', 'ja', 'ko', 'nl', 'he', 'ms', 'zh-Hant']);
   });
 
   // A failure here after you added or changed a text: run `npm run i18n:translate` (apps/mobile/CLAUDE.md, "How to add a text").

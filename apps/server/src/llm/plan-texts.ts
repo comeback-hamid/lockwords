@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
-import { languageName } from './make-deck.js';
+import { promptLanguage } from './make-deck.js';
 import { INFORMAL_YOU } from './kai-voice.js';
 
 // AI task: the plan's texts in the learner's own language (docs/product.md 7.6): the sentence on the plan band and the
@@ -24,7 +24,7 @@ export function checkTexts(input: PlanTextsInput, raw: unknown): { sentence: str
 export const TEXTS_SYSTEM = 'You translate short texts of a language-learning app into the learner\'s own language. You write the way people really speak it: natural, short, friendly, never word for word. ' + INFORMAL_YOU;
 
 export function textsPrompt(input: PlanTextsInput): string {
-  const language = languageName(input.learningLanguage), native = languageName(input.nativeLanguage);
+  const language = promptLanguage(input.learningLanguage), native = promptLanguage(input.nativeLanguage);
   return `A learner who speaks ${native} is learning ${language}. Their vocabulary plan is a list of decks. Translate into ${native}:
 - "titles": the name of every deck, one translation per name, in the same order and the same number (${input.titles.length}). Short, like a deck name. A name that is a personal or place name stays as it is.
 - "sentence": ${input.sentence ? `this sentence from the top of their plan: "${input.sentence}" Keep dates, numbers, level names (A2, B1) and names of places and exams.` : 'an empty text (there is no sentence).'}

@@ -57,12 +57,15 @@ describe('the plan header (Figma D1)', () => {
     expect(screen.getAllByTestId('garden-stage', { includeHiddenElements: true })).toHaveLength(6);
     // seed 6 + 8 + 20; sprout 2; young plant 1 + 12; bud, flower, full bloom 1 each
     expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['34', '2', '13', '1', '1', '1']);
-    for (const name of ['New', 'Learning', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Words at each stage: new 34, learning 17, mastered 1')).toBeOnTheScreen();
+    for (const name of ['Planted', 'Growing', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    // Build 12 feedback, item 83: no line over the four middle stages and no "Learning" label.
+    expect(screen.queryByText('Learning', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByLabelText('Words at each stage: planted 34, growing 17, mastered 1')).toBeOnTheScreen();
   });
 
-  test('gardenCounts: stages out of range count as a seed or a full bloom', () => {
-    expect(gardenCounts([[-1, 0, 7], [3]])).toEqual([2, 0, 0, 1, 0, 1]);
+  // SRS and growth (Hamid, 2026-12-09): -1 is a word not planted yet. It is in no stage (it was counted as a seed).
+  test('gardenCounts: a word not planted yet is in no stage; a stage above 5 is a full bloom', () => {
+    expect(gardenCounts([[-1, 0, 7], [3]])).toEqual([1, 0, 0, 1, 0, 1]);
   });
 });
 

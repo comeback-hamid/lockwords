@@ -52,6 +52,7 @@ jest.mock('@/auth/boot', () => ({
     openKaiChat: jest.fn(),
     sendKaiMessage: jest.fn(),
     sendKaiAsked: jest.fn(),
+    sendKaiAboutCard: jest.fn(),
     fetchKaiOpener: jest.fn(),
     fetchKaiDot: jest.fn(),
     kaiTabOpened: jest.fn(),
@@ -151,41 +152,9 @@ describe('the daily opener (contract 13a)', () => {
   });
 });
 
-describe('the add row (Figma KT3, KT4)', () => {
-  test('"+ Add a word": Kai asks at once, and the answer goes with asked add_word', async () => {
-    mockApi.sendKaiAsked.mockResolvedValue(turn([kai('**Negotiate** means to talk to reach an agreement.', { word: WORD })]));
-    await tabOpens();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
-    expect(screen.getByText('Which word do you want to add?')).toBeOnTheScreen(); // no wait, no server call
-    expect(mockApi.sendKaiAsked).not.toHaveBeenCalled();
-    expect(tap).toHaveBeenCalledWith('light');
-    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'negotiate');
-    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
-    await settle(5000);
-    expect(mockApi.sendKaiAsked).toHaveBeenCalledWith('negotiate', 'add_word');
-  });
-
-  test('"+ Make your own deck": Kai asks at once, and the answer goes with asked make_deck', async () => {
-    mockApi.sendKaiAsked.mockResolvedValue(turn([kai('Here are some ideas.')]));
-    await tabOpens();
-    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
-    expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByPlaceholderText('Ask Kai or add a word…'), 'football with my team');
-    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
-    await settle(5000);
-    expect(mockApi.sendKaiAsked).toHaveBeenCalledWith('football with my team', 'make_deck');
-  });
-
-  test('a second tap before answering changes Kai’s question, and does not add another', async () => {
-    await tabOpens();
-    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Make your own deck' }));
-    expect(screen.getAllByText('What should your deck be about?')).toHaveLength(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
-    expect(screen.queryByText('What should your deck be about?')).toBeNull();
-    expect(screen.getAllByText('Which word do you want to add?')).toHaveLength(1);
-  });
-
+// Build 12 (item 94): the two buttons above the text box are gone (their tests are in kai-tab-b12.test.tsx). What is
+// left of them: "Add your own deck" on Decks starts a deck, and the Kai button on a card starts a talk about a word.
+describe('what another screen starts in the tab (Figma D1, A6)', () => {
   test('a plain message is a Kai tab turn with nothing asked (the client adds tab: true)', async () => {
     mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Sure!')]));
     await tabOpens();
@@ -210,10 +179,11 @@ describe('the add row (Figma KT3, KT4)', () => {
     expect(screen.getByText(/Let's look at/)).toHaveTextContent(/tip/);
     expect(mockApi.openKaiChat).not.toHaveBeenCalled();
     expect(takeKaiStart()).toBeNull();
-    mockApi.sendKaiMessage.mockResolvedValue(turn([kai('Sure! Try one with **tip**.')]));
+    // Build 12 (contract 13i): the pick goes to Kai with the card, so the talk is saved about that word.
+    mockApi.sendKaiAboutCard.mockResolvedValue(turn([kai('Sure! Try one with **tip**.')]));
     await fireEvent.press(screen.getByRole('button', { name: 'Make a sentence with “tip”' }));
     await settle(5000);
-    expect(mockApi.sendKaiMessage).toHaveBeenCalledWith('Make a sentence with “tip”');
+    expect(mockApi.sendKaiAboutCard).toHaveBeenCalledWith('Make a sentence with “tip”', 'c1');
   });
 
   // Figma V3 A6 (audit 2026-12-09): under Kai's line, a chip with the word's seed, the word and its translation.
@@ -247,17 +217,6 @@ describe('the add row (Figma KT3, KT4)', () => {
     expect(screen.queryByText('Did you hear a new word today?')).toBeNull();
     expect(screen.getByText('What should your deck be about?')).toBeOnTheScreen();
   });
-
-  test('"+ Add a word": the question stays the newest line when the tab gets focus again', async () => {
-    await tabOpens();
-    mockApi.openKaiChat.mockResolvedValue(turn([kai('¡Hola! ¿Qué hacemos hoy?')]));
-    await fireEvent.press(screen.getByRole('button', { name: 'Add a word' }));
-    for (const effect of [...mockFocus]) await act(async () => void effect());
-    await settle(5000);
-    await settle(5000);
-    expect(screen.queryByText('¡Hola! ¿Qué hacemos hoy?')).toBeNull();
-    expect(screen.getByText('Which word do you want to add?')).toBeOnTheScreen();
-  });
 });
 
 describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
@@ -272,7 +231,7 @@ describe('"+ Add to my words" (Figma KT2, KT3; contract 13c)', () => {
     const card = screen.getByTestId('added-word-card');
     expect(within(card).getByText('deadline')).toBeOnTheScreen();
     expect(within(card).getByText('fecha límite')).toBeOnTheScreen();
-    expect(within(card).getByText('Added to My words. It comes in your next round.')).toBeOnTheScreen();
+    expect(within(card).getByText('Added to My words. You will see it in your next round.')).toBeOnTheScreen();
     expect(tap).toHaveBeenCalledWith('light');
   });
 

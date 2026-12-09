@@ -239,6 +239,20 @@
       "when": 1796754307470,
       "tag": "0033_practice_v3",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796817344423,
+      "tag": "0034_kai_one_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796825606927,
+      "tag": "0035_srs_growth",
+      "breakpoints": true
     }
   ]
 }

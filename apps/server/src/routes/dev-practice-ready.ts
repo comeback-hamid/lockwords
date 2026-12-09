@@ -18,7 +18,7 @@ export const READY_STAGE = 4;
 export async function makePracticeReady(db: Db, userId: string): Promise<{ words: number }> {
   return db.transaction(async (tx) => {
     await tx.execute(sql`update profiles set level = 'intermediate', cefr = 'b1' where user_id = ${userId}`);
-    const words = await tx.execute(sql`update cards set stage = ${READY_STAGE} where deck_id in (select id from decks where user_id = ${userId}) and stage > 0 and removed_at is null returning id`);
+    const words = await tx.execute(sql`update cards set stage = ${READY_STAGE} where deck_id in (select id from decks where user_id = ${userId}) and (planted_at is not null or stage > 0) and removed_at is null returning id`);
     await tx.execute(sql`update review_days set next = null where user_id = ${userId}`);
     return { words: words.rows.length };
   });

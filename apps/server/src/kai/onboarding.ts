@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { languageName } from '../llm/make-deck.js';
+import { languageName, promptLanguage } from '../llm/make-deck.js';
 import { INFORMAL_YOU } from '../llm/kai-voice.js';
 import { nameRule } from '../llm/name.js';
 import type { Learner } from '../plan/learner.js';
@@ -121,7 +121,7 @@ Rules:
 
 export function onboardingPrompt(input: OnboardingInput): { system: string; prompt: string } {
   const l = input.learner;
-  const language = languageName(l.learningLanguage), native = languageName(l.nativeLanguage);
+  const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
   const goal = l.goal === 'other' && l.goalOther ? `another reason, in their words: "${l.goalOther}"` : l.goal === 'exam' ? `passing an exam: ${EXAM[l.exam ?? 'other'] ?? 'an exam'}` : (GOAL[l.goal] ?? l.goal);
   const asked = answered(input.turns);
   const dated = DATE_GOALS.includes(l.goal);

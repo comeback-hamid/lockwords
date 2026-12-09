@@ -1,3 +1,5 @@
+import { isUnseen, wordsGrowth } from '@/review/growth';
+import { keepDeck, keptDeck } from '@/decks/plan-cache';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,8 +27,10 @@ type Card = Deck['cards'][number];
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
 // V3: each word shows its plant stage (a seed until its first review). No row of plants under the name (Figma D3).
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
-// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. One line
-// under the name says so.
+// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit.
+// Build 12 (item 104): above the word list there is one line of text at most (the hint); the paragraph on how the
+// words come is gone. Build 12 (item 105): the page draws at once from the deck read ahead (`plan-cache.ts`) and reads
+// it again in the background, so "Loading words…" shows only for a deck never read before.
 export default function DeckScreen() {
   const t = useT();
   const router = useRouter();
@@ -36,7 +40,10 @@ export default function DeckScreen() {
   const { id, place, of, kind, picture } = useLocalSearchParams<{ id: string; place?: string; of?: string; kind?: 'plan' | 'own' | 'random'; picture?: string }>();
   const topPicture = pictureFromParams({ kind, picture });
   const load = useCallback(() => api.fetchDeck(id), [id]);
-  const { data: deck, failed, retry, refresh } = useLoad(load);
+  const { data: deck, failed, retry, refresh } = useLoad(load, false, keptDeck(id));
+  useEffect(() => {
+    if (deck) keepDeck(deck);
+  }, [deck]);
   // Batch 0 (2026-12-08): "Kai is making the cards" stayed until the learner left and came back. While the server
   // makes this deck's cards, read it again every few seconds, for a few minutes at most.
   const refreshUntil = useRef(0); // set when the page shows
@@ -59,6 +66,7 @@ export default function DeckScreen() {
   const prepared = deck ? (deck.state ?? 'ready') === 'ready' : false;
   const hasCard = (c: Card) => prepared && c.cardReady !== false;
   const learning = cards.filter((c) => c.stage > 0).length;
+  const growth = wordsGrowth(cards); // SRS and growth: "12 PLANTED · 8 TO GO" (null = an older server)
   const shown = cards.find((c) => c.id === shownId) ?? null;
 
   async function removeWord(cardId: string) {
@@ -74,7 +82,8 @@ export default function DeckScreen() {
   }
   // Back to where the learner came from. A deck opened by a link has nothing behind it.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/decks'));
-  const status = !prepared && place && of ? t('deck.page.place', { place, of }) : learning > 0 ? t('deck.page.learning', { count: learning }) : t('deck.page.allNew');
+  const grown = !(!prepared && place && of) && !!growth && growth.planted > 0; // the counts say how many words: the line stays on one line
+  const status = !prepared && place && of ? t('deck.page.place', { place, of }) : growth && growth.planted > 0 ? t('deck.page.growth', { planted: growth.planted, toGo: growth.toGo }) : growth ? t('deck.page.allNew') : learning > 0 ? t('deck.page.learning', { count: learning }) : t('deck.page.allNew');
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -97,12 +106,10 @@ export default function DeckScreen() {
                   <LangText accessibilityRole="header" style={[type.title, styles.ink]}>
                     {shownTitle(deck)}
                   </LangText>
-                  <Text style={[type.label, styles.muted, styles.meta]}>{t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
+                  <Text style={[type.label, styles.muted, styles.meta]}>{grown ? t('deck.page.metaGrowth', { level: deck.cefr, status }) : t('deck.page.meta', { words: t('common.words', { count: cards.length }).toUpperCase(), level: deck.cefr, status })}</Text>
                 </View>
                 {topPicture ? <DeckPicture deck={topPicture} size={TOP_PICTURE} inRow={false} /> : null}
               </View>
-              {/* No study button on purpose: one line says how the words come (UX review 2026-12-07, #4). */}
-              {cards.length > 0 ? <Text style={[type.callout, styles.muted, styles.hint]}>{t('deck.page.howWordsCome')}</Text> : null}
             </View>
             {problem ? (
               <Text accessibilityRole="alert" style={[type.callout, styles.danger]}>
@@ -113,7 +120,7 @@ export default function DeckScreen() {
               <Text style={[type.callout, styles.muted]}>{t('deck.page.empty')}</Text>
             ) : (
               <View style={styles.list}>
-                <Text style={[type.caption, styles.muted, styles.hint]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
+                <Text testID="deck-hint" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[type.caption, styles.muted, styles.hint]}>{prepared ? t('deck.page.tapHint') : deck.state === 'preparing' ? t('deck.page.preparing') : t('deck.page.notPrepared')}</Text>
                 <View style={styles.box}>
                   {cards.map((card, i) => (
                     <SwipeRow
@@ -129,7 +136,7 @@ export default function DeckScreen() {
                       divider={i < cards.length - 1}
                       rowStyle={styles.row}
                     >
-                      <PlantStage stage={card.stage} size={24} testID="word-square" />
+                      <PlantStage stage={card.stage} unseen={isUnseen(card)} size={26} testID="word-square" />
                       <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
                       <LangText numberOfLines={1} style={[type.callout, styles.muted, styles.meaning]}>
                         {card.translation}

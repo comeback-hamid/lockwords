@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 
+// Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
 import { continueHas, leftOf, nextItems, practiceOf, sparesFirst, withChecks, type Check, type Practiced } from '../../src/review/round.js';
 
 // Round 2 of V2 (docs/v2/round-2.md 6): "Continue" and practice on the same day. The pure parts.
-const card = (id: string, over: Partial<{ stage: number; lastKind: string | null }> = {}) => ({ id, stage: 2, lastKind: 'got_it' as string | null, ...over });
+const card = (id: string, over: Partial<{ stage: number; lastKind: string | null }> = {}) => ({ id, stage: 1, lastKind: 'got_it' as string | null, ...over });
 const check = (cardId: string, type: 'gap' | 'meaning'): Check => ({ id: `${cardId}-${type}`, cardId, type, prompt: 'p', options: ['a', 'b'], answer: 0, optionsIn: 'native' });
 const both = (ids: string[]) => new Map(ids.map((id) => [id, [check(id, 'gap'), check(id, 'meaning')]]));
 const shape = (items: { kind: string; card: { id: string }; check?: Check; practice?: boolean }[]) => items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.id}:${i.check!.type}` : i.card.id));
@@ -24,7 +25,7 @@ test('quick checks: a word checked or skipped today is a card, and the next word
 
 test('practice: one check per word, Hard words first, the type the word did not have today', () => {
   const words = [card('a'), card('b', { stage: 1, lastKind: 'hard' }), card('c', { stage: 4 }), card('d', { stage: 1, lastKind: 'check_wrong' })];
-  // Nothing practiced yet: the type of the word's stage (meaning at 1 and 2, gap from 3). Hard and wrong answers first.
+  // Nothing practiced yet: the type of the word's stage (meaning up to stage 1, gap from 2). Hard and wrong answers first.
   expect(asked(practiceOf(words, both('abcd'.split('')), {}))).toEqual(['b:meaning', 'd:meaning', 'a:meaning', 'c:gap']);
   // A type the word already had today (in the first round or as practice) is not asked again: the other one comes.
   const practiced: Practiced = { a: { meaning: 'right' }, b: { meaning: 'first' }, c: { gap: 'wrong' } };

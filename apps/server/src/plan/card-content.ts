@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { bandForProfile, bandText } from '../decks/band.js';
-import { DECK_SYSTEM_PROMPT, goodMeaning, languageName, wantsMeaning } from '../llm/make-deck.js';
+import { DECK_SYSTEM_PROMPT, goodMeaning, promptLanguage, wantsMeaning } from '../llm/make-deck.js';
 import { learnerLines } from '../llm/tailor-plan.js';
 import type { Learner } from './learner.js';
 import { scriptRule } from './content-rules.js';
@@ -36,7 +36,7 @@ export function checkContent(words: PlanWord[], raw: RawContent[], withMeaning: 
 export const meaningFor = (l: Learner) => wantsMeaning(l);
 
 export function contentPrompt(l: Learner, deck: { title: string; situation: string | null }, words: PlanWord[]): string {
-  const language = languageName(l.learningLanguage), native = languageName(l.nativeLanguage);
+  const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
   const { from, to } = journey(levelCode(l));
   return `The learner:
 ${learnerLines(l, from, to)}

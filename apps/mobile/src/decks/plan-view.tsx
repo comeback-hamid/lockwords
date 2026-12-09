@@ -1,3 +1,4 @@
+import { deckGrowth, growthOf, planGrowth } from '@/review/growth';
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -23,7 +24,7 @@ const FRAME_PAD = space[4];
 
 const share = (part: number, whole: number) => (whole > 0 ? Math.max(0, Math.min(1, part / whole)) : 0);
 
-type BandPlan = Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'> & { decks?: Pick<PlanDeck, 'stages'>[] };
+type BandPlan = Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'> & { plantedWords?: number; decks?: (Pick<PlanDeck, 'stages'> & { growth?: number[] })[] };
 
 function PlanBar({ plan, testID = 'plan-bar', style }: { plan: BandPlan; testID?: string; style?: object }) {
   return (
@@ -58,11 +59,11 @@ export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: nu
       </View>
       <View style={styles.bandProgress}>
         <PlanBar plan={plan} style={styles.bandBar} />
-        <Text style={[type.caption, styles.text2]}>{t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) })}</Text>
+        <Text style={[type.caption, styles.text2]}>{bandCount(t, plan)}</Text>
       </View>
       {plan.decks ? (
         <View style={styles.garden}>
-          <Garden counts={gardenCounts(plan.decks.map((d) => d.stages))} />
+          <Garden counts={gardenCounts(plan.decks.map(growthOf))} />
         </View>
       ) : null}
     </View>
@@ -79,7 +80,7 @@ function PlanSmall({ plan, topInset }: { plan: BandPlan; topInset: number }) {
           {t('decks.band.plan')}
         </Text>
         <PlanBar plan={plan} testID="plan-small-bar" />
-        <Text style={[type.caption, styles.text2]}>{t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) })}</Text>
+        <Text style={[type.caption, styles.text2]}>{bandCount(t, plan)}</Text>
       </View>
       <View pointerEvents="none">
         <Kai size={decksLook.kaiSmall} />
@@ -115,12 +116,21 @@ function AddDeckButton({ onPress }: { onPress(): void }) {
   );
 }
 
-// "20 words · 12 learning", "20 words · all new", "12 words · your own words".
+// The line under the plan's bar (SRS and growth, 2026-12-09): "12 planted · 488 to go". An older server gives no
+// planted count: "12 of 500 words", as before.
+function bandCount(t: ReturnType<typeof useT>, plan: BandPlan) {
+  const growth = planGrowth(plan);
+  return growth ? t('decks.band.growth', { planted: grouped(growth.planted), toGo: grouped(growth.toGo) }) : t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) });
+}
+
+// "12 planted · 8 to go", "20 words · all new", "12 words · your own words" (an older server: "20 words · 12 learning").
 export function useDeckLine() {
   const t = useT();
   return (deck: PlanDeck) => {
     const words = t('common.words', { count: deck.wordCount });
     if (deck.kind === 'random') return t('decks.row.own', { words });
+    const growth = deckGrowth(deck);
+    if (growth) return growth.planted > 0 ? t('decks.row.growth', { planted: growth.planted, toGo: growth.toGo }) : t('decks.row.allNew', { words });
     const learning = deck.stages.filter((stage) => stage > 0).length;
     return learning > 0 ? t('decks.row.learning', { words, learning }) : t('decks.row.allNew', { words });
   };
@@ -181,7 +191,7 @@ export function preloadDeckPictures(decks: Pick<PlanDeck, 'kind' | 'pictureUrl'>
 // The name, the line under it and, only for a deck the learner started (a word met), a bar: the share of its words met.
 export function DeckTexts({ deck }: { deck: PlanDeck }) {
   const line = useDeckLine();
-  const met = deck.stages.filter((stage) => stage > 0).length;
+  const met = deckGrowth(deck)?.planted ?? deck.stages.filter((stage) => stage > 0).length;
   return (
     <View style={styles.texts}>
       <LangText style={[type.headlineSmall, styles.ink]} numberOfLines={1}>

@@ -6,11 +6,11 @@ import type { UseItJudge } from '../llm/use-it.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { resetLooks } from '../widget/plan.js';
-import { reviewDay } from './day.js';
+import { onReviewDay, reviewDay } from './day.js';
 import { leftOf, MORE_WORDS, spelledRight } from './round.js';
 import { homeOut, isUuid, nextOut, roundOut, RoundSchema } from './shapes.js';
 import type { SpareJobs } from './spare.js';
-import { applySwipe, canSwipe, type Today } from './srs.js';
+import { applySwipe, canSwipe, isPlanted, stateOf, type Today } from './srs.js';
 
 // V2 Review (docs/v2/contract.md 5): Review home, "Learn 5 more words", quick-check answers, the widget setup card.
 // The round itself, the swipes, undo and the summary are in src/routes/review.ts.
@@ -39,7 +39,9 @@ const postMore = createRoute({
 });
 const postNext = createRoute({ method: 'post', path: '/review/next', security, responses: { 200: json(RoundSchema, 'The next round: practice of the round before, mixed with 5 new words. Asking again before it is finished gives the same round'), ...unauthorized } });
 // feedback (V3 batch 3, Make a sentence): Kai's short verdict and, only when needed, the fixed sentence.
-const FeedbackSchema = z.object({ good: z.boolean(), verdict: z.string(), fix: z.string().nullable() }).openapi('SentenceFeedback');
+// tip (build 12): only for a real grammar problem: one short line that names the fix, the words in **bold**
+// ("Use **were**, not **was**."). A fine sentence, or one with only a tiny slip, has no `fix` and no `tip`.
+const FeedbackSchema = z.object({ good: z.boolean(), verdict: z.string(), fix: z.string().nullable(), tip: z.string().nullable().optional() }).openapi('SentenceFeedback');
 const AnswerSchema = z
   .object({ correct: z.boolean().optional(), stage: z.number().int(), feedback: FeedbackSchema.optional() }) // correct: left out for a skipped check. stage: the word's stage after the answer
   .openapi('CheckAnswer');
@@ -48,7 +50,7 @@ const postAnswer = createRoute({
   path: '/checks/{id}/answer',
   security,
   request: { params: z.object({ id: z.string() }), body: { required: true, content: { 'application/json': { schema: z.object({ choice: z.number().int().min(0).nullable(), text: z.string().trim().max(300).optional() }).openapi('CheckChoice') } } } }, // null = skipped. text (V3 batch 3): the answer of Spell it and Make a sentence (choice 0)
-  responses: { 200: json(AnswerSchema, 'Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes'), 400: json(error('bad_request', 'BadRequest'), 'No such option, or no text for Spell it or Make a sentence'), 404: json(error('not_found', 'NotFound'), 'No such check'), 502: json(error('check_failed', 'CheckFailed'), 'Make a sentence: the AI call failed; nothing changed'), ...unauthorized },
+  responses: { 200: json(AnswerSchema, 'Right, for a planted word that is due: up one stage. Wrong: the same as Hard (the same stage, back tomorrow; two misses in a row: down one stage). Skipped: nothing changes'), 400: json(error('bad_request', 'BadRequest'), 'No such option, or no text for Spell it or Make a sentence'), 404: json(error('not_found', 'NotFound'), 'No such check'), 502: json(error('check_failed', 'CheckFailed'), 'Make a sentence: the AI call failed; nothing changed'), ...unauthorized },
 });
 const postCloseWidgetCard = createRoute({ method: 'post', path: '/widget-card/close', security, responses: { 204: { description: 'The widget setup card on Review home closes: for 2 days the first time, for good the second time' }, ...unauthorized } });
 const WidgetAddedSchema = z.object({ kinds: z.array(z.enum(['lock', 'home'])).min(1) }).openapi('WidgetAdded'); // which widgets the phone has: lock screen, home screen
@@ -122,7 +124,7 @@ export function reviewPlanRoutes(deps: Deps) {
         try {
           const { learningLanguage, nativeLanguage, chatLanguage } = await s.languages(userId);
           const v = await judge({ word: card.word, translation: card.translation, sentence: text!, learningLanguage, nativeLanguage, chat: chatLanguage === 'target' ? 'target' : 'native' });
-          feedback = { good: v.good, verdict: v.verdict, fix: v.fix ?? null };
+          feedback = { good: v.good, verdict: v.verdict, fix: v.fix ?? null, tip: v.tip ?? null };
         } catch {
           return c.json({ error: 'check_failed' as const }, 502);
         }
@@ -131,7 +133,9 @@ export function reviewPlanRoutes(deps: Deps) {
       const picked = choice === null || !typed ? choice : (check.type === 'spell' ? spelledRight(check.prompt, text!) : feedback!.good) ? check.answer : check.answer + 1;
       const extra = feedback ? { feedback } : {};
       const now = clock();
-      const { day, end } = reviewDay(now, c.req.header('X-Time-Zone'));
+      const zone = c.req.header('X-Time-Zone');
+      const { day, end } = reviewDay(now, zone);
+      const missedToday = onReviewDay(card.lastMissAt, day, zone); // a second miss on the same review day does not count again
       // A practice check of a next round ("Continue"): a right answer changes nothing (a word moves once a day), a
       // wrong one is a Hard, a skip changes nothing and the word does not come back as a card.
       const kept_ = s.practiceState && s.practice ? await s.practiceState(userId, day) : null;
@@ -140,9 +144,8 @@ export function reviewPlanRoutes(deps: Deps) {
       if (kept_ && had && had !== 'first' && had !== 'later') return c.json({ ...(picked === null ? {} : { correct: picked === check.answer }), ...extra, stage: card.stage }, 200); // done before: a second send changes nothing
       if (had === 'later' || (kept_?.next && leftOf(kept_.next, kept_.practiced, new Set()).some((i) => i.checkId === check.id))) {
         const result = picked === null ? ('skip' as const) : picked === check.answer ? ('right' as const) : ('wrong' as const);
-        const before = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
-        const hard = applySwipe(card, 'hard', now);
-        const after = { stage: hard.stage, known: hard.known, hard: hard.hard, dueAt: hard.dueAt };
+        const before = stateOf(card);
+        const after = stateOf(applySwipe(card, 'hard', now, { missedToday }));
         const saved = await s.practice!(userId, day, { cardId: card.id, checkId: check.id, type: check.type, result }, now, result === 'wrong' ? { kind: 'check_wrong', day, at: now, before, after } : undefined);
         if (result === 'skip') return c.json({ stage: card.stage }, 200);
         if (saved && result === 'wrong') {
@@ -157,11 +160,10 @@ export function reviewPlanRoutes(deps: Deps) {
       const correct = picked === check.answer;
       // Only a word that is due moves. A word already swiped today (the first round's checks come right after their
       // card) keeps its level: a word moves once a day.
-      const state = { stage: card.stage, known: card.known, hard: card.hard, dueAt: card.dueAt };
-      const may = (t: Today) => card.stage !== 0 && canSwipe(card, t, end);
-      const moved = applySwipe(card, correct ? 'got_it' : 'hard', now);
-      const after = { stage: moved.stage, known: moved.known, hard: moved.hard, dueAt: moved.dueAt };
-      // A new word, or one already swiped today (the first round's checks come right after their card), keeps its
+      const state = stateOf(card);
+      const may = (t: Today) => isPlanted(card) && canSwipe(card, t, end);
+      const after = stateOf(applySwipe(card, correct ? 'got_it' : 'hard', now, { missedToday }));
+      // An unseen word, or one already swiped today (the first round's checks come right after their card), keeps its
       // level: a word moves once a day. Judged again inside the save, so two sends of one answer move it once.
       const saved = may(await s.today(userId, card.id, day)) && (await s.saveSwipe(userId, card.id, { kind: correct ? 'check_right' : 'check_wrong', day, at: now, before: state, after }, may));
       if (!saved) return c.json({ correct, ...extra, stage: card.stage }, 200);

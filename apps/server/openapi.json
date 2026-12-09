@@ -641,6 +641,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "hard": {
             "type": "boolean"
           },
@@ -826,6 +829,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "canUseIt": {
             "type": "boolean"
           },
@@ -946,6 +952,9 @@
           "stage": {
             "type": "integer"
           },
+          "planted": {
+            "type": "boolean"
+          },
           "known": {
             "type": "boolean"
           },
@@ -972,6 +981,9 @@
               },
               "word": {
                 "type": "string"
+              },
+              "planted": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -1079,6 +1091,15 @@
                 "items": {
                   "type": "integer"
                 }
+              },
+              "planted": {
+                "type": "integer"
+              },
+              "watered": {
+                "type": "integer"
+              },
+              "grew": {
+                "type": "integer"
               }
             },
             "required": [
@@ -1110,6 +1131,12 @@
             }
           },
           "easyBackInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "plantedGotItBackInDays": {
             "type": "array",
             "items": {
               "type": "integer"
@@ -1168,6 +1195,9 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "planted": {
+            "type": "boolean"
           },
           "known": {
             "type": "boolean",
@@ -1298,6 +1328,12 @@
             "type": "string"
           },
           "fix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tip": {
             "type": [
               "string",
               "null"
@@ -1991,7 +2027,9 @@
                   "culture",
                   "fill_gap",
                   "yesterday",
-                  "streak"
+                  "streak",
+                  "teach_word",
+                  "teach_deck"
                 ]
               }
             },
@@ -2013,6 +2051,43 @@
             "required": [
               "cardId",
               "word"
+            ]
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiWord"
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "onboarding",
+              "card",
+              "notice"
+            ]
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              },
+              "translation": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cardId",
+              "word",
+              "translation",
+              "stage"
             ]
           }
         },
@@ -2360,6 +2435,13 @@
               "add_word",
               "make_deck"
             ]
+          },
+          "manyWords": {
+            "type": "boolean"
+          },
+          "cardId": {
+            "type": "string",
+            "maxLength": 64
           }
         }
       },
@@ -2434,6 +2516,47 @@
           "error"
         ]
       },
+      "KaiAddedWords": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string"
+                },
+                "deckId": {
+                  "type": "string"
+                },
+                "deckTitle": {
+                  "type": "string"
+                },
+                "deckLabel": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "already": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "word",
+                "deckId",
+                "deckTitle",
+                "count",
+                "already"
+              ]
+            }
+          }
+        },
+        "required": [
+          "words"
+        ]
+      },
       "PlanStatus": {
         "type": "object",
         "properties": {
@@ -2498,6 +2621,9 @@
             "type": "integer"
           },
           "learnedWords": {
+            "type": "integer"
+          },
+          "plantedWords": {
             "type": "integer"
           },
           "sentence": {
@@ -2585,6 +2711,15 @@
               "type": "integer"
             }
           },
+          "growth": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "planted": {
+            "type": "integer"
+          },
           "started": {
             "type": "boolean"
           }
@@ -2659,6 +2794,9 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "planted": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2703,6 +2841,21 @@
             "type": "integer"
           },
           "gapsInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "unseen": {
+            "type": "integer"
+          },
+          "planted": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "waitsInDays": {
             "type": "array",
             "items": {
               "type": "integer"
@@ -3147,6 +3300,11 @@
               "yes",
               "no"
             ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "required": [
@@ -3195,6 +3353,11 @@
               "yes",
               "no"
             ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "required": [
@@ -3226,7 +3389,9 @@
                   "culture",
                   "fill_gap",
                   "yesterday",
-                  "streak"
+                  "streak",
+                  "teach_word",
+                  "teach_deck"
                 ]
               },
               "day": {
@@ -4851,7 +5016,7 @@
         },
         "responses": {
           "200": {
-            "description": "Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes",
+            "description": "Right, for a planted word that is due: up one stage. Wrong: the same as Hard (the same stage, back tomorrow; two misses in a row: down one stage). Skipped: nothing changes",
             "content": {
               "application/json": {
                 "schema": {
@@ -5602,6 +5767,67 @@
           },
           "409": {
             "description": "The message has no word card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNoWord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/chat/messages/{id}/add-words": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every word of the line, with the deck that has it now. Safe to repeat. `already` = the learner had this word, nothing was added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiAddedWords"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The message has no list of words",
             "content": {
               "application/json": {
                 "schema": {

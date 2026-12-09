@@ -48,5 +48,5 @@ test('the line is tertiary ink, the square has 32 pt corners, and the footer sti
   expect(flat(screen.getByText('So you never lose your progress.').props.style).color).toBe(colors.muted);
   expect(flat(screen.getByTestId('login-kai', all).props.style).borderRadius).toBe(32);
   expect(radius.card).not.toBe(32);
-  expect(screen.getByText('Logging in is not ready yet. It comes soon.')).toBeTruthy();
+  expect(screen.getByText('Logging in is not ready yet. It is coming soon.')).toBeTruthy();
 });

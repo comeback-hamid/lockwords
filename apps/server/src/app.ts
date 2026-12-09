@@ -77,7 +77,7 @@ export type DecksStore = {
 export type PlanStore = { get(userId: string): Promise<{ items: PlanItem[]; createdAt: Date } | null>; save(userId: string, items: PlanItem[], now: Date): Promise<void> };
 // The rows the Progress tab is counted from.
 export type ProgressStore = {
-  decks(userId: string): Promise<{ id: string; topic: string; title: string; cefr: string; kind: 'topic' | 'random'; words: { stage: number; known: boolean; hard: boolean }[] }[]>;
+  decks(userId: string): Promise<{ id: string; topic: string; title: string; cefr: string; kind: 'topic' | 'random'; words: { stage: number; known: boolean; hard: boolean; planted?: boolean }[] }[]>;
   startedSince(userId: string, day: string): Promise<number>;
   learningLanguage(userId: string): Promise<string>; // the profile's value (a code or a name); '' with no profile
 };
@@ -90,7 +90,7 @@ export type PicturesStore = {
   finish(deckId: string, status: 'ready' | 'failed'): Promise<void>; // ready = every card has its picture
   read(id: string): Promise<Buffer | null>;
 };
-export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses
+export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; plantedAt?: Date | null; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses. plantedAt (item 107): null = unseen
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 export type CardsStore = {
@@ -120,8 +120,8 @@ export type CardsStore = {
   // Has the learner any history before this review day? false = this is their first day (Use it shows on every card).
   reviewedBefore?(userId: string, day: string): Promise<boolean>;
   // Brings back a card marked "I know it". 'not_known' = the card is not known; 'not_found' = no such card for this user.
-  restore?(userId: string, id: string, now: Date): Promise<{ id: string; stage: number } | 'not_known' | 'not_found'>;
-  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[] }>;
+  restore?(userId: string, id: string, now: Date): Promise<{ id: string; stage: number; planted?: boolean } | 'not_known' | 'not_found'>;
+  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[]; early?: string[] }>; // early: the words of today's early reviews that were remembered (no history row)
   get(userId: string, id: string): Promise<(ReviewCard & CardState) | null>; // null also for another user's card
   save(id: string, patch: CardState): Promise<void>;
   hardWords(userId: string): Promise<{ word: string; translation: string }[]>;

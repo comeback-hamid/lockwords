@@ -65,7 +65,8 @@ describe('B: taps and sounds in Review', () => {
     expect(sound).not.toHaveBeenCalled();
   });
 
-  test('a right answer: a success tap and the bright sound; a wrong answer: a soft warning, no sound', async () => {
+  // Build 12, item 90 (Hamid, 2026-12-09: more sounds): a wrong answer now has two gentle low notes too.
+  test('a right answer: a success tap and the bright sound; a wrong answer: a soft warning and the low notes', async () => {
     setRound([check(meaning(1)), check(meaning(2)), asCard(3)]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'right one' }));
@@ -77,7 +78,7 @@ describe('B: taps and sounds in Review', () => {
     mockApi.answerCheck.mockResolvedValue({ correct: false, stage: 1 });
     await fireEvent.press(screen.getByRole('button', { name: 'wrong one' }));
     expect(notice.mock.calls).toEqual([[Haptics.NotificationFeedbackType.Warning]]);
-    expect(sound).not.toHaveBeenCalled();
+    expect(sound.mock.calls).toEqual([['wrong']]);
   });
 
   test('the switch off: no taps (the sounds check the switch themselves)', async () => {

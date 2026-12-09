@@ -1,3 +1,4 @@
+import { isUnseen } from '@/review/growth';
 import { Image } from 'expo-image';
 import { exampleMark } from './example-mark';
 import { memo, useEffect, useState, type ReactNode } from 'react';
@@ -118,7 +119,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
           <Pressable testID={top ? 'review-card' : undefined} accessible={false} onPress={tap(onFlip)} style={styles.fill}>
             <View style={styles.fill}>
               <Face testID="card-front" style={frontStyle} shown={!flipped}>
-                <Picture url={imageUrl} share={tokens.pictureFront} />
+                <Picture url={imageUrl} share={tokens.pictureFront} stage={card.stage} />
                 <View style={styles.frontBody}>
                   <View testID="card-word-box" style={[styles.frontWord, { minHeight: frontWordHeight(card.word) }]}>
                     <Word card={card} />
@@ -165,7 +166,7 @@ function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: Bac
   const parts = card.example.split(bare);
   return (
     <>
-      <Picture url={imageUrl} share={tokens.pictureBack} gives />
+      <Picture url={imageUrl} share={tokens.pictureBack} gives stage={card.stage} />
       <View style={styles.backBody}>
         <View style={styles.head}>
           <Word card={card} heading={heading} start />
@@ -233,7 +234,11 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // The placeholder is always under the picture, so a picture that is still loading shows it, never an empty box; a
 // picture that cannot be loaded is taken away (batch 0, 2026-12-08). Pictures are kept on the phone's disk too
 // (`cachePolicy`), and the round loads the next cards' pictures ahead (`preloadPictures`).
-export function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
+// Build 12, item 92 (Hamid, 2026-12-09: "no broken picture box"): a card with no picture (none was made, or it cannot
+// be loaded) shows the word's own plant, big, on its cream circle: it looks meant, not broken. While a picture loads
+// the place is plain paper, with no icon.
+const NO_PICTURE_PLANT = 104;
+export function Picture({ url, share, gives = false, stage = 0 }: { url: string | null; share: `${number}%`; gives?: boolean; stage?: number }) {
   const [broken, setBroken] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const shown = url && broken !== url ? url : null;
@@ -241,16 +246,12 @@ export function Picture({ url, share, gives = false }: { url: string | null; sha
     <View testID="card-picture" style={[styles.picture, url ? styles.pictureShown : null, { height: share }, gives && styles.pictureGives]}>
       {shown ? (
         <>
-          {loaded !== shown ? (
-            <View testID="card-picture-loading" style={styles.placeholder}>
-              <Icon name="image" size={24} color={colors.subtle} />
-            </View>
-          ) : null}
+          {loaded !== shown ? <View testID="card-picture-loading" style={styles.placeholder} /> : null}
           <Image testID="card-image" source={{ uri: shown }} contentFit="contain" transition={150} cachePolicy="memory-disk" recyclingKey={shown} onLoad={() => setLoaded(shown)} onError={() => setBroken(shown)} style={styles.fill} accessibilityElementsHidden />
         </>
       ) : (
         <View testID="card-picture-placeholder" style={styles.placeholder}>
-          <Icon name="image" size={24} color={colors.subtle} />
+          <PlantStage stage={stage} size={NO_PICTURE_PLANT} hidden testID="card-picture-plant" />
         </View>
       )}
     </View>
@@ -276,13 +277,13 @@ function frontWordHeight(word: string): number {
 // The word with its plant stage (V3): centered on the front, from the start on the back (`start`). The plant sits on
 // the first line, its soil near the baseline. One or two lines, never three; a word is never cut: the font gets
 // smaller instead (src/review/word-size.ts).
-function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'>; heading?: boolean; start?: boolean }) {
+function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'> & { planted?: boolean }; heading?: boolean; start?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   return (
     <View style={[styles.wordRow, start && styles.wordRowStart]}>
       <View style={{ marginTop: Math.max(0, lineHeight - tokens.plant) / 2 }}>
-        <PlantStage stage={card.stage} size={tokens.plant} testID="card-plant" />
+        <PlantStage stage={card.stage} unseen={isUnseen(card)} size={tokens.plant} testID="card-plant" />
       </View>
       <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, start && styles.wordStart, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}

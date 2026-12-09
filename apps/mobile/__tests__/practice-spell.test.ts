@@ -8,17 +8,19 @@ test('one slot per letter; a space is a gap, not a slot', () => {
   expect(spellSlots('Café')).toEqual(['c', 'a', 'f', 'é']);
 });
 
-test('tiles: every letter of the word, plus 3 spare letters of the same script, mixed the same way each time', () => {
-  const tiles = spellTiles('salario');
-  expect(tiles).toHaveLength(10);
+// Build 12 (item 101): the tiles of a longer word are syllables or small letter groups now
+// (__tests__/practice-b12-spell-groups.test.ts). A word of up to 3 letters keeps single letters and 3 spare letters.
+test('tiles of a short word: every letter, plus 3 spare letters of the same script, mixed the same way each time', () => {
+  const tiles = spellTiles('sal');
+  expect(tiles).toHaveLength(6);
   const left = [...tiles];
-  for (const l of 'salario') left.splice(left.indexOf(l), 1);
+  for (const l of 'sal') left.splice(left.indexOf(l), 1);
   expect(left).toHaveLength(3);
-  expect(left.every((l) => /^\p{Script=Latin}$/u.test(l) && !'salario'.includes(l))).toBe(true);
-  expect(spellTiles('salario')).toEqual(tiles);
-  expect(tiles.join('')).not.toBe('salario');
-  const persian = spellTiles('کتاب');
-  expect(persian).toHaveLength(7);
+  expect(left.every((l) => /^\p{Script=Latin}$/u.test(l) && !'sal'.includes(l))).toBe(true);
+  expect(spellTiles('sal')).toEqual(tiles);
+  expect(tiles.join('')).not.toBe('sal');
+  const persian = spellTiles('آب');
+  expect(persian).toHaveLength(5);
   expect(persian.every((l) => /^\p{Script=Arabic}$/u.test(l))).toBe(true);
   expect(spellTiles('ab')).toHaveLength(5); // a short word gets spare letters too
 });

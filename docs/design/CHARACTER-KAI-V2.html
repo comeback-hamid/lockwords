@@ -1,0 +1,2433 @@
+<!doctype html>
+<!--
+  LOCKWORDS CHARACTER SPEC v2.0: "Kai v2", the sprout in a terracotta pot (Figma V3, Paper notebook look).
+  The old pixel Kai is docs/design/CHARACTER.html.
+
+  HOW TO READ THIS FILE (for people and for AI agents)
+  1. All numbers live in ONE place: <script type="application/json" id="kai-spec">.
+     Parts, pins, colors, every state, every timeline, the garden stages and the rules are there.
+  2. The reference renderer is the function createKai() in the last <script>. It reads only the JSON.
+     Its step() has numbered steps (0 to 10). Port them in that order.
+  3. The visible page is generated from the same JSON, so text and demos cannot drift apart.
+  4. Section 13 says how to build it in the app (Expo: Reanimated and react-native-svg) and with other tools.
+  Units: Kai is drawn in a box of 240 by 260 units. x goes right, y goes down. Angles in degrees. Time in ms.
+  This file has no build step and loads nothing from the network.
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kai v2 character spec · Lockwords</title>
+<style>
+  :root{--page:#f4eddc;--sheet:#fffdf7;--sunk:#ebe3d0;--line:#e2d9c4;--ink:#2a2a22;--ink2:#4e4c42;--ink3:#66625a;
+    --forest:#356d31;--deep:#24512a;--pale:#d7e8c4;--mint:#eaf2df;--terra:#c2532d;--terraDeep:#a8431f;--butter:#f6e3ad;--ochre:#e9b83a;
+    --shadow:0 1px 2px rgba(42,42,34,.07),0 6px 18px rgba(42,42,34,.07);--onGreen:#fffdf7}
+  html[data-theme="dark"]{--page:#1b1d17;--sheet:#25281f;--sunk:#15170f;--line:#383a2e;--ink:#f2ede0;--ink2:#cbc5b4;--ink3:#a39e8f;
+    --forest:#7dbb6f;--deep:#a9d69c;--pale:#2f4229;--mint:#232f1e;--terra:#e07a55;--terraDeep:#f09b79;--butter:#4a3d1c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);--onGreen:#13200f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font:16px/1.55 "Mona Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;padding:0 16px 80px}
+  main{max-width:1080px;margin:0 auto}
+  h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+  h2{font-size:24px;line-height:1.2;margin:64px 0 8px;letter-spacing:-.015em}
+  h2 .n{display:inline-block;min-width:26px;margin-right:10px;color:var(--terra);font-variant-numeric:tabular-nums}
+  h3{font-size:17px;margin:28px 0 6px}
+  p{margin:0 0 10px;max-width:720px} .sub,.muted{color:var(--ink3)}
+  a{color:var(--forest)}
+  code,.mono,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  code{background:var(--sunk);padding:1px 5px;border-radius:5px;white-space:nowrap}
+  code.wrap{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .lab{font:600 11.5px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .note{border:1px solid var(--line);border-left:4px solid var(--forest);background:var(--sheet);border-radius:10px;padding:12px 16px;margin:16px 0;max-width:760px}
+  .note.warn{border-left-color:var(--ochre)}
+
+  /* top */
+  header.top{padding:36px 0 8px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  header.top .who{max-width:640px}
+  .heroKai{width:190px;flex:0 0 auto;margin:-8px 8px -8px 0}
+  nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  nav.toc::-webkit-scrollbar{display:none}
+  nav.toc a{flex:0 0 auto;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink2);padding:7px 11px;border-radius:999px}
+  nav.toc a:hover{background:var(--sunk)}
+  nav.toc .gap{flex:1 0 8px}
+
+  button{font:600 13.5px/1 inherit;font-family:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);
+    border-radius:999px;padding:9px 14px;cursor:pointer;min-height:36px;transition:background .15s,border-color .15s,transform .08s}
+  button:hover{border-color:var(--ink3)} button:active{transform:scale(.97)}
+  button.active{background:var(--forest);border-color:var(--forest);color:var(--onGreen)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .row .lab{min-width:76px}
+
+  /* playground */
+  .play{display:grid;grid-template-columns:minmax(280px,440px) 1fr;overflow:hidden;margin-top:16px}
+  .stage{position:relative;background:var(--page);border-right:1px solid var(--line);padding:18px 14px 16px;text-align:center;overflow:hidden;min-height:420px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .stage .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:90px;pointer-events:none}
+  .stage .char{position:relative;width:100%;max-width:340px;cursor:pointer;touch-action:manipulation;transition:max-width .25s}
+  .stage .under{position:relative;margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .chip{display:inline-block;font:600 11.5px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;
+    border-radius:20px;padding:6px 12px;border:1px solid var(--line);color:var(--ink2);background:var(--sheet)}
+  .meter{height:6px;border-radius:3px;background:var(--sunk);width:200px;overflow:hidden} .meter i{display:block;height:100%;width:0;background:var(--forest)}
+  .ctrl{padding:16px 18px 18px;min-width:0}
+  .desc{grid-column:1/-1;font-size:14.5px;border-top:1px solid var(--line);padding:14px 18px 18px;min-height:150px}
+  .desc b.t{display:block;font-size:18px;margin-bottom:2px}
+  .desc dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px} .desc dt{padding-top:3px} .desc dd{margin:0}
+  .track{position:relative;height:34px;margin-top:12px;border-radius:8px;background:var(--sunk);overflow:hidden}
+  .track i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink3);opacity:.45}
+  .track b{position:absolute;top:0;bottom:0;width:2px;background:var(--terra);left:0}
+  .track span{position:absolute;left:8px;top:9px;font:600 11px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink3);letter-spacing:.04em}
+  @media (max-width:760px){.play{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--line);min-height:360px}.stage .char{max-width:280px}}
+
+  /* grids and cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:16px;margin-top:16px}
+  .card{overflow:hidden;display:flex;flex-direction:column}
+  .card .pic{background:var(--page);border-bottom:1px solid var(--line);padding:6px 10px 0;cursor:pointer}
+  .card .meta{padding:12px 14px 14px;font-size:13.5px}
+  .card .meta .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+  .card .meta b{font-size:16px}
+  .card dl{margin:6px 0 0} .card dt{margin-top:8px} .card dd{margin:2px 0 0}
+  .pair{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .pair .card .two{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--page);border-bottom:1px solid var(--line)}
+  .pair .card .two>div{padding:4px 4px 0;text-align:center} .pair .card .two>div+div{border-left:1px dashed var(--line)}
+  .pair .card .two .lab{display:block;padding:8px 0 0}
+
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink3);font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;border-top:0}
+  .tbl{overflow-x:auto;padding:4px 14px} .tbl table{min-width:520px}
+  .two>*,.three>*,.play>*,.parts>*,.garden>*,.dodont>*,.pair>*,.grid>*{min-width:0}
+  .sw{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:8px;border:1px solid rgba(128,128,128,.25)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px} @media (max-width:860px){.three{grid-template-columns:1fr}}
+  .three .sheet{padding:16px 18px} .three .sheet b{display:block;font-size:16px;margin-bottom:4px}
+  pre{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.5;max-height:520px;margin:10px 0}
+  details summary{cursor:pointer;font-weight:600;margin:12px 0}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .swatch{overflow:hidden} .swatch i{display:block;height:56px} .swatch div{padding:8px 10px 10px;font-size:13px} .swatch b{display:block}
+  .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:12px}
+  .shape{text-align:center;padding:6px 6px 10px;font-size:12.5px} .shape svg{width:100%;height:auto;display:block} .shape b{display:block;font-size:13.5px}
+  .parts{display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:0;overflow:hidden;margin-top:16px}
+  .parts .pic{background:var(--page);border-right:1px solid var(--line);padding:10px} .parts .side{padding:6px 4px;min-width:0}
+  @media (max-width:860px){.parts{grid-template-columns:1fr}.parts .pic{border-right:0;border-bottom:1px solid var(--line)}}
+  .pin{fill:var(--sheet);stroke:#c2532d;stroke-width:2.5} .pinl{font:600 8.5px "JetBrains Mono",ui-monospace,Menlo,monospace;fill:var(--ink);paint-order:stroke;stroke:var(--page);stroke-width:3px;stroke-linejoin:round}
+
+  .sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;padding:18px 20px 14px;margin-top:16px}
+  .sizes figure{margin:0;text-align:center} .sizes figcaption{margin-top:6px}
+  .garden{display:grid;grid-template-columns:minmax(240px,340px) 1fr;overflow:hidden;margin-top:16px}
+  .garden .stage{min-height:300px} .garden .char{max-width:230px;cursor:default}
+  .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px;text-align:center;font-size:12.5px}
+  .stages button{display:block;width:100%;border-radius:14px;padding:6px 2px 8px;min-height:0} .stages b{display:block;font-size:13px;margin-top:2px}
+  .stages button.active{background:var(--mint);color:var(--ink);border-color:var(--forest)}
+  @media (max-width:760px){.garden{grid-template-columns:1fr}.stages{grid-template-columns:repeat(3,1fr)}}
+  .dodont{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px} @media (max-width:760px){.dodont{grid-template-columns:1fr}}
+  .dodont .sheet{padding:14px 18px} .dodont ul{margin:8px 0 0;padding-left:18px} .dodont li{margin:6px 0}
+  .do b.t{color:var(--forest)} .dont b.t{color:var(--terra)}
+  .avatars{display:flex;gap:26px;align-items:center;flex-wrap:wrap;padding:18px 20px;margin-top:12px}
+  .avbtn{width:48px;height:48px;border-radius:50%;background:var(--sheet);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;padding:0;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .avbtn:active{transform:scale(.94);transition:transform .08s} .avbtn span{width:36px;height:36px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
+  .avbtn svg{width:30px;height:30px;display:block} .avwrap{position:relative} .avwrap .dot{position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--terra);border:2px solid var(--page);opacity:0;transition:opacity .2s}
+  .avwrap.on .dot{opacity:1}
+
+  .kai-svg,.plant-svg{display:block;width:100%;height:auto;overflow:visible}
+  .pshadow{filter:drop-shadow(0 1.2px 1px rgba(42,42,34,.2))}
+  footer{margin-top:64px;color:var(--ink3);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:560px){h1{font-size:28px}h2{font-size:21px;margin-top:52px}.heroKai{width:140px;margin:0 auto}.row .lab{min-width:100%}}
+  @media print{nav.toc{display:none}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div class="who">
+    <span class="lab">Lockwords · character spec · version 2.0 · 2026-12-09</span>
+    <h1>Kai v2: how he looks and how he moves</h1>
+    <p class="sub">Kai is a young plant in a small terracotta pot. This file is the full guide for animating him:
+      every part and pin, every state with its timing, the growth of the garden plants, the rules, and a working reference that plays all of it.</p>
+    <div class="row" id="themeRow"><span class="lab">Paper</span>
+      <button data-theme="light" class="active">Light</button><button data-theme="dark">Dark</button>
+      <button id="rmTop" aria-pressed="false">Reduce Motion: off</button></div>
+  </div>
+  <div class="heroKai" id="heroKai" title="Tap Kai"></div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#playground">Playground</a><a href="#changed">Did Kai change?</a><a href="#colors">Colors</a>
+  <a href="#parts">Parts and pins</a><a href="#moods">Moods</a><a href="#reactions">Reactions</a><a href="#garden">Garden</a>
+  <a href="#flow">State flow</a><a href="#rules">Motion rules</a><a href="#sizes">Sizes</a><a href="#dodont">Do and don't</a>
+  <a href="#build">Build</a><a href="#open">Open questions</a><a href="#spec">JSON</a>
+</nav>
+
+<div class="note"><b>For an AI agent or a developer:</b> read the JSON block <code>#kai-spec</code> first. It is the single source of truth:
+  parts, pins, colors, every state, every timeline and every rule. Then port the function <code>createKai()</code> from the script in this file.
+  This page is built from the same JSON, so the text and the demos cannot drift apart. Do not copy numbers from the prose.</div>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="overview"><span class="n">1</span>Overview</h2>
+<p><b>Who he is.</b> A young plant who grows when you learn. He is curious, kind and a little shy. He never judges a wrong answer; he just tries again with you.</p>
+<p><b>How he shows feelings.</b> His two top leaves work like ears: up when he is happy or surprised, down when he is sad or sleepy.
+  His two leaf arms wave, cheer, think and hold a word card. His eyes, brows and mouth are simple shapes that swap.</p>
+<div class="three">
+  <div class="sheet"><b>1. The pot is stiff, the head is soft.</b>The pot hops and tilts but never bends. The head breathes, stretches and squashes. That contrast is what makes him fun to watch.</div>
+  <div class="sheet"><b>2. Leaves arrive late.</b>When the body moves, the leaves follow a moment after and wobble. It costs almost nothing and makes him feel alive.</div>
+  <div class="sheet"><b>3. Faces swap behind a blink.</b>Eyes and mouths are shapes, not rubber. When the eye shape changes, he blinks, and the new face is there when the eyes open.</div>
+</div>
+<div class="tbl sheet" style="margin-top:16px"><table id="glanceTable"></table></div>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="playground"><span class="n">2</span>Playground</h2>
+<p class="sub">Every state and every change between states plays here. <b>Tap Kai</b> to poke him. Pick <b>Look at</b> and move your pointer over him.
+  Use <b>Slow</b> to study a move. <b>Reduce Motion</b> shows what a learner with that phone setting sees.</p>
+<div class="sheet play">
+  <div class="stage" id="playStage">
+    <svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C80 10 150 20 220 38C290 56 340 30 400 22V90H0Z" fill="var(--mint)"/><path d="M0 64C70 44 140 50 210 62C290 76 340 60 400 52V90H0Z" fill="var(--pale)"/></svg>
+    <div class="char" id="playChar"></div>
+    <div class="under"><span class="chip" id="playChip">idle</span><div class="meter" title="voice level"><i id="playMeter"></i></div></div>
+  </div>
+  <div class="ctrl">
+    <div id="playStates"></div>
+    <div class="row"><span class="lab">Flows</span><button data-flow="chat">A chat turn</button><button data-flow="review">A review round</button><button data-flow="day">Sleep and wake</button><button id="autoBtn">Auto demo</button></div>
+    <div class="row"><span class="lab">Options</span><button id="rmBtn" aria-pressed="false">Reduce Motion</button><button id="slowBtn" aria-pressed="false">Slow ×0.25</button><button id="micBtn">Use my microphone</button></div>
+    <div class="row" id="sizeRow"><span class="lab">Size</span><button data-size="340" class="active">Hero 220</button><button data-size="230">Medium 150</button><button data-size="130">Chat 84</button><button data-size="86">Coach 56</button></div>
+  </div>
+  <div class="desc" id="playDesc"></div>
+</div>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="changed"><span class="n">3</span>Did Kai change?</h2>
+<p><b>No. His look is the same.</b> I measured the ten Figma moods before deciding. In every mood the arms turn around the same two shoulder points,
+  the leaves turn where they meet the stem, and the head leans around one point at the rim. So the Figma drawings already behave like one puppet with pins.
+  Nothing had to be redrawn, and <b>the Figma file was not edited</b>.</p>
+<p>What this guide changes is only <b>how he is put together for animation</b>:</p>
+<div class="tbl sheet"><table>
+  <tr><th>Before (Figma, and the app today)</th><th>Now (this guide)</th><th>Why</th></tr>
+  <tr><td>Ten separate drawings, one per mood. The app swaps the whole drawing.</td><td>One set of parts. A mood is a short list of numbers (angles, a lean, a mouth name).</td><td>Kai can glide from any mood to any other. The arm really swings up; it does not jump.</td></tr>
+  <tr><td>The sprout is one piece (stem and two leaves).</td><td>Stem, left leaf and right leaf are three parts. Each leaf has its own pin.</td><td>Leaves can sway, perk up, droop and wobble after a hop.</td></tr>
+  <tr><td>The face is drawn fresh in each mood.</td><td>Cheeks, brows, eyes and mouth are four layers. 3 eye shapes, 2 brow shapes and 7 mouth shapes, all taken from the Figma moods.</td><td>Blinking, talking with the voice, and face changes that hide behind a blink.</td></tr>
+  <tr><td>Props (question mark, heart, z, stars…) are part of the picture.</td><td>Each prop is its own layer with its own small loop and a pop-in.</td><td>The heart can beat and the stars can twinkle without moving Kai.</td></tr>
+</table></div>
+<p class="sub">Proof: on the left the Figma drawing, on the right the same mood made only from the numbers in this file. They should look the same.</p>
+<div class="pair" id="compareGrid"></div>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="colors"><span class="n">4</span>Colors</h2>
+<p>Kai has his own fixed colors. In Figma they are plain values, not variables, so <b>Kai looks the same on light and on dark paper</b>.
+  Most of them are also in the Paper notebook palette. No gradients, no outlines.</p>
+<div class="swatches" id="kaiSwatches"></div>
+<h3>Which part uses which color</h3>
+<div class="tbl sheet"><table id="rolesTable"></table></div>
+<div class="two">
+  <div><h3>Paper notebook, light</h3><div class="tbl sheet"><table id="paperLight"></table></div></div>
+  <div><h3>Paper notebook, dark</h3><div class="tbl sheet"><table id="paperDark"></table></div></div>
+</div>
+<p class="sub">The paper colors are for what is around Kai (the page, cards, text). They come from <code>apps/mobile/src/theme/theme.ts</code>. Note: Kai's own dark green is <code>#3F7D3A</code>; the app's button green is a bit darker (<code>#356D31</code>) so text on it is easy to read. Do not swap them.</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="parts"><span class="n">5</span>Shape, parts and pins</h2>
+<p>Kai is drawn in a box of <b>240 by 260 units</b>. He is built from a circle and a pot: the head is about twice as tall as the pot, and the eyes sit on the lower third of the head.
+  A <b>pin</b> is the point a part turns or scales around. The orange dots are the pins.</p>
+<div class="sheet parts">
+  <div class="pic"><div id="partsPic"></div><div class="row" style="justify-content:center;margin:4px 0 8px"><button id="partsTogether" class="active">Put together</button><button id="partsApart">Pulled apart</button></div></div>
+  <div class="side"><div class="tbl"><table id="pinsTable"></table></div></div>
+</div>
+<h3>Layer order, from back to front</h3>
+<p class="sub">A part inside another part moves with it. The rim is drawn over the bottom of the head and the arms, so the head can stretch and lean and the join never shows.</p>
+<div class="tbl sheet"><table id="layersTable"></table></div>
+<h3>How the numbers become movement</h3>
+<div class="tbl sheet"><table id="transformTable"></table></div>
+<h3>Pose numbers</h3>
+<p class="sub">A pose is this list. A state only writes the numbers that differ from the default.</p>
+<div class="tbl sheet"><table id="poseTable"></table></div>
+<h3>Eyes</h3><div class="shapes" id="eyeShapes"></div>
+<h3>Brows</h3><div class="shapes" id="browShapes"></div>
+<h3>Mouths</h3><div class="shapes" id="mouthShapes"></div>
+<h3>Props</h3>
+<p class="sub" id="propNote"></p>
+<div class="grid" id="propGrid"></div>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="moods"><span class="n">6</span>The ten moods</h2>
+<p class="sub">These are the ten Figma components. Each card is live. A one-shot plays again after a short rest. Tap a card to open it in the playground.</p>
+<div class="grid" id="moodGrid"></div>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="reactions"><span class="n">7</span>Reactions and moments</h2>
+<p class="sub">Small moves the screens need. They are made from the same parts; nothing new was drawn. A <b>reaction</b> plays over the mood Kai is in and then goes back to it.</p>
+<div class="grid" id="reactGrid"></div>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="garden"><span class="n">8</span>Garden: how a word grows</h2>
+<p id="gardenText"></p>
+<div class="sheet garden">
+  <div class="stage"><div class="char" id="plantChar"></div><div class="under"><span class="chip" id="plantChip">seed</span></div></div>
+  <div class="ctrl">
+    <div class="row" style="margin-top:0"><span class="lab">Play</span><button id="growBtn">Grow one step</button><button id="growAll">Seed to full bloom</button></div>
+    <div class="stages" id="stageRow"></div>
+    <div class="tbl" style="padding:8px 0 0"><table id="beatTable"></table></div>
+  </div>
+</div>
+<h3>The six stages as numbers</h3>
+<div class="tbl sheet"><table id="stageTable"></table></div>
+<p class="sub" id="gardenIdle"></p>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="flow"><span class="n">9</span>State flow</h2>
+<p class="sub">What happens in the app, and which state Kai goes to. An arrow means "then".</p>
+<div id="flowTables"></div>
+<h3>The state names the app already uses</h3>
+<p class="sub" id="appMapText"></p>
+<div class="tbl sheet"><table id="appMapTable"></table></div>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="rules"><span class="n">10</span>Motion rules</h2>
+<div class="tbl sheet"><table id="rulesTable"></table></div>
+<h3>Always-on small moves</h3>
+<div class="tbl sheet"><table id="ambientTable"></table></div>
+<h3>Parts driven by a live value</h3>
+<div class="tbl sheet"><table id="bindTable"></table></div>
+<h3>Easing</h3>
+<div class="tbl sheet"><table id="easeTable"></table></div>
+<h3>Haptics and sounds</h3>
+<p class="sub" id="hookText"></p>
+<div class="tbl sheet"><table id="hookTable"></table></div>
+<h3>Speed and battery</h3>
+<div class="tbl sheet"><table>
+  <tr><th>Rule</th><th>Why</th></tr>
+  <tr><td>Move and fade only. Animate position, rotation, scale and opacity of whole layers.</td><td>These run on the phone's graphics chip. Changing a shape's outline every frame does not.</td></tr>
+  <tr><td>Never bend a path. Mouths, eyes and brows swap.</td><td>Bending shapes is slow and the two tools we may use later (Rive, Lottie) do it in different ways.</td></tr>
+  <tr><td>Draw each part once. Kai is about 20 layers.</td><td>No layer is rebuilt while he moves.</td></tr>
+  <tr><td>No blur, no moving shadow. The one shadow under him only gets smaller.</td><td>Blur is the most costly effect on a phone.</td></tr>
+  <tr><td>Stop when nobody sees him: the screen is not in front, or Kai is scrolled away.</td><td>Battery. This page does the same for the cards you cannot see.</td></tr>
+  <tr><td>Rest rule (already in the app): in idle and sleepy, 3 breaths, then still; again after 20 s or when something happens.</td><td>Battery, and the test tools need a screen that rests.</td></tr>
+  <tr><td>Use time, not frames. Every number in this file is in ms.</td><td>Phones run at 60 or 120 pictures a second. Kai must look the same on both.</td></tr>
+</table></div>
+
+<!-- ============================== 11 ============================== -->
+<h2 id="sizes"><span class="n">11</span>Sizes</h2>
+<p class="sub" id="sizeText"></p>
+<div class="sheet sizes" id="sizeRowPics"></div>
+<div class="tbl sheet" style="margin-top:16px"><table id="sizeTable"></table></div>
+<ul id="sizeRules"></ul>
+<h3>The small head (avatar)</h3>
+<p class="sub" id="avatarText"></p>
+<div class="sheet avatars">
+  <div class="avwrap" id="avWrap"><button class="avbtn" id="avBtn" aria-label="Kai button"><span id="avHost"></span></button><i class="dot"></i></div>
+  <button id="avNotice">Kai has something to say</button>
+  <span class="muted" style="font-size:13.5px">Press the round button to feel the press. It blinks by itself.</span>
+</div>
+<div class="tbl sheet" style="margin-top:12px"><table id="avatarTable"></table></div>
+
+<!-- ============================== 12 ============================== -->
+<h2 id="dodont"><span class="n">12</span>Do and don't</h2>
+<div class="dodont">
+  <div class="sheet do"><b class="t">Do</b><ul>
+    <li>Start every big move with a small move the other way (a dip before a jump, a dip before the wave). 100 to 150 ms is enough.</li>
+    <li>Let the leaves and arms arrive after the body, and let them wobble once.</li>
+    <li>End every one-shot in the pose of the state it returns to. No pop at the end.</li>
+    <li>Keep him calm most of the time. Idle is slow. A celebration is rare, so it feels special.</li>
+    <li>Keep his feelings kind. Hard word is worried <i>with</i> the learner, never <i>at</i> the learner.</li>
+    <li>Give him room: 44 units above the box for hops and leaves.</li>
+    <li>Use the head-only drawing under 48 pt.</li>
+  </ul></div>
+  <div class="sheet dont"><b class="t">Don't</b><ul>
+    <li>Don't bend or stretch the pot. Only the head is soft.</li>
+    <li>Don't bend a mouth or an eye into another shape. Swap it.</li>
+    <li>Don't add outlines, gradients, glow or blur. He is flat cut paper.</li>
+    <li>Don't recolor him, flip him, or show two props at once.</li>
+    <li>Don't loop a one-shot. Three hops, then rest.</li>
+    <li>Don't move him while the learner reads or answers a card. He reacts after, not during.</li>
+    <li>Don't play a warning buzz or a sad sound from Kai.</li>
+    <li>Don't use Anthropic's "Clawd". Kai is our own character.</li>
+  </ul></div>
+</div>
+
+<!-- ============================== 13 ============================== -->
+<h2 id="build"><span class="n">13</span>How to build it</h2>
+<p>Lockwords is <b>one Expo app</b> (SDK 58, React Native) for iPhone, Android and the web. Kai is already in it:
+  drawn with <code>react-native-svg</code> and moved with <code>react-native-reanimated</code>. So the first choice is to keep these two. They are installed, they work on all three platforms, and no new native package means no new dev build.</p>
+
+<h3>13.1 Where Kai lives in the app today</h3>
+<div class="tbl sheet"><table>
+  <tr><th>File</th><th>What it does</th></tr>
+  <tr><td><code>apps/mobile/src/kai/kai.tsx</code></td><td>The <code>&lt;Kai&gt;</code> component every screen uses. Props: <code>state</code>, <code>talking</code>, <code>listening</code>, <code>playKey</code>, <code>size</code>, <code>onPress</code>. Reads Reduce Motion. <b>Keep this API.</b></td></tr>
+  <tr><td><code>apps/mobile/src/kai/v3/parts.ts</code></td><td>Ten sets of SVG parts, one per mood, exported from Figma.</td></tr>
+  <tr><td><code>apps/mobile/src/kai/v3/moods.ts</code></td><td>Maps the app's state names to a mood and one of five motions; lists the one-shots.</td></tr>
+  <tr><td><code>apps/mobile/src/kai/v3/kai-figure.tsx</code></td><td>Stacks the parts as layers and moves them with Reanimated: breathe, blink, sway, wave, hop, think, sleep.</td></tr>
+  <tr><td><code>apps/mobile/src/kai/still-for-tests.ts</code></td><td><code>EXPO_PUBLIC_KAI_STILL=1</code> holds Kai still in dev builds, so Maestro sees a resting screen. Keep it.</td></tr>
+  <tr><td><code>apps/mobile/src/feel/</code></td><td>The five haptic taps and the four sounds. Kai's hooks use only these.</td></tr>
+</table></div>
+
+<h3>13.2 What to change, in small steps</h3>
+<div class="tbl sheet"><table>
+  <tr><th>Step</th><th>What</th><th>Done when</th></tr>
+  <tr><td>1. Ship the spec</td><td>Copy the JSON from <code>#kai-spec</code> into the app as <code>apps/mobile/src/kai/v3/kai-spec.json</code>. Load it once. Never type its numbers into code.</td><td>A test reads the file and finds the 19 states.</td></tr>
+  <tr><td>2. One rig</td><td>Replace the ten part sets with the one set in <code>parts</code>, plus the shapes in <code>eyes</code>, <code>brows</code>, <code>mouths</code> and <code>props</code>. A mood becomes a pose. Wrap each part in an <code>Animated.View</code>, as today.</td><td>Each of the ten still poses looks like its Figma mood (compare with section 3 of this page).</td></tr>
+  <tr><td>3. Pose and timeline player</td><td>Port steps 1 to 6 of <code>step()</code>: target pose, timeline, glide, face swap, blink, ambient moves. Keep all numbers in shared values; nothing rebuilds the screen.</td><td>Hello, celebrate and tap look like the playground, at normal speed and in slow motion.</td></tr>
+  <tr><td>4. Leaves, props, live values</td><td>Port steps 7 and 8 (leaf spring, props) and the bindings: voice level for speaking and listening, the pointer for look at.</td><td>Speaking moves the mouth with the fake voice; the heart beats; the leaves wobble after a hop.</td></tr>
+  <tr><td>5. Garden growth</td><td>One step of section 8 when a word moves up, in place of the still picture swap.</td><td>Seed to full bloom plays on a test page.</td></tr>
+</table></div>
+<p class="sub">Each step is its own small change. Steps 2 to 5 change what the learner sees, so each follows "How every change goes" in <code>AGENTS.md</code>.</p>
+
+<h3>13.3 The app way: Reanimated and react-native-svg (iPhone, Android, web)</h3>
+<div class="tbl sheet"><table>
+  <tr><th>Topic</th><th>Use</th></tr>
+  <tr><td>Layers</td><td>One <code>Animated.View</code> per part with an <code>SvgXml</code> inside, all the size of the box, stacked. This is what <code>kai-figure.tsx</code> does now. A part inside another part is a view inside that view.</td></tr>
+  <tr><td>Pins</td><td><code>transformOrigin</code> in the animated style, in points: pin × (drawn height / 260). Already used for the rim, the stem and the shoulder.</td></tr>
+  <tr><td>The frame loop</td><td><code>useFrameCallback</code>. It runs on the UI thread and gives the time since the last frame. Call the ported <code>step()</code> there as a worklet and write the results into shared values.</td></tr>
+  <tr><td>Simple moves</td><td>A move with fixed times (the wave, the hop) can also be written with <code>withSequence</code>, <code>withTiming</code> and <code>withRepeat</code>, as today. Take the times from the state's <code>keys</code>.</td></tr>
+  <tr><td>Face swap</td><td>Keep all shapes of a part mounted and set <code>opacity</code> 1 or 0. Do not mount and unmount while he moves.</td></tr>
+  <tr><td>Reduce Motion</td><td><code>AccessibilityInfo.isReduceMotionEnabled()</code> and the <code>reduceMotionChanged</code> event (already in <code>kai.tsx</code>). On Android this is the "Remove animations" setting.</td></tr>
+  <tr><td>Haptics and sound</td><td><code>tap(kind)</code> and <code>play(name)</code> from <code>@/feel</code>. A browser has no taps.</td></tr>
+  <tr><td>Voice level</td><td>Text reply: the fake voice. Audio: metering from <code>expo-audio</code> gives decibels; turn them into a level with the formula in section 10.</td></tr>
+  <tr><td>Android</td><td>About 20 moving views. If a slow phone drops frames, set <code>renderToHardwareTextureAndroid</code> on the body view while a hop plays. Test on a low-end phone first.</td></tr>
+  <tr><td>Web</td><td>The same code runs through react-native-web. Check once in Safari: it is the slowest with many SVG layers.</td></tr>
+  <tr><td>Tests</td><td>Maestro and Jest use the still Kai. Add a Jest test per state: the still pose equals the state's <code>pose</code>.</td></tr>
+</table></div>
+<pre>// Sketch only. The real step() is in this file's script: port it line by line.
+import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import spec from './kai-spec.json';
+
+export function KaiFigure({ state, still, width }: Props) {
+  const k = (width * (20 / 28)) / 260;                  // points per unit (the app's Kai box is 28 by 20)
+  const pose = useSharedValue(restPose(spec));          // every number of poseDefaults
+  const memory = useSharedValue(newMemory(spec));       // state, start time, blink timers, leaf springs
+  const input = useSharedValue({ state, level: 0, lookX: 0, lookY: 0 });
+  useEffect(() =&gt; { input.set({ ...input.get(), state }); }, [state]);
+
+  useFrameCallback((frame) =&gt; {
+    'worklet';
+    if (still) return;                                  // Reduce Motion, or a screen that is not in front
+    pose.set(stepKai(spec, memory, input.get(), frame.timeSincePreviousFrame ?? 16));   // the port of step()
+  });
+
+  const upper = useAnimatedStyle(() =&gt; {
+    const p = pose.get();
+    return {
+      transformOrigin: [120 * k, 184 * k, 0],           // the lean pin
+      transform: [{ rotate: `${p.lean}deg` }],          // the stretch goes on a child view pinned at [120, 192]
+    };
+  });
+  const armR = useAnimatedStyle(() =&gt; ({
+    transformOrigin: [190 * k, 150 * k, 0],             // the right shoulder
+    transform: [{ rotate: `${-pose.get().armR}deg` }],
+  }));
+  // ...one style per part, in the order of the "transforms" table (section 5)
+}</pre>
+
+<h3>13.4 Other tools, if we ever want them</h3>
+<div class="tbl sheet"><table>
+  <tr><th>Tool</th><th>Good for</th><th>Cost</th><th>Advice</th></tr>
+  <tr><td><b>Rive</b></td><td>A designer builds and tunes Kai's moves in an editor. One file for iPhone, Android and web. It has a state machine with live inputs.</td><td>A new native package: say why, and make a new dev build. The file must be rebuilt in the Rive editor.</td><td>The best next step if Kai gets many more moves. Build one artboard of 240 by 260 with the parts and pins of this file, and a state machine with these inputs: <code>state</code> (number), <code>level</code>, <code>lookX</code>, <code>lookY</code> (numbers), <code>tap</code> (trigger), <code>reduceMotion</code> (yes or no).</td></tr>
+  <tr><td><b>Lottie</b></td><td>A fixed clip that just plays: the garden growth step, a one-time intro.</td><td>A new native package and a new dev build. It cannot react to a live value (voice, finger).</td><td>Fine for the growth clips. The Figma note plans <code>plant-growth.json</code>, 128 by 128, 60 fps, stage k at frame k × 60. Not for the live Kai.</td></tr>
+  <tr><td><b>SwiftUI / Jetpack Compose</b></td><td>A screen written fully in native code.</td><td>Two ports, and the app has no such screen.</td><td>Not needed. If one day a native screen shows Kai: draw the parts as paths in a <code>Canvas</code>, run the same <code>step()</code> once per frame (<code>TimelineView(.animation)</code> on iOS, <code>withFrameNanos</code> on Android), read the same JSON.</td></tr>
+  <tr><td><b>Widgets</b> (lock screen, home screen)</td><td>They show a still picture only.</td><td>None.</td><td>Use a still PNG of the pose. Lock screen: the one-colour Kai. No animation is possible there.</td></tr>
+  <tr><td><b>Plain web page</b></td><td>A landing page or an email picture.</td><td>None.</td><td>Copy the script of this file. It is plain JavaScript and SVG with no library.</td></tr>
+</table></div>
+<p class="sub">Library names and props were checked against the code in this repo on 2026-12-09 (Reanimated 4.7, react-native-svg 15, Expo SDK 58). Check the Expo SDK 58 docs before you use a new one.</p>
+
+<h3>13.5 Check your build against this page</h3>
+<div class="tbl sheet"><table>
+  <tr><th>Check</th><th>How</th></tr>
+  <tr><td>Still poses</td><td>Turn on Reduce Motion here and in the app. Put both in the same state. They must look the same.</td></tr>
+  <tr><td>Timing</td><td>Record the app at 60 fps. Count frames for hello (120 frames) and one hop (48 frames).</td></tr>
+  <tr><td>Slow motion</td><td>Use "Slow ×0.25" here next to a slow-motion recording of the phone. Look for jumps at the start and end of a move.</td></tr>
+  <tr><td>120 Hz</td><td>On an iPhone Pro the moves must take the same time as on a 60 Hz phone.</td></tr>
+  <tr><td>Small sizes</td><td>At 56 pt no prop shows. Under 48 pt the head-only drawing shows.</td></tr>
+</table></div>
+
+<!-- ============================== 14 ============================== -->
+<h2 id="open"><span class="n">14</span>Open questions for Hamid</h2>
+<div class="note warn">
+  <p><b>1. Dark paper.</b> Kai keeps his colors on dark paper (as in Figma's dark frames). His shadow is ink at 14%, so on dark paper it almost disappears. Should the shadow turn black there? (open)</p>
+  <p><b>2. Hard swipe in Review.</b> Should the Kai button on the card react when a word is swiped Hard or Got it (a tiny leaf wiggle)? Today it does not move. (open)</p>
+  <p><b>3. Voice calls.</b> The old Kai turned into sound bars for a voice call. Speak comes after v1, and Figma V3 has no call screen yet. This guide gives the new Kai speaking and listening with a live voice level, which is enough for a call. A special call look is not decided. (open)</p>
+  <p style="margin:0"><b>4. Twelve faces.</b> Figma also shows twelve faces (wink, in love, focused…). Only the faces used by the ten moods are in this guide. Add more when a screen needs one.</p>
+</div>
+
+<!-- ============================== 15 ============================== -->
+<h2 id="spec"><span class="n">15</span>Machine-readable spec</h2>
+<p class="sub">Everything on this page comes from this JSON. Copy it into the app as <code>kai-spec.json</code>.</p>
+<div class="row" style="margin-top:0"><button id="copySpec">Copy the JSON</button><span class="muted" id="specSize"></span></div>
+<details><summary>Show the JSON</summary><pre id="specDump"></pre></details>
+
+<footer>Kai v2 character spec. Source drawings: Figma "Lockwords — V3", page "Kai · character". The old pixel Kai is in <code>docs/design/CHARACTER.html</code>; it is no longer in the app.</footer>
+</main>
+
+<script type="application/json" id="kai-spec">
+{
+ "name": "Kai v2",
+ "version": "2.0",
+ "date": "2026-12-09",
+ "source": "Figma r8NCAP58oDg6gIE0vaaFjl (Lockwords V3), page 'Kai · character' 4040:162. Moods 4033:206 to 4033:242. Garden stages 4035:353 to 4035:390 and 6058:1876.",
+ "units": "Kai is drawn in a box of 240 by 260 units. x goes right, y goes down. Angles in degrees. Time in ms. level = voice volume from 0 to 1.",
+ "box": [240, 260],
+ "viewBox": [-24, -44, 288, 312],
+ "viewBoxNote": "The box plus free space: 44 units above (a hop, raised leaves), 24 at each side (arms, props), 8 below. Never clip Kai to the 240 by 260 box.",
+ "groups": {
+  "Moods": "The ten moods drawn in Figma. Every screen uses these.",
+  "Reactions": "Short answers to something the learner did. They play over the mood Kai is in.",
+  "Moments": "Kai arrives, leaves, wakes up or falls asleep."
+ },
+ "palette": {
+  "kai": {
+   "leaf": "#7BB661",
+   "leafShade": "#6AA955",
+   "leafLight": "#93C97A",
+   "forest": "#3F7D3A",
+   "deepGreen": "#24512A",
+   "paleLeaf": "#D7E8C4",
+   "terracotta": "#C2532D",
+   "potLight": "#D66B42",
+   "potShade": "#A8431F",
+   "potMark": "#E08A63",
+   "ink": "#2A2A22",
+   "white": "#FFFFFF",
+   "cheek": "#E8977A",
+   "ochre": "#E9B83A",
+   "drop": "#9CC8DC",
+   "sheet": "#FFFDF7",
+   "cardLine": "#C9C2AE"
+  },
+  "garden": {
+   "soil": "#D9C6A0",
+   "seed": "#A7774A",
+   "seedLight": "#C99B6B",
+   "stem": "#3F7D3A",
+   "leafDark": "#3F7D3A",
+   "leafLight": "#7BB661",
+   "bud": "#C2532D",
+   "petal": "#E9B83A",
+   "sideFlowerA": "#E68C73",
+   "sideFlowerB": "#F5D16B"
+  },
+  "paper": {
+   "light": {
+    "page": "#f4eddc",
+    "sheet": "#fffdf7",
+    "sunk": "#ebe3d0",
+    "line": "#e2d9c4",
+    "ink": "#2a2a22",
+    "ink2": "#4e4c42",
+    "ink3": "#66625a",
+    "forest": "#356d31",
+    "deep": "#24512a",
+    "pale": "#d7e8c4",
+    "mint": "#eaf2df",
+    "terracotta": "#c2532d",
+    "terraDeep": "#a8431f",
+    "butter": "#f6e3ad",
+    "ochre": "#e9b83a"
+   },
+   "dark": {
+    "page": "#1b1d17",
+    "sheet": "#25281f",
+    "sunk": "#15170f",
+    "line": "#383a2e",
+    "ink": "#f2ede0",
+    "ink2": "#cbc5b4",
+    "ink3": "#a39e8f",
+    "forest": "#7dbb6f",
+    "deep": "#a9d69c",
+    "pale": "#2f4229",
+    "mint": "#232f1e",
+    "terracotta": "#e07a55",
+    "terraDeep": "#f09b79",
+    "butter": "#4a3d1c",
+    "ochre": "#e9b83a"
+   }
+  }
+ },
+ "paletteRoles": {
+  "leaf": ["Head (main color)", "Small z, middle bubble dot, word-card dot"],
+  "leafShade": ["Head shade (right side)", "Right top leaf", "Vein of the dark leaves and the arms"],
+  "leafLight": ["Head light (top left shine)"],
+  "forest": ["Stem, left top leaf, both arms", "Big z, first bubble dot"],
+  "deepGreen": ["Feet"],
+  "paleLeaf": ["Vein of the right top leaf", "Picture area on the word card"],
+  "terracotta": ["Pot", "Dark side of the rim", "Heart, two small sparkles"],
+  "potLight": ["Rim", "Tongue in the big mouth"],
+  "potShade": ["Pot shade (right side) and the band under the rim (55%)"],
+  "potMark": ["The small sprout mark on the pot"],
+  "ink": ["Eyes, brows, mouth", "Shadow (14%)", "Word line on the card"],
+  "white": ["Two shine dots in each eye (the small one at 75%)"],
+  "cheek": ["Cheeks"],
+  "ochre": ["Question mark, sound waves, four sparkles, last bubble dot"],
+  "drop": ["Sweat drop"],
+  "sheet": ["Speech bubble, word card"],
+  "cardLine": ["Gray line on the word card"]
+ },
+ "pivots": {
+  "ground": [120, 250],
+  "shadow": [120, 248],
+  "lean": [120, 184],
+  "stretch": [120, 192],
+  "stemBase": [120, 68],
+  "leaves": [121.5, 31.5],
+  "shoulderL": [50, 150],
+  "shoulderR": [190, 150],
+  "eyeL": [93, 138],
+  "eyeR": [147, 138],
+  "mouth": [120, 153]
+ },
+ "pivotNotes": {
+  "ground": "The whole body hops, squashes and tilts from here. It is the middle of the feet.",
+  "lean": "The head and everything on it leans from here. It is hidden behind the rim.",
+  "stretch": "The head gets taller or shorter from its own bottom edge, also hidden behind the rim.",
+  "stemBase": "The sprout bends from the top of the head.",
+  "leaves": "Each top leaf turns where it meets the stem.",
+  "shoulderL": "The left arm turns here.",
+  "shoulderR": "The right arm turns here.",
+  "eyeL": "The eye squashes around its own middle (blink).",
+  "eyeR": "Same for the right eye.",
+  "mouth": "Mouth shapes sit on this point and scale from it."
+ },
+ "parts": [
+  {
+   "id": "shadow",
+   "parent": "kai",
+   "pivot": "shadow",
+   "moves": "Gets smaller and lighter while Kai is in the air.",
+   "svg": "<ellipse cx='120' cy='248' rx='62' ry='6.5' fill='#2A2A22' opacity='.14'/>"
+  },
+  {"id": "body", "parent": "kai", "pivot": "ground", "group": true, "moves": "lift, tilt, sx, sy. The stiff part: it hops and tilts but never bends."},
+  {
+   "id": "feet",
+   "parent": "body",
+   "moves": "Follow the pot.",
+   "svg": "<ellipse cx='98' cy='244' rx='14' ry='6.5' fill='#24512A'/><ellipse cx='142' cy='244' rx='14' ry='6.5' fill='#24512A'/>"
+  },
+  {
+   "id": "pot",
+   "parent": "body",
+   "moves": "Never changes shape.",
+   "svg": "<g transform='translate(66 188)'><path d='M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z' fill='#C2532D'/><path d='M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z' fill='#A8431F'/><path opacity='.55' d='M0 0H108L106.4 8H1.6L0 0Z' fill='#A8431F'/><path d='M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z' fill='#E08A63'/><path d='M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z' fill='#E08A63'/><path d='M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z' fill='#E08A63'/></g>"
+  },
+  {
+   "id": "upper",
+   "parent": "body",
+   "pivot": "lean",
+   "pivot2": "stretch",
+   "group": true,
+   "moves": "lean (turns at the lean pin), stretch (scales at the stretch pin). The soft part."
+  },
+  {"id": "sprout", "parent": "upper", "pivot": "stemBase", "group": true, "moves": "stem (bends), sways."},
+  {
+   "id": "stem",
+   "parent": "sprout",
+   "svg": "<path transform='translate(62 6.6)' d='M54.6 61.3C52.6 47.3 54.6 36.3 57.6 24.3L62.6 25.3C59.8 36.3 58.8 47.3 60.8 61.3H54.6Z' fill='#3F7D3A'/>"
+  },
+  {
+   "id": "leafL",
+   "parent": "sprout",
+   "pivot": "leaves",
+   "moves": "leafL. Up when happy, down when sad or sleepy. Follows the body a moment late.",
+   "svg": "<g transform='translate(62 6.6)'><path d='M59 25.3C44 5.3 18 1.3 0 11.3C12 31.3 40 37.3 59 25.3Z' fill='#3F7D3A'/><path d='M53 23.3C38 16.3 24 13.3 11 13.3' stroke-width='2' stroke-linecap='round' stroke='#6AA955' fill='none'/></g>"
+  },
+  {
+   "id": "leafR",
+   "parent": "sprout",
+   "pivot": "leaves",
+   "moves": "leafR. Same as the left leaf.",
+   "svg": "<g transform='translate(62 6.6)'><path d='M60 24.3C72 1.3 100 -4.6 118 3.3C110 24.3 84 33.3 60 24.3Z' fill='#6AA955'/><path d='M66 21.3C79 12.3 92 7.3 106 5.3' stroke-width='2' stroke-linecap='round' stroke='#D7E8C4' fill='none'/></g>"
+  },
+  {
+   "id": "head",
+   "parent": "upper",
+   "moves": "Only through 'upper': it leans and stretches.",
+   "svg": "<g transform='translate(46 62)'><path d='M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z' fill='#7BB661'/><path d='M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z' fill='#6AA955'/><path d='M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z' fill='#93C97A'/></g>"
+  },
+  {"id": "face", "parent": "upper", "group": true, "moves": "faceDx, faceDy. The whole face slides a little when Kai looks somewhere."},
+  {
+   "id": "cheeks",
+   "parent": "face",
+   "moves": "cheek (how visible).",
+   "svg": "<ellipse cx='72' cy='156' rx='10' ry='6' fill='#E8977A'/><ellipse cx='168' cy='156' rx='10' ry='6' fill='#E8977A'/>"
+  },
+  {"id": "brows", "parent": "face", "shapes": "brows", "moves": "One of the brow shapes, or none."},
+  {"id": "eyeL", "parent": "face", "pivot": "eyeL", "shapes": "eyes", "moves": "eyes (shape), eyeS, eyeDx, eyeDy, blink."},
+  {"id": "eyeR", "parent": "face", "pivot": "eyeR", "shapes": "eyes", "moves": "Same as the left eye."},
+  {"id": "mouth", "parent": "face", "pivot": "mouth", "shapes": "mouths", "moves": "mouth (shape). While speaking its height follows the voice."},
+  {
+   "id": "armL",
+   "parent": "upper",
+   "pivot": "shoulderL",
+   "moves": "armL. Turns at the shoulder.",
+   "svg": "<g transform='translate(23.7 140.6)'><path d='M27 2.4C12.8 2.9 0.2 17.7 0.2 36.8C12.9 41.1 26.9 31.5 32.6 16L27 2.4Z' fill='#3F7D3A'/><path d='M24.3 9.1C15.5 16.3 9.7 23.7 5.7 32.3' stroke-width='2' stroke-linecap='round' stroke='#6AA955' fill='none'/></g>"
+  },
+  {
+   "id": "armR",
+   "parent": "upper",
+   "pivot": "shoulderR",
+   "moves": "armR. Turns at the shoulder.",
+   "svg": "<g transform='translate(182.3 140.6)'><path d='M6.9 2.4C21 2.9 33.7 17.7 33.7 36.8C21 41.1 7 31.5 1.3 16L6.9 2.4Z' fill='#3F7D3A'/><path d='M9.6 9.1C18.4 16.3 24.2 23.7 28.2 32.3' stroke-width='2' stroke-linecap='round' stroke='#6AA955' fill='none'/></g>"
+  },
+  {
+   "id": "rim",
+   "parent": "body",
+   "moves": "Follows the pot. Drawn over the bottom of the head and the arms.",
+   "svg": "<g transform='translate(56 172)'><path d='M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z' fill='#D66B42'/><path d='M94 0H118C120.6 0 123.1 1 125 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125 17C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z' fill='#C2532D'/></g>"
+  },
+  {"id": "props", "parent": "kai", "group": true, "moves": "One prop at a time: sparkles, question, waves, bubble, card, drop, heart or zz."}
+ ],
+ "eyes": {
+  "note": "Drawn around the eye pin (0, 0). The same shape is used for both eyes.",
+  "open": {
+   "text": "The round eye with two shine dots. Blinks.",
+   "svg": "<ellipse rx='8.5' ry='11' fill='#2A2A22'/><circle cx='3.2' cy='-4.4' r='3.1' fill='#fff'/><circle cx='-3.1' cy='4.6' r='1.4' fill='#fff' opacity='.75'/>"
+  },
+  "happy": {
+   "text": "An arch. Kai smiles with his eyes.",
+   "svg": "<path d='M-8 3C-2.7 -5 2.7 -5 8 3' stroke='#2A2A22' stroke-width='3.4' stroke-linecap='round' fill='none'/>"
+  },
+  "closed": {
+   "text": "A soft curve down. Asleep.",
+   "svg": "<path d='M-8 -1.4C-2.7 4.7 2.7 4.7 8 -1.4' stroke='#2A2A22' stroke-width='3.3' stroke-linecap='round' fill='none'/>"
+  }
+ },
+ "brows": {
+  "note": "Drawn in box units. 'none' shows no brows.",
+  "none": {"text": "No brows. The default.", "svg": ""},
+  "think": {
+   "text": "The right brow sits higher than the left.",
+   "svg": "<path d='M84.9 121C89.5 117.6 94.5 117.3 99.8 120' stroke='#2A2A22' stroke-width='3' stroke-linecap='round' fill='none'/><path d='M139.8 115.9C144.5 112 149.4 111.3 154.8 114' stroke='#2A2A22' stroke-width='3' stroke-linecap='round' fill='none'/>"
+  },
+  "worry": {
+   "text": "Both brows go up in the middle.",
+   "svg": "<path d='M84 122L99 117' stroke='#2A2A22' stroke-width='3' stroke-linecap='round'/><path d='M156 122L141 117' stroke='#2A2A22' stroke-width='3' stroke-linecap='round'/>"
+  }
+ },
+ "mouths": {
+  "note": "Drawn around the mouth pin (0, 0). Swap the shape, never bend one into another.",
+  "smile": {
+   "text": "Small smile. The default.",
+   "svg": "<path d='M-8 0C-2.7 6 2.7 6 8 0' stroke='#2A2A22' stroke-width='3.4' stroke-linecap='round' fill='none'/>"
+  },
+  "grin": {
+   "text": "Wide smile. Proud.",
+   "svg": "<path d='M-12 -1C-4 7.6 4 7.6 12 -1' stroke='#2A2A22' stroke-width='3.4' stroke-linecap='round' fill='none'/>"
+  },
+  "open": {"text": "Open mouth. Talking and hello.", "svg": "<path d='M-8 -1C-2.7 0.3 2.6 0.3 8 -1C6.6 7 4 11 0 11C-4 11 -6.7 7 -8 -1Z' fill='#2A2A22'/>"},
+  "big": {
+   "text": "Big open mouth with the tongue. Laughing, yawning.",
+   "svg": "<path d='M-11.7 -3.4C-4 -1.3 3.8 -1.3 11.6 -3.4C10.3 9.1 6.4 15.3 -0.1 15.3C-6.6 15.3 -10.4 9.1 -11.7 -3.4Z' fill='#2A2A22'/><path d='M-6.4 10.1C-2.2 6.6 2 6.6 6.2 10.1C2 13.9 -2.2 13.9 -6.4 10.1Z' fill='#D66B42'/>"
+  },
+  "flat": {"text": "A short flat line. Thinking.", "svg": "<path d='M-7 4H7' stroke='#2A2A22' stroke-width='3.4' stroke-linecap='round'/>"},
+  "o": {"text": "A small round mouth. Listening, sleeping.", "svg": "<ellipse cy='4' rx='4.4' ry='5.4' fill='#2A2A22'/>"},
+  "wavy": {
+   "text": "A wavy line. Worried.",
+   "svg": "<path d='M-10 5C-6.7 1 -3.4 0.6 0 4C3.3 7.3 6.6 6.6 10 2' stroke='#2A2A22' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/>"
+  }
+ },
+ "props": {
+  "note": "Drawn in box units, outside the body. They do not hop or lean with Kai. 'pivot' is the point a prop pops from. A prop pops in 220 ms after a 120 ms wait, and goes out in 140 ms.",
+  "sparkles": {
+   "text": "Six paper stars around the head. They twinkle one after another.",
+   "pivot": [120, 80],
+   "loop": "twinkle",
+   "periodMs": 1300,
+   "staggerMs": 170,
+   "items": [
+    [26, 70, 10, "#E9B83A"],
+    [214, 62, 12, "#E9B83A"],
+    [222, 128, 7, "#E9B83A"],
+    [16, 130, 6, "#E9B83A"],
+    [200, 22, 6, "#C2532D"],
+    [40, 24, 5, "#C2532D"]
+   ],
+   "star": "M0 -10C1.3 -4.7 4.6 -1.4 10 0C4.6 1.3 1.3 4.6 0 10C-1.4 4.6 -4.7 1.3 -10 0C-4.7 -1.4 -1.4 -4.7 0 -10Z"
+  },
+  "question": {
+   "text": "An ochre question mark, top right. It bobs and tips a little.",
+   "pivot": [210, 80],
+   "loop": "bob",
+   "periodMs": 1700,
+   "amp": 3,
+   "tip": 5,
+   "svg": "<g transform='translate(196 28)'><path d='M0 16C0 5.3 4.6 0 14 0C23.3 0 28 4.3 28 13C28 20.3 23.6 25 15 27V34' stroke='#E9B83A' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='15' cy='47' r='4.6' fill='#E9B83A'/></g>"
+  },
+  "waves": {
+   "text": "Two sound arcs at the right. They light up one after the other; brightness follows the voice.",
+   "pivot": [200, 128],
+   "loop": "pulse",
+   "periodMs": 900,
+   "items": [
+    "<path transform='translate(206 97)' d='M0 11C6.6 24.3 6.6 37.6 0 51' stroke='#E9B83A' stroke-width='4.5' stroke-linecap='round' fill='none'/>",
+    "<path transform='translate(206 97)' d='M13 0C23.6 20.6 23.6 41.3 13 62' stroke='#E9B83A' stroke-width='4.5' stroke-linecap='round' fill='none'/>"
+   ]
+  },
+  "bubble": {
+   "text": "A speech bubble with three dots. The dots hop one after another.",
+   "pivot": [182, 75],
+   "loop": "dots",
+   "periodMs": 1200,
+   "staggerMs": 160,
+   "amp": 3.5,
+   "svg": "<path transform='translate(164 22)' d='M12 0H56C59.1 0 62.2 1.2 64.4 3.5C66.7 5.7 68 8.8 68 12V30C68 33.1 66.7 36.2 64.4 38.4C62.2 40.7 59.1 42 56 42H30L18 53L20 42H12C8.8 42 5.7 40.7 3.5 38.4C1.2 36.2 0 33.1 0 30V12C0 8.8 1.2 5.7 3.5 3.5C5.7 1.2 8.8 0 12 0Z' fill='#FFFDF7'/>",
+   "items": [[186, 43, 4, "#3F7D3A"], [198, 43, 4, "#7BB661"], [210, 43, 4, "#E9B83A"]],
+   "shadow": true
+  },
+  "card": {
+   "text": "A small word card in the right hand. It floats a little.",
+   "pivot": [190, 132],
+   "loop": "float",
+   "periodMs": 2400,
+   "amp": 2,
+   "tip": 2,
+   "shadow": true,
+   "svg": "<g transform='translate(177.6 70.3)'><path d='M53.8 7L16.2 1C12.4 0.4 8.8 3 8.2 6.9L1 52.3C0.4 56.1 3 59.7 6.9 60.3L44.4 66.3C48.2 66.9 51.8 64.3 52.4 60.4L59.6 15C60.2 11.2 57.6 7.6 53.8 7Z' fill='#FFFDF7'/><path d='M49.9 12.4L18.3 7.4C16.1 7.1 14 8.6 13.7 10.8L10.9 28.5C10.5 30.7 12 32.8 14.2 33.1L45.8 38.1C48 38.5 50 37 50.4 34.8L53.2 17C53.6 14.8 52.1 12.8 49.9 12.4Z' fill='#D7E8C4'/><path d='M15.5 40.4L11.7 39.8C10.9 39.7 10 40.3 9.9 41.1L9.3 44.9C9.2 45.8 9.8 46.6 10.6 46.7L14.4 47.3C15.3 47.5 16.1 46.9 16.2 46L16.8 42.2C17 41.4 16.4 40.5 15.5 40.4Z' fill='#7BB661'/><path d='M44.1 45.9L23.3 42.7C22 42.4 20.7 43.4 20.5 44.7C20.3 46.1 21.2 47.4 22.5 47.6L43.3 50.9C44.6 51.1 45.9 50.2 46.1 48.8C46.4 47.4 45.4 46.2 44.1 45.9Z' fill='#2A2A22'/><path d='M38.2 56.2L10 51.7C9 51.5 8.2 52.2 8 53.1C7.9 54 8.5 54.9 9.4 55L37.7 59.5C38.6 59.7 39.5 59 39.6 58.1C39.8 57.2 39.1 56.3 38.2 56.2Z' fill='#C9C2AE'/></g>"
+  },
+  "drop": {
+   "text": "One sweat drop on the right side of the head. It slides down and fades, again and again.",
+   "pivot": [170, 86],
+   "loop": "slide",
+   "periodMs": 1800,
+   "amp": 14,
+   "svg": "<path transform='translate(165.5 86)' d='M4.5 0C-1.5 10 -1.5 17.3 4.5 22C10.5 17.3 10.5 10 4.5 0Z' fill='#9CC8DC'/>"
+  },
+  "heart": {
+   "text": "A terracotta heart, top right. It beats twice, rests, and floats a little.",
+   "pivot": [208, 50],
+   "loop": "beat",
+   "periodMs": 1400,
+   "amp": 0.18,
+   "svg": "<path transform='translate(187.4 31.6)' d='M20.6 6.4C12.6 -5.5 -3.3 0.4 0.6 14.4C3.6 24.4 20.6 34.4 20.6 34.4C20.6 34.4 37.6 24.4 40.6 14.4C44.6 0.4 28.6 -5.5 20.6 6.4Z' fill='#C2532D'/>"
+  },
+  "zz": {
+   "text": "Two letters z. Each floats up and fades, the small one after the big one.",
+   "pivot": [195, 80],
+   "loop": "rise",
+   "periodMs": 2600,
+   "staggerMs": 1300,
+   "amp": 10,
+   "items": [
+    "<path transform='translate(186 32)' d='M0 30H18L0 48H18' stroke='#3F7D3A' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/>",
+    "<path transform='translate(186 32)' d='M26 0H38L26 12H38' stroke='#7BB661' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/>"
+   ]
+  }
+ },
+ "poseDefaults": {
+  "lift": 0,
+  "tilt": 0,
+  "sx": 1,
+  "sy": 1,
+  "scale": 1,
+  "alpha": 1,
+  "lean": 0,
+  "stretch": 0,
+  "stem": 0,
+  "leafL": 0,
+  "leafR": 0,
+  "armL": 0,
+  "armR": 0,
+  "faceDx": 0,
+  "faceDy": 0,
+  "eyeS": 1,
+  "eyeDx": 0,
+  "eyeDy": 0,
+  "cheek": 1,
+  "eyes": "open",
+  "brows": "none",
+  "mouth": "smile",
+  "prop": null
+ },
+ "poseFields": {
+  "lift": "Body moves up by this many units (a hop).",
+  "tilt": "Body turns around the ground pin, degrees. Positive = to the right.",
+  "sx": "Body width scale, from the ground pin.",
+  "sy": "Body height scale, from the ground pin (0.9 = squashed).",
+  "scale": "Whole figure size, from the ground pin (enter and leave).",
+  "alpha": "Whole figure opacity, 0 to 1 (enter and leave).",
+  "lean": "Head and everything on it turns around the lean pin, degrees. Positive = to the right.",
+  "stretch": "Head height: scale y = 1 + stretch, scale x = 1 - 0.75 × stretch, from the stretch pin. 0.04 = stretched, -0.04 = squashed.",
+  "stem": "Sprout bends around the stem base, degrees. Positive = to the right.",
+  "leafL": "Left top leaf, degrees. Positive = up.",
+  "leafR": "Right top leaf, degrees. Positive = up.",
+  "armL": "Left arm, degrees. Positive = raised outward and up. Negative = in front of the body.",
+  "armR": "Right arm, degrees. Positive = raised outward and up. Negative = in front of the body.",
+  "faceDx": "Face slides right by this many units.",
+  "faceDy": "Face slides down by this many units.",
+  "eyeS": "Eye size scale (1.15 = wide, 0.2 = nearly closed).",
+  "eyeDx": "Eyes look right by this many units.",
+  "eyeDy": "Eyes look down by this many units (negative = up).",
+  "cheek": "Cheek opacity, 0 to 1.",
+  "eyes": "Eye shape: open, happy or closed.",
+  "brows": "Brow shape: none, think or worry.",
+  "mouth": "Mouth shape: smile, grin, open, big, flat, o or wavy.",
+  "prop": "The prop next to Kai, or null."
+ },
+ "transforms": {
+  "text": "How the pose numbers become transforms. Apply them in this order, parent first. rotate(a, x, y) turns a degrees clockwise around the point (x, y).",
+  "kai": "scale(scale) around ground; opacity = alpha",
+  "shadow": "h = clamp(lift / 26, 0, 1); scale(1 - 0.3 × h) around shadow; opacity × (1 - 0.4 × h)",
+  "body": "translate(0, -lift), then rotate(tilt) around ground, then scale(sx, sy) around ground",
+  "upper": "rotate(lean) around lean, then scale(1 - 0.75 × stretch, 1 + stretch) around stretch",
+  "sprout": "rotate(stem) around stemBase",
+  "leafL": "rotate(+leafL) around leaves",
+  "leafR": "rotate(-leafR) around leaves",
+  "armL": "rotate(+armL) around shoulderL",
+  "armR": "rotate(-armR) around shoulderR",
+  "face": "translate(faceDx, faceDy)",
+  "eyeL": "translate(eyeL + (eyeDx, eyeDy)), then scale(eyeS, eyeS × blink)",
+  "eyeR": "translate(eyeR + (eyeDx, eyeDy)), then scale(eyeS, eyeS × blink)",
+  "mouth": "translate(mouth), then scale(mouthW, mouthH). Both are 1 unless Kai speaks."
+ },
+ "ambient": {
+  "text": "Small moves that run under a state, so Kai never looks frozen. A state can turn each one off.",
+  "breathe": {
+   "periodMs": 3200,
+   "stretch": 0.025,
+   "arms": 1.5,
+   "ease": "smooth",
+   "text": "The head grows 2.5% taller and comes back, once every 3200 ms. The arms lift 1.5° with it."
+  },
+  "breatheSlow": {"periodMs": 5600, "stretch": 0.035, "arms": 0, "ease": "smooth", "text": "Sleeping: deeper and slower."},
+  "blink": {
+   "closeMs": 70,
+   "openMs": 90,
+   "everyMs": [2600, 5200],
+   "doubleChance": 0.15,
+   "closedScale": 0.1,
+   "text": "Open eyes close in 70 ms and open in 90 ms, at a random time every 2.6 to 5.2 s. 15% of the time Kai blinks twice."
+  },
+  "sway": {
+   "periodMs": 4400,
+   "stem": 3,
+   "leaf": 2,
+   "lagMs": 300,
+   "text": "The sprout swings 3° each way, once every 4400 ms. Each leaf adds 2° and runs 300 ms behind."
+  },
+  "leafSpring": {
+   "stiffness": 170,
+   "damping": 12,
+   "liftGain": 0.05,
+   "leanGain": 0.06,
+   "limit": 14,
+   "text": "Follow-through. The two leaves hang on a spring: when the body goes up they drag down, when it stops they wobble. Stiffness 170, damping 12 (per second units). Kick = -0.05° per unit/s of lift speed and ±0.06° per °/s of lean speed, at most 14°."
+  }
+ },
+ "bindings": {
+  "text": "Parts driven by a live value from the app.",
+  "voiceOut": {
+   "value": "level",
+   "state": "speaking",
+   "text": "Mouth: under level 0.08 show 'smile'; above it show 'open' with height scale 0.35 + 1.0 × level and width scale 0.9 + 0.2 × level. Head: stretch + 0.02 × level. Left arm: + 12° × (level - 0.4). Bubble dots hop only while level > 0.08."
+  },
+  "voiceIn": {
+   "value": "level",
+   "state": "listening",
+   "text": "Leaves: + 8° × level. Lean: + 1.5° × level. Eye size: + 0.05 × level. Waves: opacity 0.25 + 0.75 × level."
+  },
+  "look": {
+   "value": "x, y from -1 to 1",
+   "state": "lookAt",
+   "text": "Eyes move 3 × x and 2 × y units. Face slides 1.5 × x and 1 × y. Lean 2° × x. Leaves: left -3° × x, right +3° × x. Smoothed with a time constant of 120 ms."
+  },
+  "fakeVoice": {
+   "text": "When there is no real audio (Kai's reply is typed out as text): pick a new target level every 70 to 180 ms, between 0.35 and 1. 18% of the time make a pause (0.04) for 180 to 400 ms."
+  },
+  "levelFromAudio": {
+   "text": "level = min(1, RMS × 6) for raw samples. From decibels: level = clamp((dB + 50) / 50, 0, 1). Smooth it with a time constant of 60 ms before use."
+  }
+ },
+ "easings": {
+  "smooth": "Sine in and out: 0.5 - 0.5 × cos(π × x). The default.",
+  "out": "Fast start, soft stop: 1 - (1 - x)³. For going up and for pops.",
+  "in": "Soft start, fast end: x³. For falling.",
+  "back": "Goes 10% past the end and comes back: 1 + 2.7 × (x - 1)³ + 1.7 × (x - 1)². For pop-ins and settles.",
+  "linear": "Steady speed."
+ },
+ "rules": {
+  "poseEase": {
+   "tauMs": 110,
+   "text": "Between two states every pose number glides to its new value with a time constant of 110 ms (63% of the way in 110 ms, there in about 350 ms). Use time, not 'percent per frame', so 60 Hz and 120 Hz phones look the same."
+  },
+  "keyEase": {"tauMs": 35, "text": "While a timeline plays, the numbers follow it with a time constant of 35 ms, so planned moves stay crisp but never jump."},
+  "faceSwap": {
+   "closeMs": 70,
+   "openMs": 90,
+   "text": "Eyes, brows and mouth are shapes, so they swap. When the eye shape changes, hide the swap behind a blink: close in 70 ms, swap all three, open in 90 ms. When only the mouth or brows change, swap at once."
+  },
+  "propSwap": {
+   "outMs": 140,
+   "waitMs": 120,
+   "inMs": 220,
+   "text": "The old prop shrinks to 60% and fades in 140 ms. The new prop waits 120 ms, then pops from 40% to 100% in 220 ms with the 'back' ease."
+  },
+  "timeline": {
+   "entryMs": 350,
+   "text": "A state with 'keys' has a planned move. frames[i].at is a time from 0 to 1 inside durationMs. A frame lists only the pose fields that change, on top of the state's own pose and of the frames before it. Numbers blend from the frame before with the ease of the later frame. On the way to the first frame they blend from the pose Kai had when the state started, in at most 350 ms (entryMs), and the face shapes and the prop of the first frame show from the first moment. Later, shapes switch at their frame's time. 'repeat' plays the keys that many times; 'loop' plays them for as long as the state lasts. After the keys, the state's own pose holds."
+  },
+  "oneShot": {
+   "text": "A state with holdMs is short. Play it for holdMs, then go to returnsTo. 'previous' = the mood Kai was in before. A new call while it plays starts it again from the beginning."
+  },
+  "overlay": {
+   "text": "A state with overlay: true is a reaction. Its pose is laid over the mood Kai is in (the mood's arms, leaves and prop stay), so it works from any mood."
+  },
+  "localTime": {"text": "Timelines, loops and props count time from the moment the state is set. A move always starts from its beginning."},
+  "rest": {
+   "breaths": 3,
+   "wakeAfterMs": 20000,
+   "text": "Battery rule, already in the app: in idle and sleepy Kai moves for 3 breaths, then holds still. It moves again after 20 s, or at once when something happens (a new state, a tap, a new message). The playground on this page does not rest, so you can watch."
+  },
+  "reduceMotion": {
+   "fadeMs": 200,
+   "text": "Reduce Motion: nothing travels. No breathing, blink, sway, hop, wave or prop loop. A state shows its pose and its prop, still. A change of state is a 200 ms fade. One-shots still return after holdMs. Speaking shows the 'open' mouth, still."
+  },
+  "oneHaptic": {"text": "One haptic and one sound per moment. If the screen already plays one (a swipe, the round card), Kai adds none."},
+  "kind": {"text": "Kai never plays a warning. Hard word and gentle no are soft and short. He never shakes a finger, frowns at the learner or looks away."}
+ },
+ "states": {
+  "order": [
+   "idle",
+   "hello",
+   "celebrate",
+   "thinking",
+   "listening",
+   "speaking",
+   "newWord",
+   "hardWord",
+   "mastered",
+   "sleepy",
+   "tap",
+   "yes",
+   "gentleNo",
+   "cheer",
+   "lookAt",
+   "enter",
+   "leave",
+   "wake",
+   "goodnight"
+  ],
+  "idle": {
+   "label": "Idle",
+   "group": "Moods",
+   "figma": "4033:206",
+   "kind": "loop",
+   "when": "Nothing is happening. The default on every screen.",
+   "look": "Breathes from the rim, blinks, the leaves sway.",
+   "pose": {}
+  },
+  "hello": {
+   "label": "Hello",
+   "group": "Moods",
+   "figma": "4033:210",
+   "kind": "oneShot",
+   "when": "Welcome, log in, the first line of a chat, the widget guide. Also when the learner comes back.",
+   "look": "Dips a little, then the right arm swings up and waves three times. Head leans to the waving side. Open mouth.",
+   "pose": {"lean": 3, "armR": 122, "leafR": 8, "mouth": "open"},
+   "keys": {
+    "durationMs": 2000,
+    "frames": [
+     {"at": 0.06, "armR": -10, "lean": -1, "sy": 0.97, "leafR": 0, "mouth": "smile"},
+     {"at": 0.2, "ease": "back", "armR": 132, "lean": 3, "sy": 1, "leafR": 12, "stretch": 0.02, "mouth": "open"},
+     {"at": 0.33, "armR": 108, "stretch": 0},
+     {"at": 0.46, "armR": 132},
+     {"at": 0.59, "armR": 108},
+     {"at": 0.72, "armR": 132},
+     {"at": 0.84, "armR": 122, "leafR": 8},
+     {"at": 0.9, "mouth": "smile"},
+     {"at": 1, "armR": 0, "lean": 0, "leafR": 0}
+    ]
+   },
+   "holdMs": 2000,
+   "returnsTo": "idle"
+  },
+  "celebrate": {
+   "label": "Celebrate",
+   "group": "Moods",
+   "figma": "4033:214",
+   "kind": "oneShot",
+   "when": "The round card at the end of every round. The level estimate. A big win.",
+   "look": "Three hops in the pot: crouch, jump, land with a squash. Both arms up. Happy eyes, big open mouth. The pot tips left, then right. Paper stars twinkle.",
+   "pose": {"armL": 132, "armR": 132, "leafL": 9, "leafR": 9, "eyes": "happy", "mouth": "big", "prop": "sparkles"},
+   "keys": {
+    "durationMs": 800,
+    "repeat": 3,
+    "altTilt": true,
+    "frames": [
+     {"at": 0.14, "sy": 0.9, "sx": 1.06, "stretch": -0.03, "armL": 104, "armR": 104},
+     {"at": 0.43, "ease": "out", "lift": 26, "sy": 1.03, "sx": 0.98, "stretch": 0.04, "tilt": 4, "armL": 140, "armR": 140},
+     {"at": 0.7, "ease": "in", "lift": 0, "sy": 1, "sx": 1, "tilt": 0, "stretch": 0.02},
+     {"at": 0.8, "ease": "out", "sy": 0.9, "sx": 1.06, "stretch": -0.03, "armL": 124, "armR": 124},
+     {"at": 1, "ease": "back", "sy": 1, "sx": 1, "stretch": 0, "armL": 132, "armR": 132}
+    ]
+   },
+   "noBlink": true,
+   "hooks": [{"atMs": 560, "haptic": "success", "sound": "big", "text": "first landing"}],
+   "holdMs": 2400,
+   "returnsTo": "idle"
+  },
+  "thinking": {
+   "label": "Thinking",
+   "group": "Moods",
+   "figma": "4033:218",
+   "kind": "loop",
+   "when": "The learner sent a message and the answer is not here yet. A deck or a plan is being made.",
+   "look": "Leans left. Right hand on the cheek. Eyes look up, one brow raised, flat mouth. The question mark bobs. The head rocks slowly.",
+   "pose": {"lean": -3, "armR": -118, "leafL": 6, "eyeDx": 1.3, "eyeDy": -3, "brows": "think", "mouth": "flat", "prop": "question"},
+   "keys": {
+    "durationMs": 3200,
+    "repeat": "loop",
+    "frames": [{"at": 0.5, "lean": -4.5, "leafL": 9, "eyeDx": 2.2}, {"at": 1, "lean": -3, "leafL": 6, "eyeDx": 1.3}]
+   },
+   "ambient": {"sway": false}
+  },
+  "listening": {
+   "label": "Listening",
+   "group": "Moods",
+   "figma": "4033:222",
+   "kind": "driven",
+   "when": "The learner is typing or talking (the mic is on).",
+   "look": "Leans toward the sound. Wide eyes, small round mouth, both arms lift a little. Sound arcs light up with the voice; the leaves perk up.",
+   "pose": {"lean": 5, "armL": 14, "armR": 14, "eyeS": 1.15, "mouth": "o", "prop": "waves"},
+   "bind": "voiceIn",
+   "ambient": {"sway": false}
+  },
+  "speaking": {
+   "label": "Speaking",
+   "group": "Moods",
+   "figma": "4033:226",
+   "kind": "driven",
+   "when": "Kai's line is being typed out or played as audio. 'Kai has a message for you'.",
+   "look": "Left arm up, it gestures with the voice. The mouth opens and closes with the voice. The bubble dots hop while he talks.",
+   "pose": {"armL": 64, "leafL": -6, "mouth": "open", "prop": "bubble"},
+   "bind": "voiceOut",
+   "hooks": [{"atMs": 0, "haptic": "soft", "sound": "pop", "text": "Kai's message comes in (already in the app)"}]
+  },
+  "newWord": {
+   "label": "New word",
+   "group": "Moods",
+   "figma": "4033:230",
+   "kind": "loop",
+   "when": "Kai shows or adds a word: the lock screen intro, 'come back soon', a word added in the chat.",
+   "look": "The right arm swings up and holds a word card; the card pops in and floats. Happy eyes, a smile.",
+   "pose": {"armR": 90, "eyes": "happy", "prop": "card"},
+   "keys": {
+    "durationMs": 560,
+    "frames": [
+     {"at": 0.22, "armR": -8, "sy": 0.97},
+     {"at": 0.68, "ease": "back", "armR": 98, "sy": 1, "stretch": 0.03, "leafL": 6, "leafR": 6},
+     {"at": 1, "armR": 90, "stretch": 0, "leafL": 0, "leafR": 0}
+    ]
+   }
+  },
+  "hardWord": {
+   "label": "Hard word",
+   "group": "Moods",
+   "figma": "4033:234",
+   "kind": "loop",
+   "when": "A word is hard for the learner. 'No hard words' on the widget. Kai's own small mistake.",
+   "look": "A short shiver, then still. Leaves droop, arms lift a little, worried brows, wavy mouth. One sweat drop slides down. Soft, never dramatic.",
+   "pose": {"armL": 16, "armR": 16, "leafL": -16, "leafR": -16, "brows": "worry", "mouth": "wavy", "prop": "drop"},
+   "keys": {
+    "durationMs": 480,
+    "frames": [{"at": 0.2, "lean": -1.6}, {"at": 0.4, "lean": 1.6}, {"at": 0.6, "lean": -1}, {"at": 0.8, "lean": 1}, {"at": 1, "lean": 0}]
+   },
+   "ambient": {"sway": false}
+  },
+  "mastered": {
+   "label": "Mastered",
+   "group": "Moods",
+   "figma": "4033:238",
+   "kind": "loop",
+   "when": "A word moved to long-term memory. 'Words grow like plants'. Kai is proud of the learner.",
+   "look": "One small happy hop, then he stands proud: arms out, happy eyes, a wide smile. The heart pops in and beats.",
+   "pose": {"armL": 28, "armR": 28, "leafL": -6, "leafR": -6, "eyes": "happy", "mouth": "grin", "prop": "heart"},
+   "keys": {
+    "durationMs": 640,
+    "frames": [
+     {"at": 0.18, "sy": 0.93, "sx": 1.04, "stretch": -0.02},
+     {"at": 0.48, "ease": "out", "lift": 12, "sy": 1.02, "sx": 0.99, "stretch": 0.03, "armL": 44, "armR": 44},
+     {"at": 0.76, "ease": "in", "lift": 0, "sy": 0.95, "sx": 1.03, "stretch": -0.02},
+     {"at": 1, "ease": "back", "sy": 1, "sx": 1, "stretch": 0, "armL": 28, "armR": 28}
+    ]
+   },
+   "noBlink": true,
+   "hooks": [{"atMs": 300, "haptic": "success", "sound": "right", "text": "top of the hop, the heart pops"}]
+  },
+  "sleepy": {
+   "label": "Sleepy",
+   "group": "Moods",
+   "figma": "4033:242",
+   "kind": "loop",
+   "when": "Nothing is due today. Quiet hours. No network.",
+   "look": "Leans left, sunk a little into the pot. Leaves hang. Eyes closed, small round mouth. Slow, deep breathing. Two z float up.",
+   "pose": {"lean": -4, "stretch": -0.04, "armL": -5, "armR": -5, "leafL": -24, "leafR": -24, "eyes": "closed", "mouth": "o", "prop": "zz"},
+   "ambient": {"breathe": "slow", "sway": false},
+   "noBlink": true
+  },
+  "tap": {
+   "label": "Tap",
+   "group": "Reactions",
+   "kind": "oneShot",
+   "overlay": true,
+   "when": "The learner taps Kai.",
+   "look": "A quick squash, a springy stretch, back to rest. Eyes smile for a moment. The leaves wobble after.",
+   "pose": {"eyes": "happy"},
+   "keys": {
+    "durationMs": 520,
+    "frames": [
+     {"at": 0.16, "ease": "out", "sy": 0.9, "sx": 1.06, "stretch": -0.04},
+     {"at": 0.46, "ease": "out", "sy": 1.04, "sx": 0.98, "stretch": 0.05, "lift": 4},
+     {"at": 0.72, "sy": 0.98, "sx": 1.01, "stretch": -0.01, "lift": 0},
+     {"at": 1, "sy": 1, "sx": 1, "stretch": 0}
+    ]
+   },
+   "noBlink": true,
+   "hooks": [{"atMs": 0, "haptic": "light", "text": "finger down"}],
+   "holdMs": 520,
+   "returnsTo": "previous"
+  },
+  "yes": {
+   "label": "Yes",
+   "group": "Reactions",
+   "kind": "oneShot",
+   "overlay": true,
+   "when": "Kai agrees or confirms: a right answer in the chat, 'added to your words'.",
+   "look": "Two quick nods. The face dips with the head. Eyes smile.",
+   "pose": {"eyes": "happy"},
+   "keys": {
+    "durationMs": 800,
+    "frames": [
+     {"at": 0.2, "stretch": -0.05, "faceDy": 3},
+     {"at": 0.4, "stretch": 0.01, "faceDy": 0},
+     {"at": 0.6, "stretch": -0.05, "faceDy": 3},
+     {"at": 0.85, "stretch": 0, "faceDy": 0}
+    ]
+   },
+   "noBlink": true,
+   "holdMs": 800,
+   "returnsTo": "previous"
+  },
+  "gentleNo": {
+   "label": "Gentle no",
+   "group": "Reactions",
+   "kind": "oneShot",
+   "overlay": true,
+   "when": "The sentence was not right yet, or Kai cannot do what was asked. Kai never judges.",
+   "look": "A small, slow head shake. Soft brows, flat mouth, leaves dip. Then straight back to his mood.",
+   "pose": {"brows": "worry", "mouth": "flat", "leafL": -8, "leafR": -8},
+   "keys": {
+    "durationMs": 1000,
+    "frames": [
+     {"at": 0.15, "lean": -5, "faceDx": -1.5},
+     {"at": 0.38, "lean": 5, "faceDx": 1.5},
+     {"at": 0.6, "lean": -4, "faceDx": -1},
+     {"at": 0.8, "lean": 3, "faceDx": 1},
+     {"at": 1, "lean": 0, "faceDx": 0}
+    ]
+   },
+   "holdMs": 1200,
+   "returnsTo": "previous"
+  },
+  "cheer": {
+   "label": "Cheer",
+   "group": "Reactions",
+   "kind": "oneShot",
+   "when": "After a hard card or a gentle no: 'you can do it'. A small win that is not a full celebration.",
+   "look": "One small hop with both arms half up. Happy eyes, open mouth. No stars.",
+   "pose": {"armL": 70, "armR": 70, "leafL": 8, "leafR": 8, "eyes": "happy", "mouth": "open"},
+   "keys": {
+    "durationMs": 700,
+    "frames": [
+     {"at": 0.16, "sy": 0.92, "sx": 1.05, "stretch": -0.03, "armL": 40, "armR": 40},
+     {"at": 0.46, "ease": "out", "lift": 14, "sy": 1.02, "sx": 0.99, "stretch": 0.03, "armL": 84, "armR": 84},
+     {"at": 0.74, "ease": "in", "lift": 0, "sy": 0.94, "sx": 1.04, "stretch": -0.02},
+     {"at": 1, "ease": "back", "sy": 1, "sx": 1, "stretch": 0, "armL": 70, "armR": 70}
+    ]
+   },
+   "noBlink": true,
+   "holdMs": 1000,
+   "returnsTo": "previous"
+  },
+  "lookAt": {
+   "label": "Look at",
+   "group": "Reactions",
+   "kind": "driven",
+   "when": "A finger is near Kai, or a card is being dragged. Kai watches it.",
+   "look": "The eyes follow the point. The face slides a little, the head leans, the leaves tip the other way. On this page: move your pointer over the stage.",
+   "pose": {"eyeS": 1.06, "leafL": 4, "leafR": 4},
+   "bind": "look",
+   "ambient": {"sway": false}
+  },
+  "enter": {
+   "label": "Enter",
+   "group": "Moments",
+   "kind": "oneShot",
+   "when": "Kai shows up on a screen.",
+   "look": "Pops up from small with a little jump, leaves up, then settles.",
+   "pose": {},
+   "keys": {
+    "durationMs": 700,
+    "snapStart": true,
+    "frames": [
+     {"at": 0, "scale": 0.45, "alpha": 0, "lift": -8, "leafL": -10, "leafR": -10, "mouth": "open", "eyes": "happy"},
+     {"at": 0.5, "ease": "back", "scale": 1.06, "alpha": 1, "lift": 10, "stretch": 0.04, "leafL": 14, "leafR": 14, "armL": 30, "armR": 30},
+     {"at": 0.78, "ease": "in", "scale": 0.98, "lift": 0, "stretch": -0.03, "sy": 0.95, "sx": 1.03, "eyes": "open"},
+     {"at": 1, "ease": "back", "scale": 1, "stretch": 0, "sy": 1, "sx": 1, "leafL": 0, "leafR": 0, "armL": 0, "armR": 0, "mouth": "smile"}
+    ]
+   },
+   "noBlink": true,
+   "holdMs": 700,
+   "returnsTo": "idle"
+  },
+  "leave": {
+   "label": "Leave",
+   "group": "Moments",
+   "kind": "oneShot",
+   "when": "Kai goes away from a screen.",
+   "look": "A small dip, then he shrinks down and fades.",
+   "pose": {"scale": 0.5, "alpha": 0},
+   "keys": {
+    "durationMs": 450,
+    "frames": [
+     {"at": 0, "scale": 1, "alpha": 1},
+     {"at": 0.3, "sy": 0.93, "sx": 1.05, "scale": 1, "alpha": 1},
+     {"at": 1, "ease": "in", "sy": 1, "sx": 1, "scale": 0.5, "alpha": 0, "lift": -6}
+    ]
+   },
+   "noBlink": true,
+   "holdMs": 450,
+   "returnsTo": "hidden"
+  },
+  "wake": {
+   "label": "Wake",
+   "group": "Moments",
+   "kind": "oneShot",
+   "when": "The learner comes back while Kai sleeps, or new words are due.",
+   "look": "Starts asleep. The eyes open halfway, blink, then open wide. He stretches up, the leaves spring up, the arms lift, then he settles.",
+   "pose": {},
+   "keys": {
+    "durationMs": 1100,
+    "snapStart": true,
+    "frames": [
+     {"at": 0, "lean": -4, "stretch": -0.04, "armL": -5, "armR": -5, "leafL": -24, "leafR": -24, "eyes": "closed", "mouth": "o"},
+     {"at": 0.22, "eyes": "open", "eyeS": 0.45, "lean": -3, "leafL": -18, "leafR": -18},
+     {"at": 0.36, "eyeS": 0.15},
+     {"at": 0.58, "ease": "back", "eyeS": 1.12, "lean": 0, "stretch": 0.05, "leafL": 14, "leafR": 14, "armL": 24, "armR": 24, "mouth": "open"},
+     {"at": 0.82, "stretch": -0.01, "leafL": -3, "leafR": -3, "armL": 0, "armR": 0, "eyeS": 1, "mouth": "smile"},
+     {"at": 1, "stretch": 0, "leafL": 0, "leafR": 0}
+    ]
+   },
+   "noBlink": true,
+   "holdMs": 1100,
+   "returnsTo": "idle"
+  },
+  "goodnight": {
+   "label": "Goodnight",
+   "group": "Moments",
+   "kind": "oneShot",
+   "when": "Quiet hours start, or the last card of the day is done.",
+   "look": "A big yawn: eyes shut, mouth wide, arms and leaves stretch up. Then everything sinks into the sleepy pose.",
+   "pose": {"lean": -4, "stretch": -0.04, "armL": -5, "armR": -5, "leafL": -24, "leafR": -24, "eyes": "closed", "mouth": "o"},
+   "keys": {
+    "durationMs": 1600,
+    "frames": [
+     {"at": 0.18, "ease": "out", "eyes": "closed", "mouth": "big", "stretch": 0.05, "armL": 44, "armR": 44, "leafL": 10, "leafR": 10, "lean": 0},
+     {"at": 0.5, "stretch": 0.04, "armL": 40, "armR": 40},
+     {"at": 0.72, "mouth": "o", "stretch": -0.02, "armL": 6, "armR": 6, "leafL": -10, "leafR": -10, "lean": -2},
+     {"at": 1, "lean": -4, "stretch": -0.04, "armL": -5, "armR": -5, "leafL": -24, "leafR": -24}
+    ]
+   },
+   "noBlink": true,
+   "ambient": {"breathe": false, "sway": false},
+   "holdMs": 1600,
+   "returnsTo": "sleepy"
+  },
+  "hidden": {
+   "label": "Hidden",
+   "group": "Moments",
+   "kind": "loop",
+   "internal": true,
+   "when": "Kai is not on the screen.",
+   "look": "Not drawn.",
+   "pose": {"scale": 0.5, "alpha": 0},
+   "noBlink": true,
+   "ambient": {"breathe": false, "sway": false}
+  }
+ },
+ "flow": [
+  {
+   "area": "Kai tab and chats",
+   "rows": [
+    ["The chat opens for the first time today", "hello → idle"],
+    ["The learner types or holds the mic", "listening"],
+    ["The learner sends the message", "thinking"],
+    ["Kai's line is typed out or played", "speaking (fake voice for text, real level for audio)"],
+    ["The line ends", "idle"],
+    ["Kai adds a word to My words", "yes, then newWord for 1.6 s, then idle"],
+    ["The sentence was not right yet", "gentleNo → speaking"],
+    ["Kai could not do it, or his own mistake", "hardWord for 1.2 s → thinking"],
+    ["A deck or plan is being made", "thinking"],
+    ["The learner taps Kai", "tap → the mood before"]
+   ]
+  },
+  {
+   "area": "Review",
+   "rows": [
+    ["Round card at the end of a round", "enter → celebrate → idle"],
+    ["Kai has a message between rounds", "enter → speaking"],
+    ["Come back soon (more words later today)", "newWord"],
+    ["All done today", "goodnight → sleepy"],
+    ["The learner comes back, words are due", "wake → idle"],
+    ["Tutorial coach next to the card", "idle; lookAt while the card is dragged"],
+    ["A word reaches the last stage (full bloom)", "mastered for 1.8 s → idle"]
+   ]
+  },
+  {
+   "area": "Onboarding and other pages",
+   "rows": [
+    ["Welcome, log in, widget guide", "enter → hello → idle"],
+    ["Your estimate", "celebrate → idle"],
+    ["Were you guessing?", "thinking"],
+    ["Words grow like plants", "mastered"],
+    ["Words on your lock screen", "newWord"],
+    ["Decks tab, 'Your plan' band", "idle (rest rule on)"],
+    ["Any screen goes away", "leave (only if Kai himself goes; not on a normal page change)"]
+   ]
+  }
+ ],
+ "appStates": {
+  "text": "The app already has these state names (apps/mobile/src/kai/v3/moods.ts). Each one plays one state of this guide, so no screen has to change.",
+  "map": {
+   "idle": "idle",
+   "waiting": "idle",
+   "greeting": "hello",
+   "enter": "enter",
+   "leave": "leave",
+   "wake": "wake",
+   "poke": "tap",
+   "listening": "listening",
+   "curious": "lookAt",
+   "speaking": "speaking",
+   "audio": "speaking",
+   "nudge": "speaking",
+   "thinking": "thinking",
+   "making": "thinking",
+   "searching": "thinking",
+   "scanning": "thinking",
+   "idea": "thinking",
+   "confused": "thinking",
+   "celebrate": "celebrate",
+   "streak": "celebrate",
+   "deckDone": "celebrate",
+   "milestone": "celebrate",
+   "allDone": "celebrate",
+   "levelUp": "cheer",
+   "cheer": "cheer",
+   "wordUsed": "mastered",
+   "proud": "mastered",
+   "wink": "mastered",
+   "shy": "mastered",
+   "yes": "yes",
+   "reading": "newWord",
+   "reviewing": "newWord",
+   "planting": "newWord",
+   "oops": "hardWord",
+   "sendHard": "hardWord",
+   "gentleNo": "gentleNo",
+   "sleeping": "sleepy",
+   "offline": "sleepy",
+   "goodnight": "goodnight"
+  }
+ },
+ "sizes": {
+  "text": "Height is the height of the 240 by 260 box on screen, in points. The app's own Kai box is wider (28 by 20); Kai sits in its middle.",
+  "rows": [
+   {
+    "name": "Hero",
+    "height": [180, 230],
+    "where": "Welcome (220), Kai has a message (228), round card (195)",
+    "art": "Full figure",
+    "motion": "Everything."
+   },
+   {
+    "name": "Medium",
+    "height": [100, 170],
+    "where": "Estimate (150 to 170), log in (160), plan band on Decks (134), intros (120 to 130), widget guide (104)",
+    "art": "Full figure",
+    "motion": "Everything. A hop is still 26 units, so it scales with the size."
+   },
+   {
+    "name": "Chat header",
+    "height": [78, 90],
+    "where": "Kai tab and every Kai chat (84)",
+    "art": "Full figure",
+    "motion": "All states and props. Keep 12 pt free above for the hop and the leaves."
+   },
+   {
+    "name": "Coach",
+    "height": [48, 64],
+    "where": "Tutorial coach (56), scrolled Decks header (56), small widget story (56)",
+    "art": "Full figure",
+    "motion": "Pose changes, breathing, blink, tap. No props under 64 pt: they get too small to read."
+   },
+   {
+    "name": "Avatar",
+    "height": [28, 44],
+    "where": "Kai button on a card (36 in a 48 circle), tab bar icon (30)",
+    "art": "Head only: the tab icon drawing",
+    "motion": "Blink. A leaf wiggle when Kai has something to say. Press: scale to 0.94."
+   },
+   {"name": "Tiny", "height": [16, 27], "where": "In a line of text", "art": "Head only", "motion": "None."},
+   {
+    "name": "Lock screen and widgets",
+    "height": [20, 60],
+    "where": "Lock screen widget, home widget",
+    "art": "One-colour version (lock screen); full colour still picture (home widget)",
+    "motion": "None. A widget cannot animate."
+   }
+  ],
+  "rules": [
+   "Under 48 pt use the head only (Figma rule).",
+   "Scale the whole box. Never scale one part, never stretch Kai.",
+   "Do not clip Kai to his box: a hop and the raised leaves need 44 units above (17% of the height).",
+   "Use a whole number of points for the size, so edges stay sharp."
+  ]
+ },
+ "avatar": {
+  "text": "The small head: the tab bar icon and the Kai button. 32 by 32 units. It has its own tiny moves.",
+  "svg": "<path data-a='stem' d='M16 11V6' stroke='#356D31' stroke-width='2' stroke-linecap='round'/><path data-a='leafL' d='M16 7C13 3 9 4 8.5 6.5C11 8 14 8 16 7Z' fill='#356D31'/><path data-a='leafR' d='M16 7C19 3 23 4 23.5 6.5C21 8 18 8 16 7Z' fill='#7BB661'/><ellipse cx='16' cy='19.5' rx='11' ry='9.5' fill='#7BB661'/><ellipse data-a='eyeL' cx='12' cy='18.5' rx='1.6' ry='1.6' fill='#2A2A22'/><ellipse data-a='eyeR' cx='20' cy='18.5' rx='1.6' ry='1.6' fill='#2A2A22'/><path d='M13.5 22.2C15.17 23.67 16.83 23.67 18.5 22.2' stroke='#2A2A22' stroke-width='1.6' stroke-linecap='round' fill='none'/>",
+  "pivots": {"leaves": [16, 7], "eyeL": [12, 18.5], "eyeR": [20, 18.5], "center": [16, 18]},
+  "moves": {
+   "blink": {"closeMs": 70, "openMs": 90, "everyMs": [3000, 6000], "text": "Eyes squash to 10% height and back."},
+   "notice": {
+    "durationMs": 700,
+    "text": "Kai has something to say (the dot on the Kai tab): both leaves wiggle ±14° three times, the head tips 4°. Once, when the dot appears."
+   },
+   "press": {
+    "downMs": 80,
+    "upMs": 180,
+    "scale": 0.94,
+    "text": "Finger down: the circle scales to 0.94 in 80 ms. Finger up: back to 1 in 180 ms with the 'back' ease."
+   }
+  }
+ },
+ "garden": {
+  "text": "A word's stage is a plant. One step plays each time a word moves up. 52 by 52 units; the plant stands on a small soil mound.",
+  "box": [52, 52],
+  "stages": [
+   {
+    "id": "seed",
+    "label": "Seed",
+    "meaning": "new word",
+    "figma": "4035:353",
+    "seed": 1,
+    "stemTop": 43.2,
+    "a": [43.2, 0],
+    "b": [43.2, 0],
+    "bud": 0,
+    "flower": 0,
+    "side": 0
+   },
+   {
+    "id": "sprout",
+    "label": "Sprout",
+    "meaning": "1 day",
+    "figma": "4035:360",
+    "seed": 0,
+    "stemTop": 25.6,
+    "a": [27.2, 1],
+    "b": [25.6, 0],
+    "bud": 0,
+    "flower": 0,
+    "side": 0
+   },
+   {
+    "id": "young",
+    "label": "Young",
+    "meaning": "3 days",
+    "figma": "4035:368",
+    "seed": 0,
+    "stemTop": 14.4,
+    "a": [32, 1.125],
+    "b": [19.2, 0.94],
+    "bud": 0,
+    "flower": 0,
+    "side": 0
+   },
+   {
+    "id": "bud",
+    "label": "Bud",
+    "meaning": "1 week",
+    "figma": "4035:378",
+    "seed": 0,
+    "stemTop": 14.4,
+    "a": [33.6, 1.125],
+    "b": [22.4, 1],
+    "bud": 1,
+    "flower": 0,
+    "side": 0
+   },
+   {
+    "id": "flower",
+    "label": "Flower",
+    "meaning": "1 month",
+    "figma": "4035:390",
+    "seed": 0,
+    "stemTop": 16,
+    "a": [33.6, 1.125],
+    "b": [24, 1],
+    "bud": 0,
+    "flower": 1,
+    "side": 0
+   },
+   {
+    "id": "bloom",
+    "label": "Full bloom",
+    "meaning": "learned",
+    "figma": "6058:1876",
+    "seed": 0,
+    "stemTop": 16,
+    "a": [33.6, 1.125],
+    "b": [24, 1],
+    "bud": 0,
+    "flower": 1,
+    "side": 1
+   }
+  ],
+  "fields": {
+   "seed": "Seed size, 0 or 1.",
+   "stemTop": "y of the top of the stem. The stem always starts at y 43.2.",
+   "a": "Lower leaf pair: [y on the stem, size].",
+   "b": "Upper leaf pair: [y on the stem, size].",
+   "bud": "Bud size at the top of the stem.",
+   "flower": "Flower size at the top of the stem (5 petals and a center).",
+   "side": "Size of the two small side flowers."
+  },
+  "step": {
+   "durationMs": 1000,
+   "text": "Every step takes 1000 ms (60 frames at 60 fps, as on the Figma storyboard) and has four beats.",
+   "beats": [
+    {"name": "Gather", "from": 0, "to": 200, "does": "The plant squashes to 94% height from the ground. Nothing else changes yet."},
+    {
+     "name": "Grow",
+     "from": 200,
+     "to": 600,
+     "does": "All stage numbers move to the next stage with the 'back' ease, so stem, leaves and flower shoot a little too far. The plant stretches to 106%."
+    },
+    {
+     "name": "Sparkle",
+     "from": 600,
+     "to": 850,
+     "does": "Three small stars pop around the top (ochre, terracotta, leaf green) and fade. This is the moment for the haptic."
+    },
+    {"name": "Settle", "from": 600, "to": 1000, "does": "The plant comes back to 100% height. It holds still at the new stage."}
+   ],
+   "hooks": [{"atMs": 600, "haptic": "light", "sound": "right", "text": "the sparkle"}],
+   "reduceMotion": "Cross-fade from the old stage picture to the new one in 200 ms. No sparkle."
+  },
+  "idle": "A plant in a list does not move. Only the big plant on a celebration page may sway: ±2° around the soil, once every 4000 ms."
+ },
+ "hooks": {
+  "text": "Where a haptic or a sound fits, if the screen wants one. They use the taps and sounds the app already has (src/feel): no new ones.",
+  "haptics": {
+   "light": "a swipe, a button that adds something",
+   "soft": "Kai's message comes in",
+   "medium": "the round card",
+   "success": "a right answer, a big celebration",
+   "warning": "a wrong answer (never played by Kai)"
+  },
+  "sounds": {"pop": "Kai's message comes in", "right": "a right answer", "round": "the round card", "big": "a big celebration"}
+ }
+}
+</script>
+
+<script>
+'use strict';
+/* =====================================================================================================
+   REFERENCE RENDERER. It reads only the JSON spec (#kai-spec). Port createKai() to the app.
+   The numbered steps inside step() are the whole character: keep their order.
+   ===================================================================================================== */
+const SPEC = JSON.parse(document.getElementById('kai-spec').textContent);
+const byId = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const TAU = Math.PI * 2;
+const EASE = {
+  smooth: (x) => 0.5 - 0.5 * Math.cos(Math.PI * x),
+  out: (x) => 1 - Math.pow(1 - x, 3),
+  in: (x) => x * x * x,
+  back: (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2),
+  linear: (x) => x,
+};
+const D = SPEC.poseDefaults;
+const NUM = Object.keys(D).filter((k) => typeof D[k] === 'number');
+const SHAPES = ['eyes', 'brows', 'mouth', 'prop'];
+const PIV = SPEC.pivots;
+const R = SPEC.rules;
+const A = SPEC.ambient;
+
+/* Page-wide switches (the playground sets them). */
+const G = { reduce: false, speed: 1 };
+
+/* ---------- markup: one <g data-p="id"> per part, nested as the spec says ---------- */
+function shapeSet(set) {
+  return Object.keys(set).filter((k) => k !== 'note').map((k) => `<g data-shape="${k}" style="display:none">${set[k].svg}</g>`).join('');
+}
+function propsMarkup() {
+  const out = [];
+  for (const [name, p] of Object.entries(SPEC.props)) {
+    if (name === 'note') continue;
+    let inner = p.svg ? `<g data-i="body">${p.svg}</g>` : '';
+    if (name === 'sparkles') inner += p.items.map((it, i) => `<path data-i="${i}" d="${p.star}" fill="${it[3]}"/>`).join('');
+    else if (name === 'bubble') inner = `<g data-i="body">${p.svg}${p.items.map((it, i) => `<circle data-i="${i}" cx="${it[0]}" cy="${it[1]}" r="${it[2]}" fill="${it[3]}"/>`).join('')}</g>`;
+    else if (p.items) inner += p.items.map((it, i) => `<g data-i="${i}">${it}</g>`).join('');
+    out.push(`<g data-prop="${name}" class="${p.shadow ? 'pshadow' : ''}" style="display:none">${inner}</g>`);
+  }
+  return out.join('');
+}
+function kaiMarkup(crop) {
+  const kids = {};
+  SPEC.parts.forEach((p) => (kids[p.parent] = kids[p.parent] || []).push(p));
+  const draw = (p) => {
+    let inner = p.svg || '';
+    if (p.shapes) inner = shapeSet(SPEC[p.shapes]);
+    if (p.id === 'props') inner = propsMarkup();
+    if (kids[p.id]) inner += kids[p.id].map(draw).join('');
+    return `<g data-p="${p.id}">${inner}</g>`;
+  };
+  const vb = crop === 'head' ? '36 -8 168 206' : SPEC.viewBox.join(' ');
+  return `<svg viewBox="${vb}" class="kai-svg" role="img" aria-label="Kai"><g data-p="kai">${kids.kai.map(draw).join('')}</g></svg>`;
+}
+
+/* ---------- timelines ---------- */
+function strip(f) { const o = Object.assign({}, f); delete o.at; delete o.ease; return o; }
+function endPose(K, base) { let a = Object.assign({}, base); for (const f of K.frames) a = Object.assign(a, strip(f)); return a; }
+/* u = 0..1 inside one play of the keys.
+   start = the pose Kai had when this play began. base = the pose the frames add to (the state's own pose).
+   A frame lists only what changes, on top of base and of the frames before it.
+   First play only: numbers blend from start to frame 1 in at most rules.timeline.entryMs, and the face shapes
+   and the prop are those of frame 1 from the first moment. */
+function sampleKeys(K, u, cyc, start, base, out) {
+  let a = start, acc = base, at0 = 0, first = true;
+  for (const f of K.frames) {
+    const b = Object.assign({}, acc, strip(f));
+    if (K.altTilt && cyc % 2 === 1 && 'tilt' in f) b.tilt = -f.tilt;
+    if (u < f.at) {
+      let span = f.at - at0;
+      if (first && cyc === 0) span = Math.min(span, R.timeline.entryMs / K.durationMs);
+      const e = EASE[f.ease || 'smooth'](span <= 0 ? 1 : clamp((u - at0) / span, 0, 1));
+      for (const k of NUM) out[k] = lerp(a[k], b[k], e);
+      for (const k of SHAPES) out[k] = first ? b[k] : a[k];
+      return;
+    }
+    a = b; acc = b; at0 = f.at; first = false;
+  }
+  for (const k of NUM) out[k] = a[k];
+  for (const k of SHAPES) out[k] = a[k];
+}
+
+/* ---------- all live characters on the page; one frame loop drives them ---------- */
+const LIVE = [];
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.target.__kai) e.target.__kai.visible = e.isIntersecting; }), { rootMargin: '80px' }) : null;
+
+function createKai(host, opts) {
+  const o = Object.assign({ state: 'idle', crop: 'full', still: false, replay: false, props: true, fakeVoice: true }, opts || {});
+  host.innerHTML = kaiMarkup(o.crop);
+  const svg = host.firstChild;
+  const el = {};
+  svg.querySelectorAll('[data-p]').forEach((n) => (el[n.dataset.p] = n));
+  const propEl = {};
+  svg.querySelectorAll('[data-prop]').forEach((n) => (propEl[n.dataset.prop] = n));
+  if (o.crop === 'head') ['shadow', 'feet', 'pot', 'rim', 'armL', 'armR', 'props'].forEach((k) => (el[k].style.display = 'none'));
+
+  const m = {
+    state: o.state, mood: SPEC.states[o.state].holdMs ? 'idle' : o.state, t0: 0, now: 0, first: true,
+    cur: {}, from: null, shape: { eyes: D.eyes, brows: D.brows, mouth: D.mouth }, shown: {},
+    swap: null, blinkAt: 0, blinkNext: 1200 + Math.random() * 2500, blinkTwice: false,
+    leafL: { x: 0, v: 0 }, leafR: { x: 0, v: 0 }, lastLift: 0, lastLean: 0,
+    lvl: 0, lvlIn: null, fakeT: 0, fakeTarget: 0.6,
+    look: { x: 0, y: 0, sx: 0, sy: 0 },
+    prop: null, props: {}, fadeAt: -1, pending: null, queue: [], fired: {},
+  };
+  NUM.forEach((k) => (m.cur[k] = D[k]));
+
+  const moodPose = (name) => Object.assign({}, D, SPEC.states[name].pose || {});
+  /* The pose of a state with no motion: the Figma picture. An overlay state sits on the mood under it. */
+  function basePose(name) {
+    const s = SPEC.states[name];
+    return s.overlay ? Object.assign(moodPose(m.mood), s.pose || {}) : moodPose(name);
+  }
+  function snapshot() { const p = Object.assign({}, m.cur); p.eyes = m.shape.eyes; p.brows = m.shape.brows; p.mouth = m.shape.mouth; p.prop = m.prop; return p; }
+
+  const api = {
+    host, m, visible: true, onState: null, onHook: null,
+    get state() { return m.state; },
+    set(name) {
+      const s = SPEC.states[name];
+      if (!s) return;
+      if (!s.holdMs) m.mood = name;
+      m.from = snapshot();
+      m.state = name; m.t0 = m.now; m.fired = {};
+      m.snap = !!(s.keys && s.keys.snapStart) && !G.reduce;
+      if (G.reduce) m.fadeAt = m.now;
+      if (api.onState) api.onState(name);
+    },
+    setLevel(v) { m.lvlIn = v; },
+    setLook(x, y) { m.look.x = clamp(x, -1, 1); m.look.y = clamp(y, -1, 1); },
+    localTime() { return m.now - m.t0; },
+    step, render,
+  };
+
+  /* ---- one frame. now and dt in ms ---- */
+  function step(now, dt) {
+    m.now = now;
+    if (m.first) { m.first = false; m.t0 = now; m.from = snapshot(); m.blinkNext = now + 1200 + Math.random() * 2500; }
+    const s = SPEC.states[m.state];
+    const tl = now - m.t0;
+    const still = G.reduce || o.still;
+
+    // 0. Voice level: from the app, or the fake voice while Kai speaks or listens with no audio.
+    let raw = 0;
+    if (m.lvlIn != null) raw = m.lvlIn;
+    else if (o.fakeVoice && (s.bind === 'voiceOut' || s.bind === 'voiceIn')) {
+      if (now >= m.fakeT) {
+        const pause = Math.random() < 0.18;
+        m.fakeTarget = pause ? 0.04 : 0.35 + Math.random() * 0.65;
+        m.fakeT = now + (pause ? 180 + Math.random() * 220 : 70 + Math.random() * 110);
+      }
+      raw = m.fakeTarget * (s.bind === 'voiceIn' ? 0.8 : 1);
+    }
+    m.lvl += (raw - m.lvl) * (1 - Math.exp(-dt / 60));
+
+    // 1. Target pose: the state's pose, or its timeline while that plays.
+    const base = basePose(m.state);
+    const tgt = Object.assign({}, base);
+    let keyed = false;
+    const K = s.keys;
+    if (K && !still) {
+      const reps = K.repeat === 'loop' ? Infinity : K.repeat || 1;
+      const cyc = Math.floor(tl / K.durationMs);
+      if (cyc < reps) {
+        keyed = true;
+        const end = cyc === 0 ? null : endPose(K, base);
+        sampleKeys(K, (tl - cyc * K.durationMs) / K.durationMs, cyc, end || m.from, end || base, tgt);
+      }
+    }
+
+    // 2. Reduce Motion: no travel. Hold the old picture for half the fade, then show the new one.
+    let fade = 1;
+    if (G.reduce && m.fadeAt >= 0) {
+      const f = (now - m.fadeAt) / R.reduceMotion.fadeMs;
+      if (f < 1) fade = f < 0.5 ? 1 - f * 1.4 : 0.3 + (f - 0.5) * 1.4; else m.fadeAt = -1;
+      if (f < 0.5) { render(m.cur, fade, 1, 0); return oneShot(s, tl, now); }
+    }
+
+    // 3. Glide every number to its target. Time based, so 60 Hz and 120 Hz look the same.
+    if (still || m.snap) { NUM.forEach((k) => (m.cur[k] = tgt[k])); }
+    else {
+      const k1 = 1 - Math.exp(-dt / (keyed ? R.keyEase.tauMs : R.poseEase.tauMs));
+      NUM.forEach((k) => (m.cur[k] += (tgt[k] - m.cur[k]) * k1));
+    }
+
+    // 4. Face shapes swap. A change of the eye shape hides behind a blink.
+    let blink = 1;
+    const want = { eyes: tgt.eyes, brows: tgt.brows, mouth: tgt.mouth };
+    if (still || m.snap) { m.shape = want; m.swap = null; }
+    else if (m.swap) {
+      const bt = now - m.swap.t0;
+      if (bt < R.faceSwap.closeMs) blink = lerp(1, 0.1, bt / R.faceSwap.closeMs);
+      else {
+        if (!m.swap.done) { m.shape = want; m.swap.done = true; }
+        const ot = (bt - R.faceSwap.closeMs) / R.faceSwap.openMs;
+        if (ot < 1) blink = lerp(0.1, 1, ot); else m.swap = null;
+      }
+    } else if (want.eyes !== m.shape.eyes) { m.swap = { t0: now, done: false }; }
+    else { m.shape.brows = want.brows; m.shape.mouth = want.mouth; }
+    m.snap = false;
+
+    // 5. Blink (open eyes only).
+    if (!still && !s.noBlink && m.shape.eyes === 'open' && !m.swap) {
+      if (now >= m.blinkNext && m.blinkAt === 0) m.blinkAt = now;
+      if (m.blinkAt) {
+        const bt = now - m.blinkAt, B = A.blink;
+        if (bt < B.closeMs) blink = lerp(1, B.closedScale, bt / B.closeMs);
+        else if (bt < B.closeMs + B.openMs) blink = lerp(B.closedScale, 1, (bt - B.closeMs) / B.openMs);
+        else {
+          m.blinkAt = 0;
+          const twice = !m.blinkTwice && Math.random() < B.doubleChance;
+          m.blinkTwice = twice;
+          m.blinkNext = now + (twice ? 130 : B.everyMs[0] + Math.random() * (B.everyMs[1] - B.everyMs[0]));
+        }
+      }
+    } else if (!m.swap) m.blinkAt = 0;
+
+    // 6. The pose to draw = the glided pose + ambient moves + live values.
+    const d = Object.assign({}, m.cur);
+    let mouthW = 1, mouthH = 1, mouth = m.shape.mouth;
+    const amb = Object.assign({ breathe: true, sway: true }, s.ambient);
+    if (!still) {
+      const inn = Math.min(1, tl / 400); // ambient moves fade in, so a new state never jumps
+      if (amb.breathe) {
+        const Bq = amb.breathe === 'slow' ? A.breatheSlow : A.breathe;
+        const w = (0.5 - 0.5 * Math.cos((TAU * tl) / Bq.periodMs)) * inn;
+        d.stretch += Bq.stretch * w; d.armL += Bq.arms * w; d.armR += Bq.arms * w;
+      }
+      if (amb.sway) {
+        const ph = (TAU * tl) / A.sway.periodMs;
+        const late = Math.sin(ph - (TAU * A.sway.lagMs) / A.sway.periodMs) * inn;
+        d.stem += A.sway.stem * Math.sin(ph) * inn; d.leafL += A.sway.leaf * late; d.leafR -= A.sway.leaf * late;
+      }
+      if (s.bind === 'voiceOut') {
+        if (m.lvl < 0.08) mouth = 'smile'; else { mouth = 'open'; mouthH = 0.35 + m.lvl; mouthW = 0.9 + 0.2 * m.lvl; }
+        d.stretch += 0.02 * m.lvl; d.armL += 12 * (m.lvl - 0.4);
+      }
+      if (s.bind === 'voiceIn') { d.leafL += 8 * m.lvl; d.leafR += 8 * m.lvl; d.lean += 1.5 * m.lvl; d.eyeS += 0.05 * m.lvl; }
+      if (s.bind === 'look') {
+        const kq = 1 - Math.exp(-dt / 120);
+        m.look.sx += (m.look.x - m.look.sx) * kq; m.look.sy += (m.look.y - m.look.sy) * kq;
+        d.eyeDx += 3 * m.look.sx; d.eyeDy += 2 * m.look.sy; d.faceDx += 1.5 * m.look.sx; d.faceDy += m.look.sy;
+        d.lean += 2 * m.look.sx; d.leafL -= 3 * m.look.sx; d.leafR += 3 * m.look.sx;
+      }
+
+      // 7. Follow-through: the two leaves hang on a spring and get kicked by the body's speed.
+      const S = A.leafSpring, h = Math.min(dt, 34) / 1000;
+      const vLift = h > 0 ? (d.lift - m.lastLift) / h : 0, vLean = h > 0 ? (d.lean + d.tilt - m.lastLean) / h : 0;
+      const kick = -vLift * S.liftGain;
+      for (const [L, sign] of [[m.leafL, -1], [m.leafR, 1]]) {
+        const target = clamp(kick + sign * vLean * S.leanGain, -S.limit, S.limit);
+        for (let i = 0; i < 2; i++) { L.v += (-S.stiffness * (L.x - target) - S.damping * L.v) * (h / 2); L.x += L.v * (h / 2); }
+        L.x = clamp(L.x, -24, 24);
+      }
+      d.leafL += m.leafL.x; d.leafR += m.leafR.x;
+    }
+    m.lastLift = d.lift; m.lastLean = d.lean + d.tilt;
+
+    // 8. Props: one at a time, with a pop in and a quick fade out.
+    updateProps(tgt.prop, now, still);
+
+    // 9. Draw.
+    render(d, fade, blink, 1, mouth, mouthW, mouthH);
+
+    // 10. Hooks and one-shots.
+    if (s.hooks && api.onHook) s.hooks.forEach((hk, i) => { if (!m.fired[i] && tl >= hk.atMs) { m.fired[i] = true; api.onHook(hk); } });
+    oneShot(s, tl, now);
+  }
+
+  function oneShot(s, tl, now) {
+    while (m.queue.length && now >= m.queue[0][0]) m.queue.shift()[1]();
+    if (s.holdMs && tl >= s.holdMs) {
+      const next = s.returnsTo === 'previous' ? m.mood : s.returnsTo;
+      const was = m.state;
+      api.set(next);
+      if (o.replay && was === o.state) scheduleReplay(next);
+    } else if (o.replay && !s.holdMs && m.state === o.state && s.keys && s.keys.repeat !== 'loop' && tl >= 5200 && !m.queue.length) {
+      api.set('idle'); scheduleReplay('idle');
+    }
+  }
+  /* State cards play their state again after a short rest, so you can keep watching. */
+  function scheduleReplay(next) {
+    if (m.queue.length) return;
+    const t = m.now;
+    if (next === 'hidden') { m.queue.push([t + 900, () => { api.set('idle'); NUM.forEach((k) => (m.cur[k] = D[k])); }]); m.queue.push([t + 2100, () => api.set(o.state)]); }
+    else m.queue.push([t + 1200, () => api.set(o.state)]);
+  }
+
+  function updateProps(want, now, still) {
+    if (!o.props) want = null;
+    if (want !== m.prop) {
+      if (m.prop && m.props[m.prop]) { m.props[m.prop].out = now; }
+      if (want) m.props[want] = { t0: now + (still ? 0 : R.propSwap.waitMs), out: 0 };
+      m.prop = want;
+    }
+    for (const name of Object.keys(m.props)) {
+      const st = m.props[name], g = propEl[name], p = SPEC.props[name];
+      let sc = 1, op = 1;
+      const tp = now - st.t0;
+      if (st.out) {
+        const x = still ? 1 : (now - st.out) / R.propSwap.outMs;
+        if (x >= 1) { g.style.display = 'none'; delete m.props[name]; continue; }
+        sc = lerp(1, 0.6, x); op = 1 - x;
+      } else if (tp < 0) { g.style.display = 'none'; continue; }
+      else if (!still && tp < R.propSwap.inMs) { const x = tp / R.propSwap.inMs; sc = lerp(0.4, 1, EASE.back(x)); op = Math.min(1, x * 2.5); }
+      g.style.display = '';
+      g.setAttribute('opacity', op.toFixed(3));
+      g.setAttribute('transform', `translate(${p.pivot[0]} ${p.pivot[1]}) scale(${sc.toFixed(3)}) translate(${-p.pivot[0]} ${-p.pivot[1]})`);
+      propLoop(name, p, g, still ? -1 : Math.max(0, tp));
+    }
+  }
+
+  /* The eight prop loops. tp = ms since the prop showed; -1 = still picture. */
+  function propLoop(name, p, g, tp) {
+    const it = (i) => g.querySelector(`[data-i="${i}"]`);
+    const cyc = (t, period) => ((t % period) + period) % period / period;
+    const still = tp < 0;
+    if (p.loop === 'twinkle') {
+      p.items.forEach((s, i) => {
+        const ph = still ? 0.5 : cyc(tp - i * p.staggerMs, p.periodMs);
+        const tw = 0.5 - 0.5 * Math.cos(TAU * ph);
+        const n = it(i);
+        n.setAttribute('transform', `translate(${s[0]} ${s[1]}) rotate(${still ? 0 : (90 * ph).toFixed(1)}) scale(${((s[2] / 10) * (0.45 + 0.55 * tw)).toFixed(3)})`);
+        n.setAttribute('opacity', (0.35 + 0.65 * tw).toFixed(3));
+      });
+    } else if (p.loop === 'bob' || p.loop === 'float') {
+      const ph = still ? 0 : (TAU * tp) / p.periodMs;
+      it('body').setAttribute('transform', `translate(0 ${(-p.amp * Math.sin(ph)).toFixed(2)}) rotate(${(p.tip * Math.sin(ph + 0.9)).toFixed(2)} ${p.pivot[0]} ${p.pivot[1]})`);
+    } else if (p.loop === 'pulse') {
+      const lv = !still && SPEC.states[m.state].bind === 'voiceIn' ? 0.25 + 0.75 * m.lvl : 1;
+      p.items.forEach((s, i) => {
+        const ph = still ? 0 : cyc(tp - i * 260, p.periodMs);
+        const bump = still ? 1 : Math.max(0, 1 - Math.abs(ph - 0.2) / 0.3);
+        it(i).setAttribute('opacity', (lv * (0.35 + 0.65 * bump) * (i ? 0.7 : 1)).toFixed(3));
+      });
+    } else if (p.loop === 'dots') {
+      const talking = SPEC.states[m.state].bind !== 'voiceOut' || m.lvl > 0.08;
+      it('body').setAttribute('transform', `translate(0 ${still ? 0 : (-1.5 * Math.sin((TAU * tp) / 2400)).toFixed(2)})`);
+      p.items.forEach((s, i) => {
+        const ph = still || !talking ? 1 : cyc(tp - i * p.staggerMs, p.periodMs);
+        const hop = ph < 0.35 ? Math.sin((Math.PI * ph) / 0.35) : 0;
+        g.querySelector(`circle[data-i="${i}"]`).setAttribute('cy', (s[1] - p.amp * hop).toFixed(2));
+      });
+    } else if (p.loop === 'slide') {
+      const ph = still ? 0.2 : cyc(tp, p.periodMs);
+      const y = p.amp * EASE.in(clamp(ph / 0.75, 0, 1));
+      const op = ph < 0.1 ? ph / 0.1 : ph > 0.55 ? Math.max(0, 1 - (ph - 0.55) / 0.2) : 1;
+      it('body').setAttribute('transform', `translate(0 ${(still ? 0 : y).toFixed(2)})`);
+      it('body').setAttribute('opacity', (still ? 1 : op).toFixed(3));
+    } else if (p.loop === 'beat') {
+      const ph = still ? 0.6 : cyc(tp, p.periodMs);
+      const bump = (a, b) => (ph > a && ph < b ? Math.sin((Math.PI * (ph - a)) / (b - a)) : 0);
+      const sc = 1 + p.amp * bump(0, 0.2) + p.amp * 0.6 * bump(0.22, 0.42);
+      const y = still ? 0 : -1.5 * Math.sin((TAU * tp) / 2800);
+      it('body').setAttribute('transform', `translate(${p.pivot[0]} ${(p.pivot[1] + y).toFixed(2)}) scale(${sc.toFixed(3)}) translate(${-p.pivot[0]} ${-p.pivot[1]})`);
+    } else if (p.loop === 'rise') {
+      p.items.forEach((s, i) => {
+        const t = tp - i * p.staggerMs;
+        const n = it(i);
+        if (still) { n.setAttribute('opacity', 1); n.setAttribute('transform', ''); return; }
+        if (t < 0) { n.setAttribute('opacity', 0); return; }
+        const ph = cyc(t, p.periodMs);
+        n.setAttribute('transform', `translate(${(3 * ph).toFixed(2)} ${(-p.amp * ph).toFixed(2)})`);
+        n.setAttribute('opacity', (ph < 0.2 ? ph / 0.2 : ph > 0.7 ? (1 - ph) / 0.3 : 1).toFixed(3));
+      });
+    }
+  }
+
+  /* Pose numbers to transforms. This is the table "transforms" in the spec. */
+  function render(d, fade, blink, withProps, mouth, mouthW, mouthH) {
+    const f = (n) => (Math.round(n * 1000) / 1000);
+    const g = PIV.ground, sh = PIV.shadow, ln = PIV.lean, st = PIV.stretch, sb = PIV.stemBase, lv = PIV.leaves, sL = PIV.shoulderL, sR = PIV.shoulderR;
+    const about = (p, sx, sy) => `translate(${p[0]} ${p[1]}) scale(${f(sx)} ${f(sy)}) translate(${-p[0]} ${-p[1]})`;
+    el.kai.setAttribute('transform', about(g, d.scale, d.scale));
+    el.kai.setAttribute('opacity', f(clamp(d.alpha, 0, 1) * fade));
+    const h = clamp(d.lift / 26, 0, 1);
+    el.shadow.setAttribute('transform', about(sh, 1 - 0.3 * h, 1 - 0.3 * h));
+    el.shadow.setAttribute('opacity', f(1 - 0.4 * h));
+    el.body.setAttribute('transform', `translate(0 ${f(-d.lift)}) rotate(${f(d.tilt)} ${g[0]} ${g[1]}) ${about(g, d.sx, d.sy)}`);
+    el.upper.setAttribute('transform', `rotate(${f(d.lean)} ${ln[0]} ${ln[1]}) ${about(st, 1 - 0.75 * d.stretch, 1 + d.stretch)}`);
+    el.sprout.setAttribute('transform', `rotate(${f(d.stem)} ${sb[0]} ${sb[1]})`);
+    el.leafL.setAttribute('transform', `rotate(${f(d.leafL)} ${lv[0]} ${lv[1]})`);
+    el.leafR.setAttribute('transform', `rotate(${f(-d.leafR)} ${lv[0]} ${lv[1]})`);
+    el.armL.setAttribute('transform', `rotate(${f(d.armL)} ${sL[0]} ${sL[1]})`);
+    el.armR.setAttribute('transform', `rotate(${f(-d.armR)} ${sR[0]} ${sR[1]})`);
+    el.face.setAttribute('transform', `translate(${f(d.faceDx)} ${f(d.faceDy)})`);
+    el.cheeks.setAttribute('opacity', f(d.cheek));
+    const es = Math.max(0.02, d.eyeS);
+    el.eyeL.setAttribute('transform', `translate(${f(PIV.eyeL[0] + d.eyeDx)} ${f(PIV.eyeL[1] + d.eyeDy)}) scale(${f(es)} ${f(es * blink)})`);
+    el.eyeR.setAttribute('transform', `translate(${f(PIV.eyeR[0] + d.eyeDx)} ${f(PIV.eyeR[1] + d.eyeDy)}) scale(${f(es)} ${f(es * blink)})`);
+    el.mouth.setAttribute('transform', `translate(${PIV.mouth[0]} ${PIV.mouth[1]}) scale(${f(mouthW || 1)} ${f(mouthH || 1)})`);
+    showShape(el.eyeL, 'eyeL', m.shape.eyes); showShape(el.eyeR, 'eyeR', m.shape.eyes);
+    showShape(el.brows, 'brows', m.shape.brows); showShape(el.mouth, 'mouth', mouth || m.shape.mouth);
+  }
+  function showShape(node, key, name) {
+    if (m.shown[key] === name) return;
+    m.shown[key] = name;
+    for (const c of node.children) c.style.display = c.dataset.shape === name ? '' : 'none';
+  }
+
+  host.__kai = api;
+  if (o.still) {
+    /* A still picture: the state's pose, drawn once. */
+    const p = basePose(o.state);
+    m.shape = { eyes: p.eyes, brows: p.brows, mouth: p.mouth };
+    updateProps(p.prop, 0, true);
+    render(p, 1, 1, 1);
+  } else {
+    if (io) io.observe(host);
+    LIVE.push(api);
+    step(0, 16);
+  }
+  return api;
+}
+
+/* ---------- the frame loop ---------- */
+let lastT = 0, clock = 0;
+function frame(t) {
+  const real = Math.min(50, t - (lastT || t));
+  lastT = t;
+  const dt = real * G.speed;
+  clock += dt;
+  if (!document.hidden) for (const k of LIVE) if (k.visible && dt > 0) k.step(clock, dt);
+  if (window.__tick) window.__tick(clock, dt);
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================================================
+   GARDEN PLANT. Six stages, one growth step between two stages.
+   ===================================================================================================== */
+const GC = SPEC.palette.garden;
+function createPlant(host, stage, still) {
+  const ST = SPEC.garden.stages;
+  const leafL = 'M0 0C-5.12 -5.12 -10.24 -5.12 -12.8 -3.2C-10.24 1.92 -5.12 2.56 0 0Z';
+  const leafR = 'M0 0C5.12 -5.6 10.24 -6.24 12.8 -4.32C11.52 0.16 6.4 2.72 0 0Z';
+  const petals = (cx, cy, rad, r, fill) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(cx + rad * Math.cos((a * Math.PI) / 180)).toFixed(2)}" cy="${(cy + rad * Math.sin((a * Math.PI) / 180)).toFixed(2)}" r="${r}" fill="${fill}"/>`).join('');
+  host.innerHTML = `<svg viewBox="-4 -8 60 62" class="plant-svg" role="img" aria-label="plant stage">
+    <ellipse cx="25.6" cy="44" rx="19.2" ry="5.76" fill="${GC.soil}"/>
+    <g data-g="plant" class="pshadow">
+      <g data-g="side"><path d="M12 25C14 31 17 36.67 21 42" stroke="${GC.stem}" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M41 26C38.33 32 35 37.33 31 42" stroke="${GC.stem}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <g>${petals(11.744, 24.48, 3.57, 2.976, GC.sideFlowerA)}<circle cx="11.744" cy="24.48" r="2.28" fill="${GC.bud}"/></g>
+        <g>${petals(41.744, 25.48, 3.57, 2.976, GC.sideFlowerB)}<circle cx="41.744" cy="25.48" r="2.28" fill="${GC.bud}"/></g></g>
+      <path data-g="stem" fill="${GC.stem}"/>
+      <g data-g="aL"><path d="${leafL}" fill="${GC.leafDark}"/></g><g data-g="aR"><path d="${leafR}" fill="${GC.leafLight}"/></g>
+      <g data-g="bL"><path d="${leafL}" fill="${GC.leafDark}"/></g><g data-g="bR"><path d="${leafR}" fill="${GC.leafLight}"/></g>
+      <g data-g="bud"><ellipse cx="0" cy="-2.4" rx="5.44" ry="7.36" fill="${GC.bud}"/><path d="M-5.12 1.6C-1.71 4.8 1.71 4.8 5.12 1.6C1.71 3.09 -1.71 3.09 -5.12 1.6Z" fill="${GC.stem}"/></g>
+      <g data-g="flower">${petals(0, 0, 5.76, 4.8, GC.petal)}<circle r="3.68" fill="${GC.bud}"/></g>
+      <g data-g="seed"><ellipse cx="25.6" cy="37.6" rx="8" ry="5.76" fill="${GC.seed}"/><ellipse cx="23.36" cy="35.84" rx="2.56" ry="1.44" fill="${GC.seedLight}"/></g>
+    </g>
+    <g data-g="stars">${['#E9B83A', '#C2532D', '#7BB661'].map((c) => `<path d="${SPEC.props.sparkles.star}" fill="${c}" opacity="0"/>`).join('')}</g></svg>`;
+  const q = (k) => host.querySelector(`[data-g="${k}"]`);
+  const num = (s) => ({ seed: s.seed, stemTop: s.stemTop, aY: s.a[0], aS: s.a[1], bY: s.b[0], bS: s.b[1], bud: s.bud, flower: s.flower, side: s.side });
+  const p = { i: stage, cur: num(ST[stage]), from: null, to: null, t0: -1 };
+  function draw(n, sy, t) {
+    const top = Math.min(43.2, n.stemTop), mid = Math.min(43.2, top + 12.8);
+    q('stem').setAttribute('d', `M24.32 43.2C24 ${mid.toFixed(2)} 24.8 ${(top + 4.8).toFixed(2)} 26.24 ${top.toFixed(2)}L28.48 ${(top + 0.48).toFixed(2)}C27.2 ${(top + 4.8).toFixed(2)} 26.56 ${mid.toFixed(2)} 26.88 43.2Z`);
+    q('stem').setAttribute('opacity', 43.2 - top < 0.6 ? 0 : 1);
+    const sc = (v) => Math.max(0, v).toFixed(3);
+    q('aL').setAttribute('transform', `translate(26.24 ${n.aY.toFixed(2)}) scale(${sc(n.aS)})`);
+    q('aR').setAttribute('transform', `translate(27.2 ${(n.aY - 0.8).toFixed(2)}) scale(${sc(n.aS)})`);
+    q('bL').setAttribute('transform', `translate(26.24 ${n.bY.toFixed(2)}) scale(${sc(n.bS)})`);
+    q('bR').setAttribute('transform', `translate(27.2 ${(n.bY - 0.8).toFixed(2)}) scale(${sc(n.bS)})`);
+    q('bud').setAttribute('transform', `translate(27.2 ${top.toFixed(2)}) scale(${sc(n.bud)})`);
+    q('flower').setAttribute('transform', `translate(27.2 ${(top - 4).toFixed(2)}) rotate(${((1 - clamp(n.flower, 0, 1)) * -50).toFixed(1)}) scale(${sc(n.flower)})`);
+    q('seed').setAttribute('transform', `translate(25.6 42) scale(${sc(n.seed)}) translate(-25.6 -42)`);
+    q('seed').setAttribute('opacity', clamp(n.seed * 1.5, 0, 1).toFixed(2));
+    q('side').setAttribute('transform', `translate(26 42) scale(${sc(n.side)}) translate(-26 -42)`);
+    q('plant').setAttribute('transform', `translate(25.6 44) scale(${(2 - sy).toFixed(3)} ${sy.toFixed(3)}) translate(-25.6 -44)`);
+    const stars = q('stars').children, topY = Math.min(top, 30) - 3, pos = [[-13, 1], [12, -3], [9, 9]];
+    for (let i = 0; i < 3; i++) {
+      const ph = t < 0 ? -1 : (t - 600 - i * 60) / 250;
+      const v = ph > 0 && ph < 1 ? Math.sin(Math.PI * ph) : 0;
+      stars[i].setAttribute('opacity', v.toFixed(2));
+      stars[i].setAttribute('transform', `translate(${27 + pos[i][0]} ${(topY + pos[i][1]).toFixed(1)}) rotate(${(ph * 60).toFixed(0)}) scale(${(0.32 * v).toFixed(3)})`);
+    }
+  }
+  const api = {
+    host, visible: true, onDone: null,
+    get stage() { return p.i; },
+    set(i) { p.i = i; p.cur = num(ST[i]); p.t0 = -1; draw(p.cur, 1, -1); },
+    grow(to) { if (to == null) to = Math.min(ST.length - 1, p.i + 1); if (to === p.i) return; p.from = Object.assign({}, p.cur); p.to = num(ST[to]); p.i = to; p.t0 = clock; if (G.reduce) { api.set(to); host.animate && host.animate([{ opacity: 0.3 }, { opacity: 1 }], 200); if (api.onDone) api.onDone(); } },
+    busy() { return p.t0 >= 0; },
+    step(now) {
+      if (p.t0 < 0) return;
+      const t = now - p.t0;
+      if (t >= SPEC.garden.step.durationMs) { api.set(p.i); if (api.onDone) api.onDone(); return; }
+      const g = t < 200 ? 0 : EASE.back(clamp((t - 200) / 400, 0, 1));
+      const n = {};
+      for (const k of Object.keys(p.to)) n[k] = lerp(p.from[k], p.to[k], g);
+      const sy = t < 200 ? lerp(1, 0.94, EASE.smooth(t / 200)) : t < 600 ? lerp(0.94, 1.06, EASE.out((t - 200) / 400)) : lerp(1.06, 1, EASE.smooth((t - 600) / 400));
+      p.cur = n; draw(n, sy, t);
+    },
+  };
+  draw(p.cur, 1, -1);
+  if (!still) LIVE.push(api);
+  return api;
+}
+
+/* =====================================================================================================
+   AVATAR: the small head (tab icon, Kai button). Blink, notice wiggle, press.
+   ===================================================================================================== */
+function createAvatar(host) {
+  const AV = SPEC.avatar;
+  host.innerHTML = `<svg viewBox="0 0 32 32" class="avatar-svg" role="img" aria-label="Kai"><g data-a="all">${AV.svg}</g></svg>`;
+  const q = (k) => host.querySelector(`[data-a="${k}"]`);
+  const s = { next: 1500, at: 0, notice: -1 };
+  const api = {
+    host, visible: true,
+    notice() { s.notice = clock; },
+    step(now) {
+      if (G.reduce) { q('eyeL').setAttribute('ry', 1.6); q('eyeR').setAttribute('ry', 1.6); ['leafL', 'leafR', 'all'].forEach((k) => q(k).removeAttribute('transform')); return; }
+      if (!s.at && now >= s.next) s.at = now;
+      let b = 1;
+      if (s.at) { const bt = now - s.at; if (bt < 70) b = lerp(1, 0.1, bt / 70); else if (bt < 160) b = lerp(0.1, 1, (bt - 70) / 90); else { s.at = 0; s.next = now + 3000 + Math.random() * 3000; } }
+      q('eyeL').setAttribute('ry', (1.6 * b).toFixed(2)); q('eyeR').setAttribute('ry', (1.6 * b).toFixed(2));
+      let w = 0, tip = 0;
+      if (s.notice >= 0) { const u = (now - s.notice) / AV.moves.notice.durationMs; if (u >= 1) s.notice = -1; else { w = 14 * Math.sin(TAU * 3 * u) * (1 - u); tip = 4 * Math.sin(Math.PI * u); } }
+      q('leafL').setAttribute('transform', `rotate(${w.toFixed(1)} 16 7)`); q('leafR').setAttribute('transform', `rotate(${w.toFixed(1)} 16 7)`);
+      q('all').setAttribute('transform', `rotate(${tip.toFixed(1)} 16 18)`);
+    },
+  };
+  LIVE.push(api);
+  return api;
+}
+
+/* The ten Figma moods as drawn (exported to apps/mobile/src/kai/v3/parts.ts). Used only by section 3 to compare. */
+const FIGMA_REF = {"idle":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(62 6.6)\"><g><path d=\"M54.6 61.3C52.6 47.3 54.6 36.3 57.6 24.3L62.6 25.3C59.8 36.3 58.8 47.3 60.8 61.3H54.6Z\" fill=\"#3F7D3A\"/><path d=\"M59 25.3C44 5.3 18 1.3 0 11.3C12 31.3 40 37.3 59 25.3Z\" fill=\"#3F7D3A\"/><path d=\"M53 23.3C38 16.3 24 13.3 11 13.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M60 24.3C72 1.3 100 -4.6 118 3.3C110 24.3 84 33.3 60 24.3Z\" fill=\"#6AA955\"/><path d=\"M66 21.3C79 12.3 92 7.3 106 5.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(46 62)\"><g><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z\" fill=\"#7BB661\"/><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z\" fill=\"#6AA955\"/><path d=\"M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(62 127)\"><path d=\"M10 35C15.5 35 20 32.3 20 29C20 25.6 15.5 23 10 23C4.4 23 0 25.6 0 29C0 32.3 4.4 35 10 35Z\" fill=\"#E8977A\"/><path d=\"M106 35C111.5 35 116 32.3 116 29C116 25.6 111.5 23 106 23C100.4 23 96 25.6 96 29C96 32.3 100.4 35 106 35Z\" fill=\"#E8977A\"/><path d=\"M50 26C55.3 32 60.6 32 66 26\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/></g><g transform=\"translate(62 127)\"><path d=\"M31 22C35.6 22 39.5 17.0 39.5 11C39.5 4.9 35.6 0 31 0C26.3 0 22.5 4.9 22.5 11C22.5 17.0 26.3 22 31 22Z\" fill=\"#2A2A22\"/><path d=\"M34.2 9.7C35.9 9.7 37.3 8.3 37.3 6.6C37.3 4.8 35.9 3.5 34.2 3.5C32.5 3.5 31.1 4.8 31.1 6.6C31.1 8.3 32.5 9.7 34.2 9.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M27.9 17.0C28.7 17.0 29.3 16.3 29.3 15.6C29.3 14.8 28.7 14.2 27.9 14.2C27.1 14.2 26.5 14.8 26.5 15.6C26.5 16.3 27.1 17.0 27.9 17.0Z\" fill=\"white\"/><path d=\"M85 22C89.6 22 93.5 17.0 93.5 11C93.5 4.9 89.6 0 85 0C80.3 0 76.5 4.9 76.5 11C76.5 17.0 80.3 22 85 22Z\" fill=\"#2A2A22\"/><path d=\"M88.2 9.7C89.9 9.7 91.3 8.3 91.3 6.6C91.3 4.8 89.9 3.5 88.2 3.5C86.5 3.5 85.1 4.8 85.1 6.6C85.1 8.3 86.5 9.7 88.2 9.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M81.9 17.0C82.7 17.0 83.3 16.3 83.3 15.6C83.3 14.8 82.7 14.2 81.9 14.2C81.1 14.2 80.5 14.8 80.5 15.6C80.5 16.3 81.1 17.0 81.9 17.0Z\" fill=\"white\"/></g><g transform=\"translate(23.7 140.6)\"><g><path d=\"M27.0 2.4C12.8 2.9 0.2 17.7 0.2 36.8C12.9 41.1 26.9 31.5 32.6 16.0L27.0 2.4Z\" fill=\"#3F7D3A\"/><path d=\"M24.3 9.1C15.5 16.3 9.7 23.7 5.7 32.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(182.3 140.6)\"><g><path d=\"M6.9 2.4C21.0 2.9 33.7 17.7 33.7 36.8C21.0 41.1 7.0 31.5 1.3 16.0L6.9 2.4Z\" fill=\"#3F7D3A\"/><path d=\"M9.6 9.1C18.4 16.3 24.2 23.7 28.2 32.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g>","hello":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(68.3 -4)\"><g><path d=\"M54.5 71.9C53.2 57.8 55.8 46.9 59.4 35.1L64.3 36.4C61.0 47.2 59.4 58.1 60.7 72.2L54.5 71.9Z\" fill=\"#3F7D3A\"/><path d=\"M60.8 36.2C46.8 15.4 21.1 10.1 2.6 19.1C13.5 39.7 41.2 47.2 60.8 36.2Z\" fill=\"#3F7D3A\"/><path d=\"M54.9 33.9C40.3 26.1 26.4 22.4 13.4 21.7\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M61.8 35.2C71.8 11.3 99.1 2.9 117.8 9.3C111.6 30.9 86.5 42.1 61.8 35.2Z\" fill=\"#6AA955\"/><path d=\"M67.5 31.7C79.7 21.6 92.2 15.5 106.0 12.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(45.8 58.3)\"><g><path d=\"M80.7 3.8C124.6 6.1 153.0 36.7 150.9 76.6C149.1 111.6 123.8 136.3 73.8 133.6C23.9 131.0 1.3 103.8 3.1 68.9C5.2 28.9 36.7 1.5 80.7 3.8Z\" fill=\"#7BB661\"/><path d=\"M80.7 3.8C124.6 6.1 153.0 36.7 150.9 76.6C149.1 111.6 123.8 136.3 73.8 133.6C106.1 130.3 134.1 110.8 138.0 75.9C141.7 42.1 120.1 15.9 80.7 3.8Z\" fill=\"#6AA955\"/><path d=\"M24.4 44.9C33.5 25.4 54.1 14.4 74.2 12.5C57.8 19.6 43.1 31.9 35.2 49.5C31.8 56.3 21.1 51.8 24.4 44.9Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(63.2 124)\"><path d=\"M10.0 35.4C15.6 35.7 20.2 33.3 20.3 30.0C20.5 26.6 16.2 23.7 10.7 23.4C5.2 23.2 0.5 25.6 0.4 28.9C0.2 32.2 4.5 35.1 10.0 35.4Z\" fill=\"#E8977A\"/><path d=\"M105.9 40.4C111.4 40.7 116.0 38.3 116.2 35.0C116.4 31.7 112.1 28.8 106.5 28.5C101.0 28.2 96.4 30.6 96.2 33.9C96.1 37.2 100.4 40.2 105.9 40.4Z\" fill=\"#E8977A\"/><path d=\"M50.5 27.5C55.8 29.1 61.1 29.4 66.5 28.4C64.7 36.3 61.9 40.1 57.9 39.9C53.9 39.7 51.4 35.6 50.5 27.5Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(63.2 124)\"><path d=\"M31.7 23.5C36.4 23.8 40.4 19.1 40.8 13.0C41.1 6.9 37.5 1.8 32.8 1.6C28.2 1.3 24.1 6.0 23.8 12.1C23.5 18.2 27.0 23.3 31.7 23.5Z\" fill=\"#2A2A22\"/><path d=\"M35.6 11.4C37.3 11.5 38.7 10.2 38.8 8.5C38.9 6.8 37.6 5.3 35.9 5.2C34.2 5.1 32.7 6.5 32.6 8.2C32.5 9.9 33.9 11.3 35.6 11.4Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M28.9 18.4C29.7 18.4 30.3 17.9 30.4 17.1C30.4 16.3 29.8 15.7 29.0 15.6C28.3 15.6 27.6 16.2 27.6 16.9C27.5 17.7 28.1 18.4 28.9 18.4Z\" fill=\"white\"/><path d=\"M85.6 26.4C90.3 26.6 94.4 21.9 94.7 15.8C95.0 9.8 91.5 4.6 86.8 4.4C82.1 4.2 78.0 8.9 77.7 14.9C77.4 21.0 80.9 26.1 85.6 26.4Z\" fill=\"#2A2A22\"/><path d=\"M89.5 14.3C91.2 14.3 92.7 13.0 92.7 11.3C92.8 9.6 91.5 8.2 89.8 8.1C88.1 8.0 86.6 9.3 86.6 11.0C86.5 12.7 87.8 14.2 89.5 14.3Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M82.8 21.2C83.6 21.3 84.3 20.7 84.3 19.9C84.3 19.1 83.7 18.5 83.0 18.4C82.2 18.4 81.5 19.0 81.5 19.8C81.5 20.5 82.1 21.2 82.8 21.2Z\" fill=\"white\"/></g><g transform=\"translate(24.3 135.8)\"><g><path d=\"M28.8 3.6C14.6 3.4 1.3 17.5 0.3 36.5C12.6 41.5 27.2 32.7 33.6 17.5L28.8 3.6Z\" fill=\"#3F7D3A\"/><path d=\"M25.7 10.2C16.5 16.8 10.4 24.0 6.0 32.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(172.7 117.2)\"><g><path d=\"M13.3 40.5C6.9 27.9 13.7 9.7 30.4 0.4C40.3 9.4 38.8 26.3 27.9 38.8L13.3 40.5Z\" fill=\"#3F7D3A\"/><path d=\"M17.9 34.8C19.8 23.7 23.5 15.0 29.2 7.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g>","celebrate":"<g transform=\"translate(120 248) scale(.887) translate(-120 -248)\"><g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g></g><g transform=\"translate(0 -8)\"><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g></g><g transform=\"translate(63.5 -16.7)\"><g><path d=\"M53.2 71.9C51.2 57.4 53.2 45.9 56.1 33.4L60.9 34.5C58.2 45.9 57.3 57.4 59.2 71.9H53.2Z\" fill=\"#3F7D3A\"/><path d=\"M57.5 34.5C45.7 11.7 21.3 3.8 2.7 11.5C11.5 33.9 37.6 44.1 57.5 34.5Z\" fill=\"#3F7D3A\"/><path d=\"M51.4 32.4C51.9 32.7 52.5 32.6 52.8 32.1C53.1 31.7 53.0 31.0 52.5 30.7L52.0 31.5L51.4 32.4ZM13.1 14.2C12.5 14.1 12.0 14.5 12.0 15.0C11.9 15.6 12.3 16.1 12.8 16.2L13.0 15.2L13.1 14.2ZM52.0 31.5L52.5 30.7C38.9 21.3 25.8 16.1 13.1 14.2L13.0 15.2L12.8 16.2C25.2 18.0 38.1 23.1 51.4 32.4L52.0 31.5Z\" fill=\"#6AA955\"/><path d=\"M58.4 33.4C66.8 8.0 92.9 -2.1 111.3 3.4C106.5 26.2 82.7 39.2 58.4 33.4Z\" fill=\"#6AA955\"/><path d=\"M63.1 28.8C62.7 29.2 62.7 29.8 63.1 30.2C63.4 30.6 64.1 30.6 64.5 30.2L63.8 29.5L63.1 28.8ZM100.3 8.2C100.9 8.0 101.2 7.4 101.0 6.9C100.9 6.4 100.3 6.1 99.8 6.2L100.0 7.2L100.3 8.2ZM63.8 29.5L64.5 30.2C75.6 19.1 87.3 12.2 100.3 8.2L100.0 7.2L99.8 6.2C86.4 10.4 74.5 17.5 63.1 28.8L63.8 29.5Z\" fill=\"#D7E8C4\"/></g></g><g transform=\"translate(48.2 49)\"><g><path d=\"M71.7 0C114.4 0 143.5 30.1 143.5 71.7C143.5 108.1 120.2 135.2 71.7 135.2C23.2 135.2 0 108.1 0 71.7C0 30.1 29.1 0 71.7 0Z\" fill=\"#7BB661\"/><path d=\"M71.7 0C114.4 0 143.5 30.1 143.5 71.7C143.5 108.1 120.2 135.2 71.7 135.2C102.8 130 129.0 108.1 130.9 71.7C132.8 36.4 110.5 10.4 71.7 0Z\" fill=\"#6AA955\"/><path d=\"M19.4 45.7C27.1 24.9 46.5 12.4 65.9 9.3C50.4 17.6 36.8 31.2 30.0 49.9C27.1 57.2 16.4 53.0 19.4 45.7Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(63.7 125)\"><path d=\"M9.7 28.0C15.0 28.0 19.4 25.2 19.4 21.8C19.4 18.3 15.0 15.6 9.7 15.6C4.3 15.6 0 18.3 0 21.8C0 25.2 4.3 28.0 9.7 28.0Z\" fill=\"#E8977A\"/><path d=\"M102.8 28.0C108.1 28.0 112.5 25.2 112.5 21.8C112.5 18.3 108.1 15.6 102.8 15.6C97.4 15.6 93.1 18.3 93.1 21.8C93.1 25.2 97.4 28.0 102.8 28.0Z\" fill=\"#E8977A\"/><path d=\"M22.3 6.2C27.4 -2.0 32.6 -2.0 37.8 6.2\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M74.6 6.2C79.8 -2.0 85.0 -2.0 90.2 6.2\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M44.6 16.6C52.3 18.7 60.1 18.7 67.9 16.6C66.6 29.1 62.7 35.3 56.2 35.3C49.7 35.3 45.9 29.1 44.6 16.6Z\" fill=\"#2A2A22\"/><path d=\"M49.9 30.1C54.1 26.6 58.3 26.6 62.5 30.1C58.3 33.9 54.1 33.9 49.9 30.1Z\" fill=\"#D66B42\"/></g><g transform=\"translate(27.3 100.8)\"><g><path d=\"M29.3 45.1C38.1 33.8 35.7 13.8 21.9 0.5C10.6 7.2 8.3 24.8 15.8 39.9L29.3 45.1Z\" fill=\"#3F7D3A\"/><path d=\"M25.3 38.2C25.2 38.8 25.6 39.3 26.2 39.3C26.7 39.4 27.2 38.9 27.2 38.3L26.2 38.3L25.3 38.2ZM22.4 7.4C22.2 6.9 21.6 6.7 21.2 6.9C20.7 7.1 20.4 7.7 20.6 8.3L21.5 7.8L22.4 7.4ZM26.2 38.3L27.2 38.3C27.8 26.5 26.2 16.6 22.4 7.4L21.5 7.8L20.6 8.3C24.3 17.1 25.8 26.6 25.3 38.2L26.2 38.3Z\" fill=\"#6AA955\"/></g></g><g transform=\"translate(166.6 100.8)\"><g><path d=\"M16.7 45.1C7.9 33.8 10.4 13.8 24.1 0.5C35.5 7.2 37.7 24.8 30.2 39.9L16.7 45.1Z\" fill=\"#3F7D3A\"/><path d=\"M18.8 38.3C18.9 38.9 19.3 39.4 19.9 39.3C20.4 39.3 20.8 38.8 20.8 38.2L19.8 38.3L18.8 38.3ZM25.4 8.3C25.6 7.7 25.4 7.1 24.9 6.9C24.4 6.7 23.8 6.9 23.6 7.4L24.5 7.8L25.4 8.3ZM19.8 38.3L20.8 38.2C20.2 26.6 21.8 17.1 25.4 8.3L24.5 7.8L23.6 7.4C19.9 16.6 18.3 26.5 18.8 38.3L19.8 38.3Z\" fill=\"#6AA955\"/></g></g><g transform=\"translate(0 -8)\"><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g></g><g transform=\"translate(10 16)\"><g><path d=\"M16 44C17.3 49.3 20.6 52.6 26 54C20.6 55.3 17.3 58.6 16 64C14.6 58.6 11.3 55.3 6 54C11.3 52.6 14.6 49.3 16 44Z\" fill=\"#E9B83A\"/><path d=\"M204 34C205.6 40.4 209.6 44.4 216 46C209.6 47.6 205.6 51.6 204 58C202.4 51.6 198.4 47.6 192 46C198.4 44.4 202.4 40.4 204 34Z\" fill=\"#E9B83A\"/><path d=\"M212 105C212.9 108.7 215.2 111.0 219 112C215.2 112.9 212.9 115.2 212 119C211.0 115.2 208.7 112.9 205 112C208.7 111.0 211.0 108.7 212 105Z\" fill=\"#E9B83A\"/><path d=\"M6 108C6.8 111.2 8.8 113.2 12 114C8.8 114.8 6.8 116.8 6 120C5.2 116.8 3.2 114.8 0 114C3.2 113.2 5.2 111.2 6 108Z\" fill=\"#E9B83A\"/><path d=\"M190 0C190.8 3.2 192.8 5.2 196 6C192.8 6.8 190.8 8.8 190 12C189.2 8.8 187.2 6.8 184 6C187.2 5.2 189.2 3.2 190 0Z\" fill=\"#C2532D\"/><path d=\"M30 3C30.6 5.6 32.3 7.3 35 8C32.3 8.6 30.6 10.3 30 13C29.3 10.3 27.6 8.6 25 8C27.6 7.3 29.3 5.6 30 3Z\" fill=\"#C2532D\"/></g></g>","thinking":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(52.4 3.7)\"><g><path d=\"M58.0 64.5C55.3 50.7 56.7 39.6 59.1 27.4L64.1 28.2C61.9 39.3 61.5 50.3 64.2 64.2L58.0 64.5Z\" fill=\"#3F7D3A\"/><path d=\"M60.5 28.4C46.6 7.6 20.8 2.3 2.3 11.3C13.3 31.9 40.9 39.4 60.5 28.4Z\" fill=\"#3F7D3A\"/><path d=\"M54.6 26.1C40.0 18.3 26.2 14.5 13.2 13.9\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M61.5 27.3C72.2 3.7 99.9 -3.6 118.3 3.3C111.4 24.7 85.9 35.0 61.5 27.3Z\" fill=\"#6AA955\"/><path d=\"M67.3 24.0C79.8 14.3 92.5 8.7 106.4 5.9\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(39.6 58.3)\"><g><path d=\"M73.8 3.8C117.8 1.5 149.3 28.9 151.4 68.9C153.2 103.8 130.6 131.0 80.7 133.6C30.7 136.3 5.4 111.6 3.6 76.6C1.5 36.7 29.9 6.1 73.8 3.8Z\" fill=\"#7BB661\"/><path d=\"M73.8 3.8C117.8 1.5 149.3 28.9 151.4 68.9C153.2 103.8 130.6 131.0 80.7 133.6C112.3 127.0 138.2 104.6 138.4 69.5C138.6 35.5 114.3 11.7 73.8 3.8Z\" fill=\"#6AA955\"/><path d=\"M22.2 50.6C29.2 30.2 48.5 17.2 68.3 13.1C52.8 22.0 39.5 35.7 33.4 54.0C30.8 61.2 19.6 57.7 22.2 50.6Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(58.2 109.5)\"><path d=\"M12.5 55.0C18.0 54.7 22.4 51.8 22.2 48.5C22.0 45.2 17.4 42.8 11.9 43.0C6.4 43.3 2.1 46.3 2.2 49.6C2.4 52.9 7.0 55.3 12.5 55.0Z\" fill=\"#E8977A\"/><path d=\"M108.4 50.0C113.9 49.7 118.2 46.8 118.1 43.5C117.9 40.2 113.3 37.7 107.8 38.0C102.3 38.3 97.9 41.2 98.1 44.5C98.3 47.8 102.9 50.3 108.4 50.0Z\" fill=\"#E8977A\"/><path d=\"M23.4 13.4C27.9 9.8 32.8 9.2 38.3 11.6\" fill=\"none\" stroke-width=\"3\" stroke-linecap=\"round\" stroke=\"#2A2A22\"/><path d=\"M78.0 5.5C82.5 1.3 87.4 0.4 92.9 2.8\" fill=\"none\" stroke-width=\"3\" stroke-linecap=\"round\" stroke=\"#2A2A22\"/><path d=\"M53.2 47.9L67.2 47.2\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/></g><g transform=\"translate(58.2 109.5)\"><path d=\"M34.2 37.9C38.9 37.6 42.4 32.5 42.1 26.4C41.8 20.4 37.7 15.7 33.0 15.9C28.3 16.1 24.8 21.3 25.1 27.3C25.4 33.4 29.5 38.1 34.2 37.9Z\" fill=\"#2A2A22\"/><path d=\"M36.7 25.4C38.5 25.3 39.8 23.9 39.7 22.2C39.6 20.5 38.1 19.1 36.4 19.2C34.7 19.3 33.4 20.8 33.5 22.5C33.6 24.2 35.0 25.5 36.7 25.4Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M30.8 33.1C31.6 33.0 32.2 32.4 32.2 31.6C32.1 30.8 31.5 30.2 30.7 30.3C29.9 30.3 29.3 31.0 29.4 31.7C29.4 32.5 30.1 33.1 30.8 33.1Z\" fill=\"white\"/><path d=\"M88.1 35.0C92.8 34.8 96.3 29.7 96.0 23.6C95.7 17.6 91.6 12.8 86.9 13.1C82.3 13.3 78.7 18.4 79.0 24.5C79.3 30.6 83.4 35.3 88.1 35.0Z\" fill=\"#2A2A22\"/><path d=\"M90.7 22.6C92.4 22.5 93.7 21.0 93.6 19.3C93.5 17.6 92.1 16.3 90.3 16.4C88.6 16.5 87.3 18.0 87.4 19.7C87.5 21.4 89.0 22.7 90.7 22.6Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M84.8 30.2C85.5 30.2 86.1 29.5 86.1 28.8C86.1 28.0 85.4 27.4 84.6 27.4C83.9 27.5 83.3 28.1 83.3 28.9C83.3 29.7 84.0 30.3 84.8 30.2Z\" fill=\"white\"/></g><g transform=\"translate(23.4 145.5)\"><g><path d=\"M25.1 1.2C11.0 2.4 -0.7 17.8 0.2 36.9C13.0 40.6 26.6 30.3 31.4 14.5L25.1 1.2Z\" fill=\"#3F7D3A\"/><path d=\"M22.8 8.1C14.3 15.6 8.9 23.3 5.5 32.2\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(151.6 129.8)\"><g><path d=\"M43.0 18.8C36.5 31.4 17.8 36.6 0.5 28.5C1.9 15.2 16.5 6.5 33.0 7.9L43.0 18.8Z\" fill=\"#3F7D3A\"/><path d=\"M35.7 18.4C25.5 23.3 16.3 25.5 6.8 25.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(196 28)\"><g><path d=\"M0 16C0 5.3 4.6 0 14 0C23.3 0 28 4.3 28 13C28 20.3 23.6 25 15 27V34\" fill=\"none\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#E9B83A\"/><path d=\"M15 51.6C17.5 51.6 19.6 49.5 19.6 47C19.6 44.4 17.5 42.4 15 42.4C12.4 42.4 10.4 44.4 10.4 47C10.4 49.5 12.4 51.6 15 51.6Z\" fill=\"#E9B83A\"/></g></g>","listening":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(72.5 2.3)\"><g><path d=\"M54.3 65.8C53.6 51.7 56.5 40.9 60.6 29.2L65.4 30.7C61.7 41.4 59.7 52.3 60.5 66.4L54.3 65.8Z\" fill=\"#3F7D3A\"/><path d=\"M61.9 30.4C48.7 9.1 23.1 2.9 4.3 11.3C14.5 32.2 41.9 40.7 61.9 30.4Z\" fill=\"#3F7D3A\"/><path d=\"M56.1 27.8C41.7 19.6 28.0 15.4 15.1 14.2\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M62.9 29.4C76.9 7.6 105.3 4.0 122.6 13.6C112.8 33.8 86.1 40.5 62.9 29.4Z\" fill=\"#6AA955\"/><path d=\"M69.2 27.0C82.9 19.1 96.3 15.3 110.4 14.5\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(45.8 56)\"><g><path d=\"M85.0 6.4C128.8 10.2 156.2 41.7 152.7 81.6C149.7 116.5 123.5 140.3 73.7 135.9C23.9 131.5 2.2 103.6 5.3 68.7C8.8 28.8 41.2 2.6 85.0 6.4Z\" fill=\"#7BB661\"/><path d=\"M85.0 6.4C128.8 10.2 156.2 41.7 152.7 81.6C149.7 116.5 123.5 140.3 73.7 135.9C106.0 133.7 134.7 115.1 139.8 80.5C144.7 46.8 124.0 19.8 85.0 6.4Z\" fill=\"#6AA955\"/><path d=\"M27.4 45.5C37.1 26.3 58.1 16.1 78.2 14.8C61.6 21.4 46.5 33.1 38.0 50.5C34.4 57.2 23.8 52.2 27.4 45.5Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(64.3 120.4)\"><path d=\"M9.9 37.5C15.4 38.0 20.1 35.7 20.4 32.4C20.7 29.1 16.5 26.0 11.0 25.5C5.5 25.0 0.8 27.3 0.5 30.6C0.2 33.9 4.4 37.0 9.9 37.5Z\" fill=\"#E8977A\"/><path d=\"M105.6 45.8C111.1 46.3 115.8 44.0 116.1 40.7C116.4 37.4 112.1 34.4 106.6 33.9C101.1 33.4 96.4 35.7 96.1 39.0C95.9 42.3 100.1 45.4 105.6 45.8Z\" fill=\"#E8977A\"/><path d=\"M57.7 42.1C60.2 42.3 62.3 40.0 62.6 37.1C62.8 34.1 61.1 31.5 58.7 31.3C56.2 31.1 54.1 33.3 53.8 36.3C53.6 39.3 55.3 41.9 57.7 42.1Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(64.3 120.4)\"><path d=\"M31.8 28.2C37.2 28.6 42.0 23.3 42.6 16.2C43.2 9.2 39.4 3.1 34.1 2.7C28.7 2.2 23.9 7.5 23.3 14.6C22.7 21.6 26.5 27.7 31.8 28.2Z\" fill=\"#2A2A22\"/><path d=\"M36.8 14.1C38.7 14.3 40.4 12.9 40.6 10.9C40.7 9.0 39.3 7.3 37.4 7.1C35.5 7.0 33.8 8.4 33.6 10.3C33.4 12.2 34.8 13.9 36.8 14.1Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M28.9 22.0C29.8 22.1 30.5 21.5 30.6 20.6C30.7 19.7 30.0 18.9 29.2 18.9C28.3 18.8 27.5 19.4 27.4 20.3C27.3 21.2 28.0 22.0 28.9 22.0Z\" fill=\"white\"/><path d=\"M85.6 32.9C91.0 33.3 95.8 28.0 96.4 21.0C97.0 13.9 93.2 7.8 87.9 7.4C82.5 6.9 77.7 12.2 77.1 19.3C76.5 26.3 80.3 32.4 85.6 32.9Z\" fill=\"#2A2A22\"/><path d=\"M90.6 18.8C92.5 19.0 94.2 17.6 94.4 15.6C94.5 13.7 93.1 12.0 91.2 11.8C89.3 11.7 87.6 13.1 87.4 15.0C87.2 17.0 88.6 18.6 90.6 18.8Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M82.7 26.8C83.5 26.8 84.3 26.2 84.4 25.3C84.5 24.4 83.8 23.6 82.9 23.6C82.1 23.5 81.3 24.1 81.2 25.0C81.1 25.9 81.8 26.7 82.7 26.8Z\" fill=\"white\"/></g><g transform=\"translate(19.5 127.9)\"><g><path d=\"M36.9 9.8C23.3 5.7 6.6 15.5 0.4 33.6C10.9 41.8 27.3 37.3 37.7 24.5L36.9 9.8Z\" fill=\"#3F7D3A\"/><path d=\"M32.1 15.3C21.5 19.1 13.5 24.3 7.0 31.2\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(184.3 143.5)\"><g><path d=\"M6.7 6.0C20.8 4.3 35.5 16.9 38.5 35.8C26.7 42.0 11.3 34.8 3.3 20.3L6.7 6.0Z\" fill=\"#3F7D3A\"/><path d=\"M10.5 12.2C20.3 17.9 27.2 24.3 32.4 32.2\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(206 97)\"><g><path d=\"M0 11C6.6 24.3 6.6 37.6 0 51\" fill=\"none\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke=\"#E9B83A\"/><path opacity=\"0.7\" d=\"M13 0C23.6 20.6 23.6 41.3 13 62\" fill=\"none\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke=\"#E9B83A\"/></g></g>","speaking":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(60.3 6.6)\"><g><path d=\"M56.2 61.3C54.2 47.3 56.2 36.3 59.2 24.3L64.2 25.3C61.4 36.3 60.4 47.3 62.4 61.3H56.2Z\" fill=\"#3F7D3A\"/><path d=\"M60.6 25.3C43.6 7.0 17.4 5.7 0.5 17.6C14.5 36.2 43.0 39.2 60.6 25.3Z\" fill=\"#3F7D3A\"/><path d=\"M54.5 23.9C38.8 18.6 24.6 17.0 11.6 18.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M61.6 24.3C73.6 1.3 101.6 -4.6 119.6 3.3C111.6 24.3 85.6 33.3 61.6 24.3Z\" fill=\"#6AA955\"/><path d=\"M67.6 21.3C80.6 12.3 93.6 7.3 107.6 5.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(46 62)\"><g><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z\" fill=\"#7BB661\"/><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z\" fill=\"#6AA955\"/><path d=\"M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(62 127)\"><path d=\"M10 35C15.5 35 20 32.3 20 29C20 25.6 15.5 23 10 23C4.4 23 0 25.6 0 29C0 32.3 4.4 35 10 35Z\" fill=\"#E8977A\"/><path d=\"M106 35C111.5 35 116 32.3 116 29C116 25.6 111.5 23 106 23C100.4 23 96 25.6 96 29C96 32.3 100.4 35 106 35Z\" fill=\"#E8977A\"/><path d=\"M50 25C55.3 26.3 60.6 26.3 66 25C64.6 33 62 37 58 37C54 37 51.3 33 50 25Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(62 127)\"><path d=\"M31 22C35.6 22 39.5 17.0 39.5 11C39.5 4.9 35.6 0 31 0C26.3 0 22.5 4.9 22.5 11C22.5 17.0 26.3 22 31 22Z\" fill=\"#2A2A22\"/><path d=\"M34.2 9.7C35.9 9.7 37.3 8.3 37.3 6.6C37.3 4.8 35.9 3.5 34.2 3.5C32.5 3.5 31.1 4.8 31.1 6.6C31.1 8.3 32.5 9.7 34.2 9.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M27.9 17.0C28.7 17.0 29.3 16.3 29.3 15.6C29.3 14.8 28.7 14.2 27.9 14.2C27.1 14.2 26.5 14.8 26.5 15.6C26.5 16.3 27.1 17.0 27.9 17.0Z\" fill=\"white\"/><path d=\"M85 22C89.6 22 93.5 17.0 93.5 11C93.5 4.9 89.6 0 85 0C80.3 0 76.5 4.9 76.5 11C76.5 17.0 80.3 22 85 22Z\" fill=\"#2A2A22\"/><path d=\"M88.2 9.7C89.9 9.7 91.3 8.3 91.3 6.6C91.3 4.8 89.9 3.5 88.2 3.5C86.5 3.5 85.1 4.8 85.1 6.6C85.1 8.3 86.5 9.7 88.2 9.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M81.9 17.0C82.7 17.0 83.3 16.3 83.3 15.6C83.3 14.8 82.7 14.2 81.9 14.2C81.1 14.2 80.5 14.8 80.5 15.6C80.5 16.3 81.1 17.0 81.9 17.0Z\" fill=\"white\"/></g><g transform=\"translate(13.4 125.8)\"><g><path d=\"M43.1 21.8C36.5 9.3 17.7 4.4 0.5 12.8C2.1 26.1 16.9 34.5 33.3 32.8L43.1 21.8Z\" fill=\"#3F7D3A\"/><path d=\"M35.9 22.3C25.6 17.5 16.4 15.6 6.9 15.8\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(182.3 140.6)\"><g><path d=\"M6.9 2.4C21.0 2.9 33.7 17.7 33.7 36.8C21.0 41.1 7.0 31.5 1.3 16.0L6.9 2.4Z\" fill=\"#3F7D3A\"/><path d=\"M9.6 9.1C18.4 16.3 24.2 23.7 28.2 32.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(164 22)\"><g><path d=\"M12 0H56C59.1 0 62.2 1.2 64.4 3.5C66.7 5.7 68 8.8 68 12V30C68 33.1 66.7 36.2 64.4 38.4C62.2 40.7 59.1 42 56 42H30L18 53L20 42H12C8.8 42 5.7 40.7 3.5 38.4C1.2 36.2 0 33.1 0 30V12C0 8.8 1.2 5.7 3.5 3.5C5.7 1.2 8.8 0 12 0Z\" fill=\"#FFFDF7\"/><path d=\"M22 25C24.2 25 26 23.2 26 21C26 18.7 24.2 17 22 17C19.7 17 18 18.7 18 21C18 23.2 19.7 25 22 25Z\" fill=\"#3F7D3A\"/><path d=\"M34 25C36.2 25 38 23.2 38 21C38 18.7 36.2 17 34 17C31.7 17 30 18.7 30 21C30 23.2 31.7 25 34 25Z\" fill=\"#7BB661\"/><path d=\"M46 25C48.2 25 50 23.2 50 21C50 18.7 48.2 17 46 17C43.7 17 42 18.7 42 21C42 23.2 43.7 25 46 25Z\" fill=\"#E9B83A\"/></g></g>","newWord":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(62 6.6)\"><g><path d=\"M54.6 61.3C52.6 47.3 54.6 36.3 57.6 24.3L62.6 25.3C59.8 36.3 58.8 47.3 60.8 61.3H54.6Z\" fill=\"#3F7D3A\"/><path d=\"M59 25.3C44 5.3 18 1.3 0 11.3C12 31.3 40 37.3 59 25.3Z\" fill=\"#3F7D3A\"/><path d=\"M53 23.3C38 16.3 24 13.3 11 13.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M60 24.3C72 1.3 100 -4.6 118 3.3C110 24.3 84 33.3 60 24.3Z\" fill=\"#6AA955\"/><path d=\"M66 21.3C79 12.3 92 7.3 106 5.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(46 62)\"><g><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z\" fill=\"#7BB661\"/><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z\" fill=\"#6AA955\"/><path d=\"M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(62 135)\"><path d=\"M10 27C15.5 27 20 24.3 20 21C20 17.6 15.5 15 10 15C4.4 15 0 17.6 0 21C0 24.3 4.4 27 10 27Z\" fill=\"#E8977A\"/><path d=\"M106 27C111.5 27 116 24.3 116 21C116 17.6 111.5 15 106 15C100.4 15 96 17.6 96 21C96 24.3 100.4 27 106 27Z\" fill=\"#E8977A\"/><path d=\"M23 6C28.3 -2 33.6 -2 39 6\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M77 6C82.3 -2 87.6 -2 93 6\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M50 18C55.3 24 60.6 24 66 18\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/></g><g transform=\"translate(23.7 140.6)\"><g><path d=\"M27.0 2.4C12.8 2.9 0.2 17.7 0.2 36.8C12.9 41.1 26.9 31.5 32.6 16.0L27.0 2.4Z\" fill=\"#3F7D3A\"/><path d=\"M24.3 9.1C15.5 16.3 9.7 23.7 5.7 32.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(180.6 123.7)\"><g><path d=\"M2.4 27.0C2.9 12.8 17.7 0.2 36.8 0.2C41.1 12.9 31.5 26.9 16.0 32.6L2.4 27.0Z\" fill=\"#3F7D3A\"/><path d=\"M9.1 24.3C16.3 15.5 23.7 9.7 32.3 5.7\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(177.6 70.3)\"><g><path d=\"M53.8 7.0L16.2 1.0C12.4 0.4 8.8 3.0 8.2 6.9L1.0 52.3C0.4 56.1 3.0 59.7 6.9 60.3L44.4 66.3C48.2 66.9 51.8 64.3 52.4 60.4L59.6 15.0C60.2 11.2 57.6 7.6 53.8 7.0Z\" fill=\"#FFFDF7\"/><path d=\"M49.9 12.4L18.3 7.4C16.1 7.1 14.0 8.6 13.7 10.8L10.9 28.5C10.5 30.7 12.0 32.8 14.2 33.1L45.8 38.1C48.0 38.5 50.0 37.0 50.4 34.8L53.2 17.0C53.6 14.8 52.1 12.8 49.9 12.4Z\" fill=\"#D7E8C4\"/><path d=\"M15.5 40.4L11.7 39.8C10.9 39.7 10.0 40.3 9.9 41.1L9.3 44.9C9.2 45.8 9.8 46.6 10.6 46.7L14.4 47.3C15.3 47.5 16.1 46.9 16.2 46.0L16.8 42.2C17.0 41.4 16.4 40.5 15.5 40.4Z\" fill=\"#7BB661\"/><path d=\"M44.1 45.9L23.3 42.7C22.0 42.4 20.7 43.4 20.5 44.7C20.3 46.1 21.2 47.4 22.5 47.6L43.3 50.9C44.6 51.1 45.9 50.2 46.1 48.8C46.4 47.4 45.4 46.2 44.1 45.9Z\" fill=\"#2A2A22\"/><path d=\"M38.2 56.2L10.0 51.7C9.0 51.5 8.2 52.2 8.0 53.1C7.9 54.0 8.5 54.9 9.4 55.0L37.7 59.5C38.6 59.7 39.5 59.0 39.6 58.1C39.8 57.2 39.1 56.3 38.2 56.2Z\" fill=\"#C9C2AE\"/></g></g>","hardWord":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(59 7.6)\"><g><path d=\"M57.6 60.4C55.6 46.4 57.6 35.4 60.6 23.4L65.6 24.4C62.8 35.4 61.8 46.4 63.8 60.4H57.6Z\" fill=\"#3F7D3A\"/><path d=\"M62.0 24.4C42.0 9.3 15.9 12.6 1.4 27.2C18.5 43.1 47.0 41.1 62.0 24.4Z\" fill=\"#3F7D3A\"/><path d=\"M55.7 24.1C39.3 21.5 25.0 22.5 12.5 26.1\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M63.0 23.4C80.9 4.6 109.4 6.5 124.5 19.2C111.0 37.1 83.6 38.6 63.0 23.4Z\" fill=\"#6AA955\"/><path d=\"M69.6 22.1C84.5 17.1 98.4 15.8 112.4 17.8\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(46 62)\"><g><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z\" fill=\"#7BB661\"/><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z\" fill=\"#6AA955\"/><path d=\"M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(62 117)\"><path d=\"M10 45C15.5 45 20 42.3 20 39C20 35.6 15.5 33 10 33C4.4 33 0 35.6 0 39C0 42.3 4.4 45 10 45Z\" fill=\"#E8977A\"/><path d=\"M106 45C111.5 45 116 42.3 116 39C116 35.6 111.5 33 106 33C100.4 33 96 35.6 96 39C96 42.3 100.4 45 106 45Z\" fill=\"#E8977A\"/><path d=\"M22 5L37 0\" fill=\"none\" stroke-width=\"3\" stroke-linecap=\"round\" stroke=\"#2A2A22\"/><path d=\"M94 5L79 0\" fill=\"none\" stroke-width=\"3\" stroke-linecap=\"round\" stroke=\"#2A2A22\"/><path d=\"M48 41C51.3 37 54.6 36.6 58 40C61.3 43.3 64.6 42.6 68 38\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/></g><g transform=\"translate(62 117)\"><path d=\"M31 32C35.6 32 39.5 27.0 39.5 21C39.5 14.9 35.6 10 31 10C26.3 10 22.5 14.9 22.5 21C22.5 27.0 26.3 32 31 32Z\" fill=\"#2A2A22\"/><path d=\"M34.2 19.7C35.9 19.7 37.3 18.3 37.3 16.6C37.3 14.8 35.9 13.5 34.2 13.5C32.5 13.5 31.1 14.8 31.1 16.6C31.1 18.3 32.5 19.7 34.2 19.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M27.9 27.0C28.7 27.0 29.3 26.3 29.3 25.6C29.3 24.8 28.7 24.2 27.9 24.2C27.1 24.2 26.5 24.8 26.5 25.6C26.5 26.3 27.1 27.0 27.9 27.0Z\" fill=\"white\"/><path d=\"M85 32C89.6 32 93.5 27.0 93.5 21C93.5 14.9 89.6 10 85 10C80.3 10 76.5 14.9 76.5 21C76.5 27.0 80.3 32 85 32Z\" fill=\"#2A2A22\"/><path d=\"M88.2 19.7C89.9 19.7 91.3 18.3 91.3 16.6C91.3 14.8 89.9 13.5 88.2 13.5C86.5 13.5 85.1 14.8 85.1 16.6C85.1 18.3 86.5 19.7 88.2 19.7Z\" fill=\"white\"/><path opacity=\"0.7\" d=\"M81.9 27.0C82.7 27.0 83.3 26.3 83.3 25.6C83.3 24.8 82.7 24.2 81.9 24.2C81.1 24.2 80.5 24.8 80.5 25.6C80.5 26.3 81.1 27.0 81.9 27.0Z\" fill=\"white\"/></g><g transform=\"translate(17 134.8)\"><g><path d=\"M35.5 8.7C21.8 5.3 5.6 16.0 0.4 34.3C11.3 42.0 27.5 36.7 37.2 23.3L35.5 8.7Z\" fill=\"#3F7D3A\"/><path d=\"M31.1 14.4C20.6 18.8 13.0 24.4 6.9 31.6\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(180.9 134.8)\"><g><path d=\"M6.4 8.7C20.2 5.3 36.4 16.0 41.6 34.3C30.7 42.0 14.5 36.7 4.8 23.3L6.4 8.7Z\" fill=\"#3F7D3A\"/><path d=\"M10.9 14.4C21.3 18.8 29.0 24.4 35.1 31.6\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(165.5 86)\"><g><path d=\"M4.5 0C-1.5 10 -1.5 17.3 4.5 22C10.5 17.3 10.5 10 4.5 0Z\" fill=\"#9CC8DC\"/></g></g>","mastered":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(60.3 6.8)\"><g><path d=\"M56.2 61.2C54.2 47.2 56.2 36.2 59.2 24.2L64.2 25.2C61.4 36.2 60.4 47.2 62.4 61.2H56.2Z\" fill=\"#3F7D3A\"/><path d=\"M60.6 25.2C43.6 6.9 17.4 5.6 0.5 17.4C14.5 36.1 43.0 39.1 60.6 25.2Z\" fill=\"#3F7D3A\"/><path d=\"M54.5 23.8C38.8 18.4 24.6 16.9 11.6 18.3\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/><path d=\"M61.6 24.2C76.0 2.6 104.5 -0.4 121.5 9.4C111.4 29.4 84.6 35.6 61.6 24.2Z\" fill=\"#6AA955\"/><path d=\"M67.9 21.8C81.8 14.2 95.2 10.6 109.4 10.1\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#D7E8C4\"/></g></g><g transform=\"translate(46 62)\"><g><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C24 130 0 104 0 69C0 29 30 0 74 0Z\" fill=\"#7BB661\"/><path d=\"M74 0C118 0 148 29 148 69C148 104 124 130 74 130C106 125 133 104 135 69C137 35 114 10 74 0Z\" fill=\"#6AA955\"/><path d=\"M20 44C28 24 48 12 68 9C52 17 38 30 31 48C28 55 17 51 20 44Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(62 135)\"><path d=\"M10 27C15.5 27 20 24.3 20 21C20 17.6 15.5 15 10 15C4.4 15 0 17.6 0 21C0 24.3 4.4 27 10 27Z\" fill=\"#E8977A\"/><path d=\"M106 27C111.5 27 116 24.3 116 21C116 17.6 111.5 15 106 15C100.4 15 96 17.6 96 21C96 24.3 100.4 27 106 27Z\" fill=\"#E8977A\"/><path d=\"M23 6C28.3 -2 33.6 -2 39 6\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M77 6C82.3 -2 87.6 -2 93 6\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M46 17C54 25.6 62 25.6 70 17\" fill=\"none\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/></g><g transform=\"translate(13.7 131.2)\"><g><path d=\"M40.2 12.9C27.5 6.8 9.4 13.9 0.4 30.8C9.5 40.5 26.4 38.7 38.7 27.6L40.2 12.9Z\" fill=\"#3F7D3A\"/><path d=\"M34.6 17.6C23.5 19.8 14.9 23.6 7.4 29.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(180.3 131.2)\"><g><path d=\"M5.8 12.9C18.5 6.8 36.5 13.9 45.5 30.8C36.4 40.5 19.5 38.7 7.2 27.6L5.8 12.9Z\" fill=\"#3F7D3A\"/><path d=\"M11.3 17.6C22.4 19.8 31.1 23.6 38.6 29.4\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(187.4 31.6)\"><g><path d=\"M20.6 6.4C12.6 -5.5 -3.3 0.4 0.6 14.4C3.6 24.4 20.6 34.4 20.6 34.4C20.6 34.4 37.6 24.4 40.6 14.4C44.6 0.4 28.6 -5.5 20.6 6.4Z\" fill=\"#C2532D\"/></g></g>","sleepy":"<g transform=\"translate(58 241.5)\"><path opacity=\"0.14\" d=\"M62 13C96.2 13 124 10.0 124 6.5C124 2.9 96.2 0 62 0C27.7 0 0 2.9 0 6.5C0 10.0 27.7 13 62 13Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(84 237.5)\"><path d=\"M14 13C21.7 13 28 10.0 28 6.5C28 2.9 21.7 0 14 0C6.2 0 0 2.9 0 6.5C0 10.0 6.2 13 14 13Z\" fill=\"#24512A\"/><path d=\"M58 13C65.7 13 72 10.0 72 6.5C72 2.9 65.7 0 58 0C50.2 0 44 2.9 44 6.5C44 10.0 50.2 13 58 13Z\" fill=\"#24512A\"/></g><g transform=\"translate(66 188)\"><g><path d=\"M0 0H108L97 45C95.6 51.6 91.6 55 85 55H23C16.3 55 12.3 51.6 11 45L0 0Z\" fill=\"#C2532D\"/><path d=\"M80 0H108L97 45C95.6 51.6 91.6 55 85 55H64C72.6 47.6 78 37.3 80 24V0Z\" fill=\"#A8431F\"/><path opacity=\"0.55\" d=\"M0 0H108L106.4 8H1.6L0 0Z\" fill=\"#A8431F\"/><path d=\"M44 38C44 32 44.6 28 46 24L48.4 24.6C47.2 28 46.8 32 47 38H44Z\" fill=\"#E08A63\"/><path d=\"M46.6 25C40 19 33 19 29 22C33 28 41 29 46.6 25Z\" fill=\"#E08A63\"/><path d=\"M47.4 24.6C50 16 58 12.9 64 14.9C62 21.9 54 26 47.4 24.6Z\" fill=\"#E08A63\"/></g></g><g transform=\"translate(45.7 11.6)\"><g><path d=\"M62.8 61.6C59.8 48.3 61.2 37.7 63.4 26.0L68.6 26.6C66.5 37.3 66.2 47.9 69.2 61.2L62.8 61.6Z\" fill=\"#3F7D3A\"/><path d=\"M64.9 26.8C41.7 16.7 16.1 25.2 4.5 41.8C25.0 53.3 53.4 45.6 64.9 26.8Z\" fill=\"#3F7D3A\"/><path d=\"M58.6 28.8C59.2 28.8 59.6 28.3 59.5 27.8C59.5 27.3 59.0 26.8 58.4 26.9L58.5 27.9L58.6 28.8ZM15.0 37.6C14.5 37.9 14.3 38.5 14.6 39.0C14.8 39.4 15.4 39.6 15.9 39.4L15.4 38.5L15.0 37.6ZM58.5 27.9L58.4 26.9C41.3 27.8 26.9 31.7 15.0 37.6L15.4 38.5L15.9 39.4C27.6 33.5 41.7 29.7 58.6 28.8L58.5 27.9Z\" fill=\"#6AA955\"/><path d=\"M65.9 25.8C85.7 8.9 114.9 12.5 129.4 25.6C114.2 42.0 85.9 41.7 65.9 25.8Z\" fill=\"#6AA955\"/><path d=\"M72.6 24.1C72.0 24.2 71.7 24.7 71.8 25.3C71.9 25.8 72.4 26.1 73.0 26.0L72.8 25.0L72.6 24.1ZM116.9 24.5C117.4 24.6 118.0 24.2 118.1 23.7C118.2 23.2 117.9 22.6 117.3 22.5L117.1 23.5L116.9 24.5ZM72.8 25.0L73.0 26.0C88.6 22.1 102.8 21.8 116.9 24.5L117.1 23.5L117.3 22.5C103.0 19.8 88.5 20.1 72.6 24.1L72.8 25.0Z\" fill=\"#D7E8C4\"/></g></g><g transform=\"translate(35.7 61.9)\"><g><path d=\"M76.0 5.3C121.2 2.1 154.0 27.7 156.6 66.0C159.0 99.5 136.1 126.2 84.7 129.8C33.3 133.4 6.9 110.2 4.6 76.7C1.9 38.4 30.8 8.4 76.0 5.3Z\" fill=\"#7BB661\"/><path d=\"M76.0 5.3C121.2 2.1 154.0 27.7 156.6 66.0C159.0 99.5 136.1 126.2 84.7 129.8C117.2 122.7 143.6 100.6 143.3 67.0C143.1 34.3 117.8 12.0 76.0 5.3Z\" fill=\"#6AA955\"/><path d=\"M23.4 51.3C30.3 31.6 50.1 18.6 70.4 14.3C54.5 23.1 41.0 36.6 35.0 54.3C32.4 61.2 20.8 58.2 23.4 51.3Z\" fill=\"#93C97A\"/></g></g><g transform=\"translate(57.1 134.9)\"><path d=\"M11.9 31.5C17.6 31.1 22.0 28.2 21.8 25.0C21.6 21.9 16.8 19.6 11.1 20.0C5.4 20.4 1.0 23.3 1.2 26.5C1.4 29.7 6.2 31.9 11.9 31.5Z\" fill=\"#E8977A\"/><path d=\"M110.5 24.6C116.2 24.2 120.6 21.3 120.4 18.1C120.2 15.0 115.4 12.7 109.7 13.1C104.1 13.5 99.6 16.4 99.9 19.6C100.1 22.8 104.9 25.0 110.5 24.6Z\" fill=\"#E8977A\"/><path d=\"M23.6 6.6C29.5 12.0 34.9 11.6 40.0 5.5\" fill=\"none\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M79.1 2.8C84.9 8.1 90.4 7.7 95.5 1.6\" fill=\"none\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2A2A22\"/><path d=\"M61.2 28.4C63.7 28.3 65.6 25.8 65.4 23.0C65.2 20.1 63.0 17.9 60.5 18.1C58.0 18.3 56.2 20.7 56.4 23.6C56.6 26.4 58.7 28.6 61.2 28.4Z\" fill=\"#2A2A22\"/></g><g transform=\"translate(21.3 149.3)\"><g><path d=\"M23.8 0.5C9.6 3.4 -0.6 19.5 2.7 37.5C16.2 39.5 28.8 28.0 31.9 12.4L23.8 0.5Z\" fill=\"#3F7D3A\"/><path d=\"M22.2 7.3C14.6 15.5 10.0 23.6 7.5 32.4\" fill=\"none\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(181.9 138.1)\"><g><path d=\"M7.1 1.6C21.7 2.5 34.0 17.1 33.3 35.4C20.1 39.2 6.0 29.6 0.8 14.6L7.1 1.6Z\" fill=\"#3F7D3A\"/><path d=\"M9.7 8.2C18.4 15.3 24.1 22.6 27.8 31.0\" fill=\"none\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke=\"#6AA955\"/></g></g><g transform=\"translate(56 172)\"><g><path d=\"M118 0H10C4.4 0 0 4.4 0 10C0 15.5 4.4 20 10 20H118C123.5 20 128 15.5 128 10C128 4.4 123.5 0 118 0Z\" fill=\"#D66B42\"/><path d=\"M94 0H118C120.6 0 123.1 1.0 125.0 2.9C126.9 4.8 128 7.3 128 10C128 12.6 126.9 15.1 125.0 17.0C123.1 18.9 120.6 20 118 20H90C94 13.3 95.3 6.6 94 0Z\" fill=\"#C2532D\"/></g></g><g transform=\"translate(186 32)\"><g><path d=\"M0 30H18L0 48H18\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#3F7D3A\"/><path d=\"M26 0H38L26 12H38\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#7BB661\"/></g></g>"};
+
+/* =====================================================================================================
+   THE PAGE. Everything below only fills this document from the spec. Nothing here is needed in the app.
+   ===================================================================================================== */
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const rows = (id, head, list) => (byId(id).innerHTML = (head ? `<tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>` : '') + list.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join(''));
+const sw = (hex) => `<span class="sw" style="background:${hex}"></span>`;
+const ST = SPEC.states;
+const names = ST.order;
+const timing = (s) => {
+  if (s.holdMs) return `One-shot, ${s.holdMs} ms, then <code>${s.returnsTo}</code>`;
+  if (s.kind === 'driven') return 'Driven by a live value, for as long as the state lasts';
+  return s.keys && s.keys.repeat !== 'loop' ? `Entry move ${s.keys.durationMs} ms, then loops` : 'Loop';
+};
+
+/* ---------- theme and Reduce Motion ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('#themeRow [data-theme]').forEach((b) => b.classList.toggle('active', b.dataset.theme === t));
+}
+document.querySelectorAll('#themeRow [data-theme]').forEach((b) => (b.onclick = () => setTheme(b.dataset.theme)));
+function setReduce(on) {
+  G.reduce = on;
+  byId('rmBtn').classList.toggle('active', on); byId('rmBtn').setAttribute('aria-pressed', on);
+  byId('rmTop').classList.toggle('active', on); byId('rmTop').setAttribute('aria-pressed', on);
+  byId('rmTop').textContent = 'Reduce Motion: ' + (on ? 'on' : 'off');
+  LIVE.forEach((k) => k.m && k.set(k.state));
+}
+byId('rmBtn').onclick = byId('rmTop').onclick = () => setReduce(!G.reduce);
+const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+/* ---------- 1. overview ---------- */
+createKai(byId('heroKai'), { state: 'hello' }).host.onclick = function () { this.__kai.set(this.__kai.state === 'idle' ? 'hello' : 'tap'); };
+rows('glanceTable', ['At a glance', ''], [
+  ['Box', `${SPEC.box[0]} by ${SPEC.box[1]} units. Leave ${-SPEC.viewBox[1]} units free above it.`],
+  ['Parts', `${SPEC.parts.filter((p) => p.svg || p.shapes).length} drawn parts on ${Object.keys(PIV).length} pins, 3 eye shapes, 2 brow shapes, 7 mouth shapes, 8 props`],
+  ['States', `${names.length}: 10 moods, 5 reactions, 4 moments. Plus the garden growth step and the small head.`],
+  ['Calm speed', `One breath every ${A.breathe.periodMs} ms. A blink takes ${A.blink.closeMs + A.blink.openMs} ms.`],
+  ['Change of mood', `About 350 ms. Shapes swap behind a ${R.faceSwap.closeMs + R.faceSwap.openMs} ms blink.`],
+  ['Longest move', `Celebrate: ${ST.celebrate.holdMs} ms (three hops of ${ST.celebrate.keys.durationMs} ms).`],
+  ['Reduce Motion', 'No movement at all. Poses change with a 200 ms fade.'],
+]);
+
+/* ---------- 2. playground ---------- */
+const play = createKai(byId('playChar'), { state: 'idle' });
+let auto = null, micOn = false;
+(function buildStateButtons() {
+  const box = byId('playStates');
+  for (const grp of Object.keys(SPEC.groups)) {
+    const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<span class="lab">${grp}</span>`;
+    names.filter((n) => ST[n].group === grp).forEach((n) => { const b = document.createElement('button'); b.dataset.state = n; b.textContent = ST[n].label; b.onclick = () => { stopFlow(); play.set(n); }; r.appendChild(b); });
+    box.appendChild(r);
+  }
+  box.firstChild.style.marginTop = '0';
+})();
+function describe(n) {
+  const s = ST[n];
+  document.querySelectorAll('#playStates [data-state]').forEach((b) => b.classList.toggle('active', b.dataset.state === n));
+  byId('playChip').textContent = s.label + (s.holdMs ? ' · ' + s.holdMs + ' ms' : '');
+  if (s.internal) return;
+  const K = s.keys;
+  const hooks = (s.hooks || []).map((h) => `${h.atMs} ms: ${h.haptic ? 'haptic <code>' + h.haptic + '</code>' : ''}${h.sound ? ' + sound <code>' + h.sound + '</code>' : ''} (${h.text})`).join('<br>');
+  byId('playDesc').innerHTML = `<b class="t">${s.label}</b><span class="muted">${s.group}${s.figma ? ' · Figma ' + s.figma : ''}</span>
+    <dl><dt class="lab">When</dt><dd>${s.when}</dd><dt class="lab">Look</dt><dd>${s.look}</dd><dt class="lab">Timing</dt><dd>${timing(s)}</dd>
+    ${hooks ? `<dt class="lab">Hooks</dt><dd>${hooks}</dd>` : ''}<dt class="lab">Pose</dt><dd><code class="wrap">${esc(JSON.stringify(s.pose || {}))}</code></dd></dl>
+    ${K ? `<div class="track" id="playTrack"><span>timeline · ${K.durationMs} ms${K.repeat ? ' × ' + K.repeat : ''}</span>${K.frames.map((f) => `<i style="left:${(f.at * 100).toFixed(1)}%"></i>`).join('')}<b id="playHead"></b></div>` : ''}`;
+}
+play.onState = describe;
+describe('idle');
+byId('playChar').onclick = () => { if (play.state !== 'tap') play.set('tap'); };
+byId('playStage').addEventListener('pointermove', (e) => {
+  const r = byId('playChar').getBoundingClientRect();
+  play.setLook(((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 0.9, ((e.clientY - (r.top + r.height * 0.5)) / (r.height / 2)) * 0.9);
+});
+byId('playStage').addEventListener('pointerleave', () => play.setLook(0, 0));
+const FLOWS = {
+  chat: [['hello', 2300], ['listening', 2600], ['thinking', 2600], ['speaking', 3200], ['yes', 1000], ['newWord', 2400], ['idle', 1600]],
+  review: [['enter', 1100], ['lookAt', 1800], ['hardWord', 2200], ['cheer', 1300], ['mastered', 2600], ['celebrate', 2700], ['idle', 1500]],
+  day: [['idle', 1200], ['goodnight', 1800], ['sleepy', 3600], ['wake', 1400], ['hello', 2300], ['idle', 1200], ['leave', 900], ['enter', 1200]],
+};
+function stopFlow() { if (auto) clearTimeout(auto.t); auto = null; document.querySelectorAll('[data-flow],#autoBtn').forEach((b) => b.classList.remove('active')); }
+function runFlow(list, btn, loop) {
+  stopFlow(); btn.classList.add('active');
+  let i = 0;
+  const next = () => {
+    if (i >= list.length) { if (!loop) return stopFlow(); i = 0; }
+    const [n, ms] = list[i++];
+    play.set(n); auto.t = setTimeout(next, ms / G.speed);
+  };
+  auto = { t: 0 }; next();
+}
+document.querySelectorAll('[data-flow]').forEach((b) => (b.onclick = () => (b.classList.contains('active') ? stopFlow() : runFlow(FLOWS[b.dataset.flow], b, false))));
+byId('autoBtn').onclick = function () { this.classList.contains('active') ? stopFlow() : runFlow([].concat(FLOWS.chat, FLOWS.review, FLOWS.day), this, true); };
+byId('slowBtn').onclick = function () { G.speed = G.speed === 1 ? 0.25 : 1; this.classList.toggle('active', G.speed !== 1); this.setAttribute('aria-pressed', G.speed !== 1); };
+document.querySelectorAll('#sizeRow [data-size]').forEach((b) => (b.onclick = () => {
+  document.querySelectorAll('#sizeRow [data-size]').forEach((x) => x.classList.toggle('active', x === b));
+  byId('playChar').style.maxWidth = b.dataset.size + 'px';
+}));
+byId('micBtn').onclick = async function () {
+  if (micOn) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    micOn = true; this.classList.add('active'); this.textContent = 'Microphone on';
+    stopFlow(); play.set('listening');
+    window.__mic = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; play.setLevel(Math.min(1, Math.sqrt(s / buf.length) * 6)); };
+  } catch (e) { this.textContent = 'No microphone'; }
+};
+window.__tick = () => {
+  if (window.__mic) window.__mic();
+  byId('playMeter').style.width = (play.m.lvl * 100).toFixed(0) + '%';
+  const head = byId('playHead'), K = ST[play.state].keys;
+  if (head && K) { const tl = play.localTime(), reps = K.repeat === 'loop' ? Infinity : K.repeat || 1; head.style.left = (tl / K.durationMs < reps ? ((tl % K.durationMs) / K.durationMs) * 100 : 100).toFixed(1) + '%'; }
+  if (plantQueue.length && !plant.busy() && clock >= plantWait) { plant.grow(plantQueue.shift()); }
+};
+
+/* ---------- 3. Figma drawing next to the rig ---------- */
+function figmaRef(mood) { return `<svg viewBox="${SPEC.viewBox.join(' ')}" class="kai-svg" role="img" aria-label="Figma drawing of ${mood}">${FIGMA_REF[mood]}</svg>`; }
+names.filter((n) => ST[n].figma).forEach((n) => {
+  const c = document.createElement('div'); c.className = 'sheet card';
+  c.innerHTML = `<div class="two"><div><span class="lab">Figma drawing</span>${figmaRef(n)}</div><div><span class="lab">From the numbers</span><div class="rig"></div></div></div>
+    <div class="meta"><div class="h"><b>${ST[n].label}</b><code>${ST[n].figma}</code></div><code class="wrap">${esc(JSON.stringify(ST[n].pose))}</code></div>`;
+  byId('compareGrid').appendChild(c);
+  createKai(c.querySelector('.rig'), { state: n, still: true });
+});
+
+/* ---------- 4. colors ---------- */
+byId('kaiSwatches').innerHTML = Object.entries(SPEC.palette.kai).map(([k, v]) => `<div class="sheet swatch"><i style="background:${v}"></i><div><b>${k}</b><code>${v}</code></div></div>`).join('');
+rows('rolesTable', ['Color', 'On Kai', 'On props'], Object.entries(SPEC.paletteRoles).map(([k, v]) => [sw(SPEC.palette.kai[k]) + `<b>${k}</b>`, v[0] || '', v[1] || '']));
+const paperRows = (m) => Object.entries(SPEC.palette.paper[m]).map(([k, v]) => [sw(v) + k, `<code>${v}</code>`]);
+rows('paperLight', ['Token', 'Value'], paperRows('light')); rows('paperDark', ['Token', 'Value'], paperRows('dark'));
+
+/* ---------- 5. parts and pins ---------- */
+const EXPLODE = { sprout: [0, -30], leafL: [-14, -6], leafR: [14, -6], armL: [-26, 0], armR: [26, 0], rim: [0, 14], pot: [0, 30], feet: [0, 44] };
+const PINLABEL = { leaves: [8, -6, 'leaves'], stemBase: [8, 3, 'stem base'], shoulderL: [-8, -8, 'shoulder', 'end'], shoulderR: [8, -8, 'shoulder'], lean: [9, 3, 'lean'], stretch: [-9, 4, 'stretch', 'end'], ground: [0, 14, 'ground', 'middle'], eyeL: [0, -15, 'eye', 'middle'], eyeR: [0, -15, 'eye', 'middle'], mouth: [0, 16, 'mouth', 'middle'] };
+function partsPicture(apart) {
+  const host = byId('partsPic');
+  const k = createKai(host, { state: 'idle', still: true });
+  const svg = host.firstChild;
+  svg.setAttribute('viewBox', apart ? '-44 -80 328 392' : '-24 -44 288 312');
+  const off = (id) => (apart && EXPLODE[id]) || [0, 0];
+  if (apart) Object.keys(EXPLODE).forEach((id) => { const n = svg.querySelector(`[data-p="${id}"]`); n.setAttribute('transform', `translate(${EXPLODE[id][0]} ${EXPLODE[id][1]}) ` + (n.getAttribute('transform') || '')); });
+  if (apart) svg.querySelector('[data-p="shadow"]').style.display = 'none';
+  const where = { leaves: ['sprout'], stemBase: ['sprout'], shoulderL: ['armL'], shoulderR: ['armR'], ground: ['feet'] };
+  let dots = '';
+  for (const [name, p] of Object.entries(PIV)) {
+    if (name === 'shadow') continue;
+    const o = (where[name] || []).reduce((a, id) => [a[0] + off(id)[0], a[1] + off(id)[1]], [0, 0]);
+    const L = PINLABEL[name], x = p[0] + o[0], y = p[1] + o[1];
+    dots += `<circle class="pin" cx="${x}" cy="${y}" r="4"/><text class="pinl" x="${x + L[0]}" y="${y + L[1]}" text-anchor="${L[3] || 'start'}">${L[2]}</text>`;
+  }
+  svg.insertAdjacentHTML('beforeend', `<g>${dots}</g>`);
+}
+partsPicture(false);
+byId('partsTogether').onclick = () => { partsPicture(false); byId('partsTogether').classList.add('active'); byId('partsApart').classList.remove('active'); };
+byId('partsApart').onclick = () => { partsPicture(true); byId('partsApart').classList.add('active'); byId('partsTogether').classList.remove('active'); };
+rows('pinsTable', ['Pin', 'x, y', 'What turns or scales here'], Object.entries(PIV).filter(([k]) => k !== 'shadow').map(([k, v]) => [`<b>${k}</b>`, `<code>${v.join(', ')}</code>`, SPEC.pivotNotes[k] || '']));
+const depth = (p) => { let d = 0, q = p; while (q.parent !== 'kai') { q = SPEC.parts.find((x) => x.id === q.parent); d++; } return d; };
+rows('layersTable', ['Part', 'Inside', 'Pin', 'How it moves'], SPEC.parts.map((p) => [`${'&nbsp;&nbsp;&nbsp;'.repeat(depth(p))}${depth(p) ? '└ ' : ''}<b>${p.id}</b>${p.group ? ' <span class="muted">(group)</span>' : ''}`, p.parent, p.pivot ? `<code>${p.pivot}</code>${p.pivot2 ? ' <code>' + p.pivot2 + '</code>' : ''}` : '', p.moves || '']));
+rows('transformTable', ['Part', 'Transform'], Object.entries(SPEC.transforms).filter(([k]) => k !== 'text').map(([k, v]) => [`<b>${k}</b>`, v]));
+byId('transformTable').insertAdjacentHTML('beforebegin', `<p class="sub" style="padding:8px 10px 0;margin:0">${SPEC.transforms.text}</p>`);
+rows('poseTable', ['Field', 'Default', 'Meaning'], Object.keys(D).map((k) => [`<code>${k}</code>`, `<code>${JSON.stringify(D[k])}</code>`, SPEC.poseFields[k]]));
+function shapeCards(id, set, draw) {
+  byId(id).innerHTML = Object.keys(set).filter((k) => k !== 'note').map((k) => `<div class="sheet shape">${draw(k, set[k])}<b>${k}</b><span class="muted">${set[k].text}</span></div>`).join('');
+}
+const headBg = `<ellipse cx="0" cy="0" rx="60" ry="46" fill="#7BB661"/>`;
+shapeCards('eyeShapes', SPEC.eyes, (k, s) => `<svg viewBox="-34 -24 68 48">${headBg}<g transform="translate(-13 0)">${s.svg}</g><g transform="translate(13 0)">${s.svg}</g></svg>`);
+shapeCards('browShapes', SPEC.brows, (k, s) => `<svg viewBox="74 104 92 65"><ellipse cx="120" cy="134" rx="70" ry="52" fill="#7BB661"/><g transform="translate(93 138)">${SPEC.eyes.open.svg}</g><g transform="translate(147 138)">${SPEC.eyes.open.svg}</g>${s.svg}</svg>`);
+shapeCards('mouthShapes', SPEC.mouths, (k, s) => `<svg viewBox="-34 -19 68 48">${headBg}<g transform="translate(0 0)">${s.svg}</g></svg>`);
+byId('propNote').textContent = SPEC.props.note;
+Object.keys(SPEC.props).filter((k) => k !== 'note').forEach((name) => {
+  const p = SPEC.props[name];
+  const moodFor = names.find((n) => (ST[n].pose || {}).prop === name);
+  const c = document.createElement('div'); c.className = 'sheet card';
+  c.innerHTML = `<div class="pic"></div><div class="meta"><div class="h"><b>${name}</b><code>${p.loop} · ${p.periodMs} ms</code></div>${p.text}<dl><dt class="lab">Used by</dt><dd>${ST[moodFor].label}</dd></dl></div>`;
+  byId('propGrid').appendChild(c);
+  createKai(c.querySelector('.pic'), { state: moodFor });
+});
+
+/* ---------- 6 and 7. state cards ---------- */
+function stateCard(n, grid) {
+  const s = ST[n];
+  const c = document.createElement('div'); c.className = 'sheet card'; c.id = 'state-' + n;
+  c.innerHTML = `<div class="pic" title="Open in the playground"></div><div class="meta"><div class="h"><b>${s.label}</b><code>${n}</code></div>
+    <dl><dt class="lab">When</dt><dd>${s.when}</dd><dt class="lab">Look</dt><dd>${s.look}</dd><dt class="lab">Timing</dt><dd>${timing(s)}${s.overlay ? '. Plays over the mood Kai is in.' : ''}</dd></dl></div>`;
+  byId(grid).appendChild(c);
+  const k = createKai(c.querySelector('.pic'), { state: n, replay: true });
+  if (n === 'lookAt') { let t0 = 0; const prev = k.step; k.step = (now, dt) => { t0 += dt; k.setLook(Math.sin(t0 / 900), Math.sin(t0 / 1400) * 0.7); prev(now, dt); }; }
+  c.querySelector('.pic').onclick = () => { stopFlow(); play.set(n); byId('playground').scrollIntoView(); };
+}
+names.filter((n) => ST[n].group === 'Moods').forEach((n) => stateCard(n, 'moodGrid'));
+names.filter((n) => ST[n].group !== 'Moods').forEach((n) => stateCard(n, 'reactGrid'));
+
+/* ---------- 8. garden ---------- */
+const GD = SPEC.garden;
+byId('gardenText').textContent = GD.text;
+const plant = createPlant(byId('plantChar'), 0);
+let plantQueue = [], plantWait = 0;
+function plantChip() { const s = GD.stages[plant.stage]; byId('plantChip').textContent = `${s.label} · ${s.meaning}`; document.querySelectorAll('#stageRow button').forEach((b, i) => b.classList.toggle('active', i === plant.stage)); }
+byId('stageRow').innerHTML = GD.stages.map((s, i) => `<button data-i="${i}"><span class="ico"></span><b>${s.label}</b><span class="muted">${s.meaning}</span></button>`).join('');
+document.querySelectorAll('#stageRow button').forEach((b, i) => { createPlant(b.querySelector('.ico'), i, true); b.onclick = () => { plantQueue = []; plant.set(i); plantChip(); }; });
+plant.onDone = () => { plantChip(); plantWait = clock + 450; };
+byId('growBtn').onclick = () => { if (plant.busy()) return; plantQueue = []; if (plant.stage >= GD.stages.length - 1) plant.set(0); plant.grow(); plantChip(); };
+byId('growAll').onclick = () => { plant.set(0); plantChip(); plantQueue = [1, 2, 3, 4, 5]; plantWait = clock + 500; };
+plantChip();
+rows('beatTable', ['Beat', 'ms', 'What happens'], GD.step.beats.map((b) => [`<b>${b.name}</b>`, `${b.from} to ${b.to}`, b.does]).concat([['<b>Hook</b>', GD.step.hooks[0].atMs, `haptic <code>${GD.step.hooks[0].haptic}</code>, sound <code>${GD.step.hooks[0].sound}</code>, if the screen wants one`], ['<b>Reduce Motion</b>', '200', GD.step.reduceMotion]]));
+rows('stageTable', ['Stage', 'Means', 'Figma', 'seed', 'stemTop', 'a [y, size]', 'b [y, size]', 'bud', 'flower', 'side'], GD.stages.map((s) => [`<b>${s.label}</b>`, s.meaning, `<code>${s.figma}</code>`, s.seed, s.stemTop, `[${s.a.join(', ')}]`, `[${s.b.join(', ')}]`, s.bud, s.flower, s.side]));
+byId('gardenIdle').innerHTML = Object.entries(GD.fields).map(([k, v]) => `<code>${k}</code> ${v}`).join(' · ') + '<br><br>' + GD.idle;
+
+/* ---------- 9. flow ---------- */
+byId('flowTables').innerHTML = SPEC.flow.map((f, i) => `<h3>${f.area}</h3><div class="tbl sheet"><table id="flow${i}"></table></div>`).join('');
+const codeStates = (t) => t.replace(/\b([a-zA-Z]+)\b/g, (w) => (ST[w] && names.includes(w) ? `<code>${w}</code>` : w));
+SPEC.flow.forEach((f, i) => rows('flow' + i, ['In the app', 'Kai goes to'], f.rows.map((r) => [r[0], codeStates(r[1])])));
+byId('appMapText').textContent = SPEC.appStates.text;
+const inv = {};
+Object.entries(SPEC.appStates.map).forEach(([a, g]) => (inv[g] = inv[g] || []).push(a));
+rows('appMapTable', ['State in this guide', 'App state names that play it'], names.filter((n) => inv[n]).map((n) => [`<b>${ST[n].label}</b> <code>${n}</code>`, inv[n].map((a) => `<code>${a}</code>`).join(' ')]));
+
+/* ---------- 10. rules ---------- */
+rows('rulesTable', ['Rule', 'Value', 'What it means'], Object.entries(R).map(([k, v]) => [`<b>${k}</b>`, Object.entries(v).filter(([q]) => q !== 'text').map(([q, x]) => `<code>${q} ${x}</code>`).join('<br>'), v.text]));
+rows('ambientTable', ['Move', 'Numbers', 'What it does'], Object.entries(A).filter(([k]) => k !== 'text').map(([k, v]) => [`<b>${k}</b>`, Object.entries(v).filter(([q]) => q !== 'text').map(([q, x]) => `<code>${q} ${Array.isArray(x) ? x.join('–') : x}</code>`).join(' '), v.text]));
+rows('bindTable', ['Name', 'Live value', 'Rule'], Object.entries(SPEC.bindings).filter(([k]) => k !== 'text').map(([k, v]) => [`<b>${k}</b>`, (v.value || '') + (v.state ? `<br><span class="muted">state <code>${v.state}</code></span>` : ''), v.text]));
+rows('easeTable', ['Name', 'Curve'], Object.entries(SPEC.easings).map(([k, v]) => [`<code>${k}</code>`, v]));
+byId('hookText').textContent = SPEC.hooks.text + ' ' + R.oneHaptic.text;
+const hookRows = [];
+names.forEach((n) => (ST[n].hooks || []).forEach((h) => hookRows.push([`<b>${ST[n].label}</b>`, h.atMs + ' ms', h.haptic ? `<code>${h.haptic}</code>` : '', h.sound ? `<code>${h.sound}</code>` : '', h.text])));
+hookRows.push(['<b>Garden step</b>', GD.step.hooks[0].atMs + ' ms', `<code>${GD.step.hooks[0].haptic}</code>`, `<code>${GD.step.hooks[0].sound}</code>`, GD.step.hooks[0].text]);
+hookRows.push(['<b>Hard word, gentle no, sleepy</b>', '', 'none', 'none', R.kind.text]);
+rows('hookTable', ['Moment', 'At', 'Haptic', 'Sound', 'Note'], hookRows);
+
+/* ---------- 11. sizes ---------- */
+byId('sizeText').textContent = SPEC.sizes.text;
+[[220, 'full', 'Hero 220'], [150, 'full', 'Medium 150'], [84, 'full', 'Chat 84'], [56, 'full', 'Coach 56'], [40, 'head', 'Head 40'], [28, 'head', 'Head 28'], [20, 'head', 'Head 20']].forEach(([h, crop, label]) => {
+  const f = document.createElement('figure');
+  const w = crop === 'head' ? h * (168 / 206) : h * (288 / 260);
+  f.innerHTML = `<div style="width:${w.toFixed(0)}px"></div><figcaption class="lab">${label}</figcaption>`;
+  byId('sizeRowPics').appendChild(f);
+  createKai(f.firstChild, { state: 'idle', crop, still: crop === 'head', props: h >= 64 });
+});
+rows('sizeTable', ['Size', 'Height (pt)', 'Where', 'Drawing', 'Motion'], SPEC.sizes.rows.map((r) => [`<b>${r.name}</b>`, r.height.join(' to '), r.where, r.art, r.motion]));
+byId('sizeRules').innerHTML = SPEC.sizes.rules.map((r) => `<li>${r}</li>`).join('');
+byId('avatarText').textContent = SPEC.avatar.text;
+const av = createAvatar(byId('avHost'));
+byId('avNotice').onclick = () => { byId('avWrap').classList.add('on'); av.notice(); };
+byId('avBtn').onclick = () => byId('avWrap').classList.remove('on');
+rows('avatarTable', ['Move', 'Numbers', 'What it does'], Object.entries(SPEC.avatar.moves).map(([k, v]) => [`<b>${k}</b>`, Object.entries(v).filter(([q]) => q !== 'text').map(([q, x]) => `<code>${q} ${Array.isArray(x) ? x.join('–') : x}</code>`).join(' '), v.text]));
+
+/* ---------- 15. JSON ---------- */
+const specText = JSON.stringify(SPEC, null, 1);
+byId('specDump').textContent = specText;
+byId('specSize').textContent = `${names.length} states · ${(specText.length / 1024).toFixed(0)} KB`;
+byId('copySpec').onclick = async function () { try { await navigator.clipboard.writeText(specText); this.textContent = 'Copied'; } catch (e) { this.textContent = 'Open "Show the JSON" and copy it'; } };
+
+/* ---------- go ---------- */
+if (mq && mq.matches) setReduce(true);
+if (mq && mq.addEventListener) mq.addEventListener('change', (e) => setReduce(e.matches));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -70,7 +70,7 @@ afterAll(() => pool.end());
 
 type Line = { text: string; translation?: string };
 type Notice = { id: string; kind: string; step: number; lines: Line[]; options?: { key: string; text: string; translation?: string }[]; changed?: string[]; changedTranslations?: string[]; planChanged?: { state: string; added: string[]; harder: number; changed: number; removed: string[] } };
-type Round = { items: { kind: string; card: { id: string; stage: number } }[] };
+type Round = { items: { kind: string; card: { id: string; stage: number; planted?: boolean } }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [], wordsPerDay: 15 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -85,7 +85,7 @@ async function learner() {
   const swipeNew = async (plan: [string, number][]) => {
     for (const [direction, count] of plan) {
       for (let done = 0, tries = 0; done < count; ) {
-        const fresh = (await json<Round>(me('/v1/review'))).items.filter((i) => i.kind === 'card' && i.card.stage === 0);
+        const fresh = (await json<Round>(me('/v1/review'))).items.filter((i) => i.kind === 'card' && i.card.planted === false); // item 107: a new word is one that is not planted (a seed has stage 0 too)
         if (fresh.length === 0) {
           expect(++tries).toBeLessThan(40); // a deck may still be on its way (the stand-in jobs run in the background)
           await me('/v1/review/more', 'POST', { count: 5 });

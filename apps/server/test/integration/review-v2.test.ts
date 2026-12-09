@@ -82,7 +82,7 @@ async function learner(wordsPerDay: number) {
   const swipe = (id: string, direction: string) => (tick(), me(`/v1/cards/${id}/swipe`, 'POST', { direction }));
   const answer = (id: string, choice: number | null) => (tick(), me(`/v1/checks/${id}/answer`, 'POST', { choice }));
   const deckCards = async (at: number) => (await json<{ cards: Card[] }>(me(`/v1/decks/${decks[at]!.id}`))).cards;
-  const row = async (id: string) => (await db.execute(sql`select stage, known, hard, removed_at is not null as removed from cards where id = ${id}`)).rows[0];
+  const row = async (id: string) => (await db.execute(sql`select stage, known, hard, misses, removed_at is not null as removed from cards where id = ${id}`)).rows[0];
   const events = async () => (await db.execute(sql`select kind from review_events where user_id = ${sub} and undone_at is null order by created_at`)).rows.map((r) => r.kind);
   return { sub, me, decks, round, swipe, answer, deckCards, row, events };
 }
@@ -102,14 +102,15 @@ test('new words per day: the first round has today\'s words of the first deck an
   expect(k2.check).not.toHaveProperty('word'); // a gap check never shows the word
   expect(k2.check!.options).toHaveLength(2);
 
-  expect(await json(l.swipe(c1.card.id, 'easy'))).toMatchObject({ stage: 2, backInDays: 3 }); // the V1 name
-  expect(await json(l.swipe(c2.card.id, 'got_it'))).toMatchObject({ stage: 2, known: false, hard: false, backInDays: 3 });
+  // Item 107 (2026-12-09): a new word is planted as a seed (stage 0), back tomorrow. No jump to stage 2.
+  expect(await json(l.swipe(c1.card.id, 'easy'))).toMatchObject({ stage: 0, planted: true, backInDays: 1 }); // the V1 name
+  expect(await json(l.swipe(c2.card.id, 'got_it'))).toMatchObject({ stage: 0, planted: true, known: false, hard: false, backInDays: 1 });
   await l.swipe(c3.card.id, 'got_it');
   // The first round's checks come right after their card: the word already moved today, so an answer changes no level.
-  expect(await json(l.answer(k1.check!.id, k1.check!.answer))).toEqual({ correct: true, stage: 2 });
-  expect(await json(l.swipe(c4.card.id, 'hard'))).toMatchObject({ stage: 1, hard: true, backInDays: 1 });
+  expect(await json(l.answer(k1.check!.id, k1.check!.answer))).toEqual({ correct: true, stage: 0 });
+  expect(await json(l.swipe(c4.card.id, 'hard'))).toMatchObject({ stage: 0, planted: true, hard: true, backInDays: 1 });
   await l.swipe(c5.card.id, 'got_it');
-  expect(await json(l.answer(k2.check!.id, null))).toEqual({ stage: 1 }); // skipped: no `correct`
+  expect(await json(l.answer(k2.check!.id, null))).toEqual({ stage: 0 }); // skipped: no `correct`
   expect(await l.events()).toEqual(['got_it', 'got_it', 'got_it', 'hard', 'got_it']);
   expect((await json<Plan>(l.me('/v1/plan'))).learnedWords).toBe(5);
 
@@ -127,11 +128,12 @@ test('new words per day: the first round has today\'s words of the first deck an
   expect(shape((await more.json()) as Round)).toEqual(words(1, 6, 10)); // cards only: the 2 checks belong to the first round
   expect((await l.swipe(sixth.id, 'got_it')).status).toBe(200);
 
-  // The next day: the Hard word is due, then five new words. Round 3 (part C): 6 items are filled up to 10 with
-  // practice of words seen before.
+  // The next day (item 107): the six seeds of yesterday are due (1 in every 3 as a check), then five new words. The
+  // seeds are review cards: they take none of today's five new words. 11 items, so nothing is filled (the fill has its
+  // own test in review-round3).
   now = new Date(START.getTime() + DAY);
-  expect(shape(await l.round())).toEqual(['word 1-4', ...words(1, 7, 11), '?word 1-1:meaning', '?word 1-2:meaning', '?word 1-3:meaning', '?word 1-5:meaning']);
-  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 1, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
+  expect(shape(await l.round())).toEqual(['word 1-1', 'word 1-2', '?word 1-3:meaning', 'word 1-4', 'word 1-5', '?word 1-6:meaning', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10', 'word 1-11']);
+  expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 5, dueCount: 6, canContinue: true, fromDeckTitle: 'Deck 1', widgetCardOpen: true });
 });
 
 test('when a deck has no new words left the next deck starts by itself, and the decks after it are prepared', async () => {
@@ -194,34 +196,34 @@ test('quick checks in a round: 1 in every 3 items for words marked Got it; right
   const l = await learner(15);
   const first = await l.round();
   for (const c of first.cards.slice(0, 12)) expect((await l.swipe(c.id, 'got_it')).status).toBe(200);
-  now = new Date(START.getTime() + 3 * DAY); // stage 2 words come back after 3 days
+  now = new Date(START.getTime() + DAY); // item 107: the seeds come back the next day
   const round = await l.round();
   expect(round.items).toHaveLength(12 + 15);
   expect(round.items.map((i) => i.kind).join()).toBe([...Array(4).fill(['card', 'card', 'check']).flat(), ...Array(15).fill('card')].join()); // 1 in every 3 since round 2 (it was 5)
   const [a, b] = round.items.filter((i) => i.kind === 'check') as [Item, Item];
-  expect(a).toMatchObject({ card: { word: 'word 1-3', stage: 2 }, check: { type: 'meaning', cardId: a.card.id } }); // stage 2: pick the meaning
+  expect(a).toMatchObject({ card: { word: 'word 1-3', stage: 0, planted: true }, check: { type: 'meaning', cardId: a.card.id } }); // a seed: pick the meaning
   expect(round.cards).toHaveLength(27);
 
   // Right: up one stage.
-  expect(await json(l.answer(a.check!.id, a.check!.answer))).toEqual({ correct: true, stage: 3 });
-  expect(await l.row(a.card.id)).toMatchObject({ stage: 3, hard: false });
-  // Wrong: the same as Hard.
+  expect(await json(l.answer(a.check!.id, a.check!.answer))).toEqual({ correct: true, stage: 1 });
+  expect(await l.row(a.card.id)).toMatchObject({ stage: 1, hard: false });
+  // Wrong: the same as Hard (item 107: the word stays at its stage, comes back tomorrow, and is hard).
   const wrong = (b.check!.answer + 1) % 3;
-  expect(await json(l.answer(b.check!.id, wrong))).toEqual({ correct: false, stage: 1 });
-  expect(await l.row(b.card.id)).toMatchObject({ stage: 1, hard: true });
+  expect(await json(l.answer(b.check!.id, wrong))).toEqual({ correct: false, stage: 0 });
+  expect(await l.row(b.card.id)).toMatchObject({ stage: 0, hard: true, misses: 1 });
   expect((await l.events()).slice(-2)).toEqual(['check_right', 'check_wrong']);
   // A second answer changes nothing.
-  expect(await json(l.answer(b.check!.id, b.check!.answer))).toEqual({ correct: true, stage: 1 });
+  expect(await json(l.answer(b.check!.id, b.check!.answer))).toEqual({ correct: true, stage: 0 });
   expect(await l.events()).toHaveLength(14);
 
   // Undo takes the answer back and hands the check over again.
   const undone = await l.me('/v1/review/undo', 'POST');
   expect(undone.status).toBe(200);
-  expect(await undone.json()).toMatchObject({ card: { id: b.card.id, stage: 2 }, check: { id: b.check!.id, type: 'meaning' } });
-  expect(await l.row(b.card.id)).toMatchObject({ stage: 2, hard: false });
+  expect(await undone.json()).toMatchObject({ card: { id: b.card.id, stage: 0, planted: true }, check: { id: b.check!.id, type: 'meaning' } });
+  expect(await l.row(b.card.id)).toMatchObject({ stage: 0, hard: false, misses: 0 });
   // Skipped: nothing changes, and the word comes back as a normal card.
-  expect(await json(l.answer(b.check!.id, null))).toEqual({ stage: 2 });
-  expect(await l.row(b.card.id)).toMatchObject({ stage: 2, hard: false });
+  expect(await json(l.answer(b.check!.id, null))).toEqual({ stage: 0 });
+  expect(await l.row(b.card.id)).toMatchObject({ stage: 0, hard: false });
   const again = await l.round();
   expect(again.items.find((i) => i.card.id === b.card.id)).toMatchObject({ kind: 'card' });
   expect(again.items.some((i) => i.card.id === a.card.id)).toBe(false); // answered: done for today
@@ -232,7 +234,6 @@ test('quick checks in a round: 1 in every 3 items for words marked Got it; right
   const stranger = await signIn(crypto.randomUUID());
   expect((await stranger(`/v1/checks/${a.check!.id}/answer`, 'POST', { choice: 0 })).status).toBe(404);
 
-  // Three days later the word answered right (stage 3) is not due yet (7 days); the one swiped Got it again is.
   expect((await json<{ today: Record<string, number> }>(l.me('/v1/review/summary'))).today).toMatchObject({ words: 2, gotIt: 2, hard: 0, tooEasy: 0 });
 });
 
@@ -249,9 +250,9 @@ test('the summary counts Got it, Hard and Too easy; the lock screen list still h
   await l.swipe(a!.id, 'got_it');
   await l.swipe(b!.id, 'hard');
   await l.swipe(c!.id, 'too_easy');
-  expect((await json<{ today: Record<string, unknown> }>(l.me('/v1/review/summary'))).today).toEqual({ words: 3, minutes: 1, gotIt: 1, hard: 1, tooEasy: 1, easy: 1, known: 1, stages: [2, 1, 0] });
+  expect((await json<{ today: Record<string, unknown> }>(l.me('/v1/review/summary'))).today).toEqual({ words: 3, minutes: 1, gotIt: 1, hard: 1, tooEasy: 1, easy: 1, known: 1, stages: [0, 0, 0], planted: 2, watered: 0, grew: 0 }); // item 107: new words become seeds
   expect(await json(l.me('/v1/hard-words'))).toEqual({ words: [{ word: 'word 1-2', translation: '≈ word 1-2' }] });
   expect((await json<{ slots: { word: string }[] }>(l.me('/v1/widget/plan'))).slots.every((s) => s.word === 'word 1-2')).toBe(true);
-  expect(await json(l.me('/v1/review/rules'))).toEqual({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
+  expect(await json(l.me('/v1/review/rules'))).toEqual({ gotItBackInDays: [1, 7, 30, 30, 90, 90], easyBackInDays: [1, 7, 30, 30, 90, 90], plantedGotItBackInDays: [3, 7, 30, 30, 90, 90] });
   await spareJobs.idle!();
 });

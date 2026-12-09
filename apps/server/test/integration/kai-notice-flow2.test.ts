@@ -75,7 +75,7 @@ afterAll(() => pool.end());
 
 type Line = { text: string; translation?: string };
 type Notice = { id: string; kind: string; step: number; part?: string; lines: Line[]; options?: { key: string; text: string; translation?: string }[]; changed?: string[]; changedTranslations?: string[]; planChanged?: { state: string; added: string[]; harder: number; changed: number; removed: string[] } };
-type Round = { items: { kind: string; card: { id: string; stage: number } }[] };
+type Round = { items: { kind: string; card: { id: string; stage: number; planted?: boolean } }[] };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [], wordsPerDay: 15 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -91,7 +91,7 @@ async function learner() {
   const swipeNew = async (plan: [string, number][]) => {
     for (const [direction, count] of plan) {
       for (let done = 0, tries = 0; done < count; ) {
-        const fresh = (await json<Round>(me('/v1/review'))).items.filter((i) => i.kind === 'card' && i.card.stage === 0);
+        const fresh = (await json<Round>(me('/v1/review'))).items.filter((i) => i.kind === 'card' && i.card.planted === false); // item 107: a new word is one that is not planted (a seed has stage 0 too)
         if (fresh.length === 0) {
           expect(++tries).toBeLessThan(40); // a deck may still be on its way (the stand-in jobs run in the background)
           await me('/v1/review/more', 'POST', { count: 5 });
@@ -217,4 +217,33 @@ test('flow 2: text typed in the message chat goes to the Kai chat with the messa
   expect((await l.me('/v1/kai/chat/turns', 'POST', { text: 'Thanks', noticeId: asked.id })).status).toBe(200);
   expect(seenByKai.slice(again).at(-1)!.history.at(-1)?.text).not.toBe(asked.lines[0]!.text);
   expect((await l.me('/v1/kai/chat/turns', 'POST', { text: 'Hi', noticeId: 'not-an-id' })).status).toBe(200);
+}, 180_000);
+
+// Build 12 (95), Kai is one chat: Kai's round message and the learner's answer join the Kai thread.
+test('Kai is one chat: a typed or tapped answer to the message joins the Kai thread, with the message before it, said once', async () => {
+  type Chat = { messages: { from: string; text: string; source?: string }[] };
+  // Typed: Kai's message, the text, Kai's answer.
+  const typed = await learner();
+  await typed.swipeNew([['hard', 5], ['got_it', 5]]);
+  const asked = (await typed.noticeSoon())!;
+  expect((await typed.me('/v1/kai/chat/turns', 'POST', { text: 'A bit easier please', noticeId: asked.id })).status).toBe(200);
+  const a = (await json<Chat>(typed.me('/v1/kai/chat'))).messages;
+  expect(a.slice(0, 2).map((m) => [m.from, m.text, m.source])).toEqual([['kai', asked.lines.map((l) => l.text).join('\n'), 'notice'], ['user', 'A bit easier please', undefined]]);
+  expect(a.length).toBeGreaterThanOrEqual(3);
+
+  // Tapped, with the option's text (build 13 apps): Kai's message, the option, Kai's reply.
+  const tapped = await learner();
+  await tapped.swipeNew([['hard', 5], ['got_it', 5]]);
+  const hard = (await tapped.noticeSoon())!;
+  const yes = hard.options!.find((o) => o.key === 'yes')!;
+  const answer = await json<{ lines: Line[] }>(reply(tapped, hard.id, { key: 'yes', text: yes.text }));
+  const b = (await json<Chat>(tapped.me('/v1/kai/chat'))).messages;
+  expect(b.map((m) => [m.from, m.text, m.source])).toEqual([['kai', hard.lines.map((l) => l.text).join('\n'), 'notice'], ['user', yes.text, 'notice'], ...answer.lines.map((l) => ['kai', l.text, 'notice'])]);
+
+  // An app before build 13 sends no text: the answer works as before and nothing joins the thread.
+  const old = await learner();
+  await old.swipeNew([['hard', 5], ['got_it', 5]]);
+  const n = (await old.noticeSoon())!;
+  expect((await reply(old, n.id, { key: 'no' })).status).toBe(200);
+  expect((await json<Chat>(old.me('/v1/kai/chat'))).messages).toEqual([]);
 }, 180_000);

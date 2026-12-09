@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
@@ -8,6 +9,18 @@ import { colors, layout, space, type } from '@/theme/theme';
 // The quiet loading line and the error + "Try again" block that screens show while they wait for the server.
 export function Loading({ label }: { label: string }) {
   return <Text style={[type.callout, styles.muted]}>{label}</Text>;
+}
+
+// Build 12, item 105 (Hamid, 2026-12-09: "small loading spinners still show"): a spinner for a wait that is usually
+// short shows only when the wait gets long (0.7 s). A quick answer never flashes a spinner.
+export const LATE_SPINNER_MS = 700;
+export function LateSpinner({ color = colors.muted, after = LATE_SPINNER_MS }: { color?: string; after?: number }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), after);
+    return () => clearTimeout(timer);
+  }, [after]);
+  return late ? <ActivityIndicator testID="late-spinner" color={color} /> : null;
 }
 
 // `withKai`: a whole page that did not load (a tab, a deck). Kai is there with a kind line. A chat that already has

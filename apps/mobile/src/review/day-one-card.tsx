@@ -7,7 +7,6 @@ import { Text } from '@/components/app-text';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
 import { Flame } from '@/review/round-top';
-import { PaperConfetti } from '@/review/paper-confetti';
 import { useSwipe } from '@/review/use-swipe';
 import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, space, terra, type } from '@/theme/theme';
@@ -16,8 +15,9 @@ import { card as cardTokens, colors, lift, radius, space, terra, type } from '@/
 // flame, the number and "Day 1 done!", with this week's row. The flame grows in and sways; the number counts up 0 → 1.
 // "Swipe to continue" sits under the card. A swipe in any direction, or a tap, goes on (`onGoOn`).
 // It takes the place of the round card of that round (`RoundEnd.dayOne`); the falling confetti is the round screen's.
-// As in Figma O14 (walkthrough 2026-12-08, #7): the washi tape strip on the card's top edge (it leaves with the card), the
-// still confetti over the top of the screen, and no bar under the flame.
+// As in Figma O14 (walkthrough 2026-12-08, #7): the washi tape strip on the card's top edge (it leaves with the card)
+// and no bar under the flame. Build 12 (item 97): no still confetti picture any more (it looked frozen); the round
+// screen's long falling confetti plays, with the celebration sound.
 const FLAME = 132;
 const DAY = 30;
 const RISE = 24; // points
@@ -85,7 +85,6 @@ export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
           <WashiTape testID="day-one-tape" style={styles.tape} />
         </Animated.View>
       </GestureDetector>
-      <PaperConfetti testID="day-one-confetti" />
       <Text style={[type.small, styles.swipe]}>{t('onboarding.dayOne.swipe')}</Text>
     </>
   );

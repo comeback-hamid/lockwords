@@ -1,15 +1,19 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
+import { plantedSql } from '../db/growth.js';
 import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, profiles, reviewEvents } from '../db/schema.js';
+import { readTeach } from '../db/kai-memory.js';
 import { randomDeckLabel, studiedDeck, type AddWordResult } from '../decks/random-words.js';
+import type { TeachState } from './teach.js';
 import type { KaiWord } from './abilities/words.js';
 import type { Choice } from './abilities/plan.js';
 
 // The Kai tab's database part (docs/v2/round-5.md A, docs/v2/contract.md 13): the daily opener, its words, the counting.
 
 type Db = ReturnType<typeof createDb>['db'];
-export const ALL_OPENER_KINDS = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word', 'about_day', 'which_right', 'culture', 'fill_gap', 'yesterday', 'streak'] as const;
+// teach_word, teach_deck (build 12, 94): a teaching moment in place of the day's kind (src/kai/teach.ts).
+export const ALL_OPENER_KINDS = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word', 'about_day', 'which_right', 'culture', 'fill_gap', 'yesterday', 'streak', 'teach_word', 'teach_deck'] as const;
 export type OpenerKind = (typeof ALL_OPENER_KINDS)[number];
 export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean };
 export type TabWord = { cardId: string; word: string; translation: string; example: string; exampleTranslation: string; hard: boolean; due: boolean; reviewedToday: boolean };
@@ -27,7 +31,7 @@ export type OpenerToSave = {
 export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
 // What an opener may be about (the Kai chat review, 2026-12-07: openers were the same every day, personal 1.9 of 5).
 export type AboutLearner = { occupation: string | null; notes: string[]; lastTalk: { from: 'kai' | 'user'; text: string }[] };
-export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made';
+export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught'; // taught: a teaching moment (details.what)
 
 export type KaiTabStore = ReturnType<typeof createKaiTabStore>;
 
@@ -45,8 +49,8 @@ export function createKaiTabStore(db: Db) {
     const [count] = await q.select({ n: sql<number>`count(*)::int` }).from(cards).where(and(eq(cards.deckId, have.deckId), isNull(cards.removedAt)));
     return { deckId: have.deckId, deckTitle: have.deckTitle, deckLabel: have.kind === 'random' ? await randomDeckLabel(q, userId, have.deckId) : have.deckTitle, count: count?.n ?? 0, already: true };
   }
-  // Cards the learner has met: in a deck of theirs, not removed, not "Too easy", stage 1 or more.
-  const learned = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), eq(cards.known, false), gte(cards.stage, 1));
+  // Cards the learner has met: in a deck of theirs, not removed, not "Too easy", planted (a seed counts).
+  const learned = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt), isNull(cards.removedAt), eq(cards.known, false), plantedSql);
 
   return {
     async opener(userId: string, day: string): Promise<OpenerRow | null> {
@@ -57,11 +61,14 @@ export function createKaiTabStore(db: Db) {
       const [r] = await db.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), eq(kaiOpeners.id, id)));
       return r ? toRow(r) : null;
     },
-    // The newest opener before this day: the kinds take turns after it.
-    async lastBefore(userId: string, day: string): Promise<OpenerRow | null> {
-      const [r] = await db.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), sql`${kaiOpeners.day} < ${day}`)).orderBy(desc(kaiOpeners.day)).limit(1);
+    // The newest opener before this day: the kinds take turns after it. A teaching moment (build 12) is not one of the
+    // kinds that take turns, so with `kinds` it is passed over and the turn goes on where it was.
+    async lastBefore(userId: string, day: string, kinds?: readonly OpenerKind[]): Promise<OpenerRow | null> {
+      const [r] = await db.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), sql`${kaiOpeners.day} < ${day}`, kinds ? inArray(kaiOpeners.kind, [...kinds]) : undefined)).orderBy(desc(kaiOpeners.day)).limit(1);
       return r ? toRow(r) : null;
     },
+    // Build 12 (94): what the teaching rules need: did the learner ever add a word or make a deck, and what was taught when.
+    teaching: (userId: string): Promise<TeachState> => readTeach(db, userId),
     // The words an opener can be about, best first: Hard words, then words due today, then words of today's round, then the rest.
     async words(userId: string, dayEnd: Date, day: string): Promise<TabWord[]> {
       const rows = await db

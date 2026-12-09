@@ -1,3 +1,4 @@
+import { tap } from '@/feel/haptics';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -22,7 +23,10 @@ export function OptionBox<T extends string>({ options, value, onChange }: { opti
             accessibilityRole="radio"
             accessibilityLabel={o.label}
             accessibilityState={{ checked: selected }}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              tap('light'); // build 12 (item 90): a picked option gives a light tap
+              onChange(o.value);
+            }}
             style={[styles.row, side.row, o.description ? styles.tall : null, selected && styles.rowSelected, !last && (selected ? styles.dividerSelected : styles.divider)]}>
             {/* A row with no leading part (Which exam?) starts with its text. */}
             {o.leading ? <View style={styles.leading}>{typeof o.leading === 'function' ? o.leading(selected) : o.leading}</View> : null}

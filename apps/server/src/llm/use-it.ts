@@ -11,6 +11,9 @@ export type UseItResult = z.infer<typeof UseItSchema>;
 // V3 batch 3 (Hamid, 2026-12-08): Make a sentence as a practice card gets a short answer: one verdict and, only when
 // needed, one fixed sentence. Kai encourages: `good` is false only when the sentence is empty, does not use the word
 // (or a form of it), or cannot be understood.
-export const ShortVerdictSchema = z.object({ good: z.boolean(), verdict: z.string().min(1).max(60), fix: z.string().min(1).max(200).nullish() });
+// Build 12 (Hamid, 2026-12-09, item 99): not strict. A fine sentence, or one with only a tiny slip, is "Great!" with no
+// `fix` and no `tip`. A real grammar problem gets `tip`: one short line that names the fix, the right and the wrong
+// words in **bold** ("Use **were**, not **was**."), and `fix`: the whole sentence said right (an older app shows it).
+export const ShortVerdictSchema = z.object({ good: z.boolean(), verdict: z.string().min(1).max(60), fix: z.string().min(1).max(200).nullish(), tip: z.string().min(1).max(120).nullish().catch(null) });
 export type ShortVerdict = z.infer<typeof ShortVerdictSchema>;
 export type UseItJudge = { check(input: UseItInput): Promise<UseItResult>; short?(input: UseItInput): Promise<ShortVerdict> };

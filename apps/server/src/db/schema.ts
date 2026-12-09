@@ -89,8 +89,13 @@ export const cards = pgTable('cards', {
   example: text('example').notNull(),
   exampleTranslation: text('example_translation').notNull(),
   meaning: text('meaning'), // a short definition in the learned language (top band only); null = the card back shows the translation
-  stage: integer('stage').notNull().default(0), // 0 = new, 1–5 (the server owns SRS)
-  dueAt: timestamp('due_at', { withTimezone: true }), // null = new or known
+  stage: integer('stage').notNull().default(0), // 0 = seed … 5 = full bloom, for a planted word (the server owns SRS); an unseen word has 0 too
+  // SRS and plant growth (item 107, src/review/srs.ts). plantedAt: the first sight; null = unseen, not a plant yet.
+  // misses: Hard swipes and wrong answers in a row (a Got it sets it back to 0); lastMissAt: the newest of them.
+  plantedAt: timestamp('planted_at', { withTimezone: true }),
+  misses: integer('misses').notNull().default(0),
+  lastMissAt: timestamp('last_miss_at', { withTimezone: true }),
+  dueAt: timestamp('due_at', { withTimezone: true }), // null = unseen or known
   known: boolean('known').notNull().default(false), // swiped up: never shown again
   hard: boolean('hard').notNull().default(false), // swiped left: goes to the lock screen
   lastReviewedAt: timestamp('last_reviewed_at', { withTimezone: true }), // last swipe or Use it; Kai tells the learner how much they practiced
@@ -217,6 +222,13 @@ export const kaiMessages = pgTable(
     sentenceCardId: uuid('sentence_card_id'),
     // A quiz Kai made in the chat ("Quiz me"): the card whose meaning is the right button. The tap is answered by the server.
     quizCardId: uuid('quiz_card_id'),
+    // Build 12 (93): several words on Kai's last line of a turn (a table with "Add all"), each with what adding it gave.
+    words: jsonb('words').$type<{ word: string; translation: string; example: string; exampleTranslation: string; result?: { deckId: string; deckTitle: string; deckLabel?: string; count: number; already: boolean } }[]>(),
+    // Build 12 (95), Kai is one chat. source: where the line was said when it was not the Kai chat itself: 'onboarding',
+    // 'card' (the Kai button on a card, the Make a sentence chat) or 'notice' (Kai's round message); null = the Kai chat.
+    // cardId: the learner's card this line is about (the word chip under it).
+    source: text('source'),
+    cardId: uuid('card_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('kai_messages_user_time').on(t.userId, t.createdAt)],
@@ -239,7 +251,8 @@ export const kaiNotes = pgTable(
 // One row per swipe or good Use it sentence (the review history). Streak, today's numbers, the daily new-word
 // limit and undo all read it. `before` and `after` are the card's state, so an undo needs no extra rule.
 // lastReviewedAt (in `before` only, rows from 2026-12-02 on): the card's own value before the row, so an undo puts it back.
-export type ReviewEventState = { stage: number; known: boolean; hard: boolean; dueAt: string | null; lastReviewedAt?: string | null };
+// plantedAt, misses, lastMissAt (item 107): rows from before have none. For them the word was unseen when stage is 0.
+export type ReviewEventState = { stage: number; known: boolean; hard: boolean; dueAt: string | null; lastReviewedAt?: string | null; plantedAt?: string | null; misses?: number; lastMissAt?: string | null };
 export const reviewEvents = pgTable(
   'review_events',
   {

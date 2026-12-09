@@ -27,10 +27,11 @@ test('the chat header is 96 tall with an 84 pt Kai; back and the switch sit leve
   expect(back.left).toBe(6); // the arrow at x 16
 });
 
-test('a Kai bubble shows its translation 4 pt under the text, with no line between', async () => {
+// Build 12 feedback, item 86 (Hamid, 2026-12-09): the divider is back between the line and its translation.
+test('a Kai bubble shows its translation under the text, with a thin line between', async () => {
   await render(<ChatBubble from="kai" text="¡Hola **Maya**!" translation="Hi Maya!" showTranslation />);
   expect(screen.getByText('Hi Maya!')).toBeTruthy();
-  expect(screen.queryByTestId('translation-divider')).toBeNull();
+  expect(screen.getByTestId('translation-divider')).toBeOnTheScreen();
   const bubble = flat(screen.getByLabelText('Kai: ¡Hola Maya!').props.style);
   expect(bubble.gap).toBe(4);
   expect(bubble.paddingVertical).toBe(12);

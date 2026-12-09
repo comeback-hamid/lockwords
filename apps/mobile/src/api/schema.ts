@@ -1587,7 +1587,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Right: up one stage. Wrong: the same as Hard. Skipped: nothing changes */
+                /** @description Right, for a planted word that is due: up one stage. Wrong: the same as Hard (the same stage, back tomorrow; two misses in a row: down one stage). Skipped: nothing changes */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2420,6 +2420,70 @@ export interface paths {
                     };
                 };
                 /** @description The message has no word card */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNoWord"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kai/chat/messages/{id}/add-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every word of the line, with the deck that has it now. Safe to repeat. `already` = the learner had this word, nothing was added */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiAddedWords"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No such message */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiNotFound"];
+                    };
+                };
+                /** @description The message has no list of words */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3493,6 +3557,7 @@ export interface components {
             id: string;
             position: number;
             stage: number;
+            planted?: boolean;
             hard?: boolean;
             known?: boolean;
             cardReady?: boolean;
@@ -3541,6 +3606,7 @@ export interface components {
             example: string;
             exampleTranslation: string;
             stage: number;
+            planted?: boolean;
             canUseIt: boolean;
             meaning?: string;
             imageUrl?: string | null;
@@ -3568,6 +3634,7 @@ export interface components {
         SwipeResult: {
             id: string;
             stage: number;
+            planted?: boolean;
             known: boolean;
             hard: boolean;
             backInDays: number | null;
@@ -3576,6 +3643,7 @@ export interface components {
                 id: string;
                 deckId: string;
                 word: string;
+                planted?: boolean;
             };
             practiceLater?: components["schemas"]["RoundItem"];
         };
@@ -3604,11 +3672,15 @@ export interface components {
                 easy: number;
                 known: number;
                 stages: number[];
+                planted?: number;
+                watered?: number;
+                grew?: number;
             };
         };
         ReviewRules: {
             gotItBackInDays: number[];
             easyBackInDays: number[];
+            plantedGotItBackInDays?: number[];
         };
         UseItResult: {
             good: boolean;
@@ -3621,6 +3693,7 @@ export interface components {
         Restored: {
             id: string;
             stage: number;
+            planted?: boolean;
             /** @enum {boolean} */
             known: false;
         };
@@ -3660,6 +3733,7 @@ export interface components {
             good: boolean;
             verdict: string;
             fix: string | null;
+            tip?: string | null;
         };
         CheckChoice: {
             choice: number | null;
@@ -3815,11 +3889,20 @@ export interface components {
             opener?: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck";
             };
             sentence?: {
                 cardId: string;
                 word: string;
+            };
+            words?: components["schemas"]["KaiWord"][];
+            /** @enum {string} */
+            source?: "onboarding" | "card" | "notice";
+            card?: {
+                cardId: string;
+                word: string;
+                translation: string;
+                stage: number;
             };
         };
         KaiWord: {
@@ -3905,6 +3988,8 @@ export interface components {
             tab?: boolean;
             /** @enum {string} */
             asked?: "add_word" | "make_deck";
+            manyWords?: boolean;
+            cardId?: string;
         };
         KaiPlanChange: {
             id: string;
@@ -3925,6 +4010,16 @@ export interface components {
             /** @enum {string} */
             error: "no_word";
         };
+        KaiAddedWords: {
+            words: {
+                word: string;
+                deckId: string;
+                deckTitle: string;
+                deckLabel?: string;
+                count: number;
+                already: boolean;
+            }[];
+        };
         PlanStatus: {
             /** @enum {string} */
             state: "making" | "ready" | "failed";
@@ -3941,6 +4036,7 @@ export interface components {
         Plan: {
             goalWords: number;
             learnedWords: number;
+            plantedWords?: number;
             sentence: string;
             sentenceIn?: {
                 learning: string;
@@ -3962,6 +4058,8 @@ export interface components {
             state: "skeleton" | "preparing" | "ready";
             pictureUrl?: string;
             stages: number[];
+            growth?: number[];
+            planted?: number;
             started: boolean;
         };
         DeckStarted: {
@@ -3981,6 +4079,7 @@ export interface components {
             pictureUrl?: string;
             voiceUrl?: string;
             stage: number;
+            planted?: boolean;
         };
         CardNotReady: {
             /** @enum {string} */
@@ -3992,6 +4091,9 @@ export interface components {
             learning: number;
             mastered: number;
             gapsInDays: number[];
+            unseen?: number;
+            planted?: number[];
+            waitsInDays?: number[];
         };
         ProfileView: {
             learningLanguage: string;
@@ -4083,6 +4185,7 @@ export interface components {
         KaiNoticeAnswer: {
             /** @enum {string} */
             key: "yes" | "no";
+            text?: string;
         };
         KaiNoticeReplied: {
             lines: components["schemas"]["KaiNoticeLine"][];
@@ -4095,12 +4198,13 @@ export interface components {
         KaiNoticeReplyKey: {
             /** @enum {string} */
             key: "ok" | "yes" | "no";
+            text?: string;
         };
         KaiOpener: {
             opener: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck";
                 day: string;
                 answered: boolean;
                 word?: string;

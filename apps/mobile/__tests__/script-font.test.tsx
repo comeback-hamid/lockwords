@@ -22,6 +22,13 @@ test('Latin keeps Mona Sans; the Arabic script gets Vazirmatn at the same weight
   expect(fontFor('你好', type.body)).toMatchObject({ fontWeight: '400' });
   expect(fontFor('你好', type.body)!.fontFamily).not.toMatch(/MonaSans/);
   expect(fontFor('مهلت', type.label)).toBeNull(); // the mono labels are the app's own English
+  // Hebrew (an app language since 2026-12-09): the phone's own Hebrew font, never Vazirmatn (it has no Hebrew letters).
+  for (const hebrew of ['שלום', 'המשך', 'Kai כאן', '\uFB2C\uFB4A']) {
+    expect(scriptOf(hebrew)).toBe('other');
+    expect(fontFor(hebrew, type.bodyStrong)).toMatchObject({ fontWeight: '600', letterSpacing: 0 });
+    expect(fontFor(hebrew, type.bodyStrong)!.fontFamily).not.toMatch(/MonaSans|Vazirmatn/);
+  }
+  for (const chinese of ['繼續', '鎖定畫面']) expect(fontFor(chinese, type.body)!.fontFamily).not.toMatch(/MonaSans|Vazirmatn/);
 });
 
 test('a text part and a chat bubble use the rule', async () => {

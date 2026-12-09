@@ -52,11 +52,18 @@ export const MessageSchema = z
     planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()) }).optional(), // the "What changed" card
     opener: z.object({ id: z.string(), kind: z.enum(ALL_OPENER_KINDS) }).optional(), // round 5: the last line of today's opener in the Kai tab
     sentence: z.object({ cardId: z.string(), word: z.string() }).optional(), // round 5: this line asks for a sentence with this word; the next typed text is judged
+    words: z.array(WordSchema).optional(), // build 12 (93): several words under this line: a table with one "Add all" button
+    source: z.enum(['onboarding', 'card', 'notice']).optional(), // build 12 (95): where the line was said when not in the Kai chat itself
+    card: z.object({ cardId: z.string(), word: z.string(), translation: z.string(), stage: z.number().int() }).optional(), // build 12 (95): the card this line is about (the word chip)
   })
   .openapi('KaiMessage');
 const NotFound = error('not_found', 'KaiNotFound');
 const NoWord = error('no_word', 'KaiNoWord');
 const AddedWordSchema = z.object({ deckId: z.string(), deckTitle: z.string(), deckLabel: z.string().optional(), count: z.number().int(), already: z.boolean() }).openapi('KaiAddedWord');
+// Build 12 (93): what "Add all" gave, one entry per word of the line, in its order.
+const AddedWordsSchema = z
+  .object({ words: z.array(z.object({ word: z.string(), deckId: z.string(), deckTitle: z.string(), deckLabel: z.string().optional(), count: z.number().int(), already: z.boolean() })) })
+  .openapi('KaiAddedWords');
 const ChatSchema = z
   .object({
     messages: z.array(MessageSchema),
@@ -78,10 +85,11 @@ const TurnSchema = z
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
 const TurnBody = z
-  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional(), noticeId: z.string().max(64).optional(), tab: z.boolean().optional(), asked: z.enum(['add_word', 'make_deck']).optional() }) // noticeId (round 4): the text was typed in Kai's message chat. tab (round 5): the turn is in the Kai tab; asked: the text answers Kai's question of "+ Add a word" or "+ Make your own deck"
+  .object({ text: z.string().trim().min(1).max(500).optional(), open: z.literal(true).optional(), event: z.enum(['deck_ready', 'deck_pictures', 'plan_changed']).optional(), deckId: z.string().min(1).max(64).optional(), changeId: z.string().min(1).max(64).optional(), noticeId: z.string().max(64).optional(), tab: z.boolean().optional(), asked: z.enum(['add_word', 'make_deck']).optional(), manyWords: z.boolean().optional(), cardId: z.string().max(64).optional() }) // noticeId (round 4): the text was typed in Kai's message chat. tab (round 5): the turn is in the Kai tab; asked: the text answers Kai's question of "+ Add a word" or "+ Make your own deck". Build 12: manyWords = the app can show several words under one line; cardId = the text answers Kai's line about this card (the Kai button on a card)
   .refine((b) => [b.text, b.open, b.event].filter((v) => v !== undefined).length === 1, 'send one of text, open or event')
   .refine((b) => (b.event === 'plan_changed') === (b.changeId !== undefined), 'changeId comes with plan_changed')
   .refine((b) => b.asked === undefined || (b.tab === true && b.text !== undefined), 'asked comes with tab and text')
+  .refine((b) => b.cardId === undefined || (b.tab === true && b.text !== undefined), 'cardId comes with tab and text')
   .refine((b) => (b.event === 'deck_ready' || b.event === 'deck_pictures') === (b.deckId !== undefined), 'deckId comes with a deck event')
   .openapi('KaiTurnRequest');
 
@@ -136,6 +144,18 @@ const postAddWord = createRoute({
     ...unauthorized,
   },
 });
+const postAddWords = createRoute({
+  method: 'post',
+  path: '/kai/chat/messages/{id}/add-words',
+  security,
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: json(AddedWordsSchema, 'Every word of the line, with the deck that has it now. Safe to repeat. `already` = the learner had this word, nothing was added'),
+    404: json(NotFound, 'No such message'),
+    409: json(NoWord, 'The message has no list of words'),
+    ...unauthorized,
+  },
+});
 
 const getChange = createRoute({
   method: 'get',
@@ -149,7 +169,7 @@ const getChange = createRoute({
   },
 });
 
-export const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}), ...(m.opener ? { opener: { id: m.opener.id, kind: m.opener.kind as OpenerKind } } : {}), ...(m.sentence ? { sentence: m.sentence } : {}) });
+export const toMessage = (m: KaiMessage) => ({ id: m.id, from: m.from, text: m.text, translation: m.translation, createdAt: m.createdAt.toISOString(), ...(m.word ? { word: m.word } : {}), ...(m.decks?.length ? { decks: m.decks } : {}), ...(m.planChange ? { planChange: m.planChange } : {}), ...(m.planChanged ? { planChanged: m.planChanged } : {}), ...(m.opener ? { opener: { id: m.opener.id, kind: m.opener.kind as OpenerKind } } : {}), ...(m.sentence ? { sentence: m.sentence } : {}), ...(m.words?.length ? { words: m.words } : {}), ...(m.source ? { source: m.source } : {}), ...(m.card ? { card: m.card } : {}) });
 
 type Deps = { kai?: KaiStore; profiles?: ProfilesStore; kaiChat?: KaiChat; kaiNow?: () => Date; randomWords?: RandomWordsStore; decks?: DecksStore; plans?: PlanStore; wordPictures?: WordPictureJobs; voiceJobs?: VoiceJobs; planChanges?: PlanChanges; kaiNotices?: KaiNotices; kaiTab?: KaiTab };
 
@@ -185,7 +205,7 @@ export function kaiChatRoutes(deps: Deps) {
       // Round 5: a text in the Kai tab (src/kai/tab.ts). Older app builds never send `tab`.
       const result =
         body.tab && deps.kaiTab && typeof input === 'string' && !said
-          ? await deps.kaiTab.turn(all(), userId, input, now(), { ...(body.asked ? { asked: body.asked } : {}), zone: c.req.header('X-Time-Zone') })
+          ? await deps.kaiTab.turn(all(), userId, input, now(), { ...(body.asked ? { asked: body.asked } : {}), ...(body.manyWords ? { manyWords: true } : {}), ...(body.cardId && z.uuid().safeParse(body.cardId).success ? { cardId: body.cardId } : {}), zone: c.req.header('X-Time-Zone') })
           : await kaiTurn(all(), userId, input, now(), said ? { said } : {});
       if (result.ok && said) await deps.kaiNotices!.typed(userId, noticeId!).catch(() => {});
       if (!result.ok) {
@@ -223,5 +243,18 @@ export function kaiChatRoutes(deps: Deps) {
         return c.json(added.result, 200);
       }
       return added.error === 'no_word' ? c.json({ error: added.error }, 409) : c.json({ error: added.error }, 404);
+    })
+    .openapi(postAddWords, async (c) => {
+      const { id } = c.req.valid('param');
+      const store = need('randomWords');
+      const added = z.uuid().safeParse(id).success && store.addAll ? await store.addAll(c.get('user').id, id) : { ok: false as const, error: 'not_found' as const };
+      if (!added.ok) return added.error === 'no_word' ? c.json({ error: added.error }, 409) : c.json({ error: added.error }, 404);
+      // As for one word: pictures and sounds in the background, and each word really added is counted.
+      for (const { deckId, cardId } of added.made) {
+        if (deps.wordPictures) void Promise.resolve(cardId).then((card) => deps.wordPictures!.start(deckId, card)).catch(() => {});
+        if (deps.voiceJobs) void Promise.resolve(cardId).then((card) => deps.voiceJobs!.start({ cardId: card })).catch(() => {});
+        if (deps.kaiTab) await deps.kaiTab.wordAdded(c.get('user').id, id, now());
+      }
+      return c.json({ words: added.words }, 200);
     });
 }
