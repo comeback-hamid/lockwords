@@ -9,12 +9,15 @@ import { Icon } from '@/components/icon';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { saveCommitment, type CommitDays } from '@/onboarding/commitment';
-import { colors, layout, lift, radius, space, type } from '@/theme/theme';
+import { colors, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
 // O14b, the commitment (V3; docs/product.md 7.0): after the Day 1 card, "Commit to 5, 10 or 15 days", on the plain
 // screen (no card, no progress bar, Undo or speaker). Asked once: the round opens it only when it was never answered.
 // Commit and "Not now" both go back to the Review tab (the paywall comes here later; none yet).
-const KAI = 150;
+// Figma O14b: Kai 156 tall; the Kai box is 28 wide for 20 tall, so this width gives that height.
+const KAI = Math.round((156 * 28) / 20);
+const GOAL = 54;
+const SIDE = 44; // Figma: the 305 wide block, 16 + 28 from each side
 const GOALS: { days: CommitDays; name: TextKey }[] = [
   { days: 5, name: 'onboarding.commit.five' },
   { days: 10, name: 'onboarding.commit.ten' },
@@ -39,7 +42,7 @@ export default function CommitScreen() {
     }
   };
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space[48], paddingBottom: Math.max(insets.bottom, space[16]) + space[8] }]}>
+    <View testID="commit-root" style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
       <View style={styles.top}>
         <Kai state="celebrate" size={KAI} />
         <Text accessibilityRole="header" style={[type.handTitle, styles.title]}>
@@ -53,8 +56,8 @@ export default function CommitScreen() {
           const label = t(g.name);
           return (
             <Pressable key={g.days} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-selected={on} onPress={() => setDays(g.days)} style={[styles.goal, on && styles.goalOn]}>
-              {on ? <Icon name="check" color={colors.greenText} /> : null}
-              <Text style={[type.bodyStrong, styles.goalText]}>{label}</Text>
+              {on ? <Icon name="check" size={24} color={colors.greenText} /> : null}
+              <Text style={[type.button, on ? styles.goalTextOn : styles.goalText]}>{label}</Text>
             </Pressable>
           );
         })}
@@ -70,15 +73,18 @@ export default function CommitScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: space[24], gap: space[16] },
-  top: { alignItems: 'center', gap: space[8] },
+  // Figma O14b: one block in the middle of the screen, 12 pt between every part.
+  root: { flex: 1, justifyContent: 'center', backgroundColor: colors.canvas, paddingHorizontal: SIDE, gap: space[12] },
+  top: { alignItems: 'center', gap: space[12] },
   title: { color: colors.greenText, textAlign: 'center' },
   line: { color: colors.text2, textAlign: 'center' },
   goals: { gap: space[12] },
-  goal: { minHeight: layout.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8], borderRadius: radius.control, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  // Figma Quiz option: 54 tall, white with the sheet shadow; picked = mint with a 2 pt forest edge and a check.
+  goal: { minHeight: GOAL, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8], paddingHorizontal: space[16], borderRadius: radius.control, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface, ...sheetShadow },
   goalOn: { borderColor: colors.button, backgroundColor: colors.greenBg },
   goalText: { color: colors.text },
-  bottom: { gap: space[8] },
+  goalTextOn: { color: colors.greenText },
+  bottom: { gap: space[12] },
   notNow: { height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
-  notNowText: { color: colors.greenText },
+  notNowText: { color: colors.button }, // Figma Button/Quiet: forest text
 });
