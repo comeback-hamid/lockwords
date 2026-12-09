@@ -44,7 +44,7 @@ export async function throughIntro(page: Page) {
   await see(page, WELCOME, 60_000);
   await press(page, 'Let’s start');
   await see(page, 'Learn a word every time you unlock.');
-  for (const next of ['A plan for your next 1,000 words', 'Review by swiping.', 'Each word comes back just before you forget it.']) {
+  for (const next of ['A plan for your next 1,000 words', 'Review by swiping.', 'Spaced repetition: you review each word on a schedule, so it sticks.']) {
     await press(page, 'Next');
     await see(page, next);
   }

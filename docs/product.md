@@ -103,19 +103,19 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 **Garden words and plant stages** (they replace the level squares everywhere)
 - **Planting** = learning a new word. **Watering** = practicing a word. The app uses these words.
 - A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets). **Each plant stands on a soft round cream circle** (Hamid, 2026-12-09, build 12: alone, the icon sat low and looked loose). The circle is as tall as the word and centered with it; the flower may stick out a little. This holds wherever a plant shows in the app: the card, deck word lists, the deck word card, the level page, the garden, Kai's word chip. Not in a row of many tiny plants (a deck card's row), not on the drawn phone, and not on the widgets.
-- **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; the 4 middle stages joined by one line with one label **"Learning"**; full bloom = **"Mastered"**, with the number of words under each plant.
+- **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; full bloom = **"Mastered"**, with the number of words under each plant. **Nothing under the 4 middle stages** (Hamid, 2026-12-09, build 12: the line that joined them and its "Learning" label are gone).
 - No green squares anywhere: not on deck rows, not in word lists, not on the lock screen or home screen widget.
 
 **Tab bar:** new icons. Review = two cards at an angle. Decks = a list. Kai = a very simple Kai.
 
 **Onboarding**
 - **Welcome:** Kai, "Hello, I'm Kai", **Let's start**, and **"I already have an account"**, which opens the log in page.
-- **Intro cards:** the 4 V2 cards with dots and V2's copy. **Card 4 is "Words grow like plants"**: it explains spaced repetition with the plants (a seed at the start, a flower at the end; "Each word comes back just before you forget it").
+- **Intro cards:** the 4 V2 cards with dots and V2's copy. **Card 4 is "Words grow like plants"**: it explains spaced repetition with the plants (a seed at the start, a flower at the end). **Build 12 (Hamid, 2026-12-09):** under each stage the card writes its time, so time passing is clear: **New words · 1 day · 3 days · 1 week · 1 month · Mastered**. Its one line names spaced repetition: "Spaced repetition: you review each word on a schedule, so it sticks." **Card 1 shows the whole phone** (small, all four corners round), not a phone cut off at the bottom. **Card 3's line** is "Swipe right: **less review**" and "Swipe left: **more review**": what the swipe does is bold.
 - **Titles have 5 or 6 words at most.**
 - **Words a day comes before the chat:** 5, 10, 15 or 20.
 - **Making your plan stays inside the chat.** Its progress bar has a **moving light** (shimmer) while it waits on one step.
 - **Kai says hi once.** After the learner gives their name, Kai does not greet again (bug: "Hi Hamid" came twice).
-- **Swipe lesson** (the coach covers the bottom third, as in V2): "**Swipe right:** less review" and "**Swipe left:** more review". The text types in, with a gentle vibration.
+- **Swipe lesson** (the coach covers the bottom third, as in V2): "Swipe right: **less review**" and "Swipe left: **more review**" (build 12: "less review" and "more review" are the bold words). The text types in, with a gentle vibration.
 - **No widget setup in onboarding** (still true).
 - **After the first round:** the **streak card** (O14): only "Day 1 done!" or "Great job!" and the flame. No long text ("You planted your first words, see you tomorrow" goes). The flame moves and the number counts up (0 → 1; later 3 → 4).
 - **Then the commitment** (O14b): "Commit to 5, 10 or 15 days", like Duolingo. It sits **on the plain screen, not in a card**: no progress bar, speaker or undo there. Asked **once, in onboarding only** (the old C1 page in Review is gone).

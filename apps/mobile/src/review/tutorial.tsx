@@ -9,6 +9,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion';
 import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
+import { boldAfterColon } from '@/onboarding/intro-copy';
 import { card, colors, green, ink, lift, radius, space, type } from '@/theme/theme';
 
 // The first-round tutorial (Figma O12a to O12e): five steps on the first card.
@@ -64,10 +65,13 @@ function useTyped(text: string, startAfter = 0): number {
   return typed.text === text ? Math.min(typed.n, text.length) : 0; // a new text starts from nothing
 }
 
-function Typed({ text, shown, style }: { text: string; shown: number; style: object[] }) {
+// `boldFrom`: the letters before it are in the regular weight, so what the swipe does stands out
+// ("Swipe right: **less review**", build 12 feedback, item 81). 0 = the whole text keeps its style.
+function Typed({ text, shown, style, boldFrom = 0 }: { text: string; shown: number; style: object[]; boldFrom?: number }) {
   return (
     <Text accessibilityLabel={text} style={style}>
-      {text.slice(0, shown)}
+      {boldFrom > 0 ? <Text style={styles.lead}>{text.slice(0, Math.min(shown, boldFrom))}</Text> : null}
+      {text.slice(Math.min(shown, boldFrom), shown)}
       {shown < text.length ? <Text style={styles.clear}>{text.slice(shown)}</Text> : null}
     </Text>
   );
@@ -92,7 +96,7 @@ export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; botto
         <Kai state="idle" size={COACH_KAI} />
         <Text style={[type.label, styles.stepLabel]}>{t('review.tutorial.step', { n: step, total: TUTORIAL_STEPS })}</Text>
       </View>
-      <Typed text={title} shown={titleShown} style={[type.title, styles.title]} />
+      <Typed text={title} shown={titleShown} style={[type.title, styles.title]} boldFrom={boldAfterColon(title)[1] ? boldAfterColon(title)[0].length : 0} />
       <Typed text={line} shown={lineShown} style={[type.smallStrong, styles.line]} />
       <Text style={[type.small, styles.waits]}>{t('review.tutorial.waits')}</Text>
     </View>
@@ -148,6 +152,7 @@ const styles = StyleSheet.create({
   line: { color: ink.onGreen, fontSize: COACH_LINE, lineHeight: COACH_LINE + 7 },
   waits: { color: green.mint, opacity: 0.8, marginTop: 'auto', paddingTop: space[16] },
   clear: { color: 'transparent' },
+  lead: { fontFamily: type.body.fontFamily },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
   hintPlace: { position: 'absolute', width: HINT, height: HINT },
   hintLeft: { left: space[16] + SLIDE, top: SIDE_TOP, marginTop: -HINT / 2 },

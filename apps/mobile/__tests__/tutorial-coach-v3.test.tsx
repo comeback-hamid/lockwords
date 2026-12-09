@@ -28,3 +28,15 @@ test('the gesture marker is a filled green circle with a white arrow', async () 
   expect(hint.backgroundColor).toBe(colors.button);
   expect(hint.borderWidth ?? 0).toBe(0);
 });
+
+// Build 12 feedback, item 81 (Hamid, 2026-12-09): "less review" and "more review" are the bold words.
+test('the swipe steps: the lead up to the colon is regular, what the swipe does stays bold', async () => {
+  const { TutorialPanel } = jest.requireActual<typeof import('@/review/tutorial')>('@/review/tutorial');
+  const { StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
+  const view = await render(<TutorialPanel step={2} bottomInset={0} />);
+  const lead = screen.getByText('Swipe left: ', { includeHiddenElements: true });
+  expect(StyleSheet.flatten(lead.props.style).fontFamily).toBe('MonaSans_400Regular');
+  expect(screen.getByLabelText('Swipe left: more review')).toBeTruthy();
+  await view.rerender(<TutorialPanel step={1} bottomInset={0} />);
+  expect(screen.queryByText('Swipe left: ', { includeHiddenElements: true })).toBeNull();
+});
