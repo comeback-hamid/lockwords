@@ -24,7 +24,7 @@ import { isIntroDone, markIntroDone } from '@/review/intro';
 import { startKaiWord } from '@/kai-tab/start';
 import { RoundTop, UndoButton } from '@/review/round-top';
 import { sayWord } from '@/review/speak';
-import { useWordSound, wordSoundOn } from '@/review/word-sound';
+import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
@@ -127,8 +127,29 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const lead = useSharedValue(0);
   // V3 R3–R5: how far the top word card is pulled toward each answer (the tint behind, the gray hints).
   const pull = useSharedValue<Pull>(NO_PULL);
-  // The speaker in the top bar (V3): on = every swipe says the word.
+  // The speaker in the top bar (V3): on = every card says its word as it shows (build 12 feedback, items 88 and 89:
+  // never the word of the card that left).
   const [sound, setSound] = useWordSound();
+  // The item on top, by name. The tutorial's steps show the same card again: it is said once. Undo brings a card back:
+  // it is said again.
+  const shownKey = item && !practiceGone && !atEnd ? `${era}:${index}:${itemId(item)}` : null;
+  useEffect(() => {
+    if (!shownKey) return;
+    let on = true;
+    // The saved choice is read first, so a learner who turned the sound off never hears the first card.
+    void loadWordSound().then((soundOn) => {
+      const round = getRound();
+      const it = round.items[round.index];
+      if (!on || !soundOn || !it) return;
+      // Fill the gap: the word is the answer, so it is not said. Spell it says its own word (it is heard with the
+      // speaker off too: the word is the question).
+      if (it.kind === 'check' && (it.check.type === 'gap' || it.check.type === 'spell')) return;
+      sayWord(it.card.word, it.card.voiceUrl);
+    });
+    return () => {
+      on = false;
+    };
+  }, [shownKey]);
 
   useEffect(() => {
     live.current = true;
@@ -249,7 +270,6 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         return;
       }
       tap('light'); // a swipe: a light tap
-      if (wordSoundOn()) sayWord(current.card.word, current.card.voiceUrl); // V3: the speaker is on
       if (direction === 'too_easy') {
         setEasyNote((n) => n + 1);
         if (easyNoteTimer.current) clearTimeout(easyNoteTimer.current);
