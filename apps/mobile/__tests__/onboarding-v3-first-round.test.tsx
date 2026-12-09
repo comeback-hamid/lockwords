@@ -10,7 +10,7 @@ import { commitAsked, COMMIT_KEY } from '@/onboarding/commitment';
 import { startFirstRound, takeTutorial } from '@/review/first-round';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
-import { green } from '@/theme/theme';
+import { colors, green } from '@/theme/theme';
 
 // V3 batch 2, the end of onboarding (docs/product.md 7.0 "Onboarding"; Figma O12b, O14, O14b):
 // the swipe lesson says "more review" and "less review" on a green coach; the first round ends with the Day 1 streak
@@ -81,6 +81,30 @@ test('the first round ends with the Day 1 card; a swipe goes on and opens the co
   await fireEvent.press(screen.getByTestId('round-card'));
   await waitFor(() => expect(onGoOn).toHaveBeenCalled());
   expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/commit');
+});
+
+// Walkthrough 2026-12-08 (#7), Figma O14 (6062:15633): the Day 1 card has the washi tape strip on its top edge and the
+// round confetti over it; no grey bar under the flame.
+test('the Day 1 card looks like Figma O14: tape strip, confetti, no bar under the flame', async () => {
+  setRound([two[0]!]);
+  const full = await render(<RoundScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'), { timeout: 3000 });
+  await full.unmount();
+
+  await render(<RoundScreen inTab />);
+  expect(await screen.findByTestId('day-one-card')).toBeOnTheScreen();
+  expect(screen.getByTestId('day-one-tape', { includeHiddenElements: true })).toBeTruthy();
+  // The still confetti of the O14 frame stays; the falling round confetti plays over it.
+  expect(screen.getByTestId('day-one-confetti', { includeHiddenElements: true })).toBeTruthy();
+  // The only grey (chip) shapes on the card are the week's day dots (round; today's is terracotta): no bar under the flame.
+  type Node = { type: string; props: { style?: unknown; testID?: string }; children: (Node | string)[] | null };
+  const all = (n: Node | string | null): Node[] => (!n || typeof n === 'string' ? [] : [n, ...(n.children ?? []).flatMap(all)]);
+  const card = all(screen.toJSON() as Node).find((n) => n.props.testID === 'day-one-card')!;
+  const chips = all(card).map((n) => StyleSheet.flatten(n.props.style as object) ?? {}).filter((st) => (st as { backgroundColor?: string }).backgroundColor === colors.chip);
+  expect(chips).toHaveLength(6); // today's dot is terracotta
+  for (const st of chips) expect((st as { width?: number }).width).toBe((st as { height?: number }).height);
+  await waitFor(() => expect(screen.queryAllByTestId(/^round-confetti/, { includeHiddenElements: true }).length).toBeGreaterThan(0));
 });
 
 test('the Day 1 card does not open the commitment when it was asked before', async () => {
