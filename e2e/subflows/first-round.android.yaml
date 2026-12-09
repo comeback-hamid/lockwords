@@ -9,6 +9,8 @@ appId: com.dailydoses.lockwords
 ---
 - tapOn: "Let.s practice your first deck"
 # Tutorial: 1 tap · 2 Hard (left) · 3 Got it (right) · 4 Too easy (up) · 5 Undo
+# Each swipe waits for the card to settle. On a very busy emulator a swipe can arrive as a short drag that does not
+# count, so a step still on screen gets the same swipe once more; the step must still move on (found 2026-12-08).
 - extendedWaitUntil:
     visible: "Tap the card"
     timeout: 30000
@@ -17,21 +19,48 @@ appId: com.dailydoses.lockwords
 - extendedWaitUntil:
     visible: "Swipe left: more review"
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
+- runFlow:
+    when:
+      visible: "Swipe left: more review"
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "5%, 40%"
 - extendedWaitUntil:
     visible: "Swipe right: less review"
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     start: "50%, 40%"
     end: "95%, 40%"
+- runFlow:
+    when:
+      visible: "Swipe right: less review"
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "95%, 40%"
 - extendedWaitUntil:
     visible: "Swipe up: Too easy"
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     start: "50%, 50%"
     end: "50%, 10%"
+- runFlow:
+    when:
+      visible: "Swipe up: Too easy"
+    commands:
+      - swipe:
+          start: "50%, 50%"
+          end: "50%, 10%"
 - extendedWaitUntil:
     visible: "Tap Undo"
     timeout: 10000
