@@ -2,7 +2,10 @@
 // the text box: "you can add your own words" and "you can make a deck on any topic". Pure rules; the server decides when.
 //
 // - Only for a learner who never did the thing (never added a word of their own; never made a deck of their own).
+//   Once they did it, it is never taught again, however few times it was taught (Hamid, 2026-12-09).
 // - At most one teaching moment in TEACH_GAP_DAYS days, whoever brought it up (the day's opener, or Kai in a talk).
+// - Day 1 (Hamid, 2026-12-09): the learner's first opener is always a teaching moment, the 2 days do not count there
+//   (`firstDay`). It is one of the TEACH_TIMES times, and every other rule stays.
 // - The same thing is taught again only after TEACH_AGAIN_DAYS days, and TEACH_TIMES times at most.
 // - Adding a word comes before making a deck.
 export type TeachWhat = 'add_word' | 'make_deck';
@@ -20,15 +23,16 @@ const daysSince = (at: Date, now: Date) => (now.getTime() - at.getTime()) / DAY_
 const done = (s: TeachState, what: TeachWhat) => (what === 'add_word' ? s.addedWord : s.madeDeck);
 
 // What Kai may teach now, in order. Empty = nothing (a moment was not long ago, or everything is done or taught enough).
-export function mayTeach(s: TeachState, now: Date): TeachWhat[] {
-  if (s.taught.some((t) => daysSince(t.at, now) < TEACH_GAP_DAYS)) return [];
+// `firstDay`: the learner's first opener, where no gap of TEACH_GAP_DAYS days is asked for.
+export function mayTeach(s: TeachState, now: Date, opts: { firstDay?: boolean } = {}): TeachWhat[] {
+  if (!opts.firstDay && s.taught.some((t) => daysSince(t.at, now) < TEACH_GAP_DAYS)) return [];
   return TEACH_ORDER.filter((what) => {
     const mine = s.taught.filter((t) => t.what === what);
     return !done(s, what) && mine.length < TEACH_TIMES && mine.every((t) => daysSince(t.at, now) >= TEACH_AGAIN_DAYS);
   });
 }
 // The teaching moment of today's opener, or null.
-export const dueTeach = (s: TeachState, now: Date): TeachWhat | null => mayTeach(s, now)[0] ?? null;
+export const dueTeach = (s: TeachState, now: Date, opts: { firstDay?: boolean } = {}): TeachWhat | null => mayTeach(s, now, opts)[0] ?? null;
 
 // An opener kind ↔ what it teaches.
 export const TEACH_KINDS = { add_word: 'teach_word', make_deck: 'teach_deck' } as const;
