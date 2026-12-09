@@ -80,10 +80,11 @@ tags:
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "Round done.*new words?.*words? reviewed.*"
+# V3 batch 3 (Figma RC): planted (new words) and watered (reviewed words)
+- assertVisible: "Great job.*\\d+ planted.*\\d+ watered.*"
 # The card can be swiped on: its label ends with "Next round" (Maestro does not always list the hint line inside the
 # labelled card; the screenshot of pass r4a shows it)
-- assertVisible: "Round done.*Next round"
+- assertVisible: "(Great job|🔥).*Next round"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words
 - tapOn: "Decks"
 - tapOn: "Open deck, For you: Words for my interview"

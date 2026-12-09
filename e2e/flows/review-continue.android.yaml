@@ -4,7 +4,7 @@
 # Endless review (round 4, docs/v2/round-4.md A1, A2): the Review tab is always the card stack. Each round ends with the
 # round card (what this round did); a tap or swipe on it starts the next round: practice checks of the round before
 # (Hard words first) mixed with new words. A wrong practice answer turns red (it counts as Hard on the server), and the
-# round card counts practice right ("0 of N"). Round after round, no Start, Done or Continue screen.
+# round card counts planted and watered words (V3). Round after round, no Start, Done or Continue screen.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
@@ -30,30 +30,18 @@ tags:
 - extendedWaitUntil:
     visible: "Skip"
     timeout: 10000
-- runFlow:
-    when:
-      visible: "PICK THE MEANING"
-    commands:
-      - tapOn: "≈ something else"
-- runFlow:
-    when:
-      visible: "FILL THE GAP"
-    commands:
-      - tapOn: "not my word .*"
-- assertVisible:
-    id: "check-wrong-.*"
+- runFlow: ../subflows/check-wrong.yaml
 - tapOn: "Go on"
 # The rest of the round: practice skipped, Got it on each new word, up to the round card
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "Round done.*new words?.*practice right.*"
-- assertVisible: "0 of \\d+"
+- assertVisible: "Great job.*\\d+ planted.*\\d+ watered.*"
 # Round 3: again from the round card, and again a round card at its end
 - runFlow:
     file: ../subflows/continue-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "Round done.*"
+- assertVisible: "(Great job|🔥).*Next round"
 - assertNotVisible: ".* words? left"
 - assertNotVisible: "All cards done"
 - stopRecording
