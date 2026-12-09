@@ -230,7 +230,7 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // The placeholder is always under the picture, so a picture that is still loading shows it, never an empty box; a
 // picture that cannot be loaded is taken away (batch 0, 2026-12-08). Pictures are kept on the phone's disk too
 // (`cachePolicy`), and the round loads the next cards' pictures ahead (`preloadPictures`).
-function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
+export function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const shown = url && broken !== url ? url : null;

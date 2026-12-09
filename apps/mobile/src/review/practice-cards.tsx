@@ -144,7 +144,7 @@ export function SentenceBody({ word, sentence, onSend }: { word: string; sentenc
           <Text style={[type.body, styles.ink, directionStyle(sentence.text)]}>{sentence.text}</Text>
         </View>
       ) : (
-        <Composer placeholder={t('review.check.sentencePlaceholder')} maxLength={300} defaultValue={sentence?.text ?? ''} onSend={onSend} />
+        <Composer area placeholder={t('review.check.sentencePlaceholder')} maxLength={300} defaultValue={sentence?.text ?? ''} onSend={onSend} />
       )}
       {sentence?.state === 'waiting' ? (
         <View testID="sentence-waiting" style={styles.waiting} accessible accessibilityLabel={t('review.check.sentenceWaiting')}>
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   tileUsed: { opacity: 0.35 },
 
   sentence: { flex: 1, padding: space[24], paddingTop: space[16], gap: space[12] },
-  written: { minHeight: 96, padding: space[16], borderRadius: radius.control, backgroundColor: colors.chip },
+  written: { minHeight: 96, padding: space[16], borderRadius: 22, backgroundColor: colors.chip }, // Figma PR7c: as the sentence box
   waiting: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   verdict: { padding: space[16], borderRadius: radius.control, gap: space[4] },
   verdictGood: { backgroundColor: colors.knowTint },

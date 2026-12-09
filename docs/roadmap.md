@@ -242,6 +242,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `fix/v3-chat-header` | 2026-12-08 | Kai chat header and bubbles: a 96 pt header with an 84 pt Kai, back and switch level with Kai; Kai's bubble without the translation divider, Figma corners and shadow (Figma Kai chat header, Chat / Kai). Found by the onboarding Figma audit |
 | `fix/v3-goal-icons-figma` | 2026-12-08 | Goal page (O8): Move abroad = house, Family & friends = heart, Keep my brain active = sparkle, as in Figma O8. Found by the onboarding Figma audit |
 | `fix/v3-chat-composer` | 2026-12-08 | Every chat text box looks like the Figma V3 composer (K1): no line over it, a white box 48 tall with round ends, the placeholder in the tertiary ink, the mic as a plain icon with no gray circle. Found by the Figma audit (Kai tab K1, KM2) |
+| `fix/v3-practice-cards` | 2026-12-08 | Practice cards like Figma V3: Spell it shows the word picture on top with the tag on it (PR6); Make a sentence has a tall pressed-in text box with the mic at the bottom right, and the written sentence sits in the same shape (PR7, PR7c). Found by the Figma audit (Review area) |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
