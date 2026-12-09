@@ -156,7 +156,7 @@ describe('Profile (Figma P1)', () => {
   test('Lock screen widget opens the how-to page', async () => {
     await shown();
     await fireEvent.press(row(/^Lock screen widget/));
-    expect(mockRouter.push).toHaveBeenCalledWith('/widget-how-to');
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/widget-how-to', params: { from: 'profile' } });
   });
 
   test('Translations in chat is the chat’s own switch: a tap turns it off and saves it', async () => {

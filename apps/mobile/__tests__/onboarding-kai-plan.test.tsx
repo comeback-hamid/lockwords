@@ -176,13 +176,13 @@ describe('Making your plan → Your plan is ready', () => {
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
   });
 
-  test('the plan box: the numbers, the sentence, the first deck with its picture; only two ways on', async () => {
+  test('the plan box: the numbers, the sentence, the first deck (no picture in V3, Figma O10f); only two ways on', async () => {
     await toThePlan();
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
     expect(kaiSays('Done, Maya! 🎉 I designed a plan for you.')).toBeOnTheScreen();
     const box = within(screen.getByTestId('plan-box'));
     for (const text of ['Your next 1,000 words', 'Ready for your interview on 20 January.', '40', 'DECKS', '1,000', 'WORDS', '10', 'A DAY', 'FIRST DECK', 'Your job interview', '20 words · made for you']) expect(box.getByText(text)).toBeOnTheScreen();
-    expect(box.getByTestId('plan-first-deck-picture').props.source).toEqual([{ uri: 'http://localhost/pictures/p1' }]);
+    expect(box.queryByTestId('plan-first-deck-picture')).toBeNull();
     expect(button('Show the plan')).toBeOnTheScreen();
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Message')).toBeNull();

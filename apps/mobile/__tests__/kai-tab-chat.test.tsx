@@ -443,3 +443,33 @@ describe('leaving the Kai tab', () => {
     dismiss.mockRestore();
   });
 });
+
+// Figma audit 2026-12-09 (K3): "+ Add to my words" on the last line turned into the added card, which is taller; its
+// bottom ("Added to My words…") stayed under the add row. The chat now follows the card down once.
+describe('the added card stays in view (Figma K3)', () => {
+  test('adding the word on the last line scrolls the chat to the end when the card has grown', async () => {
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as never as { scrollToEnd(o: unknown): void }, 'scrollToEnd').mockImplementation(() => {});
+    const line = kai('“**Deadline**” is the last day.', { word: { ...WORD, word: 'deadline', translation: 'fecha límite' } });
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [line] }));
+    mockApi.addKaiWord.mockResolvedValue({ deckId: 'r', deckTitle: 'Random words', deckLabel: 'Random words · December', count: 3, already: false });
+    await tabOpens();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to my words' }));
+    await settle();
+    scrollToEnd.mockClear();
+    await fireEvent(screen.getByTestId('chat-messages'), 'contentSizeChange', 360, 900);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    await fireEvent(screen.getByTestId('chat-messages'), 'contentSizeChange', 360, 950);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1); // once, not every later change
+    scrollToEnd.mockRestore();
+  });
+
+  test('a size change with no word just added does not move the chat', async () => {
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as never as { scrollToEnd(o: unknown): void }, 'scrollToEnd').mockImplementation(() => {});
+    mockApi.fetchKaiChat.mockResolvedValue(chat({ messages: [kai('Hello!')] }));
+    await tabOpens();
+    scrollToEnd.mockClear();
+    await fireEvent(screen.getByTestId('chat-messages'), 'contentSizeChange', 360, 900);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    scrollToEnd.mockRestore();
+  });
+});

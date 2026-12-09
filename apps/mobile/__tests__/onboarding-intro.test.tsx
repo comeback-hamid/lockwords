@@ -79,7 +79,7 @@ describe('the intro cards', () => {
   test('card 4: the moving card has both stamps with their lines', async () => {
     await render(<SwipeDemo />);
     expect(screen.getByLabelText('A word card swipes right for Got it and left for Hard')).toBeOnTheScreen();
-    for (const text of ['GOT IT', 'LESS REVIEW', 'HARD', 'MORE REVIEW · ON YOUR LOCK SCREEN', 'leave a tip']) expect(screen.getByText(text, all)).toBeTruthy();
+    for (const text of ['GOT IT', 'LESS REVIEW', 'HARD', 'MORE REVIEW · ON YOUR LOCK SCREEN', 'tip']) expect(screen.getByText(text, all)).toBeTruthy();
     expect(screen.getByTestId('demo-card-picture', all)).toBeTruthy(); // the card's own drawing (Figma O0d), not an icon
   });
 });

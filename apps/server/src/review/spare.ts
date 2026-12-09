@@ -65,8 +65,14 @@ export function inlineSpareJobs(deps: SpareDeps): SpareJobs {
   };
   return {
     start,
-    async retry(userId) {
-      for (const cardId of await stale(deps, userId)) await start(userId, cardId);
+    // The look for stale cards joins `working` at once: the routes start `retry` without waiting for it, so `idle`
+    // must cover that look too, or a test can read the card before its retry has even begun (CI, 2026-12-09).
+    retry(userId) {
+      const run = working.then(async () => {
+        for (const cardId of await stale(deps, userId)) await prepareSpare(deps, userId, cardId);
+      });
+      working = run.catch(() => {});
+      return run;
     },
     idle: () => working.then(() => {}),
   };

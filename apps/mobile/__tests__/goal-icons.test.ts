@@ -11,3 +11,11 @@ test('School and Pass an exam use the icons of Figma O8', () => {
   expect(GOALS.find((g) => g.value === 'school')?.icon).toBe('books');
   expect(GOALS.find((g) => g.value === 'exam')?.icon).toBe('check');
 });
+
+// Onboarding audit 2026-12-09: Figma O8 Move abroad = Icon/house, Family & friends = Icon/heart, Keep my brain active =
+// Icon/sparkle.
+test('Move abroad, Family & friends and Keep my brain active use the icons of Figma O8', () => {
+  expect(GOALS.find((g) => g.value === 'move_abroad')?.icon).toBe('home');
+  expect(GOALS.find((g) => g.value === 'family_friends')?.icon).toBe('health');
+  expect(GOALS.find((g) => g.value === 'brain')?.icon).toBe('sparkle');
+});

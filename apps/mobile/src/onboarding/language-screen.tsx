@@ -12,7 +12,7 @@ import { QuestionScreen } from '@/components/question-screen';
 import { TextField } from '@/components/text-field';
 import { useLanguage, useT } from '@/i18n';
 import { languageNameIn } from '@/i18n/language-names';
-import { colors, layout, radius, space, type } from '@/theme/theme';
+import { colors, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
 import { LANGUAGES } from './languages';
 import type { LanguageChoice } from './store';
@@ -25,13 +25,14 @@ type Props = {
   // A line that blocks this choice (O1c: the language being learned), or null.
   blocked?(choice: LanguageChoice): string | null;
   onContinue(choice: LanguageChoice): void;
+  link?: { label: string; onPress(): void }; // O1: "I already have an account" under Continue (Figma 6062:10232)
 };
 
 // A checked language: a listed one keeps its code; any other keeps only the server's English name.
 const toChoice = (l: NonNullable<LanguageCheck['language']>): LanguageChoice => (l.listed ? { code: l.code, name: l.name } : { code: null, name: l.name });
 
 // O1 "I'm learning", O1b (Other text box) and O1c "I speak" are the same screen. A typed language is checked by the server.
-export function LanguageScreen({ title, step, back, initial, blocked, onContinue }: Props) {
+export function LanguageScreen({ title, step, back, initial, blocked, onContinue, link }: Props) {
   const t = useT();
   const app = useLanguage();
   // Names in the app's language; the choice itself keeps the English name the server reads.
@@ -95,6 +96,7 @@ export function LanguageScreen({ title, step, back, initial, blocked, onContinue
       back={back}
       title={title}
       message={line ?? undefined}
+      link={link}
       button={{ label: checking ? t('onboarding.language.checking') : t('common.continue'), disabled: !ready || checking, onPress }}>
       <View style={{ gap: space[8] }}>
         <OptionBox
@@ -110,7 +112,7 @@ export function LanguageScreen({ title, step, back, initial, blocked, onContinue
           <View style={styles.suggestion}>
             <Text style={[type.bodyStrong, styles.suggestionText]}>{t('onboarding.language.didYouMean', { language: nameOf(suggestion) })}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.language.yes', { language: nameOf(suggestion) })} onPress={() => finish(suggestion)} style={styles.yes}>
-              <Text style={[type.button, styles.suggestionText]}>{t('onboarding.language.yes', { language: nameOf(suggestion) })}</Text>
+              <Text style={[type.button, styles.yesText]}>{t('onboarding.language.yes', { language: nameOf(suggestion) })}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -122,6 +124,7 @@ export function LanguageScreen({ title, step, back, initial, blocked, onContinue
 const styles = StyleSheet.create({
   suggestion: { gap: space[12], padding: space[16], borderRadius: radius.control, backgroundColor: colors.greenBg },
   suggestionText: { color: colors.greenText },
-  // Not a second primary button (one per screen): a white control with a green edge.
-  yes: { height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, borderWidth: 1, borderColor: colors.button, backgroundColor: colors.surface },
+  // Figma Button/Secondary (O1b 6062:10410): not a second primary button, a white raised control with dark text.
+  yes: { height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: colors.surface, ...sheetShadow },
+  yesText: { color: colors.text },
 });

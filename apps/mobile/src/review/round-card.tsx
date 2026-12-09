@@ -7,16 +7,18 @@ import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/app-text';
 import { PlantStage } from '@/components/plant-stage';
 import { getLanguage, useT } from '@/i18n';
-import { Kai } from '@/kai/kai';
+import { Kai, type KaiState } from '@/kai/kai';
 import type { RoundEnd } from '@/review/round-store';
 import { Flame } from '@/review/round-top';
 import { useSwipe } from '@/review/use-swipe';
+import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, sky, terra, space, type } from '@/theme/theme';
 
 const KAI = 168;
 const ICON = 28;
 const BIG_FLAME = 120;
 const DOT = 30;
+const TAPE_MIDDLE = 11; // points below the card's top, as on the Day 1 card (Figma RC, O14)
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
 // The round card (V3 batch 3, Figma RC, RC4a, RC4b and S1; docs/product.md 7.0): the last card of every round, the size
@@ -61,7 +63,7 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
             <StreakBody days={end.streakDays!} />
           ) : (
             <>
-              <Kai state={end.big ? 'streak' : canGo ? 'celebrate' : 'idle'} size={KAI} />
+              <Kai state={roundKai(end, canGo)} size={KAI} />
               <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center, styles.hand]}>
                 {title}
               </Text>
@@ -81,9 +83,18 @@ export function RoundCard({ end, onGoOn }: { end: RoundEnd; onGoOn(): void }) {
             </>
           )}
         </Pressable>
+        <WashiTape testID="round-tape" style={styles.tape} />
       </Animated.View>
     </GestureDetector>
   );
+}
+
+// Kai on the round card (Figma RC, RC4a, RC4b): happy after a round, holding a word card while the next words are
+// made ("come back soon"), asleep when the day is done.
+export function roundKai(end: RoundEnd, canGo: boolean): KaiState {
+  if (end.big) return 'streak';
+  if (canGo) return 'celebrate';
+  return end.kind === 'allDone' ? 'sleeping' : end.kind === 'soon' ? 'reviewing' : 'idle';
 }
 
 // The water drop of "N watered" (Figma RC).
@@ -143,6 +154,8 @@ function StreakBody({ days }: { days: number }) {
 const styles = StyleSheet.create({
   card: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   inner: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center', gap: space[12] },
+  // Figma RC: the tape's middle is 11 points below the card's top, centered, turned 4°. Not part of the tap target.
+  tape: { position: 'absolute', top: TAPE_MIDDLE - TAPE.height / 2, alignSelf: 'center', transform: [{ rotate: '4deg' }] },
   center: { textAlign: 'center' },
   hand: { paddingHorizontal: space[8] }, // Caveat leans right: its last letter needs the room
   line: { maxWidth: 280 },

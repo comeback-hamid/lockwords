@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { colors, lift, radius, space, type } from '@/theme/theme';
+import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
 import { KaiText, plainText } from './kai-text';
 
 // Figma Chat bubble. Kai: white, on the left. User: green, on the right. **word** is bold, in the text and in its translation (`KaiText`).
-// A Kai bubble can show a translation: a thin line, then the same message in the learner's language in small gray text.
+// A Kai bubble can show a translation: the same message in the learner's language in small gray text, under it.
 // The text and the translation are each aligned by their own script (Persian to the right, English to the left).
 type Props = { from: 'kai' | 'user'; text: string; translation?: string | null; showTranslation?: boolean };
 export function ChatBubble({ from, text, translation, showTranslation = false }: Props) {
@@ -21,10 +21,7 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
     <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
       <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
       {translated ? (
-        <>
-          <View testID="translation-divider" style={styles.divider} />
-          <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
-        </>
+        <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
       ) : null}
     </View>
   );
@@ -85,11 +82,11 @@ export function TypingBubble() {
 
 const styles = StyleSheet.create({
   bubble: { maxWidth: '85%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.control },
-  // Figma V3 O10: Kai's bubble is paper with a soft shadow and no edge; the learner's is pale green.
-  kai: { alignSelf: 'flex-start', backgroundColor: colors.surface, ...lift, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  // Figma V3 Chat / Kai: paper with the sheet shadow, no edge, a small corner at the top left; the translation 4 pt
+  // under the text with no line between. The learner's bubble is pale green.
+  kai: { alignSelf: 'flex-start', gap: space[4], paddingVertical: space[12], borderRadius: 18, borderTopLeftRadius: 6, backgroundColor: colors.surface, ...sheetShadow },
   user: { alignSelf: 'flex-end', backgroundColor: colors.knowTint, marginVertical: space[8] },
   text: { color: colors.text },
-  divider: { height: 1, marginTop: 6, marginBottom: 6, backgroundColor: colors.divider },
   translation: { color: colors.muted },
   dots: { flexDirection: 'row', gap: space[4], paddingVertical: 16 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.muted },

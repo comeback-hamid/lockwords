@@ -37,6 +37,9 @@ export const ochre = { ochre: '#e9b83a', butter: dark ? '#4a3d1c' : '#f6e3ad', d
 export const sky = { drop: dark ? '#7fb4cc' : '#9cc8dc' };
 // The streak flame (Figma Review top bar): outer and inner flame. The same in both modes.
 export const flame = { outer: '#e07a3e', inner: '#f2c14e' } as const;
+// The drawn lock screen (Figma V3 O0b "Phone peek"): a dark green phone screen, white text, a see-through widget.
+// The same in both modes: it is a picture of a phone.
+export const lockScreen = { screen: '#24512a', frame: '#1d1d1b', text: '#ffffff', muted: 'rgba(255,255,255,0.72)', widget: 'rgba(255,255,255,0.14)' } as const;
 // A shadow: ink on paper, black on dark (a light shadow would glow).
 const shadowInk = dark ? '#000000' : ink.primary;
 
@@ -65,6 +68,7 @@ export const colors = {
   tooEasyTint: ochre.butter,
   streak: terra.deep, // the streak number
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
+  buttonLift: '#24512a', // Figma Paper/Button: the hard 3 pt edge under a primary button, the same in both modes
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
   knobOff: dark ? ink.tertiary : '#ffffff', // a switch's knob while it is off (on dark a light knob, so it shows on the gray track)

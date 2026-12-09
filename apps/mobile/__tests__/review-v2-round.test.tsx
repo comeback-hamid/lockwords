@@ -66,6 +66,34 @@ describe('swipes', () => {
     expect(screen.queryByText('WON’T SHOW AGAIN', hidden)).toBeNull();
   });
 
+  // Walkthrough 2026-12-08 (#2): after a swipe up the card just left; a learner may not know it worked. Figma V3 has no
+  // frame for it (only the TOO EASY stamp during the swipe), so a short note shows for about 2 s.
+  test('Too easy shows a short note that it worked, and only Too easy', async () => {
+    jest.useFakeTimers();
+    try {
+      await render(<RoundScreen />);
+      await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+      expect(screen.queryByTestId('too-easy-note')).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
+      expect(screen.getByTestId('too-easy-note')).toHaveTextContent('Too easy: a harder word comes.');
+      await act(async () => void jest.advanceTimersByTime(2100));
+      expect(screen.queryByTestId('too-easy-note')).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Hard' }));
+      expect(screen.queryByTestId('too-easy-note')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('Undo takes the Too easy note away with the swipe', async () => {
+    mockApi.undoSwipe.mockResolvedValue(card(1, 'leave a tip'));
+    await render(<RoundScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Too easy' }));
+    expect(screen.getByTestId('too-easy-note')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.queryByTestId('too-easy-note')).toBeNull());
+  });
+
   test('GOT IT shows no days, also when the server has review numbers', async () => {
     mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [5, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
     await render(<RoundScreen />);

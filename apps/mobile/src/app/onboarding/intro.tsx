@@ -7,11 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/app-text';
 import { ButtonPrimary, TextLink } from '@/components/button';
-import { LevelChain } from '@/components/level-chain';
 import { LockPhone } from '@/components/lock-phone';
 import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
-import { Kai } from '@/kai/kai';
+import { Kai, kaiSidePad, kaiSizeFor, type KaiState } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
@@ -76,7 +75,7 @@ export default function IntroScreen() {
         <Hills />
         <View style={styles.footer}>
           <ButtonPrimary label={t('onboarding.welcome.start')} onPress={() => setWelcome(false)} />
-          <TextLink label={t('onboarding.welcome.haveAccount')} onPress={() => router.push('/login')} />
+          <TextLink label={t('onboarding.welcome.haveAccount')} onPress={() => router.push('/welcome-back')} />
         </View>
       </View>
     );
@@ -84,14 +83,12 @@ export default function IntroScreen() {
   const pictures: ReactNode[] = [
     <View key="lock">
       {logo}
-      <View>
-        <LockPhone word={lock.word} translation={lock.translation} height={300} />
-        <View style={styles.cornerKai}>
-          <Kai state="greeting" playKey={waves} size={SMALL_KAI} onPress={wave} />
-        </View>
+      <View style={overhang(KAI_1)}>
+        <LockPhone word={lock.word} translation={lock.translation} height={PHONE_H} stage={0} />
+        <CornerKai testID="intro-kai-1" state="reading" at={KAI_1} />
       </View>
     </View>,
-    <View key="decks">
+    <View key="decks" style={[styles.planWrap, overhang(KAI_2)]}>
       <View testID="intro-plan" style={styles.plan}>
         <View style={styles.band}>
           <Text style={[type.bodyStrong, styles.ink]}>{t('onboarding.intro.planBand')}</Text>
@@ -104,17 +101,20 @@ export default function IntroScreen() {
             <Image testID="intro-deck-picture" source={DECK_PICTURES[i]} style={styles.deckPicture} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
             <View style={styles.deckText}>
               <Text style={[type.calloutMedium, styles.ink, styles.deckTitle]}>{deck.title}</Text>
-              <LevelChain stages={[...deck.stages]} start />
+              {/* Figma O0c (V3): only the deck already started has a bar; no level squares. */}
+              {deck.started ? (
+                <View testID="intro-deck-bar" style={styles.deckBar}>
+                  <View style={[styles.deckBarFill, { width: `${deck.started * 100}%` }]} />
+                </View>
+              ) : null}
             </View>
           </View>
         ))}
       </View>
-      <View style={styles.cornerKai}>
-        <Kai state="idle" size={SMALL_KAI} />
-      </View>
+      <CornerKai testID="intro-kai-2" state="idle" at={KAI_2} />
     </View>,
     <SwipeDemo key="swipe" />,
-    <View key="plants">
+    <View key="plants" style={overhang(KAI_4)}>
       <View testID="intro-plants" style={styles.garden} accessible accessibilityLabel={t('onboarding.intro.plantsSpoken')}>
         <View style={styles.gardenRow}>
           {[0, 1, 2, 3, 4, 5].map((stage) => (
@@ -126,9 +126,8 @@ export default function IntroScreen() {
           ))}
         </View>
       </View>
-      <View style={styles.plantsKai}>
-        <Kai state="celebrate" size={SMALL_KAI} />
-      </View>
+      {/* "Kai / Mastered": the proud mood has the heart. */}
+      <CornerKai testID="intro-kai-4" state="proud" at={KAI_4} />
     </View>,
   ];
 
@@ -167,13 +166,23 @@ export default function IntroScreen() {
   );
 }
 
-// The drawings of intro card 3's three decks, exported from Figma O0c (the row's square deck picture).
-const DECK_PICTURES = [require('../../../assets/intro/deck-work.png'), require('../../../assets/intro/deck-eating-out.png'), require('../../../assets/intro/deck-trip.png')];
-const DECK_ROW = 72;
+// The paper pictures of intro card 2's three decks, exported from Figma V3 O0c at 3x (56 pt squares).
+const DECK_PICTURES = [require('../../../assets/intro/v3-deck-work.png'), require('../../../assets/intro/v3-deck-eating-out.png'), require('../../../assets/intro/v3-deck-trip.png')];
+const DECK_ROW = 73;
+const DECK_PICTURE = 56;
 
 // Whole points per Kai unit (the spec's view box is 28 wide) keep the pixels crisp.
 const HELLO_KAI = 308; // Figma O0a: Kai is about 200 wide
-const SMALL_KAI = 112;
+// Kai on the intro cards, from Figma: its height, and the gap from the picture's right and bottom edges to Kai's
+// figure (negative = Kai sticks out over the edge). O0b phone 20..373 × 152..491, Kai 240..360 × 372..502;
+// O0c plan 46..346 × 150..437, Kai 250..370 × 372..502; O0e card 20..373 × 170..430, Kai 250..361 × 380..500.
+type KaiSpot = { tall: number; right: number; bottom: number };
+const KAI_1: KaiSpot = { tall: 130, right: 13, bottom: -11 };
+const KAI_2: KaiSpot = { tall: 130, right: -24, bottom: -65 };
+const KAI_4: KaiSpot = { tall: 120, right: 12, bottom: -70 };
+const PHONE_H = 339; // Figma O0b "Phone peek"
+const PLAN_W = 300; // Figma O0c
+const GARDEN_H = 260; // Figma O0e
 const LOGO_KAI = 28; // Figma O0a: the small sprout-head mark next to the name
 const PLANT = 44; // Figma O0e: six plants in a row on the card
 const DROP = 10;
@@ -193,20 +202,21 @@ const styles = StyleSheet.create({
   logoName: { color: colors.greenText },
   welcomeTop: { paddingTop: space[24] },
   welcomeMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[24], paddingBottom: space[48] },
-  plantsKai: { position: 'absolute', right: space[8], bottom: -SMALL_KAI * 0.75 },
-  garden: { marginHorizontal: space[4], paddingTop: space[48], paddingBottom: space[48] + space[24], paddingHorizontal: space[12], borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
+  garden: { height: GARDEN_H, justifyContent: 'center', paddingBottom: space[24], paddingHorizontal: space[12], borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
   gardenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   gardenPlant: { alignItems: 'center', gap: space[12] },
   drop: { width: DROP, height: DROP, borderTopLeftRadius: 0, borderTopRightRadius: DROP, borderBottomLeftRadius: DROP, borderBottomRightRadius: DROP, transform: [{ rotate: '45deg' }], backgroundColor: sky.drop, marginBottom: space[16] },
   noDrop: { opacity: 0 },
-  cornerKai: { position: 'absolute', right: -space[8], bottom: -space[16] },
-  plan: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface, overflow: 'hidden', marginHorizontal: space[16] },
+  planWrap: { width: PLAN_W, alignSelf: 'center' },
+  plan: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface, overflow: 'hidden', ...lift, shadowOpacity: 0.06 },
   band: { backgroundColor: colors.greenBg, padding: space[16], gap: space[8] },
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface },
   barFill: { width: '14%', height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
-  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingRight: space[16], height: DECK_ROW },
+  deckRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] - 2, paddingLeft: space[12], paddingRight: space[16], height: DECK_ROW },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.divider },
-  deckPicture: { width: DECK_ROW, height: DECK_ROW, backgroundColor: colors.canvas },
+  deckPicture: { width: DECK_PICTURE, height: DECK_PICTURE, borderRadius: radius.badge, backgroundColor: colors.canvas },
+  deckBar: { width: 120, height: 6, borderRadius: radius.pill, backgroundColor: colors.chip },
+  deckBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.button },
   deckText: { flex: 1, gap: space[8] },
   deckTitle: { textAlign: 'left' }, // next to its picture, over its squares, in every app language
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space[8], height: space[24], alignItems: 'center' },
@@ -216,6 +226,17 @@ const styles = StyleSheet.create({
   hills: { marginBottom: space[16] },
   sun: { position: 'absolute', right: '14%', top: -SUN / 2, width: SUN, height: SUN, borderRadius: SUN / 2, backgroundColor: ochre.ochre },
 });
+
+// Kai over a picture's bottom right corner, placed as in Figma (see KAI_1).
+function CornerKai({ testID, state, at }: { testID: string; state: KaiState; at: KaiSpot }) {
+  return (
+    <View testID={testID} pointerEvents="none" style={{ position: 'absolute', right: at.right - kaiSidePad(at.tall), bottom: at.bottom }}>
+      <Kai state={state} size={kaiSizeFor(at.tall)} />
+    </View>
+  );
+}
+// Room under a picture for the part of Kai that sticks out, so Kai does not sit on the title.
+const overhang = (at: KaiSpot) => ({ marginBottom: Math.max(0, -at.bottom - space[24]) });
 
 // Figma O0a: soft green hills over the buttons, and the sun. The hills are drawn on a 393 × 220 box and stretch to
 // the width; the sun is a circle of its own, so it stays round.
