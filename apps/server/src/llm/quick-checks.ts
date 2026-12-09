@@ -27,6 +27,27 @@ function shuffled(right: string, wrong: string[], rng: () => number): { options:
 }
 
 // The checks of one card, 0 to 2. A check that cannot be built whole is left out, never guessed.
+// The options of a check must all look alike, or the odd one gives the answer away. The right option of "meaning" is
+// the card's own meaning (a sentence: capital letter, final period) and the wrong ones are the model's short phrases
+// (walkthrough 2026-12-08: the one with a capital and a period was always right). The wrong options take the right
+// one's capital letter and final period. Never lowercased: German nouns start with a capital.
+const hasCase = (ch: string) => ch.toLowerCase() !== ch.toUpperCase();
+const loneEnd = /(?<!\.)\.$/;
+export function sameLook(options: string[], answer: number): string[] {
+  const right = options[answer];
+  if (right === undefined) return options;
+  const capital = hasCase(right[0] ?? '') && right[0] === right[0]!.toUpperCase();
+  const period = loneEnd.test(right);
+  return options.map((o, i) => {
+    if (i === answer || !o) return o;
+    let out = o;
+    if (capital && hasCase(out[0]!)) out = out[0]!.toUpperCase() + out.slice(1);
+    if (period && !/[.!?…。]$/.test(out)) out += '.';
+    if (!period && loneEnd.test(out)) out = out.slice(0, -1);
+    return out;
+  });
+}
+
 // `others`: the right options of the deck's other cards, to fill a missing wrong option of "meaning".
 export function buildChecks(card: { word: string; translation: string; meaning?: string | null }, raw: RawCheck | undefined, optionsIn: 'native' | 'target', others: string[], rng: () => number = Math.random): NewCheck[] {
   const out: NewCheck[] = [];
@@ -44,7 +65,10 @@ export function buildChecks(card: { word: string; translation: string; meaning?:
     const option = text(w);
     if (option && option.length <= MAX_OPTION && !same(option, right) && !wrongs.some((x) => same(x, option))) wrongs.push(option);
   }
-  if (wrongs.length >= 2) out.push({ type: 'meaning', prompt: card.word, ...shuffled(right, wrongs.slice(0, 2), rng), optionsIn: inTarget ? 'target' : 'native' });
+  if (wrongs.length >= 2) {
+    const { options, answer } = shuffled(right, wrongs.slice(0, 2), rng);
+    out.push({ type: 'meaning', prompt: card.word, options: sameLook(options, answer), answer, optionsIn: inTarget ? 'target' : 'native' });
+  }
   return out;
 }
 
