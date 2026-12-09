@@ -9,7 +9,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion';
 import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
-import { colors, green, ink, lift, radius, space, type } from '@/theme/theme';
+import { card, colors, green, ink, lift, radius, space, type } from '@/theme/theme';
 
 // The first-round tutorial (Figma O12a to O12e): five steps on the first card.
 // 1 tap the card · 2 swipe left (Hard) · 3 swipe right (Got it) · 4 swipe up (Too easy) · 5 tap Undo.
@@ -32,6 +32,10 @@ export const PANEL_SHARE = '34%'; // about one third of the screen
 const TYPE_MS = 22; // per letter
 const HINT = 56;
 const SLIDE = 36; // how far the hint slides, in points
+// Steps 2 and 3 are on the card's back, where the word and the speaker sit right under the picture. The side hints
+// sit on the picture: their middle is the middle of the shortest the back picture can get (walkthrough 2026-12-08:
+// they covered "el agua" and the speaker).
+const SIDE_TOP = `${parseFloat(card.pictureBackLeast) / 2}%` as const;
 const typing = process.env.NODE_ENV !== 'test'; // Jest reads the whole text at once
 
 // Text that types in, letter by letter. The letters not typed yet are there but clear, so nothing jumps.
@@ -142,8 +146,8 @@ const styles = StyleSheet.create({
   clear: { color: 'transparent' },
   hints: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5 },
   hintPlace: { position: 'absolute', width: HINT, height: HINT },
-  hintLeft: { left: space[16] + SLIDE, top: '36%' },
-  hintRight: { right: space[16] + SLIDE, top: '36%' },
+  hintLeft: { left: space[16] + SLIDE, top: SIDE_TOP, marginTop: -HINT / 2 },
+  hintRight: { right: space[16] + SLIDE, top: SIDE_TOP, marginTop: -HINT / 2 },
   hintTop: { alignSelf: 'center', top: space[24] + SLIDE },
   hintMiddle: { alignSelf: 'center', top: '40%' },
   hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.button, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },

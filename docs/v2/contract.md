@@ -44,7 +44,7 @@ One JSON file per journey in `apps/server/templates/`. A template is a **skeleto
   "judged": { "by": ["claude-…", "gpt-…"], "score": 0, "rounds": 1, "passed": true, "notes": "short" }
 }
 ```
-- About 40 decks (36 to 44), about 1,000 items in total. A deck has 20 to 30 items (10 to 15 for A0 to A1). The total does not need to be exactly 1,000. **`en-a0-a1` has small decks, so it holds about 500 items, not 1,000.**
+- About 40 decks (36 to 44), about 1,000 items in total. A deck has 20 to 30 items (10 to 15 for A0 to A1). The total does not need to be exactly 1,000. **`en-a0-a1` has small decks, so it holds about 500 items, not 1,000.** Live A0 and A1 plans are about 470 items; Hamid kept that size on 2026-12-08 (the band shows the real number).
 - Every deck has **5 spares**: harder items for the same situation. They replace "Too easy" words. A spare has no `band`.
 - No item is twice in a template, as an item or as a spare. An item is at most 8 words and 60 characters.
 - `judged`: `score` is the mean of the two judges' scores (0 to 100) at the last judging, `rounds` is how many judge-and-fix rounds ran (1 to 3), `passed` says whether it passed (no "must" fix left and a score of 85 or more). The strict shape and the code checks are in `apps/server/src/templates/` (`shape.ts`, `checks.ts`). `apps/server/templates/judging/` and `work/` are not templates.

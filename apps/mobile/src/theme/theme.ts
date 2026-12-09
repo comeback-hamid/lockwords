@@ -114,6 +114,7 @@ export const card = {
   // V3 (Figma R1, R2): 290 of 539 on the front, 190 on the back.
   pictureFront: '54%',
   pictureBack: '35%',
+  pictureBackLeast: '20%', // the back picture gives way to a long text, but never gets shorter than this
   stampTop: 153, // the swipe label, from the top of the card (V3: y 300 on the screen, Figma R3 to R5)
   kaiButton: 48, // the round Kai button on the back (V3, Figma "Kai button")
   kaiFace: 36,

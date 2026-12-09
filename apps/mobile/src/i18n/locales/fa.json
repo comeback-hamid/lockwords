@@ -346,7 +346,6 @@
   "review.roundCard.streak_one": "🔥 {count} روز پشت سر هم",
   "review.roundCard.streak_other": "🔥 {count} روز پشت سر هم",
   "review.roundCard.practiceNow": "همهٔ کلمه‌های تازهٔ امروزت را یاد گرفتی. اگر دوست داری، بیشتر تمرین کن.",
-  "review.roundCard.doneButton": "برای امروز کافی است",
   "review.roundCard.swipeMore": "برای تمرین بیشتر بکش",
   "review.roundCard.soon": "کلمه‌های بعدی‌ات دارند ساخته می‌شوند.",
   "review.roundCard.soonLine": "زود برگرد.",

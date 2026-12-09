@@ -1,7 +1,7 @@
 # Kai's message, flow 2 (round 4, docs/v2/round-4.md B). After 20 new words with 8 or more Too easy, the round card is
 # followed by the empty stack: Kai, "Kai has a message for you" and "Show message" (no Later; round 5: also a line on top
 # of the Kai tab). Step 1: Kai only tells ("I see these words are easy… I'm watching your next 20 words"), one option
-# "OK 👍"; closing the chat starts the next round. Step 2, 20 words later and still easy: Kai asks, "Yes, change them"
+# "Cool, I'll keep swiping 👍"; closing the chat starts the next round. Step 2, 20 words later and still easy: Kai asks, "Yes, change them"
 # → the plan changes, "What changed" card, "Show my plan". Too easy never uses up the day's new words, so 40 fit in a
 # day. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -16,8 +16,8 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-# Round 5: the message also waits on top of the Kai tab ("Show message"). (The tab's dot also shows for the day's
-# opener, so the line is what is checked.)
+# Round 5: the message also waits on top of the Kai tab ("Show message"). The line is what is checked (the tab's
+# dot is hidden while the Kai tab is open; it shows only for a message after a round).
 - runFlow: ../subflows/kai-tab.yaml
 - assertVisible:
     id: "kai-notice-line"
@@ -28,10 +28,10 @@ tags:
 # Step 1: Kai tells, nothing changes
 - tapOn: "Show message"
 - extendedWaitUntil:
-    visible: ".*I see these words are .*easy.* for you.*"
+    visible: ".*These words look .*easy.* for you.*"
     timeout: 30000
 - assertNotVisible: "Yes, change them"
-- tapOn: "OK 👍"
+- tapOn: "Cool, I.ll keep swiping 👍"  # V3 batch 0 (#214): was "OK 👍"
 - waitForAnimationToEnd:
     timeout: 2000
 - runFlow:
@@ -63,7 +63,7 @@ tags:
     timeout: 90000
 - tapOn: "Show my plan"
 - extendedWaitUntil:
-    visible: "Your next [0-9,]+ words"
+    visible: "YOUR PLAN"
     timeout: 20000
 - runFlow: ../subflows/kai-tab.yaml
 - assertNotVisible:

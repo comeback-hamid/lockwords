@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { api } from '@/auth/boot';
+import * as KeyStore from '@/platform/key-store';
 import type { KaiNotice } from '@/review/types';
 
 // Kai's notice (round 2, part 7): Kai saw that the new words are too easy or too hard and has something to say.
@@ -29,6 +30,36 @@ export async function loadKaiNotice(): Promise<KaiNotice | null> {
 export function useKaiNotice() {
   return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), getKaiNotice, getKaiNotice);
 }
+
+// Read or not (walkthrough 2026-12-08, #12): the Kai tab's dot is only for a message the learner has not opened yet.
+// A question (part 'ask') stays until it is answered, but once it was on screen it is read: its dot goes. The answer
+// that follows (part 'changed') is a new message. Kept on the phone (in SECURE_KEYS), so the dot does not come back
+// after a restart.
+const READ_KEY = 'lockwords.kaiNoticeRead';
+let readKey: string | null = null;
+const keyOf = (n: Pick<KaiNotice, 'id' | 'part' | 'step'>) => `${n.id}:${n.part ?? n.step}`;
+const setRead = (next: string | null) => {
+  if (next === readKey) return;
+  readKey = next;
+  listeners.forEach((l) => l());
+};
+export const isKaiNoticeUnread = (n: KaiNotice | null) => n !== null && keyOf(n) !== readKey;
+export function markKaiNoticeRead(n: KaiNotice) {
+  setRead(keyOf(n));
+  void KeyStore.setItemAsync(READ_KEY, keyOf(n)).catch(() => {});
+}
+export async function loadKaiNoticeRead() {
+  const kept = await KeyStore.getItemAsync(READ_KEY).catch(() => null);
+  if (kept) setRead(kept);
+}
+// Delete account and tests.
+export function forgetKaiNoticeRead() {
+  setRead(null);
+  void KeyStore.deleteItemAsync(READ_KEY).catch(() => {});
+}
+const unreadNow = () => isKaiNoticeUnread(notice);
+// True while Kai has a message after a round that the learner has not opened.
+export const useKaiNoticeUnread = () => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), unreadNow, unreadNow);
 
 // A tap option is one line: with the translation switch on it is in the learner's own language, with it off in the
 // language they learn (docs/product.md 7.6).
