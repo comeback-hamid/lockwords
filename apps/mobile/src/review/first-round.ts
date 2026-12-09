@@ -1,6 +1,7 @@
 import * as Router from 'expo-router';
 
 import { api } from '@/auth/boot';
+import { markIntroDone } from '@/review/intro';
 import { setRound } from '@/review/round-store';
 
 // The very first round (the onboarding practice, Figma O12a to O12e) opens with the tutorial.
@@ -11,6 +12,14 @@ let tutorial = false;
 export async function startFirstRound(): Promise<boolean> {
   try {
     const round = await api.fetchRoundItems();
+    // Nothing to show (Hamid, build 16, 2026-12-09: the learner's own round of today was done already, and the
+    // full-screen round opened empty). No full-screen round then: the Review tab loads what there is. A learner with
+    // nothing left has swiped before, so the one-time first round is over for them.
+    if (round.items.length === 0) {
+      tutorial = false;
+      await markIntroDone();
+      return false;
+    }
     setRound(round.items);
     tutorial = round.items[0]?.kind === 'card'; // the tutorial is taught on a word card
     return true;

@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { clearOnFreshInstall, SECURE_KEYS, sessionStorage } from '@/auth/session-storage';
+import { clearOnFreshInstall, forgetOldSession, SECURE_KEYS, sessionStorage } from '@/auth/session-storage';
 
 const mockStore = new Map<string, string>();
 let mockMarkerExists = false;
@@ -61,4 +61,41 @@ test('reopen (marker exists): the session is kept', async () => {
   await clearOnFreshInstall();
   expect(await sessionStorage.getItem(SECURE_KEYS[0])).toBe('my session');
   expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+});
+
+// Hamid, build 16 (2026-12-09): he deleted the app and installed it again, and was back in his old account (the old
+// plan, a first round with nothing in it) while onboarding started over. The login client reads the saved session as
+// soon as the app starts, and renews an old one: its answer came after the clearing and wrote the old account back.
+describe('fresh install, the login client renews the old session late', () => {
+  const renewLate = async () => sessionStorage.setItem(SECURE_KEYS[0], 'the old session, renewed'); // what the client does
+
+  test('the old session is removed again once the client is done, before the guest sign-in', async () => {
+    await sessionStorage.setItem(SECURE_KEYS[0], 'old session from a deleted install');
+    await clearOnFreshInstall();
+    const settled = jest.fn(renewLate);
+    await forgetOldSession(settled);
+    expect(settled).toHaveBeenCalled();
+    expect(await sessionStorage.getItem(SECURE_KEYS[0])).toBeNull();
+  });
+
+  test('a login client that fails does not stop it; and it happens once', async () => {
+    await clearOnFreshInstall();
+    await renewLate();
+    await forgetOldSession(async () => Promise.reject(new Error('no network')));
+    expect(await sessionStorage.getItem(SECURE_KEYS[0])).toBeNull();
+    // The new guest's session, saved after it, stays.
+    await sessionStorage.setItem(SECURE_KEYS[0], 'the new guest');
+    await forgetOldSession(async () => {});
+    expect(await sessionStorage.getItem(SECURE_KEYS[0])).toBe('the new guest');
+  });
+
+  test('a reopened app (marker exists) keeps its session and waits for nothing', async () => {
+    mockMarkerExists = true;
+    await sessionStorage.setItem(SECURE_KEYS[0], 'my session');
+    await clearOnFreshInstall();
+    const settled = jest.fn(async () => {});
+    await forgetOldSession(settled);
+    expect(settled).not.toHaveBeenCalled();
+    expect(await sessionStorage.getItem(SECURE_KEYS[0])).toBe('my session');
+  });
 });

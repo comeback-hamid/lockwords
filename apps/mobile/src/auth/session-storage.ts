@@ -44,4 +44,18 @@ export async function clearOnFreshInstall() {
   if (marker.exists) return;
   for (const key of SECURE_KEYS) await removeItem(key);
   marker.create();
+  fresh = true;
+}
+
+// The second half of a fresh install (Hamid, build 16, 2026-12-09: he deleted the app, installed it again, and was
+// back in his old account with onboarding starting over). The login client reads the saved session as soon as the
+// app starts and renews an old one; its answer can come after the clearing above and write the old account back.
+// So before the guest sign-in: wait until the client is done with what it found (`settled`), then remove the session
+// once more. Not part of `clearOnFreshInstall`: that one runs before the first screen and must not wait for a network.
+let fresh = false;
+export async function forgetOldSession(settled: () => Promise<unknown>) {
+  if (!fresh) return;
+  await settled().catch(() => {});
+  await removeItem(SECURE_KEYS[0]);
+  fresh = false;
 }
