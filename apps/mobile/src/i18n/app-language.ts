@@ -11,6 +11,9 @@ import languages from './languages.json';
 // - the profile's choice (Profile → App language) wins: 'native' = their own language, 'target' = the one they learn;
 // - no choice: their own language for Brand new and Beginner (A0, A1), the learned language for everyone else;
 // - a language we have no file for is shown in English;
+// - Chinese has two files: "zh" (Simplified) and "zh-Hant" (Traditional, as written in Taiwan). A learner who says
+//   "Traditional Chinese" gets zh-Hant. The list of onboarding has one "Chinese", so for that one the phone decides:
+//   a phone set to Taiwan, Hong Kong, Macau or to Traditional Chinese gets zh-Hant, every other phone Simplified;
 // - before the level is known (the first onboarding pages): the own language once it is picked, else the phone's
 //   language, else English (UX review 2026-12-07, #1: a Persian beginner saw six English pages first).
 
@@ -20,33 +23,55 @@ const BEGINNER = ['brand_new', 'beginner'];
 
 type Learner = { nativeLanguage?: string | null; learningLanguage?: string | null; level?: string | null; appLanguage?: 'native' | 'target' | null };
 
-const tidy = (text: string) => text.trim().toLowerCase();
+const tidy = (text: string) => text.trim().toLowerCase().replace(/_/g, '-');
 const NAMES = new Map<string, string>([['en', 'en'], ['english', 'en']]);
 for (const { code, name, native } of languages) for (const known of [code, name, name.replace(/ \(.*\)$/, ''), native]) NAMES.set(tidy(known), code);
+// Other names people and phones use. "iw" is the old code for Hebrew that some Android phones still report.
+const ALSO: [string, string][] = [['iw', 'he'], ['bahasa malaysia', 'ms'], ['mandarin', 'zh'], ['中文', 'zh'], ['simplified chinese', 'zh'], ['chinese (traditional)', 'zh-Hant'], ['繁体中文', 'zh-Hant'], ['正體中文', 'zh-Hant']];
+for (const [known, code] of ALSO) NAMES.set(known, code);
+
+// A Chinese code with more parts says the writing: by its script ("zh-Hant-HK", "zh-Hans-CN") or, with no script,
+// by its place (Taiwan, Hong Kong and Macau write Traditional Chinese).
+function chineseCode(tag: string): string | null {
+  const [language, ...parts] = tag.split('-');
+  if (language !== 'zh' || parts.length === 0) return null;
+  if (parts.includes('hans')) return 'zh';
+  return parts.some((part) => ['hant', 'tw', 'hk', 'mo'].includes(part)) ? 'zh-Hant' : 'zh';
+}
 
 // "fa" for "fa", "Persian", "فارسی" or "fa-IR". The profile holds a code for a listed language and the typed name for any other.
 export function languageCode(value: string | null | undefined): string | null {
   if (!value) return null;
-  return NAMES.get(tidy(value)) ?? NAMES.get(tidy(value).split(/[-_]/)[0]) ?? null;
+  const text = tidy(value);
+  return NAMES.get(text) ?? chineseCode(text) ?? NAMES.get(text.split('-')[0]) ?? null;
+}
+
+// The code of the texts this learner reads for a language. The same as `languageCode`, but for the one "Chinese" of
+// the onboarding list (a profile holds "zh" for it) the phone says which writing it is. A learner who said
+// "Simplified Chinese" or "Traditional Chinese" themselves keeps that.
+const JUST_CHINESE = ['zh', 'chinese', 'mandarin', '中文'];
+export function textCode(value: string | null | undefined): string | null {
+  const code = languageCode(value);
+  return code === 'zh' && JUST_CHINESE.includes(tidy(value ?? '')) && languageCode(phoneLanguage()) === 'zh-Hant' ? 'zh-Hant' : code;
 }
 
 // A language's name in its own letters ("فارسی"), for the App language row. `fallback` for a language we do not list.
 export function ownName(value: string | null | undefined, fallback: string): string {
-  const code = languageCode(value);
+  const code = textCode(value);
   return code === 'en' ? 'English' : (languages.find((l) => l.code === code)?.native ?? fallback);
 }
 
 export const whichAppLanguage = (p: Pick<Learner, 'level' | 'appLanguage'>): 'native' | 'target' => p.appLanguage ?? (BEGINNER.includes(p.level ?? '') ? 'native' : 'target');
 
-const withFile = (value: string | null | undefined) => {
-  const code = languageCode(value);
+// The code of a language's texts when we have them ("he", "zh-Hant"), else null.
+export const withFile = (value: string | null | undefined) => {
+  const code = textCode(value);
   return code !== null && hasLanguage(code) ? code : null;
 };
 
 export function appLanguageFor(p: Learner): string {
   if (!p.nativeLanguage || !p.level) return withFile(p.nativeLanguage) ?? withFile(phoneLanguage()) ?? 'en';
-  const code = languageCode(whichAppLanguage(p) === 'native' ? p.nativeLanguage : p.learningLanguage);
-  return code !== null && hasLanguage(code) ? code : 'en';
+  return withFile(whichAppLanguage(p) === 'native' ? p.nativeLanguage : p.learningLanguage) ?? 'en';
 }
 
 // Switches the app to this learner's language now, and keeps it for the next start.

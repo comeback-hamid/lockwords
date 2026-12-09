@@ -1,4 +1,5 @@
 import type { ChatDeck, KaiMessage } from '@/api/client';
+import { languageCode as appLanguageCode } from '@/i18n/app-language';
 import type { KaiState } from '@/kai/states';
 import { kaiStateFor, QUIET_MS } from '@/onboarding/kai-script';
 import { LANGUAGES } from '@/onboarding/languages';
@@ -48,7 +49,8 @@ export function languageCode(saved: string | null): string {
   if (!saved) return '';
   const s = saved.trim().toLowerCase();
   const listed = LANGUAGES.find((l) => l.code === s || l.name.toLowerCase() === s);
-  return (listed?.code ?? s.slice(0, 2)).toUpperCase();
+  // A typed language the app knows ("Dutch", "Traditional Chinese") shows its code too: NL, ZH.
+  return (listed?.code ?? appLanguageCode(saved)?.split('-')[0] ?? s.slice(0, 2)).toUpperCase();
 }
 
 // How long Kai's typing dots show before a line: 0.8 s for a short line, up to 1.2 s for a long one.
