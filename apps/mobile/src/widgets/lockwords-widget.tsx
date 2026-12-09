@@ -1,4 +1,4 @@
-import { Circle, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { aspectRatio, clipShape, containerBackground, font, foregroundStyle, frame, kerning, lineLimit, minimumScaleFactor, multilineTextAlignment, offset, opacity, resizable, widgetAccentedRenderingMode, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
@@ -31,15 +31,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
       {isWord ? plant(plantSize, accented) : null}
     </HStack>
   );
-  // The five looks of a hard word as small round dots: filled up to this look (Figma "look 3 of 5").
-  const dots = (on: string, off: string, size: number, offOpacity = 1) =>
-    isWord ? (
-      <HStack spacing={4}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <Circle key={n} modifiers={[frame({ width: size, height: size }), foregroundStyle(n <= props.look ? on : off), opacity(n <= props.look ? 1 : offOpacity)]} />
-        ))}
-      </HStack>
-    ) : null;
+  // No dots under the meaning (build 12 feedback, item 98): they were left over from the old level squares.
   // Home screen, small (158×158) and medium (338×158): the Paper notebook colors, light or dark with the phone.
   // Typed here because this function cannot read the app's theme (it runs alone in the widget).
   if (environment.widgetFamily === 'systemSmall' || environment.widgetFamily === 'systemMedium') {
@@ -48,8 +40,8 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     // A tinted or clear home screen: iOS takes our colors away and keeps only how strong each part is.
     const tinted = environment.widgetRenderingMode === 'accented';
     const c = dark
-      ? { card: '#25281f', text: '#f2ede0', muted: '#cbc5b4', label: '#f09b79', brand: '#8fc47f', dotOn: '#8fc47f', dotOff: '#45493c' }
-      : { card: '#fffdf7', text: '#2a2a22', muted: '#4e4c42', label: '#a8431f', brand: '#356d31', dotOn: '#356d31', dotOff: '#e2d9c4' };
+      ? { card: '#25281f', text: '#f2ede0', muted: '#cbc5b4', label: '#f09b79', brand: '#8fc47f' }
+      : { card: '#fffdf7', text: '#2a2a22', muted: '#4e4c42', label: '#a8431f', brand: '#356d31' };
     const kaiFile = props.kaiColor ?? '';
     const kai = (width: number, height: number) => (kaiFile ? <Image uiImage={kaiFile} modifiers={[resizable(), widgetAccentedRenderingMode('accentedDesaturated'), aspectRatio({ contentMode: 'fit' }), frame({ width, height })]} /> : null);
     const picture = (width: number, height: number) =>
@@ -61,7 +53,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     const background = [containerBackground(c.card, 'widget'), widgetURL(props.url)];
     const fill = frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' });
     if (!medium) {
-      // Small, with the word's picture: the picture on top, then the word with its plant, the meaning and the dots.
+      // Small, with the word's picture: the picture on top, then the word with its plant, the meaning.
       if (isWord && props.picture) {
         return (
           <VStack alignment="leading" spacing={4} modifiers={[...background, fill]}>
@@ -69,7 +61,6 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
             {long ? wordLine(16, 16, c.text, true, 2) : wordLine(19, 16, c.text, true)}
             {meaning(1)}
             <Spacer minLength={0} />
-            {dots(c.dotOn, c.dotOff, 6)}
           </VStack>
         );
       }
@@ -81,7 +72,6 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
             {long ? wordLine(17, 16, c.text, true, 2) : wordLine(isWord ? 20 : 18, 16, c.text, true)}
             {meaning(2)}
             <Spacer minLength={0} />
-            {dots(c.dotOn, c.dotOff, 6)}
           </VStack>
           {kai(64, 64) ? <VStack modifiers={[offset({ x: 10, y: 10 })]}>{kai(64, 64)}</VStack> : null}
         </ZStack>
@@ -99,7 +89,6 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
           </Text>
         ) : null}
         <Spacer minLength={0} />
-        {dots(c.dotOn, c.dotOff, 6)}
       </VStack>
     );
     if (isWord && props.picture) {
@@ -117,12 +106,11 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
       </HStack>
     );
   }
-  // Lock screen, rectangular (160×72; Figma W1): the word with its plant, the meaning, five dots for the look. No Kai.
+  // Lock screen, rectangular (160×72; Figma W1): the word with its plant, the meaning. No Kai.
   return (
     <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' }), widgetURL(props.url)]}>
       {wordLine(17, 14, null, true)}
       <Text modifiers={[font({ size: 14 }), opacity(0.82), lineLimit(1), minimumScaleFactor(0.75), ...wide(props.meaning)]}>{props.meaning}</Text>
-      {dots('#ffffff', '#ffffff', 6, 0.35)}
     </VStack>
   );
 };

@@ -20,6 +20,8 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
   return (
     <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
       <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
+      {/* Build 12 feedback, item 86: a thin line between Kai's line and its translation (Figma O10b, K-chat). */}
+      {translated ? <View testID="translation-divider" style={styles.divider} /> : null}
       {translated ? (
         <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
       ) : null}
@@ -82,12 +84,13 @@ export function TypingBubble() {
 
 const styles = StyleSheet.create({
   bubble: { maxWidth: '85%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.control },
-  // Figma V3 Chat / Kai: paper with the sheet shadow, no edge, a small corner at the top left; the translation 4 pt
-  // under the text with no line between. The learner's bubble is pale green.
+  // Figma V3 Chat / Kai: paper with the sheet shadow, no edge, a small corner at the top left; the translation
+  // under the text, with a thin line between the two (build 12, item 86). The learner's bubble is pale green.
   kai: { alignSelf: 'flex-start', gap: space[4], paddingVertical: space[12], borderRadius: 18, borderTopLeftRadius: 6, backgroundColor: colors.surface, ...sheetShadow },
   user: { alignSelf: 'flex-end', backgroundColor: colors.knowTint, marginVertical: space[8] },
   text: { color: colors.text },
   translation: { color: colors.muted },
+  divider: { alignSelf: 'stretch', height: StyleSheet.hairlineWidth * 2, marginVertical: space[4] / 2, backgroundColor: colors.line },
   dots: { flexDirection: 'row', gap: space[4], paddingVertical: 16 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.muted },
 });

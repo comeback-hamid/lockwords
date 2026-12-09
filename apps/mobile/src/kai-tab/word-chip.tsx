@@ -7,7 +7,7 @@ import { colors, radius, space, type } from '@/theme/theme';
 
 // Figma V3 A6: when Kai opens from a review card, a chip under Kai's line says which word: its seed (the plant at the
 // word's stage), the word, and its translation.
-const SEED = 20;
+const SEED = 24;
 export function WordChip({ word, translation, stage = 0 }: { word: string; translation?: string | null; stage?: number }) {
   return (
     <View testID="kai-word-chip" accessible accessibilityLabel={translation ? `${word}, ${translation}` : word} style={styles.chip}>
