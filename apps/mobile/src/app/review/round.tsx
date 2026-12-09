@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Direction, ReviewCard } from '@/api/client';
@@ -33,6 +33,7 @@ import { RoundCard } from '@/review/round-card';
 import { showRoundEnd } from '@/review/round-end';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
+import { NO_PULL, SwipeTint, useHintColor, type Pull } from '@/review/swipe-tint';
 import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
@@ -114,6 +115,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // How far the top card is dragged (0..1), shared with the card under it.
   const lead = useSharedValue(0);
+  // V3 R3–R5: how far the top word card is pulled toward each answer (the tint behind, the gray hints).
+  const pull = useSharedValue<Pull>(NO_PULL);
   // The speaker in the top bar (V3): on = every swipe says the word.
   const [sound, setSound] = useWordSound();
 
@@ -425,6 +428,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
       {/* iOS swipe-back would steal the Easy swipe (right). */}
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
+      <SwipeTint pull={pull} />
       <RoundTop
         progress={{ now: index, max: items.length }}
         close={
@@ -463,6 +467,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
               flipped={s.flipped}
               sentOff={s.sentOff}
               lead={lead}
+              pull={pull}
               onFlip={() => flip((s.item as RoundItem & { kind: 'card' }).card.id)}
               canSwipe={!s.item.card.lookOnly && step !== 1}
               only={step ? STEP_MOVE[step] : null}
@@ -542,9 +547,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
           />
         ) : (
           <>
-            <Action label={t('review.action.hard')} arrow="←" color={terra.deep} onPress={() => press('hard')} />
-            <Action label={t('review.action.tooEasy')} arrow="↑" color={green.forest} onPress={() => press('too_easy')} />
-            <Action label={t('review.action.gotIt')} arrow="→" color={green.forest} onPress={() => press('got_it')} arrowLast />
+            <Action label={t('review.action.hard')} arrow="←" color={terra.deep} onPress={() => press('hard')} pull={pull} answer="hard" />
+            <Action label={t('review.action.tooEasy')} arrow="↑" color={green.forest} onPress={() => press('too_easy')} pull={pull} answer="tooEasy" />
+            <Action label={t('review.action.gotIt')} arrow="→" color={green.forest} onPress={() => press('got_it')} arrowLast pull={pull} answer="gotIt" />
           </>
         )}
       </View>
@@ -559,13 +564,19 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
 
 // The swipe help under the card (V3, Figma R1: "← HARD · ↑ TOO EASY · GOT IT →", JetBrains Mono 12). Quiet text, and
 // also a button for each answer (a screen reader cannot swipe a card).
-function Action({ label, arrow, color, onPress, arrowLast = false }: { label: string; arrow: string; color: string; onPress(): void; arrowLast?: boolean }) {
+function Action({ label, arrow, color, onPress, arrowLast = false, pull, answer }: { label: string; arrow: string; color: string; onPress(): void; arrowLast?: boolean; pull?: SharedValue<Pull>; answer?: keyof Pull }) {
   const text = arrowLast ? `${label.toUpperCase()} ${arrow}` : `${arrow} ${label.toUpperCase()}`;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.action}>
-      <Text style={[type.label, { color }]}>{text}</Text>
+      {pull && answer ? <PulledText text={text} color={color} pull={pull} answer={answer} /> : <Text style={[type.label, { color }]}>{text}</Text>}
     </Pressable>
   );
+}
+
+// A hint that turns gray while the card is pulled toward another answer (Figma R3–R5).
+function PulledText({ text, color, pull, answer }: { text: string; color: string; pull: SharedValue<Pull>; answer: keyof Pull }) {
+  const colorStyle = useHintColor(pull, answer, color);
+  return <Animated.Text testID={`hint-${answer}`} style={[type.label, colorStyle]}>{text}</Animated.Text>;
 }
 
 const styles = StyleSheet.create({

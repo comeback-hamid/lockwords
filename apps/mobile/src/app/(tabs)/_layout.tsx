@@ -10,6 +10,7 @@ import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
 import { loadKaiNotice, loadKaiNoticeRead, useKaiNoticeUnread } from '@/review/kai-notice';
+import { useRound } from '@/review/round-store';
 import { colors } from '@/theme/theme';
 
 // V2 round 5 (Figma TB): Decks on the left, Review in the middle, Kai on the right. Profile is a round button on the
@@ -45,6 +46,9 @@ export default function TabsLayout() {
     return () => sub.remove();
   }, [path]);
   const kaiDot = unread && path !== '/kai';
+  // Figma V3 O14: the Day 1 card (the end of the very first round) fills the screen with no tab bar under it.
+  const round = useRound();
+  const dayOne = onReview && round.phase === 'end' && !!round.end?.dayOne;
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
@@ -54,7 +58,7 @@ export default function TabsLayout() {
     // colors (assets/tabs, made by `npm run icons:v3`). The bar sets no icon color, so iOS draws them in their own
     // colors ("original" by default).
     // Android (Material tab bar): the pill behind the chosen icon is our light green, not the system's purple.
-    <NativeTabs backgroundColor={colors.surface} labelStyle={{ default: { color: colors.muted }, selected: { color: colors.button } }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
+    <NativeTabs hidden={dayOne} backgroundColor={colors.surface} labelStyle={{ default: { color: colors.muted }, selected: { color: colors.button } }} indicatorColor={colors.greenBg} rippleColor={colors.greenBg}>
       <NativeTabs.Trigger name="decks" accessibilityLabel={t('tabs.decks')}>
         <NativeTabs.Trigger.Label>{t('tabs.decks')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={{ default: require('../../../assets/tabs/decks-off.png'), selected: require('../../../assets/tabs/decks-on.png') }} />
