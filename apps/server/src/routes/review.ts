@@ -238,7 +238,7 @@ export function reviewRoutes(deps: Deps) {
       if (replacement) void deps.spareJobs?.start(userId, replacement.id).catch(() => {});
       // V2 plan: a swipe can start or finish a deck, so the next two decks may need preparing. The swipe never waits for it.
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
-      // A swipe on a new (unseen) word: it may fill a window of 20, and Kai may have something to say (src/kai/notice.ts).
+      // A swipe on a new (unseen) word: it is one of the last 20, and Kai may have something to say (src/kai/notice.ts).
       if (!isPlanted(card)) void deps.kaiNotices?.check(userId).catch(() => {});
       // Round 3 (part G): a word swiped Got it gets one practice check later in this round. V3 batch 0 (Hamid,
       // 2026-12-08): a word swiped Hard too, so it is practiced in this round and again in the next one.

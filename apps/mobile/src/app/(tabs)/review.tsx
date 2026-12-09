@@ -22,8 +22,10 @@ import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-not
 import { DayCounts, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/round-end";
+import { watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
-import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { addToRound, backFromUseIt, getRound, joinNext, nextFromRest, putFirst, restOpens, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { ROUND_MIN } from "@/review/rounds";
 import type { Round } from "@/review/types";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
@@ -183,9 +185,10 @@ export default function ReviewScreen() {
   // the swipe on the round card then opens it at once. Asking the server again gives the same round back, so an early
   // answer is safe to use. It is dropped when the round on screen changes in another way (a widget tap, a reload).
   const askEarly = useCallback(() => {
-    const { rest, info } = getRound();
+    const { info } = getRound();
     // Not when the next round is the rest of this answer, or when nothing more comes today (the card cannot be swiped).
-    if (rest.length || info.canContinue === false) return void (early.current = null);
+    // Item 128: a few items that wait are not a round of their own, so the server's next round is asked for.
+    if (restOpens() || info.canContinue === false) return void (early.current = null);
     const next = api.nextRound().then(
       (r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r),
       () => null,
@@ -206,6 +209,7 @@ export default function ReviewScreen() {
       early.current = null;
       const next = (asked && (await asked)) || (await api.nextRound());
       if (next.items.length) return startRounds(next, 'next');
+      if (nextFromRest(true)) return; // item 128: the server has no more, so the few items that waited are the round
       over(!!next.wordsMaking);
     } catch {
       setMoreFailed(true);
@@ -259,6 +263,9 @@ export default function ReviewScreen() {
           if (open) return putFirst(cards[0]);
           setRound(cards);
           setOpenInTab(true);
+          // Item 128: with only a few of today's cards behind it (none when today's round is done) the tapped word
+          // was a round of 1 to 3. The server's next round joins it, so the round card comes after a full round.
+          if (cards.length < ROUND_MIN) void Promise.resolve().then(() => api.nextRound()).then(joinNext, () => {});
         },
         () => {},
       )
@@ -294,6 +301,7 @@ export default function ReviewScreen() {
     if (fromUseIt) return;
     load();
   }, [load, afterKai, goNext]);
+  useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good round (src/rate/ask.ts)
   useFocusEffect(onFocus);
   const widgetUrl = useWidgetUrl();
 

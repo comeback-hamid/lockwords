@@ -5,7 +5,7 @@ import * as SecureStore from '@/platform/key-store';
 // Every key we keep in the iOS Keychain / Android Keystore. Add new ones here so a fresh install clears them.
 // 'lockwords.kaiOpenerSeen' is no longer written (2026-12-08); it stays so older installs lose it too.
 // 'lockwords.commitment' too: the commitment page is removed (build 18, item 118) and nothing reads the key.
-export const SECURE_KEYS = ['lockwords.session', 'lockwords.onboarded', 'lockwords.introDone', 'lockwords.learning', 'lockwords.reviewDot', 'lockwords.streakShown', 'lockwords.widgetCardDay', 'lockwords.editHintShown', 'lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.feel', 'lockwords.widgetTold', 'lockwords.kaiOpenerSeen', 'lockwords.kaiNoticeRead', 'lockwords.commitment', 'lockwords.kaiButtonHintShown', 'lockwords.reminder'] as const;
+export const SECURE_KEYS = ['lockwords.session', 'lockwords.onboarded', 'lockwords.introDone', 'lockwords.learning', 'lockwords.reviewDot', 'lockwords.streakShown', 'lockwords.widgetCardDay', 'lockwords.editHintShown', 'lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.feel', 'lockwords.widgetTold', 'lockwords.kaiOpenerSeen', 'lockwords.kaiNoticeRead', 'lockwords.commitment', 'lockwords.kaiButtonHintShown', 'lockwords.reminder', 'lockwords.rate'] as const;
 
 // SecureStore values should stay under ~2 KB, and a Supabase session can be bigger. So we save it in pieces:
 // "<key>" holds the number of pieces, "<key>.0", "<key>.1"… hold the text.

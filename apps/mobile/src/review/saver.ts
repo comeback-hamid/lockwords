@@ -32,10 +32,19 @@ function save<T>(send: () => Promise<T>): Promise<Saved<T>> {
       }
     }
     return null; // not saved
+  }).then((result) => {
+    if (result === null) noteFailedSave();
+    return result;
   });
   queue = job;
   return job;
 }
+
+// How many swipes and answers could not be saved since the app started ("Could not save"). "Rate the app" reads it:
+// no rating prompt after a round with a failed save (src/rate/ask.ts).
+let failed = 0;
+export const noteFailedSave = () => void (failed += 1);
+export const failedSaves = () => failed;
 
 export const saveSwipe = (cardId: string, direction: Direction): Promise<Saved<SwipeResult>> => save(() => api.swipeCard(cardId, direction));
 // `choice` null = the check was skipped.
@@ -47,4 +56,5 @@ export const savesDone = (): Promise<unknown> => queue;
 // Tests only: forget saves that are still open.
 export function resetSaves() {
   queue = Promise.resolve();
+  failed = 0;
 }

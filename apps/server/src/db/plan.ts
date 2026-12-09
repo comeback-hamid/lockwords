@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
@@ -56,8 +56,8 @@ export type LearnerPlanStore = {
   // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
   // for too long). `claimPictures`: failed → making, true only for the one caller that moved it and only when the
   // wait after the last run is over. `picturesState`: how the last run ended.
-  // `wordsWithoutPicture`: single cards with no picture in ready plan decks whose own picture run ended well (a spare
-  // word, a swapped word), a few per look, in plan order.
+  // `wordsWithoutPicture`: single cards with no picture in ready decks (of the plan, or made with Kai) whose own picture
+  // run ended well (a spare word, a swapped word) or has no run left, a few per look, in plan order.
   failedPictures(userId: string): Promise<string[]>;
   wordsWithoutPicture(userId: string): Promise<{ deckId: string; cardId: string }[]>;
   claimPictures(deckId: string, by: PictureTrigger): Promise<boolean>;
@@ -263,11 +263,16 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       // A card with its content (a skeleton card and a spare word still being made have no translation yet) that the
       // learner can still meet (not "Too easy", not removed). A deck whose sheet failed or is being drawn is left to
       // the deck's own retry above, and "Random Words" decks to their backfill (scripts/word-pictures-backfill.ts).
+      // Build 18 (item 124): a deck with no run left (all its tries failed, or the last one died) is healed here, card
+      // by card: nothing else would ever draw it. A ready deck that is not of the plan (made with Kai) is healed too.
+      const stale = new Date(clock().getTime() - STALE_PICTURES_MS);
+      const gaveUp = and(gte(decks.picturesTries, PICTURE_TRIES), or(eq(decks.picturesStatus, 'failed'), and(eq(decks.picturesStatus, 'making'), lt(decks.picturesTriedAt, stale))));
+      const readyDeck = or(eq(decks.planState, 'ready'), and(isNull(decks.planState), eq(decks.status, 'ready'), sql`${decks.kind} <> 'random'`));
       return db
         .select({ deckId: cards.deckId, cardId: cards.id })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
-        .where(and(live(userId), eq(decks.planState, 'ready'), eq(decks.picturesStatus, 'ready'), isNull(cards.removedAt), isNull(cards.pictureId), eq(cards.known, false), sql`${cards.translation} <> ''`))
+        .where(and(live(userId), readyDeck, or(eq(decks.picturesStatus, 'ready'), gaveUp), isNull(cards.removedAt), isNull(cards.pictureId), eq(cards.known, false), sql`${cards.translation} <> ''`))
         .orderBy(asc(decks.position), asc(cards.position))
         .limit(HEAL_PER_LOOK);
     },

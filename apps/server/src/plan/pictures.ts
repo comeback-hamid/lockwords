@@ -47,6 +47,8 @@ export async function retryDeckPictures(deps: PictureRetryDeps, deckId: string, 
 
 // Single cards left with no picture in a deck whose own pictures are done: a word that took the place of a "Too easy"
 // word, or that Kai swapped in (review/spare.ts, review/next-cards.ts), and whose one image call failed or was lost.
+// Build 18 (item 124): also the cards of a deck with no run left (the 8 runs above all failed), and of a ready deck
+// made with Kai. So no card that a learner can meet stays without a picture for ever.
 // Each gets its small picture job again (or only the cards of `deckId`). The queue keeps it to one job an hour per
 // card (`heal`); the store hands out a few cards per look. Never throws.
 export async function healWordPictures(deps: PictureRetryDeps, userId: string, deckId?: string): Promise<void> {

@@ -43,6 +43,15 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+// The phone's rating prompt (src/rate/ask.ts) is native. In Jest the phone has none, so nothing is ever asked;
+// `__tests__/rate-prompt.test.ts` turns it on.
+jest.mock('expo-store-review', () => ({
+  isAvailableAsync: jest.fn(async () => false),
+  hasAction: jest.fn(async () => false),
+  requestReview: jest.fn(async () => {}),
+  storeUrl: jest.fn(() => null),
+}));
+
 // The widget package is native (WidgetKit). Tests get a stand-in: a widget whose timeline calls do nothing.
 jest.mock('expo-widgets', () => ({
   createWidget: () => ({ updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn() }),
