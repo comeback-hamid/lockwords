@@ -61,7 +61,12 @@ tags:
     timeout: 10000
 - assertVisible: "19 WORDS.*"
 - tapOn: "Back"
-# A skeleton deck (not among the next two): words only, no card opens
+# A skeleton deck (not among the next two): words only, no card opens. Its row starts under the floating tab bar
+# (the V3 band is taller), where a tap opens Review: bring it to the middle first.
+- scrollUntilVisible:
+    element: "Open deck, Family and relationships"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Open deck, Family and relationships"
 - extendedWaitUntil:
     visible: "Cards come when you get close to this deck."
