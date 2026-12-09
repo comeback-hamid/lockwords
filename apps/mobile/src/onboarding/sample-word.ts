@@ -19,7 +19,7 @@ export function sampleWord(learning: LanguageChoice | null, speaks: LanguageChoi
 }
 
 // The intro cards (O0a to O0d) come before the language is picked: their sample words are the Figma samples.
-export const INTRO_CARD = { word: 'leave a tip' } as const;
+export const INTRO_CARD = { word: 'tip' } as const; // Figma O0d
 // `started`: how much of the deck is learned (Figma O0c: only the first deck has a bar, about a third full).
 export const INTRO_DECKS = [
   { title: 'Meetings at work', started: 0.35 },

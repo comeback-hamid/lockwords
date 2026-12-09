@@ -28,18 +28,19 @@ export function LockPhone({ word, translation, highlight = false, height = 270, 
           </LangText>
         </View>
       </View>
-      <View style={styles.ground} />
     </View>
   );
 }
 
+const PHONE_FRAME = 8;
+
 const styles = StyleSheet.create({
-  phone: { marginHorizontal: space[4], borderTopLeftRadius: 44, borderTopRightRadius: 44, borderWidth: 8, borderBottomWidth: 0, borderColor: lockScreen.frame, backgroundColor: lockScreen.screen, alignItems: 'center', paddingTop: space[32], overflow: 'hidden' },
+  // Figma O0b: a thick dark frame on every side; the top corners are round, the bottom is cut straight.
+  phone: { borderTopLeftRadius: 44, borderTopRightRadius: 44, borderWidth: PHONE_FRAME, borderColor: lockScreen.frame, backgroundColor: lockScreen.screen, alignItems: 'center', paddingTop: space[32], overflow: 'hidden' },
   date: { color: lockScreen.muted },
   clock: { color: lockScreen.text },
   card: { alignSelf: 'flex-start', minWidth: '70%', marginHorizontal: space[16], marginTop: space[48], paddingHorizontal: space[16], paddingVertical: space[12], gap: space[4], borderRadius: radius.sheet, backgroundColor: lockScreen.widget },
   cardOn: { borderWidth: 2, borderColor: colors.button },
   wordRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   word: { flexShrink: 1 },
-  ground: { height: 1, backgroundColor: colors.line },
 });
