@@ -10,7 +10,7 @@ import { levelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
+import { crowded, dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
 import type { CardState, Today } from './srs.js';
@@ -551,7 +551,8 @@ export function createReviewStore(db: Db): ReviewStore {
         if (!found) return null;
         const card = toCard(found);
         const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
-        const check = practiceCheck(card, checks, row.practiced[cardId], row.gapFrom);
+        // Build 12 (102): the checks that wait in the round take turns between the types.
+        const check = practiceCheck(card, checks, row.practiced[cardId], row.gapFrom, crowded(row.practiced));
         if (!check) return null;
         await tx
           .insert(reviewDays)

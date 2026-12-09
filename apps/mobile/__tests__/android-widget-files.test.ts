@@ -27,9 +27,9 @@ test('the Android widget’s colors are the iOS widget’s colors, light and dar
   const colors = (file: string) => [...read(`modules/lockwords-widget/android/src/main/res/${file}`).matchAll(/<color name="(\w+)">(#[0-9a-f]{6})<\/color>/g)].map((m) => m[2]!);
   const light = colors('values/lw_colors.xml');
   const dark = colors('values-night/lw_colors.xml');
-  // V3 Paper notebook: card, text, muted, label, brand and the two dot colors (no five greens for squares).
-  expect(light).toHaveLength(7);
-  expect(dark).toHaveLength(7);
+  // V3 Paper notebook: card, text, muted, label and brand. No dot colors: the dots are gone (build 12, item 98).
+  expect(light).toHaveLength(5);
+  expect(dark).toHaveLength(5);
   for (const hex of [...light, ...dark]) expect(ios).toContain(hex);
 });
 
@@ -40,7 +40,9 @@ test('the layouts use only views Android allows in a widget', () => {
     const tags = [...read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`).matchAll(/<([A-Za-z.]+)[\s>]/g)].map((m) => m[1]!).filter((t) => t !== 'xml');
     expect(tags.filter((t) => !allowed.has(t))).toEqual([]);
     // Every id the Kotlin code sets is in the layout.
-    for (const id of ['lw_root', 'lw_label', 'lw_label_brand', 'lw_word', 'lw_meaning', 'lw_plant', 'lw_dots', 'lw_dot1', 'lw_dot5', 'lw_kai']) expect(read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`)).toContain(`@+id/${id}"`);
+    for (const id of ['lw_root', 'lw_label', 'lw_label_brand', 'lw_word', 'lw_meaning', 'lw_plant', 'lw_kai']) expect(read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`)).toContain(`@+id/${id}"`);
+    // Build 12, item 98: no dots under the meaning.
+    expect(read(`modules/lockwords-widget/android/src/main/res/layout/${layout}.xml`)).not.toContain('lw_dot');
   }
   expect(read('modules/lockwords-widget/android/src/main/res/layout/lw_widget_medium.xml')).toContain('@+id/lw_example"');
 });

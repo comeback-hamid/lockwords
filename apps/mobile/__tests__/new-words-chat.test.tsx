@@ -60,11 +60,11 @@ afterEach(() => {
 });
 
 describe('chat parts', () => {
-  test('Kai bubble shows the translation under the text when translations are on (V3: no divider)', async () => {
+  test('Kai bubble shows the translation under the text when translations are on, with a divider between (build 12, item 86)', async () => {
     await render(<ChatBubble from="kai" text="¡Hola **Maya**!" translation="Hi Maya!" showTranslation />);
     expect(kaiSays('¡Hola Maya!')).toBeOnTheScreen();
     expect(screen.getByText('Hi Maya!')).toBeOnTheScreen();
-    expect(screen.queryByTestId('translation-divider')).toBeNull();
+    expect(screen.getByTestId('translation-divider')).toBeOnTheScreen();
   });
   test('no translation line when translations are off, when there is none, or on a user bubble', async () => {
     const { rerender } = await render(<ChatBubble from="kai" text="¡Hola!" translation="Hi!" showTranslation={false} />);

@@ -1,13 +1,100 @@
-// V3 batch 3 (Figma PR6, docs/product.md 7.0 "Spell it"): the word is heard, never shown. One empty slot per letter,
-// letter tiles below with a few spare letters. The server checks the answer too (POST /v1/checks/{id}/answer, `text`).
-export const SPARE = 3;
+// V3 batch 3 (Figma PR6, docs/product.md 7.0 "Spell it"): the word is heard, never shown. The server checks the answer
+// too (POST /v1/checks/{id}/answer, `text`).
+// Build 12 (Hamid, 2026-12-09, item 101): the tiles are syllables, or small letter groups, not single letters
+// (happiness → hap · pi · ness). One slot per group, and a few spare groups among the tiles.
+export const SPARE = 3; // spare letters, when the tiles are single letters
+export const SPARE_GROUPS = 2; // spare groups, when the tiles are groups
 const GAP = ' ';
 const lower = (word: string) => word.normalize('NFC').toLocaleLowerCase();
 
-// The slots, in order: one per letter. A space stays a space (a gap between two words, never a slot to fill).
+// The word's letters, in order. A space stays a space (a gap between two words, never a slot to fill).
 export const spellSlots = (word: string): string[] => [...lower(word).trim().replace(/\s+/gu, GAP)];
 // The letters to place: every slot that is not a gap.
 export const lettersOf = (word: string): string[] => spellSlots(word).filter((l) => l !== GAP);
+
+// ---- The groups (build 12) ----
+const SHORT = 3; // a word of up to 3 letters keeps single letters (one tile would give the word away)
+const MOST = 4; // a group has at most 4 letters
+// One sign is one syllable (or one word) in these scripts: every sign is its own tile.
+const SIGN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const LATIN = /\p{Script=Latin}/u;
+// A letter with the marks that belong to it (an accent written as its own sign, Arabic and Hebrew vowel marks, a
+// Devanagari vowel sign): they never part.
+const signs = (word: string): string[] => word.match(/\P{M}\p{M}*/gu) ?? [];
+const bare = (letter: string) => letter.normalize('NFD')[0] ?? '';
+const VOWELS = 'aeiouyæøœ';
+// Two consonants that are one sound stay together (teach·er, not teac·her).
+const PAIRS = ['ch', 'sh', 'th', 'ph', 'wh', 'gh', 'ck', 'qu', 'gn', 'll', 'rr'];
+
+// Latin scripts: syllables on the borders of vowels and consonants. One consonant between two vowels starts the next
+// syllable (sa·la·rio); two are split (hap·pi·ness) unless they are one sound; of three or more the first stays.
+// It is a simple rule, not a dictionary: the groups are small and easy to read, which is all a tile needs.
+function syllables(letters: string[]): string[] {
+  const vowel = letters.map((l, i) => {
+    const c = bare(l);
+    if (!VOWELS.includes(c)) return false;
+    const next = letters[i + 1] ? bare(letters[i + 1]!) : '';
+    if (c === 'y') return !(next && VOWELS.includes(next) && next !== 'y'); // yes, be·yond: a consonant before a vowel
+    if (c === 'u' && i > 0 && bare(letters[i - 1]!) === 'q') return false; // qu is one sound
+    return true;
+  });
+  const cuts: number[] = [];
+  let i = 0;
+  while (i < letters.length && !vowel[i]) i++; // the consonants before the first vowel
+  while (i < letters.length) {
+    while (i < letters.length && vowel[i]) i++; // the vowels of this syllable
+    const from = i;
+    while (i < letters.length && !vowel[i]) i++;
+    if (i >= letters.length) break; // the last consonants stay with the last syllable
+    const between = i - from;
+    const pair = letters.slice(i - 2, i).map(bare).join('');
+    if (between === 1) cuts.push(from);
+    else if (between === 2) cuts.push(PAIRS.includes(pair) ? from : from + 1);
+    else if (between > 2) cuts.push(from + 1);
+  }
+  return [0, ...cuts].map((at, n) => letters.slice(at, cuts[n] ?? letters.length).join(''));
+}
+// Other scripts: small groups of two letters (the last one may have three).
+function pairs(letters: string[]): string[] {
+  const groups: string[] = [];
+  for (let i = 0; i < letters.length; i += 2) groups.push(letters.slice(i, i + 2).join(''));
+  if (groups.length > 1 && signs(groups[groups.length - 1]!).length === 1) groups.push(groups.splice(-2).join(''));
+  return groups;
+}
+// Groups of 2 to 4 letters: a group of one letter joins the shorter group next to it (when they fit in 4), and a
+// longer group is cut in two halves.
+function sized(groups: string[]): string[] {
+  const size = (g: string) => signs(g).length;
+  const out = [...groups];
+  for (let i = 0; i < out.length; i++) {
+    if (size(out[i]!) !== 1 || out.length === 1) continue;
+    const before = i > 0 ? size(out[i - 1]!) : Infinity;
+    const after = i < out.length - 1 ? size(out[i + 1]!) : Infinity;
+    if (Math.min(before, after) + 1 > MOST) continue;
+    if (after <= before) out.splice(i, 2, out[i]! + out[i + 1]!);
+    else out.splice(i - 1, 2, out[i - 1]! + out[i]!);
+    i--;
+  }
+  return out.flatMap((g) => {
+    const s = signs(g);
+    const parts = Math.ceil(s.length / MOST);
+    const each = Math.ceil(s.length / parts);
+    return Array.from({ length: parts }, (_, n) => s.slice(n * each, (n + 1) * each).join(''));
+  });
+}
+function groupsOf(word: string): string[] {
+  const letters = signs(word);
+  if (letters.length <= SHORT || SIGN.test(word)) return letters;
+  const groups = sized(LATIN.test(word) ? syllables(letters) : pairs(letters));
+  // One group would give the word away: two halves.
+  return groups.length > 1 ? groups : [letters.slice(0, Math.ceil(letters.length / 2)).join(''), letters.slice(Math.ceil(letters.length / 2)).join('')];
+}
+// The slots, in order: one per group, and a gap between two words (as in `spellSlots`). Joined, they are the word.
+export function spellGroups(word: string): string[] {
+  const words = lower(word).trim().split(/\s+/u).filter(Boolean);
+  // Every word is cut on its own.
+  return words.flatMap((w, i) => [...(i ? [GAP] : []), ...groupsOf(w)]);
+}
 
 // A small fixed random from the word, so the tiles are the same each time the card is drawn (a restart, a swipe back).
 function random(seed: string) {
@@ -37,21 +124,43 @@ function spares(letters: string[], next: () => number): string[] {
   }
   return found;
 }
+// Spare groups: one of the word's own groups with one letter changed, so it looks like it could belong. Latin: a
+// vowel becomes another vowel (hap → hep). Else: a letter becomes a spare letter of the same script.
+const SWAP = 'aeiou';
+function spareGroups(groups: string[], next: () => number): string[] {
+  const own = new Set(groups);
+  const letters = spares(groups.flatMap(signs), next);
+  const found: string[] = [];
+  for (let tries = 0; found.length < SPARE_GROUPS && tries < 40; tries++) {
+    const s = signs(groups[Math.floor(next() * groups.length)]!);
+    const vowels = s.flatMap((l, i) => (SWAP.includes(l) ? [i] : []));
+    const at = vowels.length ? vowels[Math.floor(next() * vowels.length)]! : Math.floor(next() * s.length);
+    const to = vowels.length ? SWAP[(SWAP.indexOf(s[at]!) + 1 + Math.floor(next() * 4)) % 5]! : letters[tries % Math.max(1, letters.length)];
+    if (!to) continue;
+    const made = s.map((l, i) => (i === at ? to : l)).join('');
+    if (!own.has(made) && !found.includes(made)) found.push(made);
+  }
+  return found;
+}
 
-// The tiles: the word's letters and the spare letters, mixed (never in the word's own order).
+// The tiles: the word's groups and the spare ones, mixed (never in the word's own order). A word that keeps single
+// letters gets spare letters.
 export function spellTiles(word: string): string[] {
-  const letters = lettersOf(word);
+  const own = spellGroups(word).filter((g) => g !== GAP);
   const next = random(lower(word));
-  const tiles = [...letters, ...spares(letters, next)];
+  const single = own.every((g) => signs(g).length === 1);
+  const tiles = [...own, ...(single ? spares(own, next) : spareGroups(own, next))];
   for (let i = tiles.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1));
     [tiles[i], tiles[j]] = [tiles[j]!, tiles[i]!];
   }
-  if (tiles.slice(0, letters.length).join('') === letters.join('') && tiles.length > 1) tiles.push(tiles.shift()!);
+  if (tiles.slice(0, own.length).join('') === own.join('') && tiles.length > 1) tiles.push(tiles.shift()!);
   return tiles;
 }
+// How many letters the longest tile of a word has (the boxes are made wide enough for it).
+export const longestTile = (tiles: string[]): number => Math.max(1, ...tiles.map((t) => signs(t).length));
 
-// Right when the placed letters (gaps included, as `spellSlots` gives them) make the word.
+// Right when the placed tiles (gaps included, as `spellGroups` gives them) make the word.
 export const isSpelled = (word: string, placed: string[]): boolean => placed.join('') === spellSlots(word).join('');
 
 // Rows of boxes (walkthrough 2026-12-08: the slots wrapped as 2 + 4 + 1, one box alone on a line). The app lays the

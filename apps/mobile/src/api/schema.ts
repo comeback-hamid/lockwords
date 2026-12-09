@@ -3668,6 +3668,8 @@ export interface components {
                 easy: number;
                 known: number;
                 stages: number[];
+                planted?: number;
+                watered?: number;
             };
         };
         ReviewRules: {
@@ -3724,6 +3726,7 @@ export interface components {
             good: boolean;
             verdict: string;
             fix: string | null;
+            tip?: string | null;
         };
         CheckChoice: {
             choice: number | null;

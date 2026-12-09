@@ -38,8 +38,8 @@ export function Garden({ counts }: { counts: number[] }) {
   );
 }
 
-// Figma "Stage legend": New under the seed, one line with ticks over the four middle stages ("Learning"), Mastered
-// under the full bloom. The same 40 point slots as the stages.
+// The stage legend: New under the seed, Mastered under the full bloom. Nothing under the four middle stages (build 12
+// feedback, item 83: the line that joined them and its "Learning" label are gone). The same 40 point slots as the stages.
 export function StageLegend() {
   const t = useT();
   return (
@@ -49,14 +49,7 @@ export function StageLegend() {
           {t('profile.memory.new')}
         </Text>
       </View>
-      <View style={styles.middle}>
-        <View style={styles.line} />
-        <View style={[styles.tick, styles.tickLeft]} />
-        <View style={[styles.tick, styles.tickRight]} />
-        <Text numberOfLines={1} style={[type.tab, styles.legendText]}>
-          {t('profile.memory.learning')}
-        </Text>
-      </View>
+      <View style={styles.middle} />
       <View style={styles.slot}>
         <Text numberOfLines={1} style={[type.tab, styles.legendText]}>
           {t('profile.memory.mastered')}
@@ -67,7 +60,6 @@ export function StageLegend() {
 }
 
 const SLOT = decksLook.plant;
-const INSET = 17.8; // Figma: the line starts and ends at the middle of the second and the fifth stage
 const styles = StyleSheet.create({
   root: { gap: space[4] / 2 },
   stages: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -75,10 +67,6 @@ const styles = StyleSheet.create({
   ink: { color: colors.text },
   legend: { flexDirection: 'row', height: 22 },
   slot: { width: SLOT, alignItems: 'center', paddingTop: space[8], overflow: 'visible' },
-  middle: { flex: 1, alignItems: 'center', paddingTop: space[8] },
+  middle: { flex: 1 },
   legendText: { color: colors.text2, textAlign: 'center', width: 70 },
-  line: { position: 'absolute', top: decksLook.legendTick, left: INSET, right: INSET, height: decksLook.legendLine, borderRadius: 1, backgroundColor: colors.muted },
-  tick: { position: 'absolute', top: 1, width: decksLook.legendLine, height: decksLook.legendTick, backgroundColor: colors.muted },
-  tickLeft: { left: INSET },
-  tickRight: { right: INSET },
 });

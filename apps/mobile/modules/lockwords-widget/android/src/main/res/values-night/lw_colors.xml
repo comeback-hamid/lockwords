@@ -6,6 +6,4 @@
   <color name="lw_muted">#cbc5b4</color>
   <color name="lw_label">#f09b79</color>
   <color name="lw_brand">#8fc47f</color>
-  <color name="lw_dot_on">#8fc47f</color>
-  <color name="lw_dot_off">#45493c</color>
 </resources>

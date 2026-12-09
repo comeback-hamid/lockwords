@@ -1,6 +1,6 @@
 #!/bin/sh
-# Makes the app's four short feedback sounds (round 5, part B) with ffmpeg: soft sine tones, no outside sound files.
-# Run from apps/mobile: `sh scripts/gen-sounds.sh`. Writes assets/sounds/{pop,right,round,big}.wav (mono, 44.1 kHz).
+# Makes the app's short feedback sounds (round 5, part B; `tile` from build 12) with ffmpeg: soft sine tones, no outside sound files.
+# Run from apps/mobile: `sh scripts/gen-sounds.sh`. Writes assets/sounds/{pop,right,round,big,tile}.wav (mono, 44.1 kHz).
 set -e
 cd "$(dirname "$0")/.."
 OUT=assets/sounds
@@ -23,5 +23,7 @@ make right 0.28 "0.26*($(note 0 1046.5 22))+0.24*($(note 0.08 1568 16))+0.05*($(
 make round 0.38 "0.22*($(note 0 523.25 11))+0.2*($(note 0.07 659.25 11))+0.2*($(note 0.14 783.99 12))"
 # big: a big celebration. The same chime one step longer, up to C6, with a light shimmer.
 make big 0.39 "0.2*($(note 0 523.25 10))+0.19*($(note 0.06 659.25 10))+0.19*($(note 0.12 783.99 10))+0.2*($(note 0.18 1046.5 11))+0.04*($(note 0.18 2093 16))"
+# tile: a Spell it tile goes to its place, or back. A very short soft tick: the pitch falls 900 to 600 Hz in 50 ms.
+make tile 0.05 "0.2*sin(2*PI*(900*t-(300)*t*t/(2*0.05)))*exp(-t*60)*min(1,t/0.003)"
 
 ls -l "$OUT"
