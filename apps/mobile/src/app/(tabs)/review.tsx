@@ -13,12 +13,14 @@ import { Icon } from "@/components/icon";
 import { LoadError, Loading } from "@/components/load-state";
 import { Kai } from "@/kai/kai";
 import * as KeyStore from '@/platform/key-store';
+import { preloadPictures } from "@/review/flashcard";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import type { Round } from "@/review/types";
 import { colors, layout, radius, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
@@ -27,6 +29,7 @@ import { tapped, useOpeningEnded, useTapped } from "@/widgets/tapped";
 
 const KAI_SIZE = 224;
 const KAI_SMALL = 168;
+const PRELOAD_FIRST = 3; // the pictures of the next round's first cards are loaded while the round card shows
 // The review day the widget setup card was last shown between rounds: once a day at most (listed in SECURE_KEYS).
 export const WIDGET_CARD_DAY = 'lockwords.widgetCardDay';
 
@@ -106,6 +109,8 @@ export default function ReviewScreen() {
     roundOpen.current = inRound;
   }, [inRound]);
   const tutorialPushed = useRef(false);
+  // The next round, asked for when a round ends (see askEarly).
+  const early = useRef<{ next: Promise<Round | null> } | null>(null);
 
   const over = useCallback((soon: boolean) => {
     setOpenInTab(false);
@@ -115,6 +120,7 @@ export default function ReviewScreen() {
   // A load that a widget tap overtakes is dropped.
   const loads = useRef(0);
   const load = useCallback(() => {
+    early.current = null;
     void syncWidget(); // the hard words may have changed: the widget gets its new plan
     const mine = ++loads.current;
     const taps = tapped.opened();
@@ -156,6 +162,20 @@ export default function ReviewScreen() {
     })();
   }, [router, over]);
 
+  // The next round is asked for as soon as a round is done, while the round card shows (and its pictures are loaded):
+  // the swipe on the round card then opens it at once. Asking the server again gives the same round back, so an early
+  // answer is safe to use. It is dropped when the round on screen changes in another way (a widget tap, a reload).
+  const askEarly = useCallback(() => {
+    const { rest, info } = getRound();
+    // Not when the next round is the rest of this answer, or when nothing more comes today (the card cannot be swiped).
+    if (rest.length || info.canContinue === false) return void (early.current = null);
+    const next = api.nextRound().then(
+      (r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r),
+      () => null,
+    );
+    early.current = { next };
+  }, []);
+
   // The next round: the next piece of the server's last answer, else the server's next round.
   const asking = useRef(false);
   const goNext = useCallback(async () => {
@@ -165,7 +185,9 @@ export default function ReviewScreen() {
     try {
       if (nextFromRest()) return;
       setNextLoading(true);
-      const next = await api.nextRound();
+      const asked = early.current?.next;
+      early.current = null;
+      const next = (asked && (await asked)) || (await api.nextRound());
       if (next.items.length) return startRounds(next, 'next');
       over(!!next.wordsMaking);
     } catch {
@@ -192,10 +214,12 @@ export default function ReviewScreen() {
   const onDone = useCallback(() => {
     void syncWidget();
     void loadKaiNotice();
-  }, []);
+    askEarly();
+  }, [askEarly]);
 
   // A tap on the widget: the round opens at once, with the tapped word as the first card. With a round open, on top of it.
   const openOn = useCallback((first: string) => {
+    early.current = null;
     const { items, index, phase: now } = getRound();
     const open = roundOpen.current && now === 'round' && index < items.length;
     tapped.startOpening();
