@@ -31,7 +31,9 @@ export function tap(kind: TapKind) {
 // Build 12 (item 90): a celebration is felt as a little roll, not one buzz: light, medium, then the success tap.
 // For the streak card and the Day 1 card, with their confetti.
 const ROLL_MS = [0, 110, 240] as const;
+const timed = process.env.NODE_ENV !== 'test';
 export function tapRoll() {
   if (!feelOn() || Platform.OS === 'web') return;
-  (['light', 'medium', 'success'] as const).forEach((kind, i) => setTimeout(() => tap(kind), ROLL_MS[i]));
+  // Jest gets the three taps at once: a timer that fires after a test has ended breaks the next test file.
+  (['light', 'medium', 'success'] as const).forEach((kind, i) => (timed ? setTimeout(() => tap(kind), ROLL_MS[i]) : tap(kind)));
 }
