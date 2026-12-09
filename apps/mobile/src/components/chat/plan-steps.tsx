@@ -8,10 +8,12 @@ import { Icon } from '@/components/icon';
 import { useRowSide } from '@/components/row-side';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
-import { colors, levelColors, radius, space, type } from '@/theme/theme';
+import { colors, green, radius, space, type } from '@/theme/theme';
 
 const LIGHT_MS = 1400; // one pass of the light along the bar
 const LIGHT_WIDTH = 0.35; // of the filled part
+const MARK = 22; // Figma O10e step marks
+const BAR = 8;
 
 type StepKey = PlanStatus['steps'][number]['key'];
 const LABEL: Record<StepKey, TextKey> = {
@@ -23,8 +25,8 @@ const LABEL: Record<StepKey, TextKey> = {
   pictures: 'onboarding.plan.stepPictures',
 };
 
-// Figma O10e "Making your plan": a box in the chat with the server's steps. A done step has a green tick, the step
-// being worked on a light green dot, the rest a gray dot. The bar under them fills with the done steps.
+// Figma O10e "Making your plan": a box in the chat with the server's steps. A done step has a green disc with a check,
+// the step being worked on a green ring with a dot, the rest an empty ring. The bar under them fills with the done steps.
 export function PlanSteps({ steps }: { steps: PlanStatus['steps'] }) {
   const t = useT();
   const side = useRowSide();
@@ -35,8 +37,8 @@ export function PlanSteps({ steps }: { steps: PlanStatus['steps'] }) {
       <Text style={[type.label, styles.muted]}>{t('onboarding.plan.making')}</Text>
       {steps.map((step, i) => (
         <View key={step.key} testID={step.done ? 'plan-step-done' : 'plan-step'} style={[styles.row, side.row]}>
-          <View style={[styles.dot, step.done ? styles.dotDone : i === current ? styles.dotNow : styles.dotLater]}>{step.done ? <Icon name="check" color={colors.white} /> : null}</View>
-          <Text style={[type.callout, step.done || i === current ? styles.ink : styles.muted, styles.label, side.text]}>{t(LABEL[step.key])}</Text>
+          <Mark state={step.done ? 'done' : i === current ? 'now' : 'later'} />
+          <Text style={[i === current ? type.smallStrong : type.small, step.done || i === current ? styles.ink : styles.muted, styles.label, side.text]}>{t(LABEL[step.key])}</Text>
         </View>
       ))}
       <View style={styles.bar}>
@@ -46,6 +48,22 @@ export function PlanSteps({ steps }: { steps: PlanStatus['steps'] }) {
       </View>
     </View>
   );
+}
+
+function Mark({ state }: { state: 'done' | 'now' | 'later' }) {
+  if (state === 'done')
+    return (
+      <View testID="plan-mark-done" style={[styles.mark, styles.markDone]}>
+        <Icon name="check" color={colors.white} />
+      </View>
+    );
+  if (state === 'now')
+    return (
+      <View testID="plan-mark-now" style={[styles.mark, styles.markNow]}>
+        <View testID="plan-mark-now-dot" style={styles.markDot} />
+      </View>
+    );
+  return <View testID="plan-mark-later" style={[styles.mark, styles.markLater]} />;
 }
 
 // V3 (Figma O10e, Hamid 2026-12-08): while a step waits, a soft light moves along the filled bar, so it feels alive.
@@ -64,15 +82,16 @@ function MovingLight() {
 
 const styles = StyleSheet.create({
   box: { alignSelf: 'stretch', gap: space[12], padding: space[16], borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  dot: { width: 20, height: 20, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: colors.button },
-  dotNow: { backgroundColor: levelColors[1] },
-  dotLater: { backgroundColor: colors.chip },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mark: { width: MARK, height: MARK, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  markDone: { backgroundColor: colors.button },
+  markNow: { borderWidth: 1.5, borderColor: colors.button },
+  markDot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.button },
+  markLater: { borderWidth: 1.5, borderColor: colors.line },
   label: { flex: 1 }, // next to its dot (`useRowSide`)
   ink: { color: colors.text },
   muted: { color: colors.muted },
-  bar: { height: 6, borderRadius: radius.pill, backgroundColor: colors.chip, overflow: 'hidden', marginTop: space[4] },
-  fill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.button, overflow: 'hidden' },
+  bar: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.chip, overflow: 'hidden' },
+  fill: { height: BAR, borderRadius: radius.pill, backgroundColor: green.leaf, overflow: 'hidden' },
   light: { position: 'absolute', top: 0, bottom: 0, width: `${LIGHT_WIDTH * 100}%`, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.45 },
 });
