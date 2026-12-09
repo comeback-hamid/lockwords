@@ -9,7 +9,7 @@ import { directionStyle } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
-import { Stamp, type CardRole } from '@/review/flashcard';
+import { Picture, Stamp, type CardRole } from '@/review/flashcard';
 import { SentenceBody, SpellBody, type SentenceState } from '@/review/practice-cards';
 import { loadVoice, warmUpSpeech } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
@@ -21,6 +21,7 @@ const HEAD_SHARE = '47%'; // the colored top part (Figma PR1)
 const HEAD_RATIO = 0.47;
 const OPTION_HEIGHT = 56;
 const HEAD_TOP = space[24] - space[4];
+const SPELL_PICTURE = '30%'; // Figma V3 PR6: the picture band on top of Spell it
 const HEAD_BOTTOM = space[24];
 const HEAD_GAP = space[8];
 // Round 3, part F: each text's size and its two smaller theme steps. A text that does not fit takes the next step, at
@@ -72,6 +73,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   }, [role, sentOff, flyFromButton]);
   // The word's sound file is loaded when the check is drawn, so the first tap has no delay (as on the word card).
   const voiceUrl = card?.voiceUrl;
+  const spellPicture = check.type === 'spell' ? ((card as (typeof card & { imageUrl?: string | null }) | undefined)?.imageUrl ?? null) : null;
   useEffect(() => loadVoice(voiceUrl), [voiceUrl]);
   useEffect(() => {
     if (top) warmUpSpeech();
@@ -99,7 +101,9 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
           <Pressable testID={top ? 'quick-check' : undefined} accessible={false} onPress={answered ? onGoOn : undefined} style={styles.clip} onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
             {typed ? (
               <View style={styles.typed}>
-                <View style={styles.typedTag}>
+                {/* Figma V3 PR6: Spell it shows the word's picture on top, with the tag on it. */}
+                {spellPicture ? <Picture url={spellPicture} share={SPELL_PICTURE} /> : null}
+                <View style={[styles.typedTag, spellPicture && styles.tagOnPicture]}>
                   <Tag type={check.type} />
                 </View>
                 {check.type === 'spell' ? (
@@ -172,7 +176,7 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
           {/* One stamp for every direction. Not on a check that has its answer: a swipe then only goes on. */}
           {role === 'under' || answered ? null : (
             <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
-              <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} />
+              <Stamp testID="stamp-skip" style={labelStyles.any} title={t('review.stamp.skip')} note={t('review.stamp.skipNote')} color={colors.text2} tilt="8deg" outline />
             </View>
           )}
         </View>
@@ -211,6 +215,7 @@ const styles = StyleSheet.create({
   tag: { height: space[24] + 4, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space[4], paddingHorizontal: space[12], borderRadius: radius.pill, backgroundColor: colors.tooEasyTint },
   typed: { flex: 1 },
   typedTag: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP },
+  tagOnPicture: { position: 'absolute', top: 0, left: 0 },
   question: { flex: 1, justifyContent: 'center', gap: HEAD_GAP },
   centered: { textAlign: 'center' }, // Figma PR1: the gap sentence and every option are centered
   blank: { color: colors.button },

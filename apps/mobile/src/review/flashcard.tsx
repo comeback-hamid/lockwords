@@ -14,6 +14,7 @@ import { LangText } from '@/components/lang-text';
 import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
+import type { Pull } from '@/review/swipe-tint';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
@@ -41,6 +42,8 @@ type Props = {
   // Set when the card leaves by a button, not by a swipe: it flies off by itself.
   sentOff?: Direction | null;
   lead: SharedValue<number>;
+  // V3 R3–R5: how far the card is pulled toward each answer, for the round screen's tint and hints.
+  pull?: SharedValue<Pull>;
   onFlip(): void;
   canSwipe?: boolean; // false = a look card (the word tapped on the widget, not due today)
   onSwipe(direction: Direction): void;
@@ -52,10 +55,10 @@ type Props = {
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
   const t = useT();
   const top = role === 'top';
-  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only });
+  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only, pull });
   // A tap, unless the finger dragged the card on its way.
   const tap = (action: () => void) => () => {
     if (!wasDrag()) action();
@@ -230,7 +233,7 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // The placeholder is always under the picture, so a picture that is still loading shows it, never an empty box; a
 // picture that cannot be loaded is taken away (batch 0, 2026-12-08). Pictures are kept on the phone's disk too
 // (`cachePolicy`), and the round loads the next cards' pictures ahead (`preloadPictures`).
-function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
+export function Picture({ url, share, gives = false }: { url: string | null; share: `${number}%`; gives?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const shown = url && broken !== url ? url : null;
@@ -290,12 +293,14 @@ function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard,
 
 // The swipe stamp (V3, Figma "Swipe stamp" 6007:422): filled with its color, white text, a soft shadow, about the
 // middle of the screen, tilted with the swipe (`tilt`). Its opacity follows the finger.
-export function Stamp({ testID, style, title, note, color, tilt = '0deg' }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; tilt?: `${number}deg` }) {
+// `outline` (Figma V3 PR3, SKIP): paper inside, a thick line and the text in `color`, as a rubber stamp.
+export function Stamp({ testID, style, title, note, color, tilt = '0deg', outline = false }: { testID: string; style: StyleProp<AnimatedStyle<ViewStyle>>; title: string; note: string | null; color: string; tilt?: `${number}deg`; outline?: boolean }) {
+  const ink = outline ? { color } : styles.onColor;
   return (
     <Animated.View style={[styles.stampBox, style]}>
-      <View testID={testID} style={[styles.stamp, { backgroundColor: color, transform: [{ rotate: tilt }] }]}>
-        <Text style={[type.stamp, styles.onColor]}>{title}</Text>
-        {note ? <Text style={[type.label, styles.onColor]}>{note}</Text> : null}
+      <View testID={testID} style={[styles.stamp, outline ? [styles.stampOutline, { borderColor: color }] : { backgroundColor: color }, { transform: [{ rotate: tilt }] }]}>
+        <Text style={[type.stamp, ink]}>{title}</Text>
+        {note ? <Text style={[type.label, ink]}>{note}</Text> : null}
       </View>
     </Animated.View>
   );
@@ -348,5 +353,6 @@ const styles = StyleSheet.create({
   stamps: { ...FILL },
   stampBox: { position: 'absolute', top: tokens.stampTop, left: 0, right: 0, alignItems: 'center' },
   stamp: { alignItems: 'center', gap: space[4], paddingHorizontal: space[24], paddingVertical: space[12], borderRadius: 12, ...lift, shadowColor: ink.primary, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  stampOutline: { borderWidth: 3, backgroundColor: colors.surface },
   onColor: { color: colors.white },
 });
