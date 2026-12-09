@@ -6,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Direction } from '@/api/client';
 import { allowedMove, flyTarget, labelStrength, swipeDirection } from '@/review/swipe';
+import { NO_PULL, type Pull } from '@/review/swipe-tint';
 import { card as cardTokens } from '@/theme/theme';
 
 const GONE = { got_it: 1, hard: 2, too_easy: 3 } as const;
@@ -21,7 +22,8 @@ const BUTTON_FLY_MS = 320; // from a button the card starts at rest, so it gets 
 // stays the same, so the gesture reads them from shared values at the moment of the swipe. Changed through the
 // gesture's own settings, Android kept the old ones: the first swipe of the tutorial's step 2 was lost (found by the
 // Android e2e pass, 2026-12-08).
-export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean }) {
+// `pull` (word cards, V3 R3–R5): the round screen tints the side the card goes to and grays the other hints.
+export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true, pull }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean; pull?: SharedValue<Pull> }) {
   const { width, height } = useWindowDimensions();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -82,6 +84,7 @@ export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true }
       y.set(e.translationY);
       const s = labelStrength(e.translationX, e.translationY);
       lead.set(Math.max(s.gotIt, s.hard, s.tooEasy));
+      pull?.set(s);
     },
     onDeactivate: (e) => {
       'worklet';
@@ -95,6 +98,7 @@ export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true }
     // Not a swipe (too short, or another gesture took over): back to its place.
     onFinalize: () => {
       'worklet';
+      pull?.set(NO_PULL); // the tint goes with the finger, also when the card flies off
       if (gone.get()) return;
       x.set(withSpring(0, BACK));
       y.set(withSpring(0, BACK));
