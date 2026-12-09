@@ -6,6 +6,7 @@ import { STALE_MS } from './plan-changes.js';
 import { nextRandomDeckTitle } from '../decks/random-words.js';
 import { OPENING_GAP_MS, type KaiMessage, type KaiStore, type TalkSource } from '../kai/chat.js';
 import type { createDb } from './client.js';
+import { plantedSql, unseenSql } from './growth.js';
 import { readMemory } from './kai-memory.js';
 import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles } from './schema.js';
 
@@ -142,8 +143,8 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         mine().where(live),
         // "I know it" is practice too, so known cards count here.
         mine().where(and(ready, gt(cards.lastReviewedAt, new Date(now.getTime() - DAY_MS)), lte(cards.lastReviewedAt, now))),
-        mine().where(and(live, gt(cards.stage, 0), lte(cards.dueAt, now))),
-        mine().where(and(live, eq(cards.stage, 0))),
+        mine().where(and(live, plantedSql, lte(cards.dueAt, now))),
+        mine().where(and(live, unseenSql)),
         db
           .select({ word: cards.word, translation: cards.translation })
           .from(cards)

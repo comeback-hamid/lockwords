@@ -10,7 +10,7 @@ import { voiceUrl as voiceAddress } from '../voice/routes.js';
 import { pictureOf, type PictureLibrary } from './deck-picture.js';
 import type { PlanJobs } from './jobs.js';
 import { appIsNative } from './learner.js';
-import { checkOrder, goalWords, isStarted, listed, randomTitles } from './order.js';
+import { checkOrder, goalWords, isMet, isStarted, listed, randomTitles } from './order.js';
 
 // The learner's plan (docs/v2/contract.md 3 and 4): make it, watch it being made, read it, change its order,
 // remove a deck, and the back of one card.
@@ -38,15 +38,19 @@ const PlanDeckSchema = z
     // The deck's picture, a full address. Always there (docs/v2/contract.md 3): the template picture, or the closest one
     // until the deck's own picture is drawn. Optional in the shape only for a server set up with no picture library.
     pictureUrl: z.string().optional(),
-    stages: z.array(z.number().int()), // one per word, 0 = new, 1 to 5
+    stages: z.array(z.number().int()), // one per word still in the deck, 0 to 5 (an unseen word and a seed are both 0)
+    // Item 107, optional (an older server has none). growth: one per word, in the order of `stages`: -1 = unseen (not a
+    // plant yet), else the stage 0 (seed) to 5. planted: how many of the words are planted.
+    growth: z.array(z.number().int()).optional(),
+    planted: z.number().int().optional(),
     started: z.boolean(),
   })
   .openapi('PlanDeck');
 const PlanSchema = z
-  .object({ goalWords: z.number().int(), learnedWords: z.number().int(), sentence: z.string(), sentenceIn: z.object({ learning: z.string(), own: z.string().optional() }).optional() /* round 2: the sentence in both languages, for a chat whose translation switch picks the language (the onboarding plan box) */, deckCount: z.number().int(), wordsPerDay: z.number().int(), decks: z.array(PlanDeckSchema) })
+  .object({ goalWords: z.number().int(), learnedWords: z.number().int(), plantedWords: z.number().int().optional() /* item 107: the planted words of the plan (met at least once, a seed counts; no Too easy word) */, sentence: z.string(), sentenceIn: z.object({ learning: z.string(), own: z.string().optional() }).optional() /* round 2: the sentence in both languages, for a chat whose translation switch picks the language (the onboarding plan box) */, deckCount: z.number().int(), wordsPerDay: z.number().int(), decks: z.array(PlanDeckSchema) })
   .openapi('Plan');
 const CardBackSchema = z
-  .object({ id: z.string(), word: z.string(), translation: z.string(), meaning: z.string().optional(), example: z.string(), exampleTranslation: z.string(), pictureUrl: z.string().optional(), voiceUrl: z.string().optional(), stage: z.number().int() })
+  .object({ id: z.string(), word: z.string(), translation: z.string(), meaning: z.string().optional(), example: z.string(), exampleTranslation: z.string(), pictureUrl: z.string().optional(), voiceUrl: z.string().optional(), stage: z.number().int(), planted: z.boolean().optional() })
   .openapi('CardBack');
 
 const idParam = z.object({ id: z.string() });
@@ -101,12 +105,12 @@ export function planRoutes(deps: Deps) {
     const decks = listed(rows).map((d, position) => {
       const words = d.cards.filter((card) => !card.known); // a "Too easy" word left the deck
       const pictureUrl = imageUrl(origin, pictureOf(deps.deckPictures, d));
-      return { id: d.id, position, title: names.get(d.id) ?? d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind, wordCount: words.length, state: d.state, ...(pictureUrl ? { pictureUrl } : {}), stages: words.map((card) => card.stage), started: isStarted(d) };
+      return { id: d.id, position, title: names.get(d.id) ?? d.title, titleTranslation: d.kind === 'random' ? null : d.titleTranslation, kind: d.kind, wordCount: words.length, state: d.state, ...(pictureUrl ? { pictureUrl } : {}), stages: words.map((card) => card.stage), growth: words.map((card) => (isMet(card) ? card.stage : -1)), planted: words.filter(isMet).length, started: isStarted(d) };
     });
     const planWords = decks.reduce((n, d) => n + d.wordCount, 0);
     // The sentence is in the app's language for this learner (docs/product.md 7.6).
     const sentence = learner && appIsNative(learner) && status.sentenceNative ? status.sentenceNative : status.sentence;
-    return { goalWords: goalWords(planWords, learnedWords), learnedWords, sentence, sentenceIn: { learning: status.sentence, ...(status.sentenceNative ? { own: status.sentenceNative } : {}) }, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
+    return { goalWords: goalWords(planWords, learnedWords), learnedWords, plantedWords: learnedWords, sentence, sentenceIn: { learning: status.sentence, ...(status.sentenceNative ? { own: status.sentenceNative } : {}) }, deckCount: decks.length, wordsPerDay: learner?.wordsPerDay ?? 10, decks };
   }
 
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({

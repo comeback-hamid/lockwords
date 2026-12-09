@@ -134,7 +134,7 @@ test('a word card shown again is practice: Hard is a Hard, Got it and Too easy c
   // Hard: the same as a Hard swipe.
   const hard = await l.swipe(p4.card.id, 'hard');
   expect(hard.status).toBe(200);
-  expect(await hard.json()).toMatchObject({ stage: 1, hard: true, backInDays: 1 });
+  expect(await hard.json()).toMatchObject({ stage: 0, hard: true, backInDays: 1 }); // item 107: Hard keeps the stage
   expect((await l.events()).slice(-1)).toEqual(['hard']);
   // A second send changes nothing.
   expect((await l.swipe(p4.card.id, 'hard')).status).toBe(409);

@@ -15,10 +15,11 @@ const shape = (items: { kind: string; card: { id: string }; check?: Check }[]) =
 test('swipe names: got_it, hard, too_easy; the V1 names easy and known mean the same', () => {
   expect([direction('got_it'), direction('easy'), direction('hard'), direction('too_easy'), direction('known')]).toEqual(['got_it', 'got_it', 'hard', 'too_easy', 'too_easy']);
   const fresh = { stage: 0, known: false, hard: false, dueAt: null };
-  expect(applySwipe(fresh, 'got_it', now)).toMatchObject({ stage: 2, backInDays: 3 }); // a brand-new card goes to stage 2
-  expect(applySwipe({ ...fresh, stage: 3 }, 'got_it', now)).toMatchObject({ stage: 4, backInDays: 14 });
-  expect(applySwipe({ ...fresh, stage: 4 }, 'hard', now)).toMatchObject({ stage: 1, hard: true, backInDays: 1 });
-  expect(applySwipe({ ...fresh, stage: 3, hard: true }, 'too_easy', now)).toEqual({ stage: 3, known: true, hard: false, dueAt: null, backInDays: null });
+  // Item 107 (2026-12-09): a brand-new card is planted as a seed, Hard keeps the stage.
+  expect(applySwipe(fresh, 'got_it', now)).toMatchObject({ stage: 0, plantedAt: now, backInDays: 1 });
+  expect(applySwipe({ ...fresh, stage: 3 }, 'got_it', now)).toMatchObject({ stage: 4, backInDays: 30 });
+  expect(applySwipe({ ...fresh, stage: 4 }, 'hard', now)).toMatchObject({ stage: 4, hard: true, backInDays: 1 });
+  expect(applySwipe({ ...fresh, stage: 3, hard: true }, 'too_easy', now)).toMatchObject({ stage: 3, known: true, hard: false, dueAt: null, backInDays: null });
 });
 
 test('a new word can be swiped only while today has room; Too easy never uses the room', () => {

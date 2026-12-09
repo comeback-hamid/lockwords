@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import type { createDb } from '../db/client.js';
+import { unseenSql } from '../db/growth.js';
 import { cards, decks, kaiMessages, profiles } from '../db/schema.js';
 import { cardExample } from '../kai/abilities/words.js';
 import { randomTitles, type PlanRow } from '../plan/order.js';
@@ -83,12 +84,12 @@ export function createRandomWordsStore(db: Db): RandomWordsStore {
     if (have) return { result: { deckId: have.deckId, deckTitle: have.deckTitle, deckLabel: have.kind === 'random' ? await randomDeckLabel(tx, userId, have.deckId) : have.deckTitle, count: await countIn(have.deckId), already: true } };
 
     // The word moves: a later plan deck that lists it, not started, loses that card (one word shorter, no refill).
-    // Only a card nobody reviewed: never stage 1 or more, never swiped.
+    // Only a card nobody reviewed: unseen (never planted), never swiped.
     const later = await tx
       .select({ id: cards.id })
       .from(cards)
       .innerJoin(decks, eq(cards.deckId, decks.id))
-      .where(and(eq(decks.userId, userId), isNull(decks.removedAt), laterPlanDeck, isNull(cards.removedAt), eq(cards.stage, 0), isNull(cards.lastReviewedAt), eq(cards.known, false), sql`lower(${cards.word}) = lower(${word.word})`));
+      .where(and(eq(decks.userId, userId), isNull(decks.removedAt), laterPlanDeck, isNull(cards.removedAt), unseenSql, isNull(cards.lastReviewedAt), eq(cards.known, false), sql`lower(${cards.word}) = lower(${word.word})`));
     if (later.length) await tx.update(cards).set({ removedAt: new Date() }).where(inArray(cards.id, later.map((c) => c.id)));
     const target = pickRandomDeck(await randomDecksOf(tx, userId));
     const title = randomDeckTitle(target.number);

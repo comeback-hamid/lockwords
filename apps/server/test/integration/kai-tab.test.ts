@@ -262,7 +262,7 @@ test('"+ Add a word": Kai\'s question is saved before the answer; a word card on
 test('a sentence Kai asks for is judged: a good one counts as a Got it once, only for a word due today; a tap is not judged', async () => {
   const l = await learner();
   const w = l.words[0]!;
-  // Day 4: the words of day 1 (stage 2, back in 3 days) are due.
+  // Day 4: the words of day 1 (seeds, back the next day: item 107) are due.
   nextDay(3);
   kaiChat = { answer: async () => ({ lines: [{ text: `Want to try a sentence with **${w.word}**? ✍️`, translation: 'x' }], options: ['Not now', 'Show me an example'], sentence: w.word }) };
   const ask = await turn(l.me, { text: 'Hi', tab: true });
@@ -280,18 +280,18 @@ test('a sentence Kai asks for is judged: a good one counts as a Got it once, onl
   expect(example).not.toHaveProperty('review');
   expect(example.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
   const bad = await turn(l.me, { text: 'I like tea', tab: true });
-  expect(bad.review).toEqual({ cardId: w.id, word: w.word, good: false, counted: false, stage: 2 });
+  expect(bad.review).toEqual({ cardId: w.id, word: w.word, good: false, counted: false, stage: 0 });
   expect(bad.messages[0]!.text).toContain('can’t find');
   // Kai asks again (the line after a bad sentence keeps asking), and a good one counts.
   expect(bad.messages.at(-1)!.sentence).toEqual({ cardId: w.id, word: w.word });
   const good = await turn(l.me, { text: `I use ${w.word} every day`, tab: true });
-  expect(good.review).toEqual({ cardId: w.id, word: w.word, good: true, counted: true, stage: 3 });
+  expect(good.review).toEqual({ cardId: w.id, word: w.word, good: true, counted: true, stage: 1 });
   expect(good.choices.length >= 2 || /[?？؟]\s*$/.test(good.messages.at(-1)!.text)).toBe(true);
   // Once a day: the word is not due any more; today's round has no card for it (a practice check of the fill may still ask it).
   expect((await json<Round>(l.me('/v1/review'))).items.filter((i) => i.kind === 'card').map((i) => i.card.id)).not.toContain(w.id);
   kaiChat = { answer: async () => ({ lines: [{ text: `Again with **${w.word}**? ✍️`, translation: 'x' }], options: ['Not now'], sentence: w.word }) };
   await turn(l.me, { text: 'More', tab: true });
-  expect((await turn(l.me, { text: `${w.word} again`, tab: true })).review).toMatchObject({ good: true, counted: false, stage: 3 });
+  expect((await turn(l.me, { text: `${w.word} again`, tab: true })).review).toMatchObject({ good: true, counted: false, stage: 1 });
 }, 90_000);
 
 test('a word card on a word the learner does not have asks to add it; an owned word and a turn outside the tab keep Kai\'s line', async () => {
@@ -472,7 +472,7 @@ test('a "Which is right?" or gap opener with a wrong shape falls back; a new-wor
   // The new-word opener (no model) with a job has "A word for my job".
   await db.execute(sql`delete from kai_openers where user_id = ${l.sub}`);
   writer = { write: async () => Promise.reject(new Error('down')) };
-  await db.execute(sql`update cards set stage = 0 where deck_id in (select id from decks where user_id = ${l.sub})`);
+  await db.execute(sql`update cards set stage = 0, planted_at = null where deck_id in (select id from decks where user_id = ${l.sub})`); // every word is new again
   const n = await opener(l.me);
   expect(n.opener!.kind).toBe('new_word');
   expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Yes, one word', 'A word for my job', 'Not today']);

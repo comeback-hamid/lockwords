@@ -102,7 +102,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Garden words and plant stages** (they replace the level squares everywhere)
 - **Planting** = learning a new word. **Watering** = practicing a word. The app uses these words.
-- A word's stage is shown as a **plant**, never as a green square: New = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets). **Each plant stands on a soft round cream circle** (Hamid, 2026-12-09, build 12: alone, the icon sat low and looked loose). The circle is as tall as the word and centered with it; the flower may stick out a little. This holds wherever a plant shows in the app: the card, deck word lists, the deck word card, the level page, the garden, Kai's word chip. Not in a row of many tiny plants (a deck card's row), not on the drawn phone, and not on the widgets.
+- A word's stage is shown as a **plant**, never as a green square: stage 0 = **seed**, stage 1 = **sprout**, 2 = **young plant**, 3 = **bud**, 4 = **flower**, 5 = **full bloom**. **Since 2026-12-09 (item 107, 7.5) a seed is a word the learner planted** (first Got it or Hard); a word not met yet has no plant (the app part of item 107 draws it; until then it shows as a seed). The plant sits **next to the word, icon only, no text** (on the card, in deck word lists, in the deck word card, on the widgets). **Each plant stands on a soft round cream circle** (Hamid, 2026-12-09, build 12: alone, the icon sat low and looked loose). The circle is as tall as the word and centered with it; the flower may stick out a little. This holds wherever a plant shows in the app: the card, deck word lists, the deck word card, the level page, the garden, Kai's word chip. Not in a row of many tiny plants (a deck card's row), not on the drawn phone, and not on the widgets.
 - **Legend** wherever all stages show together (Decks top band, Profile "Your memory"): seed = **"New"**; full bloom = **"Mastered"**, with the number of words under each plant. **Nothing under the 4 middle stages** (Hamid, 2026-12-09, build 12: the line that joined them and its "Learning" label are gone).
 - No green squares anywhere: not on deck rows, not in word lists, not on the lock screen or home screen widget.
 
@@ -110,7 +110,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 
 **Onboarding**
 - **Welcome:** Kai, "Hello, I'm Kai", **Let's start**, and **"I already have an account"**, which opens the log in page.
-- **Intro cards:** the 4 V2 cards with dots and V2's copy. **Card 4 is "Words grow like plants"**: it explains spaced repetition with the plants (a seed at the start, a flower at the end). **Build 12 (Hamid, 2026-12-09):** under each stage the card writes its time, so time passing is clear: **New words · 1 day · 3 days · 1 week · 1 month · Mastered**. Its one line names spaced repetition: "Spaced repetition: you review each word on a schedule, so it sticks." **Card 1 shows the whole phone** (small, all four corners round), not a phone cut off at the bottom. **Card 3's line** is "Swipe right: **less review**" and "Swipe left: **more review**": what the swipe does is bold.
+- **Intro cards:** the 4 V2 cards with dots and V2's copy. **Card 4 is "Words grow like plants"**: it explains spaced repetition with the plants (a seed at the start, a flower at the end). **Build 12 (Hamid, 2026-12-09):** under each stage the card writes its time, so time passing is clear: **New words · 1 day · 3 days · 1 week · 1 month · Mastered**. (The real waits changed on 2026-12-09, see 7.5: 1 day, 3 days, 1 week, 1 month, 1 month, 3 months. The card's text changes in the app part of item 107.) Its one line names spaced repetition: "Spaced repetition: you review each word on a schedule, so it sticks." **Card 1 shows the whole phone** (small, all four corners round), not a phone cut off at the bottom. **Card 3's line** is "Swipe right: **less review**" and "Swipe left: **more review**": what the swipe does is bold.
 - **Titles have 5 or 6 words at most.**
 - **Words a day comes before the chat:** 5, 10, 15 or 20.
 - **Making your plan stays inside the chat.** Its progress bar has a **moving light** (shimmer) while it waits on one step.
@@ -422,27 +422,46 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - The web app with a real keyboard (2026-11-25): in a chat box **Enter sends** and Shift+Enter makes a new line. In a review round **Space or Enter flips** the card, **← is Hard, ↑ is Know it, → is Easy**, and Backspace (or Z) takes the last swipe back. The mouse drags the card like a finger.
 
 ### 7.5 SRS (owned by the server)
-**V2 (2026-12-02), wins over older lines below:** "Easy" is now **Got it**. "I know it" is now **Too easy**: the word is taken out of the deck and replaced by a spare word; it is not counted as mastered and not counted toward the 1,000. New words enter Review at the learner's pace (5, 10 or 15 a day), not a whole deck at once. A right quick check moves a word up one stage; a wrong one is a Hard. A **practice** check in a next round ("Continue") never moves a word up: right changes nothing, wrong is a Hard.
+**Rewritten 2026-12-09 (Hamid, feedback item 107: "SRS and plant growth").** This is the only rule. The older lines it replaces are named at the end, so there are never two truths.
 
-| Stage | Comes back after |
-|---|---|
-| New (waiting) | — |
-| Stage 1 | 1 day |
-| Stage 2 | 3 days |
-| Stage 3 | 7 days |
-| Stage 4 | 14 days |
-| Stage 5 / mastered | 30 days |
-| Known (↑ I know it) | never (can be restored) |
+**A word is either not met yet, or planted.**
+- **Not met yet (unseen):** the learner never swiped it. It has no plant. It is a new word.
+- **Planted:** the first Got it or Hard plants it, as a **seed**. From then on it has a stage, 0 to 5: seed, sprout, young plant, bud, flower, full bloom.
 
-- A good Use it sentence moves a word up one stage, **once per word per day**. A weak one keeps it where it is. Only a left swipe sends a word back to Stage 1.
-- **Use it is offered on every word, always** (changed 2026-11-25, Hamid; from 2026-11-20 it started at Stage 3).
+**How a word grows**
+
+| Stage | Plant | Waits, then comes back |
+|---|---|---|
+| not met yet | none | — (comes as a new word, at the learner's pace) |
+| 0 | seed | 1 day |
+| 1 | sprout | 3 days |
+| 2 | young plant | 7 days |
+| 3 | bud | 30 days |
+| 4 | flower | 30 days |
+| 5 | full bloom (mastered) | 90 days |
+| Too easy | — | never (can be restored) |
+
+- **First Got it or Hard on a new word:** it is planted as a seed and comes back the next day. No jump: a new word never starts higher than a seed.
+- **Remembered** (Got it, a right quick check, a good sentence) on or after its day: the word grows **one stage** and waits the time of its new stage. A word grows once a day at most. Full bloom stays full bloom and comes back every 90 days.
+- **Hard or a wrong answer:** the word **stays at its stage**, comes back **tomorrow**, and is a hard word (lock screen). **Two misses in a row on different days:** it goes **down one stage**, never below seed. Every second miss in a row goes down again (the 2nd, the 4th, …). A Got it ends the row. Two misses on the same day count once.
+- **A hard word stops being hard when it is remembered twice in a row.** The first Got it after a miss keeps it on the lock screen; the next one takes it off.
+- **Too easy:** the word leaves the deck. It is not planted, not counted as mastered and not counted toward the goal. **A harder spare word takes its place:** for English, the first spare of the deck that is a rarer word than the one taken out; with no rarer spare left, the rarest one left. For other languages (no frequency list yet): the next spare of the deck.
+- **A seed that is due is a review word,** not a new word: it uses none of today's new words (5, 10 or 15 a day), and it can come as a quick check like any other due word.
+- **Planted and watered:** a word swiped for the first time is **planted** today; a planted word reviewed today is **watered**. The day's numbers also say how many words **grew** to a higher stage today.
+- **A practice** check in a next round ("Continue") never moves a word up: right changes nothing, wrong is a Hard.
+- **Words from before this rule** (one-time change of the database): a word at stage 1 to 5 keeps its stage and counts as planted (on the day of its last review). A word at stage 0 is not met yet.
+
+**Still true from before**
+- "Easy" is **Got it**; "I know it" is **Too easy** (V2, 2026-12-02). New words enter Review at the learner's pace (5, 10 or 15 a day), not a whole deck at once.
+- A good Make a sentence counts like a Got it, **once per word per day**. A weak one keeps the word where it is.
+- **Use it is offered on every word, always** (changed 2026-11-25, Hamid).
 - After a good sentence the learner can **ask Kai about the word** (a suggested question, or their own). Questions never change the level.
 - v1 is online: review needs a connection. The widget still shows the last words it got.
-- **Easy on a brand-new card goes to Stage 2** (back in 3 days). Decided 2026-11-20.
 - **A day starts at 04:00 on the learner's clock.** A word is due for its whole day, not from the hour of the last swipe.
-- **New words:** no daily limit (changed 2026-11-24, Hamid; it was 20 a day). Every word of a new deck is in Review at once.
-- **Hard:** the word goes to Stage 1 and comes back **tomorrow**, not in the same round (changed 2026-11-24, Hamid; from 2026-11-20 it came back once at the end of the round). It stays on the lock screen until it reaches Stage 3 (how the widget shows it: 7.4).
-- A swipe counts only for a word that is in today's round. The server keeps a history of every swipe.
+- A Hard word does not come back in the same round (2026-11-24).
+- A swipe counts only for a word that is in today's round. The server keeps a history of every swipe, and Undo gives a word its whole state back (stage, planted or not, misses, hard).
+
+**Replaced on 2026-12-09 (no longer true):** the old table (stage 1 = 1 day, 2 = 3 days, 3 = 7 days, 4 = 14 days, 5 = 30 days); "Easy on a brand-new card goes to Stage 2"; "Hard sends a word back to Stage 1"; "a hard word stays on the lock screen until it reaches Stage 3"; "new words: no daily limit"; "the spare word is the next one in the deck's list".
 
 ### 7.6 The learner's own language (V2, 2026-12-02)
 - **App text** (buttons, labels, questions, the intro cards, the tutorial): in the learner's own language for **A0 and A1** (Brand new, Beginner), in the learned language for everyone else. A switch in Profile ("App language") lets anyone change it.

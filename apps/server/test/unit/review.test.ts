@@ -11,25 +11,28 @@ const now = new Date('2026-11-16T10:00:00Z');
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000);
 const fresh = { stage: 0, known: false, hard: false, dueAt: null as Date | null };
 
-// Rule change 2026-11-20 (review-srs-rules): Easy on a new card gives stage 2, and a hard word stays hard until stage 3.
-test('Easy: a new card goes to stage 2, others up one stage, back in 3 / 7 / 14 / 30 days, top stage stays 5, clears hard at stage 3', () => {
+// Rule change 2026-12-09 (item 107, SRS and plant growth): a new card is planted as a seed (no jump to stage 2), the
+// waits are 1 / 3 / 7 / 30 / 30 / 90 days, and a hard word stays hard until it is remembered twice in a row.
+const planted = { plantedAt: now, misses: 0, lastMissAt: null };
+test('Easy: a new card becomes a seed, others up one stage, back in 1 / 7 / 30 / 30 / 90 days, top stage stays 5, clears hard when remembered twice in a row', () => {
   expect([0, 1, 2, 3, 4, 5].map((stage) => applySwipe({ ...fresh, stage }, 'easy', now))).toEqual([
-    { stage: 2, known: false, hard: false, dueAt: days(3), backInDays: 3 },
-    { stage: 2, known: false, hard: false, dueAt: days(3), backInDays: 3 },
-    { stage: 3, known: false, hard: false, dueAt: days(7), backInDays: 7 },
-    { stage: 4, known: false, hard: false, dueAt: days(14), backInDays: 14 },
-    { stage: 5, known: false, hard: false, dueAt: days(30), backInDays: 30 },
-    { stage: 5, known: false, hard: false, dueAt: days(30), backInDays: 30 },
+    { stage: 0, known: false, hard: false, dueAt: days(1), backInDays: 1, ...planted },
+    { stage: 2, known: false, hard: false, dueAt: days(7), backInDays: 7, ...planted },
+    { stage: 3, known: false, hard: false, dueAt: days(30), backInDays: 30, ...planted },
+    { stage: 4, known: false, hard: false, dueAt: days(30), backInDays: 30, ...planted },
+    { stage: 5, known: false, hard: false, dueAt: days(90), backInDays: 90, ...planted },
+    { stage: 5, known: false, hard: false, dueAt: days(90), backInDays: 90, ...planted },
   ]);
   expect(applySwipe({ ...fresh, stage: 2, hard: true }, 'easy', now).hard).toBe(false);
+  expect(applySwipe({ ...fresh, stage: 2, hard: true, misses: 1 }, 'easy', now).hard).toBe(true); // the first Got it after a miss
 });
 
-test('Hard: stage 1, tomorrow, marked hard', () => {
-  expect(applySwipe({ ...fresh, stage: 4 }, 'hard', now)).toEqual({ stage: 1, known: false, hard: true, dueAt: days(1), backInDays: 1 });
+test('Hard: the same stage, tomorrow, marked hard, one miss', () => {
+  expect(applySwipe({ ...fresh, stage: 4 }, 'hard', now)).toEqual({ stage: 4, known: false, hard: true, dueAt: days(1), backInDays: 1, plantedAt: now, misses: 1, lastMissAt: now });
 });
 
 test('I know it: known, not hard, no due date', () => {
-  expect(applySwipe({ ...fresh, stage: 2, hard: true, dueAt: days(1) }, 'known', now)).toEqual({ stage: 2, known: true, hard: false, dueAt: null, backInDays: null });
+  expect(applySwipe({ ...fresh, stage: 2, hard: true, dueAt: days(1) }, 'known', now)).toEqual({ stage: 2, known: true, hard: false, dueAt: null, backInDays: null, plantedAt: null, misses: 0, lastMissAt: null });
 });
 
 // The round's order and the daily number of new words (V2): test/unit/review-v2-round.test.ts.
@@ -41,7 +44,7 @@ let rows: Row[];
 let judge: UseItJudge;
 const users: UsersStore = { upsert: async (id, isGuest) => ({ id, isGuest, createdAt: new Date() }) };
 const cardsStore: CardsStore = {
-  round: async (userId) => rows.filter((r) => r.userId === userId && !r.known && (r.stage === 0 || (r.dueAt !== null && r.dueAt <= new Date()))),
+  round: async (userId) => rows.filter((r) => r.userId === userId && !r.known && ((r.stage === 0 && !r.plantedAt) || (r.dueAt !== null && r.dueAt <= new Date()))),
   get: async (userId, id) => rows.find((r) => r.userId === userId && r.id === id) ?? null,
   save: async (id, patch) => void Object.assign(rows.find((r) => r.id === id)!, patch),
   hardWords: async (userId) => rows.filter((r) => r.userId === userId && r.hard && !r.known).map(({ word, translation }) => ({ word, translation })),
@@ -66,17 +69,17 @@ beforeEach(async () => {
 
 test('GET /v1/review lists my cards without server-only fields', async () => {
   const body = (await (await alice('/v1/review')).json()) as { cards: Record<string, unknown>[] };
-  expect(body.cards).toEqual([{ id: A, deckId: 'd', deckTopic: 'Ordering food', word: 'la propina', translation: 'the tip', example: 'e', exampleTranslation: 't', stage: 0, canUseIt: true }]); // `canUseIt` added with use-it-rules (2026-11-20)
+  expect(body.cards).toEqual([{ id: A, deckId: 'd', deckTopic: 'Ordering food', word: 'la propina', translation: 'the tip', example: 'e', exampleTranslation: 't', stage: 0, planted: false, canUseIt: true }]); // `canUseIt` added with use-it-rules (2026-11-20), `planted` with item 107 (2026-12-09)
   expect(((await (await bob('/v1/review')).json()) as { cards: unknown[] }).cards).toEqual([]);
 });
 
 test('swipe easy / hard / known; then the card leaves the round; hard words list', async () => {
   const easy = await alice(`/v1/cards/${A}/swipe`, 'POST', { direction: 'easy' });
   expect(easy.status).toBe(200);
-  expect(await easy.json()).toEqual({ id: A, stage: 2, known: false, hard: false, backInDays: 3, again: false });
+  expect(await easy.json()).toEqual({ id: A, stage: 0, planted: true, known: false, hard: false, backInDays: 1, again: false }); // item 107: a seed, no jump
   expect(((await (await alice('/v1/review')).json()) as { cards: unknown[] }).cards).toEqual([]);
 
-  expect(await (await alice(`/v1/cards/${A}/swipe`, 'POST', { direction: 'hard' })).json()).toMatchObject({ stage: 1, hard: true, backInDays: 1 });
+  expect(await (await alice(`/v1/cards/${A}/swipe`, 'POST', { direction: 'hard' })).json()).toMatchObject({ stage: 0, hard: true, backInDays: 1 });
   expect(await (await alice('/v1/hard-words')).json()).toEqual({ words: [{ word: 'la propina', translation: 'the tip' }] });
 
   expect(await (await alice(`/v1/cards/${A}/swipe`, 'POST', { direction: 'known' })).json()).toMatchObject({ known: true, hard: false, backInDays: null });

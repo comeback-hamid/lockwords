@@ -10,12 +10,14 @@ import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
 let t: Awaited<ReturnType<typeof makeTestKeys>>;
 const users: UsersStore = { upsert: async (id, isGuest) => ({ id, isGuest, createdAt: new Date() }) };
 const maya: ProfileView = { learningLanguage: 'en', nativeLanguage: 'es', level: 'intermediate', cefr: 'B1', goal: 'work', goalOther: null, exam: null, wordsPerDay: 10, appLanguage: null, name: 'Maya', occupation: 'designer', targetDate: '2027-01-20', targetNote: 'Be ready for my job interview' };
+// Item 107: the store gives each word with `planted`. Here every word above stage 0 is planted and every stage 0 word is unseen.
+const words = (stages: number[]) => stages.map((stage) => ({ stage, planted: stage > 0 }));
 const store = (profile: ProfileView | null, stages: number[] = []): ProfileViewStore => {
   let now = profile;
   return {
     view: async () => now,
     change: async (_id, values) => (now = now ? { ...now, ...values } : null),
-    stages: async () => stages,
+    words: async () => words(stages),
   };
 };
 const call = async (profileView: ProfileViewStore, path: string, method = 'GET', body?: unknown) =>
@@ -30,24 +32,25 @@ beforeAll(async () => {
 });
 
 test('memoryOf: one count per stage, and the three totals', () => {
-  expect(memoryOf([0, 0, 1, 1, 1, 2, 3, 4, 5, 5])).toEqual({ byStage: [2, 3, 1, 1, 1, 2], new: 2, learning: 6, mastered: 2, gapsInDays: [1, 3, 7, 14, 30] });
+  expect(memoryOf(words([0, 0, 1, 1, 1, 2, 3, 4, 5, 5]))).toEqual({ byStage: [2, 3, 1, 1, 1, 2], new: 2, learning: 6, mastered: 2, gapsInDays: [3, 7, 30, 30, 90], unseen: 2, planted: [0, 3, 1, 1, 1, 2], waitsInDays: [1, 3, 7, 30, 30, 90] });
   expect(memoryOf([])).toMatchObject({ byStage: [0, 0, 0, 0, 0, 0], new: 0, learning: 0, mastered: 0 });
 });
 
 test('a stage outside 0 to 5 is counted at the nearest end, never dropped', () => {
-  expect(memoryOf([-1, 9]).byStage).toEqual([1, 0, 0, 0, 0, 1]);
+  expect(memoryOf(words([-1, 9])).byStage).toEqual([1, 0, 0, 0, 0, 1]);
 });
 
 test('the gaps are the swipe rule itself, not a copy of it', () => {
-  const at = (stage: number) => ({ stage, known: false, hard: false, dueAt: null });
+  // Item 107: the wait at stage 1 to 5 = what a planted word gets when it is remembered at the stage before.
   const now = new Date('2026-12-02T10:00:00Z');
-  expect(gapsInDays()).toEqual([applySwipe(at(0), 'hard', now).backInDays, ...[1, 2, 3, 4].map((s) => applySwipe(at(s), 'got_it', now).backInDays)]);
+  const at = (stage: number) => ({ stage, known: false, hard: false, dueAt: null, plantedAt: now });
+  expect(gapsInDays()).toEqual([0, 1, 2, 3, 4].map((s) => applySwipe(at(s), 'got_it', now).backInDays));
 });
 
 test('GET /v1/memory counts the words the store gives', async () => {
   const res = await call(store(maya, [0, 1, 5]), '/v1/memory');
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ byStage: [1, 1, 0, 0, 0, 1], new: 1, learning: 1, mastered: 1, gapsInDays: [1, 3, 7, 14, 30] });
+  expect(await res.json()).toEqual({ byStage: [1, 1, 0, 0, 0, 1], new: 1, learning: 1, mastered: 1, gapsInDays: [3, 7, 30, 30, 90], unseen: 1, planted: [0, 1, 0, 0, 0, 1], waitsInDays: [1, 3, 7, 30, 30, 90] });
 });
 
 test('GET /v1/profile: the answers, the chat answers and the two language names', async () => {
