@@ -346,7 +346,6 @@
   "review.roundCard.streak_one": "🔥 {count} day in a row",
   "review.roundCard.streak_other": "🔥 {count} days in a row",
   "review.roundCard.practiceNow": "You learned all your new words for today. Practice more if you like.",
-  "review.roundCard.doneButton": "Done for today",
   "review.roundCard.swipeMore": "Swipe to practice more",
   "review.roundCard.soon": "Your next words are being made.",
   "review.roundCard.soonLine": "Come back soon.",

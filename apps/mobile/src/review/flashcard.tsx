@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   frontBody: { flex: 1, alignItems: 'center', paddingHorizontal: space[24] - space[4], paddingBottom: space[24] },
   frontWord: { flex: 3, justifyContent: 'flex-end', paddingTop: FRONT_WORD_TOP },
   frontRest: { flex: 2 },
-  pictureGives: { flexShrink: 1, minHeight: '20%' },
+  pictureGives: { flexShrink: 1, minHeight: tokens.pictureBackLeast },
   // As tall as its text needs, and it takes the room that is left: the picture gives way, the text does not.
   backBody: { flexGrow: 1, flexShrink: 0, gap: space[16], paddingHorizontal: space[24] - space[4], paddingTop: BACK_BODY_TOP, paddingBottom: space[24] },
   head: { gap: space[4] },
