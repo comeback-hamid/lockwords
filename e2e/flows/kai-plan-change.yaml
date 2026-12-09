@@ -37,7 +37,7 @@ tags:
 - assertVisible: "Cambiar otra cosa"
 - tapOn: "Ver mi plan"
 - extendedWaitUntil:
-    visible: "Your next [0-9,]+ words"
+    visible: "YOUR PLAN"
     timeout: 15000
 - assertNotVisible: "Chat with Kai.*"
 - stopRecording
