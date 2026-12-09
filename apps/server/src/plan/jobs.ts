@@ -4,7 +4,7 @@ import { makePlan, type MakeDeps } from './make.js';
 import { beingPrepared, toPrepare } from './order.js';
 import { drawOwnPictures } from './own-pictures.js';
 import { prepareDeck } from './prepare.js';
-import { retryDeckPictures, retryPictures } from './pictures.js';
+import { retryDeckPictures, retryPictures, type PictureRetryDeps } from './pictures.js';
 import { fillTexts } from './texts.js';
 
 // The plan's background work. Slow AI work is never a web request (apps/server/CLAUDE.md):
@@ -12,8 +12,10 @@ import { fillTexts } from './texts.js';
 // - `keepPrepared`: look at the plan and prepare what is missing of "the deck in use and the next two". Safe to call
 //   often: a deck is claimed (skeleton → preparing) before any work, so two calls never prepare one deck twice.
 //   It also fills in the plan's texts in the learner's own language when some are missing (src/plan/texts.ts).
-export type PlanDeps = MakeDeps;
-//   It also draws again the pictures of a deck whose picture sheet failed, when its wait is over (src/plan/pictures.ts).
+// `wordPictures`: the job for one card's picture; with it a look also heals single cards left with none.
+export type PlanDeps = MakeDeps & Pick<PictureRetryDeps, 'wordPictures'>;
+//   It also draws again the pictures of a deck whose picture sheet failed, when its wait is over, and of single
+//   cards left with no picture (src/plan/pictures.ts).
 // - `openDeck`: the learner opens a deck or starts a round. The same picture retry, with the longer life of "open".
 export type PlanJobs = { start(userId: string): Promise<void>; keepPrepared(userId: string): Promise<void>; openDeck(userId: string, deckId?: string): Promise<void> };
 

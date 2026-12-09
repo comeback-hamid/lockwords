@@ -1,6 +1,7 @@
 import type { PicturesStore } from '../app.js';
 import type { LearnerPlanStore } from '../db/plan.js';
 import { drawDeckPictures } from '../decks/pictures.js';
+import type { WordPictureJobs } from '../decks/word-pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 
 // A deck whose picture sheet failed is drawn again by itself (docs/product.md 7.7 "Limits"). The deck is ready and in
@@ -24,7 +25,8 @@ export function picturesWait(runs: number, by: PictureTrigger): number | null {
 }
 
 // `picturesLater`: plan one more try after a wait (the real queue: a delayed job). Without it the next look does it.
-export type PictureRetryDeps = { plan: LearnerPlanStore; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; picturesLater?: (deckId: string, afterMs: number) => void };
+// `wordPictures`: the job that draws one card's picture (decks/word-pictures.ts); with it, single cards are healed too.
+export type PictureRetryDeps = { plan: LearnerPlanStore; pictures?: PicturesStore; sheetMaker?: SheetMaker; now?: () => number; picturesLater?: (deckId: string, afterMs: number) => void; wordPictures?: Pick<WordPictureJobs, 'start' | 'heal'> };
 
 // After a run: when it failed and one more may start by itself, plan it.
 export async function planNextPictures(deps: PictureRetryDeps, deckId: string): Promise<void> {
@@ -43,13 +45,30 @@ export async function retryDeckPictures(deps: PictureRetryDeps, deckId: string, 
   return true;
 }
 
-// Every deck of the learner whose pictures failed (or only `deckId`). Never throws.
-export async function retryPictures(deps: PictureRetryDeps, userId: string, by: PictureTrigger, deckId?: string): Promise<void> {
+// Single cards left with no picture in a deck whose own pictures are done: a word that took the place of a "Too easy"
+// word, or that Kai swapped in (review/spare.ts, review/next-cards.ts), and whose one image call failed or was lost.
+// Each gets its small picture job again (or only the cards of `deckId`). The queue keeps it to one job an hour per
+// card (`heal`); the store hands out a few cards per look. Never throws.
+export async function healWordPictures(deps: PictureRetryDeps, userId: string, deckId?: string): Promise<void> {
   try {
-    if (!deps.pictures || !deps.sheetMaker) return;
-    const ids = (await deps.plan.failedPictures(userId)).filter((id) => !deckId || id === deckId);
-    await Promise.all(ids.map((id) => retryDeckPictures(deps, id, by)));
+    const jobs = deps.wordPictures;
+    if (!jobs) return;
+    const cards = (await deps.plan.wordsWithoutPicture(userId)).filter((c) => !deckId || c.deckId === deckId);
+    for (const c of cards) await (jobs.heal ? jobs.heal(c.deckId, c.cardId) : jobs.start(c.deckId, c.cardId)).catch(() => {});
   } catch {
     // The next look tries again.
   }
+}
+
+// Every deck of the learner whose pictures failed (or only `deckId`), then the single cards with none. Never throws.
+export async function retryPictures(deps: PictureRetryDeps, userId: string, by: PictureTrigger, deckId?: string): Promise<void> {
+  try {
+    if (deps.pictures && deps.sheetMaker) {
+      const ids = (await deps.plan.failedPictures(userId)).filter((id) => !deckId || id === deckId);
+      await Promise.all(ids.map((id) => retryDeckPictures(deps, id, by)));
+    }
+  } catch {
+    // The next look tries again.
+  }
+  await healWordPictures(deps, userId, deckId);
 }

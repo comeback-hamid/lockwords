@@ -23,8 +23,10 @@ export async function drawWordPictures(deps: PictureDeps, deckId: string, cardId
 }
 
 // `start` only hands the work over; it never waits for the picture. No `cardId` = the deck's older words.
+// `heal` (the real queue only): the same for a card found with no picture on a look at the plan (src/plan/pictures.ts),
+// one job an hour per card at most, so a look that comes often never draws one card many times.
 // `idle` (the inline runner only): resolves when the pictures started so far are done. Tests wait on it.
-export type WordPictureJobs = { start(deckId: string, cardId?: string): Promise<void>; idle?(): Promise<void> };
+export type WordPictureJobs = { start(deckId: string, cardId?: string): Promise<void>; heal?(deckId: string, cardId: string): Promise<void>; idle?(): Promise<void> };
 
 // No queue (tests, and any setup without one): the picture is drawn in this process, after `start` returns.
 export function inlineWordPictureJobs(deps: PictureDeps): WordPictureJobs {
@@ -41,8 +43,19 @@ export function inlineWordPictureJobs(deps: PictureDeps): WordPictureJobs {
 export const WORD_PICTURE_QUEUE = 'word-picture';
 export const WORD_PICTURES_BACKFILL_QUEUE = 'word-pictures-backfill';
 type Data = { deckId: string; cardId?: string };
-// If the server stops mid-job, pg-boss runs the job again when it is back. A failed picture is not tried again by the queue.
+// If the server stops mid-job, pg-boss runs the job again when it is back.
+// Older words (a whole deck): a failed picture is not tried again by the queue.
 const SEND = { retryLimit: 2, expireInSeconds: 300 } as const;
+// One new word: a picture that could not be drawn fails the job, so it is tried again later, waiting longer each time
+// (30 s, 1 min, 2 min, 4 min), like a word's sound (voice/jobs.ts): a card never stays bare because of one bad minute.
+const SEND_ONE = { retryLimit: 4, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 } as const;
+// A card healed on a look at the plan: the next look is its next try, so the queue makes none of its own, and pg-boss
+// keeps one job per card and hour (`singletonSeconds`): a word the image model refuses for good costs one job an hour
+// at most, and only while the learner is looking.
+export const WORD_PICTURE_HEAL_SECONDS = 3600;
+// It starts after a wait: a look comes with every swipe, so a word made a moment ago is seen with no picture while its
+// own first job is still drawing. By then that job is done and this one finds nothing to draw (no second image call).
+export const WORD_PICTURE_HEAL_AFTER_SECONDS = 120;
 
 export const sendWordPictureBackfill = (boss: PgBoss, deckId: string) => boss.send(WORD_PICTURES_BACKFILL_QUEUE, { deckId } satisfies Data, SEND);
 
@@ -52,7 +65,9 @@ export async function createQueuedWordPictureJobs(boss: PgBoss, deps: PictureDep
   await boss.createQueue(WORD_PICTURES_BACKFILL_QUEUE);
   // New words: a few at the same time, so three quick adds do not wait in a line.
   await boss.work<Data>(WORD_PICTURE_QUEUE, { pollingIntervalSeconds: 0.5, batchSize: 4 }, async (jobs) => {
-    await Promise.all(jobs.map((job) => drawWordPictures(deps, job.data.deckId, job.data.cardId)));
+    const drawn = await Promise.all(jobs.map((job) => drawWordPictures(deps, job.data.deckId, job.data.cardId)));
+    // The queue tries the job again. Cards that got their picture are skipped then, so nothing is drawn twice.
+    if (drawn.includes(false)) throw new Error('a word picture was not drawn');
   });
   // Older words: one deck at a time.
   await boss.work<Data>(WORD_PICTURES_BACKFILL_QUEUE, { pollingIntervalSeconds: 2 }, async ([job]) => {
@@ -60,8 +75,11 @@ export async function createQueuedWordPictureJobs(boss: PgBoss, deps: PictureDep
   });
   return {
     async start(deckId, cardId) {
-      if (cardId) await boss.send(WORD_PICTURE_QUEUE, { deckId, cardId } satisfies Data, SEND);
+      if (cardId) await boss.send(WORD_PICTURE_QUEUE, { deckId, cardId } satisfies Data, SEND_ONE);
       else await sendWordPictureBackfill(boss, deckId);
+    },
+    async heal(deckId, cardId) {
+      await boss.send(WORD_PICTURE_QUEUE, { deckId, cardId } satisfies Data, { retryLimit: 0, expireInSeconds: 300, startAfter: WORD_PICTURE_HEAL_AFTER_SECONDS, singletonKey: cardId, singletonSeconds: WORD_PICTURE_HEAL_SECONDS });
     },
   };
 }

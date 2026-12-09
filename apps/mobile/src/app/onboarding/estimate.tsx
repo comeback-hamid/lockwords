@@ -76,7 +76,7 @@ export default function EstimateScreen() {
       <View style={styles.header}>
         {/* Kai's pose image; the animated Kai comes with the kai-character change. */}
         <View style={styles.kai}>
-          <Kai state="celebrate" size={styles.kai.width} />
+          <Kai state="celebrate" size={styles.kai.width} appear />
         </View>
         {failed ? (
           <LoadError message={t('onboarding.estimate.countFailed')} onRetry={retry} />
