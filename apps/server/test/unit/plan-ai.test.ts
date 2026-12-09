@@ -77,7 +77,7 @@ test('the content prompt names the words, the two languages and the level; the m
   expect(checkContent(words, await claudeContentMaker('k', fakeFetch(JSON.stringify({ cards: rawContent }))).content(learner, { title: 'T', situation: null }, words), true)).toHaveLength(2);
 });
 
-const card = { word: 'follow up', translation: 'hacer seguimiento', meaning: 'To contact someone again about something.' };
+const card = { word: 'follow up', translation: 'hacer seguimiento', meaning: 'To contact someone again.' }; // build 18 (item 112): an option is 5 words at most, so the pinned meaning is shorter
 const rawCheck = { word: 'follow up', gap_sentence: 'I will ___ with the client after the meeting.', gap_answer: 'follow up', gap_wrong: 'give up', meaning_wrong: ['rendirse', 'hacer seguimiento', 'llegar tarde', 'posponer'] };
 const first = () => 0; // a "random" number that never shuffles
 
@@ -95,7 +95,7 @@ test('quick checks: fill the gap has 2 options and hides the word; pick the mean
 test('quick checks: from B2 the options are meanings in the learned language; a bad check is left out, never guessed', () => {
   const target = buildChecks(card, { ...rawCheck, meaning_wrong: ['To stop trying.', 'To arrive late.'] }, 'target', [], first)[1]!;
   expect(target).toMatchObject({ optionsIn: 'target' });
-  expect(target.options[target.answer]).toBe('To contact someone again about something.');
+  expect(target.options[target.answer]).toBe('To contact someone again.');
   // No meaning on the card: the check falls back to the learner's language, filled from the other cards of the deck.
   const fallback = buildChecks({ word: 'deadline', translation: 'fecha límite' }, { ...rawCheck, meaning_wrong: [] }, 'target', ['reunión', 'fecha límite', 'jefe'], first)[1]!;
   expect(fallback).toMatchObject({ optionsIn: 'native' });

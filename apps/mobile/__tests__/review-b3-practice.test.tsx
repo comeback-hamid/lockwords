@@ -132,15 +132,16 @@ describe('Make a sentence (PR7)', () => {
 describe('the round card (RC, RC4a, RC4b)', () => {
   const end = (over: Partial<RoundEnd> = {}): RoundEnd => ({ counts: { newWords: 7, reviewed: 12, practiceRight: 1, practiceTotal: 2 }, kind: 'more', name: 'Maya', streakDays: 4, big: false, bigStreak: false, practiceLine: false, celebrated: false, ...over });
 
-  test('"Great job, <name>!" and one row: N planted · N watered. No practice count, no streak line', async () => {
+  // Item 127 (Hamid, 2026-12-09): the two numbers are big, each under its icon (it was one small row).
+  test('"Great job, <name>!", then planted and watered: icon, number, word. No practice count, no streak line', async () => {
     await show(<RoundCard end={end()} onGoOn={jest.fn()} />);
     expect(screen.getByRole('header', { name: 'Great job, Maya!' })).toBeOnTheScreen();
     expect(screen.getByText('planted')).toBeOnTheScreen();
     expect(screen.getByText('watered')).toBeOnTheScreen();
     expect(screen.getByText('7')).toBeOnTheScreen();
     expect(screen.getByText('12')).toBeOnTheScreen();
-    expect(screen.getByTestId('round-seed', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByTestId('round-drop', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId('day-seed', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId('day-drop', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByText(/practice right/)).toBeNull();
     expect(screen.queryByText(/in a row/)).toBeNull();
   });
