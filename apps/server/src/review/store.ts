@@ -4,6 +4,7 @@ import type { ReviewCard } from '../app.js';
 import type { createDb } from '../db/client.js';
 import { picturePath } from '../db/pictures.js';
 import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, type ReviewEventState } from '../db/schema.js';
+import { sameLook } from '../llm/quick-checks.js';
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
 import { levelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
@@ -122,7 +123,8 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
   ...(r.lastKind !== undefined ? { lastKind: r.lastKind } : {}),
 });
 const toState = (c: CardState): ReviewEventState => ({ stage: c.stage, known: c.known, hard: c.hard, dueAt: c.dueAt ? c.dueAt.toISOString() : null });
-const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
+// Checks saved before 2026-12-08 can have a right "meaning" option that looks unlike the others: made alike here too.
+const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.type === 'meaning' || q.type === 'gap' ? sameLook(q.options, q.answer) : q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
 export const WIDGET_CARD_BACK_MS = 2 * 86_400_000; // a widget card closed once comes back this long after (product.md 7.2)
 // The widget card rule. closes 0 with closedAt set = a row from before the count: one close.
 export function widgetCardOpenRule(row: { closedAt: Date | null; closes: number; addedAt: Date | null }, now: Date): boolean {
