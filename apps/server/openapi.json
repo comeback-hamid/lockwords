@@ -1997,7 +1997,9 @@
                   "culture",
                   "fill_gap",
                   "yesterday",
-                  "streak"
+                  "streak",
+                  "teach_word",
+                  "teach_deck"
                 ]
               }
             },
@@ -2019,6 +2021,43 @@
             "required": [
               "cardId",
               "word"
+            ]
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KaiWord"
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "onboarding",
+              "card",
+              "notice"
+            ]
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              },
+              "translation": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cardId",
+              "word",
+              "translation",
+              "stage"
             ]
           }
         },
@@ -2366,6 +2405,13 @@
               "add_word",
               "make_deck"
             ]
+          },
+          "manyWords": {
+            "type": "boolean"
+          },
+          "cardId": {
+            "type": "string",
+            "maxLength": 64
           }
         }
       },
@@ -2438,6 +2484,47 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "KaiAddedWords": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string"
+                },
+                "deckId": {
+                  "type": "string"
+                },
+                "deckTitle": {
+                  "type": "string"
+                },
+                "deckLabel": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "already": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "word",
+                "deckId",
+                "deckTitle",
+                "count",
+                "already"
+              ]
+            }
+          }
+        },
+        "required": [
+          "words"
         ]
       },
       "PlanStatus": {
@@ -3153,6 +3240,11 @@
               "yes",
               "no"
             ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "required": [
@@ -3201,6 +3293,11 @@
               "yes",
               "no"
             ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "required": [
@@ -3232,7 +3329,9 @@
                   "culture",
                   "fill_gap",
                   "yesterday",
-                  "streak"
+                  "streak",
+                  "teach_word",
+                  "teach_deck"
                 ]
               },
               "day": {
@@ -5608,6 +5707,67 @@
           },
           "409": {
             "description": "The message has no word card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNoWord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/chat/messages/{id}/add-words": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every word of the line, with the deck that has it now. Safe to repeat. `already` = the learner had this word, nothing was added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiAddedWords"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The message has no list of words",
             "content": {
               "application/json": {
                 "schema": {
