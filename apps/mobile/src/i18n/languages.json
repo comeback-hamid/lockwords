@@ -1,5 +1,5 @@
 [
-  { "code": "fa", "name": "Persian", "native": "فارسی", "plural": ["one", "other"], "rtl": true, "style": "Always the informal, friendly singular \"you\" (تو): می‌خواهی، داری، بزن، بگیر. Never \"شما\" and never the formal or plural verb ending -ید (not می‌خواهید، دارید، بزنید)." },
+  { "code": "fa", "name": "Persian", "native": "فارسی", "plural": ["one", "other"], "rtl": true, "style": "Always the informal, friendly singular \"you\" (تو): می‌خواهی، داری، بزن، بگیر. Never \"شما\" and never the formal or plural verb ending -ید (not می‌خواهید، دارید، بزنید). A widget is «ویجت», never «ابزارک» (Hamid, 2026-12-09)." },
   { "code": "ar", "name": "Arabic", "native": "العربية", "plural": ["zero", "one", "two", "few", "many", "other"], "rtl": true },
   { "code": "tr", "name": "Turkish", "native": "Türkçe", "plural": ["one", "other"] },
   { "code": "es", "name": "Spanish", "native": "Español", "plural": ["one", "other"] },
