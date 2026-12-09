@@ -7,16 +7,21 @@ import { Text } from '@/components/app-text';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
 import { Flame } from '@/review/round-top';
+import { PaperConfetti } from '@/review/paper-confetti';
 import { useSwipe } from '@/review/use-swipe';
+import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, space, terra, type } from '@/theme/theme';
 
 // The streak card after the very first round (V3, Figma O14; docs/product.md 7.0 "After the first round"): only the
 // flame, the number and "Day 1 done!", with this week's row. The flame grows in and sways; the number counts up 0 → 1.
 // "Swipe to continue" sits under the card. A swipe in any direction, or a tap, goes on (`onGoOn`).
-// It takes the place of the round card of that round (`RoundEnd.dayOne`); the confetti is the round screen's.
+// It takes the place of the round card of that round (`RoundEnd.dayOne`); the falling confetti is the round screen's.
+// As in Figma O14 (walkthrough 2026-12-08, #7): the washi tape strip on the card's top edge (it leaves with the card), the
+// still confetti over the top of the screen, and no bar under the flame.
 const FLAME = 132;
 const DAY = 30;
 const RISE = 24; // points
+const TAPE_MIDDLE = 11; // points below the card's top (Figma O14)
 const COUNT_MS = 700; // the number waits this long, then turns from 0 to 1
 const animate = process.env.NODE_ENV !== 'test'; // Jest sees the end state at once
 const WEEK: TextKey[] = ['onboarding.dayOne.mon', 'onboarding.dayOne.tue', 'onboarding.dayOne.wed', 'onboarding.dayOne.thu', 'onboarding.dayOne.fri', 'onboarding.dayOne.sat', 'onboarding.dayOne.sun'];
@@ -57,7 +62,6 @@ export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
               <Animated.View testID="day-one-flame" style={flameStyle}>
                 <Flame size={FLAME} />
               </Animated.View>
-              <View style={styles.shadow} />
               <Animated.View style={numberStyle}>
                 <Text testID="day-one-number" style={[type.display, styles.number]}>
                   {n}
@@ -78,8 +82,10 @@ export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
               </View>
             </View>
           </Pressable>
+          <WashiTape testID="day-one-tape" style={styles.tape} />
         </Animated.View>
       </GestureDetector>
+      <PaperConfetti testID="day-one-confetti" />
       <Text style={[type.small, styles.swipe]}>{t('onboarding.dayOne.swipe')}</Text>
     </>
   );
@@ -89,7 +95,8 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.card, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   inner: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center' },
   middle: { alignItems: 'center', gap: space[8] },
-  shadow: { width: FLAME * 0.7, height: space[12], borderRadius: radius.pill, backgroundColor: colors.chip, marginTop: -space[8] },
+  // Figma O14: the tape's middle is 11 points below the card's top, centered, turned 4°.
+  tape: { position: 'absolute', top: TAPE_MIDDLE - TAPE.height / 2, alignSelf: 'center', transform: [{ rotate: '4deg' }] },
   number: { color: colors.streak },
   title: { color: colors.greenText, textAlign: 'center' },
   week: { flexDirection: 'row', gap: space[8], marginTop: space[8] },
