@@ -6,7 +6,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { backItems, comeBackRound, comingBack, continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { backItems, comeBackRound, comingBack, continueHas, fillOf, firstRound, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -149,7 +149,7 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
   for (let attempt = 0; attempt < 3; attempt++) {
     const d = await store.day(userId, now, today);
     if (!d.next && d.due.length + d.fresh.length > 0) return roundOut(c, store, userId, now, today);
-    let items = nextLeft(d);
+    let items = mixed(nextLeft(d));
     if (items.length === 0) {
       // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
       const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
@@ -162,7 +162,8 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
       // Nothing comes back and no new word: practice of today's words goes on while one has a check type left.
       const goOn = base > 0 || capLeft === 0 || fillOf(d.reviewed, d.checks, d.practiced, taken, 1, d.gapFrom).length > 0;
       const fill = goOn ? fillOf(uniqueById([...d.reviewed, ...d.seen]), d.checks, d.practiced, taken, MIN_ITEMS - base, d.gapFrom) : [];
-      items = comeBackRound(back.first, fresh, back.extra, fill);
+      // Build 12 (102): practice is mixed with the word cards, and the types take turns (round.ts `mixed`).
+      items = mixed(comeBackRound(back.first, fresh, back.extra, fill));
       if (items.length > 0) {
         const next: NextRound = { n: (d.next?.n ?? 1) + 1, items: items.map((i) => (i.kind === 'check' ? { cardId: i.card.id, checkId: i.check.id, type: i.check.type } : i.practice ? { cardId: i.card.id, again: true as const } : { cardId: i.card.id })) };
         // Another call made this round at the same moment: read it.
@@ -203,7 +204,8 @@ export async function roundOut(c: Context, store: CardsStore, userId: string, no
     if (!opts.deckId && (await fillToday(store, userId, today, d))) d = await store.day(userId, now, today);
     // Round 3: the practice checks that wait in today's own round come at its end. After it (a next round is open),
     // this round stays empty: they are in the next round's answer.
-    items = opts.deckId || d.next ? todaysItems(d) : [...todaysItems(d), ...waitingItems(d)];
+    // Build 12 (102): they are mixed in between the word cards, never two practice items in a row (round.ts `mixed`).
+    items = opts.deckId || d.next ? todaysItems(d) : mixed([...todaysItems(d), ...waitingItems(d)]);
     canLearnMore = d.more;
     more = homeOut(d).canContinue;
     if (!opts.deckId) flags = capFlags(d, d.next ? nextLeft(d) : items);

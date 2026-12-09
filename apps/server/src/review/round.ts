@@ -146,7 +146,7 @@ const DONE = ['right', 'wrong', 'skip']; // a practice check that was done
 // The check a word can be practiced with now: a check that waits for it (`later`) first, else a type it did not have
 // today, the type of its stage first. None when it had both, when it has no check, or when its practice was skipped
 // today (it then left the rounds).
-export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}, from: From = GAP_FROM): Check | undefined {
+export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had: Practiced[string] = {}, from: From = GAP_FROM, avoid?: CheckType): Check | undefined {
   if (!checks || Object.values(had).includes('skip')) return undefined;
   const waiting = TYPES.find((t) => had[t] === 'later');
   if (waiting) return checks.find((c) => c.type === waiting);
@@ -154,17 +154,40 @@ export function practiceCheck(card: RoundCard, checks: Check[] | undefined, had:
   const ladder = ladderOf(from).map((t) => t.type);
   // B1 and up: Make a sentence next, then the type of the stage, then the rest.
   const types = hasSentence(from) ? [...new Set<CheckType>(['sentence', typeFor(card.stage, from), ...ladder])] : ladder;
-  return [first, ...types.filter((t) => t !== first)].filter((t) => !had[t]).map((t) => checks.find((c) => c.type === t)).find((c) => c !== undefined);
+  const can = [first, ...types.filter((t) => t !== first)].filter((t) => !had[t]).flatMap((t) => checks.find((c) => c.type === t) ?? []);
+  // Build 12 (102): never the same type twice in a row. `avoid` = the type of the practice before this one: the word
+  // takes another type that its level and stage allow now, when it has one.
+  if (!can[0] || can[0].type !== avoid) return can[0];
+  const now = typesNow(card, from);
+  return can.find((c) => c.type !== avoid && now.includes(c.type)) ?? can[0];
+}
+// The types a word can have now: the types of its level whose stage has come (and Make a sentence from stage 2, B1 and up).
+export const typesNow = (card: { stage: number }, from: From = GAP_FROM): CheckType[] => [
+  ...ladderOf(from).filter((t) => card.stage >= t.from).map((t) => t.type),
+  ...(hasSentence(from) && card.stage >= 2 ? (['sentence'] as const) : []),
+];
+// One check per word, in this order, the types taking turns (build 12, 102).
+function inTurn<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From): { card: C; check: Check }[] {
+  let last: CheckType | undefined;
+  return words.flatMap((card) => {
+    const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from, last);
+    if (!check) return [];
+    last = check.type;
+    return [{ card, check }];
+  });
+}
+// The type that waits most in the open round (`later`), if one does: the next practice check stays away from it, so
+// the checks that wait take turns between the types (build 12, 102).
+export function crowded(practiced: Practiced): CheckType | undefined {
+  const count = (t: CheckType) => Object.values(practiced).filter((had) => had[t] === 'later').length;
+  const [top, second] = TYPES.map((t) => ({ t, n: count(t) })).sort((a, b) => b.n - a.n);
+  return top && top.n > (second?.n ?? 0) ? top.t : undefined;
 }
 
 // Practice of the round before: one check per word. Words whose last swipe or answer was Hard (or wrong) come first.
 export function practiceOf<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From = GAP_FROM): { card: C; check: Check }[] {
-  const list = words.flatMap((card) => {
-    const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from);
-    return check ? [{ card, check }] : [];
-  });
-  const hard = (p: { card: C }) => HARD_KINDS.includes(p.card.lastKind ?? '');
-  return [...list.filter(hard), ...list.filter((p) => !hard(p))];
+  const hard = (card: C) => HARD_KINDS.includes(card.lastKind ?? '');
+  return inTurn([...words.filter(hard), ...words.filter((c) => !hard(c))], checks, practiced, from);
 }
 
 // ---- Round 3 (docs/v2/round-3.md C and G) ----
@@ -176,14 +199,9 @@ export const LATER_AFTER = 3; // a word swiped Got it gets its practice check af
 export function fillOf<C extends RoundCard & { hard?: boolean }>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, skip: Set<string>, count: number, from: From = GAP_FROM): { card: C; check: Check }[] {
   if (count <= 0) return [];
   const seen = new Set(skip);
-  const list = words.flatMap((card) => {
-    if (seen.has(card.id)) return [];
-    seen.add(card.id);
-    const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from);
-    return check ? [{ card, check }] : [];
-  });
-  const hard = (p: { card: C }) => p.card.hard === true || HARD_KINDS.includes(p.card.lastKind ?? '');
-  return [...list.filter(hard), ...list.filter((p) => !hard(p))].slice(0, count);
+  const own = words.filter((card) => !seen.has(card.id) && seen.add(card.id));
+  const hard = (card: C) => card.hard === true || HARD_KINDS.includes(card.lastKind ?? '');
+  return inTurn([...own.filter(hard), ...own.filter((c) => !hard(c))], checks, practiced, from).slice(0, count);
 }
 // Round 4: Hard words first (a word that is hard now, or whose last swipe or answer was Hard or wrong). Keeps the order otherwise.
 export function hardFirst<C extends RoundCard & { hard?: boolean }>(list: { card: C; check: Check }[]): { card: C; check: Check }[] {
@@ -244,8 +262,10 @@ export function comingBack<C extends RoundCard>(reviewed: C[], before: NextRound
 export function backItems<C extends RoundCard>(words: C[], checks: Map<string, Check[]>, practiced: Practiced, from: From = GAP_FROM): { first: Item<C>[]; extra: { card: C; check: Check }[] } {
   const first: Item<C>[] = [];
   const extra: { card: C; check: Check }[] = [];
+  let last: CheckType | undefined; // build 12 (102): the types take turns
   for (const card of [...words.filter(isHard), ...words.filter((c) => !isHard(c))]) {
-    const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from);
+    const check = practiceCheck(card, checks.get(card.id), practiced[card.id], from, last);
+    if (check) last = check.type;
     if (isHard(card)) {
       first.push({ kind: 'card', card, practice: true });
       if (check) extra.push({ card, check });
@@ -274,4 +294,67 @@ export function comeBackRound<C extends RoundCard, N>(first: Item<C>[], fresh: N
     items.splice(spot, 0, { kind: 'check', card: e.card, check: e.check, practice: true });
   }
   return items;
+}
+
+// ---- Build 12, item 102 (Hamid, 2026-12-09; docs/product.md 7.0 "Practice") ----
+// Every round goes through here before it is sent (and before a next round is kept). Two rules:
+// 1. Never two practice items next to each other while a word card can go between them. When a round breaks this (the
+//    practice that waits at its end, the words that come back at its start), its checks are spread between the word
+//    cards, evenly: inside the round first, then at its end, and before the first word only when nothing else is left.
+// 2. Never the same practice type twice in a row while a check of another type is in the round: the checks change
+//    places with each other, the places stay.
+// A check whose own word card is in the round (the first round's two checks, a Hard word's check) keeps its place
+// after that card. The word cards keep their order. A round that follows both rules comes back as it is.
+type Mixable = Item<{ id: string }>;
+type CheckOf<I> = I & { kind: 'check' };
+const isCheck = <I extends Mixable>(i: I | undefined): i is CheckOf<I> => i?.kind === 'check';
+const cardIds = (items: Mixable[]) => new Set(items.flatMap((i) => (i.kind === 'card' ? [i.card.id] : [])));
+export function mixed<I extends Mixable>(items: I[]): I[] {
+  const together = items.some((i, at) => at > 0 && isCheck(i) && isCheck(items[at - 1]));
+  return inTurns(together ? apart(items) : items);
+}
+function apart<I extends Mixable>(items: I[]): I[] {
+  const base = items.filter((i) => !isCheck(i)); // the word cards
+  const checks = items.filter(isCheck);
+  // A gap is a place between two word cards (0 = before the first, base.length = after the last).
+  let gaps = base.map((_, g) => g).filter((g) => g > 0);
+  if (checks.length > gaps.length && base.length > 0) gaps = [...gaps, base.length];
+  if (checks.length > gaps.length) gaps = [0, ...gaps];
+  const n = Math.min(checks.length, gaps.length);
+  const taken = new Set(checks.slice(0, n).map((_, j) => gaps[Math.floor(((j + 0.5) * gaps.length) / n)]!));
+  const out: I[] = [];
+  // A check of a word whose card is in the round needs LATER_AFTER other items after that card (a Hard word's check).
+  const may = (check: I) => {
+    const own = out.findIndex((i) => i.kind === 'card' && i.card.id === check.card.id);
+    return own < 0 ? !base.some((i) => i.card.id === check.card.id) : out.length - own > LATER_AFTER;
+  };
+  for (let g = 0; g <= base.length; g++) {
+    const at = taken.has(g) ? checks.findIndex(may) : -1;
+    if (at >= 0) out.push(...checks.splice(at, 1));
+    if (g < base.length) out.push(base[g]!);
+  }
+  return [...out, ...checks]; // more practice than places: the rest comes last
+}
+function inTurns<I extends Mixable>(items: I[]): I[] {
+  const places = items.flatMap((i, at) => (isCheck(i) ? [at] : []));
+  const typeAt = (at: number) => (items[at] as CheckOf<I>).check.type;
+  if (!places.some((at, k) => k > 0 && typeAt(at) === typeAt(places[k - 1]!))) return items;
+  const tied = cardIds(items);
+  const pool = places.map((at) => items[at] as CheckOf<I>).filter((i) => !tied.has(i.card.id));
+  const out = [...items];
+  let last: CheckType | undefined;
+  for (const at of places) {
+    const here = items[at] as CheckOf<I>;
+    if (tied.has(here.card.id)) {
+      last = here.check.type;
+      continue;
+    }
+    // Another type than the one before: the type with the most checks left first (so none is left over in a row).
+    const left = (t: CheckType) => pool.filter((i) => i.check.type === t).length;
+    const pick = pool.filter((i) => i.check.type !== last).reduce<CheckOf<I> | undefined>((best, i) => (!best || left(i.check.type) > left(best.check.type) ? i : best), undefined) ?? pool[0]!;
+    pool.splice(pool.indexOf(pick), 1);
+    out[at] = pick;
+    last = pick.check.type;
+  }
+  return out;
 }

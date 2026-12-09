@@ -57,14 +57,14 @@ describe('tap', () => {
 describe('play', () => {
   test('plays the named sound from its start, in the quiet-on-silent mode', () => {
     play('right');
-    expect(create).toHaveBeenCalledTimes(7); // every sound is loaded once (build 12: flip, wrong and streak came)
+    expect(create).toHaveBeenCalledTimes(8); // every sound is loaded once (build 12: flip, wrong, streak and tile came)
     const right = made[1];
     expect(right.play).toHaveBeenCalledTimes(1);
     expect(right.seekTo).toHaveBeenCalledWith(0);
     expect(made[0].play).not.toHaveBeenCalled();
     expect(mode).toHaveBeenCalledWith({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
     play('right');
-    expect(create).toHaveBeenCalledTimes(7);
+    expect(create).toHaveBeenCalledTimes(8);
     expect(right.play).toHaveBeenCalledTimes(2);
     expect(mode).toHaveBeenCalledTimes(1); // the mode is set again only when it changes
   });
@@ -72,7 +72,7 @@ describe('play', () => {
   test('prepareSounds loads every sound once, playing none', () => {
     prepareSounds();
     prepareSounds();
-    expect(create).toHaveBeenCalledTimes(7);
+    expect(create).toHaveBeenCalledTimes(8);
     expect(made.every((p) => p.play.mock.calls.length === 0)).toBe(true);
   });
 

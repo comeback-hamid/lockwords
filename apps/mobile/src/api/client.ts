@@ -33,6 +33,7 @@ export type KaiMessage = components['schemas']['KaiMessage'];
 export type KaiTurn = components['schemas']['KaiTurn'];
 export type KaiWord = components['schemas']['KaiWord'];
 export type KaiAddedWord = components['schemas']['KaiAddedWord'];
+export type KaiAddedWords = components['schemas']['KaiAddedWords'];
 export type ChatDeck = components['schemas']['KaiChatDeck'];
 export type KaiChoice = components['schemas']['KaiChoice'];
 export type KaiPlanChanged = NonNullable<KaiMessage['planChanged']>;
@@ -101,8 +102,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     }
   }
   // Round 5 (contract 13b): a Kai tab turn. The turn may carry `review` (a sentence that counted).
-  async function kaiTabTurn(body: { text: string; tab: true; asked?: KaiAsked }): Promise<KaiTurnResult> {
-    return postKaiTurn(body);
+  // Build 12 (contract 13g): this app can show several words under one Kai line, so every tab turn says `manyWords`.
+  async function kaiTabTurn(body: { text: string; tab: true; asked?: KaiAsked; cardId?: string }): Promise<KaiTurnResult> {
+    return postKaiTurn({ ...body, manyWords: true });
   }
   return {
     client,
@@ -130,6 +132,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // Adds the word card of one Kai message to the learner's Random Words deck. Safe to repeat.
     async addKaiWord(messageId: string): Promise<KaiAddedWord> {
       return unwrap(await client.POST('/v1/kai/chat/messages/{id}/add-word', { params: { path: { id: messageId } } }));
+    },
+    // Build 12 (contract 13g): "Add all" under a table of words. Every word of the line is added; safe to repeat.
+    async addKaiWords(messageId: string): Promise<KaiAddedWords> {
+      return unwrap(await client.POST('/v1/kai/chat/messages/{id}/add-words', { params: { path: { id: messageId } } }));
     },
     async fetchWordTest(language: string): Promise<WordTest> {
       return unwrap(await client.GET('/v1/word-test', { params: { query: { language } } }));
@@ -228,6 +234,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // Round 5 (contract 13b): the learner tapped "+ Add a word" or "+ Make your own deck", the app asked Kai's question
     // itself, and this is the answer. A Kai tab turn like `sendKaiMessage`.
     sendKaiAsked: (text: string, asked: KaiAsked) => kaiTabTurn({ text, tab: true, asked }),
+    // Build 12 (contract 13i): the Kai button on a card opened the tab, the app showed Kai's line about the word, and
+    // this is the first thing the learner says. The server saves that line with the card, and Kai knows the word.
+    sendKaiAboutCard: (text: string, cardId: string) => kaiTabTurn({ text, tab: true, cardId }),
     // Round 5 (contract 13a): the day's opener, each time the Kai tab opens.
     async fetchKaiOpener(): Promise<KaiOpener> {
       return unwrap(await client.POST('/v1/kai/opener'));
@@ -249,15 +258,16 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // Round 4, flow 2: the learner's answer to Kai's message (`ok` on tell, `yes` or `no` on ask). Kai's next lines, and
     // after a yes the plan change that started. 409 = answered before.
-    async replyKaiNotice(id: string, key: 'ok' | 'yes' | 'no'): Promise<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }> {
-      const { data, response } = await round2.POST<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }>(`/v1/kai/notice/${encodeURIComponent(id)}/reply`, { body: { key } });
+    // `text` (build 12, contract 13i): the option as the learner saw it. With it the talk joins the one Kai chat.
+    async replyKaiNotice(id: string, key: 'ok' | 'yes' | 'no', text?: string): Promise<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }> {
+      const { data, response } = await round2.POST<{ lines: NoticeLine[]; planChange?: { id: string; state: string } }>(`/v1/kai/notice/${encodeURIComponent(id)}/reply`, { body: text ? { key, text } : { key } });
       if (data === undefined) throw new Refused(response.status);
       return data;
     },
     // Step 1: the learner's answer to Kai's question. Kai's next lines come back and the notice is closed.
     // Answered twice: the server refuses with 409 (`notice_closed`).
-    async answerKaiNotice(id: string, key: 'yes' | 'no'): Promise<NoticeLine[]> {
-      const { data, response } = await round2.POST<{ lines: NoticeLine[] }>(`/v1/kai/notice/${encodeURIComponent(id)}/answer`, { body: { key } });
+    async answerKaiNotice(id: string, key: 'yes' | 'no', text?: string): Promise<NoticeLine[]> {
+      const { data, response } = await round2.POST<{ lines: NoticeLine[] }>(`/v1/kai/notice/${encodeURIComponent(id)}/answer`, { body: text ? { key, text } : { key } });
       if (data === undefined) throw new Refused(response.status); // 409 = the notice is closed already (answered before)
       return data.lines;
     },

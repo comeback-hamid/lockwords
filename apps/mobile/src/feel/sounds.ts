@@ -7,8 +7,9 @@ import { phoneSilent } from '@/feel/silent';
 // Short soft sounds (round 5, part B; build 12: bell notes and three more), made by `scripts/gen-sounds.sh`.
 // pop: Kai's message comes in · right: a right answer · round: the round card · big: a big celebration
 // flip: a card turns · wrong: a wrong answer · streak: the streak card and Day 1 (about 1.5 s, with the confetti)
+// tile: a Spell it tile goes to its place, or back (build 12, item 101)
 // Quiet when the phone is on silent (the `feel` audio mode); the Sounds and vibration switch turns them off.
-export type SoundName = 'pop' | 'right' | 'round' | 'big' | 'flip' | 'wrong' | 'streak';
+export type SoundName = 'pop' | 'right' | 'round' | 'big' | 'flip' | 'wrong' | 'streak' | 'tile';
 
 const FILES: Record<SoundName, number> = {
   pop: require('../../assets/sounds/pop.wav'),
@@ -18,6 +19,7 @@ const FILES: Record<SoundName, number> = {
   flip: require('../../assets/sounds/flip.wav'),
   wrong: require('../../assets/sounds/wrong.wav'),
   streak: require('../../assets/sounds/streak.wav'),
+  tile: require('../../assets/sounds/tile.wav'),
 };
 
 const players = new Map<SoundName, AudioPlayer>();

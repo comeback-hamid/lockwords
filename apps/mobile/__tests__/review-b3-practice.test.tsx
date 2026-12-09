@@ -92,9 +92,11 @@ describe('Spell it (PR6)', () => {
 describe('Make a sentence (PR7)', () => {
   const sentence = check({ type: 'sentence', prompt: 'negotiation', word: 'negotiation', options: [] });
 
-  test('a big title with the word, the hint and the text box; no picture', async () => {
+  // Build 12 (item 100; it was the title "Make a sentence with negotiation"): the small title on top, the word big.
+  test('the small title, the word big, the hint and the text box; no picture', async () => {
     await show(<Card c={sentence} />);
-    expect(screen.getByRole('header')).toHaveTextContent('Make a sentence with negotiation');
+    expect(screen.getByText('MAKE A SENTENCE')).toBeOnTheScreen();
+    expect(screen.getByRole('header')).toHaveTextContent(/^negotiation$/);
     expect(screen.getByText('Write it or say it.')).toBeOnTheScreen();
     expect(screen.queryByTestId('card-picture')).toBeNull();
   });
@@ -105,9 +107,10 @@ describe('Make a sentence (PR7)', () => {
     expect(screen.getByTestId('sentence-waiting')).toBeOnTheScreen();
   });
 
-  test('a good sentence: a short verdict in the green box, thumbs up, no fix (PR7b)', async () => {
+  // Build 12 (item 99; it was Kai's own words, "Amazing sentence! 👍"): a good sentence gets "Great!".
+  test('a good sentence: "Great!" in the green box, thumbs up, no fix (PR7b)', async () => {
     await show(<Card c={sentence} picked={0} sentence={{ state: 'done', text: 'The negotiation went well.', feedback: { good: true, verdict: 'Amazing sentence! 👍', fix: null } }} />);
-    expect(screen.getByText('Amazing sentence! 👍')).toBeOnTheScreen();
+    expect(screen.getByText('Great!')).toBeOnTheScreen();
     expect(screen.getByTestId('thumbs-up')).toBeOnTheScreen();
     expect(screen.queryByText(/^Better:/)).toBeNull();
   });

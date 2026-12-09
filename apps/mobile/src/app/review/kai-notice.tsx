@@ -221,8 +221,9 @@ export default function KaiNoticeScreen() {
     try {
       let lines: NoticeLine[];
       let planChange: { id: string } | undefined;
-      if (notice.part) ({ lines, planChange } = await api.replyKaiNotice(notice.id, option.key));
-      else lines = await api.answerKaiNotice(notice.id, option.key);
+      // The label goes with the answer (build 12): the server keeps this talk in the one Kai chat.
+      if (notice.part) ({ lines, planChange } = await api.replyKaiNotice(notice.id, option.key, label));
+      else lines = await api.answerKaiNotice(notice.id, option.key, label);
       if (!live.current) return;
       clearKaiNotice(); // closed on the server: the message and the dot go away
       setBusy(false);

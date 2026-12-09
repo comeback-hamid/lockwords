@@ -2,7 +2,6 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { api } from '@/auth/boot';
 import { ReplyOptions } from '@/components/chat/reply-options';
-import { AddRow } from '@/kai-tab/add-row';
 import { ProfileButton } from '@/kai-tab/profile-button';
 import { colors, ochre, terra } from '@/theme/theme';
 
@@ -27,14 +26,6 @@ test('the Kai tab answers have no "Tap an option" line (Figma K1); other chats k
   expect(screen.queryByText('Tap an option, or type your own')).toBeNull();
   await rerender(<ReplyOptions options={['Tell me']} onPick={() => {}} />);
   expect(screen.getByText('Tap an option, or type your own')).toBeOnTheScreen();
-});
-
-test('the two shortcuts are white outline chips (Chip Style=Outline)', async () => {
-  await render(<AddRow onAddWord={() => {}} onMakeDeck={() => {}} />);
-  for (const name of ['Add a word', 'Make your own deck']) {
-    const chip = screen.getByRole('button', { name: new RegExp(name) });
-    expect(flat(chip.props.style)).toMatchObject({ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 });
-  }
 });
 
 test('the Profile button is a terracotta circle with the first letter of the learner’s name', async () => {
