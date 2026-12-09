@@ -40,6 +40,7 @@ import { createLearnerPlanStore } from './db/plan.js';
 import { createAccountStore } from './profile/account.js';
 import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
+import { claudeGapJudge, levelCheckedCheckMaker } from './llm/gap-level.js';
 import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { claudeLevelJudge, fixtureLevelJudge } from './plan/level.js';
@@ -109,7 +110,9 @@ const learnerPlan = createLearnerPlanStore(db);
 // own picture drawn, with the real image model only: the stand-in's plain shapes would be worse than the closest picture.
 const deckPictures = readLibrary();
 const contentMaker = env.ANTHROPIC_API_KEY ? watch('card_content', WRITER, claudeContentMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureContentMaker;
-const checkMaker = env.ANTHROPIC_API_KEY ? watch('quick_checks', WRITER, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureQuickCheckMaker;
+// Walkthrough 2026-12-08: a second model checks that every other word of a gap sentence is at or below the learner's
+// level, and writes a too-hard sentence again (src/llm/gap-level.ts). Every maker of checks uses it.
+const checkMaker = env.ANTHROPIC_API_KEY ? levelCheckedCheckMaker(watch('quick_checks', WRITER, claudeQuickCheckMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)), watch('gap_level', JUDGE_MODEL, claudeGapJudge(env.ANTHROPIC_API_KEY, fetch))) : fixtureQuickCheckMaker;
 // Round 3: the judge of the level check (src/plan/level.ts). At most 12 s while a plan is made: then the frequency step alone.
 const levelJudge = env.ANTHROPIC_API_KEY ? watch('level_check', JUDGE_MODEL, claudeLevelJudge(env.ANTHROPIC_API_KEY, fetch, 12_000)) : fixtureLevelJudge;
 const planJobs = await createQueuedPlanJobs(boss, {
