@@ -114,4 +114,4 @@ test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes
   const third = await learnerAt('intermediate', 'B1', 4);
   const c = checksOf(await json<Round>(third('/v1/review', 'GET', undefined, true)))[0]!;
   expect(await json(third(`/v1/checks/${c.id}/answer`, 'POST', { choice: 0, text: 'I like apples.' }))).toEqual({ correct: false, stage: 1, feedback: { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null } });
-});
+}, 15_000); // four learners are set up here: on CI this ran right at the 5 s limit and timed out twice (2026-12-09)
