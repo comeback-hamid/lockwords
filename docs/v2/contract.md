@@ -341,6 +341,7 @@ No new route and no new field for the app. `POST /v1/cards/{id}/use-it` and `POS
 - **Step 1** (Kai asks, nothing changed): `lines` and the two `options`. **Step 2** (Kai changed the plan): `lines` (one line), `changed` (the lines of the "What changed" card), `planChanged` (the same shape as in the Kai chat, section 10, so the app can draw the same card) and no `options`: the app shows "Show my plan" itself.
 - `text` is in the language being learned; `translation` is the same line in the learner's own language, left out when it would be the same. `changedTranslations` is `changed` in the learner's own language, in the same order, left out when it would be the same.
 - The same notice comes back until it is answered (step 1) or seen (step 2). While a plan change runs there is no notice; it comes when the change is done. A change that failed brings no notice.
+- **When there is a notice (build 18, 2026-12-09):** the last 20 swipes on new words show a clear sign (8 or more Too easy with at most 2 Hard, or 10 or more Hard). Never before 20 swipes, and at most one notice in 7 days (`docs/product.md` 7.2). Nothing changed in the shapes.
 - The server looks for a sign after every swipe on a new word and on every `GET /v1/kai/notice`. Call it when "All cards done" shows and when the Decks tab opens.
 
 `POST /v1/kai/notice/{id}/answer` `{ "key": "yes | no" }` → `{ "lines": [ { "text": "…", "translation?": "…" } ] }` (step 1). The notice is then closed.
@@ -462,6 +463,7 @@ The rules are in `docs/v2/round-5.md` part A. **Built by R11** (`apps/server/src
 - Delete account removes them.
 
 ### 13g. Several words in one line (build 12, item 93)
+- **Build 18 (item 125):** the same `words` list also answers a request for several phrases ("four phrases to say…"), with as many entries as asked for. No new field.
 - The turn body takes **`manyWords: true`** (with `tab: true`): the app can show several words under one Kai line. Only then may Kai answer with a list; an app that does not send it gets one word card as before (for the first word, when the model gave a list anyway).
 - A `KaiMessage` then has **`words?: KaiWord[]`** (2 to 10, the shape of `word`: `word`, `translation`, `example`, `exampleTranslation`, `addTo`, `addToLabel`, `added`, `already`) and no `word`. A word the learner has comes with `already: true`. A bad entry is dropped, a word named twice shows once; one good word left = a normal `word` card.
 - Kai's line over a list with words to add is the script line `tabAddWords` ("Here are your **{count}** words. Shall I add them all?"; `count` = the words the learner does not have). It is a question, so no filler `choices` come with it.

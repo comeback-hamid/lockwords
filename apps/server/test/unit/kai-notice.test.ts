@@ -23,14 +23,16 @@ test('the signs: 4 or more of 10 Too easy = easy; 5 or more of 10 Hard = hard', 
   expect(signOf([{ kind: 'known', at: at(1) }, ...swipes(3, 0, 9)])).toBe('easy'); // the V1 name of Too easy
 });
 
-test('step 1: after a full window of 10 new words with a sign Kai asks; before that, or with no sign, nothing', () => {
-  expect(decide(null, swipes(4, 0, 9), T0)).toEqual({ do: 'nothing' });
-  expect(decide(null, swipes(4, 0, 10), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(10) });
-  expect(decide(null, swipes(0, 6, 10), T0)).toEqual({ do: 'ask', kind: 'hard', countFrom: at(10) });
-  expect(decide(null, swipes(1, 1, 10), T0)).toEqual({ do: 'nothing' });
-  // Windows of 10: the newest full window counts. 10 easy ones, then 10 normal ones: no sign any more.
-  expect(decide(null, [...swipes(5, 0, 10), ...swipes(0, 0, 10, 10)], T0)).toEqual({ do: 'nothing' });
-  expect(decide(null, [...swipes(0, 0, 10), ...swipes(4, 0, 12, 10)], T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
+// Build 18 (Hamid, 2026-12-09, item 115): 20 swipes are needed again, and the last 20 count (not a fixed block of 10).
+// The numbers of 10 above are the watch's now; the full rule is in kai-b18-notice.test.ts.
+test('step 1: after 20 new words with a sign Kai asks; before that, or with no sign, nothing', () => {
+  expect(decide(null, swipes(8, 0, 19), T0)).toEqual({ do: 'nothing' });
+  expect(decide(null, swipes(8, 0, 20), T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(20) });
+  expect(decide(null, swipes(0, 12, 20), T0)).toEqual({ do: 'ask', kind: 'hard', countFrom: at(20) });
+  expect(decide(null, swipes(2, 2, 20), T0)).toEqual({ do: 'nothing' });
+  // The last 20 count. 20 easy ones, then 20 normal ones: no sign any more.
+  expect(decide(null, [...swipes(10, 0, 20), ...swipes(0, 0, 20, 20)], T0)).toEqual({ do: 'nothing' });
+  expect(decide(null, [...swipes(0, 0, 20), ...swipes(8, 0, 20, 20)], T0)).toEqual({ do: 'ask', kind: 'easy', countFrom: at(40) });
 });
 
 test('while Kai asks or tells, nothing new starts', () => {
