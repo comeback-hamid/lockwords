@@ -63,7 +63,7 @@ tags:
     timeout: 15000
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Start"
 - stopRecording

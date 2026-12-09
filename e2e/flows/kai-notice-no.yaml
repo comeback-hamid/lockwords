@@ -26,7 +26,7 @@ tags:
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - runFlow:
     file: ../subflows/play-round.yaml
