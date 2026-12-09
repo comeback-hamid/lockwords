@@ -6,16 +6,21 @@ import type { Estimate } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { LoadError, Loading } from '@/components/load-state';
+import { PlantStage } from '@/components/plant-stage';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLoad } from '@/components/use-load';
 import { useLanguage, useT } from '@/i18n';
 import { languageNameIn } from '@/i18n/language-names';
 import { languageValue, stepFor } from '@/onboarding/flow';
+import { levelStage } from '@/onboarding/level-stage';
 import { getAnswers, setAnswers } from '@/onboarding/store';
 import { colors, radius, space, type } from '@/theme/theme';
 import { Kai } from '@/kai/kai';
 
 const COUNT_MS = 1500;
+const SEED = 48; // Figma O7b
+const PILL_PLANT = 22; // Figma O7 level pill
+const GUESS_TOP = 160; // Figma O7c: the title at y 380, under where Kai stands
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 // O7 Your estimate (docs/vocab-engine.md 1.5–1.6), with the "Try again" screen for guessers first.
@@ -38,7 +43,6 @@ export default function EstimateScreen() {
     return (
       <QuestionScreen
         step={stepFor('estimate')}
-        title={t('onboarding.estimate.guessTitle')}
         button={{
           label: t('common.tryAgain'),
           onPress: () => {
@@ -47,9 +51,13 @@ export default function EstimateScreen() {
           },
         }}
         link={{ label: t('onboarding.estimate.showResult'), onPress: () => setShowAnyway(true) }}>
-        <Text style={[type.body, styles.muted]}>
-          {t('onboarding.estimate.guessLine', { n: estimate.fakesTicked })}
-        </Text>
+        {/* Figma O7c: the title and line centered, lower on the page (Kai's place above them). */}
+        <View style={styles.guess}>
+          <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
+            {t('onboarding.estimate.guessTitle')}
+          </Text>
+          <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.guessLine', { n: estimate.fakesTicked })}</Text>
+        </View>
       </QuestionScreen>
     );
   }
@@ -80,17 +88,20 @@ export default function EstimateScreen() {
               {t('onboarding.estimate.freshTitle')}
             </Text>
             <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.freshLine', { language: languageName })}</Text>
+            {/* Figma O7b: a seed, the start of every word. */}
+            <PlantStage testID="estimate-seed" stage={0} size={SEED} hidden />
           </>
         ) : (
           <>
             <Text style={[type.label, styles.muted]}>{t('onboarding.estimate.known')}</Text>
             <View style={styles.numberRow}>
-              {estimate.plus ? null : <Text style={[type.title, styles.muted]}>≈</Text>}
+              {estimate.plus ? null : <Text style={[type.bigNumber, styles.number]}>≈</Text>}
               <CountUp to={estimate.words} plus={estimate.plus} />
             </View>
             <Text style={[type.body, styles.muted, styles.center]}>{t('onboarding.estimate.outOf', { n: fmt(estimate.outOf), language: languageName })}</Text>
             <View style={styles.pill}>
-              <Text style={[type.badge, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
+              <PlantStage testID="estimate-level-plant" stage={levelStage(estimate.cefr)} size={PILL_PLANT} hidden />
+              <Text style={[type.bodyStrong, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
             </View>
             {estimate.fakesTicked > 0 ? (
               <Text style={[type.caption, styles.muted, styles.center]}>{t('onboarding.estimate.lowered')}</Text>
@@ -119,7 +130,7 @@ function CountUp({ to, plus }: { to: number; plus: boolean }) {
   // Rounded steps while counting, the real number at the end.
   const text = done ? `${fmt(to)}${plus ? '+' : ''}` : fmt(Math.round(shown / 10) * 10);
   return (
-    <Text accessibilityLabel={`${fmt(to)}${plus ? '+' : ''}`} style={[type.display, styles.ink]}>
+    <Text accessibilityLabel={`${fmt(to)}${plus ? '+' : ''}`} style={[type.bigNumber, styles.number]}>
       {text}
     </Text>
   );
@@ -127,11 +138,27 @@ function CountUp({ to, plus }: { to: number; plus: boolean }) {
 
 const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: space[12] },
+  guess: { gap: space[8], paddingTop: GUESS_TOP },
   kai: { width: 152, height: 104, marginBottom: space[16] },
   ink: { color: colors.text },
   muted: { color: colors.muted },
   center: { textAlign: 'center' },
+  // Figma O7: "≈ 1,800" in one line, Paper/Big number in green.
   numberRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  pill: { paddingHorizontal: space[8], height: 24, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.greenBg },
+  number: { color: colors.button },
+  // Figma "level pill": mint with a pale green edge, a young plant and bold green text.
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    paddingLeft: 14,
+    paddingRight: space[16],
+    paddingVertical: space[8],
+    marginTop: space[16],
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.knowTint,
+    backgroundColor: colors.greenBg,
+  },
   pillText: { color: colors.greenText },
 });

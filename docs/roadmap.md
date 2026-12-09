@@ -218,6 +218,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `docs/v3-gap-no-play` | 2026-12-08 | Docs only: docs/product.md said fill the gap shows a play button after the answer (round 5). V3 removed it (batch 3); the text now says pick the meaning and fill the gap have no speaker, only Spell it has a play button. Found by the live walkthrough |
 | `fix/v3-garden-count` | 2026-12-08 | Server: the plan's number ("Your next 495 words", "10 of 495 words") is the exact count of the plan's words, no longer rounded to the nearest 50. The garden counts the same words, so it adds up (it said 500 over a garden of 495). Rule in docs/product.md. Found by the live walkthrough |
 | `fix/v3-level-plants` | 2026-12-08 | The level page (O3) shows a plant stage per level: seed, sprout, young plant, bud, flower (Figma V3 O3, no green squares anywhere). Found by the onboarding Figma audit |
+| `fix/v3-estimate-page` | 2026-12-08 | Estimate pages (O7, O7b, O7c): "≈ 1,800" in one green big-number line, the level as a mint pill with a plant, a seed on the fresh start, the guessing page centered. Found by the onboarding Figma audit |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
