@@ -106,3 +106,24 @@ test('a card the learner has met is never swapped', async () => {
   expect(after[5]!.word).toBe('word 1-6');
   expect(after.slice(6, 16).every((c) => c.word.endsWith(' easy'))).toBe(true);
 });
+
+// Found in the overnight content check (2026-12-08): the notice comes right after the learner swiped today's new words.
+// Those swipes count: the next 10 are the words right after them, not 10 words further on.
+test('after today\'s new words are swiped, the next 10 are the words right after them', async () => {
+  const sub = crypto.randomUUID();
+  const me = await signIn(sub);
+  await me('/v1/profile', 'PUT', profile);
+  await me('/v1/plan', 'POST');
+  const deck1 = (await json<Plan>(me('/v1/plan'))).decks[0]!.id;
+  const round = await json<{ items: { kind: string; card: { id: string } }[] }>(me('/v1/review'));
+  const today = round.items.filter((i) => i.kind === 'card').map((i) => i.card.id);
+  expect(today).toHaveLength(5);
+  for (const id of today) expect((await me(`/v1/cards/${id}/swipe`, 'POST', { direction: 'hard' })).status).toBe(200);
+  await nextCards.adjust(sub, 'easier');
+  await nextCards.idle!();
+  expect((await deckWords(deck1)).map((c) => c.word)).toEqual([
+    ...Array.from({ length: 5 }, (_, i) => `word 1-${i + 1}`),
+    ...Array.from({ length: 10 }, (_, i) => `word 1-${i + 6} easy`),
+    ...Array.from({ length: 5 }, (_, i) => `word 1-${i + 16}`),
+  ]);
+});

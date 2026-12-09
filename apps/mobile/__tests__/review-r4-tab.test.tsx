@@ -97,13 +97,16 @@ test('loading, then the stack opens by itself: a long list is cut into rounds of
   expect(screen.queryByText(/left/)).toBeNull();
 });
 
-test('the round card: this round’s counts and the streak line; no Undo; a tap opens the next round', async () => {
+// V3 batch 3 (Figma RC; Hamid's yes, 2026-12-08): "Great job!", planted · watered, "Swipe to continue" under the card.
+// The streak is no longer a line on the card (the top bar has the flame); no progress bar on the round page.
+test('the round card: this round’s counts; no streak line; no Undo; a tap opens the next round', async () => {
   await render(<ReviewScreen />);
   await finishRound();
-  expect(screen.getByText('Round done')).toBeOnTheScreen();
-  expect(screen.getByText('words reviewed')).toBeOnTheScreen();
-  expect(screen.getByText('🔥 4 days in a row')).toBeOnTheScreen();
-  expect(screen.getByText('SWIPE TO CONTINUE')).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Great job!' })).toBeOnTheScreen();
+  expect(screen.getByText('watered')).toBeOnTheScreen();
+  expect(screen.queryByText(/days in a row/)).toBeNull();
+  expect(screen.queryByTestId('round-progress')).toBeNull();
+  expect(screen.getByText('Swipe to continue')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   expect(screen.getByTestId('round-confetti', hidden)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('round-card'));
@@ -134,13 +137,14 @@ test('the first round (full screen) that ends sends its hard words to the widget
   expect(jest.mocked(syncWidget).mock.calls.length).toBeGreaterThan(before);
 });
 
+// V3 (docs/product.md 7.0, Figma S1): the first round card of the day is the streak card.
 test('the first round card of the day is a big celebration', async () => {
   jest.mocked(streakToShow).mockResolvedValue({ days: 7, firstToday: true });
   await render(<ReviewScreen />);
   await finishRound();
   expect(screen.getByTestId('round-confetti-big', hidden)).toBeOnTheScreen();
-  expect(screen.getByText('7')).toBeOnTheScreen();
-  expect(screen.getByText('days in a row 🔥')).toBeOnTheScreen();
+  expect(screen.getByTestId('streak-days')).toHaveTextContent('7');
+  expect(screen.getByText('days in a row!')).toBeOnTheScreen();
 });
 
 test('rounds that wait open with no server call', async () => {
@@ -201,8 +205,9 @@ test('nothing more today: the round card says so and cannot be swiped on', async
   mockApi.fetchRoundItems.mockResolvedValue(round(1, { canContinue: false }));
   await render(<ReviewScreen />);
   await finishRound();
-  expect(screen.getByText('All done for today. See you tomorrow.')).toBeOnTheScreen();
-  expect(screen.queryByText('SWIPE TO CONTINUE')).toBeNull();
+  expect(screen.getByText('All done for today.')).toBeOnTheScreen(); // V3 RC4b: a title and a line
+  expect(screen.getByText('See you tomorrow.')).toBeOnTheScreen();
+  expect(screen.queryByText('Swipe to continue')).toBeNull();
   await fireEvent.press(screen.getByTestId('round-card'));
   await settle();
   expect(mockApi.nextRound).not.toHaveBeenCalled();
@@ -212,7 +217,8 @@ test('the next words are being made: the round card says come back soon', async 
   mockApi.fetchRoundItems.mockResolvedValue(round(1, { canContinue: false, wordsMaking: true }));
   await render(<ReviewScreen />);
   await finishRound();
-  expect(screen.getByText('Your next words are being made. Come back soon.')).toBeOnTheScreen();
+  expect(screen.getByText('Your next words are being made.')).toBeOnTheScreen(); // V3 RC4a: a title and a line
+  expect(screen.getByText('Come back soon.')).toBeOnTheScreen();
 });
 
 test('today’s new words are used up: the round card says practice comes now', async () => {
@@ -227,7 +233,8 @@ test('today’s new words are used up: the round card says practice comes now', 
 test('nothing at all today: Kai and one line, no button', async () => {
   mockApi.fetchRoundItems.mockResolvedValue(round(0, { canContinue: false, wordsMaking: true }));
   await render(<ReviewScreen />);
-  await waitFor(() => expect(screen.getByRole('header', { name: 'Your next words are being made. Come back soon.' })).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Your next words are being made.' })).toBeOnTheScreen());
+  expect(screen.getByText('Come back soon.')).toBeOnTheScreen();
   expect(screen.queryByRole('button')).toBeNull();
 });
 
@@ -275,7 +282,8 @@ test('the very first round (the onboarding practice) opens full screen, with no 
 });
 
 // Found on the simulator: the first round's quick checks of new words were counted nowhere.
-test('every quick check of the round counts in the practice row, right of all', async () => {
+// V3 batch 3 (Figma RC; Hamid's yes, 2026-12-08): the card has no practice row any more; the count is still kept.
+test('every quick check of the round counts, right of all', async () => {
   const c = card(50);
   const check = { kind: 'check' as const, card: { ...c, stage: 0 }, check: { id: 'k50', cardId: 'c50', type: 'meaning' as const, prompt: 'w50', word: 'w50', options: ['right one', 'wrong one', 'other'], answer: 0, optionsIn: 'native' as const } };
   mockApi.fetchRoundItems.mockResolvedValue({ items: [{ kind: 'card', card: { ...c, stage: 0 } }, check], canLearnMore: false, cards: [c], canContinue: true } as never);
@@ -284,8 +292,8 @@ test('every quick check of the round counts in the practice row, right of all', 
   await fireEvent.press(await screen.findByText('right one'));
   await fireEvent.press(screen.getByRole('button', { name: 'Go on' })); // V3 batch 0: a right answer waits for the learner
   await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen(), { timeout: 5000 });
-  expect(screen.getByText('1 of 1')).toBeOnTheScreen();
-  expect(screen.getByText('new word')).toBeOnTheScreen();
+  expect(getRound().end?.counts).toMatchObject({ practiceRight: 1, practiceTotal: 1, newWords: 1 });
+  expect(screen.getByText('planted')).toBeOnTheScreen();
 });
 
 test('a round that ends sends the new hard words to the widget: the round card does not wait for a reload (found by the e2e widget flow)', async () => {

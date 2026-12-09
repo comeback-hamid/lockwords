@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "practice_v3" boolean DEFAULT false NOT NULL;

@@ -291,3 +291,14 @@ describe('Log in (Figma P3)', () => {
 });
 
 // The widget how-to page itself (videos, picture in picture, green boxes) is tested in widget-how-to.test.tsx.
+
+// Language names are in the app's language: "Aprendes inglés", not "Aprendes English" (found by b4, 2026-12-08).
+test('the languages line and row name the languages in the app language', async () => {
+  await act(async () => setLanguage('es'));
+  mockApi.fetchProfile.mockResolvedValue({ ...maya, appLanguage: 'native' }); // the app stays in Maya's Spanish
+  await render(<ProfileScreen />);
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Perfil' })).toBeOnTheScreen());
+  await act(async () => {});
+  expect(screen.getByText('Aprendes inglés · hablas español')).toBeOnTheScreen();
+  expect(row(/^Idiomas, Inglés · Español$/)).toBeOnTheScreen();
+});

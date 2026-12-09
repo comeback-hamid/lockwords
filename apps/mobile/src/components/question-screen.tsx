@@ -64,7 +64,7 @@ export function QuestionScreen({ step, back = true, title, children, button, lin
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
         {message ? <Text style={[type.caption, styles.message]}>{message}</Text> : null}
-        <ButtonPrimary {...button} />
+        <ButtonPrimary {...button} testID="question-continue" />
         <View style={styles.linkSlot}>{link ? <TextLink {...link} /> : null}</View>
       </View>
     </KeyboardAvoidingView>

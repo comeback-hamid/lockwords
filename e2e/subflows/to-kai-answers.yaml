@@ -11,11 +11,14 @@ appId: com.dailydoses.lockwords
 - assertVisible: "What language do you speak?"
 - tapOn: "Spanish"
 - tapOn: "Continue"
-# O3 Level. Since #206 the app switches to the learner's own language as soon as it is picked, until the level says
-# otherwise: the level page is in Spanish. Intermediate brings the app back to English (the learned language).
-- assertVisible: "Tu nivel de English"
-- tapOn: "Intermedio"
-- tapOn: "Continue|Continuar"
+# O3 Level. Since #206 the app speaks the learner's own language (Spanish) from "I speak" until the level is picked,
+# so this screen is read by test IDs, not by its text. Intermediate switches the app to English (the learned language).
+- assertVisible:
+    id: "option-intermediate"
+- tapOn:
+    id: "option-intermediate"
+- tapOn:
+    id: "question-continue"
 # O4–O7 Word test: all 20 real basic words, 10 intermediate words, no advanced word → ≈ 2,100, A2
 - runFlow: word-test-a2.yaml
 # O8 Goal

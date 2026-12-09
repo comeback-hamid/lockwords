@@ -105,7 +105,7 @@ describe('quick checks', () => {
     expect(itemsLeft()).toBe(2); // round 3, part D: the check counts as one item, the card as one more
     expect(screen.queryByTestId('card-picture')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
-    expect(screen.getByText('SWIPE ANY WAY TO SKIP')).toBeOnTheScreen();
+    expect(screen.getByText('Swipe to skip')).toBeOnTheScreen(); // V3 batch 3: quiet text (Hamid's yes, 2026-12-08)
   });
 
   test('pick the meaning: the word, the question and three options', async () => {
@@ -131,7 +131,7 @@ describe('quick checks', () => {
     expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
     expect(screen.queryByTestId('check-wrong-1')).toBeNull();
-    expect(screen.getByText('TAP TO GO ON')).toBeOnTheScreen(); // V3 batch 0: a right answer waits too
+    expect(screen.getByText('Swipe to go on')).toBeOnTheScreen(); // V3 batch 0: a right answer waits too (V3 batch 3 text)
     expect(screen.getByText('I will follow up with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // no Undo while the answer still shows
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0));
@@ -158,7 +158,7 @@ describe('quick checks', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'give up' }));
     expect(screen.getByTestId('check-wrong-1')).toBeOnTheScreen();
     expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
-    expect(screen.getByText('TAP TO GO ON')).toBeOnTheScreen();
+    expect(screen.getByText('Swipe to go on')).toBeOnTheScreen();
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 1));
     // It waits: the learner reads the right answer first.
     await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
@@ -167,6 +167,13 @@ describe('quick checks', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));
     await next('the bill');
     expect(mockApi.answerCheck).toHaveBeenCalledTimes(1);
+  });
+
+  test('before an answer the options can be pressed: the card around them is not marked disabled (found by the web test)', async () => {
+    setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
+    await render(<RoundScreen />);
+    // In a browser a disabled card turns every option in it off for screen readers and test tools.
+    expect(screen.getByRole('button', { name: 'give up' })).toBeEnabled();
   });
 
   test('after a wrong answer a tap on the card goes on too', async () => {
