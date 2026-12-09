@@ -57,7 +57,9 @@ describe('the plan header (Figma D1)', () => {
     expect(screen.getAllByTestId('garden-stage', { includeHiddenElements: true })).toHaveLength(6);
     // seed 6 + 8 + 20; sprout 2; young plant 1 + 12; bud, flower, full bloom 1 each
     expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['34', '2', '13', '1', '1', '1']);
-    for (const name of ['New', 'Learning', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    for (const name of ['New', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    // Build 12 feedback, item 83: no line over the four middle stages and no "Learning" label.
+    expect(screen.queryByText('Learning', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByLabelText('Words at each stage: new 34, learning 17, mastered 1')).toBeOnTheScreen();
   });
 

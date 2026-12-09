@@ -164,7 +164,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
         {messages.map((m, i) =>
           m.from === 'word' ? (
             <View key={i} accessible accessibilityLabel={t('useIt.wordSpoken', { word: card.word, meaning: card.translation })} style={styles.word}>
-              <PlantStage stage={card.stage} size={20} hidden />
+              <PlantStage stage={card.stage} size={24} hidden />
               <LangText style={[type.bodyStrong, styles.ink]}>{card.word}</LangText>
               <LangText style={[type.callout, styles.muted]}>{card.translation}</LangText>
             </View>

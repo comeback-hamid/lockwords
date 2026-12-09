@@ -109,7 +109,7 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
         <View style={styles.readyRows}>
           <View style={styles.squares}>
             {squares.map((card) => (
-              <PlantStage key={card.id} stage={card.stage} size={14} testID="level-square" hidden />
+              <PlantStage key={card.id} stage={card.stage} size={14} testID="level-square" hidden bare />
             ))}
           </View>
           <Text style={[type.labelTag, styles.muted]}>{inWordList ? t('deck.card.inWordList', { n: deck.wordCount }) : t('deck.card.added', { n: deck.wordCount })}</Text>

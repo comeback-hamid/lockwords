@@ -64,7 +64,8 @@ let kaiChat: KaiChat = fixtureKaiChat;
 
 beforeAll(async () => {
   const t = await makeTestKeys();
-  const kaiTab = createKaiTab({ store: createKaiTabStore(db), writer: { write: (i) => (written.push(i), writer.write(i)) }, script: scriptReader({}), cards, useItJudge: fixtureUseItJudge });
+  // teach: false = the day's opener never teaches here; these tests check the kinds' turn. The teaching moments (build 12) have their own tests in kai-b12.test.ts.
+  const kaiTab = createKaiTab({ store: createKaiTabStore(db), writer: { write: (i) => (written.push(i), writer.write(i)) }, script: scriptReader({}), cards, useItJudge: fixtureUseItJudge, teach: false });
   const app = createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs: inlinePlanJobs(deps), spareJobs, widget: createWidgetStore(db), reviewNow: () => now, kai, kaiChat: { answer: (c) => (seen.push(c), kaiChat.answer(c)) }, kaiNow: () => now, randomWords: createRandomWordsStore(db), kaiTab, deckMaker: fixtureDeckMaker });
   signIn = async (sub) => {
     const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json', 'X-Time-Zone': 'UTC' };

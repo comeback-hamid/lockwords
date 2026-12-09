@@ -36,7 +36,7 @@ test('Let’s start opens the 4 intro cards; card 4 is Words grow like plants, w
   await fireEvent.press(button('Let’s start'));
   expect(screen.queryByRole('header', { name: 'Hello, I’m Kai' })).toBeNull();
   for (const title of ['Your words,\non your lock screen.', 'Decks made\nfor you.', 'Review by swiping.', 'Words grow\nlike plants.']) expect(screen.getByText(title, all)).toBeTruthy();
-  expect(screen.getByText('Each word comes back just before you forget it.', all)).toBeTruthy();
+  expect(screen.getByText('Spaced repetition: you review each word on a schedule, so it sticks.', all)).toBeTruthy();
   expect(screen.getAllByTestId('intro-plant', all)).toHaveLength(6);
   expect(screen.getByLabelText('Page 1 of 4')).toBeOnTheScreen();
   for (const page of [2, 3, 4]) {

@@ -234,7 +234,9 @@ describe('Profile (Figma P1)', () => {
     expect(screen.getByText('YOUR GARDEN')).toBeOnTheScreen();
     expect(screen.getAllByTestId('garden-count', { includeHiddenElements: true }).map((n) => n.props.children)).toEqual(['40', '62', '48', '41', '29', '140']);
     expect(screen.getByLabelText('Words at each stage: new 40, learning 180, mastered 140')).toBeOnTheScreen();
-    for (const name of ['New', 'Learning', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    for (const name of ['New', 'Mastered']) expect(screen.getByText(name, { includeHiddenElements: true })).toBeOnTheScreen();
+    // Build 12 feedback, item 83: no line over the four middle stages and no "Learning" label.
+    expect(screen.queryByText('Learning', { includeHiddenElements: true })).toBeNull();
   });
 
   test('a learner with no words yet: zeros, never a blank', async () => {

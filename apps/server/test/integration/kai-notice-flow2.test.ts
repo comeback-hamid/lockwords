@@ -218,3 +218,32 @@ test('flow 2: text typed in the message chat goes to the Kai chat with the messa
   expect(seenByKai.slice(again).at(-1)!.history.at(-1)?.text).not.toBe(asked.lines[0]!.text);
   expect((await l.me('/v1/kai/chat/turns', 'POST', { text: 'Hi', noticeId: 'not-an-id' })).status).toBe(200);
 }, 180_000);
+
+// Build 12 (95), Kai is one chat: Kai's round message and the learner's answer join the Kai thread.
+test('Kai is one chat: a typed or tapped answer to the message joins the Kai thread, with the message before it, said once', async () => {
+  type Chat = { messages: { from: string; text: string; source?: string }[] };
+  // Typed: Kai's message, the text, Kai's answer.
+  const typed = await learner();
+  await typed.swipeNew([['hard', 5], ['got_it', 5]]);
+  const asked = (await typed.noticeSoon())!;
+  expect((await typed.me('/v1/kai/chat/turns', 'POST', { text: 'A bit easier please', noticeId: asked.id })).status).toBe(200);
+  const a = (await json<Chat>(typed.me('/v1/kai/chat'))).messages;
+  expect(a.slice(0, 2).map((m) => [m.from, m.text, m.source])).toEqual([['kai', asked.lines.map((l) => l.text).join('\n'), 'notice'], ['user', 'A bit easier please', undefined]]);
+  expect(a.length).toBeGreaterThanOrEqual(3);
+
+  // Tapped, with the option's text (build 13 apps): Kai's message, the option, Kai's reply.
+  const tapped = await learner();
+  await tapped.swipeNew([['hard', 5], ['got_it', 5]]);
+  const hard = (await tapped.noticeSoon())!;
+  const yes = hard.options!.find((o) => o.key === 'yes')!;
+  const answer = await json<{ lines: Line[] }>(reply(tapped, hard.id, { key: 'yes', text: yes.text }));
+  const b = (await json<Chat>(tapped.me('/v1/kai/chat'))).messages;
+  expect(b.map((m) => [m.from, m.text, m.source])).toEqual([['kai', hard.lines.map((l) => l.text).join('\n'), 'notice'], ['user', yes.text, 'notice'], ...answer.lines.map((l) => ['kai', l.text, 'notice'])]);
+
+  // An app before build 13 sends no text: the answer works as before and nothing joins the thread.
+  const old = await learner();
+  await old.swipeNew([['hard', 5], ['got_it', 5]]);
+  const n = (await old.noticeSoon())!;
+  expect((await reply(old, n.id, { key: 'no' })).status).toBe(200);
+  expect((await json<Chat>(old.me('/v1/kai/chat'))).messages).toEqual([]);
+}, 180_000);

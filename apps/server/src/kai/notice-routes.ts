@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { AuthUser } from '../auth.js';
 import { UnauthorizedSchema } from '../routes/me.js';
+import type { KaiStore } from './chat.js';
 import type { KaiNotices } from './notice.js';
 
 // Kai's notice: "these words are easy (or hard) for you" (docs/v2/round-2.md 7, docs/v2/contract.md 12).
@@ -31,7 +32,7 @@ const postAnswer = createRoute({
   method: 'post',
   path: '/kai/notice/{id}/answer',
   security,
-  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ key: z.enum(['yes', 'no']) }).openapi('KaiNoticeAnswer') } } } },
+  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ key: z.enum(['yes', 'no']), text: z.string().trim().min(1).max(200).optional() }).openapi('KaiNoticeAnswer') } } } },
   responses: {
     200: json(z.object({ lines: z.array(LineSchema) }).openapi('KaiNoticeReply'), "Kai's answer. The notice is then closed"),
     400: json(error('bad_request', 'BadRequest'), 'The key must be yes or no'),
@@ -45,7 +46,7 @@ const postReply = createRoute({
   method: 'post',
   path: '/kai/notice/{id}/reply',
   security,
-  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ key: z.enum(['ok', 'yes', 'no']) }).openapi('KaiNoticeReplyKey') } } } },
+  request: { params: idParam, body: { required: true, content: { 'application/json': { schema: z.object({ key: z.enum(['ok', 'yes', 'no']), text: z.string().trim().min(1).max(200).optional() }).openapi('KaiNoticeReplyKey') } } } },
   responses: {
     200: json(z.object({ lines: z.array(LineSchema), planChange: z.object({ id: z.string(), state: z.literal('working') }).optional() }).openapi('KaiNoticeReplied'), "Kai's answer. After a yes, the plan change that runs (poll GET /v1/kai/plan-changes/{id})"),
     400: json(error('bad_request', 'BadRequest'), 'The key must be ok, yes or no'),
@@ -56,8 +57,19 @@ const postReply = createRoute({
 });
 const postSeen = createRoute({ method: 'post', path: '/kai/notice/{id}/seen', security, request: { params: idParam }, responses: { 204: { description: 'The learner saw what changed (step 2). The notice is then closed' }, 404: json(NotFound, 'No such notice'), ...unauthorized } });
 
-export function kaiNoticeRoutes(deps: { kaiNotices?: KaiNotices }) {
+export function kaiNoticeRoutes(deps: { kaiNotices?: KaiNotices; kai?: Pick<KaiStore, 'addTalk'>; kaiNow?: () => Date }) {
+  const now = () => (deps.kaiNow ? deps.kaiNow() : new Date());
   const isUuid = (id: string) => z.uuid().safeParse(id).success;
+  // Build 12 (95), Kai is one chat: a tapped answer joins the Kai thread, with Kai's message before it (said once) and
+  // Kai's reply after it. `text` is the option as the learner saw it; an app before build 13 does not send it, and
+  // then nothing is kept. A failed save never costs the answer.
+  const saidBy = async (userId: string, id: string) => (deps.kaiNotices?.said && deps.kai?.addTalk && isUuid(id) ? await deps.kaiNotices.said(userId, id).catch(() => null) : null);
+  const keep = async (userId: string, said: string | null, text: string | undefined, lines: { text: string; translation?: string }[]) => {
+    if (!said || !text || !deps.kai?.addTalk) return;
+    await deps.kai
+      .addTalk(userId, { source: 'notice', opens: { text: said, translation: null }, lines: [{ from: 'user', text }, ...lines.map((l) => ({ from: 'kai' as const, text: l.text, translation: l.translation ?? null }))] }, now())
+      .catch(() => {});
+  };
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
@@ -70,16 +82,22 @@ export function kaiNoticeRoutes(deps: { kaiNotices?: KaiNotices }) {
     })
     .openapi(postAnswer, async (c) => {
       const { id } = c.req.valid('param');
-      const result = deps.kaiNotices && isUuid(id) ? await deps.kaiNotices.answer(c.get('user').id, id, c.req.valid('json').key) : 'not_found';
+      const body = c.req.valid('json');
+      const said = await saidBy(c.get('user').id, id);
+      const result = deps.kaiNotices && isUuid(id) ? await deps.kaiNotices.answer(c.get('user').id, id, body.key) : 'not_found';
       if (result === 'not_found') return c.json({ error: 'not_found' as const }, 404);
       if (result === 'closed') return c.json({ error: 'notice_closed' as const }, 409);
+      await keep(c.get('user').id, said, body.text, result.lines);
       return c.json(result, 200);
     })
     .openapi(postReply, async (c) => {
       const { id } = c.req.valid('param');
-      const result = deps.kaiNotices && isUuid(id) ? await deps.kaiNotices.reply(c.get('user').id, id, c.req.valid('json').key) : 'not_found';
+      const body = c.req.valid('json');
+      const said = await saidBy(c.get('user').id, id);
+      const result = deps.kaiNotices && isUuid(id) ? await deps.kaiNotices.reply(c.get('user').id, id, body.key) : 'not_found';
       if (result === 'not_found') return c.json({ error: 'not_found' as const }, 404);
       if (result === 'closed') return c.json({ error: 'notice_closed' as const }, 409);
+      await keep(c.get('user').id, said, body.text, result.lines);
       return c.json(result, 200);
     })
     .openapi(postSeen, async (c) => {

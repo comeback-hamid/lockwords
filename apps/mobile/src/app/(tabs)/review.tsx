@@ -348,7 +348,7 @@ export default function ReviewScreen() {
               <Text style={[type.smallStrong, styles.onGreen, styles.widgetWordText]} numberOfLines={1}>
                 {getRound().cards.at(-1)?.word ?? ''}
               </Text>
-              <PlantStage stage={1} size={space[16]} testID="widget-plant" hidden />
+              <PlantStage stage={1} size={space[16]} testID="widget-plant" hidden bare />
             </View>
           </View>
           <Text style={[type.heading, styles.ink, styles.center]}>{t(widgetTexts().title)}</Text>
