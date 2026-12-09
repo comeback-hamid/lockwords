@@ -10,7 +10,12 @@ import { colors, layout, lift, radius, space } from '@/theme/theme';
 
 // Figma Kai header: one big Kai on top of every chat, messages scroll under it. No title, no small avatars.
 // Kai is live (src/kai): the state moves, blinks and plays its effect. Still SVGs stay only for widgets.
-const KAI_WIDTH = 150;
+// Figma V3 Kai chat header: 96 tall, Kai 84 tall at its middle (the Kai box is 28 wide for 20 tall).
+const KAI_WIDTH = Math.round((84 * 28) / 20);
+const HEADER = 96;
+// The back arrow (24 pt at x 16, y 36) and the controls on the right sit level with Kai.
+const BACK_TOP = 26;
+const CONTROL_TOP = 32;
 // The chat behind the Kai button (Figma K1, round 4): a small Kai in a short header, so the chat has the room.
 // Whole points per Kai unit (28 wide) keep the pixels crisp.
 const COMPACT_KAI = 84;
@@ -25,17 +30,17 @@ export function KaiHeader({ pose = 'idle', talking, listening, back = true, icon
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
-    <View testID={compact ? 'kai-header-compact' : undefined} style={[styles.header, { paddingTop: insets.top, height: (compact ? COMPACT_HEIGHT : layout.kaiHeaderHeight - 54) + insets.top }]}>
+    <View testID={compact ? 'kai-header-compact' : 'kai-header'} style={[styles.header, { paddingTop: insets.top, height: (compact ? COMPACT_HEIGHT : HEADER) + insets.top }]}>
       {back ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={icon === 'close' ? t('common.close') : t('common.back')} onPress={() => (onBack ? onBack() : router.back())} style={[styles.back, { top: insets.top }, compact && styles.backCompact]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={icon === 'close' ? t('common.close') : t('common.back')} onPress={() => (onBack ? onBack() : router.back())} style={[styles.back, { top: insets.top + (compact ? 0 : BACK_TOP) }, compact && styles.backCompact]}>
           {/* Figma K1: the X sits in a gray circle. */}
           <View style={compact ? styles.circle : undefined}>
             <Icon name={icon} size={compact ? 16 : 24} color={colors.text} />
           </View>
         </Pressable>
       ) : null}
-      {!back && left ? <View style={[styles.left, { top: insets.top + space[8] }]}>{left}</View> : null}
-      {right ? <View style={[styles.right, { top: insets.top + space[8] }]}>{right}</View> : null}
+      {!back && left ? <View style={[styles.left, { top: insets.top + (compact ? space[8] : CONTROL_TOP) }]}>{left}</View> : null}
+      {right ? <View style={[styles.right, { top: insets.top + (compact ? space[8] : CONTROL_TOP) }]}>{right}</View> : null}
       <Kai state={pose} talking={talking} listening={listening} size={compact ? COMPACT_KAI : KAI_WIDTH} progress={progress} playKey={playKey} />
     </View>
   );
@@ -48,5 +53,5 @@ const styles = StyleSheet.create({
   left: { position: 'absolute', left: layout.sideMargin },
   backCompact: { left: space[12], marginTop: space[4] },
   circle: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
-  back: { position: 'absolute', left: 2, width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', left: 6, width: layout.minTapTarget, height: layout.minTapTarget, alignItems: 'center', justifyContent: 'center' },
 });
