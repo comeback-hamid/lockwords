@@ -16,8 +16,8 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-# Round 5: the message also waits on top of the Kai tab ("Show message"). (The tab's dot also shows for the day's
-# opener, so the line is what is checked.)
+# Round 5: the message also waits on top of the Kai tab ("Show message"). The line is what is checked (the tab's
+# dot is gone once the tab was opened).
 - runFlow: ../subflows/kai-tab.yaml
 - assertVisible:
     id: "kai-notice-line"
