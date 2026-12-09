@@ -5,6 +5,7 @@ import type { Round, RoundItem } from '@/review/types';
 import type { Done, RoundInfo } from '@/review/rounds';
 import { getOpenInTab, getRound, onOpenInTabChange, onRoundChange, type Phase, type RoundEnd, type RoundSource } from '@/review/round-store';
 import { itemId } from '@/review/types';
+import { appNow } from '@/review/dev-clock';
 
 // Round 3, part B (docs/v2/round-3.md): a round left in the middle opens where it was. Another tab, the app in the
 // background, the app closed, the phone restarted: back on Review, the round is on screen at the next item, all day.
@@ -59,7 +60,7 @@ export function reviewDayOf(now: Date): string {
   const shifted = new Date(now.getTime() - DAY_START_HOUR * 3_600_000);
   return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}`;
 }
-let clock = () => new Date();
+let clock = appNow; // the phone's time (a dev build on the local stack: moved like the server's, dev-clock.ts)
 // Tests only.
 export function setKeeperClock(now: () => Date) {
   clock = now;
