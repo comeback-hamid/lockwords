@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { fixtureDecks, type DeckFacts, type DeckReady, type PlanDeck } from '../kai/abilities/decks.js';
 import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '../kai/abilities/plan.js';
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
+import { teachNow } from '../kai/abilities/teach.js';
+import { memoryLines, type KaiMemory } from '../kai/memory.js';
 import { INFORMAL_YOU, levelVoice, ownLanguageFirst } from './kai-voice.js';
 import { nameRule } from './name.js';
 
@@ -19,7 +21,10 @@ export type KaiContext = {
   goalOther: string | null;
   interests: string[];
   notes: string[]; // what Kai saved about the learner before
-  history: { from: 'kai' | 'user'; text: string; day?: string }[]; // the newest messages, oldest first; day: its review day (a new day is marked for Kai)
+  // The newest messages, oldest first; day: its review day (a new day is marked for Kai). place (build 12, 95): where the
+  // line was said when not in the Kai chat itself ("in the first chat", "on the card of …", "your message after a round").
+  history: { from: 'kai' | 'user'; text: string; day?: string; place?: string }[];
+  memory?: KaiMemory; // build 12 (95): what Kai remembers (src/kai/memory.ts)
   words: { total: number; reviewedLastDay: number; dueNow: number; sample: { word: string; translation: string }[] };
   opening: boolean; // Kai speaks first (the learner just opened the tab)
   firstVisit: boolean;
@@ -32,7 +37,9 @@ export type KaiContext = {
   plan?: PlanFacts | null; // ability "plan": the learner's plan and what can change
   // Round 5, ability "tab": the turn is in the Kai tab. opener: the learner answers today's opener (quiz: `answer` is the
   // right meaning). asked: the learner tapped "+ Add a word" or "+ Make your own deck" and Kai asked its fixed question.
-  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck' };
+  // Build 12. manyWords (93): the app can show several words under one line. card (95): the learner opened Kai from
+  // this card (the Kai button on its back) and Kai asked what they want to do with the word.
+  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string } };
 };
 
 export const MAX_LINES = 3;
@@ -94,6 +101,8 @@ export const KaiAnswerSchema = z.object({
     .transform((a) => (a === 'review' ? ('review' as const) : null)),
   // A word card (src/kai/abilities/words.ts). A word with a bad or missing field fails the whole answer.
   word: words.KaiWordSchema.nullish().transform((w) => w ?? undefined),
+  // Several words (build 12, 93): a table with one "Add all" button. Bad entries are dropped.
+  words: words.KaiWordsSchema,
   ...abilityAnswer,
 });
 export type KaiAnswer = z.infer<typeof KaiAnswerSchema>;
@@ -145,10 +154,10 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- "remember": short notes in English (at most ${MAX_NOTE_CHARS} characters each) about new facts the learner told you about themselves: a goal, a plan, an interest, a preference (for example that they asked you to speak ${N}). Only new facts the learner said in this chat that are not in your notes yet. Never save what you were already given below (name, level, goal, interests, word counts). Usually this is empty.`,
     ...abilities.flatMap((a) => a.rules(c)),
     ``,
-    ...words.wordPromptPart(L, N),
+    ...words.wordPromptPart(L, N, c.tab?.manyWords === true),
     ``,
     `Answer with JSON only, in this shape:`,
-    `{"lines": [{"text": string, "translation": string}], "options": string[], "optionTranslations": string[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
+    `{"lines": [{"text": string, "translation": string}], "options": string[], "optionTranslations": string[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${c.tab?.manyWords ? `, ${words.WORDS_SHAPE}` : ''}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
   ].join('\n');
 
   const who = [
@@ -158,13 +167,14 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `Your notes about them: ${c.notes.length ? c.notes.map((n) => `\n- ${n}`).join('') : 'none yet.'}`,
     `Their words in the app: ${c.words.total} in total, ${c.words.reviewedLastDay} reviewed in the last 24 hours, ${c.words.dueNow} due for review now.`,
     c.words.sample.length ? `Some of their words (hard ones first): ${c.words.sample.map((w) => `${w.word} (${w.translation})`).join('; ')}.` : null,
+    ...(c.memory ? memoryLines(c.memory) : []),
     ...abilities.flatMap((a) => a.facts(c)),
   ].filter((l): l is string => l !== null);
 
   // A new day is marked, so Kai can pick up what it talked about last time (the review: 0 of 7 chats remembered yesterday).
   const days = c.history.map((m, i) => (i > 0 && m.day && c.history[i - 1]!.day && m.day !== c.history[i - 1]!.day ? ['(a later day)'] : []));
   const history = c.history.length
-    ? ['', 'The chat so far (oldest first; "(a later day)" marks a new day):', ...c.history.flatMap((m, i) => [...days[i]!, `${m.from === 'kai' ? 'Kai' : 'Learner'}: ${m.text}`]),
+    ? ['', 'The chat so far (oldest first; "(a later day)" marks a new day; it is one chat, and a place in brackets says where a line was said):', ...c.history.flatMap((m, i) => [...days[i]!, `${m.from === 'kai' ? 'Kai' : 'Learner'}${m.place ? ` (${m.place})` : ''}: ${m.text}`]),
        ...(c.history.at(-1)?.day && c.today && c.history.at(-1)!.day !== c.today ? ['(today, a later day)'] : [])]
     : [];
 
@@ -198,8 +208,14 @@ export const fixtureKaiChat: KaiChat = {
     const decks = fixtureDecks(c);
     if (decks) return decks;
     const text = c.userText ?? '';
+    const many = c.tab?.manyWords ? words.fixtureWordsAnswer(text) : null;
+    if (many) return many;
     const card = words.fixtureWordAnswer(text);
     if (card) return card;
+    // A teaching moment in a talk (build 12, 94): "what else can you do?" and the plan allows one.
+    const teach = /what else|qu[eé] m[aá]s/i.test(text) ? teachNow(c)[0] : undefined;
+    if (teach === 'add_word') return { lines: [{ text: '¿Sabías que puedes **añadir tus propias palabras**? ✏️ Dime una que quieras aprender.', translation: "Did you know you can add your own words? Tell me one you'd like to learn." }], taught: 'add_word' };
+    if (teach === 'make_deck') return { lines: [{ text: 'Puedes hacer un **mazo** sobre cualquier tema 📚 ¿Qué tema?', translation: 'You can make a deck on any topic. Which topic?' }], options: ['Viajes', 'Comida'], taught: 'make_deck' };
     // The opening's last two options (fixtureMenu): Kai asks for the word or the question.
     if (/^(añadir una palabra|add a word)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! ✏️ ¿Qué **palabra**? Pregúntame: «¿Cómo se dice…?»', translation: 'Sure! Which word? Ask me: “How do I say…?”' }] };
     if (/^(hacer una pregunta|ask a question)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! 🙂 ¿Cuál es tu **pregunta**?', translation: 'Sure! What is your question?' }] };

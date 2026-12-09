@@ -69,7 +69,9 @@ test('a seen word gets Make a sentence in the next round', async () => {
   const next = (await (await me('/v1/review/next', 'POST')).json()) as { items: Item[] };
   const types = next.items.flatMap((i) => (i.check ? [i.check.type] : []));
   expect(types.length).toBeGreaterThan(0);
-  expect(types.every((t) => t === 'sentence')).toBe(true);
+  // Build 12 (102): Make a sentence first, and never the same type twice in a row (the types take turns).
+  expect(types[0]).toBe('sentence');
+  expect(types.every((t, i) => i === 0 || t !== types[i - 1])).toBe(true);
 });
 
 test('a wrong user id is refused', async () => {

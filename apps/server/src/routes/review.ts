@@ -3,7 +3,10 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
 import type { AuthUser } from '../auth.js';
+import { createCardTalk } from '../kai/card-talk.js';
+import type { KaiStore } from '../kai/chat.js';
 import type { KaiNotices } from '../kai/notice.js';
+import { scriptReader } from '../kai/script.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { AskSchema, type WordAsker } from '../llm/ask-word.js';
 import { askNew, asksForExample, namedExamples } from '../llm/examples.js';
@@ -136,7 +139,9 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date };
+type Deps = { kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date } & CardTalkDeps;
+// Build 12 (95), Kai is one chat: a talk about a card joins the Kai thread (src/kai/card-talk.ts).
+type CardTalkDeps = { kai?: Pick<KaiStore, 'addTalk'> } & Parameters<typeof scriptReader>[0];
 
 export function reviewRoutes(deps: Deps) {
   const need = <K extends keyof Deps>(key: K) => {
@@ -148,6 +153,7 @@ export function reviewRoutes(deps: Deps) {
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
   const clock = () => (deps.reviewNow ? deps.reviewNow() : new Date());
+  const keepTalk = createCardTalk({ kai: deps.kai, script: scriptReader(deps) });
   // The learner's two languages and the language Kai speaks in their chats (their own, unless they picked the learned one).
   const spokenBy = async (userId: string) => {
     const { learningLanguage, nativeLanguage, chatLanguage } = await need('cards').languages(userId);
@@ -267,10 +273,12 @@ export function reviewRoutes(deps: Deps) {
         if (asker && asksForExample(sentence, card.word)) {
           const told = await askNew(async () => AskSchema.parse(await asker.ask({ word: card.word, translation: card.translation, question: sentence, ...languages, avoid })), avoid);
           await keepExamples(card.id, told);
+          await keepTalk(userId, card, { user: sentence, lines: told.lines, ...translated(told) }, languages, clock());
           return c.json({ good: false, lines: told.lines, ...translated(told), followUp: null, movedUp: false, stage: card.stage }, 200);
         }
         const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
+        await keepTalk(userId, card, { user: sentence, lines: result.lines, ...translated(result) }, languages, clock());
         const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);
         // A good sentence counts like a Got it swipe.
@@ -314,6 +322,7 @@ export function reviewRoutes(deps: Deps) {
         const avoid = await notAgain(card);
         const result = await askNew(async () => AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
+        await keepTalk(userId, card, { user: question, lines: result.lines, ...translated(result) }, languages, clock());
         return c.json({ lines: result.lines, ...translated(result) }, 200);
       } catch (error) {
         logAiFailure('ask-word', userId, error);

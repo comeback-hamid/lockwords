@@ -68,6 +68,8 @@ type Plan = { learnedWords: number; decks: { id: string; title: string; state: s
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [] };
 const shape = (r: Round) => r.items.map((i) => (i.kind === 'check' ? `${i.practice ? 'p' : ''}?${i.card.word}:${i.check!.type}` : `${i.practice ? 'p:' : ''}${i.card.word}`)); // p: = a word card shown again (round 5)
+// The item with this name in a round (build 12: the practice is mixed in, so no fixed places).
+const find = (r: Round, name: string) => r.items[shape(r).indexOf(name)]!;
 const tick = () => (now = new Date(now.getTime() + 1000));
 
 // A learner with a fresh plan: 6 decks of 20 words, the first three ready.
@@ -111,19 +113,20 @@ test('Continue (round 5): the words of the round before come back first (Hard fi
   expect(await json(l.me('/v1/review/home'))).toEqual({ newCount: 0, dueCount: 0, canContinue: true, widgetCardOpen: true });
 
   const second = await next(l);
-  // Round 5 (part D): w4 was Hard: its card first, its check after the new words. w2 had "meaning" and w4 had "gap" in
-  // the first round: they get the other type.
-  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'word 1-6', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-4:meaning']);
+  // Round 5 (part D): w4 was Hard: its card first, its check at least 3 items later. w2 had "meaning" and w4 had "gap"
+  // in the first round: they get the other type. Build 12 (102): the practice is mixed in between the word cards,
+  // never two practice items next to each other.
+  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'word 1-6', 'p?word 1-2:gap', 'word 1-7', 'p?word 1-3:meaning', 'word 1-8', 'p?word 1-5:meaning', 'word 1-9', 'p?word 1-4:meaning', 'word 1-10']);
   expect(second).toMatchObject({ canContinue: true, canLearnMore: false });
   expect(second.items.filter((i) => i.kind === 'check').every((i) => i.practice === true)).toBe(true);
   expect(second.items.filter((i) => i.kind === 'card' && 'practice' in i).map((i) => i.card.word)).toEqual(['word 1-4']);
-  expect(second.cards.map((c) => c.word)).toEqual(['word 1-4', 'word 1-1', 'word 1-2', 'word 1-3', 'word 1-5', 'word 1-6', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10']);
+  expect(second.cards.map((c) => c.word)).toEqual(['word 1-4', 'word 1-1', 'word 1-6', 'word 1-2', 'word 1-7', 'word 1-3', 'word 1-8', 'word 1-5', 'word 1-9', 'word 1-10']);
   expect(shape(await next(l))).toEqual(shape(second)); // the same round, and no 5 more words on top
   // Review home keeps saying "Continue" in the middle of a next round, and today's own round stays done.
   expect(await json(l.me('/v1/review/home'))).toMatchObject({ newCount: 0, dueCount: 0, canContinue: true });
   expect((await l.round()).items).toEqual([]);
 
-  const [p1, p2, n6, p4] = [second.items[1]!, second.items[2]!, second.items[5]!, second.items[10]!];
+  const [p1, p2, n6, p4] = [find(second, 'p?word 1-1:meaning'), find(second, 'p?word 1-2:gap'), find(second, 'word 1-6'), find(second, 'p?word 1-4:meaning')];
   // Wrong = Hard: stage 1, back tomorrow, on the lock screen.
   await l.swipe(n6.card.id, 'got_it');
   expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
@@ -138,15 +141,15 @@ test('Continue (round 5): the words of the round before come back first (Hard fi
   // Skipped: nothing changes, and the word does not come back as a card.
   expect(await json(l.answer(p2.check!.id, null))).toEqual({ stage: 2 });
   expect((await l.round()).items).toEqual([]);
-  // Round 3 (part G): w6 was swiped Got it in this round, so its practice check waits at the end of it.
-  expect(shape(await next(l))).toEqual(['p:word 1-4', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'word 1-7', 'word 1-8', 'word 1-9', 'word 1-10', 'p?word 1-6:meaning']);
+  // Round 3 (part G): w6 was swiped Got it in this round, so its practice check waits in it.
+  expect(shape(await next(l))).toEqual(['p:word 1-4', 'word 1-7', 'p?word 1-3:meaning', 'word 1-8', 'p?word 1-5:meaning', 'word 1-9', 'word 1-10', 'p?word 1-6:meaning']);
 }, 60_000);
 
 test('Undo takes a practice answer back: the check comes again, and a wrong answer gives the word its level back', async () => {
   const l = await learner(5);
   await firstRoundDone(l);
   const second = await next(l);
-  const [p1, p4] = [second.items[1]!, second.items[10]!]; // round 5: w4's card is first, its check last
+  const [p1, p4] = [find(second, 'p?word 1-1:meaning'), find(second, 'p?word 1-4:meaning')]; // round 5: w4's card is first, its check comes later
   expect(await json(l.answer(p4.check!.id, p4.check!.answer))).toEqual({ correct: true, stage: 1 });
   expect(await json(l.answer(p1.check!.id, wrongOf(p1.check!)))).toEqual({ correct: false, stage: 1 });
   expect(await l.row(p1.card.id)).toMatchObject({ stage: 1, hard: true });
@@ -154,12 +157,12 @@ test('Undo takes a practice answer back: the check comes again, and a wrong answ
   expect(undone.status).toBe(200);
   expect(await undone.json()).toMatchObject({ card: { id: p1.card.id, stage: 2 }, check: { id: p1.check!.id, type: 'meaning' } });
   expect(await l.row(p1.card.id)).toMatchObject({ stage: 2, hard: false });
-  expect(shape(await next(l))).toEqual(shape(second).slice(0, -1)); // w1's practice is back in its place; w4's check stays done
+  expect(shape(await next(l))).toEqual(shape(second).filter((w) => w !== 'p?word 1-4:meaning')); // w1's practice is back in its place; w4's check stays done
   // A right answer (no history row) is taken back too.
   expect(await json(l.answer(p1.check!.id, p1.check!.answer))).toEqual({ correct: true, stage: 2 });
   const again = await l.me('/v1/review/undo', 'POST');
   expect(await again.json()).toMatchObject({ card: { id: p1.card.id }, check: { id: p1.check!.id } });
-  expect(shape(await next(l))).toEqual(shape(second).slice(0, -1));
+  expect(shape(await next(l))).toEqual(shape(second).filter((w) => w !== 'p?word 1-4:meaning'));
 }, 60_000);
 
 test('round after round: each check type once a day per word, a skipped word is left out, a spare word comes first, each Continue adds 5 new words', async () => {
@@ -183,8 +186,8 @@ test('round after round: each check type once a day per word, a skipped word is 
   const third = await next(l);
   // Round 5: the new words of round 2 come back first. They had their meaning check inside round 2 (round 3, part G),
   // so now they get the gap check. Then the spare word and 4 new words, then one fill check to make 10: w1 (w2 and w4
-  // had both checks today, w5 was skipped, w6 left its deck).
-  expect(shape(third)).toEqual(['p?word 1-7:gap', 'p?word 1-8:gap', 'p?word 1-9:gap', 'p?word 1-10:gap', 'spare 1-1', 'word 1-11', 'word 1-12', 'word 1-13', 'word 1-14', 'p?word 1-1:gap']);
+  // had both checks today, w5 was skipped, w6 left its deck). Build 12 (102): mixed in between the word cards.
+  expect(shape(third)).toEqual(['spare 1-1', 'p?word 1-7:gap', 'word 1-11', 'p?word 1-8:gap', 'word 1-12', 'p?word 1-9:gap', 'word 1-13', 'p?word 1-10:gap', 'word 1-14', 'p?word 1-1:gap']);
   for (const i of third.items.filter((x) => x.kind === 'card')) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200);
   // A new word beyond the round is still refused.
   const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-15')!;
@@ -201,8 +204,8 @@ test('no new word is ready: the round is practice only; no practice left either:
   // The next words are not there (stands for: the next deck is still being prepared).
   await db.execute(sql`update cards set removed_at = now() where stage = 0 and deck_id in (select id from decks where user_id = ${l.sub})`);
   const second = await next(l);
-  // Round 5: w4 (Hard) as its card first and its check last.
-  expect(shape(second)).toEqual(['p:word 1-4', 'p?word 1-1:meaning', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'p?word 1-4:meaning']);
+  // Round 5: w4 (Hard) as its card, and its check last. Build 12 (102): the only word card sits between two practice items.
+  expect(shape(second)).toEqual(['p?word 1-1:meaning', 'p:word 1-4', 'p?word 1-2:gap', 'p?word 1-3:meaning', 'p?word 1-5:meaning', 'p?word 1-4:meaning']);
   expect(second.canContinue).toBe(true);
   for (const i of second.items) await (i.kind === 'check' ? l.answer(i.check!.id, i.check!.answer) : l.swipe(i.card.id, 'got_it'));
   const third = await next(l);

@@ -159,21 +159,21 @@ describe('quick checks', () => {
     expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
     expect(screen.queryByTestId('check-wrong-1')).toBeNull();
-    expect(screen.getByText('Swipe to go on')).toBeOnTheScreen(); // V3 batch 0: a right answer waits too (V3 batch 3 text)
+    expect(screen.getByText('Swipe to go on')).toBeOnTheScreen(); // a tap or a swipe goes on sooner (build 12, item 103)
     expect(screen.getByText('I will follow up with the client after the meeting.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(); // no Undo while the answer still shows
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 0));
     expect(mockApi.swipeCard).not.toHaveBeenCalled();
   });
 
-  // V3 batch 0 (Hamid, 2026-12-08; it was "the next item comes by itself"): a right answer waits for the learner.
-  test('after a right answer the check stays until the learner goes on', async () => {
+  // Build 12 (Hamid, 2026-12-09, item 103; it was "a right answer waits for the learner"): the result stays about
+  // 1 second, then the next item comes by itself. A tap goes on sooner.
+  test('after a right answer the check stays about a second, then goes on by itself', async () => {
     setRound([asCheck(gap), asCard(card(2, 'the bill'))]);
     await render(<RoundScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'follow up' }));
-    await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 600))));
     expect(getRound().index).toBe(0); // still on the check
-    await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));
     await next('the bill');
     expect(itemsLeft()).toBe(1);
     expect(mockApi.swipeCard).not.toHaveBeenCalled();
@@ -188,8 +188,8 @@ describe('quick checks', () => {
     expect(screen.getByTestId('check-right-0')).toBeOnTheScreen();
     expect(screen.getByText('Swipe to go on')).toBeOnTheScreen();
     await waitFor(() => expect(mockApi.answerCheck).toHaveBeenCalledWith('q1', 1));
-    // It waits: the learner reads the right answer first.
-    await act(async () => void (await new Promise((r) => setTimeout(r, 1300))));
+    // It stays a little longer than a right answer (1.5 s): the learner reads the right answer first.
+    await act(async () => void (await new Promise((r) => setTimeout(r, 1100))));
     expect(getRound().index).toBe(0); // still on the check
     expect(screen.getByTestId('check-option-0').props.accessibilityState).toMatchObject({ disabled: true }); // no second answer
     await fireEvent.press(screen.getByRole('button', { name: 'Go on' }));

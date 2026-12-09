@@ -45,6 +45,10 @@ import { syncWidget } from '@/widgets/sync';
 // How long a card that left stays drawn (its flight off the screen, with a little room).
 const LEAVE_MS = 450;
 const PRELOAD_AHEAD = 4; // how many next items get their picture loaded ahead
+// Build 12 (Hamid, 2026-12-09, item 103): after an answer the practice stays about 1 s on the result, then goes on by
+// itself. A wrong answer stays a little longer: the right answer is there to read. Not Make a sentence.
+export const RESULT_MS = 1000;
+export const RESULT_WRONG_MS = 1500;
 
 // `picked`: a quick check's answer, kept with the copy that leaves so its marks stay while it flies off.
 type Leaving = { key: string; item: RoundItem; flipped: boolean; picked: number | null; sentOff: Direction | null };
@@ -106,9 +110,14 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const [easyNote, setEasyNote] = useState(0);
   const easyNoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The answered check that goes on by itself (item 103).
+  const goOnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     prepareSounds(); // so the first sound of the round has no delay
-    return () => void (burstTimer.current && clearTimeout(burstTimer.current));
+    return () => {
+      if (burstTimer.current) clearTimeout(burstTimer.current);
+      if (goOnTimer.current) clearTimeout(goOnTimer.current);
+    };
   }, []);
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
@@ -303,6 +312,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     },
     [era, practice, leave],
   );
+  // The newest `checkLeaves`, for the timer that goes on by itself (it must not keep an old round in its hands).
+  const leaves = useRef(checkLeaves);
+  useEffect(() => {
+    leaves.current = checkLeaves;
+  }, [checkLeaves]);
   // The server hears the answer (or the skip) in the background, in order with the swipes.
   const sendCheck = useCallback(
     (it: CheckItem, choice: number | null, text?: string) => {
@@ -330,7 +344,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       tap('warning'); // a wrong answer: a soft warning and two gentle low notes (build 12, item 90)
       play('wrong');
     }
-    // V3 batch 0 (Hamid, 2026-12-08): right or wrong, the check stays until the learner swipes (or taps) to go on.
+    // Build 12 (Hamid, 2026-12-09, item 103; it was "the check stays until the learner swipes"): the result stays about
+    // 1 s, then the check goes on by itself. A tap or a swipe goes on sooner (`checkLeaves` lets it leave only once).
+    // Make a sentence waits for the learner: Kai's words are there to read.
+    if (goOnTimer.current) clearTimeout(goOnTimer.current);
+    if (it.check.type !== 'sentence') goOnTimer.current = setTimeout(() => live.current && leaves.current(it, choice, 'got_it'), choice === it.check.answer ? RESULT_MS : RESULT_WRONG_MS);
   };
   const pick = (it: CheckItem, choice: number, text?: string) => {
     if (picked?.id === it.check.id) return;
@@ -389,6 +407,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     if (undoing.current) return; // two taps in one frame (or a held key) take back one swipe
     undoing.current = true;
     setCanUndo(false);
+    if (goOnTimer.current) clearTimeout(goOnTimer.current);
     try {
       await savesDone(); // the server takes back its last swipe, so ours must be there first
       const before = await api.undoSwipe();

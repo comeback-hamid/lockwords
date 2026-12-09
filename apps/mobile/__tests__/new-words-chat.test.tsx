@@ -347,7 +347,7 @@ describe('api client', () => {
     const body = { userMessage: null, messages: [], options: [], action: null };
     const { api: real, fetchMock } = make(200, body);
     expect(await real.sendKaiMessage('Hola')).toEqual({ ok: true, turn: body });
-    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola', tab: true });
+    expect(await fetchMock.mock.calls[0]![0].json()).toEqual({ text: 'Hola', tab: true, manyWords: true }); // build 12: every tab turn says the app can show several words
     expect(await real.openKaiChat()).toEqual({ ok: true, turn: body });
     expect(await fetchMock.mock.calls[1]![0].json()).toEqual({ open: true });
     expect(fetchMock.mock.calls[1]![0].url).toBe('http://api.test/v1/kai/chat/turns');

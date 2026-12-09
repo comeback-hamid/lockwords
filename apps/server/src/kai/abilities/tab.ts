@@ -43,7 +43,12 @@ export const tabAbility = {
       }
       if (o.kind === 'yesterday') lines.push(`It picked up your last talk. Go on with it naturally.`);
       if (o.kind === 'streak') lines.push(`It celebrated their streak. If they want to keep going, offer to practice.`);
+      // Build 12 (94): the teaching moments.
+      if (o.kind === 'teach_word') lines.push(`You told them they can add their own words, and asked for one they would like to learn. If they name a word${c.tab?.manyWords ? ' (or several)' : ''}, give the word card for it. If they ask for a word for their job, or to be surprised, give a word card with a useful word for them that is not in their words. If they say no or later, say OK kindly in one line.`);
+      if (o.kind === 'teach_deck') lines.push(`You told them you can make a deck on any topic, and asked which topic. Offer 1 deck idea about the topic they say. If they say no or later, say OK kindly in one line.`);
     }
+    // Build 12 (95): the Kai button on a card's back.
+    if (c.tab?.card) lines.push(`The learner opened you from their card of "${c.tab.card.word}" (${c.tab.card.translation}), and you asked what they want to do with it. Their message is about this word: help with it (a sentence to try, more examples, or their question).`);
     if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);
     if (c.tab?.asked === 'make_deck') lines.push(`The learner tapped "Make your own deck" and you asked what it should be about. Offer 1 deck idea about what they say.`);
     return lines;

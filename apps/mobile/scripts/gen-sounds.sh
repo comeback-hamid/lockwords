@@ -1,6 +1,6 @@
 #!/bin/sh
-# Makes the app's short feedback sounds (round 5, part B; build 12: bell notes, and flip, wrong, streak) with ffmpeg: soft sine tones, no outside sound files.
-# Run from apps/mobile: `sh scripts/gen-sounds.sh`. Writes assets/sounds/{pop,right,round,big,flip,wrong,streak}.wav (mono, 44.1 kHz).
+# Makes the app's short feedback sounds (round 5, part B; build 12: bell notes, and flip, wrong, streak, tile) with ffmpeg: soft sine tones, no outside sound files.
+# Run from apps/mobile: `sh scripts/gen-sounds.sh`. Writes assets/sounds/{pop,right,round,big,flip,wrong,streak,tile}.wav (mono, 44.1 kHz).
 set -e
 cd "$(dirname "$0")/.."
 OUT=assets/sounds
@@ -33,5 +33,7 @@ make wrong 0.34 "0.2*($(bell 0 329.63 14))+0.2*($(bell 0.11 261.63 11))"
 # streak: the streak card and Day 1 (build 12, items 91 and 97). About 1.5 s: the chime runs up C5 E5 G5 C6 E6, the top
 # chord (C6 E6 G6) rings, and three light high notes sparkle over it.
 make streak 1.5 "0.17*($(bell 0 523.25 7))+0.16*($(bell 0.09 659.25 7))+0.16*($(bell 0.18 783.99 7))+0.17*($(bell 0.27 1046.5 3.2))+0.15*($(bell 0.36 1318.5 3.2))+0.13*($(bell 0.45 1568 3))+0.05*($(note 0.62 2093 6))+0.05*($(note 0.76 2637 6))+0.05*($(note 0.9 3136 5))"
+# tile: a Spell it tile goes to its place, or back. A very short soft tick: the pitch falls 900 to 600 Hz in 50 ms.
+make tile 0.05 "0.2*sin(2*PI*(900*t-(300)*t*t/(2*0.05)))*exp(-t*60)*min(1,t/0.003)"
 
 ls -l "$OUT"
