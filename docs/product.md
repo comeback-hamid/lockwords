@@ -371,10 +371,12 @@ Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
   - **What Kai remembers on every turn**: the answers of the first chat (job, what they want to reach, their date, what they wanted to learn first), its own notes, the newest 20 lines of the one thread with the place each was said in, **what it asked before** (its last 5 daily openers, answered or not, so it does not ask the same thing again soon), **how the learner behaves** (days practiced this week; Got it, Hard and Too easy this week; how many openers they answer and whether they tap or write; words added and decks made of their own), and **what it already taught**. From this Kai gets one-line hints: many Hard swipes = be encouraging; mostly taps = give options; likes to write = ask open questions.
   - Kai never reads this back as a list. It only talks better because of it.
 - **In the app (R12, Figma KT1 to KT4, D1):**
-  - Two gray buttons above the text box: **"+ Add a word"** and **"+ Make your own deck"**. A tap shows Kai's question at once ("Which word do you want to add?", "What should your deck be about?"), in the app language, with no wait. The learner's answer goes to Kai with that question.
-  - Under every word Kai explains: **"+ Add to my words"**. Added: a small card with the word, its meaning and "Added to My words. It comes in your next round." A word the learner has: "In My words".
+  - **Nothing above the text box** (build 12, item 94). The two gray buttons "+ Add a word" and "+ Make your own deck" are gone: Kai teaches both in the chat (above).
+  - Under every word Kai explains: **the add-word card** (build 12, item 93). It shows the word, its meaning and a big green **"Add to my words"** button, as wide as the card and as tall as a main button. Added: the same card says "Added to My words. It comes in your next round." A word the learner has: "In My words", no button.
+  - Several words: **one table** in a card, one row per word (the word, its meaning, a check when the learner has it), and one big **"Add all"** button. Added: every row is checked and the card says "Added to My words. They come in your next round."
+  - The Kai button on a card: Kai's line about the word shows at once, with the word chip. What the learner says next goes to Kai with that card. When the chat is read again, the chip shows under Kai's first line of each talk about a card.
   - A deck Kai made shows alone as a card: its framed picture place, the name, "20 words · all new" and **Open deck**.
-  - **"+ New deck"** is the last row of Decks (a dashed green frame, "Make your own deck with Kai"). It opens the Kai tab with "Make your own deck" started.
+  - **"+ New deck"** is the last row of Decks (a dashed green frame, "Make your own deck with Kai"). It opens the Kai tab with "Make your own deck" started: Kai's question "What should your deck be about?" shows at once, with no wait.
   - A sentence that counted shows a green line under Kai's answer: "negotiate counts as today's review".
   - Each new Kai bubble comes with a soft tap and a short pop, in every chat. **Profile → "Sounds and vibration"** turns both off.
 

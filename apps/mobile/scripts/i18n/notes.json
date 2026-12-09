@@ -107,6 +107,9 @@
     "review.tutorial.waits": "Small line in the tutorial: Kai waits until the learner does the gesture.",
     "kai.planChange": "A small card in the chat with Kai, the tutor. It lists what Kai changed in the learner's plan of decks. {titles} is a list of deck names in the language being learned; keep it at the end.",
     "kai.planChange.title": "The card's small heading, in capital letters where the language has them.",
+    "kai.tab.addAll": "Button under a short table of words (word and meaning per row) in the chat with Kai. A tap adds all of them to the learner's words. Short.",
+    "kai.tab.addedAll": "Green line under that table after the words were added. 'My words' is the app's name for the learner's own words: translate it as in the other kai.tab texts.",
+    "kai.tab.addAllFailed": "Small red line under that table when adding the words failed.",
     "kai.composer.placeholder": "Gray hint in the text box of the chat with Kai. Kai is a name: keep it."
   }
 }

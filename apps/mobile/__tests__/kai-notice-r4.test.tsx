@@ -83,7 +83,7 @@ test('an ask message: seen once (a showing); Yes starts the change, then the "Wh
   mockApi.fetchPlanChange.mockResolvedValueOnce('working').mockResolvedValue('done');
   mockApi.fetchKaiNotice.mockResolvedValue(changed);
   await fireEvent.press(screen.getByRole('button', { name: 'Yes, change them' }));
-  expect(mockApi.replyKaiNotice).toHaveBeenCalledWith('a1', 'yes');
+  expect(mockApi.replyKaiNotice).toHaveBeenCalledWith('a1', 'yes', 'Yes, change them'); // build 12: with the option's text
   await said('OK, I’m changing your decks now…');
   await said('Done! Your decks are harder now.');
   await waitFor(() => expect(screen.getByTestId('plan-change-card')).toBeOnTheScreen());
