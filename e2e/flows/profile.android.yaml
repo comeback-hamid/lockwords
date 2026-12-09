@@ -58,10 +58,10 @@ tags:
 - extendedWaitUntil:
     visible: "Translations in chat, On"
     timeout: 10000
-# The widget how-to page
+# The widget how-to page (V3, #155: a video and its button; no step list, no "I set it up")
 - tapOn: "Home screen widget, How to set it up"
 - extendedWaitUntil:
-    visible: "I set it up"
+    visible: "Set up home screen widget"
     timeout: 10000
 - tapOn: "Back"
 # Guest only for now (docs/product.md 8): no "Save your progress" row, so nothing opens the log in page. Delete account is there.
