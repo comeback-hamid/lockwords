@@ -33,6 +33,17 @@ function shuffled(right: string, wrong: string[], rng: () => number): { options:
 // one's capital letter and final period. Never lowercased: German nouns start with a capital.
 const hasCase = (ch: string) => ch.toLowerCase() !== ch.toUpperCase();
 const loneEnd = /(?<!\.)\.$/;
+// The same for a leading article (walkthrough 2026-12-08: "pasta" was right against "the rice" and "the bread"). A
+// wrong option loses its article when the right one has none; against an English "the ..." it gets "the" too. Other
+// languages are only stripped: their article depends on the noun's gender.
+const ARTICLE = /^(?:(?:the|an?|el|la|los|las|unos?|unas?|le|les|une|des|der|die|das|dem|den|eine[mnrs]?|ein|il|lo|gli|uno|os|as|um|uma)\s+|l['’])(?=\S)/i;
+const THE = /^the\s+(?=\S)/i;
+function sameArticle(right: string, option: string): string {
+  if (!ARTICLE.test(right)) return option.replace(ARTICLE, '');
+  if (THE.test(right) && !THE.test(option)) return `${right.match(THE)![0].trimEnd()} ${option.replace(ARTICLE, '')}`;
+  return option;
+}
+
 export function sameLook(options: string[], answer: number): string[] {
   const right = options[answer];
   if (right === undefined) return options;
@@ -40,7 +51,7 @@ export function sameLook(options: string[], answer: number): string[] {
   const period = loneEnd.test(right);
   return options.map((o, i) => {
     if (i === answer || !o) return o;
-    let out = o;
+    let out = sameArticle(right, o);
     if (capital && hasCase(out[0]!)) out = out[0]!.toUpperCase() + out.slice(1);
     if (period && !/[.!?…。]$/.test(out)) out += '.';
     if (!period && loneEnd.test(out)) out = out.slice(0, -1);
