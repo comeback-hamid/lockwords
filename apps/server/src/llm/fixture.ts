@@ -81,11 +81,13 @@ export const fixtureUseItJudge: UseItJudge = {
     // Chat in the learned language: the stand-in's "translation" is the line with a mark in front.
     return chat === 'target' ? { ...answer, translations: answer.lines.map(standInTranslation) } : answer;
   },
-  // V3 batch 3. Good = the word is in it.
+  // V3 batch 3. Good = the word is in it. Build 18 (item 111): `verdict` is praise, or a kind "Next time, …" line
+  // for a poor sentence; the tip is its own part.
+  // The stand-in keeps "Almost! 💪" for a sentence with a real mistake: the app's sentence flow (e2e) looks for it.
   short: async ({ word, sentence }) => {
     const bare = word.replace(ARTICLE, '').toLowerCase();
     const text = sentence.trim();
-    if (!text.toLowerCase().includes(bare)) return { good: false, verdict: 'Use the word, try again 🙂', fix: null, tip: null };
+    if (!text.toLowerCase().includes(bare)) return { good: false, verdict: 'Next time, use the word 🙂', fix: null, tip: null };
     // Build 12 (item 99): a tiny slip (no capital letter, no full stop) is still great. A real mistake the stand-in
     // knows ("we was", "they was", "you was") gets one short line with the fix in bold.
     const was = /\b(we|they|you) was\b/i;

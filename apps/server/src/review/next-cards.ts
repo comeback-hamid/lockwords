@@ -3,7 +3,7 @@ import type { PgBoss } from 'pg-boss';
 import type { LearnerPlanStore } from '../db/plan.js';
 import type { WordPictureJobs } from '../decks/word-pictures.js';
 import { checkSwaps, type NextWordsMaker, type Way } from '../llm/next-words.js';
-import { buildChecks, type QuickCheckMaker } from '../llm/quick-checks.js';
+import { buildChecks, shortRights, type QuickCheckMaker } from '../llm/quick-checks.js';
 import { logFailure } from '../log.js';
 import { checkContent, meaningFor, type CardContentMaker } from '../plan/card-content.js';
 import { optionsIn } from '../plan/learner.js';
@@ -64,9 +64,10 @@ export async function adjustNext(deps: NextCardsDeps, userId: string, way: Way):
         twice(() => deps.checkMaker.checks(learner, items.map((i) => ({ word: i.text })), lang)).catch(() => []),
       ]);
       const others = content.map((c) => c.translation);
+      const shorts = await shortRights(deps.checkMaker, learner, content.map((c, i) => ({ word: mine[i]!.swap.text, translation: c.translation, meaning: c.meaning })), lang); // item 112
       for (const [i, { card, swap }] of mine.entries()) {
         const c = content[i]!;
-        const checks = buildChecks({ word: swap.text, translation: c.translation, meaning: c.meaning }, raw[i], lang, others.filter((o) => o !== c.translation));
+        const checks = buildChecks({ word: swap.text, translation: c.translation, meaning: c.meaning, short: shorts[i] }, raw[i], lang, others.filter((o) => o !== c.translation));
         if (!(await deps.cards.swapWord(userId, card.id, swap, c, checks))) continue;
         done++;
         await deps.wordPictures?.start(deckId, card.id).catch(() => {});

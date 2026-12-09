@@ -135,7 +135,7 @@ The rules are in `docs/product.md` 7.0. These are the parts a picture cannot sho
 - Practice: a right answer shows right (confetti, as in round 5) and then waits; the learner swipes to go on. A wrong answer shows the right one and the check stays until a swipe. "Swipe to skip" / "Swipe to go on" is gray text, not a button.
 - Spell it: the word plays once at the start (play button to hear it again). Slots, one per letter; tiles under them with 2 to 4 spare letters. A tap on a tile fills the next slot; a tap on a filled slot gives its letter back. When all slots are full: right or wrong, then it waits for a swipe.
 - Make a sentence (practice): write or record (the mic as in every chat). After sending, one small box: a short verdict and at most one short fix line. A good sentence: thumbs-up emojis float from the bottom to the top for about 1 second. Reduce Motion: none.
-- Round page (every round after the first of the day): "Great job, <name>!", then "🌱 N planted · 💧 N watered" on one line. "Swipe to continue" under the card. No Undo on it.
+- Round page (every round after the first of the day): "Great job, <name>!", then planted and watered, big: a seed, the number, "planted"; a water drop, the number, "watered" (item 127, 2026-12-09; side by side, one alone in the middle, never a 0; no other text). "Swipe to continue" under the card. No Undo on it.
 - Too easy after round 1: Kai's friendlier message says it watches and will adjust the next 10 cards; the learner's button is "Cool, I'll keep swiping". All hard: Kai asks if it should make the cards easier, in the same way.
 
 ### Decks
