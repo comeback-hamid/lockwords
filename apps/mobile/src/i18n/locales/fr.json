@@ -332,6 +332,7 @@
   "review.done.kai": "Kai a quelque chose à te dire",
   "review.round.saving": "Enregistrement…",
   "review.round.undo": "Annuler",
+  "review.round.tooEasyNote": "Trop facile : un mot plus difficile arrive.",
   "review.round.next": "Suivant",
   "review.round.saveFailed": "Impossible d’enregistrer. Réessaie.",
   "review.round.progress": "Progression de la série",

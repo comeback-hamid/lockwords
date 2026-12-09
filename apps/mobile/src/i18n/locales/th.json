@@ -324,6 +324,7 @@
   "review.done.kai": "Kai มีเรื่องอยากบอก",
   "review.round.saving": "กำลังบันทึก…",
   "review.round.undo": "ย้อนกลับ",
+  "review.round.tooEasyNote": "ง่ายเกินไป: คำที่ยากกว่าจะมา",
   "review.round.next": "ถัดไป",
   "review.round.saveFailed": "บันทึกไม่ได้ ลองอีกครั้งนะ",
   "review.round.progress": "ความคืบหน้ารอบนี้",

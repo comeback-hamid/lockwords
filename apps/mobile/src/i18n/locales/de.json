@@ -332,6 +332,7 @@
   "review.done.kai": "Kai möchte dir etwas sagen",
   "review.round.saving": "Wird gespeichert…",
   "review.round.undo": "Rückgängig",
+  "review.round.tooEasyNote": "Zu leicht: Es kommt ein schwereres Wort.",
   "review.round.next": "Weiter",
   "review.round.saveFailed": "Speichern hat nicht geklappt. Versuch es noch mal.",
   "review.round.progress": "Fortschritt der Runde",
