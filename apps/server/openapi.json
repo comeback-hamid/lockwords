@@ -1704,6 +1704,59 @@
           "look"
         ]
       },
+      "NotificationWords": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "native",
+              "target"
+            ]
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationWord"
+            }
+          }
+        },
+        "required": [
+          "language",
+          "words"
+        ]
+      },
+      "NotificationWord": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "cardId": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "next"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "cardId",
+          "word",
+          "translation",
+          "kind"
+        ]
+      },
       "KaiScript": {
         "type": "object",
         "properties": {
@@ -5273,6 +5326,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WidgetPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/words": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The word of the daily notification for today and the next 6 days, one a day at most. The phone schedules them itself",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationWords"
                 }
               }
             }

@@ -235,6 +235,18 @@ The app shows the steps in the "Making your plan" box and polls every second.
 
 `POST /v1/widget/added` `{ "kinds": ["lock", "home"] }` → 204. The app saw a widget on the phone (one or both kinds). The first time is saved; the card then stays closed. An empty list or another kind → 400 `bad_request`.
 
+### 5b. The daily notification "Do you remember this word?" (build 18, feedback item 121)
+`GET /v1/notifications/words` (header `X-Time-Zone`, as the review routes) →
+```json
+{ "language": "native", "words": [ { "day": "2026-12-09", "cardId": "…", "word": "reliable", "translation": "قابل اعتماد", "kind": "hard" }, { "day": "2026-12-10", "cardId": "…", "word": "deadline", "translation": "مهلت", "kind": "next" } ] }
+```
+- The server sends no notification (Expo push and Firebase are blocked for many learners). It only picks the words. **The phone schedules them itself**, one a day at most, and asks again whenever the app opens. The hour, the permission and "skip today after a round" are the app's rules (`docs/product.md` 7.4).
+- `words`: one for today and one for each of the next 6 days on the learner's clock, in order. `day` is the calendar date there. Fewer than 7 when the learner has fewer words; empty when they have none. No word twice.
+- `kind: "hard"` = a word swiped Hard (the same words as the widget plan), newest miss first. `kind: "next"` = a word not met yet, with its meaning, of the deck in use or the deck after it; the hardest band first (stretch, at level, easy), then plan order. A skeleton card (no translation yet) is never sent.
+- **Which word on which day** follows the day's number, not the moment of the call, so a day keeps its word when the app asks again: hard words have the even days, next words the odd ones, and each kind walks through its list. With only one kind, it has every day.
+- `language`: the language of the notification's own text. `native` for Brand new and Beginner, `target` for everyone else; the profile's `appLanguage` wins (the app-language rule, `docs/product.md` 7.6). No profile yet: `native`.
+- Nothing is saved, and no card changes. `401` without a login.
+
 ## 6. Profile
 `GET /v1/memory` →
 ```json
