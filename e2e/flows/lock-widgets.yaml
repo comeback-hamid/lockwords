@@ -40,7 +40,7 @@ tags:
     timeout: 15000
 - tapOn: "Back"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
@@ -51,7 +51,7 @@ tags:
     timeout: 15000
 - tapOn: "Got it"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 15000
 # A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
@@ -69,7 +69,7 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
     timeout: 15000
 - stopRecording
 # Back to iOS's real answer for the next flows

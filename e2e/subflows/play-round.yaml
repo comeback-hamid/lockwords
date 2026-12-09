@@ -10,7 +10,7 @@ appId: com.dailydoses.lockwords
     commands:
       - runFlow:
           when:
-            visible: "QUICK CHECK"
+            visible: "QUICK CHECK|PRACTICE"
           commands:
             - tapOn: "Skip"
       - runFlow:

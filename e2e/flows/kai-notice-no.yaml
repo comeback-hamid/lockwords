@@ -1,4 +1,4 @@
-# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2): Kai tells (step 1, "OK 👍"), 20 words
+# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2): Kai tells (step 1, "Cool, I'll keep swiping 👍"), 20 words
 # later asks; "No, keep them" → "OK, we keep going.", nothing changes, the dot goes away, the next round starts.
 # The step-2 message is opened from the line on top of the Kai tab (round 5). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -14,10 +14,11 @@ tags:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
 - tapOn: "Show message"
+# V3 batch 0 (#214): step 1's answer was "OK 👍"
 - extendedWaitUntil:
-    visible: "OK 👍"
+    visible: "Cool, I.ll keep swiping 👍"
     timeout: 30000
-- tapOn: "OK 👍"
+- tapOn: "Cool, I.ll keep swiping 👍"
 - waitForAnimationToEnd:
     timeout: 2000
 - runFlow:
@@ -26,7 +27,7 @@ tags:
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - runFlow:
     file: ../subflows/play-round.yaml

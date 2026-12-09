@@ -16,6 +16,7 @@ import * as KeyStore from '@/platform/key-store';
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { appNow, syncDevClock } from "@/review/dev-clock";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
 import { addToRound, backFromUseIt, getRound, nextFromRest, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { colors, layout, radius, space, type } from "@/theme/theme";
@@ -76,7 +77,7 @@ export async function widgetCardDue(): Promise<boolean> {
     if (!home.widgetCardOpen) return false;
     const found = getInstalled(); // a widget found on the phone: no card, before the server knows
     if (found?.lock || found?.home) return false;
-    const day = reviewDayOf(new Date());
+    const day = reviewDayOf(appNow());
     if ((await KeyStore.getItemAsync(WIDGET_CARD_DAY)) === day) return false;
     await KeyStore.setItemAsync(WIDGET_CARD_DAY, day);
     return true;
@@ -92,6 +93,9 @@ export default function ReviewScreen() {
   const insets = useSafeAreaInsets();
   const [view, setView] = useState<TabView>({ kind: 'loading' });
   const [moreFailed, setMoreFailed] = useState(false);
+  // The next round is asked for after a swipe on the round card: the tab says it is loading (it took about 30 s in the
+  // walkthrough of 2026-12-08, and the round screen showed an empty card under an old "Swipe to continue").
+  const [nextLoading, setNextLoading] = useState(false);
   const notice = useKaiNotice();
   const { phase } = useRound();
   // Whether the stack is on screen lives in the round store, so every copy of this screen agrees.
@@ -116,6 +120,7 @@ export default function ReviewScreen() {
     const taps = tapped.opened();
     const stillMine = () => mine === loads.current && taps === tapped.opened();
     void (async () => {
+      await syncDevClock(); // dev builds on the local stack only: the server's moved review day (dev-clock.ts)
       if (await reopenKept()) {
         if (stillMine()) setOpenInTab(true);
         return;
@@ -159,6 +164,7 @@ export default function ReviewScreen() {
     setMoreFailed(false);
     try {
       if (nextFromRest()) return;
+      setNextLoading(true);
       const next = await api.nextRound();
       if (next.items.length) return startRounds(next, 'next');
       over(!!next.wordsMaking);
@@ -166,6 +172,7 @@ export default function ReviewScreen() {
       setMoreFailed(true);
     } finally {
       asking.current = false;
+      setNextLoading(false);
     }
   }, [over]);
   // After Kai's message: the widget card when it is due, else the next round.
@@ -266,7 +273,7 @@ export default function ReviewScreen() {
   );
   const retryNext = moreFailed ? <LoadError message={t('review.home.loadFailed')} onRetry={() => void goNext()} /> : null;
 
-  if (inRound && (phase === 'round' || phase === 'end'))
+  if (inRound && (phase === 'round' || (phase === 'end' && !nextLoading)))
     return (
       <View style={styles.fill}>
         <RoundScreen inTab onDone={onDone} onGoOn={goOn} />
@@ -275,7 +282,8 @@ export default function ReviewScreen() {
     );
 
   let middle: ReactNode;
-  if (inRound && (phase === 'kai' || phase === 'kaiOpen'))
+  if (nextLoading) middle = <Loading label={t('review.home.loading')} />;
+  else if (inRound && (phase === 'kai' || phase === 'kaiOpen'))
     // Figma KM1: the empty stack, Kai, and the message waiting.
     middle = (
       <>

@@ -1,7 +1,9 @@
 # The next days (docs/product.md 7.5, contract 5): the local server's review clock is moved forward with
-# `POST /dev/clock` (local stack only; ${LOCKWORDS_API} comes from scripts/e2e.sh). Day 2: the Hard words come back
-# first, then today's new words. Day 4: Got it words are due and some come as quick checks; any swipe skips a check
-# and its word comes back as a normal card. Needs the local stack with the stand-in AI. Dev build.
+# `POST /dev/clock` (local stack only; ${LOCKWORDS_API} comes from scripts/e2e.sh). A dev build on the local stack reads
+# it back (`GET /dev/clock`, src/review/dev-clock.ts), so the phone's review day moves too and the round kept for the
+# day before is forgotten. Day 2: the Hard word comes back first, then today's new words. Day 4: Got it words are due
+# and some come as checks; any swipe skips a check and its word comes back as a normal card. Round 4: the Review tab
+# is always the stack (no Start screen). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -11,6 +13,10 @@ tags:
     clearKeychain: true
 - startRecording: review-next-day
 - runFlow: ../subflows/finish-onboarding.yaml
+# The first round's Day 1 card, then the commitment screen once
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 # Day 2. Due: my word 9 (Hard). The wrong quick check of the first round changes no level (contract 5, B2).
 - runScript:
     file: ../scripts/clock.js
@@ -18,57 +24,53 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "10 new words \\+ 1 to review"
+    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
     timeout: 20000
-- assertVisible: "From “For you: Words for my interview”"
-- tapOn: "Start"
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
+    commands:
+      - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "11 words left"
-    timeout: 15000
-- assertVisible: "my word 9"
+    visible: "my word 9"
+    timeout: 20000
+- assertVisible: "TAP TO FLIP"
 - tapOn: "Got it"
-# Then today's new words
+# Then today's new words (the first round had my word 1 to 10)
 - extendedWaitUntil:
     visible: "my word 11"
     timeout: 10000
-# Finish day 2's round first: a round left open comes back where it was on the same day (round 3, part B), and this
-# flow moves only the server's clock, not the phone's, so the phone would still see "today".
-- repeat:
-    times: 40
-    while:
-      notVisible: "All cards done"
-    commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "Got it"
-          commands:
-            - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
-# Day 4: the words swiped Got it on day 1 are due (back in 3 days). Some of them come as quick checks.
+# Day 4: the words swiped Got it on day 1 are due (back in 3 days). Some of them come as checks. Day 2's round was left
+# open; on a new day it is not kept.
 - runScript:
     file: ../scripts/clock.js
     env: { DAYS: "3" }
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: ".* to review"
+    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
     timeout: 20000
-- tapOn: "Start"
-- repeat:
-    times: 6
-    while:
-      notVisible: "QUICK CHECK"
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
     commands:
-      - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- assertVisible: "QUICK CHECK"
+      - tapOn: "Close"
+- assertNotVisible: "my word 11"
+- repeat:
+    times: 15
+    while:
+      notVisible: "QUICK CHECK|PRACTICE"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+          commands:
+            - tapOn: "Got it"
+            - waitForAnimationToEnd:
+                timeout: 1500
+- assertVisible: "QUICK CHECK|PRACTICE"
 - assertVisible: "Skip"
 # Any swipe skips the check: nothing changes and its word comes back as a normal card
 - swipe:
@@ -77,7 +79,7 @@ tags:
 - extendedWaitUntil:
     visible: "TAP TO FLIP"
     timeout: 10000
-- assertNotVisible: "QUICK CHECK"
+- assertNotVisible: "QUICK CHECK|PRACTICE"
 - runScript:
     file: ../scripts/clock.js
     env: { DAYS: "0" }

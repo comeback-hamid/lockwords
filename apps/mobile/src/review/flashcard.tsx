@@ -30,6 +30,7 @@ const unread = (hide: boolean) => (hide ? UNREAD : null);
 const KAI_FACE = require('../../assets/tabs/kai-on.png');
 const UNDER_SCALE = 0.96;
 const WORD_ROW_TOP = space[4];
+const FRONT_WORD_TOP = space[16];
 const BACK_BODY_TOP = space[24] - space[4];
 const PERSPECTIVE = 1200;
 
@@ -116,7 +117,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
               <Face testID="card-front" style={frontStyle} shown={!flipped}>
                 <Picture url={imageUrl} share={tokens.pictureFront} />
                 <View style={styles.frontBody}>
-                  <View style={styles.frontWord}>
+                  <View testID="card-word-box" style={[styles.frontWord, { minHeight: frontWordHeight(card.word) }]}>
                     <Word card={card} />
                   </View>
                   <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerFront, pressed && styles.speakerPressed]}>
@@ -262,6 +263,13 @@ export function preloadPictures(urls: (string | null | undefined)[]) {
   } catch {} // only a help: never stops the round
 }
 
+// The front's word box takes its share of the free room (flex), but never less than the word's own lines: when it
+// was shorter, iOS dropped a second line ("under the weather" showed "under the", walkthrough 2026-12-08).
+function frontWordHeight(word: string): number {
+  const { size, lines } = wordLayout(word);
+  return FRONT_WORD_TOP + WORD_ROW_TOP + lines.length * wordLineHeight(word, size);
+}
+
 // The word with its plant stage (V3): centered on the front, from the start on the back (`start`). The plant sits on
 // the first line, its soil near the baseline. One or two lines, never three; a word is never cut: the font gets
 // smaller instead (src/review/word-size.ts).
@@ -310,7 +318,7 @@ const styles = StyleSheet.create({
   pictureShown: { backgroundColor: colors.pictureBackground },
   placeholder: { ...FILL, alignItems: 'center', justifyContent: 'center' },
   frontBody: { flex: 1, alignItems: 'center', paddingHorizontal: space[24] - space[4], paddingBottom: space[24] },
-  frontWord: { flex: 3, justifyContent: 'flex-end', paddingTop: space[16] },
+  frontWord: { flex: 3, justifyContent: 'flex-end', paddingTop: FRONT_WORD_TOP },
   frontRest: { flex: 2 },
   pictureGives: { flexShrink: 1, minHeight: '20%' },
   // As tall as its text needs, and it takes the room that is left: the picture gives way, the text does not.

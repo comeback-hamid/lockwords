@@ -1,0 +1,32 @@
+# Answer the check on top wrong, whatever its type, and wait until it shows the wrong answer (then "Go on").
+# V3 batch 3: a practice check can be Spell it (docs/product.md 7.0; A0 to A2 from a stage). Its tiles are never in
+# the word's own order (src/review/spell.ts), so tapping the first free tile until every slot is full spells it wrong.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible: "PICK THE MEANING"
+    commands:
+      - tapOn: "≈ something else"
+- runFlow:
+    when:
+      visible: "FILL THE GAP"
+    commands:
+      - tapOn: "not my word .*"
+- runFlow:
+    when:
+      visible:
+        id: "spell-slots"
+    commands:
+      - repeat:
+          times: 30
+          while:
+            notVisible:
+              id: "spell-answer"
+          commands:
+            - tapOn:
+                id: "spell-tile-.*"
+                enabled: true
+                index: 0
+- assertVisible:
+    id: "check-wrong-.*|spell-answer"

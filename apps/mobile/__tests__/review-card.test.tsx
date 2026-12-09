@@ -8,6 +8,7 @@ import { api } from '@/auth/boot';
 import { getRound, setRound } from '@/review/round-store';
 import { resetReviewRules } from '@/review/rules';
 import { resetSaves } from '@/review/saver';
+import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { card as cardTokens } from '@/theme/theme';
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules) and the swipe that does not wait for the server.
@@ -91,6 +92,16 @@ describe('layout', () => {
       expect(word.props.accessibilityLabel).toBe(phrase);
     }
     expect(within(front()).getByRole('button', { name: 'Say the word' })).toBeOnTheScreen();
+  });
+
+  test('the word box on the front is never shorter than its lines, so a second line is never cut (walkthrough 2026-12-08: "under the weather" showed "under the")', async () => {
+    setRound([card(1, 'under the weather')]);
+    await render(<RoundScreen />);
+    const box = within(front()).getByTestId('card-word-box');
+    const { size, lines } = wordLayout('under the weather');
+    expect(lines).toHaveLength(2);
+    const { minHeight, paddingTop } = StyleSheet.flatten(box.props.style) as { minHeight?: number; paddingTop?: number };
+    expect(minHeight).toBeGreaterThanOrEqual((paddingTop ?? 0) + lines.length * wordLineHeight('under the weather', size));
   });
 
   test('the speaker on the back has a fixed place: it is not in the word row', async () => {

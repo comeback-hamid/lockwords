@@ -33,9 +33,9 @@ tags:
 - assertVisible: "Kai makes a plan of decks for you. It takes about a minute."
 - tapOn: "Make my plan"
 - extendedWaitUntil:
-    visible: "YOUR DECKS · .*"
+    visible: "[0-9]+ decks"
     timeout: 120000
-- assertVisible: "Your next [0-9,]+ words"
+- assertVisible: "YOUR PLAN"
 # The old deck, with its 10 learned words, right after the deck in use
 - tapOn: "Edit"
 - assertVisible:
@@ -46,7 +46,7 @@ tags:
 - tapOn: "Review"
 # Round 4: the widget card opened above still waits on the empty stack; closing it starts the next round
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round|Put your hard words on your lock screen"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round|Put your hard words on your lock screen"
     timeout: 20000
 - runFlow:
     when:
@@ -55,6 +55,6 @@ tags:
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|TAP TO FLIP|Round done.*Next round"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
     timeout: 20000
 - stopRecording
