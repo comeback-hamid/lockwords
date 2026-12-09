@@ -48,8 +48,8 @@ export type LearnerPlanStore = {
   release(deckId: string): Promise<void>; // preparing → skeleton (a failed try)
   words(userId: string, deckId: string): Promise<{ title: string; situation: string | null; spares?: { text: string; kind: string }[] | null; cards: { id: string; word: string; kind: string | null }[] } | null>;
   // `word`/`kind` on a card: the level check gave it another word (src/plan/prepare.ts). `spares`: the deck's spares left after that.
-  // The first deck's gap sentences written again by the level check (src/plan/prepare.ts gapSentencesLater).
-  fixGapSentences?(changes: { cardId: string; prompt: string }[]): Promise<void>;
+  // The first deck's gap checks, added after their sentences are checked (src/plan/prepare.ts gapChecksLater).
+  addGapChecks?(checks: (NewCheck & { cardId: string })[]): Promise<void>;
   saveWords(deckId: string, content: (CardContent & { cardId: string; word?: string; kind?: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean, spares?: { text: string; kind: string }[]): Promise<void>;
   finish(deckId: string): Promise<void>; // preparing → ready
   // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
@@ -238,9 +238,11 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
         if (pictures) await tx.update(decks).set({ picturesStatus: 'making', picturesTries: 1, picturesTriedAt: clock() }).where(eq(decks.id, deckId));
       });
     },
-    async fixGapSentences(changes) {
+    async addGapChecks(checks) {
+      // A second run replaces them, never doubles them.
       await db.transaction(async (tx) => {
-        for (const { cardId, prompt } of changes) await tx.update(quickChecks).set({ prompt }).where(and(eq(quickChecks.cardId, cardId), eq(quickChecks.type, 'gap')));
+        await tx.delete(quickChecks).where(and(inArray(quickChecks.cardId, checks.map((c) => c.cardId)), eq(quickChecks.type, 'gap')));
+        await tx.insert(quickChecks).values(checks);
       });
     },
     async failedPictures(userId) {
