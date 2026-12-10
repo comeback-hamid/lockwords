@@ -141,10 +141,13 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
 }
 
 // The stand-in for tests and local runs with no key. A first deck only when the learner asked for something.
-const made = (title: string, prefix: string, n: number): SkeletonDeck => ({
+// Words 16 to 19 of the first deck are 2 words ("word 16"): Spell it comes only for an item of 1 or 2 words (#350), so
+// the local stack needs a few to show it (e2e review-come-back). No flow or test names these four.
+const SHORT = new Set([16, 17, 18, 19]);
+const made = (title: string, prefix: string, n: number, short = false): SkeletonDeck => ({
   title,
   situation: 'Made for you.',
-  items: Array.from({ length: n }, (_, i) => ({ text: `${prefix} ${i + 1}`, kind: 'word' as const, band: BANDS[i % 3]! })),
+  items: Array.from({ length: n }, (_, i) => ({ text: short && SHORT.has(i + 1) ? `word ${i + 1}` : `${prefix} ${i + 1}`, kind: 'word' as const, band: BANDS[i % 3]! })),
   spares: Array.from({ length: 5 }, (_, i) => ({ text: `${prefix} extra ${i + 1}`, kind: 'phrase' as const })),
 });
 export const fixturePlanTailor: PlanTailor = {
@@ -153,7 +156,7 @@ export const fixturePlanTailor: PlanTailor = {
     const asked = learner.goalAnswer?.trim() || learner.firstWords?.trim() || learner.targetNote?.trim() || learner.occupation?.trim();
     return {
       sentence: null,
-      firstDeck: asked ? made(`For you: ${asked}`.slice(0, 60), 'my word', deckSize(from).min) : null,
+      firstDeck: asked ? made(`For you: ${asked}`.slice(0, 60), 'my word', deckSize(from).min, true) : null,
       order: template.decks.map((_, i) => i + 1),
       titleTranslations: [],
     };

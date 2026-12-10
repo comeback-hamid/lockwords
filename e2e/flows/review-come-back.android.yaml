@@ -1,0 +1,93 @@
+# Swiped words come back in the next round (round 5, docs/v2/round-5.md D), and the play button on quick checks (C).
+# The first round swiped "my word 9" Hard and the other words Got it. The next round starts with the words coming back:
+# Hard first, as its word card again; then the Got it words as practice checks. A Spell it practice check has the play
+# button ("Tap to hear it again"; V3 batch 3: quick checks have none). Needs the local stack with the stand-in AI. Dev build.
+# Android twin of review-come-back.yaml: Android also lists the card under the top card (#152). In the loop to the Spell it
+# card a check is on top only when its Skip line shows, and a word card only when it has no Skip line.
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: review-come-back
+- runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/next-round.yaml
+# Hard first: its word card again
+- runFlow:
+    file: ../subflows/until-word.yaml
+    env: { WORD: "my word 9" }  # build 12: checks may come first
+- extendedWaitUntil:
+    visible: "my word 9"
+    timeout: 20000
+- assertVisible: "TAP TO FLIP"
+- tapOn: "Got it"
+# Then the Got it words of the round before come back as practice checks
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE"
+    timeout: 15000
+# A quick check shows its word; a Spell it practice card (V3, A0 to A2) only says it
+- runFlow:
+    when:
+      visible: "QUICK CHECK"
+    commands:
+      - assertVisible: "my word [0-9]+|.*my word [0-9]+.*"
+# The play button on a check (V3 batch 3): a quick check has no speaker any more; a Spell it practice card plays the
+# word with "Tap to hear it again" (until one comes, other checks are skipped). Since #350 Spell it comes only for an
+# item of 1 or 2 words, so it is the practice of a later round (the stand-in's "word 16" to "word 19", or the next
+# deck's words): the loop goes on through round cards.
+- repeat:
+    times: 60
+    while:
+      notVisible:
+        id: "spell-play"
+        childOf:
+          id: "quick-check"  # the check on top (Android also lists the one under it)
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "round-card"
+          commands:
+            - runFlow: ../subflows/next-round.yaml
+      - runFlow: ../subflows/close-reminder-ask.yaml
+      # A word's second practice of the day takes the next type, and a skipped word gets no more practice today
+      # (server practiceCheck): so answer the meaning of a short word right, and its next practice is Spell it
+      - runFlow:
+          when:
+            visible:
+              text: "≈ word 1[6-9]"
+              childOf:
+                id: "quick-check"  # the check on top
+          commands:
+            - tapOn:
+                text: "≈ word 1[6-9]"
+                childOf:
+                  id: "quick-check"  # the check on top
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - assertNotVisible:
+                id: "check-say"
+            - tapOn: "Skip"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+            notVisible: "Skip"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible: "HEAR IT, SPELL IT"
+- tapOn:
+    id: "spell-play"
+    childOf:
+      id: "quick-check"
+- assertVisible: "Tap to hear it again"
+- stopRecording
