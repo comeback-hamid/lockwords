@@ -1,0 +1,62 @@
+# Android twin of v1-learner.yaml (e2e/README.md, "Twins"): the widget card says "home screen" on Android
+# (review.widgetCard.titleHome), as in first-run.android.yaml. Everything else is the same as the iOS flow.
+# An old V1 learner opens V2 (docs/v2/join-findings.md 1): they have no plan, the Decks tab shows "Make my plan";
+# one tap makes it, and their old deck is kept, right after the deck in use, with its progress. The learner is made
+# with the V2 onboarding and then turned into a V1 learner by `POST /dev/v1-learner` (local stack only).
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: v1-learner
+- runFlow: ../subflows/finish-onboarding.yaml
+# Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
+- extendedWaitUntil:
+    visible:
+      id: "dev-user-id"
+    timeout: 20000
+- copyTextFrom:
+    id: "dev-user-id"
+- runScript:
+    file: ../scripts/v1-learner.js
+    env: { USER_ID: "${maestro.copiedText}" }
+- stopApp
+- launchApp
+- tapOn: "Decks"
+- extendedWaitUntil:
+    visible: "Make my plan"
+    timeout: 20000
+- assertVisible: "Kai builds a plan of decks just for you. It takes about a minute."
+- tapOn: "Make my plan"
+- extendedWaitUntil:
+    visible: "[0-9]+ decks"
+    timeout: 120000
+- assertVisible: "YOUR PLAN"
+# The old deck, with its 10 learned words, right after the deck in use
+- tapOn: "Edit"
+- assertVisible:
+    text: "For you: A job interview, 10 planted · 10 to go"  # item 107: was "20 words · 10 learning"
+    below: "For you: A job interview, .* · all new"
+- tapOn: "Done"
+# Its words still count in Review: the new plan's words come as today's new words
+- tapOn: "Review"
+# Round 4: the widget card opened above still waits on the empty stack; closing it starts the next round
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round|Put your hard words on your home screen"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
+    timeout: 20000
+- stopRecording
