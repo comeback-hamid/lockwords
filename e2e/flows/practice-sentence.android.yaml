@@ -1,0 +1,153 @@
+# V3 batch 3 (docs/product.md 7.0 and 7.2; Figma PR7, PR7b, PR7c): Make a sentence, the practice card for B1 and up.
+# It replaces use-it-rules (the V2 Use it chat has no way in since the round Kai button, #219; Kai's own chat is
+# kai-tab-chat). Build 12 (items 99, 100): a good sentence gets "Great!" and thumbs up; a real grammar problem gets one
+# short line with the fix in bold; both wait for "Swipe to go on". The learner is made B1 with their seen words at
+# stage 4 by `POST /dev/practice-ready` (local stack only). Needs the local stack with the stand-in AI (its judge: the
+# word missing = try again, "we was" = a real problem, else a good sentence; src/llm/fixture.ts). Dev build.
+# Build 12 (item 102): the practice types take turns, so another check may be on top: it is skipped.
+# Build 18 (item 111): the praise is Kai's own line (the stand-in says "Great! 👍").
+# Android twin of practice-sentence.yaml: only the picture check differs (it looks inside the top check).
+appId: com.dailydoses.lockwords
+tags:
+  - review
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: practice-sentence
+- runFlow: ../subflows/finish-onboarding.yaml
+# Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
+- extendedWaitUntil:
+    visible:
+      id: "dev-user-id"
+    timeout: 20000
+- copyTextFrom:
+    id: "dev-user-id"
+- runScript:
+    file: ../scripts/practice-ready.js
+    env: { USER_ID: "${maestro.copiedText}" }
+# The phone may have the next round already: open the app again, so it asks the server for it again.
+- stopApp
+- launchApp
+# Wait for the stack to load (on a slow Android emulator the widget card came after the check below)
+- extendedWaitUntil:
+    visible: "Close it to start the next round.|TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: "widget-card"
+    commands:
+      - tapOn: "Close"
+# A check needs 2 other items before it in a normal round (server round.ts, EVERY = 3): swipe the word cards Got it
+# until the Make a sentence card is on top.
+- extendedWaitUntil:
+    visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
+    timeout: 30000
+# Until the sentence check is on top (`quick-check` is the top check only: Android also lists the item under it, #152).
+# So the Got it and Skip taps are optional: on Android the other item's text is seen too.
+- repeat:
+    times: 15
+    while:
+      notVisible:
+        id: "sentence-title"
+        childOf:
+          id: "quick-check"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+          commands:
+            - tapOn:
+                text: "Got it"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible: "QUICK CHECK|HEAR IT, SPELL IT"
+          commands:
+            - tapOn:
+                text: "Skip"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1500
+- assertVisible:
+    id: "sentence-title"
+- assertVisible: "MAKE A SENTENCE"
+- assertVisible: "Write it or say it."
+# The quiet hint under the card is a button: Maestro reads its label ("Skip"), not the text "Swipe to skip"
+- assertVisible: "Skip"
+# Android lists the word card under the check too (#152), and that card has a picture: check only the card on top
+- assertNotVisible:
+    id: "card-picture"
+    childOf:
+      id: "quick-check"
+# A good sentence: the word itself, with a full stop (a tiny slip, like no capital letter, is still great)
+- copyTextFrom:
+    id: "sentence-title"
+    childOf:
+      id: "quick-check"  # the check on top (Android also lists the one under it)
+- tapOn: "Message.*"
+- inputText: "${maestro.copiedText}."
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Great!.*"
+    timeout: 20000
+- assertNotVisible: "Better: .*"
+# "Swipe to go on" is the button labelled "Go on"
+- assertVisible: "Go on"
+- tapOn: "Go on"
+# The next word: a real grammar problem ("we was"). It comes after a few word cards or other checks.
+- extendedWaitUntil:
+    visible: "TAP TO FLIP|QUICK CHECK|MAKE A SENTENCE"
+    timeout: 20000
+# Until the sentence check is on top (`quick-check` is the top check only: Android also lists the item under it, #152).
+# So the Got it and Skip taps are optional: on Android the other item's text is seen too.
+- repeat:
+    times: 15
+    while:
+      notVisible:
+        id: "sentence-title"
+        childOf:
+          id: "quick-check"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+          commands:
+            - tapOn:
+                text: "Got it"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible: "QUICK CHECK|HEAR IT, SPELL IT"
+          commands:
+            - tapOn:
+                text: "Skip"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1500
+- assertVisible:
+    id: "sentence-title"
+- copyTextFrom:
+    id: "sentence-title"
+    childOf:
+      id: "quick-check"  # the check on top (Android also lists the one under it)
+- tapOn: "Message.*"
+- inputText: "we was at the ${maestro.copiedText}"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Almost! 💪"
+    timeout: 20000
+- assertVisible: "Use were, not was."
+- assertNotVisible: "Better: .*"
+# "Swipe to go on" is the button labelled "Go on"
+- assertVisible: "Go on"
+- tapOn: "Go on"
+- stopRecording
