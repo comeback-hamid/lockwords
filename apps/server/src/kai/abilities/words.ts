@@ -11,8 +11,12 @@ const plain = (max: number) =>
     .string()
     .transform((t) => t.replaceAll('**', '').trim())
     .pipe(z.string().min(1).max(max));
+// A card's front never ends with a full stop, like a deck card (src/plan/content-rules.ts `looksLikeSentence`):
+// "My car broke down." is kept as "My car broke down" (content test 2026-12-10). A question or "!" keeps its mark, and
+// so does one word with a dot ("etc.").
+const noFullStop = (t: string) => (/[。۔]$/u.test(t) || (/\.$/u.test(t) && /\s/u.test(t)) ? t.replace(/[.。۔]+$/u, '').trim() : t);
 export const KaiWordSchema = z.object({
-  word: plain(MAX_WORD_CHARS),
+  word: plain(MAX_WORD_CHARS).transform(noFullStop).pipe(z.string().min(1)),
   translation: plain(120),
   example: z.string().trim().min(1).max(300), // the word may be marked **like this**; the card shows it green
   exampleTranslation: plain(300),
