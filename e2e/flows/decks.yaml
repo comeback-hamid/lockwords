@@ -59,7 +59,7 @@ tags:
 - extendedWaitUntil:
     notVisible: "my word 1, .*"
     timeout: 10000
-- assertVisible: "19 WORDS.*"
+- assertVisible: "A2 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
 - tapOn: "Back"
 # A skeleton deck (not among the next two): words only, no card opens. Its row starts under the floating tab bar
 # (the V3 band is taller), where a tap opens Review: bring it to the middle first.
