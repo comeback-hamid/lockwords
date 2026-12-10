@@ -96,6 +96,24 @@ test('A2: a word at stage 1 comes as Spell it for a V3 app, as pick the meaning 
   if (other) expect(await json(me(`/v1/checks/${other.id}/answer`, 'POST', { choice: 0, text: 'wrod' }))).toMatchObject({ correct: false, stage: 1 }); // wrong = Hard: the word keeps its stage (item 107)
 });
 
+// Content test 2026-12-10 (decided for Hamid by the lead session): an A2 learner was asked to spell "Nice to see you
+// again". Spell it is only for items of 1 or 2 words; a longer item gets pick the meaning or fill the gap instead.
+test('A2: Spell it only for items of 1 or 2 words; a longer phrase gets another check, also when its Spell it row exists', async () => {
+  const me = await learnerAt('some_basics', 'A2', 1);
+  const withCard = (r: Round) => r.items.filter((i) => i.kind === 'check').map((i) => ({ ...i.check!, cardId: i.card.id }));
+  const before = withCard(await json<Round>(me('/v1/review', 'GET', undefined, true)));
+  expect(before.length).toBeGreaterThan(0);
+  expect(before.every((c) => c.type === 'spell')).toBe(true); // the Spell it rows are made now, for every word
+  const long = before[0]!.cardId;
+  await db.execute(sql`update cards set word = 'nice to see you again' where id = ${long}`);
+  await db.execute(sql`update quick_checks set prompt = 'nice to see you again' where card_id = ${long} and type = 'spell'`);
+  const after = withCard(await json<Round>(me('/v1/review', 'GET', undefined, true)));
+  const ofLong = after.filter((c) => c.cardId === long);
+  expect(ofLong.length).toBe(1);
+  expect(ofLong[0]!.type).toBe('meaning');
+  expect(after.filter((c) => c.cardId !== long).every((c) => c.type === 'spell')).toBe(true);
+});
+
 test('B1: a word at stage 4 comes as Make a sentence; Kai\'s short verdict comes back with the answer', async () => {
   const me = await learnerAt('intermediate', 'B1', 4);
   const v3 = checksOf(await json<Round>(me('/v1/review', 'GET', undefined, true)));

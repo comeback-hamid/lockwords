@@ -12,7 +12,7 @@ import { levelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 import { voicePath } from '../voice/store.js';
 import type { ReviewDay } from './day.js';
-import { crowded, dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
+import { crowded, dailyCap, GAP_FROM, gapFrom, ladderOf, practiceLadder, typeFor, pickNew, practiceCheck, spellable, waitingOf, WORDS_PER_DAY, type Check, type From, type NextRound, type Practiced } from './round.js';
 import type { NewCheck } from '../llm/quick-checks.js';
 import type { CardContent } from '../plan/card-content.js';
 import { pickSpare } from './harder.js';
@@ -199,13 +199,15 @@ export function createReviewStore(db: Db): ReviewStore {
     const missing = plain.flatMap((type) => cardIds.filter((id) => !rows.some((r) => r.cardId === id && r.type === type)).map((cardId) => ({ cardId, type })));
     if (missing.length) {
       const words = new Map((await db.select({ id: cards.id, word: cards.word }).from(cards).where(inArray(cards.id, [...new Set(missing.map((m) => m.cardId))]))).map((c) => [c.id, c.word]));
-      const made = missing.filter((m) => words.get(m.cardId)).map((m) => ({ cardId: m.cardId, type: m.type, prompt: words.get(m.cardId)!, options: [], answer: 0, optionsIn: 'target' }));
+      // Spell it only for an item of 1 or 2 words (round.ts `spellable`).
+      const made = missing.filter((m) => words.get(m.cardId) && (m.type !== 'spell' || spellable(words.get(m.cardId)!))).map((m) => ({ cardId: m.cardId, type: m.type, prompt: words.get(m.cardId)!, options: [], answer: 0, optionsIn: 'target' }));
       if (made.length) {
         await db.insert(quickChecks).values(made);
         rows = await read();
       }
     }
-    for (const q of rows) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q)]);
+    // A Spell it row made before the 1-or-2-words rule is not used for a longer item.
+    for (const q of rows) if (q.type !== 'spell' || spellable(q.prompt)) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q)]);
     return map;
   };
   const reviewedBefore = async (userId: string, day: string) => {
