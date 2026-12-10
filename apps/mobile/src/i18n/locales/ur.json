@@ -278,7 +278,7 @@
   "kai.day.today": "آج",
   "kai.day.yesterday": "گزشتہ کل",
   "kai.tab.askDeck": "آپ کا ڈیک کس بارے میں ہو؟",
-  "kai.tab.backToReview": "دہرائی پر واپس جائیں",
+  "kai.tab.backToReview": "دہرائی پر واپس",
   "kai.tab.addToMyWords": "میرے الفاظ میں شامل کریں",
   "kai.tab.inMyWords": "میرے الفاظ میں ہے",
   "kai.tab.added": "میرے الفاظ میں شامل ہو گیا۔ یہ آپ کو اگلے راؤنڈ میں نظر آئے گا۔",
@@ -436,10 +436,10 @@
   "kai.tab.wordExamples": "”{word}“ کی مزید مثالیں",
   "kai.tab.wordQuestion": "”{word}“ کے بارے میں میرا ایک سوال ہے",
   "notifications.remember.title": "کیا آپ کو یہ لفظ یاد ہے؟",
-  "notifications.channel": "روز کا لفظ",
-  "notifications.ask.line": "کیا میں آپ کو روز ایک لفظ بھیجوں، تاکہ آپ اسے بھول نہ جائیں؟",
+  "notifications.channel": "روزانہ کا لفظ",
+  "notifications.ask.line": "کیا میں آپ کو روز ایک لفظ بھیج دوں، تاکہ آپ اسے بھول نہ جائیں؟",
   "notifications.ask.yes": "ہاں، یاد دلائیں",
   "notifications.ask.no": "ابھی نہیں",
   "notifications.refused.title": "اطلاعات بند ہیں",
-  "notifications.refused.message": "اپنے فون کی ترتیبات میں Lockwords کے لیے اطلاعات آن کریں۔ پھر اسے دوبارہ آن کریں۔"
+  "notifications.refused.message": "اپنے فون کی ترتیبات میں Lockwords کے لیے اطلاعات آن کریں۔ پھر اس سوئچ کو دوبارہ آن کریں۔"
 }

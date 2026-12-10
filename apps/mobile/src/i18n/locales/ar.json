@@ -474,7 +474,7 @@
   "review.tutorial.tooEasy.do": "اسحب للأعلى",
   "review.tutorial.undo.title": "اضغط على «تراجع»",
   "review.tutorial.undo.line": "يعيد لك آخر بطاقة. جرّبه الآن.",
-  "review.tutorial.kai": "اضغط على Kai لتسأل عن هذه الكلمة",
+  "review.tutorial.kai": "اضغط على Kai للسؤال عن هذه الكلمة",
   "useIt.wordSpoken": "Kai: {word}، {meaning}",
   "useIt.movedUp": "{word} صعدت مستوى",
   "useIt.ask": "اسأل Kai عن هذه الكلمة…",
@@ -497,5 +497,5 @@
   "notifications.ask.yes": "نعم، ذكّرني",
   "notifications.ask.no": "ليس الآن",
   "notifications.refused.title": "الإشعارات متوقفة",
-  "notifications.refused.message": "شغّل إشعارات Lockwords من «الإعدادات» في هاتفك. ثم شغّل هذا الخيار من جديد."
+  "notifications.refused.message": "شغّل إشعارات Lockwords من «الإعدادات» في هاتفك. ثم شغّل هذا التذكير مرة أخرى."
 }

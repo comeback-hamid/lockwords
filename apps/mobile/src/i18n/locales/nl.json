@@ -435,11 +435,11 @@
   "kai.tab.wordSentence": "Een zin maken met “{word}”",
   "kai.tab.wordExamples": "Meer voorbeelden van “{word}”",
   "kai.tab.wordQuestion": "Ik heb een vraag over “{word}”",
-  "notifications.remember.title": "Ken je dit woord nog?",
+  "notifications.remember.title": "Weet je dit woord nog?",
   "notifications.channel": "Dagelijks woord",
   "notifications.ask.line": "Mag ik je elke dag één woord sturen, zodat je het niet vergeet?",
-  "notifications.ask.yes": "Ja, herinner me",
+  "notifications.ask.yes": "Ja, herinner me eraan",
   "notifications.ask.no": "Niet nu",
   "notifications.refused.title": "Meldingen staan uit",
-  "notifications.refused.message": "Zet meldingen voor Lockwords aan in de Instellingen van je telefoon. Zet dit daarna weer aan."
+  "notifications.refused.message": "Zet meldingen voor Lockwords aan in Instellingen op je telefoon. Zet dit daarna opnieuw aan."
 }

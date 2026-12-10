@@ -409,7 +409,7 @@
   "review.tutorial.tooEasy.do": "위로 밀기",
   "review.tutorial.undo.title": "되돌리기를 탭하세요",
   "review.tutorial.undo.line": "방금 넘긴 카드가 다시 돌아와요. 지금 해 봐요.",
-  "review.tutorial.kai": "Kai를 눌러 이 단어에 대해 물어보세요",
+  "review.tutorial.kai": "Kai를 눌러 이 단어를 물어보세요",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} 한 단계 올랐어요",
   "useIt.ask": "이 단어에 대해 Kai에게 물어보세요…",
@@ -423,9 +423,9 @@
   "kai.tab.wordQuestion": "“{word}”에 대해 궁금한 게 있어요",
   "notifications.remember.title": "이 단어 기억나요?",
   "notifications.channel": "오늘의 단어",
-  "notifications.ask.line": "잊어버리지 않게 하루에 단어 하나씩 보내 드릴까요?",
+  "notifications.ask.line": "잊어버리지 않게 하루에 단어 하나씩 보내도 될까요?",
   "notifications.ask.yes": "네, 알려 주세요",
   "notifications.ask.no": "나중에",
   "notifications.refused.title": "알림이 꺼져 있어요",
-  "notifications.refused.message": "휴대폰 설정에서 Lockwords 알림을 켜 주세요. 그런 다음 여기서 다시 켜 주세요."
+  "notifications.refused.message": "휴대폰 설정에서 Lockwords 알림을 켜 주세요. 그런 다음 이 알림을 다시 켜 주세요."
 }

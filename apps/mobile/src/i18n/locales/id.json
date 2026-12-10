@@ -426,6 +426,6 @@
   "notifications.ask.line": "Boleh aku kirim satu kata setiap hari, supaya kamu tidak lupa?",
   "notifications.ask.yes": "Ya, ingatkan aku",
   "notifications.ask.no": "Nanti saja",
-  "notifications.refused.title": "Pemberitahuan mati",
-  "notifications.refused.message": "Nyalakan pemberitahuan untuk Lockwords di Pengaturan ponselmu. Lalu nyalakan ini lagi."
+  "notifications.refused.title": "Notifikasi mati",
+  "notifications.refused.message": "Nyalakan notifikasi untuk Lockwords di Pengaturan ponselmu. Lalu nyalakan ini lagi."
 }

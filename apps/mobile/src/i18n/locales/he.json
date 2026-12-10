@@ -281,7 +281,7 @@
   "kai.day.today": "היום",
   "kai.day.yesterday": "אתמול",
   "kai.tab.askDeck": "על מה תהיה החפיסה שלך?",
-  "kai.tab.backToReview": "בחזרה ללשונית חזרה",
+  "kai.tab.backToReview": "לחזור ל״חזרה״",
   "kai.tab.addToMyWords": "להוסיף למילים שלי",
   "kai.tab.inMyWords": "במילים שלי",
   "kai.tab.added": "נוספה למילים שלי. היא תופיע בסיבוב הבא שלך.",
@@ -435,7 +435,7 @@
   "review.tutorial.tooEasy.do": "החלק למעלה",
   "review.tutorial.undo.title": "הקש על ״בטל״",
   "review.tutorial.undo.line": "זה מחזיר את הכרטיס האחרון. נסה עכשיו.",
-  "review.tutorial.kai": "הקשה על Kai כדי לשאול על המילה הזו",
+  "review.tutorial.kai": "הקש על Kai כדי לשאול על המילה הזו",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "המילה {word} עלתה רמה",
   "useIt.ask": "שאלה ל-Kai על המילה הזאת…",
@@ -449,11 +449,11 @@
   "kai.tab.wordSentence": "לבנות משפט עם ״{word}״",
   "kai.tab.wordExamples": "עוד דוגמאות עם ״{word}״",
   "kai.tab.wordQuestion": "יש לי שאלה על ״{word}״",
-  "notifications.remember.title": "המילה הזאת זכורה לך?",
+  "notifications.remember.title": "זוכר את המילה הזו?",
   "notifications.channel": "מילה יומית",
   "notifications.ask.line": "אפשר לשלוח לך מילה אחת ביום, כדי שלא תישכח?",
-  "notifications.ask.yes": "כן, להזכיר לי",
+  "notifications.ask.yes": "כן, תזכיר לי",
   "notifications.ask.no": "לא עכשיו",
   "notifications.refused.title": "ההתראות כבויות",
-  "notifications.refused.message": "צריך לאפשר התראות ל-Lockwords בהגדרות הטלפון. אחר כך אפשר להפעיל את זה שוב."
+  "notifications.refused.message": "הפעל את ההתראות של Lockwords ב״הגדרות״ של הטלפון. אחר כך הפעל את זה שוב."
 }

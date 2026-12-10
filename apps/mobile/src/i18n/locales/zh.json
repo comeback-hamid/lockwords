@@ -409,7 +409,7 @@
   "review.tutorial.tooEasy.do": "向上滑",
   "review.tutorial.undo.title": "轻点“撤销”",
   "review.tutorial.undo.line": "上一张卡片会回来。现在试试吧。",
-  "review.tutorial.kai": "点一下 Kai，问问这个词",
+  "review.tutorial.kai": "点一下 Kai，问问这个单词",
   "useIt.wordSpoken": "Kai：{word}，{meaning}",
   "useIt.movedUp": "{word} 升了一级",
   "useIt.ask": "问问 Kai 这个单词…",
@@ -423,9 +423,9 @@
   "kai.tab.wordQuestion": "我想问个关于“{word}”的问题",
   "notifications.remember.title": "还记得这个单词吗？",
   "notifications.channel": "每日单词",
-  "notifications.ask.line": "我每天给你发一个单词好吗？这样你就不会忘啦。",
+  "notifications.ask.line": "我每天给你发一个单词，帮你记住它，好吗？",
   "notifications.ask.yes": "好，提醒我",
   "notifications.ask.no": "以后再说",
   "notifications.refused.title": "通知已关闭",
-  "notifications.refused.message": "请在手机的“设置”里打开 Lockwords 的通知，然后再把这个开关打开。"
+  "notifications.refused.message": "请在手机的“设置”里打开 Lockwords 的通知，然后再打开这个开关。"
 }

@@ -284,7 +284,7 @@
   "kai.day.today": "Сьогодні",
   "kai.day.yesterday": "Вчора",
   "kai.tab.askDeck": "Про що буде твоя колода?",
-  "kai.tab.backToReview": "Назад до повторення",
+  "kai.tab.backToReview": "Назад до Повторення",
   "kai.tab.addToMyWords": "Додати в «Мої слова»",
   "kai.tab.inMyWords": "У «Моїх словах»",
   "kai.tab.added": "Додано в «Мої слова». Побачиш його в наступному раунді.",
@@ -448,7 +448,7 @@
   "review.tutorial.tooEasy.do": "Проведи вгору",
   "review.tutorial.undo.title": "Тисни «Відмінити»",
   "review.tutorial.undo.line": "Це поверне останню картку. Спробуй зараз.",
-  "review.tutorial.kai": "Натисни на Kai, щоб запитати про це слово",
+  "review.tutorial.kai": "Торкнись Kai, щоб запитати про це слово",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} — НА РІВЕНЬ ВИЩЕ",
   "useIt.ask": "Запитай Kai про це слово…",
@@ -464,10 +464,10 @@
   "kai.tab.wordExamples": "Ще приклади зі словом «{word}»",
   "kai.tab.wordQuestion": "У мене є питання про слово «{word}»",
   "notifications.remember.title": "Пам’ятаєш це слово?",
-  "notifications.channel": "Слово дня",
-  "notifications.ask.line": "Можна надсилати тобі одне слово на день, щоб воно не забувалося?",
+  "notifications.channel": "Щоденне слово",
+  "notifications.ask.line": "Можна я надсилатиму тобі одне слово на день, щоб воно не забулося?",
   "notifications.ask.yes": "Так, нагадуй",
   "notifications.ask.no": "Не зараз",
   "notifications.refused.title": "Сповіщення вимкнено",
-  "notifications.refused.message": "Увімкни сповіщення для Lockwords у «Параметрах» телефона. Потім увімкни це нагадування знову."
+  "notifications.refused.message": "Увімкни сповіщення для Lockwords у Параметрах телефона. Потім увімкни це нагадування знову."
 }

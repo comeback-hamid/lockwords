@@ -278,7 +278,7 @@
   "kai.day.today": "Hoje",
   "kai.day.yesterday": "Ontem",
   "kai.tab.askDeck": "Sobre o que vai ser o seu baralho?",
-  "kai.tab.backToReview": "Voltar para Revisão",
+  "kai.tab.backToReview": "Voltar para a Revisão",
   "kai.tab.addToMyWords": "Adicionar às minhas palavras",
   "kai.tab.inMyWords": "Em Minhas palavras",
   "kai.tab.added": "Adicionada a Minhas palavras. Ela aparece na sua próxima rodada.",
@@ -440,6 +440,6 @@
   "notifications.ask.line": "Posso te mandar uma palavra por dia, para você não esquecer?",
   "notifications.ask.yes": "Sim, me lembre",
   "notifications.ask.no": "Agora não",
-  "notifications.refused.title": "Notificações desativadas",
+  "notifications.refused.title": "As notificações estão desativadas",
   "notifications.refused.message": "Ative as notificações do Lockwords nos Ajustes do seu celular. Depois, ative esta opção de novo."
 }

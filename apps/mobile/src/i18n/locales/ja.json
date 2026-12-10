@@ -421,11 +421,11 @@
   "kai.tab.wordSentence": "「{word}」で文を作る",
   "kai.tab.wordExamples": "「{word}」の例文をもっと見る",
   "kai.tab.wordQuestion": "「{word}」について質問がある",
-  "notifications.remember.title": "この単語、覚えてる?",
+  "notifications.remember.title": "この単語、覚えてる？",
   "notifications.channel": "毎日の単語",
-  "notifications.ask.line": "忘れないように、1日に1つ単語を送ってもいい?",
-  "notifications.ask.yes": "うん、知らせて",
+  "notifications.ask.line": "忘れないように、毎日1つ単語を送ってもいい？",
+  "notifications.ask.yes": "うん、送って",
   "notifications.ask.no": "今はしない",
-  "notifications.refused.title": "通知がオフになってるよ",
-  "notifications.refused.message": "スマホの「設定」でLockwordsの通知をオンにしてね。そのあと、もう一度これをオンにしてね。"
+  "notifications.refused.title": "通知がオフになっています",
+  "notifications.refused.message": "スマホの「設定」でLockwordsの通知をオンにしてください。そのあと、もう一度このスイッチをオンにしてください。"
 }
