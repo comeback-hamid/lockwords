@@ -164,6 +164,24 @@ test('translation: default by level, then the saved choice', async () => {
   expect((await (await call(crypto.randomUUID()))('/v1/kai/chat/translation', 'PUT', { on: true })).status).toBe(409);
 });
 
+test('word facts by review day: practiced today, or on the day before (content test 2026-12-10: no false "yesterday")', async () => {
+  const sub = crypto.randomUUID();
+  const me = await call(sub);
+  await me('/v1/profile', 'PUT', profileOf('A2'));
+  const deck = (await json<{ id: string }>(me('/v1/decks', 'POST', { topic: 'Ordering food' }))) as { id: string };
+  const ready = await json<{ cards: { id: string }[] }>(me(`/v1/decks/${deck.id}/generate`, 'POST'));
+  now = new Date();
+  await me(`/v1/cards/${ready.cards[0]!.id}/swipe`, 'POST', { direction: 'got_it' });
+  await me(`/v1/cards/${ready.cards[1]!.id}/swipe`, 'POST', { direction: 'hard' });
+  const words = async (at: Date) => (await kai.facts(sub, at)).words;
+  // The same day: practice today, none the day before.
+  expect(await words(new Date(now.getTime() + 60_000))).toMatchObject({ reviewedToday: 2, reviewedDayBefore: 0 });
+  // The next day: that practice was really on the day before.
+  expect(await words(new Date(now.getTime() + 86_400_000))).toMatchObject({ reviewedToday: 0, reviewedDayBefore: 2 });
+  // Three days later: neither.
+  expect(await words(new Date(now.getTime() + 3 * 86_400_000))).toMatchObject({ reviewedToday: 0, reviewedDayBefore: 0 });
+});
+
 test('word facts: total, reviewed in the last day, due now, hard words first', async () => {
   const sub = crypto.randomUUID();
   const me = await call(sub);

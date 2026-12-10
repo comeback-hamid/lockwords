@@ -65,7 +65,7 @@ export type KaiStore = {
   lastOpeningAt(userId: string): Promise<Date | null>;
   userTurnsSince(userId: string, since: Date): Promise<number>;
   notes(userId: string): Promise<string[]>; // oldest first
-  facts(userId: string, now: Date): Promise<KaiFacts>;
+  facts(userId: string, now: Date, zone?: string): Promise<KaiFacts>; // zone: the learner's time zone (X-Time-Zone), for practice by review day
   setTranslation(userId: string, on: boolean): Promise<boolean>; // false = no profile
   saidReady?(userId: string, deckId: string): Promise<boolean>; // Kai already told the learner this deck is ready
   saidPictures?(userId: string, deckId: string): Promise<boolean>; // Kai already told the learner this deck's pictures are done
@@ -149,7 +149,7 @@ async function ask(kaiChat: KaiChat, ctx: KaiContext): Promise<KaiAnswer | null>
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
 // `said` (round 4): the text answers Kai's message (too easy / too hard); Kai is told what that message said.
-export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date, opts: { said?: string; tab?: TabTurn } = {}): Promise<TurnResult> {
+export async function kaiTurn(deps: Deps, userId: string, input: string | null | DeckEvent | PlanEvent, now: Date, opts: { said?: string; tab?: TabTurn; zone?: string } = {}): Promise<TurnResult> {
   const profile = await deps.profiles.get(userId);
   if (!profile) return { ok: false, error: 'no_profile' };
   const opening = input === null;
@@ -183,7 +183,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     return { ok: false, error: 'too_many_messages' };
   }
 
-  const [history, notes, facts, plan, planFacts] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null]);
+  const [history, notes, facts, plan, planFacts] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now, opts.zone), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null]);
   const planDeck = text !== null && plan ? plannedDeck(text, plan.items) : null;
   // Round 4: Kai's round message that the text answers. It joins the thread once, just before the learner's line.
   const saidLine = opts.said && text !== null && !history.some((m) => m.from === 'kai' && m.text === opts.said) ? { text: opts.said, translation: null, source: 'notice' as const } : null;

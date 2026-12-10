@@ -8,7 +8,8 @@ import { OPENING_GAP_MS, type KaiMessage, type KaiStore, type TalkSource } from 
 import type { createDb } from './client.js';
 import { plantedSql, unseenSql } from './growth.js';
 import { readMemory } from './kai-memory.js';
-import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles } from './schema.js';
+import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles, reviewEvents } from './schema.js';
+import { reviewDay } from '../review/day.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The chat's order, newest first: by time, then by the order the rows were saved in. Never by time and `position`
@@ -133,7 +134,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
       const rows = await db.select({ text: kaiNotes.text }).from(kaiNotes).where(eq(kaiNotes.userId, userId)).orderBy(asc(kaiNotes.createdAt), asc(kaiNotes.id));
       return rows.map((r) => r.text);
     },
-    async facts(userId, now) {
+    async facts(userId, now, zone) {
       // Cards the learner can meet in Review: ready decks, not marked "I know it".
       const ready = and(eq(decks.userId, userId), eq(decks.status, 'ready'), isNull(decks.removedAt), isNull(cards.removedAt)); // removed cards and decks do not count
       const live = and(ready, eq(cards.known, false));
@@ -155,6 +156,15 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
         // Build 12 (95): what Kai remembers. A failed read costs only the memory, never the turn.
         readMemory(db, userId, now).catch(() => undefined),
       ]);
+      // Content test 2026-12-10: practice by the learner's own review day, so Kai says "yesterday" only when it was.
+      const today = reviewDay(now, zone).day;
+      const dayBefore = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
+      const byDay = await db
+        .select({ day: reviewEvents.reviewDay, n: sql<number>`count(distinct ${reviewEvents.cardId})::int` })
+        .from(reviewEvents)
+        .where(and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt), inArray(reviewEvents.reviewDay, [today, dayBefore])))
+        .groupBy(reviewEvents.reviewDay);
+      const onDay = (d: string) => byDay.find((r) => String(r.day) === d)?.n ?? 0;
       // Ability "decks": the newest topics the learner has, and the ideas that were only offered.
       const topics = (status: 'made' | 'offered') =>
         db
@@ -165,7 +175,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
           .limit(status === 'made' ? 30 : 15);
       const [made, offered] = await Promise.all([topics('made'), topics('offered')]);
       const deckFacts = { newWordsLeft: fresh?.n ?? 0, topics: made.map((d) => d.topic), offered: offered.map((d) => d.topic) };
-      return { name: p?.name ?? null, translationOn: p?.on ?? null, decks: deckFacts, ...(memory ? { memory } : {}), words: { total: total?.n ?? 0, reviewedLastDay: reviewed?.n ?? 0, dueNow: (due?.n ?? 0) + (fresh?.n ?? 0), sample } }; // what Review shows today: due cards plus the new ones of a round
+      return { name: p?.name ?? null, translationOn: p?.on ?? null, decks: deckFacts, ...(memory ? { memory } : {}), words: { total: total?.n ?? 0, reviewedLastDay: reviewed?.n ?? 0, reviewedToday: onDay(today), reviewedDayBefore: onDay(dayBefore), dueNow: (due?.n ?? 0) + (fresh?.n ?? 0), sample } }; // what Review shows today: due cards plus the new ones of a round
     },
     async setTranslation(userId, on) {
       const rows = await db.update(profiles).set({ kaiTranslationOn: on }).where(eq(profiles.userId, userId)).returning({ id: profiles.userId });

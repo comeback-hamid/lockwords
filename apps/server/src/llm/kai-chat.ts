@@ -25,7 +25,9 @@ export type KaiContext = {
   // line was said when not in the Kai chat itself ("in the first chat", "on the card of …", "your message after a round").
   history: { from: 'kai' | 'user'; text: string; day?: string; place?: string }[];
   memory?: KaiMemory; // build 12 (95): what Kai remembers (src/kai/memory.ts)
-  words: { total: number; reviewedLastDay: number; dueNow: number; sample: { word: string; translation: string }[] };
+  // reviewedToday / reviewedDayBefore: words practiced on the learner's own review day and the one before (content test
+  // 2026-12-10: from the 24-hour count alone Kai said "yesterday" to a learner who had started minutes before).
+  words: { total: number; reviewedLastDay: number; reviewedToday?: number; reviewedDayBefore?: number; dueNow: number; sample: { word: string; translation: string }[] };
   opening: boolean; // Kai speaks first (the learner just opened the tab)
   firstVisit: boolean;
   userText: string | null; // null on an opening
@@ -113,6 +115,14 @@ export type KaiChat = { answer(ctx: KaiContext, deadline?: number): Promise<unkn
 
 const isBeginner = (cefr: string | null) => cefr === null || /^A[12]/.test(cefr);
 
+// What Kai is told about recent practice. By the learner's own day when it is known; else the 24-hour count, called
+// "recently" so it is never read as "yesterday".
+function practiceLine(w: KaiContext['words']): string {
+  if (w.reviewedToday === undefined) return `${w.reviewedLastDay} reviewed recently`;
+  const before = w.reviewedDayBefore ?? 0;
+  return `${w.reviewedToday} reviewed today, ${before > 0 ? `${before} on the day before` : 'none on the day before'}`;
+}
+
 export function buildKaiPrompt(c: KaiContext): { system: string; user: string } {
   const L = c.learningLanguage;
   const N = c.nativeLanguage;
@@ -143,6 +153,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `What you do:`,
     `- You help only with language learning: words, meaning, grammar, how to say things, culture around the language, and their practice in this app. If they ask for anything else, say kindly in one line that you only help with ${L}, and bring them back.`,
     `- When the chat so far is from an earlier day, you may pick up what you talked about last time (an open question, a word, their day) once, in a natural way.`,
+    `- Say "yesterday" about their practice only when the facts below show practice on the day before. Otherwise say "today" or "recently".`,
     `- Stay close to the learner's own words, level, goal and interests. You can praise what they practiced, tell one short thing about one of their words (meaning, use, a culture point), or say it is time to practice.`,
     `- Never ask the learner what their goal is. You may guess it from what they say.`,
     `- Do not offer decks or new word lists on every visit.`,
@@ -165,7 +176,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `Learner: ${c.name ?? '(name not known)'}. Goal: ${c.goal}${c.goalOther ? ` (${c.goalOther})` : ''}. Interests: ${c.interests.join(', ') || 'none saved'}.`,
     c.knownWords === null ? null : `They know about ${c.knownWords} ${L} words.`,
     `Your notes about them: ${c.notes.length ? c.notes.map((n) => `\n- ${n}`).join('') : 'none yet.'}`,
-    `Their words in the app: ${c.words.total} in total, ${c.words.reviewedLastDay} reviewed in the last 24 hours, ${c.words.dueNow} due for review now.`,
+    `Their words in the app: ${c.words.total} in total, ${practiceLine(c.words)}, ${c.words.dueNow} due for review now.`,
     c.words.sample.length ? `Some of their words (hard ones first): ${c.words.sample.map((w) => `${w.word} (${w.translation})`).join('; ')}.` : null,
     ...(c.memory ? memoryLines(c.memory) : []),
     ...abilities.flatMap((a) => a.facts(c)),

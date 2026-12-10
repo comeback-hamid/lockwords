@@ -206,7 +206,7 @@ export function kaiChatRoutes(deps: Deps) {
       const result =
         body.tab && deps.kaiTab && typeof input === 'string' && !said
           ? await deps.kaiTab.turn(all(), userId, input, now(), { ...(body.asked ? { asked: body.asked } : {}), ...(body.manyWords ? { manyWords: true } : {}), ...(body.cardId && z.uuid().safeParse(body.cardId).success ? { cardId: body.cardId } : {}), zone: c.req.header('X-Time-Zone') })
-          : await kaiTurn(all(), userId, input, now(), said ? { said } : {});
+          : await kaiTurn(all(), userId, input, now(), { ...(said ? { said } : {}), zone: c.req.header('X-Time-Zone') });
       if (result.ok && said) await deps.kaiNotices!.typed(userId, noticeId!).catch(() => {});
       if (!result.ok) {
         if (result.error === 'not_found') return c.json({ error: result.error }, 404);
