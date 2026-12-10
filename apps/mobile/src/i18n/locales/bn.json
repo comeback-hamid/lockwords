@@ -69,7 +69,7 @@
   "profile.settings.widgetValue": "কীভাবে সেট করবে",
   "profile.settings.translations": "চ্যাটে অনুবাদ",
   "profile.settings.feel": "সাউন্ড ও ভাইব্রেশন",
-  "profile.settings.reminder": "রোজকার শব্দের রিমাইন্ডার",
+  "profile.settings.reminder": "রোজের শব্দের রিমাইন্ডার",
   "profile.settings.on": "চালু",
   "profile.settings.off": "বন্ধ",
   "profile.account.title": "অ্যাকাউন্ট",
@@ -422,7 +422,7 @@
   "review.tutorial.tooEasy.do": "উপরে সোয়াইপ করো",
   "review.tutorial.undo.title": "“ফিরিয়ে নাও” চাপো",
   "review.tutorial.undo.line": "এটা আগের কার্ডটা ফিরিয়ে আনে। এখনই করে দেখো।",
-  "review.tutorial.kai": "এই শব্দ নিয়ে জানতে Kai-তে ট্যাপ করো",
+  "review.tutorial.kai": "এই শব্দ নিয়ে জানতে Kai-কে ট্যাপ করো",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} এক লেভেল উপরে উঠেছে",
   "useIt.ask": "এই শব্দ নিয়ে Kai-কে জিজ্ঞেস করো…",
@@ -435,11 +435,11 @@
   "kai.tab.wordSentence": "“{word}” দিয়ে একটা বাক্য বানাও",
   "kai.tab.wordExamples": "“{word}” শব্দের আরও উদাহরণ",
   "kai.tab.wordQuestion": "“{word}” নিয়ে আমার একটা প্রশ্ন আছে",
-  "notifications.remember.title": "এই শব্দটা মনে আছে?",
-  "notifications.channel": "রোজকার শব্দ",
-  "notifications.ask.line": "আমি কি তোমাকে রোজ একটি করে শব্দ পাঠাব, যাতে তুমি সেটা ভুলে না যাও?",
+  "notifications.remember.title": "এই শব্দটি মনে আছে?",
+  "notifications.channel": "রোজের শব্দ",
+  "notifications.ask.line": "আমি কি তোমাকে রোজ একটি শব্দ পাঠাতে পারি, যাতে তুমি ভুলে না যাও?",
   "notifications.ask.yes": "হ্যাঁ, মনে করিয়ে দিও",
   "notifications.ask.no": "এখন না",
   "notifications.refused.title": "বিজ্ঞপ্তি বন্ধ আছে",
-  "notifications.refused.message": "তোমার ফোনের সেটিংসে গিয়ে Lockwords-এর বিজ্ঞপ্তি চালু করো। তারপর এটা আবার চালু করো।"
+  "notifications.refused.message": "ফোনের সেটিংসে গিয়ে Lockwords-এর বিজ্ঞপ্তি চালু করো। তারপর এটি আবার চালু করো।"
 }

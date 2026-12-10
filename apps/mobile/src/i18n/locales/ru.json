@@ -465,9 +465,9 @@
   "kai.tab.wordQuestion": "У меня вопрос о слове «{word}»",
   "notifications.remember.title": "Помнишь это слово?",
   "notifications.channel": "Слово дня",
-  "notifications.ask.line": "Можно я буду присылать тебе по одному слову в день, чтобы оно не забылось?",
+  "notifications.ask.line": "Можно я буду присылать тебе одно слово в день, чтобы оно не забылось?",
   "notifications.ask.yes": "Да, напоминай",
   "notifications.ask.no": "Не сейчас",
   "notifications.refused.title": "Уведомления выключены",
-  "notifications.refused.message": "Включи уведомления для Lockwords в Настройках телефона. Потом включи напоминание снова."
+  "notifications.refused.message": "Включи уведомления для Lockwords в Настройках телефона. Потом снова включи напоминание."
 }

@@ -69,7 +69,7 @@
   "profile.settings.widgetValue": "Cómo configurarlo",
   "profile.settings.translations": "Traducciones en el chat",
   "profile.settings.feel": "Sonidos y vibración",
-  "profile.settings.reminder": "Recordatorio diario de palabra",
+  "profile.settings.reminder": "Recordatorio de palabra diaria",
   "profile.settings.on": "Sí",
   "profile.settings.off": "No",
   "profile.account.title": "CUENTA",
@@ -422,7 +422,7 @@
   "review.tutorial.tooEasy.do": "Hacia arriba",
   "review.tutorial.undo.title": "Toca Deshacer",
   "review.tutorial.undo.line": "Así vuelve la última tarjeta. Pruébalo ahora.",
-  "review.tutorial.kai": "Toca a Kai para preguntar por esta palabra",
+  "review.tutorial.kai": "Toca a Kai para preguntarle por esta palabra",
   "useIt.wordSpoken": "Kai: {word}, {meaning}",
   "useIt.movedUp": "{word} SUBIÓ UN NIVEL",
   "useIt.ask": "Pregúntale a Kai sobre esta palabra…",
@@ -438,8 +438,8 @@
   "notifications.remember.title": "¿Te acuerdas de esta palabra?",
   "notifications.channel": "Palabra diaria",
   "notifications.ask.line": "¿Te mando una palabra al día para que no se te olvide?",
-  "notifications.ask.yes": "Sí, avísame",
+  "notifications.ask.yes": "Sí, recuérdamela",
   "notifications.ask.no": "Ahora no",
   "notifications.refused.title": "Las notificaciones están desactivadas",
-  "notifications.refused.message": "Activa las notificaciones de Lockwords en los Ajustes de tu teléfono. Luego vuelve a activar esta opción."
+  "notifications.refused.message": "Activa las notificaciones de Lockwords en los Ajustes de tu teléfono. Después, vuelve a activar esta opción."
 }
