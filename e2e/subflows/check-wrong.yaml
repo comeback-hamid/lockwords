@@ -3,16 +3,23 @@
 # the word's own order (src/review/spell.ts), so tapping the first free tile until every slot is full spells it wrong.
 appId: com.dailydoses.lockwords
 ---
+- evalScript: ${output.answeredWrong = false}
 - runFlow:
     when:
       visible: "PICK THE MEANING"
     commands:
       - tapOn: "≈ something else"
+      - assertVisible:
+          id: "check-wrong-.*"
+      - evalScript: ${output.answeredWrong = true}
 - runFlow:
     when:
       visible: "FILL THE GAP"
     commands:
       - tapOn: "not my word .*"
+      - assertVisible:
+          id: "check-wrong-.*"
+      - evalScript: ${output.answeredWrong = true}
 - runFlow:
     when:
       visible:
@@ -28,5 +35,10 @@ appId: com.dailydoses.lockwords
                 id: "spell-tile-.*"
                 enabled: true
                 index: 0
-- assertVisible:
-    id: "check-wrong-.*|spell-answer"
+      - assertVisible:
+          id: "spell-answer"
+      - evalScript: ${output.answeredWrong = true}
+# The red answer shows for 1.5 s only (build 12: then the practice leaves as a swipe), so each kind is checked right
+# after its tap above: on a slow Mac the other kinds' "is it showing?" checks took longer than that.
+# One of the three kinds was on screen and answered wrong
+- assertTrue: ${output.answeredWrong}
