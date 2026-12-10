@@ -291,6 +291,7 @@ export function createKaiTab(deps: KaiTabDeps) {
       else {
         const asked = opts.asked ? s.line(opts.asked === 'add_word' ? 'tabAskWord' : 'tabAskDeck') : about ? { ...s.line('tabAboutWord', { word: about.word }), cardId: about.id } : undefined;
         result = await kaiTurn(chat, userId, text, now, {
+          zone: opts.zone,
           tab: {
             context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}) },
             ...(asked ? { asked } : {}),
