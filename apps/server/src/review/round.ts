@@ -81,6 +81,13 @@ export function typeOfCard(card: { id: string; stage: number }, from: From = GAP
   return type === 'gap' && hasSentence(from) && sentenceFirst(card.id) ? 'sentence' : type;
 }
 const pick = (checks: Check[] | undefined, type: Check['type']) => checks?.find((c) => c.type === type) ?? checks?.[0];
+// The check of a card in a normal round: the type of its stage; when the card has none (Spell it for a long item, see
+// `spellable`), the latest other type its stage allows, never a type whose stage has not come.
+const pickNow = (checks: Check[] | undefined, card: { id: string; stage: number }, from: From) =>
+  checks?.find((c) => c.type === typeOfCard(card, from)) ?? [...typesNow(card, from)].reverse().map((t) => checks?.find((c) => c.type === t)).find(Boolean) ?? checks?.[0];
+// Content test 2026-12-10 (decided for Hamid by the lead session): Spell it only for an item of 1 or 2 words. An A2
+// learner was asked to spell "Nice to see you again". A longer item gets the other types of its level.
+export const spellable = (word: string) => word.trim().split(/\s+/u).filter(Boolean).length <= 2;
 // Spell it is right with the same letters: case and spaces do not count, accents and other marks do.
 export const spelledRight = (word: string, text: string) => {
   const bare = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/\s+/gu, '');
@@ -97,7 +104,7 @@ const GOT_IT = ['got_it', 'easy'];
 export function withChecks<C extends RoundCard>(cards: C[], checks: Map<string, Check[]>, checkedToday: Set<string>, from: From = GAP_FROM): Item<C>[] {
   let since = 0;
   return cards.map((card) => {
-    const check = since >= EVERY - 1 && isPlanted(card) && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pick(checks.get(card.id), typeOfCard(card, from)) : undefined;
+    const check = since >= EVERY - 1 && isPlanted(card) && GOT_IT.includes(card.lastKind ?? '') && !checkedToday.has(card.id) ? pickNow(checks.get(card.id), card, from) : undefined;
     since = check ? 0 : since + 1;
     return check ? { kind: 'check' as const, card, check } : { kind: 'card' as const, card };
   });

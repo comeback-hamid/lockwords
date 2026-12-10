@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 // Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
-import { backItems, fillOf, gapFrom, practiceCheck, practiceLadder, sentenceFirst, spelledRight, typeFor, withChecks, type Check } from '../../src/review/round.js';
+import { backItems, fillOf, gapFrom, practiceCheck, practiceLadder, sentenceFirst, spellable, spelledRight, typeFor, withChecks, type Check } from '../../src/review/round.js';
 
 // V3 batch 3 (Hamid, 2026-12-08; docs/product.md 7.0 "Practice" and 7.2 "V3 batch 3"): Spell it for A0–A2, Make a
 // sentence for B1 and up, only for an app that shows them (an older app keeps the two types of batch 0).
@@ -62,4 +62,25 @@ test('B1 and up: Make a sentence comes in the first days', () => {
   expect(practiceCheck({ id: w, stage: 0 }, map.get(w), {}, practiceLadder('b1'))!.type).toBe('meaning');
   expect(practiceCheck({ id: w, stage: 1 }, map.get(w), {}, practiceLadder('a2'))!.type).toBe('spell');
   expect(practiceCheck({ id: w, stage: 1 }, map.get(w), {}, gapFrom('b1'))!.type).toBe('gap');
+});
+
+// Content test 2026-12-10: Spell it only for items of 1 or 2 words.
+test('spellable: 1 or 2 words; a longer phrase is not spelled', () => {
+  expect(spellable('March')).toBe(true);
+  expect(spellable('go on')).toBe(true);
+  expect(spellable('  look   after ')).toBe(true);
+  expect(spellable('我的车坏了')).toBe(true); // no spaces: one item
+  expect(spellable('at the end')).toBe(false);
+  expect(spellable('Nice to see you again')).toBe(false);
+  expect(spellable('at the end of August')).toBe(false);
+});
+
+test('a long item has no Spell it: the round takes the latest type its stage allows, never one whose stage has not come', () => {
+  // A2, stage 1: the type is Spell it; without it, pick the meaning (fill the gap starts at stage 2), whatever the row order.
+  const noSpell = (order: Check['type'][]) => new Map([['w', order.map((type): Check => ({ id: `w-${type}`, cardId: 'w', type, prompt: 'nice to see you again', options: [], answer: 0, optionsIn: 'target' }))]]);
+  const round = (order: Check['type'][], stage: number) => withChecks([{ id: 'x', stage: 1 }, { id: 'y', stage: 1 }, { id: 'w', stage, lastKind: 'got_it' }], noSpell(order), new Set(), practiceLadder('a2'))[2];
+  expect(round(['gap', 'meaning'], 1)).toMatchObject({ kind: 'check', check: { type: 'meaning' } });
+  expect(round(['meaning', 'gap'], 1)).toMatchObject({ kind: 'check', check: { type: 'meaning' } });
+  // At stage 2 fill the gap is its own type.
+  expect(round(['meaning', 'gap'], 2)).toMatchObject({ kind: 'check', check: { type: 'gap' } });
 });
