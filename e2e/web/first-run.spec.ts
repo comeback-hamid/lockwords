@@ -129,7 +129,7 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
   await test.step('the Decks tab and a deck page', async () => {
     await shown(page.getByRole('tab', { name: 'Decks' })).click();
     await see(page, 'YOUR PLAN');
-    await press(page, 'Open deck, For you: Words for my interview');
+    await press(page, 'Open deck, For you: A job interview');
     await see(page, /^20 WORDS/);
     await expect(shown(page.getByRole('button', { name: 'my word 1, ≈ my word 1' }))).toBeVisible();
   });
