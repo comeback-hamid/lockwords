@@ -103,11 +103,26 @@ tags:
 - assertVisible:
     text: "Meeting and greeting people, .*"
     below: "Your daily routine, .*"
-# The garden band is taller (item 107), so this row starts under the screen's edge: bring it to the middle first
-- scrollUntilVisible:
-    element: "Cafés and restaurants, .*"
-    direction: DOWN
-    centerElement: true
+# The garden band is taller (item 107), so this row starts under the screen's edge. In Edit the band stays put and
+# only the list under it scrolls: short swipes on the list until the row shows, then two more so it clears the tab bar.
+- repeat:
+    times: 12
+    while:
+      notVisible: "Cafés and restaurants, .*"
+    commands:
+      - swipe:
+          start: "50%, 80%"
+          end: "50%, 70%"
+          duration: 400
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "50%, 80%"
+          end: "50%, 70%"
+          duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
 - swipe:
     from: "Cafés and restaurants, .*"
     direction: LEFT
