@@ -63,16 +63,14 @@ tags:
     element: "Delete account"
     direction: DOWN
 - assertNotVisible: "Save your progress.*"
-# Your memory: five stops, the numbers, three totals
+# Your garden (V3, Figma P1; was "Your memory"): the plant stages and the same three totals, read from the garden's label
 - scrollUntilVisible:
-    element: "Mastered = in your long-term memory."
+    element: "Words at each stage: .*"
     direction: DOWN
-- assertVisible: "YOUR MEMORY"
+- assertVisible: "YOUR GARDEN"
 - assertVisible:
-    id: "memory-diagram"
-- assertVisible: "Learning, 10"
-- assertVisible: "Mastered, 0"
-- assertVisible: "New, \\d+"
+    id: "profile-garden"
+- assertVisible: "Words at each stage: planted 10, growing 0, mastered 0"  # item 107: the 10 words of round 1 are seeds
 # A restart keeps the changes
 - stopApp
 - launchApp

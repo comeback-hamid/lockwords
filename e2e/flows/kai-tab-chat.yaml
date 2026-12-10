@@ -12,15 +12,18 @@ tags:
     clearKeychain: true
 - startRecording: kai-tab-chat
 - runFlow: ../subflows/finish-onboarding.yaml
-# The dot on the tab: Kai has today's opener
-- assertVisible: "Kai, Kai has something to say"
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
+# No dot on the tab for today's opener (#258: the dot is only for Kai's unread message after a round)
+- assertNotVisible: "Kai, Kai has something to say"
 - runFlow: ../subflows/kai-tab.yaml
 # The opener: one Kai line with tap buttons, a word card under it (the word is in today's round: "In My words")
+# #321: the first opener is always a teaching moment ("you can add your own words"), not a fun fact about a word
 - extendedWaitUntil:
-    visible: "Tell me more"
+    visible: "Maybe later"
     timeout: 30000
-- assertVisible: "Quiz me"
-- assertVisible: "In My words"
+- assertVisible: "Did you know you can add your own words.*"
+- assertVisible: "A word for my job"
+- assertVisible: "Surprise me"
 - assertVisible: "Message Ask Kai or add a word…"  # the text box: its label, then its hint
 # The translation switch
 - tapOn: "Translation, off.*"

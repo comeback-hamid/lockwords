@@ -15,9 +15,9 @@ tags:
     id: "plan-steps"
 - assertVisible:
     id: "plan-box"
-- assertVisible: "YOUR PLAN"
-- assertVisible: "45 DECKS"
-- assertVisible: "10 A DAY"
+# V3 (Figma O10f, #297): the title "Your next N words", then one line "45 DECKS · 1,000 WORDS · 10 A DAY"
+- assertVisible: "Your next [0-9,]+ words"
+- assertVisible: "45 DECKS · [0-9,]+ WORDS · 10 A DAY"
 - assertVisible: "FIRST DECK"
 - assertVisible: "For you: Words for my interview"
 # No typing after the plan box
@@ -39,8 +39,9 @@ tags:
 - assertVisible: "Day 1 done!.*"
 - assertVisible: "Swipe to continue"
 - assertNotVisible: ".* words? left"
-- assertVisible: "Decks"
-- assertVisible: "Kai(, .*)?"  # the Kai tab; with its dot the label is "Kai, Kai has something to say"
+# No tab bar under the Day 1 card (Figma V3 O14, #304)
+- assertNotVisible: "Decks"
+- assertNotVisible: "Kai(, .*)?"
 - assertNotVisible: "Profile"
 # A restart: still in the app, on the same round card (A5)
 - stopApp

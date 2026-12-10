@@ -46,6 +46,9 @@ tags:
     id: "widget-card"
 # The next round starts with the Hard word coming back (round 5, docs/v2/round-5.md D): due now, so a widget tap would
 # show it as a normal card (docs/product.md 7.4). Got it on it first: then it is not due today.
+- runFlow:
+    file: ../subflows/until-word.yaml
+    env: { WORD: "my word 9" }  # build 12: checks may come first
 - extendedWaitUntil:
     visible: "my word 9"
     timeout: 15000

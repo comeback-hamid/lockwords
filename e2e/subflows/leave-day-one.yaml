@@ -1,0 +1,15 @@
+# V3 (Figma O14, #304): no tab bar under the first round's Day 1 card. Flows that go to a tab right after onboarding
+# tap the card first; the widget setup card then waits on the empty stack, with the tab bar, and no new round has
+# started. Build 18 (item 118): no commitment page (O14b) after the card. Harmless when the Day 1 card is not there.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible: "Day 1 done!.*"
+    commands:
+      - tapOn:
+          id: "round-card"
+      - extendedWaitUntil:
+          visible:
+            text: "Tab Bar"
+          timeout: 10000

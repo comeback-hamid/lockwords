@@ -17,7 +17,8 @@ tags:
 - tapOn:
     id: "round-card"
 - runFlow: ../subflows/close-commitment.yaml
-# Day 2. Due: my word 9 (Hard). The wrong quick check of the first round changes no level (contract 5, B2).
+# Day 2. Item 107 (docs/product.md 7.5): every word met in the first round is a seed and comes back the next day, my
+# word 9 (Hard) with them, in the deck's order. The wrong quick check of the first round changes no level (contract 5, B2).
 - runScript:
     file: ../scripts/clock.js
     env: { DAYS: "1" }
@@ -32,17 +33,16 @@ tags:
         id: "widget-card"
     commands:
       - tapOn: "Close"
+- runFlow:
+    file: ../subflows/until-word.yaml
+    env: { WORD: "my word 9" }
 - extendedWaitUntil:
     visible: "my word 9"
     timeout: 20000
 - assertVisible: "TAP TO FLIP"
 - tapOn: "Got it"
-# Then today's new words (the first round had my word 1 to 10)
-- extendedWaitUntil:
-    visible: "my word 11"
-    timeout: 10000
-# Day 4: the words swiped Got it on day 1 are due (back in 3 days). Some of them come as checks. Day 2's round was left
-# open; on a new day it is not kept.
+# Day 4: words met before and not reviewed since are due (a seed comes back after 1 day). Some of them come as checks.
+# Day 2's round was left open; on a new day it is not kept.
 - runScript:
     file: ../scripts/clock.js
     env: { DAYS: "3" }

@@ -1,7 +1,10 @@
-# Kai's message, flow 2, step 2 answered No (round 4, docs/v2/round-4.md B2; build 18, item 114: the talk is in the Kai
-# tab). Kai tells (step 1, "Cool, I'll keep swiping 👍"), later asks; "No, keep them" → "OK, we keep going.", nothing
-# changes, "Back to Review" goes back and the next round starts. Needs the local stack with the stand-in AI. Dev build.
-# Not run since build 18 (the helper that changed it had no simulator): run it once and fix what differs.
+# Kai's message answered No (docs/product.md 7.2 "Kai notices the level"; build 18, item 114: the talk is in the Kai tab;
+# item 115: only on a clear sign in the last 20 new words). There is no step 2: after a message Kai is quiet for 7 days,
+# so the question Kai asks is the too-hard one: 10 or more of the last 20 new words Hard → "These words look hard right
+# now… Shall I make your next 10 cards a bit easier?" · "Yes, easier please" · "No, I like a challenge". No → "Love
+# it! 💪 We keep going as we are.", nothing changes, "Back to Review" goes back and the next round starts. (The helper's
+# build-18 draft tested a step 2 after "too easy"; the product removed it in V3 batch 0, so this follows the doc.)
+# Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -13,36 +16,15 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
-    env: { ANSWER: "Too easy" }
-# V3 batch 0 (#214): step 1's answer was "OK 👍". It goes back to Review by itself.
+    env: { ANSWER: "Hard" }
+# The swipe on the round card opened the Kai tab; Kai asks there
 - extendedWaitUntil:
-    visible: "Cool, I.ll keep swiping 👍"
+    visible: ".*look .*hard.* right now.*"
     timeout: 30000
-- tapOn: "Cool, I.ll keep swiping 👍"
-- waitForAnimationToEnd:
-    timeout: 3000
-- runFlow:
-    when:
-      visible:
-        id: "widget-card"
-    commands:
-      - tapOn: "Close"
+- assertVisible: "Yes, easier please"
+- tapOn: "No, I like a challenge"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
-    timeout: 20000
-- runFlow:
-    file: ../subflows/play-round.yaml
-    env: { ANSWER: "Too easy" }
-# Step 2: Kai asks, in the Kai tab
-- runFlow:
-    file: ../subflows/continue-until-notice.yaml
-    env: { ANSWER: "Too easy" }
-- extendedWaitUntil:
-    visible: ".*still .*easy.* for you.*Shall I.*"
-    timeout: 30000
-- tapOn: "No, keep them"
-- extendedWaitUntil:
-    visible: ".*OK, we keep going.*"
+    visible: ".*Love it!.*"
     timeout: 30000
 - assertNotVisible:
     id: "kai-notice-line"
