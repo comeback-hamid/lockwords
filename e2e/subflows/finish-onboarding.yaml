@@ -1,5 +1,5 @@
 # Shared steps (V2): a fresh install goes through onboarding, the plan and the first round, and lands on its round card
-# (round 4; 10 words of "For you: Words for my interview" started). Used with runFlow after launchApp with
+# (round 4; 10 words of "For you: A job interview" started). Used with runFlow after launchApp with
 # clearState. Not run alone (scripts/e2e.sh only runs e2e/flows).
 appId: com.dailydoses.lockwords
 ---

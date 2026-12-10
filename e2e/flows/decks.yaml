@@ -24,14 +24,14 @@ tags:
 # The strip and the rows: the deck in use first, the plan in order
 - assertVisible: "45 decks"
 - assertVisible: "Edit"
-- assertVisible: "Open deck, For you: Words for my interview"
+- assertVisible: "Open deck, For you: A job interview"
 - assertVisible: "Open deck, Meeting and greeting people"
 - assertNotVisible: "Chat with Kai.*"
 # Every deck row has a picture (round 2, part 2): no empty picture box
 - assertNotVisible:
     id: "deck-picture-empty"
 # A prepared deck: its page, then one word's card (back side only)
-- tapOn: "Open deck, For you: Words for my interview"
+- tapOn: "Open deck, For you: A job interview"
 - extendedWaitUntil:
     visible: "A2 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
     timeout: 15000
@@ -99,7 +99,7 @@ tags:
     timeout: 3000
 - assertVisible:
     text: "Your daily routine, .*"
-    below: "For you: Words for my interview, .*"
+    below: "For you: A job interview, .*"
 - assertVisible:
     text: "Meeting and greeting people, .*"
     below: "Your daily routine, .*"

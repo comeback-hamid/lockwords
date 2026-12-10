@@ -72,7 +72,7 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
   await test.step('a deck page: a word is pulled left with the mouse and deleted', async () => {
     await shown(page.getByRole('tab', { name: 'Decks' })).click();
     await see(page, 'YOUR PLAN');
-    await press(page, 'Open deck, For you: Words for my interview');
+    await press(page, 'Open deck, For you: A job interview');
     await see(page, /^20 WORDS/);
     const row = shown(page.getByText('my word 11', { exact: true }));
     await row.evaluate((e) => e.scrollIntoView({ block: 'center' })); // not at the window's edge

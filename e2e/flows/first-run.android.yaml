@@ -21,7 +21,7 @@ tags:
 # V3 (audit, Figma O10f): decks, words and words a day are one line
 - assertVisible: "45 DECKS · [0-9,]+ WORDS · 10 A DAY"
 - assertVisible: "FIRST DECK"
-- assertVisible: "For you: Words for my interview"
+- assertVisible: "For you: A job interview"
 # No typing after the plan box
 - assertNotVisible: "Message.*"
 # O10g: the plan pop-up looks like the Decks tab; only X closes it
