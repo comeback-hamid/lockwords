@@ -26,25 +26,14 @@ tags:
     timeout: 20000
 - assertVisible: "TAP TO FLIP"
 - tapOn: "Got it"
-# Build 12 (item 102): checks are spread between the word cards, so word cards can come before the first check
-- repeat:
-    times: 12
-    while:
-      notVisible: "QUICK CHECK|PRACTICE"
-    commands:
-      - runFlow:
-          when:
-            visible: "TAP TO FLIP"
-          commands:
-            - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
+- runFlow: ../subflows/until-check.yaml  # build 12: word cards can come before a check
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE"
     timeout: 15000
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
+- runFlow: ../subflows/until-check.yaml  # build 12: never two checks next to each other while a word card can go between
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE"
     timeout: 10000

@@ -1,0 +1,16 @@
+# Build 12 (item 102): a round spreads its practice checks between the word cards, so word cards can come before the
+# check a flow waits for. Say Got it to word cards until a quick check or practice card shows. Harmless when one is on top.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 12
+    while:
+      notVisible: "QUICK CHECK|PRACTICE"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+          commands:
+            - tapOn: "Got it"
+      - waitForAnimationToEnd:
+          timeout: 1500
