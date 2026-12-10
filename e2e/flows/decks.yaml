@@ -103,6 +103,11 @@ tags:
 - assertVisible:
     text: "Meeting and greeting people, .*"
     below: "Your daily routine, .*"
+# The garden band is taller (item 107), so this row starts under the screen's edge: bring it to the middle first
+- scrollUntilVisible:
+    element: "Cafés and restaurants, .*"
+    direction: DOWN
+    centerElement: true
 - swipe:
     from: "Cafés and restaurants, .*"
     direction: LEFT
