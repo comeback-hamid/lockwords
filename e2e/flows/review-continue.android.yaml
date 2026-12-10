@@ -21,25 +21,31 @@ tags:
 # Round 2: the words of the first round come back (round 5, docs/v2/round-5.md D). The Hard word (my word 9) first, as
 # its word card: Got it. Then practice checks for the Got it words: skip one, then answer the next one wrong.
 - runFlow: ../subflows/next-round.yaml
+- runFlow:
+    file: ../subflows/until-word.yaml
+    env: { WORD: "my word 9" }  # build 12: checks may come first
 - extendedWaitUntil:
     visible: "my word 9"
     timeout: 20000
 - assertVisible: "TAP TO FLIP"
 - tapOn: "Got it"
+- runFlow: ../subflows/until-check.yaml  # build 12: word cards can come before a check
 - extendedWaitUntil:
     visible: "Skip"
     timeout: 15000
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
+- runFlow: ../subflows/until-check.yaml  # build 12: never two checks next to each other while a word card can go between
 - extendedWaitUntil:
     visible: "Skip"
     timeout: 10000
 - runFlow: ../subflows/check-wrong.yaml
-# Build 12 (item 103): the check goes on by itself after its result; a tap is only sooner
-- tapOn:
-    text: "Go on"
-    optional: true
+# The check goes on by itself after 1.5 s (build 12, item 103)
+- extendedWaitUntil:
+    notVisible:
+      id: "check-wrong-.*"
+    timeout: 10000
 # The rest of the round: practice skipped, Got it on each new word, up to the round card
 - runFlow:
     file: ../subflows/play-round.yaml

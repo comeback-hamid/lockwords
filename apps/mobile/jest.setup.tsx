@@ -43,10 +43,43 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+// The phone's rating prompt (src/rate/ask.ts) is native. In Jest the phone has none, so nothing is ever asked;
+// `__tests__/rate-prompt.test.ts` turns it on.
+jest.mock('expo-store-review', () => ({
+  isAvailableAsync: jest.fn(async () => false),
+  hasAction: jest.fn(async () => false),
+  requestReview: jest.fn(async () => {}),
+  storeUrl: jest.fn(() => null),
+}));
+
 // The widget package is native (WidgetKit). Tests get a stand-in: a widget whose timeline calls do nothing.
 jest.mock('expo-widgets', () => ({
   createWidget: () => ({ updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn() }),
   widgetsDirectory: 'file:///widgets/',
+}));
+
+// Analytics (src/analytics, docs/events.md) is off in Jest: no client is started, so `track` does nothing. The PostHog
+// package is replaced too, so no test can reach the network by mistake. A test that checks events gives its own fake
+// client (`setClient`) or its own tracker (`createApi({ analytics })`).
+jest.mock('posthog-react-native', () => ({
+  PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
+}));
+
+// Notifications are native. Tests get a stand-in: nothing was asked yet, nothing waits, nobody tapped one.
+// `__tests__/notifications-device.test.ts` checks what the app hands to it.
+jest.mock('expo-notifications', () => ({
+  IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+  AndroidImportance: { DEFAULT: 5 },
+  getPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', ios: { status: 0 } })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true, status: 'granted', ios: { status: 2 } })),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
+  scheduleNotificationAsync: jest.fn(async () => 'id'),
+  setNotificationHandler: jest.fn(),
+  getLastNotificationResponse: jest.fn(() => null),
+  clearLastNotificationResponse: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
 // Build 12 (item 105): the plan and decks read ahead are kept in memory (`src/decks/plan-cache.ts`). Every test starts

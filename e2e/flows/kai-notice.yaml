@@ -1,9 +1,9 @@
-# Kai's message, flow 2 (round 4, docs/v2/round-4.md B). After 20 new words with 8 or more Too easy, the round card is
-# followed by the empty stack: Kai, "Kai has a message for you" and "Show message" (no Later; round 5: also a line on top
-# of the Kai tab). Step 1: Kai only tells ("I see these words are easy… I'm watching your next 20 words"), one option
-# "Cool, I'll keep swiping 👍"; closing the chat starts the next round. V3 batch 0: Kai watches the next 10 new words;
-# still easy, Kai stays quiet (round 4's step 2, "Yes, change them" and the plan change, is gone).
-# Too easy never uses up the day's new words, so 40 fit in a day. Needs the local stack with the stand-in AI. Dev build.
+# Kai's message, flow 2 (round 4, docs/v2/round-4.md B; build 18, item 114: it is a talk in the Kai tab). After enough
+# new words swiped Too easy, the swipe on the round card opens the Kai tab and Kai says the message in the chat (no
+# screen of its own on Review, no "Show message" there). Step 1: Kai only tells ("These words look easy for you…"), one
+# option "Cool, I'll keep swiping 👍"; the tap goes back to Review and the next round starts. No step 2: Kai is then
+# quiet for 7 days (the helper's draft tested a step 2 that V3 batch 0 removed; docs/product.md 7.2).
+# Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
@@ -16,50 +16,38 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Too easy" }
-# Round 5: the message also waits on top of the Kai tab ("Show message"). The line is what is checked (the tab's
-# dot is hidden while the Kai tab is open; it shows only for a message after a round).
-- runFlow: ../subflows/kai-tab.yaml
-- assertVisible:
-    id: "kai-notice-line"
-- tapOn: "Review"
-- extendedWaitUntil:
-    visible: "Kai has a message for you"
-    timeout: 15000
-# Step 1: Kai tells, nothing changes
-- tapOn: "Show message"
+# Step 1: Kai types, then tells in the Kai tab's chat; nothing changes. The line on top is hidden while the talk is on.
 - extendedWaitUntil:
     visible: ".*These words look .*easy.* for you.*"
     timeout: 30000
+- assertNotVisible:
+    id: "kai-notice-line"
 - assertNotVisible: "Yes, change them"
 - tapOn: "Cool, I.ll keep swiping 👍"  # V3 batch 0 (#214): was "OK 👍"
+# The answer goes back to Review by itself; the widget card may wait first, then the next round starts
 - waitForAnimationToEnd:
-    timeout: 2000
+    timeout: 3000
 - runFlow:
     when:
-      visible: "Close"
+      visible:
+        id: "widget-card"
     commands:
       - tapOn: "Close"
-# Closing the chat starts the next round
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Kai has a message for you"
-# V3 batch 0 (src/kai/notice.ts): Kai watches the next 10 new words. Still Too easy: the watch ends and Kai is quiet for
-# 7 days (no second question, no plan change; those were round 4's step 2).
+# No step 2 (docs/product.md 7.2, build 18 item 115): after a message Kai is quiet for 7 days, whatever happens. The
+# next rounds, still all Too easy, bring no new message and do not open the Kai tab.
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
 - runFlow: ../subflows/next-round.yaml
 - runFlow:
-    when:
-      notVisible: "Kai has a message for you"
-    commands:
-      - runFlow:
-          file: ../subflows/play-round.yaml
-          env: { ANSWER: "Too easy" }
-      - runFlow: ../subflows/next-round.yaml
-- assertNotVisible: "Kai has a message for you"
-- runFlow: ../subflows/kai-tab.yaml
+    file: ../subflows/play-round.yaml
+    env: { ANSWER: "Too easy" }
+- runFlow: ../subflows/next-round.yaml
 - assertNotVisible:
-    id: "kai-notice-line"
+    id: "composer"
+- assertNotVisible: "Kai has a message for you"
 - stopRecording

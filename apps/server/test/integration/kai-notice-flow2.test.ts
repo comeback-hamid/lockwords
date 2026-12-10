@@ -119,12 +119,13 @@ async function learner() {
 
 const reply = (l: { me: Call }, id: string, body: unknown) => l.me(`/v1/kai/notice/${id}/reply`, 'POST', body);
 
-// Batch 0 (Hamid, 2026-12-08): Kai speaks after one round (10 new words) about the next 10 cards, and the plan never
+// Build 18 (Hamid, 2026-12-09, item 115): Kai needs 20 swipes on new words with a clear sign (8 Too easy, or 10 Hard).
+// Batch 0 (Hamid, 2026-12-08): Kai speaks (it was: after one round, 10 new words) about the next 10 cards, and the plan never
 // changes. These tests were the round 4 story (20 words, then a step-2 question and a plan change); they now check
 // the same message chat with the new rule.
 test('flow 2, too easy: Kai only tells, with one casual button; opening it starts the watch; after the next 10 cards the watch ends with no plan change', async () => {
   const l = await learner();
-  await l.swipeNew([['too_easy', 4], ['got_it', 6]]);
+  await l.swipeNew([['too_easy', 8], ['got_it', 12]]);
   const told = (await l.noticeSoon())!;
   expect(told).toEqual({
     id: expect.any(String),
@@ -161,7 +162,7 @@ test('flow 2, too easy: Kai only tells, with one casual button; opening it start
 
 test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it starts nothing; a yes watches, a no is quiet for 7 days', async () => {
   const l = await learner();
-  await l.swipeNew([['hard', 5], ['got_it', 5]]);
+  await l.swipeNew([['hard', 10], ['got_it', 10]]);
   const asked = (await l.noticeSoon())!;
   expect(asked).toEqual({
     id: expect.any(String),
@@ -187,7 +188,7 @@ test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it sta
   expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
 
   const m = await learner();
-  await m.swipeNew([['hard', 5], ['got_it', 5]]);
+  await m.swipeNew([['hard', 10], ['got_it', 10]]);
   const second = (await m.noticeSoon())!;
   now = new Date(now.getTime() + 1000);
   expect(await json(reply(m, second.id, { key: 'no' }))).toEqual({ lines: [{ text: 'Love it! 💪 We keep going as we are.', translation: 'ES Love it! 💪 We keep going as we are.' }] });
@@ -200,7 +201,7 @@ test('flow 2, too hard: Kai asks to make the next 10 cards easier; seeing it sta
 
 test('flow 2: text typed in the message chat goes to the Kai chat with the message as context, and answers the question', async () => {
   const l = await learner();
-  await l.swipeNew([['hard', 5], ['got_it', 5]]);
+  await l.swipeNew([['hard', 10], ['got_it', 10]]);
   const asked = (await l.noticeSoon())!;
   const before = seenByKai.length;
   const turn = await l.me('/v1/kai/chat/turns', 'POST', { text: 'A bit easier, but only the work words', noticeId: asked.id });
@@ -224,7 +225,7 @@ test('Kai is one chat: a typed or tapped answer to the message joins the Kai thr
   type Chat = { messages: { from: string; text: string; source?: string }[] };
   // Typed: Kai's message, the text, Kai's answer.
   const typed = await learner();
-  await typed.swipeNew([['hard', 5], ['got_it', 5]]);
+  await typed.swipeNew([['hard', 10], ['got_it', 10]]);
   const asked = (await typed.noticeSoon())!;
   expect((await typed.me('/v1/kai/chat/turns', 'POST', { text: 'A bit easier please', noticeId: asked.id })).status).toBe(200);
   const a = (await json<Chat>(typed.me('/v1/kai/chat'))).messages;
@@ -233,7 +234,7 @@ test('Kai is one chat: a typed or tapped answer to the message joins the Kai thr
 
   // Tapped, with the option's text (build 13 apps): Kai's message, the option, Kai's reply.
   const tapped = await learner();
-  await tapped.swipeNew([['hard', 5], ['got_it', 5]]);
+  await tapped.swipeNew([['hard', 10], ['got_it', 10]]);
   const hard = (await tapped.noticeSoon())!;
   const yes = hard.options!.find((o) => o.key === 'yes')!;
   const answer = await json<{ lines: Line[] }>(reply(tapped, hard.id, { key: 'yes', text: yes.text }));
@@ -242,7 +243,7 @@ test('Kai is one chat: a typed or tapped answer to the message joins the Kai thr
 
   // An app before build 13 sends no text: the answer works as before and nothing joins the thread.
   const old = await learner();
-  await old.swipeNew([['hard', 5], ['got_it', 5]]);
+  await old.swipeNew([['hard', 10], ['got_it', 10]]);
   const n = (await old.noticeSoon())!;
   expect((await reply(old, n.id, { key: 'no' })).status).toBe(200);
   expect((await json<Chat>(old.me('/v1/kai/chat'))).messages).toEqual([]);

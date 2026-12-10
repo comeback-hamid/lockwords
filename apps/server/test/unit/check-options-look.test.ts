@@ -50,12 +50,12 @@ describe('quick check options all look alike', () => {
 
   it('buildChecks makes "meaning" options look alike', () => {
     const [, meaning] = buildChecks(
-      { word: 'stinging', translation: 'سوزش', meaning: 'A sharp hurt like tiny needle points.' },
+      { word: 'stinging', translation: 'سوزش', meaning: 'A sharp hurt like needles.' }, // build 18 (item 112): an option is 5 words at most, so the pinned meaning is shorter
       { gap_sentence: 'The cut was ______.', gap_answer: 'stinging', gap_wrong: 'smooth', meaning_wrong: ['beating in a rhythm', 'making you scratch'] },
       'target',
       [],
       () => 0,
     );
-    expect(meaning!.options).toEqual(['A sharp hurt like tiny needle points.', 'Beating in a rhythm.', 'Making you scratch.']);
+    expect(meaning!.options).toEqual(['A sharp hurt like needles.', 'Beating in a rhythm.', 'Making you scratch.']);
   });
 });

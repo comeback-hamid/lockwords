@@ -75,6 +75,7 @@ The first round of the day does not change: the words due today, then today's ne
 - `GET /v1/review/home`: after the first round of the day is done, `newCount` and `dueCount` are 0 and `"canContinue"` says whether Continue has something. Review home then shows "Continue" in place of "Start".
 
 ## 7. Kai notices when the words are too easy or too hard (two steps)
+**Changed by batch 0 (2026-12-08) and build 18 (2026-12-09, item 115).** The rule now is in `docs/product.md` 7.2 "Kai notices the level": the last 20 swipes on new words; too easy = 8 or more Too easy and at most 2 Hard; too hard = 10 or more Hard; never before 20 swipes; old swipes (14 days) and swipes of a quiet time do not count; quiet for 7 days after Kai spoke; no plan change. The lines below are the round 2 story.
 - The server counts the learner's swipes on **new words** in windows of 20.
 - **Easy:** 8 or more of the 20 were Too easy. **Hard:** 10 or more of the 20 were Hard. **(lead)**
 - **Step 1, after 20 words:** Kai asks. Nothing changes.

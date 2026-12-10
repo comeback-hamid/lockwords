@@ -12,7 +12,7 @@ tags:
 - tapOn: "Beginner"
 - tapOn: "Continue|Continuar"
 - assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
-- assertVisible: "Only words you know. Some are made up."  # V3 audit: shorter hint
+- assertVisible: "Tap only the words you really know. Some are made up."
 - tapOn: "la casa"
 - tapOn: "la noche"
 - tapOn: "comer"

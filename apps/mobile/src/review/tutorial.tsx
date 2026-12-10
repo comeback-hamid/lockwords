@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
 import { Text } from '@/components/app-text';
@@ -103,6 +103,26 @@ export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; botto
   );
 }
 
+// The Kai button's coach (build 18, Hamid 2026-12-09, item 117): the first time the back of a card shows its round Kai
+// button, the green coach sits beside it and says what it does. An arrow points at the button. Like the coach of the
+// swipe lesson it never takes a touch (the card under it is still flipped and swiped), and it comes with Kai's soft tap
+// and pop. The round screen shows it once per install (src/review/kai-hint.ts) and takes it away with the card.
+export function KaiButtonCoach() {
+  const t = useT();
+  const text = t('review.tutorial.kai');
+  const shown = useTyped(text);
+  useEffect(() => {
+    tap('soft');
+    play('pop');
+  }, []);
+  return (
+    <Animated.View testID="kai-coach" entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} pointerEvents="none" style={styles.kaiCoach}>
+      <Typed text={text} shown={shown} style={[type.smallStrong, styles.kaiCoachText]} />
+      <Icon name="right" size={16} color={ink.onGreen} />
+    </Animated.View>
+  );
+}
+
 // The moving hint on the card: a dot that pulses (step 1) or an arrow that slides the way the card should go
 // (steps 2 to 4). The arrow is also a button with the move's name, so the step can be done without a swipe
 // (a screen reader, a switch).
@@ -161,5 +181,9 @@ const styles = StyleSheet.create({
   hintMiddle: { alignSelf: 'center', top: '40%' },
   // Figma "gesture marker": a filled green circle with a white arrow.
   hint: { width: HINT, height: HINT, borderRadius: HINT / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.button, ...lift, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  // Beside the round Kai button, in the row it has to itself at the bottom of the card's back (flashcard.tsx: the back
+  // has 20 pt sides and 24 pt under the button). Over the cards (the top card has z-index 2).
+  kaiCoach: { position: 'absolute', left: space[24] - space[4], right: space[24] - space[4] + card.kaiButton + space[8], bottom: space[24], minHeight: card.kaiButton, zIndex: 10, elevation: 10, flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[16], paddingVertical: space[8], borderRadius: radius.control, backgroundColor: green.forest, ...lift },
+  kaiCoachText: { flex: 1, color: ink.onGreen, textAlign: 'right' },
   dot: { width: space[16] + space[4], height: space[16] + space[4], borderRadius: radius.pill, backgroundColor: ink.onGreen },
 });

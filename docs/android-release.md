@@ -26,5 +26,5 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 ## Before the Play Store (waits for Hamid)
 1. A Google Play developer account (25 US dollars, once) and the app's listing.
 2. Turn on Play App Signing and upload the first AAB signed with the upload key above.
-3. Raise `versionCode` for every upload (`android.versionCode` in `app.json`; it is 3 since 2026-12-09, raise it for every APK you send out too).
+3. Raise `versionCode` for every upload (`android.versionCode` in `app.json`; it is 4 since 2026-12-09, raise it for every APK you send out too).
 4. Payments on Android (RevenueCat + Google Play billing) come with the paywall epic.

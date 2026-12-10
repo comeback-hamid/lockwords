@@ -23,17 +23,21 @@ const BUTTON_FLY_MS = 320; // from a button the card starts at rest, so it gets 
 // gesture's own settings, Android kept the old ones: the first swipe of the tutorial's step 2 was lost (found by the
 // Android e2e pass, 2026-12-08).
 // `pull` (word cards, V3 R3–R5): the round screen tints the side the card goes to and grays the other hints.
-export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true, pull }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean; pull?: SharedValue<Pull> }) {
+// `leaves` (an answered practice, build 18 item 113): the card flies off this way whatever way the finger went, and
+// `pull` is all on that side. `onSwipe` still hears the finger's own direction.
+export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true, pull, leaves = null }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean; pull?: SharedValue<Pull>; leaves?: Direction | null }) {
   const { width, height } = useWindowDimensions();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(0); // 0 = here; else GONE[direction]
   const allow = useSharedValue(allowed);
   const onlyMove = useSharedValue<Direction | null>(only);
+  const way = useSharedValue<Direction | null>(leaves);
   useEffect(() => {
     allow.set(allowed);
     onlyMove.set(only);
-  }, [allowed, only, allow, onlyMove]);
+    way.set(leaves);
+  }, [allowed, only, leaves, allow, onlyMove, way]);
 
   const latest = useRef(onSwipe);
   useEffect(() => {
@@ -83,15 +87,17 @@ export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true, 
       x.set(e.translationX);
       y.set(e.translationY);
       const s = labelStrength(e.translationX, e.translationY);
-      lead.set(Math.max(s.gotIt, s.hard, s.tooEasy));
-      pull?.set(s);
+      const most = Math.max(s.gotIt, s.hard, s.tooEasy);
+      lead.set(most);
+      const to = way.get();
+      pull?.set(to ? { gotIt: to === 'got_it' ? most : 0, hard: to === 'hard' ? most : 0, tooEasy: to === 'too_easy' ? most : 0 } : s);
     },
     onDeactivate: (e) => {
       'worklet';
       if (gone.get() || !allow.get()) return;
       const direction = e.canceled ? null : allowedMove(swipeDirection(x.get(), y.get(), e.velocityX, e.velocityY), onlyMove.get());
       if (direction) {
-        flyOff(direction);
+        flyOff(way.get() ?? direction);
         scheduleOnRN(tell, direction);
       }
     },

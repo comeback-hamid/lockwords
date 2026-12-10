@@ -18,11 +18,11 @@ tags:
     id: "round-card"
 - runFlow: ../subflows/close-commitment.yaml
 - tapOn: "Decks"
-# The band: a word counts once it was swiped Got it or Hard (10 in the first round)
+# The band: a word counts once it was swiped Got it or Hard (10 in the first round). Item 107: it says "N planted · M to go"
 - extendedWaitUntil:
     visible: "YOUR PLAN"
     timeout: 15000
-- assertVisible: "10 of [0-9,]+ words"
+- assertVisible: "10 planted · [0-9,]+ to go"
 - assertVisible:
     id: "plan-bar"
 - assertVisible:
@@ -39,7 +39,7 @@ tags:
 # A prepared deck: its page, then one word's card (back side only)
 - tapOn: "Open deck, For you: Words for my interview"
 - extendedWaitUntil:
-    visible: "20 WORDS · A2 · 10 LEARNING"
+    visible: "A2 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
     timeout: 15000
 - assertVisible: "Tap a word for its card · swipe left to remove"
 - assertNotVisible: "Practice these words"
@@ -65,7 +65,7 @@ tags:
 - extendedWaitUntil:
     notVisible: "my word 1, .*"
     timeout: 10000
-- assertVisible: "19 WORDS.*"
+- assertVisible: "A2 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
 - tapOn: "Back"
 # A skeleton deck (not among the next two): words only, no card opens
 - tapOn: "Open deck, Family and relationships"

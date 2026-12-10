@@ -23,7 +23,7 @@ These go into `docs/product.md` when the V2 design is approved. Source: Hamid, 2
 
 ## Review is always the stack (round 4, 2026-12-05; app, R10)
 These win over "Review home" and "All cards done" below, which are for the builds that are out.
-- No Start, Done or Continue screen. The tab shows a card. The server's list is cut into rounds: 15 items or fewer is one round, a longer list is cut into as few rounds as can be, of even size (20 items: 10 + 10; 31: 11 + 10 + 10). 16 to 19 items give two rounds of 8 to 10: no cut can do better. Words made while a round is open wait for the next round.
+- No Start, Done or Continue screen. The tab shows a card. The server's list is cut into rounds: 15 items or fewer is one round, a longer list is cut into as few rounds as can be, of even size (20 items: 10 + 10; 31: 11 + 10 + 10). 16 to 19 items are one round (item 128, 2026-12-09: no round is under 10; it was two rounds of 8 to 10). Words made while a round is open wait for the next round; fewer than 10 of them are never a round of their own while the server has a next round (that round opens, and it holds them).
 - The last card of a round is the round card. It counts what the learner did in this round, from the app's own log: new words (stage 0 when swiped), words reviewed, practice right of all. Undo takes the last count back; a swipe that could not be saved does not count. The practice row shows only when there was practice.
 - The streak line shows from 2 days. The streak, and whether this is the first round card of the day, come from the server's summary; the phone marks the day (the key `lockwords.streakShown`). No connection: no streak line and the normal confetti.
 - Confetti (36 pieces, 1.5 seconds, the six `confetti/*` colors) on every round card, once, with a medium tap and a short chime: a round card that comes back after a restart has none. A big celebration (90 pieces, Kai's streak pose, a success tap and the longer chime; round 5): the first round card of the day; on that card a streak of 3, 7, 14, 30, 60 or 100 days shows as a big number; and when this round's new words take the learner's learned words (learning + mastered) past a multiple of 50. Reduce Motion: no confetti.
@@ -123,7 +123,7 @@ The rules are in `docs/product.md` 7.0. These are the parts a picture cannot sho
 - "Making your plan": while one step waits, a soft light moves along its progress bar again and again (shimmer). Reduce Motion: no light.
 - Kai greets by name once. The line after the name question goes on with the next question.
 - Swipe lesson: the coach panel covers the bottom third. Its text types in letter by letter, with a gentle vibration at the start of each step.
-- Streak card after the first round: the flame moves (a short flicker) and the number counts up from yesterday's streak to today's (0 → 1 on day 1). Text: "Day 1 done!" or "Great job!". Then the swipe or tap goes on to the commitment.
+- Streak card after the first round: the flame moves (a short flicker) and the number counts up from yesterday's streak to today's (0 → 1 on day 1). Text: "Day 1 done!" or "Great job!". Then the swipe or tap goes on (build 18: no commitment page).
 - Commitment: on the plain screen, no card frame, no top bar. Three choices: 5, 10 or 15 days. Then the paywall when it exists; today it goes to Review.
 
 ### Review
@@ -131,11 +131,11 @@ The rules are in `docs/product.md` 7.0. These are the parts a picture cannot sho
 - A tap on the deck name opens that deck's word list on top of the round. Closing it goes back to the same card.
 - Speaker on: the word's sound plays on every swipe of a word card (not on quick checks or the round page). Speaker off: no word sound on swipe; a tap on a word's own play button still plays it. The setting is kept on the phone.
 - Swipe labels show near the middle of the screen while the card moves, in reversed colors.
-- The round Kai button on the card: a tap opens the Kai tab with the card's word as context. Kai's first line offers: make a sentence, more examples, or a question (2 to 3 buttons). Leaving the Kai tab and coming back to Review opens the same card.
+- The round Kai button on the card: a tap opens the Kai tab with the card's word as context. Kai types, then its first line offers: make a sentence, more examples, or a question (2 to 3 buttons). The first time the button shows, a green coach beside it says "Tap Kai to ask about this word" (build 18). Leaving the Kai tab and coming back to Review opens the same card.
 - Practice: a right answer shows right (confetti, as in round 5) and then waits; the learner swipes to go on. A wrong answer shows the right one and the check stays until a swipe. "Swipe to skip" / "Swipe to go on" is gray text, not a button.
 - Spell it: the word plays once at the start (play button to hear it again). Slots, one per letter; tiles under them with 2 to 4 spare letters. A tap on a tile fills the next slot; a tap on a filled slot gives its letter back. When all slots are full: right or wrong, then it waits for a swipe.
 - Make a sentence (practice): write or record (the mic as in every chat). After sending, one small box: a short verdict and at most one short fix line. A good sentence: thumbs-up emojis float from the bottom to the top for about 1 second. Reduce Motion: none.
-- Round page (every round after the first of the day): "Great job, <name>!", then "🌱 N planted · 💧 N watered" on one line. "Swipe to continue" under the card. No Undo on it.
+- Round page (every round after the first of the day): "Great job, <name>!", then planted and watered, big: a seed, the number, "planted"; a water drop, the number, "watered" (item 127, 2026-12-09; side by side, one alone in the middle, never a 0; no other text). "Swipe to continue" under the card. No Undo on it.
 - Too easy after round 1: Kai's friendlier message says it watches and will adjust the next 10 cards; the learner's button is "Cool, I'll keep swiping". All hard: Kai asks if it should make the cards easier, in the same way.
 
 ### Decks

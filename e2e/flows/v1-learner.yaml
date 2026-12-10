@@ -39,7 +39,7 @@ tags:
 # The old deck, with its 10 learned words, right after the deck in use
 - tapOn: "Edit"
 - assertVisible:
-    text: "For you: Words for my interview, 20 words · 10 learning"
+    text: "For you: Words for my interview, 10 planted · 10 to go"  # item 107: was "20 words · 10 learning"
     below: "For you: Words for my interview, .* · all new"
 - tapOn: "Done"
 # Its words still count in Review: the new plan's words come as today's new words

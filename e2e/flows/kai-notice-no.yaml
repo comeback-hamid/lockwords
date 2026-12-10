@@ -1,7 +1,9 @@
-# Kai's message answered No (V3 batch 0, src/kai/notice.ts): a round of new words mostly swiped Hard, so Kai asks
-# "Shall I make your next 10 cards a bit easier?"; "No, I like a challenge" → "Love it! We keep going as we are.",
-# nothing changes, the line on the Kai tab goes away, no message on Review. (Until batch 0 this flow answered No to a
-# second question after 20 Too easy words; batch 0 dropped that question: Too easy now only tells.)
+# Kai's message answered No (docs/product.md 7.2 "Kai notices the level"; build 18, item 114: the talk is in the Kai tab;
+# item 115: only on a clear sign in the last 20 new words). There is no step 2: after a message Kai is quiet for 7 days,
+# so the question Kai asks is the too-hard one: 10 or more of the last 20 new words Hard → "These words look hard right
+# now… Shall I make your next 10 cards a bit easier?" · "Yes, easier please" · "No, I like a challenge". No → "Love
+# it! 💪 We keep going as we are.", nothing changes, "Back to Review" goes back and the next round starts. (The helper's
+# build-18 draft tested a step 2 after "too easy"; the product removed it in V3 batch 0, so this follows the doc.)
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
@@ -15,18 +17,20 @@ tags:
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Hard" }
-- tapOn: "Show message"
+# The swipe on the round card opened the Kai tab; Kai asks there
 - extendedWaitUntil:
-    visible: ".*hard.* right now.*Shall I.*"
+    visible: ".*look .*hard.* right now.*"
     timeout: 30000
+- assertVisible: "Yes, easier please"
 - tapOn: "No, I like a challenge"
 - extendedWaitUntil:
-    visible: ".*We keep going as we are.*"
+    visible: ".*Love it!.*"
     timeout: 30000
-- tapOn: "Close|Back"
-- runFlow: ../subflows/kai-tab.yaml
 - assertNotVisible:
     id: "kai-notice-line"
-- tapOn: "Review"
+- tapOn: "Back to Review"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 - stopRecording

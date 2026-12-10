@@ -1,5 +1,6 @@
 import * as Router from 'expo-router';
 
+import { track } from '@/analytics';
 import { api } from '@/auth/boot';
 import { markIntroDone } from '@/review/intro';
 import { setRound } from '@/review/round-store';
@@ -22,6 +23,7 @@ export async function startFirstRound(): Promise<boolean> {
     }
     setRound(round.items);
     tutorial = round.items[0]?.kind === 'card'; // the tutorial is taught on a word card
+    track('first_round_started', { items: round.items.length });
     return true;
   } catch {
     tutorial = false;

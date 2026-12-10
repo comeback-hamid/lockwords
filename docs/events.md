@@ -1,7 +1,167 @@
 # Analytics events
 
-Names: `object_action`, lowercase, past tense (`deck_created`, `card_swiped`, `widget_added`, `talk_finished`). Context goes in properties.
-Every event here has a Jest test that checks it fires. A change that adds an event lists it in its proposal and adds it here.
+We use **PostHog** (EU cloud). The app sends events; Hamid reads them through the PostHog MCP.
+This file is the full list. The same list as code: `apps/mobile/src/analytics/events.ts` (a call can only use a name from there).
 
-| Event | Properties | Fired when | Added by |
+## Rules
+- Names: `object_action`, lowercase, past tense (`card_swiped`, `deck_ready`). Context goes in properties.
+- One module sends everything: `apps/mobile/src/analytics/` (`track`, `identify`, `setPerson`, `reset`). No screen calls PostHog itself.
+- Events are sent from the few places everything passes through: the api client (`src/api/client.ts`), the root layout, and a few stores. Not from every screen.
+- **On** in a release build that talks to the cloud server (iPhone, Android, the web app). **Off** in Jest, in a dev build, and in any build that talks to a local server (Maestro, the browser tests). `EXPO_PUBLIC_ANALYTICS=on` turns it on in a dev build; `=off` turns it off anywhere.
+- Analytics never blocks the screen and never throws. PostHog keeps a queue on the phone and sends in the background, also after the phone was offline.
+- A change that adds an event adds it to `events.ts`, to this file, and to a Jest test.
+
+## Never sent
+- What the learner typed (a message to Kai, a sentence, a deck topic, a typed goal, a spelled word).
+- Their name, job, email, or any token.
+- Kai's lines.
+- The text of a word. Words and decks go as **ids only** (`card_id`, `deck_id`).
+- A language typed in the "Other" box. It is sent as `other`, in every event and on the person. A listed language is sent as its code (`es`, `zh-Hant`).
+- The body of a server error. Only the status and the route name.
+
+`src/analytics/clean.ts` checks every event again before it leaves: a field named `text`, `name`, `sentence`, `message`, `word`, `topic`, `token`, `email` (and more) is dropped, and so is any list or object.
+
+## Who (the person)
+- The id is the **Supabase user id** (a guest account). Set once after sign-in (`identify`, in `src/auth/boot.ts`).
+- **Delete account** calls `reset()`: the next guest is a new person (`src/profile/delete-account.ts`).
+- Events before sign-in (the first seconds of a fresh install) belong to an anonymous id. PostHog joins them to the person at `identify`.
+
+Person properties:
+
+| Property | Type | Example | Set when |
 |---|---|---|---|
+| `learning_language` | text | `es` (a typed language: `other`) | profile saved or read |
+| `native_language` | text | `fa` | profile saved or read |
+| `level` | text | `beginner` | profile saved or read |
+| `cefr` | text or null | `A2` | profile saved or read |
+| `goal` | text | `travel` | profile saved or read |
+| `words_per_day` | number | `10` | profile saved, read, or changed |
+| `app_language` | text | `fa` | app start, and when the app's language changes |
+| `app_language_choice` | `native`, `target` or null | `native` | profile read, or changed on Profile |
+| `app_version` | text | `1.0.0` | app start |
+| `app_build` | text | `18` | app start |
+| `platform` | `ios`, `android`, `web` | `ios` | app start |
+| `has_widget` | true | `true` | a widget was found on the phone |
+
+PostHog also adds its own properties to every event (`$app_version`, `$app_build`, `$os_name`, `$os_version`, `$device_type`, the country from the IP address).
+
+## The events
+"Client" = `apps/mobile/src/api/client.ts`, sent after the server said yes. Paths are inside `apps/mobile/src/`.
+
+### The app
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `app_opened` | the app starts | none | `analytics/start.ts` |
+| `app_foregrounded` | the app comes back to the front | none | `analytics/watch.ts` `watchAppState` |
+| `app_backgrounded` | the app leaves the front | none | `analytics/watch.ts` `watchAppState` |
+| `screen` | the route changes | `route` (text, `/review`, `/deck/:id`, `/onboarding/goal`). Ids are taken out. | `analytics/watch.ts` `useScreenTracking`, called by `app/_layout.tsx` |
+| `app_error` | a JS error nobody caught | `error_message` (text, 200 letters at most), `stack` (text, top 3 lines), `fatal` (true/false) | `analytics/watch.ts` `watchErrors` |
+| `server_error` | the server answered with an error (4xx, 5xx) | `status` (number, `500`), `route` (text, `/v1/cards/:id/swipe`), `method` (text, `POST`). "No plan yet" (404) is not sent. | Client, `onResponse` |
+| `network_error` | a call never reached the server | `route` (text), `method` (text) | Client, `onError` |
+
+### Onboarding
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `onboarding_intro_card` | the welcome screen or an intro card is shown | `card` (number: `0` = welcome, `1` to `4` = the cards) | `app/onboarding/intro.tsx` |
+| `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `goal`, `exam`), `value` (text: `es`, `beginner`, `travel`, `ielts`; a typed language is `other`) | `analytics/watch.ts` `useOnboardingTracking` |
+| `word_test_started` | the word test is loaded | `language` (text, `es`) | Client `fetchWordTest` |
+| `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
+| `profile_saved` | the answers are saved (after "words a day") | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `words_per_day` (number, `10`) | Client `saveProfile` |
+| `onboarding_kai_turn` | Kai asked his next onboarding question | `turn` (number of lines so far, `2`), `done` (true/false) | Client `kaiOnboarding` |
+| `plan_started` | the app asked for the plan | none | Client `startPlan` |
+| `plan_made` | the plan is ready | `seconds` (number, `45`) | Client `fetchPlanStatus` |
+| `plan_failed` | the plan could not be made | `seconds` (number) | Client `fetchPlanStatus` |
+| `onboarding_finished` | onboarding is marked finished on the phone | none | `analytics/watch.ts` `useOnboardingTracking` |
+| `first_round_started` | the very first round opens | `items` (number, `8`) | `review/first-round.ts` |
+| `first_round_finished` | the very first round is over (said once per install) | none | `review/intro.ts` `markIntroDone` |
+
+### Review
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `round_fetched` | a round is loaded | `source` (`today`, `next` = Continue, `more` = 5 more words, `deck`, `widget`), `items`, `cards`, `checks`, `new_cards` (numbers), `can_continue` (true/false/null) | Client `fetchRoundItems`, `nextRound`, `learnMore`, `fetchRound` |
+| `card_swiped` | a swipe is saved | `card_id` (text), `direction` (`got_it`, `hard`, `too_easy`), `stage` (number 0 to 5, after the swipe), `stage_before` (number), `kind` (`new` or `review`), `again` (true = it comes back today), `replaced` (true = a Too easy word got a new word) | Client `swipeCard`; `stage_before` and `kind` from `analytics/watch.ts` `withRoundFacts` |
+| `swipe_undone` | Undo is saved | `card_id` (text) | Client `undoSwipe` |
+| `check_answered` | a practice answer is saved | `check_id` (text), `result` (`right`, `wrong`, `skip`), `stage` (number), `typed` (true for Spell it and Make a sentence), `type` (`gap`, `meaning`, `spell`, `sentence`), `card_id` (text) | Client `answerCheck`; `type` and `card_id` from `withRoundFacts` |
+| `round_finished` | the round card comes up | `new_words`, `reviewed`, `practice_right`, `practice_total` (numbers), `next` (`more`, `soon`, `allDone`), `streak_days` (number or null) | `analytics/watch.ts` `watchRound` |
+| `sentence_made` | a Make a sentence answer came back (the Use it page) | `card_id` (text), `good` (true/false), `moved_up` (true/false), `stage` (number) | Client `useIt` |
+| `word_question_asked` | a question about a word was answered | `card_id` (text) | Client `askAboutWord` |
+| `card_restored` | a Too easy word is brought back | `card_id` (text) | Client `restoreCard` |
+| `card_removed` | a word is removed | `card_id` (text) | Client `removeCard` |
+
+### Kai
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `kai_tab_opened` | the Kai tab opens | none | Client `kaiTabOpened` |
+| `kai_opener_loaded` | Kai's opener of the day is loaded (also when it is read ahead at app start) | `kind` (text or null, `quiz`), `answered` (true/false/null) | Client `fetchKaiOpener` |
+| `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`) | Client `postKaiTurn` |
+| `kai_notice_shown` | Kai's message (too easy, too hard) is opened | `notice_id` (text) | Client `seenKaiNotice` |
+| `kai_notice_answered` | the learner answered Kai's message | `notice_id` (text), `answer` (`ok`, `yes`, `no`) | Client `replyKaiNotice`, `answerKaiNotice` |
+| `kai_translation_set` | the translation switch is changed | `on` (true/false) | Client `setKaiTranslation` |
+| `plan_change_started` | Kai started to change the plan | `change_id` (text), `source` (`kai` = a chat message, `notice` = a yes to Kai's message) | Client `postKaiTurn`, `replyKaiNotice` |
+| `plan_change_finished` | a plan change ended (said once) | `change_id` (text), `state` (`done`, `failed`) | Client `fetchPlanChange` |
+
+### Decks and words
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `deck_asked` | the learner asked for a deck of their own | `deck_id` (text) | Client `proposeDeck` |
+| `deck_ready` | the deck's words are made | `deck_id` (text), `word_count` (number, `20`), `seconds` (number, `35`) | Client `generateDeck` |
+| `deck_failed` | the deck could not be made | `deck_id` (text), `seconds` (number) | Client `generateDeck` |
+| `deck_pictures_done` | the wait for a deck's pictures ended | `deck_id` (text), `status` (`ready`, `failed`, `making` = gave up waiting), `pictures` (number), `seconds` (number) | Client `waitForPictures` |
+| `deck_removed` | a deck is removed | `deck_id` (text) | Client `removeDeck` |
+| `plan_deck_removed` | a deck is taken out of the plan | `deck_id` (text) | Client `removePlanDeck` |
+| `plan_order_saved` | the order of the plan is changed | `decks` (number, `40`) | Client `savePlanOrder` |
+| `word_added` | a word from Kai is added to a deck | `source` (`kai`), `count` (number of words asked), `already` (number that were there before), `deck_id` (text or null) | Client `addKaiWord`, `addKaiWords` |
+
+### Widget
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `widget_added` | the app finds a Lockwords widget on the phone for the first time (iOS) | `lock` (true/false), `home` (true/false) | Client `widgetAdded`, called by `widgets/installed.ts` |
+| `widget_card_closed` | the widget card on Review is closed | none | Client `closeWidgetCard` |
+| `widget_tapped` | a word on the widget opened the app | none | `app/_layout.tsx` |
+
+### Profile
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `words_per_day_set` | words a day is changed on Profile | `words_per_day` (number, `15`) | Client `saveWordsPerDay` |
+| `app_language_set` | the app language is changed on Profile | `choice` (`native`, `target`) | Client `saveAppLanguage` |
+| `sounds_set` | the "Sounds and vibration" switch is changed | `on` (true/false) | `feel/setting.ts` `setFeelOn` |
+| `account_deleted` | the account is deleted | none | Client `deleteMe` |
+
+### Notifications and the rating prompt
+Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` is `word` (the daily word reminder); `in_hours` is not sent yet.
+
+| Event | Fired when | Properties |
+|---|---|---|
+| `notification_permission_asked` | the app asks to send notifications | none |
+| `notification_permission_answered` | the learner answered | `granted` (true/false) |
+| `notification_scheduled` | a notification is planned | `kind` (text), `in_hours` (number) |
+| `notification_opened` | a notification opened the app | `kind` (text) |
+| `review_prompt_shown` | the App Store rating prompt was asked for | `after` (text: the moment, like `round_finished`) |
+
+## How to query (for Hamid, with the PostHog MCP)
+Ask in plain words. These are the events and properties behind each question.
+
+| Question | Use |
+|---|---|
+| **Onboarding funnel:** where do people stop? | A funnel, in this order: `app_opened` → `onboarding_intro_card` (`card` = 4) → `onboarding_step_done` (`step` = `learning`) → `step` = `speaks` → `step` = `level` → `word_test_finished` → `step` = `goal` → `profile_saved` → `plan_made` → `onboarding_finished` → `first_round_started` → `first_round_finished`. Brand-new learners skip the word test: make that step optional, or filter by `level`. |
+| How long does the plan take? | `plan_made`, average and 90th percentile of `seconds`. Failures: count of `plan_failed`. |
+| **Day-1 retention** | Retention chart: first event `onboarding_finished`, return event `card_swiped` (or `app_opened`), by day. Day 1 = came back the next day. |
+| Day-7 retention by language or level | The same chart, broken down by the person property `learning_language` or `level`. |
+| **Swipes per day** | `card_swiped`, total count per day. Per person: count divided by unique users. |
+| **Too easy rate** | `card_swiped` where `direction` = `too_easy`, divided by all `card_swiped`. Only new words: add `kind` = `new`. |
+| Hard rate by stage | `card_swiped` where `direction` = `hard`, broken down by `stage_before`. |
+| **Practice accuracy** | `check_answered`: `result` = `right` divided by `right` + `wrong`. Break down by `type` (`gap`, `meaning`, `spell`, `sentence`). Skip rate: `result` = `skip` divided by all. |
+| Rounds per day | `round_finished`, count per day and per user. Average `new_words` and `reviewed`. |
+| **Kai use** | `kai_tab_opened` (unique users per day), `kai_message_sent` (count, by `where`). Share of active users who wrote to Kai: unique users of `kai_message_sent` divided by unique users of `app_opened`. |
+| Does Kai fail? | `kai_message_sent` where `ok` = false, by `error`. |
+| Own decks | `deck_asked` → `deck_ready` funnel; `deck_ready` average `seconds`; `deck_failed` count. |
+| Widget | Unique users of `widget_added` divided by unique users of `onboarding_finished`. Use: `widget_tapped` per day. |
+| What breaks? | `app_error` by `error_message`; `server_error` by `route` and `status`; `network_error` by `route`. |
+| Which screens are used? | `screen`, broken down by `route`. |
+
+The project id is `POSTHOG_PROJECT_ID` in `~/.config/lockwords/secrets.env`. The data is in the EU cloud (`eu.posthog.com`).
+
+## Not built yet
+- **Server events.** The server sends nothing to PostHog. Good ones for later: plan made or failed (with the model and the seconds), deck pictures failed, a model call failed, a Kai turn refused. Until then the app's `plan_failed`, `deck_failed`, `deck_pictures_done` and `server_error` show the same from the phone's side.
+- Notifications and the review prompt (names above).
+- The paywall (no paywall events yet; add them with RevenueCat).

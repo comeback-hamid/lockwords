@@ -1,0 +1,12 @@
+# Build 18: after the second round, Kai asks once whether he may send one word a day (src/notifications/reminder-ask.tsx).
+# The sheet covers the round card. Flows that are not about the reminder answer "Not now". Harmless when it is not there.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible:
+        id: "reminder-ask"
+    commands:
+      - tapOn: "Not now"
+      - waitForAnimationToEnd:
+          timeout: 1500

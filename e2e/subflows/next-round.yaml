@@ -2,6 +2,7 @@
 # and the next round starts. (Kai's message between rounds is left to the caller.)
 appId: com.dailydoses.lockwords
 ---
+- runFlow: close-reminder-ask.yaml  # build 18: the reminder sheet after round 2 covers the round card
 - tapOn:
     id: "round-card"
 - runFlow: close-commitment.yaml

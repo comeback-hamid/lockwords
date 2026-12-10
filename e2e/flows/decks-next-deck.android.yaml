@@ -63,6 +63,7 @@ tags:
           while:
             notVisible: "Meeting and greeting people deck.*|round-card-never"
           commands:
+            - runFlow: ../subflows/close-reminder-ask.yaml  # build 18: the reminder sheet after round 2
             - runFlow:
                 when:
                   visible:

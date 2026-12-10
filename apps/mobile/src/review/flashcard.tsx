@@ -9,7 +9,7 @@ import { scheduleOnUI } from 'react-native-worklets';
 
 import type { Direction, ReviewCard } from '@/api/client';
 import { Text } from '@/components/app-text';
-import { directionStyle } from '@/components/chat/direction';
+import { directionStyle, isRtl } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { PlantStage } from '@/components/plant-stage';
@@ -50,13 +50,15 @@ type Props = {
   onSwipe(direction: Direction): void;
   // The round Kai button on the back (V3): opens the Kai tab about this card. None = no button (the onboarding round).
   onKai?: () => void;
+  // The Kai button's coach is on screen (build 18, item 117): a green ring around the button.
+  kaiHint?: boolean;
   // The first-round tutorial: the one swipe that counts now. Every other swipe goes back to its place.
   only?: Direction | null;
 };
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai, kaiHint = false }: Props) {
   const t = useT();
   const top = role === 'top';
   const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only, pull });
@@ -119,7 +121,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
           <Pressable testID={top ? 'review-card' : undefined} accessible={false} onPress={tap(onFlip)} style={styles.fill}>
             <View style={styles.fill}>
               <Face testID="card-front" style={frontStyle} shown={!flipped}>
-                <Picture url={imageUrl} share={tokens.pictureFront} stage={card.stage} />
+                <Picture url={imageUrl} share={tokens.pictureFront} stage={card.stage} unseen={isUnseen(card)} />
                 <View style={styles.frontBody}>
                   <View testID="card-word-box" style={[styles.frontWord, { minHeight: frontWordHeight(card.word) }]}>
                     <Word card={card} />
@@ -133,7 +135,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
               </Face>
 
               <Face testID="card-back" style={backStyle} shown={flipped}>
-                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} />
+                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} kaiHint={kaiHint} />
               </Face>
             </View>
           </Pressable>
@@ -153,20 +155,20 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
 });
 
 // What the back side shows. A review card has all of it; so has a word of a prepared deck (`GET /v1/decks/{id}`).
-export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { meaning?: string; imageUrl?: string | null; voiceUrl?: string | null };
+export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { planted?: boolean; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null };
 
 // The back side of the word card (Figma R2): picture, word with its plant, sound, meaning, example, and the round Kai
 // button when `onKai` is given (V3: it replaces "Make a sentence"; Kai offers it in the Kai tab). Left-aligned. One
 // part for the review card and for the card on the deck page (round 2, part 4), so both have the same sizes and the
 // same picture crop.
-function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; heading?: boolean }) {
+function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; kaiHint?: boolean; heading?: boolean }) {
   const t = useT();
   const fit = wordLayout(card.word);
   const bare = exampleMark(card.word, card.example); // the part of the example to color
   const parts = card.example.split(bare);
   return (
     <>
-      <Picture url={imageUrl} share={tokens.pictureBack} gives stage={card.stage} />
+      <Picture url={imageUrl} share={tokens.pictureBack} gives stage={card.stage} unseen={isUnseen(card)} />
       <View style={styles.backBody}>
         <View style={styles.head}>
           <Word card={card} heading={heading} start />
@@ -187,14 +189,14 @@ function CardBack({ card, imageUrl, onSay, onKai, heading = false }: { card: Bac
         <View style={styles.grow} />
         {/* The round Kai button (Figma "Kai button"): the Kai tab opens about this card. Kept clear of the text above. */}
         {onKai ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, pressed && styles.kaiPressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, kaiHint && styles.kaiHint, pressed && styles.kaiPressed]}>
             <View style={styles.kaiFace}>
               <Image source={KAI_FACE} style={styles.kaiGlyph} contentFit="contain" accessibilityElementsHidden />
             </View>
           </Pressable>
         ) : null}
         {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (wordLineHeight(card.word, fit.size) - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (firstLineHeight(wordLineHeight(card.word, fit.size)) - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
           <Icon name="speaker" color={colors.text2} />
         </Pressable>
       </View>
@@ -237,22 +239,37 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // Build 12, item 92 (Hamid, 2026-12-09: "no broken picture box"): a card with no picture (none was made, or it cannot
 // be loaded) shows the word's own plant, big, on its cream circle: it looks meant, not broken. While a picture loads
 // the place is plain paper, with no icon.
+// Build 17, item 124 (photo 7: the top half of a card was empty). That card had a picture address, and the picture
+// neither came nor failed, so the box stayed plain paper for good. Now the plain paper lasts `PICTURE_WAIT_MS` at
+// most: then the word's plant shows under the picture, and the picture still takes its place when it comes. A word
+// not planted yet (`unseen`) shows the mound of ground, as next to the word.
 const NO_PICTURE_PLANT = 104;
-export function Picture({ url, share, gives = false, stage = 0 }: { url: string | null; share: `${number}%`; gives?: boolean; stage?: number }) {
+export const PICTURE_WAIT_MS = 3000;
+export function Picture({ url, share, gives = false, stage = 0, unseen = false }: { url: string | null; share: `${number}%`; gives?: boolean; stage?: number; unseen?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
+  const [late, setLate] = useState<string | null>(null);
   const shown = url && broken !== url ? url : null;
+  const waiting = shown !== null && loaded !== shown;
+  useEffect(() => {
+    if (!waiting || !shown) return;
+    const timer = setTimeout(() => setLate(shown), PICTURE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, shown]);
+  const plant = (
+    <View testID="card-picture-placeholder" style={styles.placeholder}>
+      <PlantStage stage={stage} unseen={unseen} size={NO_PICTURE_PLANT} hidden testID="card-picture-plant" />
+    </View>
+  );
   return (
     <View testID="card-picture" style={[styles.picture, url ? styles.pictureShown : null, { height: share }, gives && styles.pictureGives]}>
       {shown ? (
         <>
-          {loaded !== shown ? <View testID="card-picture-loading" style={styles.placeholder} /> : null}
+          {!waiting ? null : late === shown ? plant : <View testID="card-picture-loading" style={styles.placeholder} />}
           <Image testID="card-image" source={{ uri: shown }} contentFit="contain" transition={150} cachePolicy="memory-disk" recyclingKey={shown} onLoad={() => setLoaded(shown)} onError={() => setBroken(shown)} style={styles.fill} accessibilityElementsHidden />
         </>
       ) : (
-        <View testID="card-picture-placeholder" style={styles.placeholder}>
-          <PlantStage stage={stage} size={NO_PICTURE_PLANT} hidden testID="card-picture-plant" />
-        </View>
+        plant
       )}
     </View>
   );
@@ -267,25 +284,36 @@ export function preloadPictures(urls: (string | null | undefined)[]) {
   } catch {} // only a help: never stops the round
 }
 
+// The plant and the first line of the word share one middle: the row's first line is as tall as the taller of the two.
+// (Before build 18 a small word's first line sat above the middle of its plant: photo 7 of build 17.)
+const firstLineHeight = (lineHeight: number) => Math.max(lineHeight, tokens.plant);
+
 // The front's word box takes its share of the free room (flex), but never less than the word's own lines: when it
 // was shorter, iOS dropped a second line ("under the weather" showed "under the", walkthrough 2026-12-08).
 function frontWordHeight(word: string): number {
   const { size, lines } = wordLayout(word);
-  return FRONT_WORD_TOP + WORD_ROW_TOP + lines.length * wordLineHeight(word, size);
+  const lineHeight = wordLineHeight(word, size);
+  return FRONT_WORD_TOP + WORD_ROW_TOP + Math.max(tokens.plant, (firstLineHeight(lineHeight) - lineHeight) / 2 + lines.length * lineHeight);
 }
 
 // The word with its plant stage (V3): centered on the front, from the start on the back (`start`). The plant sits on
-// the first line, its soil near the baseline. One or two lines, never three; a word is never cut: the font gets
+// the first line, its middle on the line's middle. One or two lines, never three; a word is never cut: the font gets
 // smaller instead (src/review/word-size.ts).
+// Build 17, item 124 (Hamid: "The word is also not centered next to its icon"): the plant and the word are one group,
+// centered in the card as one. A word on two lines begins both lines beside the plant (as on the back): with centered
+// lines a short first line stood far from the plant and the pair looked off-center. A right-to-left word on two lines
+// keeps centered lines (the plant is on its left; layouts are not mirrored in this version).
 function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'> & { planted?: boolean }; heading?: boolean; start?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
+  const first = firstLineHeight(lineHeight);
+  const fromStart = start || (lines.length > 1 && !isRtl(card.word));
   return (
-    <View style={[styles.wordRow, start && styles.wordRowStart]}>
-      <View style={{ marginTop: Math.max(0, lineHeight - tokens.plant) / 2 }}>
+    <View testID="card-word-row" style={[styles.wordRow, start && styles.wordRowStart]}>
+      <View testID="card-word-plant" style={{ marginTop: (first - tokens.plant) / 2 }}>
         <PlantStage stage={card.stage} unseen={isUnseen(card)} size={tokens.plant} testID="card-plant" />
       </View>
-      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, start && styles.wordStart, { fontSize: size, lineHeight }, fontFor(card.word, type.wordXL)]}>
+      <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, fromStart && styles.wordStart, { fontSize: size, lineHeight, marginTop: (first - lineHeight) / 2 }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}
       </Text>
     </View>
@@ -348,6 +376,7 @@ const styles = StyleSheet.create({
   white: { color: colors.white },
   rule: { height: 1, backgroundColor: colors.divider },
   kai: { alignSelf: 'flex-end', width: tokens.kaiButton, height: tokens.kaiButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: green.forest, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  kaiHint: { borderWidth: 3, borderColor: colors.button }, // the coach's ring, as around Undo in the swipe lesson
   kaiPressed: { backgroundColor: colors.chip },
   kaiFace: { width: tokens.kaiFace, height: tokens.kaiFace, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: green.mint },
   kaiGlyph: { width: 30, height: 30 },

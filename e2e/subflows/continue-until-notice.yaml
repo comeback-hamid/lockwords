@@ -1,20 +1,23 @@
-# Round 4: rounds with ${ANSWER} on every new word until, after a round card, the empty stack shows "Kai has a message
-# for you" (Kai's message comes only between rounds, never in one).
+# Rounds with ${ANSWER} on every new word until, after a round card, the app opens the Kai tab with Kai's message
+# (build 18, item 114: Kai's message is a talk in the Kai tab, no screen of its own on Review; it comes only between
+# rounds, never in one). The sign is the Kai tab's text box. Ends in the Kai tab, while Kai types or has said it.
 appId: com.dailydoses.lockwords
 ---
 - repeat:
     times: 8
     while:
-      notVisible: "Kai has a message for you"
+      notVisible:
+        id: "composer"
     commands:
       - runFlow: next-round.yaml
       - runFlow:
           when:
-            notVisible: "Kai has a message for you"
+            notVisible:
+              id: "composer"
           commands:
             - runFlow:
                 file: play-round.yaml
                 env: { ANSWER: "${ANSWER}" }
-- assertVisible: "Kai has a message for you"
-- assertVisible: "Show message"
-- assertNotVisible: "Later"
+- assertVisible:
+    id: "composer"
+- assertNotVisible: "Kai has a message for you"

@@ -1,3 +1,4 @@
+import { identify, reset } from '@/analytics';
 import { forgetPlan } from '@/decks/plan-cache';
 import { api } from '@/auth/boot';
 import { ensureGuest } from '@/auth/guest';
@@ -10,8 +11,10 @@ import { applyAppLanguage } from '@/i18n/app-language';
 import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
+import { forgetReminders } from '@/notifications/sync';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
+import { forgetKaiHint } from '@/review/kai-hint';
 import { forgetKaiNoticeRead } from '@/review/kai-notice';
 import { setRound } from '@/review/round-store';
 import { saveSpeechLanguage } from '@/review/speech-language';
@@ -22,8 +25,10 @@ import { clearWidget } from '@/widgets/sync';
 // words) and signs in as a new guest. The caller opens the first intro card.
 export async function deleteAccount(): Promise<void> {
   await api.deleteMe();
+  reset(); // analytics: the next guest is a new person
   const quiet = (work: Promise<unknown>) => work.catch(() => {});
   await quiet(clearWidget());
+  await quiet(forgetReminders()); // no reminder waits for a learner who is gone
   await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only; the server's rows are gone already
   // What is kept in memory, so the app is new without a restart.
   setMe(null);
@@ -34,6 +39,7 @@ export async function deleteAccount(): Promise<void> {
   applyAppLanguage({}); // the phone's language (else English), as on a fresh install
   await clearReviewDot();
   forgetKaiNoticeRead();
+  forgetKaiHint();
   forgetPreloadedKai();
   rememberTranslation(null);
   await saveSpeechLanguage(null);
@@ -41,5 +47,7 @@ export async function deleteAccount(): Promise<void> {
   for (const key of SECURE_KEYS) await quiet(sessionStorage.removeItem(key));
   forgetOnboardingFinished();
   // A new guest. With no network the app still opens; the sign-in is tried again at the next start.
-  setMe(await startSession({ clearOnFreshInstall: async () => {}, ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe }));
+  const me = await startSession({ clearOnFreshInstall: async () => {}, ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe });
+  setMe(me);
+  if (me) identify(me.id);
 }

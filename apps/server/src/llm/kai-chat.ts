@@ -208,7 +208,7 @@ export const fixtureKaiChat: KaiChat = {
     const decks = fixtureDecks(c);
     if (decks) return decks;
     const text = c.userText ?? '';
-    const many = c.tab?.manyWords ? words.fixtureWordsAnswer(text) : null;
+    const many = c.tab?.manyWords ? (words.fixtureWordsAnswer(text) ?? words.fixtureSeveralAnswer(text)) : null;
     if (many) return many;
     const card = words.fixtureWordAnswer(text);
     if (card) return card;

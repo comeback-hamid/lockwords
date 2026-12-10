@@ -46,14 +46,11 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
     await throughTutorial(page, 'my word 3');
   });
 
-  await test.step('the first round is finished; a reload on the commitment screen keeps it', async () => {
+  await test.step('the first round is finished; no commitment page (build 18), the next round starts', async () => {
     await playRound(page, 'Got it');
     await see(page, 'Day 1 done!');
     await shown(page.getByTestId('round-card')).click();
-    await see(page, 'Keep it going?');
-    await page.reload();
-    await see(page, 'Keep it going?', 40_000);
-    await press(page, 'Commit to 10 days');
+    await expect(page.getByText('Keep it going?').locator('visible=true')).toHaveCount(0);
     // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
     await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
     await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });

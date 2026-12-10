@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
 import { Composer } from '@/components/chat/composer';
 import { directionStyle } from '@/components/chat/direction';
+import { KaiText } from '@/components/chat/kai-text';
 import { Icon } from '@/components/icon';
 import { play, tap } from '@/feel';
 import { useT } from '@/i18n';
@@ -177,7 +178,9 @@ function Tile({ id, label, font, width, slotWidth, slot, slotViews, done, onPres
   // When the answer shows, the slots show the result: the tiles on them go away.
   const hidden = done && flown;
   const pale = done || (slot !== null && !flown);
-  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: size.get() }], opacity: hidden ? 0 : pale ? PALE : 1 }), [hidden, pale]);
+  // The list is for the web only: on the phone Reanimated ignores it and warns, and a dev build shows that as a banner.
+  const deps = Platform.OS === 'web' ? [hidden, pale] : undefined;
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: size.get() }], opacity: hidden ? 0 : pale ? PALE : 1 }), deps);
   return (
     <FlyingPressable
       ref={(view: unknown) => void (me.current = view as Host)}
@@ -208,11 +211,17 @@ export type SentenceState = { state: 'waiting'; text: string } | { state: 'done'
 // - item 99: a fine sentence, or one with a tiny slip, gets "Great!" and thumbs up that float to the top. A real
 //   grammar problem gets one short line with the fix in bold ("Use **were**, not **was**."). Kai is not strict.
 //   An older server sends no `tip`: then the better sentence shows, as before.
+// Build 18 (Hamid, 2026-12-09, item 111): Kai's answer is in two parts.
+// - The feedback line, always: Kai's own `verdict` (short praise, or a kind "Next time, …" line for a poor sentence).
+//   Green for a good sentence, ochre for a poor one; no box. The app's "Great!" only when Kai sent no line.
+// - The tip, in its own small butter box under the line, only when Kai sent one (bold words between two stars).
+//   The better sentence (`fix`) shows there only when there is no tip (an older server).
 export function SentenceBody({ word, sentence, onSend }: { word: string; sentence: SentenceState; onSend(text: string): void }) {
   const t = useT();
   const feedback = sentence?.state === 'done' ? sentence.feedback : null;
   const tip = feedback?.tip ?? null;
   const good = !!feedback?.good && !tip && !feedback.fix;
+  const line = feedback ? feedback.verdict.trim() || (feedback.good ? t('review.check.great') : '') : '';
   return (
     <View style={styles.sentence}>
       <Text testID="sentence-title" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={[type.wordXL, styles.green, directionStyle(word)]}>
@@ -236,32 +245,27 @@ export function SentenceBody({ word, sentence, onSend }: { word: string; sentenc
           {t('review.check.sentenceFailed')}
         </Text>
       ) : feedback ? (
-        <View testID="sentence-feedback" style={[styles.verdict, good ? styles.verdictGood : styles.verdictFix]}>
-          <Text style={[type.headline, good ? styles.green : styles.ochre]}>{good ? t('review.check.great') : feedback.verdict}</Text>
-          {tip ? (
-            <Text testID="sentence-tip" style={[type.callout, styles.ink, directionStyle(tip)]}>
-              {tip.split(BOLD).map((part, i) =>
-                i % 2 ? (
-                  <Text key={i} testID="sentence-tip-bold" style={[type.calloutMedium, styles.green]}>
-                    {part}
-                  </Text>
-                ) : (
-                  part
-                ),
-              )}
+        <>
+          {line ? (
+            <Text testID="sentence-feedback" style={[type.headline, feedback.good ? styles.green : styles.ochre, directionStyle(line)]}>
+              {line}
             </Text>
-          ) : feedback.fix ? (
-            <Text style={[type.callout, styles.ink, directionStyle(feedback.fix)]}>{t('review.check.better', { sentence: feedback.fix })}</Text>
           ) : null}
-        </View>
+          {tip ? (
+            <View testID="sentence-tip-box" style={styles.tip}>
+              <KaiText testID="sentence-tip" text={tip} style={[type.callout, styles.ink, directionStyle(tip)]} boldStyle={[type.calloutMedium, styles.green]} boldTestID="sentence-tip-bold" />
+            </View>
+          ) : feedback.fix ? (
+            <View testID="sentence-tip-box" style={styles.tip}>
+              <Text style={[type.callout, styles.ink, directionStyle(feedback.fix)]}>{t('review.check.better', { sentence: feedback.fix })}</Text>
+            </View>
+          ) : null}
+        </>
       ) : null}
       {good ? <ThumbsUp /> : null}
     </View>
   );
 }
-
-// The words to make bold in Kai's line come between two stars: "Use **were**, not **was**."
-const BOLD = /\*\*(.+?)\*\*/u;
 
 // Thumbs up that float from the bottom of the card to the top, once. None with Reduce Motion.
 const THUMBS = [
@@ -314,9 +318,7 @@ const styles = StyleSheet.create({
   sentence: { flex: 1, padding: space[24], paddingTop: space[16], gap: space[12] },
   written: { minHeight: 96, padding: space[16], borderRadius: 22, backgroundColor: colors.chip }, // Figma PR7c: as the sentence box
   waiting: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  verdict: { padding: space[16], borderRadius: radius.control, gap: space[4] },
-  verdictGood: { backgroundColor: colors.knowTint },
-  verdictFix: { backgroundColor: colors.tooEasyTint },
+  tip: { alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: space[12], paddingHorizontal: space[16], borderRadius: radius.control, backgroundColor: colors.tooEasyTint },
   thumbs: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 1 },
   thumb: { position: 'absolute', bottom: 0 },
 

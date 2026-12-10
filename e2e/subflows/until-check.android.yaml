@@ -1,0 +1,22 @@
+# Android twin of until-check.yaml (e2e/README.md, "Android"). One difference: on Android Maestro still lists a quick
+# check that lies under a word card, so "QUICK CHECK" is seen while a word is on top. Only the check on top has its
+# Skip line: wait for that (as #152).
+# Build 12 (item 102): a round spreads its practice checks between the word cards, so word cards can come before the
+# check a flow waits for. Say Got it to word cards until a quick check or practice card is on top.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 12
+    while:
+      notVisible: "Skip"
+    commands:
+      - runFlow:
+          when:
+            visible: "TAP TO FLIP"
+            notVisible: "Skip"
+          commands:
+            - tapOn:
+                text: "Got it"
+                optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500

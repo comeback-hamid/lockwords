@@ -13,6 +13,9 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/next-round.yaml
 # Hard first: its word card again
+- runFlow:
+    file: ../subflows/until-word.yaml
+    env: { WORD: "my word 9" }  # build 12: checks may come first
 - extendedWaitUntil:
     visible: "my word 9"
     timeout: 20000

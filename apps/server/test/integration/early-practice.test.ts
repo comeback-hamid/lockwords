@@ -152,15 +152,25 @@ test('an extra round is never empty: new words and early reviews take turns, pas
   // The day's cap (20 new words with 5 a day) is used up, and the round still brings new words: the learner asked for more.
   const started = (await db.execute(sql`select count(distinct card_id)::int as n from review_events where user_id = ${l.sub} and undone_at is null and before ->> 'plantedAt' is null`)).rows[0]!.n as number;
   expect(started).toBeGreaterThanOrEqual(20);
-  // About half and half, taking turns: an early review, a new word, … The early reviews: the nearest day first.
+  // Item 128 (2026-12-09, "every round has at least 10 cards"): it was a round of 10 extra words that came only when a
+  // round had nothing at all. Now the extra words also fill a round that is short of 10, so this round still has some
+  // practice in it. The extra words are the same: about half and half, taking turns (an early review, a new word, …),
+  // the early reviews the nearest day first, and never a word whose practice is in this round.
   const items = extra!.items;
   expect(items).toHaveLength(10);
-  expect(items.map((i) => (i.kind === 'card' && i.practice ? 'early' : i.kind === 'card' && i.card.planted === false ? 'new' : 'other'))).toEqual(['early', 'new', 'early', 'new', 'early', 'new', 'early', 'new', 'early', 'new']);
-  expect(early(extra!).map((i) => i.card.word)).toEqual(['word 1-14', 'word 1-15', 'word 1-16', 'word 1-17', 'word 1-18']);
+  const kinds = items.map((i) => (i.kind === 'card' && i.practice ? 'early' : i.kind === 'card' && i.card.planted === false ? 'new' : 'other'));
+  const added = kinds.filter((k) => k !== 'other');
+  const turns = Math.min(added.filter((k) => k === 'early').length, added.filter((k) => k === 'new').length);
+  expect(turns).toBeGreaterThanOrEqual(2);
+  expect(added.slice(0, 2 * turns)).toEqual(Array.from({ length: turns }, () => ['early', 'new']).flat());
+  expect(Math.abs(added.filter((k) => k === 'early').length - added.filter((k) => k === 'new').length)).toBeLessThanOrEqual(1);
+  const inPractice = items.filter((i) => i.kind === 'check').map((i) => i.card.word);
+  expect(early(extra!).map((i) => i.card.word)).toEqual(['word 1-14', 'word 1-15', 'word 1-16', 'word 1-17', 'word 1-18', 'word 1-19', 'word 1-20'].filter((w) => !inPractice.includes(w)).slice(0, early(extra!).length));
   expect((await l.next()).items.map((i) => i.card.id)).toEqual(items.map((i) => i.card.id)); // asked again: the same round
 
   // An early review that is right: the word was not due, so its stage and its day stay. No history row.
-  const [e1, n1, e2] = items as [Item, Item, Item];
+  const [e1, e2] = early(extra!) as [Item, Item];
+  const n1 = items.find((i) => i.kind === 'card' && !i.practice && i.card.planted === false)!;
   const before = await l.row(e1.card.id);
   const rows = await l.events();
   const got = await l.swipe(e1.card.id, 'got_it');
@@ -204,11 +214,14 @@ test('an extra round with no new word left is all early reviews; when every word
   for (let k = 0; k < 20 && !extra; k++) {
     const r = await l.next();
     expect(r.items.length).toBeGreaterThan(0);
-    if (r.items.every(isEarly) && r.items.some((i) => i.card.word === 'word 1-14')) extra = r;
+    if (r.items.some(isEarly)) extra = r;
     else await l.doAll(r);
   }
-  // All early reviews: the three words that wait, the nearest day first. Today's five words are not in it.
-  expect(extra!.items.map((i) => i.card.word)).toEqual(['word 1-14', 'word 1-15', 'word 1-16']);
+  // The early reviews: the three words that wait, the nearest day first. Today's five words are not early reviews.
+  // Item 128 (2026-12-09): they fill the round that is short of 10, next to the practice that is left in it (it was: a
+  // round of their own, after a round of 3 practice items).
+  expect(extra!.items.filter(isEarly).map((i) => i.card.word)).toEqual(['word 1-14', 'word 1-15', 'word 1-16']);
+  expect(extra!.items.filter((i) => !isEarly(i)).every((i) => i.kind === 'check' && /^word 1-[1-5]$/.test(i.card.word))).toBe(true);
   await l.doAll(extra!);
   // Nothing else is left: the words met today come again, the nearest day first (today's seeds are due tomorrow).
   const again = await l.next();
