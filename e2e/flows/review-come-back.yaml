@@ -32,13 +32,33 @@ tags:
     commands:
       - assertVisible: "my word [0-9]+|.*my word [0-9]+.*"
 # The play button on a check (V3 batch 3): a quick check has no speaker any more; a Spell it practice card plays the
-# word with "Tap to hear it again" (until one comes, other checks are skipped)
+# word with "Tap to hear it again" (until one comes, other checks are skipped). Since #350 Spell it comes only for an
+# item of 1 or 2 words, so it is the practice of a later round (the stand-in's "word 16" to "word 19", or the next
+# deck's words): the loop goes on through round cards.
 - repeat:
-    times: 8
+    times: 60
     while:
       notVisible:
         id: "spell-play"
     commands:
+      - runFlow:
+          when:
+            visible:
+              id: "round-card"
+          commands:
+            - runFlow: ../subflows/next-round.yaml
+      - runFlow: ../subflows/close-reminder-ask.yaml
+      # A word's second practice of the day takes the next type, and a skipped word gets no more practice today
+      # (server practiceCheck): so answer the meaning of a short word right, and its next practice is Spell it
+      - runFlow:
+          when:
+            visible:
+              text: "≈ word 1[6-9]"
+          commands:
+            - tapOn:
+                text: "≈ word 1[6-9]"
+            - waitForAnimationToEnd:
+                timeout: 2500
       - runFlow:
           when:
             visible: "QUICK CHECK"

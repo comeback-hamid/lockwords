@@ -1,0 +1,93 @@
+# The Kai tab (round 5, docs/v2/round-5.md A; replaces kai-chat.yaml, the chat behind the old Kai button on Decks).
+# Kai talks first: the day's opener with tap buttons. Build 12: no buttons above the text box. The learner asks for a
+# word: Kai's card has the word, its meaning and "Add to my words"; a tap shows the added card. The learner asks for a
+# deck: the deck Kai makes shows as a card with Open deck. The round Profile button opens Profile with a back arrow. The stand-in Kai
+# speaks Spanish. Needs the local stack with the stand-in AI. Dev build.
+# Android twin of kai-tab-chat.yaml: only the text box check differs (Android reads its label and hint apart).
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: kai-tab-chat
+- runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
+# No dot on the tab for today's opener (#258: the dot is only for Kai's unread message after a round)
+- assertNotVisible: "Kai, Kai has something to say"
+- runFlow: ../subflows/kai-tab.yaml
+# The opener: one Kai line with tap buttons, a word card under it (the word is in today's round: "In My words")
+# #321: the first opener is always a teaching moment ("you can add your own words"), not a fun fact about a word
+- extendedWaitUntil:
+    visible: "Maybe later"
+    timeout: 30000
+- assertVisible: "Did you know you can add your own words.*"
+- assertVisible: "A word for my job"
+- assertVisible: "Surprise me"
+# Android reads the text box's label and hint apart (iOS joins them): check both
+- assertVisible: "Message"
+- assertVisible: "Ask Kai or add a word…"
+# The translation switch
+- tapOn: "Translation, off.*"
+- extendedWaitUntil:
+    visible: "Translation, on.*"
+    timeout: 10000
+- tapOn: "Translation, on.*"
+# Build 12 (item 94): no buttons above the text box
+- assertNotVisible: "Add a word"
+- assertNotVisible: "Make your own deck"
+# The learner asks for a word
+- tapOn: "Message.*"
+- inputText: "How do I say to go?"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Add to my words"
+    timeout: 30000
+- assertVisible:
+    id: "word-add-card"
+- tapOn: "Add to my words"
+- extendedWaitUntil:
+    visible:
+      id: "added-word-card"
+    timeout: 20000
+- assertVisible: "Added to My words. You will see it in your next round."
+# The learner asks for a deck, then Kai makes it
+- tapOn: "Message.*"
+- inputText: "Un mazo sobre el café"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Generate"
+    timeout: 30000
+- tapOn: "Generate"
+# Kai says the deck is ready; its card sits above Kai's last lines
+- extendedWaitUntil:
+    visible: "Vamos a practicar"
+    timeout: 120000
+- extendedWaitUntil:
+    visible:
+      id: "made-deck-card"
+    timeout: 20000
+- assertVisible: "Palabras para: el café"
+- assertVisible: "[0-9]+ words · all new"
+- tapOn: "Open deck"
+- extendedWaitUntil:
+    visible: "Palabras para: el café"
+    timeout: 15000
+- tapOn: "Back"
+# The round Profile button: Profile with a back arrow, no tab bar
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Maya"
+    timeout: 15000
+- assertNotVisible: "Decks"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "composer"
+    timeout: 10000
+# Decks: no Kai button; the word Kai gave is in "Random words · <month>"
+- tapOn: "Decks"
+- assertNotVisible: "Chat with Kai.*"
+- assertVisible: "Open deck, Random words · .*"
+- stopRecording

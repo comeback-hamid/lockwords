@@ -20,10 +20,15 @@ appId: com.dailydoses.lockwords
             visible: "Skip"
           commands:
             - tapOn: "Skip"
+            # let the next card come on top before the Got it rule below looks (else it hit WORD itself)
+            - waitForAnimationToEnd:
+                timeout: 1500
       - runFlow:
           when:
             visible: "TAP TO FLIP"
-            notVisible: "Skip"
+            notVisible:
+              id: "review-card"
+              text: "${WORD}, .*"
           commands:
             - tapOn:
                 text: "Got it"
