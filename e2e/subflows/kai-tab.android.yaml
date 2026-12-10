@@ -4,6 +4,7 @@
 # Ends when the chat is there: the text box shows (build 12: no buttons above it).
 appId: com.dailydoses.lockwords
 ---
+- runFlow: leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
 # The tab, not Kai's picture (also named "Kai", on the Review screen)
 - tapOn:
     id: ".*navigation_bar_item_small_label_view"

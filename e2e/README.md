@@ -46,6 +46,7 @@ The same flows run on Android: `npm run e2e -- --platform android` (or `LOCKWORD
   - Start it with `-gpu host -feature -Vulkan`. With Vulkan on, every screenshot and video was plain white on this Mac.
   - Turn the mobile radio off and keep Wi-Fi: `adb shell cmd connectivity airplane-mode enable && adb shell svc wifi enable`. The emulator's signal bars jump between one and two bars, Maestro reads that as "the screen is still changing", and every tap waits longer.
   - Turn stylus handwriting off: `adb shell settings put secure stylus_handwriting_enabled 0`. In the middle of a long run the Google keyboard opened its "Try out your stylus" screen and no typed text reached the app any more (six flows failed at "Send", 2026-11-26).
+  - The first letter Maestro types into an empty text box arrives as a capital on Android (the Google keyboard; auto-capitalization off does not help, and Maestro turns a turned-off keyboard back on at launch; 2026-12-09). Do not build a flow on a lowercase start.
   - Never read the screen with `adb shell uiautomator dump` while Maestro runs: both use Android's one automation service, and the running flow fails.
   - `clearKeychain` does nothing on Android, and is not needed: Android deletes an app's secure storage with its data.
 - **Why a debug build drops the splash hand-over** (`apps/mobile/plugins/with-android-debug-splash.js`): without it Android left a start animation hanging on the app's window and every Maestro tap took 12 seconds.

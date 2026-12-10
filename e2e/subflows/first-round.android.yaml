@@ -1,6 +1,6 @@
 # Android twin of first-round.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
 # the green mark of a right quick-check answer is under moving confetti, so it is not checked here (found 2026-12-03,
-# decks-next-deck). Since V3 batch 0 a right answer waits for "Go on" like a wrong one. The wrong answer (red mark)
+# decks-next-deck). Since build 12 (item 103) a check goes on by itself about 1 s after its result. The wrong answer (red mark)
 # is still checked here.
 # From the plan box to the first round card: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
 # 10 words with the two quick checks (pick the meaning after card 3, answered right; fill the gap after card 7,
@@ -81,8 +81,7 @@ appId: com.dailydoses.lockwords
     visible: "PICK THE MEANING"
     timeout: 10000
 - tapOn: "≈ my word 2"
-# Android twin: no check of the green mark here (see the top of this file). V3 batch 0: a right answer waits.
-- tapOn: "Go on"
+# Android twin: no check of the green mark here (see the top of this file). Build 12 (item 103): it goes on by itself.
 - extendedWaitUntil:
     visible: "my word 4"
     timeout: 10000
@@ -96,14 +95,13 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 7" }
 - tapOn: "Got it"
-# Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then "Tap to go on".
+# Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then it goes on by itself (build 12, item 103).
 - extendedWaitUntil:
     visible: "FILL THE GAP"
     timeout: 10000
 - tapOn: "not my word 6"
 - assertVisible:
     id: "check-wrong-.*"
-- tapOn: "Go on"
 - extendedWaitUntil:
     visible: "my word 8"
     timeout: 10000

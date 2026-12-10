@@ -13,6 +13,10 @@ tags:
     clearKeychain: true
 - startRecording: profile
 - runFlow: ../subflows/finish-onboarding.yaml
+# Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
+- tapOn:
+    id: "round-card"
+- runFlow: ../subflows/close-commitment.yaml
 - tapOn:
     # the Kai tab, not Kai on the screen (also named "Kai" for screen readers)
     id: ".*navigation_bar_item_small_label_view"
@@ -69,16 +73,14 @@ tags:
     element: "Delete account"
     direction: DOWN
 - assertNotVisible: "Save your progress.*"
-# Your memory: five stops, the numbers, three totals
+# V3 (Figma P1): "YOUR GARDEN", the six plant stages; the same numbers as the old memory card (learning = stages 1 to 4)
 - scrollUntilVisible:
-    element: "Mastered = in your long-term memory."
+    element: "Words at each stage: .*"
     direction: DOWN
-- assertVisible: "YOUR MEMORY"
+- assertVisible: "YOUR GARDEN"
 - assertVisible:
-    id: "memory-diagram"
-- assertVisible: "Learning, 10"
-- assertVisible: "Mastered, 0"
-- assertVisible: "New, \\d+"
+    id: "profile-garden"
+- assertVisible: "Words at each stage: planted 10, growing 0, mastered 0"  # item 107: the 10 words of round 1 are seeds
 # A restart keeps the changes
 - stopApp
 - launchApp

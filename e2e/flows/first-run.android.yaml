@@ -18,8 +18,8 @@ tags:
 - assertVisible:
     id: "plan-box"
 - assertVisible: "Your next [0-9,]+ words"
-- assertVisible: "45 DECKS"
-- assertVisible: "10 A DAY"
+# V3 (audit, Figma O10f): decks, words and words a day are one line
+- assertVisible: "45 DECKS · [0-9,]+ WORDS · 10 A DAY"
 - assertVisible: "FIRST DECK"
 - assertVisible: "For you: Words for my interview"
 # No typing after the plan box
@@ -28,7 +28,7 @@ tags:
 - tapOn: "Show the plan"
 - assertVisible:
     id: "plan-sheet"
-- assertVisible: "YOUR DECKS · 45"
+- assertVisible: "45 decks"
 - assertVisible: "Meeting and greeting people.*"
 - tapOn: "Close"
 - assertNotVisible:
@@ -41,9 +41,9 @@ tags:
 - assertVisible: "Day 1 done!.*"
 - assertVisible: "Swipe to continue"
 - assertNotVisible: ".* words? left"
-- assertVisible: "Decks"
-- assertVisible: "Kai"
-# Round 5: the tabs are Decks · Review · Kai (Profile is a button on the Kai tab)
+# Since #304 (Figma V3 O14) no tab bar under the Day 1 card
+- assertNotVisible: "Decks"
+- assertNotVisible: "Profile"
 # A restart: still in the app, on the same round card (A5)
 - stopApp
 - launchApp

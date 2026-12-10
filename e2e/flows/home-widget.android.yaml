@@ -1,6 +1,6 @@
 # Android only, redone for round 4 from lock-widgets.yaml (#168); Android phones have no lock screen widgets, so this is
 # the app side of the home screen widget. The widget card on the empty stack after a round card (round 4, A6) opens the
-# how-to page with the widget's look (a sample word), the three home screen steps and "I set it up" (the card goes away).
+# how-to page (V3: the home screen video and "Set up home screen widget", which asks Android to add it; the card goes away).
 # The address on the dev-only line (dev-widget-url) is read back from the widget's native code, and a tap on the widget
 # opens it: Review starts on that word, as a look card (flip and Next, no swipe). Needs the local stack. Dev build.
 appId: com.dailydoses.lockwords
@@ -27,23 +27,34 @@ tags:
 - copyTextFrom:
     id: "dev-widget-url"
 - tapOn: "Set up the widget"
+# V3 (Figma W2a Android): the how-to page is the home screen video in a card and "Set up home screen widget" (no sample
+# widget, no step list, no "I set it up"). The button asks Android to add the widget and closes the card on Review.
 - extendedWaitUntil:
-    visible: "I set it up"
+    visible: "Set up home screen widget"
     timeout: 15000
 - assertVisible:
-    id: "lock-widget"
-# V3 (Figma W1): the plant stage next to the word, no level squares
-- assertVisible:
-    id: "lock-plant"
-- assertVisible: "Hold an empty place on your home screen."
-- assertVisible: "Hold the widget and drag it to your home screen."
-# "I set it up": the card goes away and the next round starts
-- tapOn: "I set it up"
+    id: "guide-card-android"
+- assertNotVisible: "I set it up"
+- tapOn: "Set up home screen widget"
+# Android's own "Add to home screen" sheet (system UI): add it
+- tapOn:
+    text: "Add to home screen|Add automatically|Add"
+    optional: true
+- tapOn: "Back"
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
+# The next round starts with the Hard word coming back (round 5, docs/v2/round-5.md D): due now, so a widget tap would
+# show it as a normal card (docs/product.md 7.4). Got it on it first: then it is not due today (as lock-widgets.yaml).
+- extendedWaitUntil:
+    visible: "my word 9"
+    timeout: 15000
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    timeout: 15000
 # A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
 - tapOn:
