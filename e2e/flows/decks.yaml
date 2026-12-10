@@ -90,9 +90,10 @@ tags:
 - tapOn: "Edit"
 - assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
 - assertVisible: "Done"
+# The 3rd row's handle (iPhone 17 Pro points; item 107's garden made the band taller, so the rows moved down)
 - swipe:
-    start: "373, 407"
-    end: "373, 300"
+    start: "360, 680"
+    end: "360, 560"
     duration: 1500
 - waitForAnimationToEnd:
     timeout: 3000
