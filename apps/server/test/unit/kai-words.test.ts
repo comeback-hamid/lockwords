@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from 'vitest';
 
 import { createApp, type ProfilesStore, type UsersStore } from '../../src/app.js';
 import { pickRandomDeck, RANDOM_DECK_SIZE, randomDeckTitle, type RandomWordsStore } from '../../src/decks/random-words.js';
-import { cardExample, KaiWordSchema, wordInHistory } from '../../src/kai/abilities/words.js';
+import { cardExample, KaiWordSchema, KaiWordsSchema, wordInHistory } from '../../src/kai/abilities/words.js';
 import type { KaiMessage, KaiStore } from '../../src/kai/chat.js';
 import { buildKaiPrompt, fixtureKaiChat, KaiAnswerSchema, type KaiContext } from '../../src/llm/kai-chat.js';
 import type { Profile } from '../../src/onboarding/profile.js';
@@ -50,6 +50,21 @@ test('bold marks in the word, the meaning and the example translation are taken 
   const w = KaiWordSchema.parse({ word: '**para llevar**', translation: '**to go**', example: 'Un café **para llevar**.', exampleTranslation: 'A coffee **to go**.' });
   expect(w).toEqual({ word: 'para llevar', translation: 'to go', example: 'Un café **para llevar**.', exampleTranslation: 'A coffee to go.' });
   expect(KaiWordSchema.safeParse({ ...word, word: '****' }).success).toBe(false);
+});
+
+test('a word card never ends with a full stop, like a deck card ("My car broke down." → "My car broke down")', () => {
+  const card = (w: string) => KaiWordSchema.parse({ ...word, word: w }).word;
+  expect(card('My car broke down.')).toBe('My car broke down');
+  expect(card('**Fill it up.**')).toBe('Fill it up');
+  expect(card('我的车坏了。')).toBe('我的车坏了');
+  expect(card('ماشینم خراب شد۔')).toBe('ماشینم خراب شد');
+  // Questions, exclamations and one-word abbreviations keep their mark.
+  expect(card('How much is it?')).toBe('How much is it?');
+  expect(card('Go, team, go!')).toBe('Go, team, go!');
+  expect(card('etc.')).toBe('etc.');
+  // Several words (the table) follow the same rule.
+  const many = KaiWordsSchema.parse([{ ...word, word: 'I feel sick.' }, { ...word, word: 'I am unwell.' }]);
+  expect(many?.map((w) => w.word)).toEqual(['I feel sick', 'I am unwell']);
 });
 
 test('the example on a card is plain text: the marks around the word are taken out', () => {

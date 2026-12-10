@@ -113,11 +113,27 @@ test('a tailored first deck is judged whole before the frequency step: common sp
 
 // Hamid, 2026-12-08: content a bit easier in general. The overnight check found a German A2 flat deck with
 // "das Dachgeschoss" and "die Wohnfläche": the judge only looked for words that were too easy.
-test('A2 and B1: the judge also lists items that are too hard; B2 and up are asked only about too easy', () => {
-  const ask = (from: 'a2' | 'b1' | 'b2') => judgePrompt({ language: 'German', from, knownWords: null, deck: deck('Eine Wohnung finden', ['die Wohnung', 'das Dachgeschoss']) });
+// Rule changed 2026-12-10 (content test, decided for Hamid by the lead session): B2 is checked for too-hard items too.
+test('A2, B1 and B2: the judge also lists items that are too hard; C1 and up are asked only about too easy', () => {
+  const ask = (from: 'a2' | 'b1' | 'b2' | 'c1') => judgePrompt({ language: 'German', from, knownWords: null, deck: deck('Eine Wohnung finden', ['die Wohnung', 'das Dachgeschoss']) });
   expect(ask('a2')).toMatch(/too hard/);
   expect(ask('b1')).toMatch(/too hard/);
-  expect(ask('b2')).not.toMatch(/too hard/);
+  expect(ask('b2')).toMatch(/too hard/);
+  expect(ask('c1')).not.toMatch(/too hard/);
+});
+
+// Content test 2026-12-10: a B2 product manager got "remit" and "be in someone's wheelhouse" (C1 items).
+test('B2: C1 items like "remit" and "be in someone\'s wheelhouse" are named as too hard, and the judge\'s list is read', async () => {
+  const prompt = judgePrompt({ language: 'English', from: 'b2', knownWords: 3500, deck: deck('My Product and Role', ['end user', 'remit', "be in someone's wheelhouse"]) });
+  expect(prompt).toMatch(/too hard/);
+  expect(prompt).toContain('"remit"');
+  expect(prompt).toContain('"be in someone\'s wheelhouse"');
+  expect(prompt).toMatch(/C1/);
+  // The A2/B1 text ("every week", "a bit easy is better") is not the B2 bar.
+  expect(prompt).not.toContain('every week');
+  const answer = (async () => new Response(JSON.stringify({ content: [{ type: 'text', text: '{"tooEasy": [], "tooHard": [{"text": "remit", "replacement": {"text": "area of responsibility", "kind": "collocation"}}]}' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }))) as unknown as typeof fetch;
+  const got = await claudeLevelJudge('k', answer).judge({ language: 'English', from: 'b2', knownWords: 3500, deck: deck('D', ['remit']) });
+  expect(got).toEqual([{ text: 'remit', replacement: { text: 'area of responsibility', kind: 'collocation' }, way: 'hard' }]);
 });
 
 test('a too-hard item takes the judge\'s easier item first, then a spare; it never stays', async () => {
