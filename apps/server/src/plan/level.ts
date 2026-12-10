@@ -69,9 +69,16 @@ const CEFR_WORDS: Record<LevelCode, string> = {
   c1: 'an advanced learner (C1)',
   c2: 'a near-native learner (C2)',
 };
-export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning app against the learner’s level. You are strict about words that are too easy, and for elementary and intermediate learners about words that are too hard, and careful that every new item is real, common enough to be useful, and correctly spelled.';
-// A2 and B1 are also checked for items above the level (A0–A1 decks are not judged at all).
-const checksHard = (from: LevelCode) => from === 'a2' || from === 'b1';
+export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning app against the learner’s level. You are strict about words that are too easy, and for elementary to upper-intermediate learners about words that are too hard, and careful that every new item is real, common enough to be useful, and correctly spelled.';
+// A2, B1 and B2 are also checked for items above the level (A0–A1 decks are not judged at all). B2 since the content
+// test of 2026-12-10: a B2 learner got "remit" and "be in someone's wheelhouse", C1 items the judge let through.
+const checksHard = (from: LevelCode) => from === 'a2' || from === 'b1' || from === 'b2';
+const HARD_FOR = (from: LevelCode, language: string) =>
+  from === 'b2'
+    ? `Then list in "tooHard" the items that are too hard for this upper-intermediate learner: C1 or C2 items. That is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2: it belongs in a C1 deck. Useful B2 collocations and phrasal verbs are fine.
+For each item that is too hard, give a "replacement": one clear B2 item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
+    : `Then list in "tooHard" the items that are too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word. A topic never makes a hard word right. A bit easy is better than a bit hard.
+For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`;
 export function judgePrompt({ language, from, knownWords, deck }: Parameters<LevelJudge['judge']>[0]): string {
   const items = deck.items.map((i) => `- ${i.text} (${i.kind})`).join('\n');
   return `The learner is ${CEFR_WORDS[from]} of ${language}${knownWords != null ? `; a word test says they know about ${knownWords.toLocaleString('en-US')} of the 5,000 most common words` : ''}.
@@ -80,11 +87,7 @@ ${items}
 
 List only the items that are too easy for this learner: they surely know and use them already, so learning them is a waste of their time. A basic word is too easy even when the topic needs it, unless the item is a fixed phrase they would not know. A common word inside a less common phrase, collocation or idiom is fine. When the learner is a beginner, nothing is too easy.
 For each item that is too easy, give a "replacement": one harder item in ${language} for the same situation, right for this level, not in the list above, as a dictionary shows it (at most 60 characters), with its "kind" (${ITEM_KINDS.join(', ')}).${
-    checksHard(from)
-      ? `
-Then list in "tooHard" the items that are too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word. A topic never makes a hard word right. A bit easy is better than a bit hard.
-For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
-      : ''
+    checksHard(from) ? `\n${HARD_FOR(from, language)}` : ''
   }`;
 }
 const VERDICTS = list(obj({ text: str, replacement: obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } }) }));
