@@ -56,11 +56,17 @@ export function learnerLines(l: Learner, from: LevelCode, to: LevelCode): string
     `Learning: ${promptLanguage(l.learningLanguage)}. Own language: ${promptLanguage(l.nativeLanguage)}.`,
     `Level now: ${from.toUpperCase()}${l.knownWords != null ? ` (a word test says they know about ${l.knownWords.toLocaleString('en-US')} of the 5,000 most common words)` : ''}. This plan takes them to ${to.toUpperCase()}.`,
     `Main goal: ${goal}.`,
+    `What they want to reach in the next 3 to 6 months (their words): ${l.goalAnswer?.trim() ? `"${l.goalAnswer.trim()}"` : 'not said'}.`,
     `Job or field of study: ${l.occupation?.trim() || 'not said'}.`,
     `A date they must be ready for: ${l.targetDate?.trim() || 'none'}${l.targetNote?.trim() ? `. What they want to be by then: "${l.targetNote.trim()}"` : ''}.`,
     `What they want to learn first (their words): ${l.firstWords?.trim() ? `"${l.firstWords.trim()}"` : 'nothing asked'}.`,
   ].join('\n');
 }
+
+// Content test 2026-12-10 (decided for Hamid by the lead session): the learner's typed goal was never in the prompt,
+// so "talk with my English neighbours" + "mother of two" gave decks about children, and "read The Economist and talk
+// about politics" + "journalist" gave memory decks. What they typed leads the first 2 decks; the job comes after.
+export const GOAL_FIRST = 'The first 2 decks follow what the learner typed, in their own words above: what they want to reach, what they want to learn first, what their date is for (for "talk with my neighbours": talking with neighbours; for "read The Economist and talk about politics": politics and news). Their job comes after: a deck for their job is the 3rd deck or later, unless they typed nothing else to build on.';
 
 const deckRules = (from: LevelCode, language: string) => {
   const size = deckSize(from);
@@ -81,8 +87,9 @@ The ready plan, ${template.decks.length} decks in order:
 ${decks}
 
 Tailor it:
-- "firstDeck": the most personal deck, made for what this learner asked to learn first, their job and their goal, at their level. ${deckRules(from, language)} Do not repeat words that a later deck teaches unless they are the heart of this deck. If the learner asked for nothing and told us nothing to build on, set "firstDeck" to null: the plan is then used as it is.
-- "order": the deck numbers of the ready plan in the best order for this learner (what they need soonest first). Leave a number out only when that deck clearly does not fit this learner (for example they said they never travel). Keep at least ${Math.ceil(template.decks.length * MIN_KEPT)} decks.
+${GOAL_FIRST}
+- "firstDeck": the most personal deck, made for what this learner typed (what they want to reach or learn first), at their level. ${deckRules(from, language)} Do not repeat words that a later deck teaches unless they are the heart of this deck. If the learner asked for nothing and told us nothing to build on, set "firstDeck" to null: the plan is then used as it is.
+- "order": the deck numbers of the ready plan in the best order for this learner (what they need soonest first). The first number is the deck that fits what they typed best, so the 2nd deck of the plan follows it too. Leave a number out only when that deck clearly does not fit this learner (for example they said they never travel). Keep at least ${Math.ceil(template.decks.length * MIN_KEPT)} decks.
 - "titleTranslations": the title of every deck of the new plan in ${native}, in the new order (the first deck first when there is one).${native === language ? ' The two languages are the same: send an empty list.' : ''}`;
 }
 
@@ -108,7 +115,7 @@ export function claudePlanTailor(apiKey: string, fetchFn: Fetch = fetch, openaiK
       const outline = OutlineSchema.parse(
         await askJson({
           apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: TAILOR_SYSTEM, schema: OUTLINE_SCHEMA, maxTokens: 6000, timeoutMs: 120_000,
-          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one: what they asked to learn first.\nFor each deck: "title" (2 to 5 words in ${language}) and "situation" (at most 8 words in English: when the learner needs these words).`,
+          prompt: `${who}\n\nPlan their next 1,000 words of ${language} as ${DECKS} decks, in the order they should learn them: the situations they need most for their goal, their job and their level. The first deck is the most personal one. ${GOAL_FIRST}\nFor each deck: "title" (2 to 5 words in ${language}) and "situation" (at most 8 words in English: when the learner needs these words).`,
         }),
       );
       const groups: (typeof outline.decks)[] = [];
@@ -142,7 +149,8 @@ const made = (title: string, prefix: string, n: number): SkeletonDeck => ({
 });
 export const fixturePlanTailor: PlanTailor = {
   tailor: async ({ learner, from, template }) => {
-    const asked = learner.firstWords?.trim() || learner.occupation?.trim() || learner.targetNote?.trim();
+    // What they typed first; the job only when they typed nothing else (GOAL_FIRST).
+    const asked = learner.goalAnswer?.trim() || learner.firstWords?.trim() || learner.targetNote?.trim() || learner.occupation?.trim();
     return {
       sentence: null,
       firstDeck: asked ? made(`For you: ${asked}`.slice(0, 60), 'my word', deckSize(from).min) : null,
