@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
 import CardsScreen from '@/app/onboarding/cards';
-import { GrowStory, STEP_MS } from '@/onboarding/grow-story';
+import { GrowStory, labelLines, STEP_MS } from '@/onboarding/grow-story';
 import { resetAnswers } from '@/onboarding/store';
 
 // Intro card 4, "Words grow like plants" (Hamid, 2026-12-12): a seed drops into a pot, then sun and water on day 1,
@@ -74,4 +74,25 @@ test('intro card 4 shows the story on top', async () => {
   expect(screen.getByTestId('grow-scene', all)).toBeTruthy();
   expect(screen.getByTestId('grow-art', all)).toBeTruthy();
   expect(screen.getAllByTestId('intro-plant-time', all)).toHaveLength(6);
+});
+
+// b20 integrated check (2026-12-12): on the simulator in Spanish the last label read "Dominada / s": iOS broke the
+// one word over two lines instead of making it smaller. A label never breaks inside a word: one line for each word
+// (two at most), and a word that is too wide shrinks. Scripts with no spaces between words (Chinese, Japanese, Thai)
+// may still take two lines, as before.
+test('a label of one word stays on one line, so it is never broken inside the word', () => {
+  expect(labelLines('Dominadas')).toBe(1);
+  expect(labelLines('Gemeistert')).toBe(1);
+  expect(labelLines('Palabra nueva')).toBe(2);
+  expect(labelLines('1 semana')).toBe(2);
+  expect(labelLines('Perkataan baharu')).toBe(2);
+  expect(labelLines('已掌握')).toBe(2);
+  expect(labelLines('จำแม่นแล้ว')).toBe(2);
+  expect(labelLines('マスター')).toBe(2);
+});
+
+test('every label of the row takes the lines of its own words', async () => {
+  await render(<GrowStory active={false} />);
+  const labels = screen.getAllByTestId('intro-plant-time', all);
+  expect(labels.map((el) => el.props.numberOfLines)).toEqual([2, 2, 2, 2, 2, 1]); // "New word", "1 day", …, "Mastered"
 });
