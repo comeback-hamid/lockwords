@@ -9,4 +9,5 @@
 - [x] 2.1 `docs/events.md`, `docs/product.md` section 8, `apps/mobile/CLAUDE.md`, `docs/roadmap.md`
 
 ## 3. Deliver
-- [ ] 3.1 TestFlight build 19 and a first recording seen in PostHog
+- [x] 3.1 TestFlight build 19 (IN_BETA_TESTING, Testers group, 2026-12-11)
+  Not done: a first recording seen in PostHog, because no tester has opened build 19 yet; Hamid checks it in PostHog → Session replay.
