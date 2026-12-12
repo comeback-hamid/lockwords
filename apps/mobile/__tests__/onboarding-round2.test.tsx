@@ -7,6 +7,7 @@ import { PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
 import { TextLanguage } from '@/i18n';
 import { chatBody, chatTextLanguage, nextBuiltIn, planInOneLanguage, withBuiltInAnswer } from '@/onboarding/kai-questions';
+import faTexts from '@/i18n/locales/fa.json';
 import { ENGLISH_SCRIPT } from '@/onboarding/kai-script';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
@@ -70,7 +71,10 @@ async function toMaking() {
   await fireEvent.press(screen.getAllByTestId('reply-option')[0]!);
   await waitFor(() => expect(screen.getAllByTestId('plan-step-done')).toHaveLength(2));
 }
-const FA_STEPS = ['در حال ساخت برنامهٔ تو', 'بهترین برنامه برای سطح و هدفت انتخاب شد', 'کلمه‌هایی برای تو اضافه شد', 'همهٔ کلمه‌ها بررسی شد', 'اولین دسته‌ات آماده می‌شود', 'برای اولین کلمه‌هایت تصویر کشیده می‌شود'];
+// b20-language-guess (2026-12-12): the Persian texts were made again (spoken Persian, reviewed), so the app's Persian
+// texts are read from fa.json here (tests changed: they named the old Persian words). The rules did not change.
+const fa = (key: keyof typeof faTexts, vars: Record<string, string> = {}) => Object.entries(vars).reduce((text, [k, v]) => text.replace(`{${k}}`, v), faTexts[key] as string);
+const FA_STEPS = [fa('onboarding.plan.making'), fa('onboarding.plan.stepPick'), fa('onboarding.plan.stepTailor'), fa('onboarding.plan.stepCheck'), fa('onboarding.plan.stepFirstDeck'), fa('onboarding.plan.stepPictures')];
 const EN_STEPS = ['MAKING YOUR PLAN', 'Picked the best plan for your level and goal', 'Added words for you', 'Checked every word', 'Preparing your first deck', 'Drawing pictures for your first words'];
 
 describe('part 1: one line, never two', () => {
@@ -108,10 +112,10 @@ describe('part 1: one line, never two', () => {
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    for (const text of ['1,000 کلمهٔ بعدی تو', 'انگلیسی‌ات را به C2 برسان.', 'دسته', 'کلمه', 'روزی حداقل 4 دقیقه', 'اولین دسته', 'ارائه به سرمایه‌گذاران', '20 کلمه · ساخته‌شده برای تو']) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of [fa('onboarding.plan.title', { goal: '1,000' }), 'انگلیسی‌ات را به C2 برسان.', fa('onboarding.plan.decks'), fa('onboarding.plan.words'), fa('onboarding.plan.minutes', { minutes: '4' }), fa('onboarding.plan.firstDeck'), 'ارائه به سرمایه‌گذاران', fa('onboarding.plan.firstDeckLine', { words: fa('common.words_other', { count: '20' }) })]) expect(box().getByText(text)).toBeOnTheScreen();
     for (const text of ['Pitch to investors', 'Grow your English to C2.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull();
-    expect(button('برنامه را ببین')).toBeOnTheScreen();
-    expect(button('بیا اولین دسته‌ات را تمرین کنیم')).toBeOnTheScreen();
+    expect(button(fa('onboarding.plan.show'))).toBeOnTheScreen();
+    expect(button(fa('onboarding.plan.practice'))).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Show the plan' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Let’s practice your first deck' })).toBeNull();
   });
@@ -121,12 +125,12 @@ describe('part 1: one line, never two', () => {
     ready({ state: 'ready', steps: steps(5) });
     await waitFor(() => expect(button('Show the plan')).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    await fireEvent.press(button('برنامه را ببین'));
+    await fireEvent.press(button(fa('onboarding.plan.show')));
     const sheet = within(screen.getByTestId('plan-sheet'));
-    expect(sheet.getByRole('header', { name: 'برنامهٔ تو' })).toBeOnTheScreen();
+    expect(sheet.getByRole('header', { name: fa('onboarding.plan.sheetTitle') })).toBeOnTheScreen();
     for (const text of ['ارائه به سرمایه‌گذاران', 'غذا و رستوران', 'انگلیسی‌ات را به C2 برسان.']) expect(sheet.getByText(text)).toBeOnTheScreen();
     for (const text of ['Pitch to investors', 'Food and eating out', 'Your plan', 'Grow your English to C2.']) expect(sheet.queryByText(text)).toBeNull();
-    expect(sheet.getByRole('button', { name: 'بیا اولین دسته‌ات را تمرین کنیم' })).toBeOnTheScreen();
+    expect(sheet.getByRole('button', { name: fa('onboarding.plan.practice') })).toBeOnTheScreen();
   });
 
   test('"Try again" after a failed plan follows the switch too', async () => {
@@ -139,14 +143,14 @@ describe('part 1: one line, never two', () => {
     await send('Founder');
     await waitFor(() => expect(button('FA Speak like a native')).toBeOnTheScreen());
     expect(screen.queryByRole('button', { name: 'Speak like a native' })).toBeNull(); // a tap option is one line
-    expect(screen.getByText('روی یک گزینه بزن یا خودت بنویس')).toBeOnTheScreen(); // the hint under the options
+    expect(screen.getByText(fa('chat.options.hint'))).toBeOnTheScreen(); // the hint under the options
     await fireEvent.press(button('FA Speak like a native'));
     await waitFor(() => expect(button('دوباره امتحان کن')).toBeOnTheScreen());
   });
 
   test('the pieces alone: steps and box read the language around them; a language we have no texts for is English', async () => {
     await render(<TextLanguage value="fa"><PlanSteps steps={steps(3)} /></TextLanguage>);
-    expect(screen.getByText('در حال ساخت برنامهٔ تو')).toBeOnTheScreen();
+    expect(screen.getByText(fa('onboarding.plan.making'))).toBeOnTheScreen();
     expect(screen.queryByText('MAKING YOUR PLAN')).toBeNull();
     expect(chatTextLanguage(true, { code: 'fa', name: 'Persian' }, { code: 'en', name: 'English' })).toBe('fa');
     expect(chatTextLanguage(false, { code: 'fa', name: 'Persian' }, { code: 'en', name: 'English' })).toBe('en');

@@ -131,3 +131,55 @@ export function checkTable(en: Table, table: Table, plural: string[], madeFrom?:
   for (const key of Object.keys(table)) if (!needed.includes(key)) problems.push({ key, problem: 'is not a key of en.json (or not a plural form of this language)' });
   return problems;
 }
+
+// ---- b20-language-guess (Hamid, 2026-12-12): notes, screens, pinned texts, approved languages, Kai's lines ---------
+
+// The notes of a key, from the widest key prefix to the key itself ("review", "review.action", "review.action.hard").
+export function notesFor(key: string, notes: Record<string, string>): string[] {
+  const parts = key.split('.');
+  return parts.map((_, i) => notes[parts.slice(0, i + 1).join('.')]).filter((note): note is string => !!note);
+}
+
+// Every key needs a "where it shows" note of its own (a plural key: one note for its base, "a.left" for "a.left_one").
+export function missingNotes(en: Table, notes: Record<string, string>): Problem[] {
+  const keys = [...new Set(Object.keys(en).map((key) => pluralBase(key, en) ?? key))];
+  return keys.filter((key) => !notes[key]).map((key) => ({ key, problem: 'has no "where it shows" note in scripts/i18n/notes.json' }));
+}
+
+// The screen of a key: the longest key prefix with a paragraph in the notes' `screens` map.
+export function screenOf(key: string, screens: Record<string, string>): string | null {
+  const parts = key.split('.');
+  for (let n = parts.length; n > 0; n--) if (screens[parts.slice(0, n).join('.')]) return parts.slice(0, n).join('.');
+  return null;
+}
+
+// Texts Hamid wrote himself (notes.json `pinned`, by language): a run never changes them, and a change is a problem.
+export function pinnedProblems(code: string, table: Table, pinned: Record<string, Record<string, string>>): Problem[] {
+  return Object.entries(pinned[code] ?? {})
+    .filter(([key, text]) => table[key] !== text)
+    .map(([key]) => ({ key, problem: 'is one of Hamid’s own lines (pinned in scripts/i18n/notes.json) and was changed' }));
+}
+
+// Languages Hamid approved for the reviewed pipeline (`"approved": true` in src/i18n/languages.json).
+export const approvedCodes = (languages: { code: string; approved?: boolean }[]) => languages.filter((l) => l.approved === true).map((l) => l.code);
+
+// One of Kai's fixed lines (apps/server/src/kai/script-texts/<code>.json), by the server's own rule (`goodLine` in
+// apps/server/src/kai/script.ts): not empty, at most 200 letters, the same {slots} and the same number of ** marks.
+export function kaiLineProblem(english: string, text: string): string | null {
+  if (typeof text !== 'string' || text.trim() === '') return 'is empty';
+  if (text.length > 200) return `is too long (${text.length} letters, at most 200)`;
+  const slots = (t: string) => (t.match(/\{[a-z]+\}/g) ?? []).sort().join(',');
+  if (slots(text) !== slots(english)) return `has other slots than the English line (${slots(english) || 'none'})`;
+  const bold = (t: string) => (t.match(/\*\*/g) ?? []).length;
+  if (bold(text) !== bold(english)) return `has ${bold(text)} bold marks (**) where the English line has ${bold(english)}`;
+  return null;
+}
+
+// The rule problem of one translated app text, or null (the same rules as checkTable, for one key at a time).
+export function lineProblem(en: Table, key: string, text: string, code?: string): string | null {
+  const base = pluralBase(key, en);
+  const english = base !== null ? en[`${base}_other`] : en[key];
+  if (english === undefined) return 'is not a key of en.json';
+  const form = base !== null ? (PLURAL_KEY.exec(key)?.[2] ?? null) : null;
+  return checkText(key, english, text, form) ?? (code ? (styleProblems(code, { [key]: text })[0]?.problem ?? null) : null);
+}
