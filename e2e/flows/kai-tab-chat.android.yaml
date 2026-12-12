@@ -80,14 +80,14 @@ tags:
 - extendedWaitUntil:
     visible: "Maya"
     timeout: 15000
-- assertNotVisible: "Decks"
+- assertNotVisible: "My plan"
 - tapOn: "Back"
 - extendedWaitUntil:
     visible:
       id: "composer"
     timeout: 10000
 # Decks: no Kai button; the word Kai gave is in "Random words · <month>"
-- tapOn: "Decks"
+- tapOn: "My plan"
 - assertNotVisible: "Chat with Kai.*"
 - assertVisible: "Open deck, Random words · .*"
 - stopRecording

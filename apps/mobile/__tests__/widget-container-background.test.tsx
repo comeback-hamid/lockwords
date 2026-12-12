@@ -22,7 +22,7 @@ const source = String((require('@/widgets/lockwords-widget').default as { source
 const widget = new Function('scope', `with (scope) { return (${source}); }`)(scope) as (p: WidgetProps, e: object) => El;
 
 const word: WidgetProps = { kind: 'word', word: 'la cuenta', meaning: 'the bill', look: 1, kai: '', url: 'lockwords://review?first=1', plant: 'file:///w/plant-1.png' };
-const empty: WidgetProps = { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Review', look: 0, kai: '', url: 'lockwords://review' };
+const empty: WidgetProps = { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: '', url: 'lockwords://review' };
 const env = (widgetFamily: string) => ({ widgetFamily, colorScheme: 'light', widgetRenderingMode: 'fullColor' });
 
 describe.each(['accessoryInline', 'accessoryRectangular', 'systemSmall', 'systemMedium'])('%s widget', (family) => {

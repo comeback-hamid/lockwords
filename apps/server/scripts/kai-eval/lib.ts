@@ -42,7 +42,7 @@ const translator = claudeScriptTranslator(KEY, countingFetch);
 export { OpenerSchema, wordInHistory, ENGLISH_SCRIPT };
 
 // ---- the Kai script lines the tab uses, in a language (the server translates and keeps them)
-const KEYS = ['tabMore', 'tabQuiz', 'tabUseIt', 'tabAddWord', 'tabQuizAsk', 'tabQuizRight', 'tabQuizWrong', 'tabQuizAgain', 'tabPractice', 'tabGoPractice', 'openerNewWord', 'openerNewWordYes', 'openerNewWordJob', 'openerNewWordNo', 'openerPraise', 'openerPraiseTry', 'replyExample', 'replySkip'];
+const KEYS = ['tabMore', 'tabQuiz', 'tabUseIt', 'tabAddWord', 'tabQuizAsk', 'tabQuizRight', 'tabQuizWrong', 'tabQuizAgain', 'tabPracticeNow', 'tabGoPractice', 'openerNewWord', 'openerNewWordYes', 'openerNewWordJob', 'openerNewWordNo', 'openerPraise', 'openerPraiseTry', 'replyExample', 'replySkip'];
 const scripts: Record<string, Promise<Record<string, string>>> = {};
 const english: Record<string, string> = Object.fromEntries(KEYS.map((k) => [k, ENGLISH_SCRIPT[k] ?? k]));
 export function script(language: string): Promise<Record<string, string>> {
@@ -107,7 +107,7 @@ export async function kaiTurn(c: Chat, text: string, opts: { asked?: 'add_word' 
   if (!opts.asked && last?.quizWord && tapped) {
     const w = findWord(l, last.quizWord)!;
     if (answering) answering.answered = true;
-    return push(c, text, [await sline(l, same(text, w.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: w.word, meaning: w.translation })], { choices: [await schoice(l, 'tabQuizAgain'), await schoice(l, 'tabPractice')], kind: 'server-quiz-answer' });
+    return push(c, text, [await sline(l, same(text, w.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: w.word, meaning: w.translation })], { choices: [await schoice(l, 'tabQuizAgain'), await schoice(l, 'tabPracticeNow')], kind: 'server-quiz-answer' });
   }
   if (!opts.asked && (await says('tabQuiz', 'tabQuizAgain'))) {
     const due = [...l.words.filter((w) => w.due), ...l.words.filter((w) => !w.due)];
@@ -117,7 +117,7 @@ export async function kaiTurn(c: Chat, text: string, opts: { asked?: 'add_word' 
       return push(c, text, [await sline(l, 'tabQuizAsk', { word: q.word.word })], { choices: q.choices, quizWord: q.word.word, kind: 'server-quiz' });
     }
   }
-  if (!opts.asked && (await says('tabPractice'))) return push(c, text, [await sline(l, 'tabGoPractice')], { choices: [], kind: 'action:review' });
+  if (!opts.asked && (await says('tabPracticeNow'))) return push(c, text, [await sline(l, 'tabGoPractice')], { choices: [], kind: 'action:review' });
   // A sentence Kai asked for today: a real try is judged (src/kai/tab.ts judge, src/kai/sentence-try.ts).
   const askToday = last?.sentenceCardId && last.day === c.day ? last.sentenceCardId : null;
   if (askToday && !tapped && !opts.asked) {

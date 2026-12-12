@@ -79,7 +79,7 @@ export const LINES = {
   tabQuizRight: 'Right! ✅ **{word}** = {meaning}',
   tabQuizWrong: 'Not quite 🙂 **{word}** = {meaning}',
   tabQuizAgain: 'Another quiz',
-  tabPractice: 'Practice in Review',
+  tabPracticeNow: 'Practice now',
   tabGoPractice: 'Let’s practice! 🚀',
   openerNewWordJob: 'A word for my job',
   tabAddWord: 'Want to add **{word}** to your words?',

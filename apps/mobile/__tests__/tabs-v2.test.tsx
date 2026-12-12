@@ -31,9 +31,9 @@ beforeEach(() => {
 });
 
 // Round 5 (Tests replaced): the third tab is Kai; Profile is a button on the Kai tab.
-test('V2: three tabs, Decks on the left, Review in the middle, Kai on the right', async () => {
+test('b20: three tabs, My plan on the left, Practice in the middle, Kai on the right', async () => {
   await render(<TabsLayout />);
-  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Decks', 'Review', 'Kai']);
+  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['My plan', 'Practice', 'Kai']);
   expect(screen.getAllByTestId('tab').map((n) => n.props.name)).toEqual(['decks', 'review', 'kai']);
   expect(screen.queryByText('New words')).toBeNull();
   expect(screen.queryByText('Progress')).toBeNull();
@@ -55,9 +55,9 @@ test('the name a screen reader says for each tab follows the app language (found
   const { setLanguage } = jest.requireActual<typeof import('@/i18n')>('@/i18n');
   const { act } = jest.requireActual<typeof import('@testing-library/react-native')>('@testing-library/react-native');
   await render(<TabsLayout />);
-  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Decks', 'Review', 'Kai']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['My plan', 'Practice', 'Kai']);
   await act(async () => setLanguage('es'));
-  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Mazos', 'Repaso', 'Kai']);
-  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Mazos', 'Repaso', 'Kai']);
+  expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Mi plan', 'Practicar', 'Kai']);
+  expect(screen.getAllByTestId('tab').map((n) => n.props.accessibilityLabel)).toEqual(['Mi plan', 'Practicar', 'Kai']);
   await act(async () => setLanguage('en'));
 });
