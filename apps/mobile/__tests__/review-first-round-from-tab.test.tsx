@@ -39,7 +39,7 @@ test('the very first round, opened from the Review tab, opens with the tutorial'
 test('any later round has no tutorial', async () => {
   jest.mocked(isIntroDone).mockResolvedValue(true);
   await render(<ReviewScreen />);
-  await waitFor(() => expect(screen.getByTestId('round-progress')).toBeOnTheScreen()); // the round opens in the tab
+  await waitFor(() => expect(screen.getByTestId('practice-clock')).toBeOnTheScreen()); // the stack opens in the tab (b20: the clock took the bar's place)
   expect(mockRouter.push).not.toHaveBeenCalled();
   expect(takeTutorial()).toBe(false);
 });

@@ -29,10 +29,11 @@ import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
-import { DayOneCard } from '@/review/day-one-card';
-import { RoundCard } from '@/review/round-card';
-import { fastRoundEnd, prefetchRoundEnd, showRoundEnd } from '@/review/round-end';
-import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
+import { EndCard, endCardsOf } from '@/practice/end-cards';
+import { makeSessionEnd } from '@/practice/session-end';
+import { endSession, goalSeconds, practiceState, practiceTouch, sessionSeconds, usePractice, usePracticeClock } from '@/practice/session';
+import { AHEAD_AT, askAhead, takeNext } from '@/practice/stream';
+import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, recordAfter, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
 import { NO_PULL, SwipeTint, useHintColor, type Pull } from '@/review/swipe-tint';
 import { GROW_NOTE_MS, GrowNote } from '@/review/grow-note';
@@ -71,12 +72,20 @@ const KEY_MOVE = { hard: 'hard', easy: 'got_it', known: 'too_easy' } as const;
 // in the card's place, with confetti. A swipe or a tap on it calls `onGoOn` (the tab decides what comes next). At the top
 // only the progress bar of this round: no "N words left". The mid-round streak card is gone (the streak is on the
 // round card). `onDone`: the round is done and saved, before its round card is made.
-export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?: boolean; onDone?: () => void; onGoOn?: () => void }) {
+//
+// b20-practice-minutes (2B; it replaces round 4's rounds and round card): one stream of items with the practice clock on
+// top. With 3 items left the next answer is asked ahead (src/practice/stream.ts); past the last item it joins at once.
+// Nothing more: `onEmpty` (the tab says why). The clock runs while a card shows, the screen is `active` and the app is in
+// front; each touch keeps it going. When the learner's minutes are reached the card on screen is finished first, then
+// the end cards (src/practice/end-cards.tsx) come in the card's place; after the last one `onGoOn` (Kai's message, the
+// widget card, the practice more page). The very first session (full screen) ends on the Day 1 card in the tab.
+// `onDone`: a server answer was used up (the widget gets its new hard words).
+export default function RoundScreen({ inTab = false, active = true, onDone, onGoOn, onEmpty }: { inTab?: boolean; active?: boolean; onDone?: () => void; onGoOn?: () => void; onEmpty?: (why: 'soon' | 'allDone' | 'failed') => void }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { items, index, phase, end } = useRound();
-  const atEnd = phase === 'end' && !!end && index >= items.length;
+  const atEnd = phase === 'end' && !!end;
   const item = items[index];
   const next = items[index + 1];
   const card = item?.kind === 'card' ? item.card : undefined;
@@ -200,54 +209,63 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
     };
   }, [inTab, withTutorial]);
 
-  // Past the last card (by a swipe here or by "Next card" in Use it), and every swipe saved: leave the round.
-  // `pending` alone is not enough: on a swipe the card's place changes at once and `pending` goes up a moment later,
-  // so for one render the round looked done while its last swipe was still on its way. The Review tab then asked the
-  // server too early and showed "1 card due today" again (found on Android, 2026-11-25). So the saver has the last word.
-  const done = index >= items.length && items.length > 0 && pending === 0 && phase === 'round';
-  // Item 129: no empty card after the last swipe. On the round's last item the round card's extras are read ahead; with
-  // the last swipe the round card comes at once, while that swipe is still being saved. What needs the save (the
-  // widget, Kai's message, going on to the next round) waits for it. A save that fails puts the card back (`putBack`).
-  // Only in the tab: the first round (full screen) ends on the Day 1 card of the tab.
-  const onLast = inTab && !step && phase === 'round' && items.length > 1 && index === items.length - 1;
+  // b20: the clock runs while a card of the stream shows (and the tab is open, and the app is in front).
+  const prac = usePractice();
+  const playing = prac.stage === 'play' && phase === 'round';
+  usePracticeClock(active && playing && !!item);
+  // The goal: the card on screen is finished first (`goalAt` = its place); the end cards come after its swipe or answer.
+  const hit = playing && sessionSeconds() >= goalSeconds();
+  const [goalAt, setGoalAt] = useState<number | null>(null);
+  if (!hit && goalAt !== null) setGoalAt(null);
+  else if (hit && goalAt === null) setGoalAt(item ? index : -1);
+  const ending = useRef(false);
+  const finish = useCallback(async () => {
+    if (ending.current) return;
+    ending.current = true;
+    try {
+      await savesDone(); // the end cards show what the saves said
+      const firstToday = practiceState().goals === 0;
+      const dayOne = !inTab;
+      endSession();
+      const made = await makeSessionEnd({ firstToday, dayOne });
+      if (!live.current && inTab) return;
+      setPhase('end', made);
+      if (inTab) return;
+      // The very first session (full screen) ends on its Day 1 card in the Review tab.
+      void syncWidget();
+      setOpenInTab(true);
+      void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
+    } finally {
+      ending.current = false;
+    }
+  }, [inTab, router]);
   useEffect(() => {
-    if (onLast) prefetchRoundEnd();
-  }, [onLast]);
-  const past = inTab && !step && phase === 'round' && items.length > 0 && index >= items.length;
+    if (goalAt === null || step || phase !== 'round') return;
+    if (index > goalAt || !item) void finish();
+  }, [goalAt, index, item, step, phase, finish]);
+  // The stream: the next answer is asked with 3 items left, and joins when the last one is answered and saved.
+  const left0 = items.length - index;
+  useEffect(() => {
+    if (phase === 'round' && !step && items.length > 0 && left0 <= AHEAD_AT) askAhead();
+  }, [phase, step, items.length, left0]);
+  const past = phase === 'round' && !hit && items.length > 0 && index >= items.length && pending === 0;
   useEffect(() => {
     if (!past) return;
-    const fast = fastRoundEnd();
-    if (!fast) return;
-    setPhase('end', fast);
-    void savesDone().then(() => {
-      const now = getRound();
-      if (live.current && now.phase === 'end' && now.index >= now.items.length) onDone?.();
-    });
-  }, [past, onDone]);
-  useEffect(() => {
-    if (!done) return;
     let on = true;
     void savesDone().then(async () => {
-      const round = getRound();
-      if (!on || round.index < round.items.length || round.phase !== 'round') return; // a newer render took over, or a failed save put the card back
+      const now = getRound();
+      if (!on || now.index < now.items.length || now.phase !== 'round') return;
       onDone?.();
-      await showRoundEnd();
-      // The round card changes the phase, so this effect is cleaned up by now: ask whether the screen is still there.
-      if (!live.current || inTab) return;
-      // A full-screen round (the very first one) that ends opens the Review tab, on this round's card.
-      // The first one is marked, so the next rounds open inside the tab. Its hard words go to the widget now: the tab
-      // opens on the round card and loads nothing, so it would not send them (the tab's own rounds do it in onDone).
-      void syncWidget();
-      // V3 (Figma O14): the first round's card is the Day 1 streak card, shown in the tab.
-      const ended = getRound().end;
-      if (ended) setPhase('end', { ...ended, dayOne: true });
-      setOpenInTab(true);
+      const got = await takeNext();
+      if (!live.current || got === 'more') return;
+      if (inTab) return onEmpty?.(got);
+      // The first session ran out before its goal: the Review tab says why.
       void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
     });
     return () => {
       on = false;
     };
-  }, [done, router, onDone, inTab]);
+  }, [past, onDone, onEmpty, inTab, router]);
   // The round card came: its confetti once, with a medium tap and a short chime (a big celebration: a success tap and the
   // longer chime; round 5, part B). Marked at once, so the same card
   // after a restart has none; the confetti stays drawn for its 1.5 s.
@@ -259,7 +277,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       if (!inTab || !live.current || now !== 'end' || !card || card.celebrated) return;
       // Build 12 (items 91, 97): the streak card and the Day 1 card get the long confetti with the celebration sound
       // and a roll of taps. The confetti plays its own sound, so it is never silent.
-      const kind: PartyKind = card.dayOne || (card.kind === 'more' && card.streakCard && card.streakDays != null) ? 'streak' : card.big ? 'big' : 'round';
+      // b20: the celebration card. The day's first goal (and the Day 1 card) gets the streak confetti; "4 more" the normal one.
+      if (card.card !== 0) return;
+      const kind: PartyKind = card.dayOne || card.streakFrom != null ? 'streak' : card.extra ? 'round' : 'big';
       setParty((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
       if (kind === 'streak') tapRoll();
       else tap(kind === 'big' ? 'success' : 'medium');
@@ -273,8 +293,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   useEffect(() => () => void (partyTimer.current && clearTimeout(partyTimer.current)), []);
   useEffect(() => () => void (easyNoteTimer.current && clearTimeout(easyNoteTimer.current)), []);
 
-  // Going on from the round card asks the server for the next round: the round's last swipe must be saved first.
-  const goOn = useCallback(() => void savesDone().then(() => live.current && onGoOn?.()), [onGoOn]);
+  // The end cards: a swipe or a tap shows the next one; after the last, the tab goes on (Kai's message, the widget card,
+  // the practice more page).
+  const goOn = useCallback(() => {
+    const { end: now } = getRound();
+    if (now && now.card < endCardsOf(now).length - 1) return setPhase('end', { ...now, card: now.card + 1 });
+    void savesDone().then(() => live.current && onGoOn?.());
+  }, [onGoOn]);
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
     setLeaving([]);
@@ -325,7 +350,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         easyNoteTimer.current = setTimeout(() => live.current && setEasyNote(0), TOO_EASY_NOTE_MS);
       }
       leave(key, current, flippedId === current.card.id, null, byButton ? direction : null);
-      record({ key: itemId(current), cardId: current.card.id, kind: isNewWord(current.card) ? 'new' : 'review', ...(direction === 'too_easy' ? { easy: true } : {}) });
+      record({ key: itemId(current), cardId: current.card.id, kind: isNewWord(current.card) ? 'new' : 'review', word: current.card.word, before: { stage: current.card.stage, planted: current.card.planted }, ...(direction === 'too_easy' ? { easy: true } : {}) });
       swiped();
       setFailed(false);
       setCanUndo(true);
@@ -335,6 +360,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         setPending((n) => n - 1);
         if (!result) notSaved(current);
         else if (result !== 'saved') {
+          recordAfter(itemId(current), { stage: result.stage, planted: result.planted, known: result.known });
           if (result.again) cameBack({ ...current.card, stage: result.stage });
           // SRS and growth: the word was remembered after its wait and moved up one stage.
           const to = direction === 'got_it' ? grewTo(current.card, result) : null;
@@ -375,6 +401,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         setPending((n) => n - 1);
         if (!result) notSaved(it);
         else if (result !== 'saved' && choice !== null && result.stage !== undefined) {
+          recordAfter(itemId(it), { stage: result.stage, planted: it.card.planted });
           const to = grewTo(it.card, { stage: result.stage });
           if (to !== null) grew(it.card.word, to);
         }
@@ -385,7 +412,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   // The answer is on the card: marks, sound and the round card's count.
   const answered = (it: CheckItem, choice: number) => {
     setPicked({ id: it.check.id, choice });
-    record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer });
+    record({ key: itemId(it), cardId: it.check.cardId, kind: 'practice', right: choice === it.check.answer, word: it.card.word, before: { stage: it.card.stage, planted: it.card.planted } });
     setCanUndo(false); // Undo comes back when this check has left: it then takes back this answer
     if (choice === it.check.answer) {
       tap('success');
@@ -489,8 +516,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const choiceOn = (it: RoundItem) => (it.kind === 'check' && picked?.id === it.check.id ? picked.choice : null);
   // A real keyboard (the web app): Space flips, the arrows answer, Backspace takes the last swipe back.
   useRoundKeys((action) => {
+    practiceTouch(); // a key is a touch for the clock
     if (step) return; // the tutorial is taught by touch
-    if (atEnd) return action === 'undo' || end?.kind !== 'more' ? undefined : goOn();
+    if (atEnd) return action === 'undo' ? undefined : goOn();
     if (action === 'undo') return canUndo ? void undo() : undefined;
     if (!card) return;
     if (action === 'flip') setFlippedId((id) => (id === card.id ? null : card.id));
@@ -499,8 +527,8 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   // The stack, bottom to top: the next item, the item to read, the items that are leaving.
   // While the practice card is away (tutorial, step 5) the next item waits under it and cannot be touched.
   const stack: { key: string; item: RoundItem; role: CardRole; flipped: boolean; picked: number | null; sentOff: Direction | null }[] = [];
-  if (next) stack.push({ key: keyOf(index + 1, next), item: next, role: 'under', flipped: false, picked: null, sentOff: null });
-  if (item && !practiceGone) stack.push({ key: keyOf(index, item), item, role: 'top', flipped: card ? flippedId === card.id : false, picked: choiceOn(item), sentOff: null });
+  if (next && !atEnd) stack.push({ key: keyOf(index + 1, next), item: next, role: 'under', flipped: false, picked: null, sentOff: null });
+  if (item && !practiceGone && !atEnd) stack.push({ key: keyOf(index, item), item, role: 'top', flipped: card ? flippedId === card.id : false, picked: choiceOn(item), sentOff: null });
   for (const l of leaving) stack.push({ ...l, role: 'leaving' });
   const flip = (id: string) => {
     if (step > 1) return; // the card stays on its back while the swipes are taught
@@ -512,7 +540,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   const showUndo = step ? step === 5 : canUndo && !atEnd;
   // Past the last item, before the round card: the swipes are being saved and the card is made. A calm waiting card
   // holds the place, so the screen is never blank (batch 0, 2026-12-08).
-  const waiting = !step && phase === 'round' && items.length > 0 && index >= items.length;
+  const waiting = !step && phase === 'round' && !atEnd && items.length > 0 && index >= items.length;
   // The pictures of the next few items are loaded ahead, so a card never waits for its picture.
   const ahead = items
     .slice(index + 1, index + 1 + PRELOAD_AHEAD)
@@ -525,12 +553,11 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
   if (!inTab && Platform.OS === 'web' && items.length === 0 && !end) return <NoRound />;
 
   return (
-    <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
+    <GestureHandlerRootView testID={ROUND_TEST_ID} onTouchStart={practiceTouch} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
       {/* iOS swipe-back would steal the Easy swipe (right). */}
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
       <SwipeTint pull={pull} />
       <RoundTop
-        progress={{ now: index, max: items.length }}
         close={
           canClose ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} style={styles.close}>
@@ -555,7 +582,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
       />
 
       <View style={styles.deck}>
-        {/* The cards behind (Figma: Card stack, peek 1 and peek 2). The round card shows them too (RC1). */}
+        {/* The cards behind (Figma: Card stack, peek 1 and peek 2). The end cards show them too. */}
         {left > 2 || atEnd ? <View style={[styles.peek, styles.peek2]} /> : null}
         {left > 1 || atEnd ? <View style={[styles.peek, styles.peek1]} /> : null}
         {stack.map((s) =>
@@ -612,20 +639,14 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn }: { inTab?:
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}
         {grown && !easyNote && !atEnd ? <GrowNote key={grown.n} word={grown.word} stage={grown.stage} /> : null}
-        {atEnd && end?.dayOne ? <DayOneCard onGoOn={() => onGoOn?.()} /> : null}
-        {atEnd && end && !end.dayOne ? <RoundCard end={end} onGoOn={goOn} /> : null}
+        {atEnd && end ? <EndCard key={end.card} end={end} onNext={goOn} /> : null}
       </View>
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* Under the card: the three answers of a word card, or the one line of a quick check. Nothing while the
           round card shows, and nothing in the tutorial (its panel is there). */}
       <View style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
-        {atEnd && end?.kind === 'more' && !end.dayOne ? (
-          // Under the round card (Figma RC): quiet text, and also its button (a screen reader cannot swipe a card).
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.roundCard.goOn')} onPress={goOn} style={styles.checkLine}>
-            <Text style={[type.caption, styles.muted]}>{t(end.practiceLine ? 'review.roundCard.swipeMore' : 'review.roundCard.swipe')}</Text>
-          </Pressable>
-        ) : step || !item ? null : check ? (
+        {atEnd || step || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>

@@ -24,16 +24,17 @@ describe('t()', () => {
   });
 
   it('picks the plural form by count', () => {
-    expect(t('review.roundCard.streak', { count: 1 })).toBe('🔥 1 day in a row');
-    expect(t('review.roundCard.streak', { count: 4 })).toBe('🔥 4 days in a row');
-    expect(t('review.roundCard.streak', { count: 0 })).toBe('🔥 0 days in a row');
+    // b20: the end cards' streak line took the place of the round card's (the key the test reads changed).
+    expect(t('review.end.streak', { count: 1 })).toBe('1 day in a row');
+    expect(t('review.end.streak', { count: 4 })).toBe('4 days in a row');
+    expect(t('review.end.streak', { count: 0 })).toBe('0 days in a row');
   });
 
   it('uses another language when it is set, and English key by key where that language has no text', () => {
-    addLanguage('es', { 'common.continue': 'Continuar', 'review.roundCard.streak_one': '{count} día seguido', 'review.roundCard.streak_other': '{count} días seguidos' });
+    addLanguage('es', { 'common.continue': 'Continuar', 'review.end.streak_one': '{count} día seguido', 'review.end.streak_other': '{count} días seguidos' });
     setLanguage('es');
     expect(t('common.continue')).toBe('Continuar');
-    expect(t('review.roundCard.streak', { count: 2 })).toBe('2 días seguidos');
+    expect(t('review.end.streak', { count: 2 })).toBe('2 días seguidos');
     expect(t('common.back')).toBe('Back');
     expect(t('common.words', { count: 1 })).toBe('1 word');
   });

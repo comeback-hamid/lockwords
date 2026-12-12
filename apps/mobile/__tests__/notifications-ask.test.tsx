@@ -46,9 +46,12 @@ const today = localDay(new Date());
 const keep = (kept: object) => mockStore.set(REMINDER_KEY, JSON.stringify(kept));
 const twoRounds = { firstDay: today, rounds: 2, doneDay: today, asked: false, on: false };
 const end = (over: object = {}) => ({ kind: 'done', ...over }) as unknown as RoundEnd;
-const onRoundCard = (over: object = {}) => {
+// b20 (2B): the ask shows over the practice more page after a goal (it was the round card). The Day 1 card is the first
+// goal's end card.
+const onRoundCard = (over: { dayOne?: boolean } = {}) => {
   setRound([{ id: 'a', word: 'a' } as never]);
-  setPhase('end', end(over));
+  if (over.dayOne) setPhase('end', end(over));
+  else setPhase('more', null);
 };
 // The ask waits a moment (the round card and its confetti come first).
 const afterWait = async () => {

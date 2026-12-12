@@ -22,7 +22,8 @@ const YEAR_MS = 365 * DAY_MS;
 
 export const newState = (now: Date): RateState => ({ firstDay: reviewDayOf(now), days: 0, lastDay: null, asked: [], version: null });
 
-// A round was finished: its review day counts once (the review day changes at 04:00).
+// A goal was reached (b20: `ask.ts` calls it on the end cards; it was a finished round): its review day counts once
+// (the review day changes at 04:00). So "3 review days" are 3 days with a reached goal.
 export function roundDone(state: RateState, now: Date): RateState {
   const day = reviewDayOf(now);
   return state.lastDay === day ? state : { ...state, days: state.days + 1, lastDay: day };

@@ -34,7 +34,7 @@ tags:
       - runFlow:
           when:
             visible:
-              id: "round-card"
+              id: "end-card"
           commands:
             - runFlow: ../subflows/next-round.yaml
       - repeat:
@@ -46,10 +46,9 @@ tags:
             - runFlow:
                 when:
                   visible:
-                    id: "round-card"
+                    id: "end-card"
                 commands:
-                  - tapOn:
-                      id: "round-card"
+                  - runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
                   - runFlow: ../subflows/close-commitment.yaml
                   - waitForAnimationToEnd:
                       timeout: 1500

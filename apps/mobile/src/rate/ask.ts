@@ -53,9 +53,10 @@ function onChange() {
   const prev = last;
   const now = getRound();
   last = now;
-  const ended = prev.phase === 'round' && now.phase === 'end' && !!now.end && prev.items === now.items && now.index >= now.items.length;
+  // b20: the goal ends a session in the middle of the stream, so cards may still wait after it.
+  const ended = prev.phase === 'round' && now.phase === 'end' && !!now.end && prev.items === now.items;
   if (!ended) return;
-  const well = wentWell(now, failedSaves() === fails ? 0 : 1);
+  const well = wentWell({ items: now.items.slice(0, now.index), log: now.log }, failedSaves() === fails ? 0 : 1); // the cards met so far
   fails = failedSaves();
   const mine = ++job;
   const here = () => getRound().phase === 'end' && getRound().items === now.items;

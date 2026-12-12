@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 
 import TabsLayout from '@/app/(tabs)/_layout';
-import { setPhase, type RoundEnd } from '@/review/round-store';
+import { setPhase, type SessionEnd } from '@/review/round-store';
 
 jest.mock('expo-router', () => ({ usePathname: () => '/review', Redirect: () => null }));
 jest.mock('expo-router/native-tabs', () => {
@@ -18,7 +18,8 @@ jest.mock('@/review/dot', () => ({ useReviewDot: () => false, clearReviewDot: je
 
 // Figma V3 O14 (audit 2026-12-09): the Day 1 card fills the screen with no tab bar under it. The bar comes back when the
 // learner goes on, and it is there under every other round card.
-const end = (over: Partial<RoundEnd>): RoundEnd => ({ counts: { newWords: 3, reviewed: 0, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: 1, big: false, bigStreak: false, practiceLine: false, celebrated: true, ...over });
+// b20: the end cards of a session replaced the round card.
+const end = (over: Partial<SessionEnd>): SessionEnd => ({ minutes: 4, extra: false, streakDays: 1, streakFrom: 0, planted: [], watered: [], card: 0, celebrated: true, stamp: '1', ...over });
 
 test('no tab bar under the Day 1 card; it is back after', async () => {
   await act(async () => setPhase('end', end({ dayOne: true })));

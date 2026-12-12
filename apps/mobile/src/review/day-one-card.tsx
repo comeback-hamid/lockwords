@@ -28,7 +28,8 @@ const WEEK: TextKey[] = ['onboarding.dayOne.mon', 'onboarding.dayOne.tue', 'onbo
 // Today's place in a week that starts on Monday.
 export const weekdayIndex = (now: Date) => (now.getDay() + 6) % 7;
 
-export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
+// b20: the first goal ever shows it as its celebration card, with the promise line (`line`).
+export function DayOneCard({ onGoOn, line, testID = 'round-card' }: { onGoOn(): void; line?: string; testID?: string }) {
   const t = useT();
   const still = useReduceMotion() || !animate;
   const [n, setN] = useState(still ? 1 : 0);
@@ -57,7 +58,7 @@ export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
     <>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.card, cardStyle]}>
-          <Pressable testID="round-card" accessibilityRole="button" accessibilityLabel={t('onboarding.dayOne.spoken')} onPress={onGoOn} style={styles.inner}>
+          <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={line ? `${t('onboarding.dayOne.title')} ${line} ${t('onboarding.dayOne.swipe')}` : t('onboarding.dayOne.spoken')} onPress={onGoOn} style={styles.inner}>
             <View testID="day-one-card" style={styles.middle}>
               <Animated.View testID="day-one-flame" style={flameStyle}>
                 <Flame size={FLAME} />
@@ -70,6 +71,7 @@ export function DayOneCard({ onGoOn }: { onGoOn(): void }) {
               <Text accessibilityRole="header" style={[type.handTitle, styles.title]}>
                 {t('onboarding.dayOne.title')}
               </Text>
+              {line ? <Text style={[type.callout, styles.line]}>{line}</Text> : null}
               <View style={styles.week}>
                 {WEEK.map((key, i) => (
                   <View key={key} testID={`day-one-day-${i}`} style={styles.day}>
@@ -103,5 +105,6 @@ const styles = StyleSheet.create({
   dot: { width: DAY, height: DAY, borderRadius: DAY / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip },
   dotToday: { borderWidth: 2, borderColor: terra.terracotta, backgroundColor: terra.soft },
   muted: { color: colors.muted },
+  line: { color: colors.text, textAlign: 'center', maxWidth: 280 },
   swipe: { position: 'absolute', bottom: -space[48], alignSelf: 'center', color: colors.text },
 });

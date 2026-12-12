@@ -1,14 +1,15 @@
-# Round 4: go through the round on screen until its round card: every quick check is skipped with its Skip line, every
-# word card gets ${ANSWER} ("Got it", "Hard" or "Too easy").
+# b20-practice-minutes (2B; it was "a round up to its round card"): practice until the goal: every quick check is
+# skipped with its Skip line, every word card gets ${ANSWER} ("Got it", "Hard" or "Too easy"), until the end cards come.
+# Needs EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS (a short minute, e2e/README.md) or it plays for the learner's real minutes.
 appId: com.dailydoses.lockwords
 ---
 - repeat:
-    times: 30
+    times: 60
     while:
       notVisible:
-        id: "round-card"
+        id: "end-card"
     commands:
-      - runFlow: close-reminder-ask.yaml  # build 18: the reminder sheet after round 2 covers the round card
+      - runFlow: close-reminder-ask.yaml
       - runFlow:
           when:
             visible: "QUICK CHECK|PRACTICE"
@@ -24,5 +25,5 @@ appId: com.dailydoses.lockwords
 - runFlow: close-reminder-ask.yaml
 - extendedWaitUntil:
     visible:
-      id: "round-card"
+      id: "end-card"
     timeout: 20000

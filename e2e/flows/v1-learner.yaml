@@ -12,8 +12,7 @@ tags:
 - startRecording: v1-learner
 - runFlow: ../subflows/finish-onboarding.yaml
 # Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:
@@ -46,7 +45,7 @@ tags:
 - tapOn: "Practice"
 # Round 4: the widget card opened above still waits on the empty stack; closing it starts the next round
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round|Put your hard words on your lock screen"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue|Put your hard words on your lock screen"
     timeout: 20000
 - runFlow:
     when:
@@ -55,6 +54,6 @@ tags:
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
     timeout: 20000
 - stopRecording

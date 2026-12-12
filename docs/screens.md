@@ -88,6 +88,7 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | RA | **Build 18:** Kai asks for the daily word reminder, a sheet over the round card (item 121); the notification is N1, the Profile row is in P1 | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3224) |
 | Garden clips (2.2) | The 17 garden clips and their lengths (plant, water, grow, step back) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6145-167) |
 | Garden stage / Unseen | **Build 20 (2.2):** a word not planted yet is the empty pot (build 18 had a mound of ground) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6118-233) |
+| — | **b20 practice minutes (2B, 2026-12-12): no Figma frame yet** (tasks.md 3.2). The app follows `openspec/changes/b20-practice-minutes` and the V3 round card look: the clock row (circle and `m:ss`) in place of R1's progress bar; the end cards (celebration, Day 1 with the promise line, "You planted N words", "You watered N words") in place of RC1 to RC3 and S1; the practice more page; the "See you tomorrow" page. RC4a / RC4b stay as the empty stack's lines. RA now shows over the practice more page | — |
 | — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Profile

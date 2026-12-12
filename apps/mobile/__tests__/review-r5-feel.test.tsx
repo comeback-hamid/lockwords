@@ -9,7 +9,7 @@ import { setFeelOn } from '@/feel';
 import { resetFeel } from '@/feel/setting';
 import { play, prepareSounds } from '@/feel/sounds';
 import { burstPoint, CONFETTI_MS, makePieces } from '@/review/confetti';
-import { getRound, setPhase, setRound, type RoundEnd } from '@/review/round-store';
+import { getRound, setPhase, setRound, type SessionEnd } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
 import type { QuickCheck, RoundItem } from '@/review/types';
 import { confettiColors } from '@/theme/theme';
@@ -39,7 +39,8 @@ const meaning = (i: number): QuickCheck => ({ id: `k${i}`, cardId: `c${i}`, type
 const gap = (i: number): QuickCheck => ({ id: `g${i}`, cardId: `c${i}`, type: 'gap', prompt: 'I ___ it.', options: [`w${i}`, 'nope'], answer: 0, optionsIn: 'target' });
 const check = (q: QuickCheck): RoundItem => ({ kind: 'check', check: q, card: card(Number(q.cardId.slice(1))) });
 const hidden = { includeHiddenElements: true };
-const end = (big: boolean): RoundEnd => ({ counts: { newWords: 1, reviewed: 2, practiceRight: 0, practiceTotal: 0 } as RoundEnd['counts'], kind: 'more', streakDays: null, big, bigStreak: false, practiceLine: false, celebrated: false });
+// b20 (2B): the end cards' celebration card. A goal is a big celebration; "N more minutes" is the normal one.
+const end = (big: boolean): SessionEnd => ({ minutes: 4, extra: !big, streakDays: null, streakFrom: null, planted: [], watered: [], card: 0, celebrated: false, stamp: String(big) });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -92,7 +93,7 @@ describe('B: taps and sounds in Review', () => {
     expect(notice).not.toHaveBeenCalled();
   });
 
-  test('the round card: a medium tap and the chime; a big celebration: a success tap and the longer chime', async () => {
+  test('the end cards: more minutes get a medium tap and the chime; a goal: a success tap and the longer chime', async () => {
     setRound([]);
     await render(<RoundScreen inTab />);
     await act(async () => setPhase('end', end(false)));

@@ -8,25 +8,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import RoundScreen from "@/app/review/round";
 import { api } from "@/auth/boot";
 import { useMe } from "@/auth/me-store";
-import { ButtonPrimary } from "@/components/button";
+import { ButtonPrimary, TextLink } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { LoadError, Loading } from "@/components/load-state";
 import { PLANT_MIN, PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
 import * as KeyStore from '@/platform/key-store';
-import { preloadPictures } from "@/review/flashcard";
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { startKaiNotice } from "@/kai-tab/start";
 import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { DayCounts, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
-import { dayNumbers } from "@/review/round-end";
+import { dayNumbers } from "@/review/day-counts";
 import { watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
-import { addToRound, backFromUseIt, getRound, joinNext, nextFromRest, putFirst, restOpens, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
-import { ROUND_MIN } from "@/review/rounds";
-import type { Round } from "@/review/types";
+import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { track } from "@/analytics";
+import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, usePractice } from "@/practice/session";
+import { dropAhead } from "@/practice/stream";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
@@ -38,52 +38,56 @@ const KAI_SIZE = 224;
 const KAI_SMALL = 150; // the day-end screen with its two big numbers under Kai
 const KAI_PEEK = 150; // Figma W1: Kai says hello from behind the widget card
 const CLOSE = 44; // Figma W1: the round close button on the card
-const PRELOAD_FIRST = 3; // the pictures of the next round's first cards are loaded while the round card shows
 // The review day the widget setup card was last shown between rounds: once a day at most (listed in SECURE_KEYS).
 export const WIDGET_CARD_DAY = 'lockwords.widgetCardDay';
 
-// Not a round: loading, a load that failed, or nothing more today (the next words are being made, or all done).
+// Not the stack: loading, a load that failed, or nothing more for now (the next words are being made, or all done).
 type TabView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'over'; soon: boolean; today?: DayNumbers | null };
 
-// Review tab (round 4, docs/v2/round-4.md part A): the tab is always the stack. No Start, Done or Continue screens.
-// The server's list is cut into rounds of 10 to 15 (round-store.ts). The last card of every round is the round card
-// (Figma RC1 to RC4b). A swipe on it goes on: Kai's message first when Kai has one the learner has not read, then the
-// widget setup card once a day while the widget is not set up, then the next round. Nothing more today: Kai and one line.
-// Kai's message (build 18, Hamid 2026-12-09, item 114; it was the empty stack with Kai and "Show message", Figma KM1,
-// and a chat page of its own, KM2 and KM3): the learner is sent to the Kai tab, where Kai says it in the chat, so they
-// learn that Kai lives there. Back on Review the next round starts (or the widget card first).
-// Coming back (another tab, a restart) opens the same card or the same round card (round-keeper.ts).
+// The Practice tab (b20-practice-minutes, 2B; it replaced round 4's rounds): the stack of cards with the practice clock,
+// one stream with no round card (src/app/review/round.tsx). When the learner's minutes are reached the end cards come;
+// a swipe on the last one goes on: Kai's message first when Kai has one the learner has not read (the Kai tab, build 18
+// item 114), then the widget setup card once a day while the widget is not set up, then the practice more page
+// ("Practice for 4 more minutes", "I'm done for today"). "I'm done for today" shows "See you tomorrow" for the rest of
+// the review day. Coming back (another tab, a restart) opens the same place (round-keeper.ts, src/practice/session.ts).
 
-// The round kept on the phone, put back in the store. false = none (or not before the first round is finished:
-// that round is the onboarding practice, with its own full screen).
+// The open stack kept on the phone, put back in the store. false = none (or not before the first session is over:
+// that session is the onboarding practice, with its own full screen).
 async function reopenKept(): Promise<boolean> {
   try {
     const kept = await readKept();
     if (!kept || !(await isIntroDone())) return false;
     const phase = kept.phase ?? 'round';
     if (phase !== 'round') {
-      // Between rounds. A round card that says "nothing more today" is not kept: the tab says what is true now.
-      if (phase === 'end' && kept.end?.kind !== 'more') return false;
-      // The widget page that was open is not: the tab shows what opened it again. Left while Kai's message was open in
-      // the Kai tab (or on Kai's message of a build before 18): the round card of that round again.
-      const back = phase === 'kaiOpen' || phase === 'kai' ? 'end' : phase === 'widgetOpen' ? 'widget' : phase;
-      if (back === 'end' && kept.end?.kind !== 'more') return false;
-      setRound(kept.items, kept.source, kept.index, { rest: kept.rest, info: kept.info, log: kept.log, phase: back, end: kept.end });
+      // After the goal. Left in the Kai tab for Kai's message, or on the widget page: the practice more page.
+      // A round card kept by an older build (no `planted` list) is not an end card: the more page too.
+      const old = phase === 'end' && !Array.isArray((kept.end as { planted?: unknown } | null | undefined)?.planted);
+      const back = old || phase === 'kaiOpen' || phase === 'kai' || phase === 'widgetOpen' ? 'more' : phase;
+      setRound(kept.items, kept.source, kept.index, { info: kept.info, log: kept.log, phase: back, end: kept.end });
       return true;
     }
-    // "Next" rounds are read again with the next round, today's with today's.
+    // "Next" answers are read again with the next answer, today's with today's.
     const server = kept.source === 'next' ? await api.nextRound() : await api.fetchRoundItems();
     const open = reopen(kept, server);
     if (!open) return false;
-    const fresh = open.index === 0 && kept.index > 0; // the round on screen was done elsewhere: the next one opens
-    setRound(open.items, kept.source, open.index, { rest: open.rest, info: kept.info, log: fresh ? [] : kept.log });
+    setRound([...open.items, ...open.rest], kept.source, open.index, { info: kept.info, log: kept.log });
     return true;
   } catch {
     return false; // no connection: the tab loads as usual and says so
   }
 }
 
-// The widget setup card shows between rounds when the server says the widget is not set up and it was not shown
+// The day's practice time and minutes: the phone's kept value and the server's, the larger wins.
+async function readPractice() {
+  await loadPractice();
+  try {
+    fromServer(await api.fetchSummary());
+  } catch {
+    // The phone's own count goes on.
+  }
+}
+
+// The widget setup card shows after the goal when the server says the widget is not set up and it was not shown
 // today. Asking marks today.
 export async function widgetCardDue(): Promise<boolean> {
   if (!widgetSetupShown()) return false; // web: no widgets
@@ -107,24 +111,27 @@ export default function ReviewScreen() {
   const me = useMe();
   const insets = useSafeAreaInsets();
   const [view, setView] = useState<TabView>({ kind: 'loading' });
-  const [moreFailed, setMoreFailed] = useState(false);
-  // The next round is asked for after a swipe on the round card: the tab says it is loading (it took about 30 s in the
-  // walkthrough of 2026-12-08, and the round screen showed an empty card under an old "Swipe to continue").
-  const [nextLoading, setNextLoading] = useState(false);
   const notice = useKaiNotice();
   const { phase } = useRound();
+  const practice = usePractice();
   // Whether the stack is on screen lives in the round store, so every copy of this screen agrees.
   const inRound = useOpenInTab();
-  useEffect(() => startKeeping(), []); // the open round is kept on the phone (round 3, part B; round 4, A5)
+  useEffect(() => startKeeping(), []); // the open stack is kept on the phone (round 3, part B; round 4, A5)
   const roundOpen = useRef(false);
   useEffect(() => {
     roundOpen.current = inRound;
   }, [inRound]);
   const tutorialPushed = useRef(false);
-  // The next round, asked for when a round ends (see askEarly).
-  const early = useRef<{ next: Promise<Round | null> } | null>(null);
+  // The clock runs only while this tab is the one on screen.
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
 
-  // Nothing more today. Build 12 (item 96): the screen shows what was planted and watered today; the numbers come a
+  // Nothing more for now. Build 12 (item 96): the screen shows what was planted and watered today; the numbers come a
   // moment later (an older server, or no network: the screen stays without them).
   const over = useCallback((soon: boolean) => {
     setOpenInTab(false);
@@ -139,33 +146,39 @@ export default function ReviewScreen() {
   // A load that a widget tap overtakes is dropped.
   const loads = useRef(0);
   const load = useCallback(() => {
-    early.current = null;
+    dropAhead();
     void syncWidget(); // the hard words may have changed: the widget gets its new plan
     const mine = ++loads.current;
     const taps = tapped.opened();
     const stillMine = () => mine === loads.current && taps === tapped.opened();
     void (async () => {
       await syncDevClock(); // dev builds on the local stack only: the server's moved review day (dev-clock.ts)
+      await readPractice();
+      const stage = practiceState().stage;
       if (await reopenKept()) {
-        if (stillMine()) setOpenInTab(true);
-        return;
+        if (!stillMine()) return;
+        // The practice more page or the done page wins over a stack kept from before the goal.
+        if ((stage === 'more' || stage === 'done') && getRound().phase === 'round') setPhase(stage);
+        return setOpenInTab(true);
       }
       try {
         const today = await api.fetchRoundItems();
         if (!stillMine()) return;
-        if (today.items.length) {
-          if (!(await isIntroDone())) {
-            // The onboarding practice was left before its end: it opens again full screen, with its tutorial.
-            setRound(today.items);
-            setView({ kind: 'loading' });
-            if (tutorialPushed.current) return;
-            tutorialPushed.current = true;
-            askTutorial(today.items);
-            return router.push('/review/round');
-          }
-          startRounds(today, 'today');
+        if (today.items.length && !(await isIntroDone())) {
+          // The onboarding practice was left before its end: it opens again full screen, with its tutorial.
+          setRound(today.items);
+          setView({ kind: 'loading' });
+          if (tutorialPushed.current) return;
+          tutorialPushed.current = true;
+          askTutorial(today.items);
+          return router.push('/review/round');
+        }
+        startRounds(today, 'today');
+        if (stage === 'more' || stage === 'done' || stage === 'ended') {
+          setPhase(stage === 'done' ? 'done' : 'more');
           return setOpenInTab(true);
         }
+        if (today.items.length) return setOpenInTab(true);
         if (today.canContinue === false) return over(!!today.wordsMaking);
         const next = await api.nextRound();
         if (!stillMine()) return;
@@ -181,55 +194,37 @@ export default function ReviewScreen() {
     })();
   }, [router, over]);
 
-  // The next round is asked for as soon as a round is done, while the round card shows (and its pictures are loaded):
-  // the swipe on the round card then opens it at once. Asking the server again gives the same round back, so an early
-  // answer is safe to use. It is dropped when the round on screen changes in another way (a widget tap, a reload).
-  const askEarly = useCallback(() => {
-    const { info } = getRound();
-    // Not when the next round is the rest of this answer, or when nothing more comes today (the card cannot be swiped).
-    // Item 128: a few items that wait are not a round of their own, so the server's next round is asked for.
-    if (restOpens() || info.canContinue === false) return void (early.current = null);
-    const next = api.nextRound().then(
-      (r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r),
-      () => null,
-    );
-    early.current = { next };
+  // The practice more page (after the end cards, Kai's message and the widget card).
+  const toMore = useCallback(() => {
+    toMorePage();
+    setPhase('more', null);
   }, []);
-
-  // The next round: the next piece of the server's last answer, else the server's next round.
-  const asking = useRef(false);
-  const goNext = useCallback(async () => {
-    if (asking.current) return; // a double swipe asks once
-    asking.current = true;
-    setMoreFailed(false);
-    try {
-      if (nextFromRest()) return;
-      setNextLoading(true);
-      const asked = early.current?.next;
-      early.current = null;
-      const next = (asked && (await asked)) || (await api.nextRound());
-      if (next.items.length) return startRounds(next, 'next');
-      if (nextFromRest(true)) return; // item 128: the server has no more, so the few items that waited are the round
-      over(!!next.wordsMaking);
-    } catch {
-      setMoreFailed(true);
-    } finally {
-      asking.current = false;
-      setNextLoading(false);
-    }
-  }, [over]);
-  // After Kai's message: the widget card when it is due, else the next round.
+  // "Practice for N more minutes" (and "Practice more" on the done page): a new session at 0:00; the items that waited
+  // come first (the stream asks the server when none waits).
+  const practiceMore = useCallback((from: 'more' | 'done') => {
+    track('practice_more_tapped', { minutes: practiceState().minutes, from });
+    moreSession();
+    newSessionLog();
+    setPhase('round', null);
+    setOpenInTab(true);
+  }, []);
+  const stopToday = useCallback(() => {
+    track('practice_stopped_today', { minutes: practiceState().minutes });
+    doneToday();
+    setPhase('done', null);
+  }, []);
+  // After Kai's message: the widget card when it is due, else the practice more page.
   const afterKai = useCallback(async () => {
     if (await widgetCardDue()) return setPhase('widget');
-    await goNext();
-  }, [goNext]);
+    toMore();
+  }, [toMore]);
   // Kai's message is said in the Kai tab's chat (item 114): the tab starts with it.
   const toKai = useCallback(() => {
     startKaiNotice();
     router.navigate('/(tabs)/kai');
   }, [router]);
-  // The round card was swiped or tapped. Kai has a message the learner has not read: off to the Kai tab, once per
-  // message. One that was read there and not answered waits there (the line on top of the Kai tab), and Review goes on.
+  // The last end card was swiped or tapped. Kai has a message the learner has not read: off to the Kai tab, once per
+  // message. One that was read there and not answered waits there (the line on top of the Kai tab).
   const goOn = useCallback(() => {
     void (async () => {
       const message = await loadKaiNotice();
@@ -240,17 +235,24 @@ export default function ReviewScreen() {
       await afterKai();
     })();
   }, [afterKai, toKai]);
-  // The round is done: Kai's message is read early, so the swipe on the round card does not wait for it. The widget gets
-  // its new plan now: the hard words of this round go to the lock screen without waiting for the app to open again.
+  // A server answer was used up: the widget gets its new plan (the hard words go to the lock screen now), and Kai's
+  // message is read early.
   const onDone = useCallback(() => {
     void syncWidget();
     void loadKaiNotice();
-    askEarly();
-  }, [askEarly]);
+  }, []);
+  const onEmpty = useCallback(
+    (why: 'soon' | 'allDone' | 'failed') => {
+      if (why !== 'failed') return over(why === 'soon');
+      setOpenInTab(false);
+      setView({ kind: 'failed' });
+    },
+    [over],
+  );
 
-  // A tap on the widget: the round opens at once, with the tapped word as the first card. With a round open, on top of it.
+  // A tap on the widget: the stack opens at once, with the tapped word as the first card. With a stack open, on top of it.
   const openOn = useCallback((first: string) => {
-    early.current = null;
+    dropAhead();
     const { items, index, phase: now } = getRound();
     const open = roundOpen.current && now === 'round' && index < items.length;
     tapped.startOpening();
@@ -263,9 +265,6 @@ export default function ReviewScreen() {
           if (open) return putFirst(cards[0]);
           setRound(cards);
           setOpenInTab(true);
-          // Item 128: with only a few of today's cards behind it (none when today's round is done) the tapped word
-          // was a round of 1 to 3. The server's next round joins it, so the round card comes after a full round.
-          if (cards.length < ROUND_MIN) void Promise.resolve().then(() => api.nextRound()).then(joinNext, () => {});
         },
         () => {},
       )
@@ -286,28 +285,28 @@ export default function ReviewScreen() {
 
   const onFocus = useCallback(() => {
     const fromUseIt = backFromUseIt();
-    if (tapped.isOpening()) return; // the tapped word loads the round itself
+    if (tapped.isOpening()) return; // the tapped word loads the stack itself
     const { items, index, phase: now } = getRound();
     if (roundOpen.current) {
-      // Back from the Kai tab, where Kai said its message: the next round (or the widget card first). Back from the
-      // widget page: the next round.
+      // Back from the Kai tab, where Kai said its message: the widget card or the practice more page. Back from the
+      // widget page: the practice more page.
       if (now === 'kaiOpen' || now === 'kai') return void afterKai();
-      if (now === 'widgetOpen') return void goNext();
-      // The same card or the same round card. Words made meanwhile wait for the next rounds.
+      if (now === 'widgetOpen') return toMore();
+      // The same card or the same page. Words made meanwhile join the end of the stream.
       if (now === 'round' && index < items.length && !fromUseIt)
         void Promise.resolve().then(() => api.fetchRoundItems()).then((r) => addToRound(r.items), () => {});
       if (now !== 'round' || index < items.length) return;
     }
     if (fromUseIt) return;
     load();
-  }, [load, afterKai, goNext]);
-  useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good round (src/rate/ask.ts)
+  }, [load, afterKai, toMore]);
+  useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good session (src/rate/ask.ts)
   useFocusEffect(onFocus);
   const widgetUrl = useWidgetUrl();
 
   function closeWidgetCard() {
     void Promise.resolve().then(() => api.closeWidgetCard()).catch(() => {}); // not saved: it shows again another day
-    void goNext();
+    toMore();
   }
 
   const dev = (
@@ -326,22 +325,32 @@ export default function ReviewScreen() {
       ) : null}
     </>
   );
-  const retryNext = moreFailed ? <LoadError message={t('review.home.loadFailed')} onRetry={() => void goNext()} /> : null;
-
-  if (inRound && (phase === 'round' || (phase === 'end' && !nextLoading)))
+  if (inRound && (phase === 'round' || phase === 'end'))
     return (
       <View style={styles.fill}>
-        <RoundScreen inTab onDone={onDone} onGoOn={goOn} />
-        {/* Build 18 (item 121): after a round, Kai may ask once if he can send one word a day. */}
-        <ReminderAsk />
-        {retryNext ? <View style={styles.retry}>{retryNext}</View> : null}
+        <RoundScreen inTab active={focused && practice.stage === 'play'} onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
       </View>
     );
 
   let middle: ReactNode;
-  if (nextLoading) middle = <Loading label={t('review.home.loading')} />;
-  // The learner is in the Kai tab for Kai's message (or just back from it): the next round is on its way.
-  else if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
+  // The learner is in the Kai tab for Kai's message (or just back from it): the practice more page is on its way.
+  if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
+  else if (inRound && phase === 'more')
+    // The practice more page (specs/review/mobile): Kai cheers once, then rests; one big button and a quiet link. No counts.
+    middle = (
+      <>
+        <Kai state="eager" size={KAI_SIZE} appear />
+        <View style={styles.button}>
+          <ButtonPrimary label={t('review.more.button', { minutes: practice.minutes })} onPress={() => practiceMore('more')} />
+        </View>
+        <TextLink label={t('review.more.done')} onPress={stopToday} />
+        {/* Build 18 (item 121), b20: over the more page after a goal, Kai may ask once if he can send one word a day. */}
+        <ReminderAsk />
+      </>
+    );
+  else if (inRound && phase === 'done')
+    // "See you tomorrow": calm, the day's numbers over 2.2 plants (never a 0), and a quiet way back.
+    middle = <DonePage onMore={() => practiceMore('done')} />;
   else if (inRound && (phase === 'widget' || phase === 'widgetOpen'))
     // The widget setup card (Figma R1b), on the empty stack after a round. X: the next round.
     middle = (
@@ -377,7 +386,6 @@ export default function ReviewScreen() {
         </View>
         {/* Figma W1: a quiet line under the card says what the X does. */}
         <Text style={[type.caption, styles.muted, styles.center, styles.widgetHint]}>{t('review.widgetCard.closeHint')}</Text>
-        {retryNext}
       </>
     );
   else if (view.kind === 'failed')
@@ -420,9 +428,35 @@ export default function ReviewScreen() {
   );
 }
 
+// "I'm done for today" (specs/review/mobile, "Done for today"): Kai says goodnight, "See you tomorrow", the day's planted
+// and watered numbers (the server's; each over a 2.2 plant, never a 0) and a quiet "Practice more".
+function DonePage({ onMore }: { onMore(): void }) {
+  const t = useT();
+  const [today, setToday] = useState<DayNumbers | null>(null);
+  useEffect(() => {
+    let on = true;
+    void Promise.resolve()
+      .then(() => api.fetchSummary())
+      .then((s) => on && setToday(dayNumbers(s?.today)))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+  return (
+    <>
+      <Kai state="goodnight" size={today && (today.planted || today.watered) ? KAI_SMALL : KAI_SIZE} appear />
+      <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai]}>
+        {t('review.done.title')}
+      </Text>
+      {today ? <DayCounts {...today} seedsLine={false} /> : null}
+      <TextLink label={t('review.done.more')} onPress={onMore} />
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  retry: { position: "absolute", left: layout.sideMargin, right: layout.sideMargin, bottom: layout.tabBarClearance + space[16] },
   root: {
     flex: 1,
     backgroundColor: colors.canvas,

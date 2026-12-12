@@ -37,7 +37,7 @@ tags:
 - runFlow: ../subflows/first-round.yaml
 # The first round's card (V3 batch 2, Figma O14): the Day 1 card, flame and number, no "words left", swipe or tap to continue
 - assertVisible:
-    id: "round-card"
+    id: "end-card"
 - assertVisible: "Day 1 done!.*"
 - assertVisible: "Swipe to continue"
 - assertNotVisible: ".* words? left"
@@ -49,12 +49,11 @@ tags:
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: "round-card"
+      id: "end-card"
     timeout: 20000
 # Go on: no commitment page (build 18, item 118: O14b is removed). The widget setup card waits on the empty
 # stack once (A6); closing it starts the next round
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - assertNotVisible: "Keep it going\\?"
 - extendedWaitUntil:
     visible: "Put your hard words on your home screen"

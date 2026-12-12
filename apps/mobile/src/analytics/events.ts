@@ -39,7 +39,10 @@ export type Events = {
 
   // Review.
   round_fetched: { source: 'today' | 'next' | 'more' | 'deck' | 'widget'; items: number; cards: number; checks: number; new_cards: number; can_continue: boolean | null };
-  round_finished: { new_words: number; reviewed: number; practice_right: number; practice_total: number; next: 'more' | 'soon' | 'allDone'; streak_days: number | null };
+  // b20-practice-minutes: the goal was reached (it replaced round_finished); the practice more page's two choices.
+  practice_goal_reached: { minutes: number; extra: boolean; planted: number; watered: number; streak_days: number | null };
+  practice_more_tapped: { minutes: number; from: 'more' | 'done' };
+  practice_stopped_today: { minutes: number };
   card_swiped: { card_id: string; direction: Direction; stage: number; stage_before?: number; kind?: 'new' | 'review'; again: boolean; replaced: boolean };
   swipe_undone: { card_id: string };
   check_answered: { check_id: string; result: 'right' | 'wrong' | 'skip'; stage: number; typed: boolean; type?: 'gap' | 'meaning' | 'spell' | 'sentence'; card_id?: string };

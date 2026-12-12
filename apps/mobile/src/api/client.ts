@@ -424,6 +424,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       unwrap(await client.POST('/v1/cards/{id}/restore', { params: { path: { id } } }));
       track('card_restored', { card_id: id });
     },
+    // b20-practice-minutes: today's active practice seconds (the day's total; the server keeps the larger number).
+    async savePracticeTime(seconds: number): Promise<components['schemas']['PracticeDay']> {
+      return unwrap(await client.POST('/v1/review/practice-time', { body: { seconds } }));
+    },
     async fetchSummary(): Promise<ReviewSummary> {
       return unwrap(await client.GET('/v1/review/summary'));
     },
