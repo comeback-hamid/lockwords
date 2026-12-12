@@ -1,4 +1,4 @@
-# The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → words a day →
+# The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → the daily minimum (b20) →
 # Kai's chat → making the plan → the plan box → the plan pop-up → the first round (5 tutorial steps, 2 quick checks)
 # → the round card → the next round (round 4). Needs the local stack with the stand-in AI (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`). Dev build.
 appId: com.dailydoses.lockwords
@@ -10,14 +10,14 @@ tags:
     clearKeychain: true
 - startRecording: first-run
 - runFlow: ../subflows/to-plan.yaml
-# O10e: the plan's steps are all done; O10f: the plan box (decks, words, words a day, the first deck)
+# O10e: the plan's steps are all done; O10f: the plan box (decks, words, the daily minimum, the first deck)
 - assertVisible:
     id: "plan-steps"
 - assertVisible:
     id: "plan-box"
-# V3 (Figma O10f, #297): the title "Your next N words", then one line "45 DECKS · 1,000 WORDS · 10 A DAY"
+# V3 (Figma O10f, #297): the title "Your next N words", then one line "45 DECKS · 1,000 WORDS · AT LEAST 4 MIN A DAY"
 - assertVisible: "Your next [0-9,]+ words"
-- assertVisible: "45 DECKS · [0-9,]+ WORDS · 10 A DAY"
+- assertVisible: "45 DECKS · [0-9,]+ WORDS · AT LEAST 4 MIN A DAY"
 - assertVisible: "FIRST DECK"
 - assertVisible: "For you: A job interview"
 # No typing after the plan box

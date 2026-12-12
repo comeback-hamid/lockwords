@@ -19,10 +19,12 @@ Group 2 has more than 10 tasks: split it into two app PRs, **2A** (tasks 2.1 to 
 ## 2. Mobile (PR 2A, then PR 2B)
 
 PR 2A: minutes everywhere outside the practice screen
-- [ ] 2.1 Tests first: component and unit tests for `specs/onboarding/mobile`, `specs/profile/mobile` and the reminder text in `specs/notifications/mobile`. Run them, see them fail.
-- [ ] 2.2 Onboarding: the three minimum pages (4 with a quiet no, 3 with a quiet no, 2 with only yes; same picture) replace `words-a-day.tsx` (`src/onboarding/flow.ts`, `store.ts`, `profileBody` sends `dailyMinutes`); the plan box shows minutes (`src/components/chat/plan-box.tsx`). `npm run api:gen` first. Verify with 2.1 tests.
-- [ ] 2.3 Profile: "4 min a day" in You, the "Practice time" row (2, 3, 4) with `saveDailyMinutes`; the "Words a day" row goes (`src/app/profile.tsx`, `src/api/client.ts`). The five rotating reminder templates and `reminderTemplate(day, wordCount)` (`src/notifications/rules.ts`, `sync.ts`), made again when the minutes change. Analytics `practice_minutes_set`, `daily_minutes`. Verify with 2.1 tests.
-- [ ] 2.4 All i18n keys in `en.json`, `npm run i18n:translate`; old `wordsADay` keys removed. Jest, typecheck, lint; the onboarding Maestro subflow `finish-onboarding.yaml` picks "Yes" and passes alone. Built only after the server PR is live.
+- [x] 2.1 Tests first: component and unit tests for `specs/onboarding/mobile`, `specs/profile/mobile` and the reminder text in `specs/notifications/mobile`. Run them, see them fail.
+- [x] 2.2 Onboarding: the three minimum pages (4 with a quiet no, 3 with a quiet no, 2 with only yes; same picture) replace `words-a-day.tsx` (`src/onboarding/flow.ts`, `store.ts`, `profileBody` sends `dailyMinutes`); the plan box shows minutes (`src/components/chat/plan-box.tsx`). `npm run api:gen` first. Verify with 2.1 tests.
+- [x] 2.3 Profile: "4 min a day" in You, the "Practice time" row (2, 3, 4) with `saveDailyMinutes`; the "Words a day" row goes (`src/app/profile.tsx`, `src/api/client.ts`). The five rotating reminder templates and `reminderTemplate(day, wordCount)` (`src/notifications/rules.ts`, `sync.ts`), made again when the minutes change. Analytics `practice_minutes_set`, `daily_minutes`. Verify with 2.1 tests.
+- [x] 2.4 All i18n keys in `en.json`, `npm run i18n:translate`; old `wordsADay` keys removed. Jest, typecheck, lint; the onboarding Maestro subflow `finish-onboarding.yaml` picks "Yes" and passes alone. Built only after the server PR is live.
+  Not done: the Maestro run. The onboarding subflows and flows are updated to the new order and the minutes pages, but not run (no simulator in this wave, coordinator's rule); they run in 2.13.
+  Not done: the picture of the minutes pages is Kai's greeting pose, a stand-in until guide 2.2 has it ("Missing from 2.2").
 
 PR 2B: the practice screen
 - [ ] 2.5 Tests first: unit tests for the clock (`src/practice/clock.ts`: gaps up to 20 s, background, other tab, 04:00), the session (kept and restored, sent totals, larger of phone and server), and component tests for every scenario in `specs/review/mobile` and the rest of `specs/notifications/mobile`. Run them, see them fail.

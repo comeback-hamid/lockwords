@@ -5,6 +5,9 @@ appId: com.dailydoses.lockwords
 - runFlow: to-level.yaml
 - tapOn: "Advanced"
 - tapOn: "Continue|Continuar"
+# "Keep going in English?" (b20): the suggested pick for Advanced is the learned language, Spanish
+- tapOn:
+    id: "question-continue"
 - assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - tapOn: "la casa"
 - tapOn: "la noche"

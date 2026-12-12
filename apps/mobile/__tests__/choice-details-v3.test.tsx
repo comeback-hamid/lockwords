@@ -3,7 +3,6 @@ import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'reac
 
 import ExamScreen from '@/app/onboarding/exam';
 import WordTestScreen from '@/app/onboarding/word-test';
-import WordsADayScreen from '@/app/onboarding/words-a-day';
 import { api } from '@/auth/boot';
 import { CodeBadge } from '@/components/option-box';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
@@ -50,7 +49,4 @@ test('O8c: "Other" has the pencil', async () => {
   expect(screen.getByTestId('exam-other-pencil', all)).toBeTruthy();
 });
 
-test('O9: the note is centered', async () => {
-  await render(<WordsADayScreen />);
-  expect(flat(screen.getByText('You can change this later in Profile.').props.style).textAlign).toBe('center');
-});
+// b20-practice-minutes: O9 is now the minutes pages (practice-minutes-2a.test.tsx); its centered line is checked there.

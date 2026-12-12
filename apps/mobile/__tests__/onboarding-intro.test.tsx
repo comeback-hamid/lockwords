@@ -3,12 +3,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import ExamScreen from '@/app/onboarding/exam';
 import GoalScreen from '@/app/onboarding/goal';
 import CardsScreen from '@/app/onboarding/cards';
-import WordsADayScreen from '@/app/onboarding/words-a-day';
 import { api } from '@/auth/boot';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 
-// V2 onboarding before the chat: the four intro cards (O0a to O0d; V3: after the welcome, the plants card is card 4), Which exam? (O8c) and the words a day (O9).
+// V2 onboarding before the chat: the four intro cards (O0a to O0d; V3: after the welcome, the plants card is card 4), Which exam? (O8c). The minutes pages (O9, b20) are in practice-minutes-2a.test.tsx.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn() } }));
@@ -92,7 +91,7 @@ describe('O8 Goal → O8c Which exam?', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/exam');
   });
 
-  test('five exams; one must be picked; then the words a day', async () => {
+  test('five exams; one must be picked; then the minutes question', async () => {
     await render(<ExamScreen />);
     expect(screen.getByRole('header', { name: 'Which exam?' })).toBeOnTheScreen();
     for (const name of ['IELTS', 'TOEFL', 'GRE', 'Cambridge (FCE, CAE)', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
@@ -100,41 +99,8 @@ describe('O8 Goal → O8c Which exam?', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'TOEFL' }));
     await fireEvent.press(button('Continue'));
     expect(getAnswers().exam).toBe('toefl');
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/words-a-day');
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
   });
 });
 
-describe('O9 How many new words a day?', () => {
-  const answers = () => setAnswers({ learning: { code: 'en', name: 'English' }, speaks: { code: 'es', name: 'Spanish' }, level: 'intermediate', goal: 'work' });
-
-  test('5, 10 or 15, with 10 picked; the note says it can be changed', async () => {
-    answers();
-    await render(<WordsADayScreen />);
-    expect(screen.getByRole('header', { name: 'How many new words a day?' })).toBeOnTheScreen();
-    expect(screen.getByText('9/10')).toBeOnTheScreen();
-    for (const name of ['5 words', '10 words', '15 words']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: '10 words' }).props.accessibilityState.checked).toBe(true);
-    expect(screen.getByText('You can change this later in Profile.')).toBeOnTheScreen();
-  });
-
-  test('Continue saves the whole profile (no interests, the words a day), then the Kai chat', async () => {
-    answers();
-    mockApi.saveProfile.mockImplementation(async (p) => p);
-    await render(<WordsADayScreen />);
-    await fireEvent.press(screen.getByRole('radio', { name: '15 words' }));
-    await fireEvent.press(button('Continue'));
-    expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ learningLanguage: 'en', goal: 'work', interests: [], wordsPerDay: 15, exam: null }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
-  });
-
-  test('save fails: stays here with a message, and Continue tries again', async () => {
-    answers();
-    mockApi.saveProfile.mockRejectedValueOnce(new Error('down')).mockImplementation(async (p) => p);
-    await render(<WordsADayScreen />);
-    await fireEvent.press(button('Continue'));
-    expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen();
-    expect(mockRouter.push).not.toHaveBeenCalled();
-    await fireEvent.press(button('Continue'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
-  });
-});
+// b20-practice-minutes: the words a day page (O9) is replaced by the minutes pages; their tests are in practice-minutes-2a.test.tsx.

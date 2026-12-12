@@ -193,7 +193,7 @@ test('the word test: started, finished with the level', async () => {
 test('the profile of onboarding: the event and the person, without the typed goal', async () => {
   const { api, events, people } = apiWith(() => json(PROFILE));
   await api.saveProfile({ ...PROFILE, interests: [] });
-  const facts = { learning_language: 'es', native_language: 'fa', level: 'beginner', cefr: 'A1', goal: 'other', words_per_day: 10 };
+  const facts = { learning_language: 'es', native_language: 'fa', level: 'beginner', cefr: 'A1', goal: 'other', daily_minutes: 4 }; // b20: the daily minimum replaced words a day
   expect(events).toEqual([['profile_saved', { ...facts, known_words: 300, exam: null }]]);
   expect(people).toEqual([facts]);
   expect(JSON.stringify([events, people])).not.toContain('secret');
@@ -207,10 +207,10 @@ test('a language typed in the Other box is the learner’s own text: it goes as 
 });
 
 test('the profile read at app start keeps the person up to date, without the name', async () => {
-  const { api, events, people } = apiWith(() => json({ learningLanguage: 'es', nativeLanguage: 'fa', learningName: 'Spanish', nativeName: 'Persian', level: 'beginner', cefr: 'A1', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 15, appLanguage: 'native', name: 'Hamid', occupation: 'Founder', targetDate: null, targetNote: null }));
+  const { api, events, people } = apiWith(() => json({ learningLanguage: 'es', nativeLanguage: 'fa', learningName: 'Spanish', nativeName: 'Persian', level: 'beginner', cefr: 'A1', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 15, dailyMinutes: 3, appLanguage: 'native', name: 'Hamid', occupation: 'Founder', targetDate: null, targetNote: null }));
   await api.fetchProfile();
   expect(events).toEqual([]);
-  expect(people).toEqual([{ learning_language: 'es', native_language: 'fa', level: 'beginner', cefr: 'A1', goal: 'travel', words_per_day: 15, app_language_choice: 'native' }]);
+  expect(people).toEqual([{ learning_language: 'es', native_language: 'fa', level: 'beginner', cefr: 'A1', goal: 'travel', daily_minutes: 3, app_language_choice: 'native' }]);
 });
 
 test('Kai’s onboarding questions: the turn number only', async () => {
@@ -246,12 +246,12 @@ test('the plan: a new order, a deck taken out', async () => {
   expect(events).toEqual([['plan_order_saved', { decks: 3 }], ['plan_deck_removed', { deck_id: 'd2' }]]);
 });
 
-test('Profile: words a day, app language', async () => {
+test('Profile: practice time (b20, was words a day), app language', async () => {
   const { api, events, people } = apiWith(() => json({}));
-  await api.saveWordsPerDay(20);
+  await api.saveDailyMinutes(2);
   await api.saveAppLanguage('target');
-  expect(events).toEqual([['words_per_day_set', { words_per_day: 20 }], ['app_language_set', { choice: 'target' }]]);
-  expect(people).toEqual([{ words_per_day: 20 }, { app_language_choice: 'target' }]);
+  expect(events).toEqual([['practice_minutes_set', { daily_minutes: 2 }], ['app_language_set', { choice: 'target' }]]);
+  expect(people).toEqual([{ daily_minutes: 2 }, { app_language_choice: 'target' }]);
 });
 
 test('the widget: found on the phone, its card closed', async () => {

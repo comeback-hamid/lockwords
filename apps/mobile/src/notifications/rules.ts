@@ -2,6 +2,7 @@
 // The server picks the word of each day (`GET /v1/notifications/words`); the phone decides when it shows and when we
 // ask for the permission. Pure: the time is passed in. All days are on the phone's own clock.
 import type { components } from '@/api/schema';
+import { t } from '@/i18n';
 
 export type DayWord = components['schemas']['NotificationWord'];
 export type Planned = { cardId: string; word: string; at: Date };
@@ -33,7 +34,7 @@ export function planFor(words: readonly DayWord[], now: Date, doneDay: string | 
 // What the phone keeps. firstDay: the day of the first finished round (the install day: onboarding ends with a round).
 // rounds: finished rounds, ever. asked: our own question was answered. on: the learner wants the reminder.
 // doneDay: the day of the newest finished round.
-export type Kept = { firstDay: string | null; rounds: number; asked: boolean; on: boolean; doneDay: string | null };
+export type Kept = { firstDay: string | null; rounds: number; asked: boolean; on: boolean; doneDay: string | null; minutes?: number }; // minutes (b20): the daily minimum, for the texts
 export const START: Kept = { firstDay: null, rounds: 0, asked: false, on: false, doneDay: null };
 
 export const roundEnded = (kept: Kept, today: string): Kept => ({ ...kept, firstDay: kept.firstDay ?? today, rounds: kept.rounds + 1, doneDay: today });
@@ -43,3 +44,35 @@ export const roundEnded = (kept: Kept, today: string): Kept => ({ ...kept, first
 // not now) ends it, and Profile has the switch from then on.
 export const mayAsk = (kept: Kept, today: string): boolean =>
   !kept.asked && !kept.on && kept.doneDay === today && kept.firstDay !== null && (kept.rounds >= 2 || today > kept.firstDay);
+
+// b20-practice-minutes: five reminder texts that take turns, a day each. Days since 2026-01-01, modulo 5, pick them in
+// order, so two days in a row never get the same one. A day with one word swaps the two texts that list words
+// ("know", "remember") for the two that name one word ("just", "one"); two days in a row still differ.
+export const REMINDER_TEMPLATES = ['waiting', 'know', 'remember', 'just', 'one'] as const;
+export type ReminderTemplate = (typeof REMINDER_TEMPLATES)[number];
+const START_DAY = Date.UTC(2026, 0, 1);
+export function reminderTemplate(day: string, wordCount: number): ReminderTemplate {
+  const [y, m, d] = day.split('-').map(Number);
+  const n = Math.round((Date.UTC(y!, m! - 1, d!) - START_DAY) / 86_400_000);
+  const picked = REMINDER_TEMPLATES[((n % 5) + 5) % 5]!;
+  if (wordCount > 1) return picked;
+  return picked === 'know' ? 'just' : picked === 'remember' ? 'one' : picked;
+}
+
+// The title and body in the app's language. The words are never translated. minutes = the learner's daily minimum.
+export function reminderText(template: ReminderTemplate, minutes: number, day: { word: string; more?: { word: string }[] }): { title: string; body: string } {
+  const words = [day.word, ...(day.more ?? []).map((x) => x.word)];
+  const word = words[0] ?? '';
+  switch (template) {
+    case 'waiting':
+      return { title: t('notifications.reminder.waiting.title', { minutes }), body: t('notifications.reminder.waiting.body', { word }) };
+    case 'know':
+      return { title: t('notifications.reminder.know.title'), body: words.join(' · ') };
+    case 'remember':
+      return { title: t('notifications.reminder.remember.title'), body: words.join(' · ') };
+    case 'just':
+      return { title: t('notifications.reminder.just.title', { minutes }), body: t('notifications.reminder.just.body', { word }) };
+    case 'one':
+      return { title: t('notifications.reminder.one.title', { word }), body: t('notifications.reminder.one.body', { minutes }) };
+  }
+}

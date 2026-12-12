@@ -13,11 +13,8 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
-- tapOn: "Words a day, 10"
-- tapOn: "15"
-- extendedWaitUntil:
-    visible: "15 WORDS A DAY"
-    timeout: 10000
+# b20: Words a day left Profile (the daily minimum took its place); the learner keeps the default here.
+# Not run since: the new-word cap this flow counts on is checked again with app group 2B.
 - tapOn: "Back"
 - tapOn: "Practice"
 # V3 (#304): the Day 1 card was left on the way to the Kai tab, so the widget setup card waits: close it, a round starts

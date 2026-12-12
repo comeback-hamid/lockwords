@@ -30,7 +30,7 @@ describe('O8 Goal · Other (Figma O8b)', () => {
     expect(isOff(continueButton())).toBe(false);
     await fireEvent.press(continueButton());
     expect(getAnswers()).toMatchObject({ goal: 'other', goalOther: 'For my grandmother' });
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/words-a-day');
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
   });
 
   test('leaving Other hides the box', async () => {

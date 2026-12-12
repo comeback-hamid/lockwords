@@ -55,9 +55,9 @@ test('the avatar is the Profile button: terracotta with a white letter', () => {
   expect(flat(screen.getByText('M').props.style).color).toBe(colors.surface);
 });
 
-test('the level chip is mint, the words a day chip butter', () => {
+test('the level chip is mint, the minutes chip (b20, was words a day) butter', () => {
   expect(flat(screen.getByText('LEVEL B1').props.style)).toMatchObject({ backgroundColor: colors.greenBg, color: colors.greenText });
-  expect(flat(screen.getByText('10 WORDS A DAY').props.style)).toMatchObject({ backgroundColor: ochre.butter, color: colors.text });
+  expect(flat(screen.getByText('AT LEAST 4 MIN A DAY').props.style)).toMatchObject({ backgroundColor: ochre.butter, color: colors.text });
 });
 
 test('the boxes are sheets with a soft shadow, no line', () => {

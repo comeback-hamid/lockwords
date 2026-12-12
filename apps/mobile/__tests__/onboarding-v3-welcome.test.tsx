@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import CardsScreen from '@/app/onboarding/cards';
 import IntroScreen from '@/app/onboarding/intro';
-import WordsADayScreen from '@/app/onboarding/words-a-day';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 
 // V3 batch 2 (Hamid, 2026-12-08; docs/product.md 7.0 "Onboarding"; Figma V3 O0a to O0e):
@@ -52,16 +51,4 @@ test('the intro cards carry the Lockwords name on top', async () => {
   expect(screen.getAllByText('Lockwords', all).length).toBeGreaterThan(0);
 });
 
-describe('O9 words a day (V3: 20 is new, and it comes before the chat)', () => {
-  test('5, 10, 15 or 20; 20 is Intense, about 10 minutes; Continue saves it, then the Kai chat', async () => {
-    setAnswers({ learning: { code: 'en', name: 'English' }, speaks: { code: 'es', name: 'Spanish' }, level: 'intermediate', goal: 'work' });
-    mockSaveProfile.mockImplementation(async (p: unknown) => p);
-    await render(<WordsADayScreen />);
-    for (const name of ['5 words', '10 words', '15 words', '20 words']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
-    expect(screen.getByText('Intense · about 10 minutes')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('radio', { name: '20 words' }));
-    await fireEvent.press(button('Continue'));
-    expect(mockSaveProfile).toHaveBeenCalledWith(expect.objectContaining({ wordsPerDay: 20 }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
-  });
-});
+// b20-practice-minutes: the words a day page (O9) is replaced by the minutes pages (practice-minutes-2a.test.tsx).

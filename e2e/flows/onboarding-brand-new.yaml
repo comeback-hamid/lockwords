@@ -1,5 +1,5 @@
 # A brand-new learner (A0) who speaks Persian (docs/product.md 7.6): "Brand new" skips the word test; from then on the
-# app's own text is in Persian (goal, words a day, the chat's buttons, the plan box, the tutorial); the Kai chat's
+# app's own text is in Persian (goal, the minutes question, the chat's buttons, the plan box, the tutorial); the Kai chat's
 # translation switch starts on. Kai's lines stay in English: the stand-in Kai "translates" into English.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -10,16 +10,20 @@ tags:
     clearState: true
     clearKeychain: true
 - startRecording: onboarding-brand-new
-- runFlow: ../subflows/intro-cards.yaml
+- runFlow: ../subflows/welcome.yaml
 - tapOn: "English"
 - tapOn: "Continue"
 - tapOn: "Persian"
 - tapOn: "Continue"
+- runFlow: ../subflows/intro-cards.yaml
 # Since #206 the app is in the learner's own language from the moment it is picked: the level page is in Persian.
 - assertVisible: "سطح .* تو"
 - assertNotVisible: "Your English level"
 - tapOn: "از صفر"
 - tapOn: "ادامه"
+# "Keep going in Persian?" (b20): Brand new keeps Persian, the suggested pick
+- tapOn:
+    id: "question-continue"
 # No word test: straight to the goal, in Persian
 - extendedWaitUntil:
     visible: "چرا یاد می‌گیری؟"
@@ -27,11 +31,13 @@ tags:
 - assertNotVisible: "BASIC WORDS"
 - tapOn: "سفر"
 - tapOn: "ادامه"
+# The minutes question (b20, was words a day), in Persian: yes is the main button
 - extendedWaitUntil:
-    visible: "روزی چند کلمهٔ جدید؟"
+    visible:
+      id: "minutes-picture"
     timeout: 10000
-- tapOn: "10 کلمه"
-- tapOn: "ادامه"
+- tapOn:
+    id: "question-continue"
 # Kai's chat: the translation switch is on for A0
 - extendedWaitUntil:
     visible: ".*What.s your name.*"

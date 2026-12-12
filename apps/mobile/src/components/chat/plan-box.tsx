@@ -18,13 +18,14 @@ export const firstDeck = (plan: Pick<Plan, 'decks'>): PlanDeck | null => plan.de
 // learner, the first deck, and "Show the plan". Every text is one line (round 2): with the chat's
 // translation switch on the deck's name is the one in the learner's language, with it off the one in the learned
 // language. The labels follow the language around the box (`TextLanguage` in the chat).
-export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: Plan; showTranslation?: boolean; onShowPlan(): void }) {
+// dailyMinutes (b20-practice-minutes): the learner's daily minimum, shown where the words a day were.
+export function PlanBox({ plan, dailyMinutes = 4, showTranslation = false, onShowPlan }: { plan: Plan; dailyMinutes?: number; showTranslation?: boolean; onShowPlan(): void }) {
   const t = useT();
   const deck = firstDeck(plan);
   const numbers = [
     { n: count(plan.deckCount), label: t('onboarding.plan.decks') },
     { n: count(plan.goalWords), label: t('onboarding.plan.words') },
-    { n: count(plan.wordsPerDay), label: t('onboarding.plan.aDay') },
+    { n: '', label: t('onboarding.plan.minutes', { minutes: dailyMinutes }) }, // b20: was "10 A DAY"
   ];
   return (
     <View testID="plan-box" style={styles.box}>
@@ -35,12 +36,14 @@ export function PlanBox({ plan, showTranslation = false, onShowPlan }: { plan: P
         {plan.sentence ? <LangText style={[type.small, styles.goal]}>{plan.sentence}</LangText> : null}
       </View>
       <View style={styles.body}>
-        {/* Figma: one mono line, "40 DECKS · 1,000 WORDS · 10 A DAY". */}
+        {/* Figma: one mono line, "40 DECKS · 1,000 WORDS · AT LEAST 4 MIN A DAY". */}
         <Text style={[type.label, styles.green]}>
           {numbers.map((x, i) => (
             <Text key={x.label}>
               {i > 0 ? ' · ' : ''}
-              <Text>{x.n}</Text> <Text>{x.label}</Text>
+              {x.n ? <Text>{x.n}</Text> : null}
+              {x.n ? ' ' : ''}
+              <Text>{x.label}</Text>
             </Text>
           ))}
         </Text>

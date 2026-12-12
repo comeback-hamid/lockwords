@@ -1,22 +1,30 @@
-# A fresh install up to the last answer in Kai's chat (the plan is then being made): intro cards → learns English, speaks Spanish → Intermediate → word test (about
-# 2,100 words, A2) → goal Work → 10 words a day → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
+# A fresh install up to the last answer in Kai's chat (the plan is then being made): welcome → learns English, speaks Spanish →
+# the intro cards → Intermediate → "Keep going in Spanish?" (b20: switch to English, the suggested pick) → word test (about
+# 2,100 words, A2) → goal Work → at least 4 minutes a day (b20) → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
 # "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
 # (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
 appId: com.dailydoses.lockwords
 ---
-- runFlow: intro-cards.yaml
+- runFlow: welcome.yaml
 # O1 I'm learning, O1c I speak
 - tapOn: "English"
 - tapOn: "Continue"
-- assertVisible: "What language do you speak?"
+- assertVisible: "What is your mother tongue\\?"
 - tapOn: "Spanish"
 - tapOn: "Continue"
+# The intro cards (b20, #362: after the languages, in Spanish)
+- runFlow: intro-cards.yaml
 # O3 Level. Since #206 the app speaks the learner's own language (Spanish) from "I speak" until the level is picked,
 # so this screen is read by test IDs, not by its text. Intermediate switches the app to English (the learned language).
 - assertVisible:
     id: "option-intermediate"
 - tapOn:
     id: "option-intermediate"
+- tapOn:
+    id: "question-continue"
+# O3b "Keep going in Spanish?" (b20): the suggested pick for Intermediate is the learned language, English
+- assertVisible:
+    id: "question-continue"
 - tapOn:
     id: "question-continue"
 # O4–O7 Word test: all 20 real basic words, 10 intermediate words, no advanced word → ≈ 2,100, A2
@@ -26,10 +34,11 @@ appId: com.dailydoses.lockwords
 - assertVisible: "Why are you learning?"
 - tapOn: "Work"
 - tapOn: "Continue"
-# O8c Words a day
-- assertVisible: "How many new words a day?"
-- tapOn: "10 words"
-- tapOn: "Continue"
+# O9 the daily minimum (b20, was words a day): yes to at least 4 minutes
+- extendedWaitUntil:
+    visible: "Can you practice at least 4 minutes a day\\?"
+    timeout: 10000
+- tapOn: "Yes, I can do 4 minutes"
 # O10 Kai: the name (typed), then the stand-in's three questions
 - extendedWaitUntil:
     visible: ".*What.s your name.*"

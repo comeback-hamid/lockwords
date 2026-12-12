@@ -1,7 +1,7 @@
 # Android twin of profile.yaml (e2e/README.md, "Android"), redone for round 5 (Profile is a page opened by the round
 # button on the Kai tab, with a back arrow and no tab bar). One difference from iOS: Android phones have no lock screen
 # widgets, so the widget texts say "home screen" there (PR #134).
-# Profile (docs/product.md 7.2 Profile): you, the goal, words a day, the app language switch, the
+# Profile (docs/product.md 7.2 Profile): you, the goal, the practice time (b20), the app language switch, the
 # translations switch, the widget how-to, no log in row (guest only for now), and "Your memory" with the number of words at each stop.
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -27,15 +27,15 @@ tags:
     timeout: 15000
 - assertVisible: "Learning English · speaks Spanish"
 - assertVisible: "LEVEL A2"
-- assertVisible: "10 WORDS A DAY"
+- assertVisible: "AT LEAST 4 MIN A DAY"  # b20: was 10 WORDS A DAY
 - assertVisible: "YOUR GOAL"
 - assertVisible:
     id: "profile-goal"
-# Words a day: 15, saved
-- tapOn: "Words a day, 10"
-- tapOn: "15"
+# Practice time (b20, was words a day): 2 minutes, saved
+- tapOn: "Practice time, At least 4 min"
+- tapOn: "2 min"
 - extendedWaitUntil:
-    visible: "15 WORDS A DAY"
+    visible: "AT LEAST 2 MIN A DAY"
     timeout: 10000
 # App language: the learner's own language, then back
 - tapOn: "App language, English"
@@ -90,6 +90,6 @@ tags:
     text: "Kai"
 - tapOn: "Profile"
 - extendedWaitUntil:
-    visible: "15 WORDS A DAY"
+    visible: "AT LEAST 2 MIN A DAY"
     timeout: 15000
 - stopRecording

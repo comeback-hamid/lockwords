@@ -17,6 +17,7 @@ import { useFeelSetting } from '@/feel';
 import { useLanguage, useT } from '@/i18n';
 import { applyAppLanguage, ownName } from '@/i18n/app-language';
 import { languageNameIn } from '@/i18n/language-names';
+import { setReminderMinutes } from '@/notifications/sync';
 import { useReminderSwitch } from '@/notifications/use-reminder';
 import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
@@ -25,10 +26,10 @@ import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, ochre, radius, sheetShadow, space, terra, type } from '@/theme/theme';
 import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
 
-const WORDS_A_DAY = [5, 10, 15, 20] as const;
+const MINUTES = [2, 3, 4] as const; // b20-practice-minutes: the daily minimum
 const CARD_PAD = space[16] + 1;
 const AVATAR = 56;
-type Open = 'words' | 'appLanguage' | null;
+type Open = 'minutes' | 'appLanguage' | null;
 
 // Profile (Figma P1): you, your goal, settings, account and "Your memory". Round 5: a page with a back arrow, opened
 // by the round Profile button on the Kai tab (it was a tab before).
@@ -71,6 +72,7 @@ export default function ProfileScreen() {
   // The app is in the profile's language: at once after a tap on App language, and back again if the save fails.
   useEffect(() => {
     if (profile) applyAppLanguage(profile);
+    if (profile) void setReminderMinutes(profile.dailyMinutes ?? 4); // the waiting reminders say the minutes
   }, [profile]);
 
   // A setting changes at once; a save that fails puts the old value back.
@@ -158,7 +160,7 @@ export default function ProfileScreen() {
           <Text style={[type.small, styles.text2]}>{t('profile.you.languages', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app) })}</Text>
           <View style={styles.chips}>
             <Text style={[type.label, styles.chip, styles.chipLevel]}>{t('profile.you.level', { level: levelName(profile, t) }).toUpperCase()}</Text>
-            <Text style={[type.label, styles.chip, styles.chipWords]}>{t('profile.you.wordsADay', { count: profile.wordsPerDay })}</Text>
+            <Text style={[type.label, styles.chip, styles.chipWords]}>{t('profile.you.minutes', { minutes: profile.dailyMinutes ?? 4 })}</Text>
           </View>
         </View>
       </View>
@@ -179,9 +181,9 @@ export default function ProfileScreen() {
       <Text style={[type.label, styles.muted]}>{t('profile.settings.title')}</Text>
       <View testID="profile-settings" style={styles.box}>
         <Row icon="globe" label={t('profile.settings.languages')} value={t('profile.settings.languagesValue', { learning: languageNameIn(profile.learningLanguage ?? profile.learningName, app, true), speaks: languageNameIn(profile.nativeLanguage ?? profile.nativeName, app, true) })} />
-        <Row icon="books" label={t('profile.settings.wordsADay')} value={String(profile.wordsPerDay)} open={open === 'words'} onPress={() => setOpen(open === 'words' ? null : 'words')}>
+        <Row icon="books" label={t('profile.settings.practiceTime')} value={t('profile.settings.practiceTimeValue', { minutes: profile.dailyMinutes ?? 4 })} open={open === 'minutes'} onPress={() => setOpen(open === 'minutes' ? null : 'minutes')}>
           <Choices
-            options={WORDS_A_DAY.map((n) => ({ key: String(n), label: String(n), on: profile.wordsPerDay === n, pick: () => void save({ ...profile, wordsPerDay: n }, () => api.saveWordsPerDay(n)) }))}
+            options={MINUTES.map((n) => ({ key: String(n), label: t('profile.settings.minutesChoice', { minutes: n }), on: (profile.dailyMinutes ?? 4) === n, pick: () => void save({ ...profile, dailyMinutes: n }, () => api.saveDailyMinutes(n)) }))}
           />
         </Row>
         <Row icon="globe" label={t('profile.settings.appLanguage')} value={languageName[appLanguage]} open={open === 'appLanguage'} onPress={() => setOpen(open === 'appLanguage' ? null : 'appLanguage')}>

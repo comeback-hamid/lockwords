@@ -17,7 +17,7 @@ jest.mock('expo-router', () => ({
     useEffect(() => effect(), [effect]);
   },
 }));
-jest.mock('@/auth/boot', () => ({ api: { fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveWordsPerDay: jest.fn(), saveAppLanguage: jest.fn(), setKaiTranslation: jest.fn(), closeWidgetCard: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveDailyMinutes: jest.fn(), saveAppLanguage: jest.fn(), setKaiTranslation: jest.fn(), closeWidgetCard: jest.fn() } }));
 jest.mock('@/auth/me-store', () => ({ useMe: () => mockMe }));
 const mockFeatures = { logIn: false };
 jest.mock('@/config/features', () => ({
@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 
 describe('Profile (Figma P1)', () => {
-  test('loading, then you: name, languages, level and words a day', async () => {
+  test('loading, then you: name, languages, level and the daily minimum (b20)', async () => {
     let answer!: (p: ProfileView) => void;
     mockApi.fetchProfile.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<ProfileScreen />);
@@ -67,7 +67,7 @@ describe('Profile (Figma P1)', () => {
     expect(screen.getByText('M')).toBeOnTheScreen();
     expect(screen.getByText('Learning English · speaks Spanish')).toBeOnTheScreen();
     expect(screen.getByText('LEVEL B1')).toBeOnTheScreen();
-    expect(screen.getByText('10 WORDS A DAY')).toBeOnTheScreen();
+    expect(screen.getByText('AT LEAST 4 MIN A DAY')).toBeOnTheScreen(); // b20: was 10 WORDS A DAY
   });
 
   test('error: a message, and Try again loads once more', async () => {
@@ -94,7 +94,7 @@ describe('Profile (Figma P1)', () => {
   test('the settings rows, with their values; the daily word reminder is off at first; no voice row', async () => {
     await shown();
     expect(row(/^Languages, English · Spanish$/)).toBeOnTheScreen();
-    expect(row(/^Words a day, 10$/)).toBeOnTheScreen();
+    expect(row(/^Practice time, At least 4 min$/)).toBeOnTheScreen(); // b20: was Words a day
     expect(row(/^App language, English$/)).toBeOnTheScreen();
     expect(row(/^Lock screen widget, How to set it up$/)).toBeOnTheScreen();
     expect(row(/^Translations in chat, On$/)).toBeOnTheScreen();
@@ -103,27 +103,14 @@ describe('Profile (Figma P1)', () => {
     expect(screen.queryByText(/subscription/i)).toBeNull();
   });
 
-  // V3 batch 2 (Hamid's overnight go-ahead, 2026-12-08; docs/product.md 7.0): 20 joins 5, 10 and 15, as in onboarding.
-  test('Words a day: the four choices (5, 10, 15, 20) open under the row; a pick is saved and shown', async () => {
-    await shown();
-    mockApi.saveWordsPerDay.mockResolvedValue({ ...maya, wordsPerDay: 20 });
-    await fireEvent.press(row(/^Words a day, 10$/));
-    expect(screen.getByRole('button', { name: '10' })).toBeSelected();
-    for (const n of ['5', '15']) expect(screen.getByRole('button', { name: n })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: '20' }));
-    expect(mockApi.saveWordsPerDay).toHaveBeenCalledWith(20);
-    await waitFor(() => expect(row(/^Words a day, 20$/)).toBeOnTheScreen());
-    expect(screen.getByText('20 WORDS A DAY')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: '5' })).toBeNull(); // the choices close
-  });
-
+  // b20-practice-minutes: the Words a day row is gone; the Practice time row (2, 3, 4) is tested in practice-minutes-2a.test.tsx.
   test('a save that fails puts the old value back and says so', async () => {
     await shown();
-    mockApi.saveWordsPerDay.mockRejectedValue(new Error('down'));
-    await fireEvent.press(row(/^Words a day, 10$/));
-    await fireEvent.press(screen.getByRole('button', { name: '5' }));
+    mockApi.saveDailyMinutes.mockRejectedValue(new Error('down')); // b20: was words a day
+    await fireEvent.press(row(/^Practice time, At least 4 min$/));
+    await fireEvent.press(screen.getByRole('button', { name: '2 min' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Could not save. Try again.'));
-    expect(row(/^Words a day, 10$/)).toBeOnTheScreen();
+    expect(row(/^Practice time, At least 4 min$/)).toBeOnTheScreen();
   });
 
   // V2 stream F2: the translations are in the app, so a beginner's Profile is in their own language and a pick

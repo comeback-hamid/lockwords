@@ -22,7 +22,7 @@ export type Events = {
   onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'goal' | 'exam'; value: string };
   word_test_started: { language: string };
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };
-  profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; words_per_day: number };
+  profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; daily_minutes: number };
   onboarding_kai_turn: { turn: number; done: boolean };
   onboarding_finished: undefined;
   first_round_started: { items: number };
@@ -73,7 +73,7 @@ export type Events = {
   practice_button_tapped: { from: 'plan' | 'deck' };
 
   // Profile.
-  words_per_day_set: { words_per_day: number };
+  practice_minutes_set: { daily_minutes: number }; // changed on Profile (onboarding sends it in profile_saved) // b20-practice-minutes
   app_language_set: { choice: 'native' | 'target' };
   sounds_set: { on: boolean };
   account_deleted: undefined;
@@ -99,7 +99,7 @@ export type Person = {
   level?: string;
   cefr?: string | null;
   goal?: string;
-  words_per_day?: number;
+  daily_minutes?: number; // b20-practice-minutes
   app_language?: string;
   app_language_choice?: 'native' | 'target' | null;
   app_version?: string | null;

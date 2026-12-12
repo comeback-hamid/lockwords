@@ -67,7 +67,7 @@ describe('onboarding', () => {
     await act(async () => setAnswers({ level: 'beginner' }));
     await act(async () => setAnswers({ goal: 'exam', goalOther: 'secret' }));
     await act(async () => setAnswers({ exam: 'ielts' }));
-    await act(async () => setAnswers({ wordsPerDay: 15 })); // sent with the profile (`profile_saved`), not here
+    await act(async () => setAnswers({ dailyMinutes: 3 })); // sent with the profile (`profile_saved`), not here
     expect(events).toEqual([
       ['onboarding_step_done', { step: 'learning', value: 'es' }],
       ['onboarding_step_done', { step: 'speaks', value: 'other' }],
