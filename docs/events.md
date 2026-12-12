@@ -8,6 +8,7 @@ This file is the full list. The same list as code: `apps/mobile/src/analytics/ev
 - One module sends everything: `apps/mobile/src/analytics/` (`track`, `identify`, `setPerson`, `reset`). No screen calls PostHog itself.
 - Events are sent from the few places everything passes through: the api client (`src/api/client.ts`), the root layout, and a few stores. Not from every screen.
 - **On** in a release build that talks to the cloud server (iPhone, Android, the web app). **Off** in Jest, in a dev build, and in any build that talks to a local server (Maestro, the browser tests). `EXPO_PUBLIC_ANALYTICS=on` turns it on in a dev build; `=off` turns it off anywhere.
+- **Screen recording** (session replay, 2026-12-11, `openspec/changes/b19-session-replay`): the iPhone and Android app record the screen in the same builds that send events (not the web app). Native plugin `@posthog/react-native-plugin`. Hidden: every text box and every chat bubble (`MaskView` in `ChatBubble`). Not recorded: console logs, network calls. Watch them in PostHog under Session replay, or filter by person. The project keeps all sessions today (no sample rate).
 - Analytics never blocks the screen and never throws. PostHog keeps a queue on the phone and sends in the background, also after the phone was offline.
 - A change that adds an event adds it to `events.ts`, to this file, and to a Jest test.
 
