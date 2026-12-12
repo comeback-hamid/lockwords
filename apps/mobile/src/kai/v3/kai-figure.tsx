@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
 import { kaiBasePose, kaiSet, kaiStep, kaiStill, newKaiMem, type KaiDrawn, type KaiMem } from './engine';
@@ -31,6 +31,25 @@ const TAP_MS = (SPEC.states.tap as { holdMs: number }).holdMs;
 const ENTER_MS = (SPEC.states.enter as { holdMs: number }).holdMs;
 const NO_PROPS_UNDER = 64; // guide, "sizes": a prop is too small to read under 64 pt
 const REST_FADE_MS = 1500; // the small moves fade out, then the frame loop stops
+const RM_FADE_MS = SPEC.rules.reduceMotionFadeMs; // guide 2.2, rules.reduceMotion.fadeMs (200)
+
+/**
+ * Guide 2.2, Reduce Motion: nothing travels, a change of state is a 200 ms fade. The old picture dims to 30% by half
+ * way, the new one shows from half way and comes back to full. `ms` = time since the change. Pure, for tests.
+ */
+export function reduceFade(ms: number): { opacity: number; showNew: boolean } {
+  const f = ms / RM_FADE_MS;
+  if (f >= 1) return { opacity: 1, showNew: true };
+  return f < 0.5 ? { opacity: 1 - f * 1.4, showNew: false } : { opacity: 0.3 + (f - 0.5) * 1.4, showNew: true };
+}
+
+/**
+ * Guide 2.2, "propSwap": the prop that leaves shrinks and fades from where it is. Both props live in one keyed list,
+ * so the old one keeps its own view (and its size and opacity) when the new one comes. Pure, for tests.
+ */
+export function propLayers(before: string | null, now: string | null): { name: string; shown: boolean }[] {
+  return [...(before && before !== now ? [{ name: before, shown: false }] : []), ...(now ? [{ name: now, shown: true }] : [])];
+}
 
 const q = (svg: string) => svg.replace(/'/g, '"');
 const doc = (inner: string, viewBox = `0 0 ${BOX_W} ${BOX_H}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${q(inner)}</svg>`;
@@ -62,7 +81,8 @@ export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appe
 
   // A one-shot state (a wave, a hop…) plays for its hold time, then Kai shows the state it returns to.
   // A new playKey plays it again. It starts after the pop-in.
-  const play = `${state}:${playKey}`;
+  // Reduce Motion (guide 2.2): a one-shot shows once and returns; a new playKey does not play it again.
+  const play = still ? state : `${state}:${playKey}`;
   const [ended, setEnded] = useState<string | null>(null);
   useEffect(() => {
     const after = kaiAfter(state);
@@ -91,7 +111,7 @@ export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appe
   const k = height / BOX_H;
   const figureW = BOX_W * k;
 
-  const pose = useKaiEngine({ guide, under, still, look, startKey: `${play}:${shown}:${tapKey}:${entering}`, rest: entering || tapping ? null : kaiRests(shown) });
+  const { pose, fade } = useKaiEngine({ guide, under, still, look, startKey: `${play}:${shown}:${tapKey}:${entering}`, rest: entering || tapping ? null : kaiRests(shown) });
 
   // The prop is the state's own (a timeline never changes it). The one before it fades out.
   const prop = height >= NO_PROPS_UNDER ? kaiBasePose(guide, under).prop : null;
@@ -105,7 +125,7 @@ export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appe
 
   const whole = useAnimatedStyle(() => {
     const d = pose.get();
-    return { transformOrigin: ground, opacity: Math.max(0, Math.min(1, d.alpha)), transform: [{ scale: d.scale }] };
+    return { transformOrigin: ground, opacity: Math.max(0, Math.min(1, d.alpha)) * fade.get(), transform: [{ scale: d.scale }] };
   });
   const shadow = useAnimatedStyle(() => {
     const h = Math.max(0, Math.min(1, pose.get().lift / 26));
@@ -196,8 +216,9 @@ export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appe
             </Group>
             {part('rim')}
           </Group>
-          {props.before && props.before !== props.now ? <KaiProp key={props.before} name={props.before} shown={false} {...propProps} /> : null}
-          {props.now ? <KaiProp key={props.now} name={props.now} shown {...propProps} /> : null}
+          {propLayers(props.before, props.now).map((p) => (
+            <KaiProp key={p.name} name={p.name} shown={p.shown} {...propProps} />
+          ))}
         </Group>
       </View>
     </View>
@@ -232,9 +253,11 @@ type EngineArgs = {
   rest: { activeMs: number; wakeAfterMs: number } | null;
 };
 
-/** Runs the engine on the UI thread, one step per frame, and gives the pose to draw. */
-function useKaiEngine({ guide, under, still, look, startKey, rest }: EngineArgs): SharedValue<KaiDrawn> {
+/** Runs the engine on the UI thread, one step per frame, and gives the pose to draw (and the Reduce Motion fade). */
+function useKaiEngine({ guide, under, still, look, startKey, rest }: EngineArgs): { pose: SharedValue<KaiDrawn>; fade: SharedValue<number> } {
   const pose = useSharedValue<KaiDrawn>(kaiStill(still ? guide : 'idle', under));
+  const fade = useSharedValue(1);
+  const shownStill = useSharedValue<string | null>(still ? `${guide}:${under}` : null);
   const mem = useSharedValue<KaiMem | null>(null);
   const cmd = useSharedValue({ guide, under, n: 0 });
   const seen = useSharedValue(-1);
@@ -260,9 +283,21 @@ function useKaiEngine({ guide, under, still, look, startKey, rest }: EngineArgs)
       frame.setActive(false);
       mem.set(null);
       seen.set(-1);
-      pose.set(kaiStill(guide, under));
-      return;
+      // Reduce Motion (guide 2.2): a new state fades in over 200 ms; the picture changes at half way.
+      const key = `${guide}:${under}`;
+      const before = shownStill.get();
+      shownStill.set(key);
+      if (before === null || before === key) {
+        pose.set(kaiStill(guide, under));
+        return;
+      }
+      const half = RM_FADE_MS / 2;
+      fade.set(withSequence(withTiming(reduceFade(half - 1).opacity, { duration: half, easing: Easing.linear }), withTiming(1, { duration: half, easing: Easing.linear })));
+      const t = setTimeout(() => pose.set(kaiStill(guide, under)), half);
+      return () => clearTimeout(t);
     }
+    shownStill.set(null);
+    fade.set(1);
     cmd.set({ guide, under, n: cmd.get().n + 1 });
     resting.set(false);
     frame.setActive(true);
@@ -279,7 +314,7 @@ function useKaiEngine({ guide, under, still, look, startKey, rest }: EngineArgs)
     // The shared values and the frame callback are stable; a new startKey or wake starts the state again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guide, under, still, startKey, wake, activeMs, wakeAfterMs]);
-  return pose;
+  return { pose, fade };
 }
 
 /**
