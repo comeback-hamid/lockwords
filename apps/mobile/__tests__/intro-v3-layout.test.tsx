@@ -68,6 +68,7 @@ test('card 1: the whole phone shows, with round corners all around and its home 
 test('card 4: the time under each plant stage, and a line that names spaced repetition', async () => {
   await openCards();
   const times = screen.getAllByTestId('intro-plant-time', all).map((el) => el.props.children);
-  expect(times).toEqual(['New words', '1 day', '3 days', '1 week', '1 month', 'Mastered']);
+  // b20-grow-intro: the labels of Hamid's design ("New word"; it was "New words").
+  expect(times).toEqual(['New word', '1 day', '3 days', '1 week', '1 month', 'Mastered']);
   expect(screen.getByText(/^Spaced repetition: /, all)).toBeTruthy();
 });
