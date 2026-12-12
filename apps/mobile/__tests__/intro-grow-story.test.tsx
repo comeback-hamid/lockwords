@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import { GrowStory, STEP_MS } from '@/onboarding/grow-story';
 import { resetAnswers } from '@/onboarding/store';
 
@@ -80,8 +80,7 @@ test('Reduce Motion: the end of the story, still', async () => {
 });
 
 test('intro card 4 shows the story on top', async () => {
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />); // b20 (#362): the intro cards have their own page after the language pages
   expect(screen.getByTestId('grow-scene', all)).toBeTruthy();
   expect(screen.getAllByTestId('intro-plant', all)).toHaveLength(6);
 });

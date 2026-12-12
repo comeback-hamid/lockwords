@@ -16,7 +16,9 @@ export type Events = {
   network_error: { route: string; method: string };
 
   // Onboarding.
+  onboarding_language_guess: { guess: string; from: 'phone' | 'region_and_time' | 'none' }; // once, at first start
   onboarding_intro_card: { card: number };
+  onboarding_app_language_pick: { pick: 'native' | 'target'; suggested: 'native' | 'target' };
   onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'goal' | 'exam'; value: string };
   word_test_started: { language: string };
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };
@@ -50,7 +52,7 @@ export type Events = {
   kai_tab_opened: undefined;
   kai_opener_loaded: { kind: string | null; answered: boolean | null };
   kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string };
-  kai_notice_shown: { notice_id: string };
+  kai_notice_shown: { notice_id: string; kind?: 'easy' | 'hard' | 'fit'; first_round?: boolean }; // b20: kind and first_round of the message read
   kai_notice_answered: { notice_id: string; answer: 'ok' | 'yes' | 'no' };
   kai_translation_set: { on: boolean };
 

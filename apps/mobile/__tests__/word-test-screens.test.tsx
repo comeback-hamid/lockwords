@@ -170,7 +170,7 @@ describe('O7 Your estimate', () => {
     await render(<EstimateScreen />);
     expect(screen.getByText('Counting…')).toBeOnTheScreen();
     expect(screen.getByText('7/10')).toBeOnTheScreen();
-    expect(mockApi.fetchEstimate).toHaveBeenCalledWith('es', { A: ['hola'], B: ['aunque'], C: [] });
+    expect(mockApi.fetchEstimate).toHaveBeenCalledWith('es', { A: ['hola'], B: ['aunque'], C: [] }, 'some_basics'); // b20-level-fit: the pick goes with it
     await act(async () => answer(result()));
     expect(screen.getByText('YOU ALREADY KNOW')).toBeOnTheScreen();
     expect(await screen.findByText('4,700', {}, { timeout: 3000 })).toBeOnTheScreen();

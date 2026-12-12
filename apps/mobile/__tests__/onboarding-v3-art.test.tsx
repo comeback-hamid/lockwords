@@ -2,7 +2,7 @@
 // The V3 file (Figma r8NCAP58oDg6gIE0vaaFjl, page 1 · Onboarding) has paper-cut pictures and Kai in his V3 poses.
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import LoginScreen from '@/app/login';
 import { resetAnswers } from '@/onboarding/store';
 import { colors } from '@/theme/theme';
@@ -18,8 +18,7 @@ const picture = (id: string) => source(screen.getByTestId(id, all));
 beforeEach(() => resetAnswers());
 
 async function openCards() {
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
 }
 
 test('each intro card has Kai in the Figma pose: holding a word, idle, idle, proud (the heart)', async () => {

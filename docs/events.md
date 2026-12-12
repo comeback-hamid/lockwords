@@ -63,7 +63,9 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 ### Onboarding
 | Event | Fired when | Properties (type, example) | Where |
 |---|---|---|---|
-| `onboarding_intro_card` | the welcome screen or an intro card is shown | `card` (number: `0` = welcome, `1` to `4` = the cards) | `app/onboarding/intro.tsx` |
+| `onboarding_language_guess` | once, at the first start of a fresh install, when the app guesses the learner's language (b20) | `guess` (text, a language code: `fa`), `from` (`phone`, `region_and_time` or `none` = no clear guess, English) | `i18n/app-language.ts` `loadAppLanguage` |
+| `onboarding_intro_card` | the welcome screen or an intro card is shown | `card` (number: `0` = welcome, `1` to `4` = the cards; since b20 the cards come after the two language pages) | `app/onboarding/intro.tsx` |
+| `onboarding_app_language_pick` | Continue on "Keep going in …?" after the level (b20) | `pick` (`native` = keep the own language, `target` = switch to the learned one), `suggested` (what the level picked at the start) | `app/onboarding/app-language.tsx` |
 | `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `goal`, `exam`), `value` (text: `es`, `beginner`, `travel`, `ielts`; a typed language is `other`) | `analytics/watch.ts` `useOnboardingTracking` |
 | `word_test_started` | the word test is loaded | `language` (text, `es`) | Client `fetchWordTest` |
 | `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
@@ -95,7 +97,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `kai_tab_opened` | the Kai tab opens | none | Client `kaiTabOpened` |
 | `kai_opener_loaded` | Kai's opener of the day is loaded (also when it is read ahead at app start) | `kind` (text or null, `quiz`), `answered` (true/false/null) | Client `fetchKaiOpener` |
 | `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`) | Client `postKaiTurn` |
-| `kai_notice_shown` | Kai's message (too easy, too hard) is opened | `notice_id` (text) | Client `seenKaiNotice` |
+| `kai_notice_shown` | Kai's message (too easy, too hard, or b20's first-round message) is opened | `notice_id` (text), `kind` (`easy`, `hard` or `fit`), `first_round` (true or false; b20-level-fit) | Client `seenKaiNotice` |
 | `kai_notice_answered` | the learner answered Kai's message | `notice_id` (text), `answer` (`ok`, `yes`, `no`) | Client `replyKaiNotice`, `answerKaiNotice` |
 | `kai_translation_set` | the translation switch is changed | `on` (true/false) | Client `setKaiTranslation` |
 | `plan_change_started` | Kai started to change the plan | `change_id` (text), `source` (`kai` = a chat message, `notice` = a yes to Kai's message) | Client `postKaiTurn`, `replyKaiNotice` |
@@ -145,7 +147,7 @@ Ask in plain words. These are the events and properties behind each question.
 
 | Question | Use |
 |---|---|
-| **Onboarding funnel:** where do people stop? | A funnel, in this order: `app_opened` → `onboarding_intro_card` (`card` = 4) → `onboarding_step_done` (`step` = `learning`) → `step` = `speaks` → `step` = `level` → `word_test_finished` → `step` = `goal` → `profile_saved` → `plan_made` → `onboarding_finished` → `first_round_started` → `first_round_finished`. Brand-new learners skip the word test: make that step optional, or filter by `level`. |
+| **Onboarding funnel:** where do people stop? | A funnel, in this order: `app_opened` → `onboarding_step_done` (`step` = `learning`) → `step` = `speaks` → `onboarding_intro_card` (`card` = 4) → `step` = `level` → `onboarding_app_language_pick` (when asked) → `word_test_finished` → `step` = `goal` → `profile_saved` → `plan_made` → `onboarding_finished` → `first_round_started` → `first_round_finished`. Brand-new learners skip the word test: make that step optional, or filter by `level`. |
 | How long does the plan take? | `plan_made`, average and 90th percentile of `seconds`. Failures: count of `plan_failed`. |
 | **Day-1 retention** | Retention chart: first event `onboarding_finished`, return event `card_swiped` (or `app_opened`), by day. Day 1 = came back the next day. |
 | Day-7 retention by language or level | The same chart, broken down by the person property `learning_language` or `level`. |

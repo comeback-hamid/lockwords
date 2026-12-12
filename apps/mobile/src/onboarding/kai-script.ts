@@ -69,6 +69,18 @@ export const LINES = {
   noticeHardNextNo: 'No, I like a challenge',
   noticeHardNextDone: 'Done! Your next **10 cards** will be easier 🌱 Keep swiping.',
   noticeHardNextKeep: 'Love it! 💪 We keep going as we are.',
+  // b20-level-fit (server: src/kai/notice.ts): Kai's first-round message and the deck-fit check.
+  firstEasy: 'These first words looked **easy** for you 😄 I’m checking your next decks. I’ll only change the ones that don’t fit.',
+  firstHard: 'Some of these first words were **hard** 💪 That’s normal at the start. I’m checking your next decks, and I’ll only make the ones that are too hard easier.',
+  firstFit: 'Congrats on your first practice! 🎉 The level of your cards looks right. If you have a question or want to change anything, I can help you change your plan.',
+  noticePlanChange: 'Change my plan',
+  noticeEasyCheck: 'These words look **easy** for you 😄 I’m checking your next decks, and I’ll only change the ones that don’t fit.',
+  noticeHardCheckAsk: 'Some of your words are **hard** right now. Shall I check your next decks and make the ones that are too hard easier?',
+  noticeHardCheckYes: 'Yes, please',
+  noticeHardCheckDone: 'OK! I’m checking your next decks now.',
+  fitChanged: 'I checked your next decks and changed only the ones that didn’t fit ✅',
+  fitKept: 'Your other next decks already fit you.',
+  fitNone: 'I checked your next decks. They already fit you.',
   // Round 5, the Kai tab (server: src/kai/tab.ts). The app shows tabAskWord / tabAskDeck itself; the rest are written by the server.
   tabAskWord: 'Which word do you want to add? ✏️',
   tabAskDeck: 'What should your deck be about? 📚',

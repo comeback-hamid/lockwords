@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import CardsScreen from '@/app/onboarding/cards';
 import IntroScreen from '@/app/onboarding/intro';
 import WordsADayScreen from '@/app/onboarding/words-a-day';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
@@ -31,9 +32,8 @@ test('the welcome screen: Kai says hello, with Let’s start and a way in for an
   expect(mockRouter.push).toHaveBeenCalledWith('/welcome-back'); // Log in as Figma O0-L
 });
 
-test('Let’s start opens the 4 intro cards; card 4 is Words grow like plants, with every plant stage', async () => {
-  await render(<IntroScreen />);
-  await fireEvent.press(button('Let’s start'));
+test('the 4 intro cards (b20: their own page); card 4 is Words grow like plants, with every plant stage', async () => {
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
   expect(screen.queryByRole('header', { name: 'Hello, I’m Kai' })).toBeNull();
   for (const title of ['Your words,\non your lock screen.', 'Decks made\nfor you.', 'Review by swiping.', 'Words grow\nlike plants.']) expect(screen.getByText(title, all)).toBeTruthy();
   expect(screen.getByText('Spaced repetition: you review each word on a schedule, so it sticks.', all)).toBeTruthy();
@@ -44,12 +44,11 @@ test('Let’s start opens the 4 intro cards; card 4 is Words grow like plants, w
     expect(screen.getByLabelText(`Page ${page} of 4`)).toBeOnTheScreen();
   }
   await fireEvent.press(button('Get started'));
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/learning');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/level'); // b20: the cards come after the language pages
 });
 
 test('the intro cards carry the Lockwords name on top', async () => {
-  await render(<IntroScreen />);
-  await fireEvent.press(button('Let’s start'));
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
   expect(screen.getAllByText('Lockwords', all).length).toBeGreaterThan(0);
 });
 

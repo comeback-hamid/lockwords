@@ -60,14 +60,14 @@ describe('O1 I’m learning', () => {
   });
 });
 
-test('O1c I speak lists the 13 languages and Other, and goes to the level (the lock screen page is an intro card now)', async () => {
+test('O1c mother tongue lists the 13 languages and Other, and goes to the intro cards (b20)', async () => {
   await render(<SpeaksScreen />);
-  expect(screen.getByRole('header', { name: 'What language do you speak?' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'What is your mother tongue?' })).toBeOnTheScreen();
   expect(screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual([...THIRTEEN, 'Other']);
   await fireEvent.press(screen.getByRole('radio', { name: 'Persian' }));
   await fireEvent.press(continueButton());
   expect(getAnswers().speaks).toEqual({ code: 'fa', name: 'Persian' });
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/level');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/cards');
 });
 
 const THIRTEEN = ['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Arabic', 'Persian', 'Turkish', 'Japanese', 'Chinese', 'Korean'];
@@ -241,16 +241,13 @@ describe('O3 Level', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/word-test?page=A');
   });
 
-  // UX review 2026-12-07, #2: the app switched to Spanish after "Intermediate" with no word about it.
-  test('a level that changes the app language says so under the levels, before Continue', async () => {
+  // b20-language-guess (Hamid, 2026-12-12): the note line under the levels is replaced by the page after the level,
+  // "Keep going in …?" (tested in onboarding-language-first.test.tsx).
+  test('no note line under the levels any more', async () => {
     setAnswers({ speaks: { code: 'en', name: 'English' } });
     await render(<LevelScreen />);
-    const note = 'From the next page on, the app is in Spanish, to help you learn. You can change this any time in Profile → App language.';
-    expect(screen.queryByText(note)).toBeNull();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Brand new' })); // the app stays in English
-    expect(screen.queryByText(note)).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: 'Intermediate' }));
-    expect(screen.getByText(note)).toBeOnTheScreen();
+    expect(screen.queryByText(/From the next page on/)).toBeNull();
   });
 });
 

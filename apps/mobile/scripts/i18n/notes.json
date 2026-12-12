@@ -43,7 +43,7 @@
     "onboarding.step": "Progress like 3/10.",
     "onboarding.hello": "Very first page. Kai (the app's character) greets the learner.",
     "onboarding.learning.title": "Question above a list of languages to learn.",
-    "onboarding.speaks.title": "Question above a list of languages: the learner's own (native) language.",
+    "onboarding.speaks.title": "Onboarding page title: which language is the learner's mother tongue (first language). Casual question.",
     "onboarding.language": "Small page where the learner types a language that is not on the list.",
     "onboarding.level": "Question 'what is your level' with five options; each option has a name and a short note said by the learner ('I can order food').",
     "onboarding.level.title": "{language} is a language name, e.g. 'Your English level'.",
@@ -125,6 +125,7 @@
     "notifications.ask.yes": "Button: yes, send me the daily reminder. Short.",
     "notifications.ask.no": "Button: not now. Short.",
     "notifications.refused": "System pop-up shown when the learner turns the daily reminder on but notifications are blocked for the app in the phone's Settings. Lockwords is the app's name: keep it. Use the name the phone uses for its Settings app in this language.",
-    "profile.settings.reminder": "A settings row on the Profile page with an on/off switch: one notification a day with a word. Short label."
+    "profile.settings.reminder": "A settings row on the Profile page with an on/off switch: one notification a day with a word. Short label.",
+    "onboarding.appLanguage": "Onboarding page right after the level: asks whether the app keeps going in the learner's own language or switches to the language they learn. {language} is a language name (in the app's language). Title is a casual question to a friend; the two options are short answers. Never say 'target language' or 'native language'."
   }
 }

@@ -25,7 +25,7 @@ test('flow 2: after the watch the same sign ends the watch (no plan change); a g
 // question and the failed line stay for rows made before.
 test("flow 2 lines: too easy tells with one casual button; too hard asks; step 2 asks with yes and no; a failed change says so", () => {
   const tell = flow2Lines('easy', 'tell', ENGLISH_SCRIPT, ENGLISH_SCRIPT);
-  expect(tell.lines.map((l) => l.text)).toEqual([ENGLISH_SCRIPT.noticeEasyNext]);
+  expect(tell.lines.map((l) => l.text)).toEqual([ENGLISH_SCRIPT.noticeEasyCheck]); // b20-level-fit: Kai checks the next decks (was noticeEasyNext, the next 10 cards)
   expect(tell.options).toEqual([{ key: 'ok', text: 'Cool, I’ll keep swiping 👍' }]);
   expect(flow2Lines('hard', 'tell', ENGLISH_SCRIPT, ENGLISH_SCRIPT).options!.map((o) => o.key)).toEqual(['yes', 'no']);
   const ask = flow2Lines('hard', 'ask', ENGLISH_SCRIPT, ENGLISH_SCRIPT);

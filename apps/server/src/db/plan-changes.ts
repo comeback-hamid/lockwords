@@ -8,7 +8,8 @@ import { cards, decks, planChanges } from './schema.js';
 
 // A plan change the learner asked Kai for (stream H, src/kai/plan-change.ts). The row is made with Kai's line that
 // starts it (src/db/kai.ts); this store reads what the job needs and saves its result in one go.
-export type PlanChange = { id: string; userId: string; request: string; state: 'working' | 'done' | 'failed'; summary: ChangeSummary | null };
+// source (b20-level-fit): 'kai' = the learner asked in Kai's chat; 'first_round' / 'notice' = the deck-fit check.
+export type PlanChange = { id: string; userId: string; request: string; state: 'working' | 'done' | 'failed'; summary: ChangeSummary | null; source?: 'kai' | 'first_round' | 'notice' };
 export type PlanChangeStore = {
   byId(id: string): Promise<PlanChange | null>;
   get(userId: string, id: string): Promise<PlanChange | null>; // null also for another learner's change
@@ -28,7 +29,7 @@ type Db = ReturnType<typeof createDb>['db'];
 export function createPlanChangeStore(db: Db, now: () => Date = () => new Date()): PlanChangeStore {
   type Row = typeof planChanges.$inferSelect;
   const toChange = (r: Row): PlanChange => ({
-    id: r.id, userId: r.userId, request: r.request, summary: r.summary,
+    id: r.id, userId: r.userId, request: r.request, summary: r.summary, source: r.source as PlanChange['source'],
     state: r.state === 'working' && now().getTime() - r.createdAt.getTime() > STALE_MS ? 'failed' : (r.state as PlanChange['state']),
   });
   const live = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt));

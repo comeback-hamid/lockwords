@@ -8,19 +8,21 @@ import { levelCode, templateIds, type SkeletonDeck } from '../../src/plan/templa
 
 // The cause (2026-12-05): a learner who said "advanced" left page B of the word test empty. The test then ended with
 // about 950 words (A1), and the test's level always won, so the plan was the A1 → A2 template ("think", "go", "know").
-test('a word test far below the self-rating is a slip: the self-rating is used', () => {
-  expect(levelCode({ level: 'advanced', cefr: 'A1' })).toBe('b2');
-  expect(levelCode({ level: 'advanced', cefr: 'A2' })).toBe('b2');
-  expect(templateIds({ level: 'advanced', cefr: 'A1', learningLanguage: 'en', goal: 'brain' })).toEqual(['en-b2-c1']);
-  expect(levelCode({ level: 'intermediate', cefr: 'A1' })).toBe('b1');
+// b20-level-fit (Hamid, 2026-12-12) replaced the round-3 rule: a test far from the pick moves the pick one level
+// toward it, never more, so the "advanced, page B left empty" learner still gets a plan near their pick.
+test('a word test far below the self-rating moves the pick one level down', () => {
+  expect(levelCode({ level: 'advanced', cefr: 'A1' })).toBe('b1');
+  expect(levelCode({ level: 'advanced', cefr: 'A2' })).toBe('b1');
+  expect(templateIds({ level: 'advanced', cefr: 'A1', learningLanguage: 'en', goal: 'brain' })).toEqual(['en-b1-b2']);
+  expect(levelCode({ level: 'intermediate', cefr: 'A1' })).toBe('a2');
 });
 
-test('a word test one level below the self-rating, or above it, still wins', () => {
-  expect(levelCode({ level: 'advanced', cefr: 'B1' })).toBe('b1');
-  expect(levelCode({ level: 'intermediate', cefr: 'A2' })).toBe('a2');
-  expect(levelCode({ level: 'intermediate', cefr: 'C1' })).toBe('c1');
-  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('b1');
-  expect(levelCode({ level: 'some_basics', cefr: 'A1' })).toBe('a1');
+test('a word test one level from the self-rating keeps the pick; far above moves it one level up', () => {
+  expect(levelCode({ level: 'advanced', cefr: 'B1' })).toBe('b2');
+  expect(levelCode({ level: 'intermediate', cefr: 'A2' })).toBe('b1');
+  expect(levelCode({ level: 'intermediate', cefr: 'C1' })).toBe('b2');
+  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('a2');
+  expect(levelCode({ level: 'some_basics', cefr: 'A1' })).toBe('a2');
 });
 
 test('frequency rank: single words only, simple forms count, articles and "to" are left out', () => {
