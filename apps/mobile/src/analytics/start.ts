@@ -26,6 +26,7 @@ export function startAnalytics() {
       captureAppLifecycleEvents: false, // our own `app_opened`, `app_foregrounded`, `app_backgrounded`
       preloadFeatureFlags: false, // no feature flags and no surveys: events only
       disableSurveys: true,
+      ...replayOptions(web),
       // A browser has no file system: the id and the queue are kept in localStorage.
       ...(web ? { customStorage: { getItem: (key: string) => window.localStorage.getItem(key), setItem: (key: string, value: string) => window.localStorage.setItem(key, value), removeItem: (key: string) => window.localStorage.removeItem(key) } } : {}),
     });
@@ -42,4 +43,23 @@ export function startAnalytics() {
   } catch {
     setClient(null);
   }
+}
+
+// Screen recording (PostHog "session replay", Hamid 2026-12-11; openspec b19-session-replay). Phone only: the web app
+// has no native plugin (`@posthog/react-native-plugin`). The PostHog project decides how many sessions are kept.
+// Private: every text box is hidden, and every chat bubble too (`MaskView` in ChatBubble), so what the learner
+// types and what Kai says never shows. Pictures and the cards' words show: they are our content, not the learner's.
+// No console logs and no network calls are recorded.
+export function replayOptions(web: boolean) {
+  if (web) return {};
+  return {
+    enableSessionReplay: true,
+    sessionReplayConfig: {
+      maskAllTextInputs: true,
+      maskAllImages: false,
+      maskAllSandboxedViews: true,
+      captureLog: false,
+      captureNetworkTelemetry: false,
+    },
+  } as const;
 }

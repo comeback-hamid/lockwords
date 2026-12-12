@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { MaskView } from '@/analytics/mask';
 import { useT } from '@/i18n';
 import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
 
@@ -17,15 +18,18 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
   // A line Kai already says in the learner's own language comes with the same text as its translation: shown once.
   const under = translation ? withoutEmoji(translation) : '';
   const translated = from === 'kai' && showTranslation && under && plainText(under) !== withoutEmoji(plain) ? under : null;
+  // Hidden from the screen recording (openspec b19-session-replay): the learner's words and Kai's lines stay private.
   return (
-    <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
-      <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
-      {/* Build 12 feedback, item 86: a thin line between Kai's line and its translation (Figma O10b, K-chat). */}
-      {translated ? <View testID="translation-divider" style={styles.divider} /> : null}
-      {translated ? (
-        <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
-      ) : null}
-    </View>
+    <MaskView>
+      <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
+        <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
+        {/* Build 12 feedback, item 86: a thin line between Kai's line and its translation (Figma O10b, K-chat). */}
+        {translated ? <View testID="translation-divider" style={styles.divider} /> : null}
+        {translated ? (
+          <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
+        ) : null}
+      </View>
+    </MaskView>
   );
 }
 
