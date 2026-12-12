@@ -63,33 +63,39 @@ describe('app states play guide states', () => {
   });
 
   test('resting states rest; thinking, speaking, listening and one-shots do not', () => {
-    expect(kaiRests('idle')).toEqual({ activeMs: 9600, wakeAfterMs: 20000 }); // 3 breaths of 3200 ms
-    expect(kaiRests('sleeping')?.activeMs).toBeLessThanOrEqual(12000);
-    expect(kaiRests('proud')?.activeMs).toBe(640 + 9600); // the hop first, then 3 breaths
+    // Guide 2.2: a breath is 3960 ms, so idle rests after 3 breaths (11.9 s).
+    const breath = SPEC.ambient.breathe.periodMs;
+    expect(kaiRests('idle')).toEqual({ activeMs: 3 * breath, wakeAfterMs: 20000 });
+    expect(kaiRests('sleeping')?.activeMs).toBe(2 * SPEC.ambient.breatheSlow.periodMs);
+    const mastered = (SPEC.states.mastered as { keys: { durationMs: number } }).keys.durationMs;
+    expect(kaiRests('proud')?.activeMs).toBe(mastered + 3 * breath); // the move first, then 3 breaths
     for (const s of ['thinking', 'making', 'speaking', 'listening', 'greeting', 'celebrate']) expect(kaiRests(s)).toBeNull();
   });
 });
 
 describe('still pictures (Reduce Motion, hidden screens)', () => {
   test('a state\'s still picture is its guide pose', () => {
-    expect(kaiStill('idle', 'idle')).toMatchObject({ lean: 0, armL: 0, armR: 0, eyes: 'open', mouth: 'smile', prop: null, blink: 1, t: -1 });
-    expect(kaiStill('thinking', 'idle')).toMatchObject({ lean: -3, armR: -118, brows: 'think', mouth: 'flat', prop: 'question' });
-    expect(kaiStill('celebrate', 'idle')).toMatchObject({ armL: 132, armR: 132, eyes: 'happy', mouth: 'big', prop: 'sparkles', lift: 0 });
-    expect(kaiStill('sleepy', 'idle')).toMatchObject({ eyes: 'closed', leafL: -24, prop: 'zz' });
+    // Guide 2.2 poses; the face sits 8 units up in every pose (faceDy -8).
+    expect(kaiStill('idle', 'idle')).toMatchObject({ lean: 0, armL: 0, armR: 0, faceDy: -8, eyes: 'open', mouth: 'smile', prop: null, blink: 1, t: -1 });
+    expect(kaiStill('thinking', 'idle')).toMatchObject({ lean: -3, armR: -106, brows: 'think', mouth: 'flat', prop: 'question' });
+    expect(kaiStill('celebrate', 'idle')).toMatchObject({ armL: 106, armR: 112, eyes: 'happy', mouth: 'big', prop: 'sparkles', lift: 0 });
+    expect(kaiStill('sleepy', 'idle')).toMatchObject({ eyes: 'closed', prop: 'zz' });
   });
 
   test('a reaction is laid over the mood Kai is in', () => {
-    expect(kaiStill('tap', 'thinking')).toMatchObject({ armR: -118, prop: 'question', eyes: 'happy' });
+    expect(kaiStill('tap', 'thinking')).toMatchObject({ armR: -106, prop: 'question', eyes: 'happy' });
   });
 });
 
 describe('moves', () => {
   test('hello: the right arm swings up and waves, then comes down', () => {
+    // Guide 2.2: a dip first (130 ms), then the arm swings up to 119, back to 75, up to 115: two waves of different height.
     const f = run('hello', 2000);
-    expect(at(f, 420).armR).toBeGreaterThan(120);
-    expect(at(f, 660).armR).toBeLessThan(115); // a wave back
-    expect(at(f, 920).armR).toBeGreaterThan(125); // and up again
-    expect(at(f, 420).mouth).toBe('open');
+    expect(at(f, 130).armR).toBeLessThan(10); // the small move the other way first
+    expect(at(f, 480).armR).toBeGreaterThan(110);
+    expect(at(f, 730).armR).toBeLessThan(90); // a wave back
+    expect(at(f, 960).armR).toBeGreaterThan(105); // and up again
+    expect(at(f, 480).mouth).toBe('open');
     expect(Math.abs(at(f, 2000).armR)).toBeLessThan(25); // on its way down; idle takes it from here
   });
 
@@ -105,15 +111,15 @@ describe('moves', () => {
 
   test('a new state glides in: nothing jumps', () => {
     const f = run('thinking', 800);
-    expect(Math.abs(f[0].d.armR)).toBeLessThan(25); // not at -118 in one frame
+    expect(Math.abs(f[0].d.armR)).toBeLessThan(25); // not at -106 in one frame
     for (let i = 1; i < f.length; i++) expect(Math.abs(f[i].d.armR - f[i - 1].d.armR)).toBeLessThan(25);
-    expect(at(f, 700).armR).toBeLessThan(-110);
+    expect(at(f, 700).armR).toBeLessThan(-100);
   });
 
-  test('idle breathes: the head grows 2.5% and comes back every 3200 ms', () => {
-    const f = run('idle', 3300);
-    expect(at(f, 1600).stretch).toBeGreaterThan(0.02);
-    expect(Math.abs(at(f, 3200).stretch)).toBeLessThan(0.004);
+  test('idle breathes: the head grows 1.8% and comes back every 3960 ms (guide 2.2)', () => {
+    const f = run('idle', 4100);
+    expect(at(f, 1980).stretch).toBeGreaterThan(0.014);
+    expect(Math.abs(at(f, 3960).stretch)).toBeLessThan(0.004);
   });
 
   test('open eyes blink; happy eyes do not', () => {
@@ -148,10 +154,12 @@ describe('moves', () => {
     expect(at(f, 800).eyeDy).toBeLessThan(-1.5);
   });
 
-  test('a tap squashes and springs back over the mood Kai is in', () => {
+  test('a tap: the head tucks down and pops up over the mood Kai is in; the pot never squashes (guide 2.2)', () => {
     const f = run('tap', 520, { from: 'thinking', mood: 'thinking' });
-    expect(at(f, 90).sy).toBeLessThan(0.95);
-    expect(at(f, 260).sy).toBeGreaterThan(1.01);
+    expect(at(f, 104).stretch).toBeLessThan(-0.05); // the tuck
+    expect(at(f, 250).stretch).toBeGreaterThan(0.03); // the pop
+    expect(at(f, 250).lift).toBeGreaterThan(3);
+    for (const x of f) expect(x.d.sy).toBe(1);
     expect(at(f, 260).armR).toBeLessThan(-100); // the thinking arm stays
     expect(at(f, 260).prop).toBe('question');
   });
