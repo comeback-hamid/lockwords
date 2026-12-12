@@ -12,7 +12,7 @@ appId: com.dailydoses.lockwords
       - runFlow: close-reminder-ask.yaml
       - runFlow:
           when:
-            visible: "QUICK CHECK|PRACTICE"
+            visible: "(?-i)(QUICK CHECK|PRACTICE)"
           commands:
             - tapOn: "Skip"
       - runFlow:

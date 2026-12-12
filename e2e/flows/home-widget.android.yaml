@@ -41,7 +41,7 @@ tags:
     optional: true
 - tapOn: "Back"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "(?-i)(QUICK CHECK|PRACTICE|TAP TO FLIP)"
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
@@ -55,7 +55,7 @@ tags:
     timeout: 15000
 - tapOn: "Got it"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "(?-i)(QUICK CHECK|PRACTICE|TAP TO FLIP)"
     timeout: 15000
 # A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
@@ -73,6 +73,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
+    visible: "(?-i)(QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue)"
     timeout: 15000
 - stopRecording

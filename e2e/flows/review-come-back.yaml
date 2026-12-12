@@ -23,7 +23,7 @@ tags:
 - tapOn: "Got it"
 # Then the Got it words of the round before come back as practice checks
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "(?-i)(QUICK CHECK|PRACTICE)"
     timeout: 15000
 # A quick check shows its word; a Spell it practice card (V3, A0 to A2) only says it
 - runFlow:

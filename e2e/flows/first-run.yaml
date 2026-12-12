@@ -56,7 +56,7 @@ tags:
 - assertNotVisible: "Keep it going\\?"
 # b20-level-fit: Kai's first-round message in the Kai tab, then back to Practice
 - extendedWaitUntil:
-    visible: "Congrats on your first practice!.*"
+    visible: "Cool, I.ll keep swiping 👍"
     timeout: 20000
 - runFlow: ../subflows/kai-first-message.yaml
 - extendedWaitUntil:

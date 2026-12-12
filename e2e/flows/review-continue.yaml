@@ -28,14 +28,14 @@ tags:
 - tapOn: "Got it"
 - runFlow: ../subflows/until-check.yaml  # build 12: word cards can come before a check
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "(?-i)(QUICK CHECK|PRACTICE)"
     timeout: 15000
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
 - runFlow: ../subflows/until-check.yaml  # build 12: never two checks next to each other while a word card can go between
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "(?-i)(QUICK CHECK|PRACTICE)"
     timeout: 10000
 - runFlow: ../subflows/check-wrong.yaml
 # The check goes on by itself after 1.5 s (build 12, item 103)
