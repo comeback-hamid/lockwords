@@ -74,16 +74,27 @@ For an approved language, the translate script SHALL send one screen's texts tog
 - **WHEN** the app is in Persian, the learner speaks Persian and learns English, and the language choice page shows
 - **THEN** the question is «میخوای به فارسی ادامه بدیم؟» and the options are «به فارسی ادامه بدیم» and «سوییچ کنیم به انگلیسی»
 
-### Requirement: A second model reviews each translation
-For an approved language, a second model SHALL read each translated screen against the English, the notes and the description. A flagged text SHALL be made again once. A text still flagged SHALL be listed in a review report and SHALL NOT replace the old text.
+### Requirement: One model writes, a second model checks and fixes
+For an approved language, OpenAI `gpt-6.2-astra` SHALL write the translation, and Claude Fable SHALL check each translated screen against the English, the notes and the description and fix bad lines. A fixed line SHALL be written only when it passes the rule checks; otherwise the old text stays. Every fix and every kept old text SHALL be listed in a review report.
 
-#### Scenario: Review flags a text twice
-- **WHEN** the reviewer flags a Persian text, and flags the new one again
-- **THEN** the old text stays and the key is in the Persian review report
+#### Scenario: Claude fixes a line
+- **WHEN** Claude finds a Persian line too formal and gives a fixed line that passes the checks
+- **THEN** the fixed line is written and the report shows the line before and after
 
-#### Scenario: Review passes
-- **WHEN** the reviewer finds no problem on a screen
+#### Scenario: A fix breaks a rule
+- **WHEN** Claude's fixed line drops a `{slot}`
+- **THEN** the old text stays and the key is in the report
+
+#### Scenario: Check passes
+- **WHEN** Claude finds no problem on a screen
 - **THEN** its texts are written to the Persian file
+
+### Requirement: No run without OpenAI credit
+Before the first model call, the translate script SHALL check that the OpenAI key works and has credit. With no key or no credit it SHALL stop, write nothing, and say so, without printing the key and without using another model in its place.
+
+#### Scenario: No credit
+- **WHEN** OpenAI answers that the key has no credit
+- **THEN** the script stops before translating, no file changes, and the message says to tell Hamid
 
 ### Requirement: Approved languages
 Each app language SHALL be marked approved or not. Only approved languages use the new pipeline. A language that is not approved SHALL keep its texts, and a new or changed key in it SHALL be filled by the previous pipeline, so it never shows English holes. At the start only Persian is approved.

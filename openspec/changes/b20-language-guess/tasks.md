@@ -1,6 +1,6 @@
 # Tasks: b20-language-guess
 
-Two parts, two PRs into `v2`: the server part first (group 1), then the app (groups 2 to 4). Answers to the Questions in design.md come before group 3.
+Two parts, two PRs into `v2`: the server part first (group 1), then the app (groups 2 to 4). Hamid answered the questions on 2026-12-12 (design.md, "Hamid decided").
 
 ## 1. Server: Kai's fixed lines from files
 
@@ -22,15 +22,15 @@ Two parts, two PRs into `v2`: the server part first (group 1), then the app (gro
 
 - [ ] 3.1 Tests first: the texts check fails on a key with no note and on a pinned Persian text that changed; `approved` is read from `languages.json` (only `fa` true); the table script output for a small sample (byte order mark, quoting of commas, new lines and quotes, plural rows, Kai rows, empty cells); `__tests__/app-texts-csv.test.ts` compares `docs/app-texts.csv` with the script's output. Run them, see them fail.
 - [ ] 3.2 Write a "where it shows" note for every key and one paragraph per screen in `scripts/i18n/notes.json`; add `pinned` with Hamid's three Persian lines. Verify: `npm run i18n:check` has no missing-note problem.
-- [ ] 3.3 `translate.mjs`: for approved languages, requests by screen with the whole English file and the language's texts as context, the new casual-tone prompt, Persian's spoken `style`, the review pass by the second model, `review-<code>.md`; Kai's lines into `apps/server/src/kai/script-texts/<code>.json`; the models from Question 1; not-approved languages unchanged; new flags `--redo-all` and `--dry`. Verify: 3.1 green, a dry run (`--dry`) prints the requests for `fa` with no model call.
+- [ ] 3.3 `translate.mjs`: for approved languages, requests by screen with the whole English file and the language's texts as context, the new casual-tone prompt, Persian's spoken `style`, `gpt-6.2-astra` as writer and Claude Fable as checker that fixes bad lines (fixed lines must pass `check.ts`), `review-<code>.md` with every fix; Kai's lines into `apps/server/src/kai/script-texts/<code>.json`; the credit check of 3.4a; not-approved languages unchanged; new flags `--redo-all` and `--dry`. Verify: 3.1 green, a dry run (`--dry`) prints the requests for `fa` with no model call.
+- [ ] 3.4a Check that the OpenAI key has credit before the run: the script's first step makes one tiny `gpt-6.2-astra` call (keys from `~/.config/ai-keys/keys.env` or `~/.config/lockwords/secrets.env`, never printed). With no key or no credit it stops and writes nothing. Then stop and tell Hamid; do not fall back to another model. Verify: a test with a fake 429 "insufficient_quota" answer shows the stop message and no file change.
 - [ ] 3.4 Run `npm run i18n:translate -- --redo-all fa` (Persian app texts and Kai's lines). Read the review report and the whole Persian file as a native reader would; fix what is wrong. Verify: `npm run i18n:check` clean, server test of 1.1 green on the new `fa.json`, cost printed in the PR.
 - [ ] 3.5 `npm run i18n:csv` makes `docs/app-texts.csv`; `npm run i18n:translate` makes it at its end. Verify: 3.1 table test green; the file opens in Numbers with right Persian letters.
-- [ ] 3.6 If Hamid says yes to Question 2: the hidden "App texts" page (dev and TestFlight builds only), with a test that it is not reachable in a store build. Not done until his answer.
-- [ ] 3.7 Not done: all other 23 languages through the new pipeline (`--redo-all <code>` per language, and `"approved": true`), and Kai's lines made ahead of time for them. Why: Hamid reviews the Persian quality first and then allows the other languages (his words, 2026-12-12). It is a line under "Next up" in `docs/roadmap.md`.
+- [ ] 3.6 Not done: all other 23 languages through the new pipeline (`--redo-all <code>` per language, and `"approved": true`), and Kai's lines made ahead of time for them. Why: Hamid reviews the Persian quality first and then allows the other languages (his words, 2026-12-12). It is a line under "Next up" in `docs/roadmap.md`.
 
 ## 4. Docs
 
-- [ ] 4.1 Change `docs/product.md` 7.1 and 7.6, `docs/roadmap.md`, `AGENTS.md` and `apps/mobile/CLAUDE.md` with the exact lines in design.md ("Lines the build PR must change"); add `docs/app-texts.csv` to the generated-files table in `docs/parallel-work.md`. Verify: `docs/*.html` rebuilt by the pre-commit hook, `openspec validate --all --strict` passes.
+- [ ] 4.1 Change `docs/product.md` 7.1 and 7.6, `docs/roadmap.md`, `AGENTS.md` and `apps/mobile/CLAUDE.md` with the exact lines in design.md ("Lines the build PR must change"); add `docs/app-texts.csv` to the generated-files table in `docs/parallel-work.md`; add the later item "Full right-to-left layout" to `docs/tech-debt.md` with the exact line in design.md ("Hamid decided", 3). Not done in b20: building full mirroring, why: Hamid made it a later change (2026-12-12). Verify: `docs/*.html` rebuilt by the pre-commit hook, `openspec validate --all --strict` passes.
 
 ## 5. Rollout
 
@@ -40,5 +40,5 @@ Two parts, two PRs into `v2`: the server part first (group 1), then the app (gro
 
 ## Workflow follow-up
 
-- After Hamid approves the Persian column of `docs/app-texts.csv`: run the new pipeline for the other 23 languages (task 3.7), one PR.
+- After Hamid approves the Persian column of `docs/app-texts.csv`: run the new pipeline for the other 23 languages (task 3.6), one PR.
 - `/opsx:archive` as the last commit, after Hamid's second yes.

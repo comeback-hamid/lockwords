@@ -20,7 +20,8 @@ What the app does today (read on `origin/v2`, 2026-12-12):
 - One table of every text that is never out of date.
 
 **Non-Goals:**
-- Full layout mirroring with `I18nManager` (Question 3).
+- Full layout mirroring with `I18nManager` (Hamid decided, 3: a later change, written in `docs/tech-debt.md` by the build).
+- A page in the app that shows the texts table (Hamid decided, 2).
 - Any new app language, or the 23 other languages made again (after Hamid approves Persian).
 - Server-made content (meanings, plan texts, Kai's live replies) and the plan in the learner's language (7.6, unchanged).
 
@@ -38,12 +39,12 @@ What the app does today (read on `origin/v2`, 2026-12-12):
    - `scripts/i18n/notes.json` gets a note for **every** key (where it shows: screen + part, and what a short text means), and a `screens` map: one paragraph per screen (what the learner sees, what came before, who reads it). The check fails on a key with no note.
    - Requests are cut by screen (key prefix), not by 150 keys in a row, so the model sees a whole screen at once. Each request carries the whole English file as context and the language's texts made so far as a glossary (not 10 texts).
    - A new system prompt: natural, casual and friendly, as a native speaker writes a chat to a friend; not "a beginner's family". Persian's `style` moves to the spoken form (محاوره: می‌خوای، بزن، بریم) with تو, as in Hamid's own lines. The formal-"you" check stays.
-   - A **review pass by a second model**: it gets the English, the note, the screen paragraph and the translation, and answers ok or a problem with a better text. A flagged text is made again once with the reviewer's words; still flagged → reported, old text kept. The report is written to `scripts/i18n/review-<code>.md` for Hamid.
-   - The writer and the reviewer models are Question 1. Both names live in one place at the top of `translate.mjs`.
+   - **Writer and checker (Hamid decided, 1):** OpenAI `gpt-6.2-astra` writes the translation (strongest effort). Claude `claude-fable-5-2` checks it: it gets the English, the note, the screen paragraph and the translation, and answers ok, or a fixed line with the reason. A fixed line must pass the rule checks (`check.ts`) to be written; one that fails them, or a line Claude marks as unsure, keeps the old text and is reported. The report (every fix, with before and after) is written to `scripts/i18n/review-<code>.md` for Hamid. Both model names live in one place at the top of `translate.mjs`.
+   - **Credit first:** before any model call, the script makes one tiny OpenAI call. If the key has no credit (or no key), it stops with a clear message and writes nothing; the agent tells Hamid. Keys are read from `~/.config/ai-keys/keys.env` or `~/.config/lockwords/secrets.env` and never printed.
    - Languages not approved run today's prompt and model, untouched, so they never get holes.
 10. **Kai's fixed lines ahead of time:** `npm run i18n:translate` also translates the server's English script (`ENGLISH_SCRIPT`, read from a JSON export the server writes with `npm run kai:script:en -w @lockwords/server`) into `apps/server/src/kai/script-texts/<code>.json` for approved languages, with the same review. `scriptReader` reads that file first (by `languageCode` of the name, so `Persian`, `فارسی` and `fa` all hit it); no file → today's path. A server test runs the same place-holder and `**bold**` check over every file.
 11. **The table** `docs/app-texts.csv` is made by `npm run i18n:csv` (`scripts/i18n/csv.mjs`): rows sorted by key; app texts first, then Kai's lines as `kai.script.<key>`; column "where" = the key's note. Plural keys are one row per form. UTF-8 with a byte order mark, so Numbers and Excel on Hamid's Mac show Persian right (memory: CSV, never .xlsx). A Jest test (`__tests__/app-texts-csv.test.ts`) makes the table in memory and compares it with the file, the same way the Kai spec test works. `npm run i18n:translate` makes the table again at its end.
-12. **In the app:** Question 2. The default in this change is the repo file only (GitHub shows a CSV as a searchable table, also on a phone).
+12. **In the app:** none (Hamid decided, 2). The repo file is the table; it opens in Numbers, and GitHub shows it as a table.
 
 **Lines the build PR must change** (not changed in this spec PR):
 - `docs/product.md` 7.1, item 1 and 2 become: "1. **Welcome** (Kai, Let's start, I already have an account). 2. **Languages:** what you want to learn → **What is your mother tongue?**, which starts with our guess of the learner's language picked (7.6). 3. **Intro cards (4, with dots, swipe or Next)**, in the learner's own language: your words on your lock screen → decks made for you → review by swiping → words grow like plants."
@@ -59,7 +60,7 @@ What the app does today (read on `origin/v2`, 2026-12-12):
 
 - [The guess is wrong, e.g. an English speaker living in Turkey with region Turkey] → The mother-tongue page fixes it at once; the welcome screen and one question page are the only pages in the wrong language.
 - [A first frame in English before the guess] → `loadAppLanguage()` already finishes before the first screen; the guess is synchronous and local, so it adds no wait.
-- [Spoken Persian looks too loose on some texts (legal lines, delete account)] → The screen notes say which texts are serious; the reviewer checks tone per screen. Hamid reviews the Persian column in the table before other languages move.
+- [Spoken Persian looks too loose on some texts (legal lines, delete account)] → The screen notes say which texts are serious; Claude's check reads the tone per screen. Hamid reviews the Persian column in the table before other languages move.
 - [Two pipelines live at once for a while] → One flag per language, one script; the old path is today's code, unchanged.
 - [Model cost] → Persian is about 480 texts: a few dollars with review. All 24 languages later: about 24 times that, printed by the script before it runs.
 - [The CSV clashes between parallel PRs] → It is a generated file: take either side and run `npm run i18n:csv` (add a row to the table in `docs/parallel-work.md`).
@@ -70,8 +71,10 @@ What the app does today (read on `origin/v2`, 2026-12-12):
 2. App part: guess, order, new page, Persian texts, table. Old accounts have `appLanguage` null and keep the level rule.
 3. Rollback: revert the app PR; the server file can stay (same answer as the kept database copy, better wording).
 
-## Questions for Hamid
+## Hamid decided (2026-12-12)
 
-1. **Which model translates?** You named "the latest model of Astra". The repo uses OpenAI `gpt-6.2-astra` for word content and Claude Fable for today's app texts. **My recommendation:** `gpt-6.2-astra` writes, `claude-fable-5-2` reviews (two different models catch more), at the strongest effort. The build checks that the OpenAI key has credit first.
-2. **Where do you read the table?** You said "available and readable in the app". **My recommendation:** the repo file `docs/app-texts.csv` (opens in Numbers; GitHub shows it as a table on the phone). If you also want it on the phone inside Lockwords, a hidden "App texts" page in dev and TestFlight builds only (a long press on the version line in Profile), one language at a time, searchable. Say yes and it is added to this change.
-3. **How right-to-left?** Today Persian is right-aligned text with mirrored option rows; the screen layout (back arrow, progress bar) is not mirrored. **My recommendation:** this change makes every onboarding screen right-aligned from the first frame; full mirroring of every screen is its own next change, because it needs one app restart after the guess and touches every screen.
+1. **Model:** OpenAI `gpt-6.2-astra` writes the translation; Claude Fable checks it and fixes bad lines. Before the run, check that the OpenAI key has credit; with no credit, stop and tell Hamid.
+2. **The table:** `docs/app-texts.csv` in the repo is enough. No page in the app.
+3. **Right to left:** full layout mirroring is a later change, not built in b20. The build writes it in `docs/tech-debt.md` as a later item, with what it needs: one app restart after the language is set (`I18nManager.forceRTL` only acts after a restart), and a pass over every screen (back arrows, progress bars, swipe hints, rows, the tab bar), with Got it still a swipe to the right.
+
+**Line the build adds to `docs/tech-debt.md`** (later items): "- **Full right-to-left layout for Persian, Arabic, Urdu and Hebrew** (Hamid, 2026-12-12, from b20). Today only text is right-aligned and option rows are mirrored. Needs: `I18nManager.forceRTL` with one app restart after the language is first set (first start or a language change), and a pass over every screen (back arrows, progress bars, swipe hints, icon rows, the tab bar). Swipe meanings never flip. Its own change."
