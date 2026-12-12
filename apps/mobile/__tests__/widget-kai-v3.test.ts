@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 // V3 batch 6 (lead, 2026-12-08): the widget's Kai is the V3 Kai, the sprout in a terracotta pot (Figma "Kai · character"),
-// not the pixel Kai. Made by `npm run widget:kai` from src/kai/v3/parts.ts.
+// not the pixel Kai. Made by `npm run widget:kai` from the guide 2.2 parts (src/kai/v3/still.ts).
 const dir = join(__dirname, '../assets/widget');
 const POSES = ['greeting', 'idle', 'thinking', 'speaking', 'celebrate'];
 

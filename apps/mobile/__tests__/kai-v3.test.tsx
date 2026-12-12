@@ -3,32 +3,33 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { KaiFigure, kaiRest } from '@/kai/v3/kai-figure';
 import { KAI_STATES, kaiAfter, kaiLook } from '@/kai/v3/moods';
-import { KAI_BASE, KAI_MOODS } from '@/kai/v3/parts';
+import SPEC from '@/kai/v3/kai-spec.json';
+import { KAI_MOOD_NAMES, stillSvg, type StillSpec } from '@/kai/v3/still';
 
 const STATES = KAI_STATES;
 const GREETING_MS = 2000; // the wave plays 2 s
 
 describe('Kai moods', () => {
-  test('the ten Figma moods are all there, each with a sprout, a head, a face and two arms', () => {
-    expect(Object.keys(KAI_MOODS).sort()).toEqual(
+  // b20 (guide 2.2): the moods are drawn from the guide's parts (src/kai/v3/still.ts); the old Figma export
+  // (src/kai/v3/parts.ts) is gone. Replaces the tests of its sprout, head, face and arm layers.
+  test('the ten moods are all there, each drawn from the guide\'s parts', () => {
+    expect([...KAI_MOOD_NAMES].sort()).toEqual(
       ['celebrate', 'hardWord', 'hello', 'idle', 'listening', 'mastered', 'newWord', 'sleepy', 'speaking', 'thinking'],
     );
-    for (const m of Object.values(KAI_MOODS)) {
-      for (const part of [m.sprout, m.head, m.face, m.armL, m.armR]) expect(part).toMatch(/^<g /);
+    for (const m of KAI_MOOD_NAMES) {
+      const svg = stillSvg(SPEC as unknown as StillSpec, m);
+      for (const id of ['feet', 'pot', 'stem', 'head', 'armL', 'armR', 'rim']) expect(svg).toContain((SPEC.parts as Record<string, string>)[id]!.replace(/'/g, '"'));
     }
-    for (const part of Object.values(KAI_BASE)) expect(part).toMatch(/^<g /);
   });
 
-  test('moods with open eyes can blink: their eyes are a part of their own', () => {
-    expect(KAI_MOODS.idle.eyes).toMatch(/^<g /);
-    expect(KAI_MOODS.idle.eyeY).toBeGreaterThan(120);
-    expect(KAI_MOODS.idle.face).not.toContain('fill="white"');
-    expect(KAI_MOODS.celebrate.eyes).toBe(''); // happy closed eyes do not blink
+  test('open eyes are the guide\'s open eye; happy eyes are the arch', () => {
+    expect(stillSvg(SPEC as unknown as StillSpec, 'idle')).toContain(SPEC.eyes.open.replace(/'/g, '"'));
+    expect(stillSvg(SPEC as unknown as StillSpec, 'celebrate')).toContain(SPEC.eyes.happy.replace(/'/g, '"'));
   });
 
   test('every chat state shows a Figma mood', () => {
-    expect(STATES).toHaveLength(39); // every state the old Kai had: no screen loses one
-    for (const s of STATES) expect(Object.keys(KAI_MOODS)).toContain(kaiLook(s).mood);
+    expect(STATES).toHaveLength(40); // every state the old Kai had (no screen loses one), plus eager (b20)
+    for (const s of STATES) expect(KAI_MOOD_NAMES).toContain(kaiLook(s).mood);
     expect(kaiLook('not-a-state')).toEqual(kaiLook('idle'));
   });
 
