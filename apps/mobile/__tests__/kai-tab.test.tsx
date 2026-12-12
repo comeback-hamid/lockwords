@@ -68,9 +68,9 @@ afterEach(() => {
 });
 
 describe('the tab bar (Figma TB)', () => {
-  test('three tabs: Decks, Review, Kai. Profile is not a tab any more', async () => {
+  test('three tabs: My plan, Practice, Kai. Profile is not a tab any more', async () => {
     await render(<TabsLayout />);
-    expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['Decks', 'Review', 'Kai']);
+    expect(screen.getAllByTestId('tab-label').map((n) => n.props.children)).toEqual(['My plan', 'Practice', 'Kai']);
     expect(screen.getAllByTestId('tab').map((n) => n.props.name)).toEqual(['decks', 'review', 'kai']);
     expect(screen.queryByText('Profile')).toBeNull();
   });

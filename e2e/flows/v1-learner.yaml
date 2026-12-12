@@ -26,7 +26,7 @@ tags:
     env: { USER_ID: "${maestro.copiedText}" }
 - stopApp
 - launchApp
-- tapOn: "Decks"
+- tapOn: "My plan"
 - extendedWaitUntil:
     visible: "Make my plan"
     timeout: 20000
@@ -43,7 +43,7 @@ tags:
     below: "For you: A job interview, .* · all new"
 - tapOn: "Done"
 # Its words still count in Review: the new plan's words come as today's new words
-- tapOn: "Review"
+- tapOn: "Practice"
 # Round 4: the widget card opened above still waits on the empty stack; closing it starts the next round
 - extendedWaitUntil:
     visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round|Put your hard words on your lock screen"

@@ -119,4 +119,4 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
   );
 };
 
-export default createWidget<WidgetProps>('Lockwords', Lockwords, { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Review', look: 0, kai: '', url: 'lockwords://review' });
+export default createWidget<WidgetProps>('Lockwords', Lockwords, { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: '', url: 'lockwords://review' });

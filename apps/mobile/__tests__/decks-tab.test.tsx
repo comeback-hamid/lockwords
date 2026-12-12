@@ -206,7 +206,7 @@ describe('Edit mode (Figma D2)', () => {
   test('Delete asks first; Cancel removes nothing', async () => {
     await editing();
     await act1('Everyday routines', 'delete');
-    expect(alertSpy).toHaveBeenCalledWith('Remove this deck?', 'Its 20 words leave Review. This cannot be undone.', expect.any(Array));
+    expect(alertSpy).toHaveBeenCalledWith('Remove this deck?', 'Its 20 words leave Practice. This cannot be undone.', expect.any(Array));
     await tapAlert('Cancel');
     expect(mockApi.removePlanDeck).not.toHaveBeenCalled();
     expect(screen.getByText('Everyday routines')).toBeOnTheScreen();

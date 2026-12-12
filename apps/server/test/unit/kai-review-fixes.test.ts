@@ -45,7 +45,7 @@ test('9: a quiz answered with no meaning tapped is never called right (👍 was 
 test('12, 13, 14, 16: less Review talk, no "I added it", no third language, the name as typed (#193)', () => {
   const s = buildKaiPrompt(ctx()).system;
   expect(s).toContain('Offer practice at most once in a chat');
-  expect(s).toContain('Never write the English word "Review" inside a line in another language');
+  expect(s).toContain('Never write the English word "Practice" inside a line in another language');
   expect(s).toContain('Never say you added a word');
   expect(s).toContain('never in a third language');
   expect(s).not.toContain("letters of the language of the line");

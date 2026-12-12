@@ -33,7 +33,7 @@ test('a plan becomes one entry per slot and a last "open the app" entry', () => 
 });
 
 test('no hard words: one "no hard words" entry, from now', () => {
-  expect(toTimeline({ slots: [], endsAt: null }, now, kai)).toEqual([{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Review', look: 0, kai: 'i', url: 'lockwords://review' } }]);
+  expect(toTimeline({ slots: [], endsAt: null }, now, kai)).toEqual([{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: 'i', url: 'lockwords://review' } }]);
 });
 
 test('at night the first word shows at once, though its slot starts in the morning', () => {

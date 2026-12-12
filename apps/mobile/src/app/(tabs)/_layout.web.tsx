@@ -2,6 +2,7 @@ import { Redirect, Tabs, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { contentWidth, WEB, webMode } from '@/platform/web-layout';
@@ -13,6 +14,7 @@ import { colors } from '@/theme/theme';
 // its own (`WebTabBar`: the same three tabs, icons and colors, Figma Tab bar). Same rules: onboarding first, and the
 // red dot on Review until the learner opens it.
 export default function TabsLayout() {
+  const t = useT();
   const finished = useOnboardingFinished();
   const dot = useReviewDot();
   const onReview = usePathname() === '/review';
@@ -36,10 +38,10 @@ export default function TabsLayout() {
           <WebTabBar state={state} dot={dot && !onReview} onOpen={navigateToTab} side={side} />
         </View>
       )}>
-      <Tabs.Screen name="decks" options={{ title: 'Decks' }} />
+      <Tabs.Screen name="decks" options={{ title: t('tabs.decks') }} />
       {/* The word card keeps a card's shape: Review gets the narrower column. */}
-      <Tabs.Screen name="review" options={{ title: 'Review', sceneStyle: [styles.scene, { paddingHorizontal: Math.max(0, (room - contentWidth(width, true)) / 2) }] }} />
-      <Tabs.Screen name="kai" options={{ title: 'Kai' }} />
+      <Tabs.Screen name="review" options={{ title: t('tabs.review'), sceneStyle: [styles.scene, { paddingHorizontal: Math.max(0, (room - contentWidth(width, true)) / 2) }] }} />
+      <Tabs.Screen name="kai" options={{ title: t('tabs.kai') }} />
     </Tabs>
   );
 }

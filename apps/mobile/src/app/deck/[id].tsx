@@ -16,6 +16,7 @@ import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { CardBackPopup } from '@/decks/card-back';
 import { pictureFromParams } from '@/decks/picture-params';
 import { DeckPicture } from '@/decks/plan-view';
+import { PRACTICE_GAP, PracticeButton, practiceRoom } from '@/decks/practice-button';
 import { PlantStage } from '@/components/plant-stage';
 import { SwipeRow } from '@/decks/swipe-row';
 import { useT } from '@/i18n';
@@ -27,7 +28,8 @@ type Card = Deck['cards'][number];
 // A deck's words (Figma D3, D3b, D4). A prepared deck: a tap on a word opens its card alone: the review card's back side.
 // V3: each word shows its plant stage (a seed until its first review). No row of plants under the name (Figma D3).
 // A deck that is not prepared yet shows the words only. A pull to the left removes a word. There is no button to
-// practice or start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit.
+// start the deck: it starts when its turn comes, or sooner when the learner moves it up in Edit. b20: a floating
+// Practice button opens the Practice tab (practice follows the plan's order, never "this deck only").
 // Build 12 (item 104): above the word list there is one line of text at most (the hint); the paragraph on how the
 // words come is gone. Build 12 (item 105): the page draws at once from the deck read ahead (`plan-cache.ts`) and reads
 // it again in the background, so "Loading words…" shows only for a deck never read before.
@@ -85,6 +87,8 @@ export default function DeckScreen() {
   const grown = !(!prepared && place && of) && !!growth && growth.planted > 0; // the counts say how many words: the line stays on one line
   const status = !prepared && place && of ? t('deck.page.place', { place, of }) : growth && growth.planted > 0 ? t('deck.page.growth', { planted: growth.planted, toGo: growth.toGo }) : growth ? t('deck.page.allNew') : learning > 0 ? t('deck.page.learning', { count: learning }) : t('deck.page.allNew');
 
+  const practiceBottom = insets.bottom + PRACTICE_GAP;
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
@@ -92,7 +96,7 @@ export default function DeckScreen() {
           <Icon name="back" size={24} color={colors.greenText} />
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[24] }]}>
+      <ScrollView testID="deck-words" contentContainerStyle={[styles.content, { paddingBottom: practiceRoom(practiceBottom) }]}>
         {failed ? (
           <LoadError withKai message={t('deck.page.loadFailed')} onRetry={retry} />
         ) : !deck ? (
@@ -149,6 +153,7 @@ export default function DeckScreen() {
           </>
         )}
       </ScrollView>
+      {shown ? null : <PracticeButton from="deck" bottom={practiceBottom} />}
       <CardBackPopup card={shown} onClose={() => setShownId(null)} />
     </View>
   );

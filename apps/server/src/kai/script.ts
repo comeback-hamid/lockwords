@@ -69,7 +69,7 @@ const LINES = {
   tabQuizRight: 'Right! ✅ **{word}** = {meaning}',
   tabQuizWrong: 'Not quite 🙂 **{word}** = {meaning}',
   tabQuizAgain: 'Another quiz',
-  tabPractice: 'Practice in Review',
+  tabPracticeNow: 'Practice now', // b20: the tab is called Practice (was tabPractice, "Practice in Review")
   tabGoPractice: 'Let’s practice! 🚀',
   openerNewWordJob: 'A word for my job',
   tabAddWord: 'Want to add **{word}** to your words?', // the line with a word card on a word the learner does not have yet
