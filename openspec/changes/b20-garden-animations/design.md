@@ -41,7 +41,7 @@ Garden (`PlantStage`, `Garden`, `GrowNote`, `DayCounts`, the soil mound):
 
 **Goals:** one shared `WordPlant` for every plant; Kai and the garden from one guide file; the app picks the event; no new package.
 
-**Non-Goals:** the end-of-practice cards (`b20-practice-minutes`); replaying events in idle rows (deck page, garden, card); a sound or haptic for the garden; the day-end big pictures in `DayCounts` (open PR #358); the server.
+**Non-Goals:** the end-of-practice cards themselves (`b20-practice-minutes`); replaying events in idle rows (deck page, garden, card); a sound or haptic for the garden; drawing new art (Hamid makes what is missing); the server.
 
 ## Decisions
 
@@ -54,7 +54,7 @@ Garden (`PlantStage`, `Garden`, `GrowNote`, `DayCounts`, the soil mound):
 3. **Component.** `apps/mobile/src/garden/word-plant.tsx`: `WordPlant({ stage, unseen?, known?, event?, size = 24, label?, testID? })`, built on the guide's `WordGarden` (same sampler, one linear clock per clip, `key` = clip + event id). `stage` is the number the server sends (0–5), `unseen` draws the empty pot, `known` draws bloom. `event = { id, action, from }` where `from` is a stage number or `'empty'`. Reduce Motion comes from `useReduceMotion()` inside the component (the guide passes it as a prop; we read it once, as Kai does). Jest draws the still (no clip), like Kai.
 4. **The event helper.** `gardenEvent(before: { stage, planted?, known? }, after: { stage, planted?, known? }, id)` in `src/garden/event.ts` returns `GardenEvent | null` by the table in the spec. Pure and tested. `grewTo` stays for the note, but reads from the same helper. **The server sends nothing new.** A `planted` that is missing (older server) gives `null` for plant and treats stage 0 as planted for water and grow.
 5. **`PlantStage` becomes a thin wrapper over `WordPlant` with no event,** so every screen switches at once. `bare` is removed (the circle is part of the art); `PlantRow` and the chat deck card use 20 pt (the `oneLine` row may still shrink plants to fit, never below 16 pt; this is the only exception and it keeps the circle). The `Soil` drawing and `colors.soil`, `soilLight`, `soilGround`, `plantCircle` leave the theme when nothing uses them. `assets/stages/` and `assets/v3-src/stage-*.svg` are deleted.
-6. **Screens that switch to the new stills (no event):** the card front and back (`flashcard.tsx`, the plant and the no-picture plant), the deck page rows (`deck/[id].tsx`), the garden on Decks and Profile (`garden.tsx`), intro card 4 (`onboarding/intro.tsx`), the level page (`level.tsx`), the estimate page (`estimate.tsx`), the swipe demo (`swipe-demo.tsx`), Kai tab word chip and added word (`word-chip.tsx`, `word-add.tsx`), the chat deck card (`deck-card.tsx`), Use it (`use-it/[id].tsx`), the drawn lock phone (`lock-phone.tsx`), the Review widget card (`(tabs)/review.tsx`), and both widgets (`widgets/plant-files.ts`). The big seed in `DayCounts` follows PR #358 (see Questions).
+6. **Screens that switch to the new stills (no event):** the card front and back (`flashcard.tsx`, the plant and the no-picture plant), the deck page rows (`deck/[id].tsx`), the garden on Decks and Profile (`garden.tsx`), intro card 4 (`onboarding/intro.tsx`), the level page (`level.tsx`), the estimate page (`estimate.tsx`), the swipe demo (`swipe-demo.tsx`), Kai tab word chip and added word (`word-chip.tsx`, `word-add.tsx`), the chat deck card (`deck-card.tsx`), Use it (`use-it/[id].tsx`), the drawn lock phone (`lock-phone.tsx`), the Review widget card (`(tabs)/review.tsx`), and both widgets (`widgets/plant-files.ts`). The day-end big pictures get clips (Decision 14).
 7. **Where events play:** `GrowNote` (grow, 32 pt; its time becomes the clip's 1.6 s + 0.2 s fades = 2.0 s) and the end-of-practice cards of `b20-practice-minutes`, which call `gardenEvent` for each word it lists and pass the result to `WordPlant`. Idle rows never get events (the guide: "Never replay an event when a list row is recycled"). The flashcard does not animate: the card has left by the time the save answers.
 8. **Sizes.** The size is the word's line height (the guide). Word rows 24 to 26 pt as today, the card's plant as today (`tokens.plant`), the grow note 32 pt, the end cards 32 pt (proposed to `b20-practice-minutes`), the garden as today, never under 20 pt (Decision 5's one exception).
 9. **Reduce Motion:** the destination still at once; a change of the setting during a clip ends it (spec). Kai: the 2.2 renderer rules (spec).
@@ -74,15 +74,24 @@ Garden (`PlantStage`, `Garden`, `GrowNote`, `DayCounts`, the soil mound):
     - New line after 495: the four events (plant, water, grow, step back), which one plays when, and that idle rows show a still.
     - Line 602 (word levels): add "in a terracotta pot (2.2)".
     - Line 606 (Kai art): the guide is 2.2.
-    - Line 267 (day end) only if Hamid answers question 1 with "use the garden clips".
-13. **Split.** 13 tasks. Build it as two PRs from this one spec: **PR A "Kai 2.2"** (tasks 1.x) and **PR B "word garden"** (tasks 2.x), in that order; both put the guide file in place, so PR B starts from A merged. `b20-practice-minutes` waits for PR B or uses `WordPlant` props as written here.
+    - Line 267 (day end): the big pictures are the 2.2 `plant` and `water` clips, played once (Hamid, 2026-12-12; the seed and watering-can moves of #358 and the drop of item 127 are gone).
+14. **Only the 2.2 animations, everywhere (Hamid, 2026-12-12).** The big day-end pictures in `src/review/day-counts.tsx` (`DayCounts`: the round card and "All done for today" today; the "See you tomorrow" page and the planted and watered card headers of `b20-practice-minutes` later) are `WordPlant` at 96 pt: "planted" plays the `plant` clip (empty pot to seed), "watered" plays `water-sprout` (the sprout bends under the drops and lifts). Each plays once when it shows, then holds its still (2.2: never loop a one-shot; the old "three hops" go). Reduce Motion: the seed still and the sprout still. The number count-up and the pop-in of each side stay (they are not plant art). **Draft PR #358's own drawings (`PlantingSeed`, `WateringCan`, theme `plant.*`) are dropped and must not merge**; this change does not edit #358. The drop icon of item 127 goes too.
+15. **Kai on the `b20-practice-minutes` pages:** the celebration card plays 2.2 `celebrate` (app state `celebrate`), the "See you tomorrow" page `goodnight` then `sleepy`. The practice more page needs an eager Kai, which 2.2 does not have: the app gets a new app state `eager` that plays `cheer` until Hamid's eager state is in the guide; then `npm run kai:spec` brings it in and `appStates.map.eager` points at it, with no screen change.
+16. **Split.** 15 tasks. Build it as two PRs from this one spec: **PR A "Kai 2.2"** (tasks 1.x) and **PR B "word garden"** (tasks 2.x), in that order; both put the guide file in place, so PR B starts from A merged. `b20-practice-minutes` waits for PR B or uses `WordPlant` props as written here.
+
+## Missing from 2.2 (Hamid will make it)
+
+1. **Kai `eager` state** for the practice more page ("Practice for 4 more minutes"): a pose and a short timeline, Kai leaning forward, keen to go on. Needed in the guide's JSON (`states.eager`, `appStates.map.eager`) and as a Figma mood. Stand-in until then: `cheer`.
+2. **One-colour plant stills for the lock screen widget** (7: empty pot, seed … full bloom). Kai has one-colour lock screen pictures; the garden has only full-colour art, and on the lock screen iOS greys it, so the cream circle can swallow the plant. Stand-in until then: the full-colour still in the widget's accented mode, as today.
+3. Not missing (checked): a big day-end planting and watering picture at 96 pt (the 2.2 clips are vectors and scale; Decision 14), a happy Kai for the goal celebration card (`celebrate`), a calm Kai for "See you tomorrow" (`goodnight`, `sleepy`), the Kai tab icon (the 2.2 avatar head), the splash and widget Kai (drawn from the 2.2 parts). If Hamid wants a richer hero picture for the day end (for example several pots), that is new art too.
 
 ## Risks / Trade-offs
 
 - [Many SVG groups per plant in a long word list] → stills are plain `G` groups with fixed transforms (no animated props); only a plant with an event mounts the clock. Check a 40-word deck page on Android `debugOptimized` for scroll speed.
 - [The new art at 20 pt may read worse than the old icon] → the guide checks 20 pt; screenshots at 20, 24 and 32 pt go in the PR.
 - [Kai's new look changes many test snapshots and Maestro pictures] → no test checks Kai's pixels today except the spec comparison; pictures are reviewed in the PR.
-- [PR #358 also changes the day-end pictures] → this change does not touch `day-counts.tsx` beyond what PlantStage already gives it; Hamid decides (question 1).
+- [Draft PR #358 changes the same day-end pictures] → Hamid decided 2.2 only; #358's moves are dropped. If #358 merges first by mistake, PR B removes its drawings and its `plant.*` theme colors.
+- [`b20-practice-minutes` moves `DayCounts` to new pages] → this change owns `day-counts.tsx` and its clips; that change only places it.
 - [Dark mode: the cream circle is bright on dark paper] → the guide asks for it; dark screenshots in the PR.
 
 ## Migration Plan
@@ -91,4 +100,4 @@ No data change. Old servers: the helper falls back as in Decision 4. Rollback: r
 
 ## Open Questions
 
-None that change the specs. Hamid's questions are in the PR (the day-end pictures of #358).
+None that change the specs. Hamid decided the day-end pictures on 2026-12-12 (Decision 14). The missing art is listed above.

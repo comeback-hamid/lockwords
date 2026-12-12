@@ -46,3 +46,14 @@ The widget's Kai pictures and the splash pictures SHALL be drawn from the 2.2 ar
 #### Scenario: Widget pictures made again
 - **WHEN** `npm run widget:kai` and `npm run splash:gen` run
 - **THEN** the pictures show Kai with the open book and seed stamp on his pot, as in the guide
+
+### Requirement: An eager Kai for the practice more page
+The app SHALL have the app state `eager` for the page that offers more practice. It SHALL play the guide's `eager` state when the guide has one, and the guide's `cheer` until then, with no change in the screen that uses it.
+
+#### Scenario: Guide without eager
+- **WHEN** the practice more page shows Kai in `eager` and the guide has no `eager` state
+- **THEN** Kai plays `cheer`
+
+#### Scenario: Guide with eager
+- **WHEN** a guide with an `eager` state is copied in with `npm run kai:spec`
+- **THEN** the same page plays it

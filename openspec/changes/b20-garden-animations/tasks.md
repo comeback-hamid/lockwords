@@ -1,6 +1,6 @@
 # Tasks
 
-13 tasks: build as two PRs from this spec (design.md, Decision 13). **PR A = group 1 (Kai 2.2). PR B = group 2 (word garden), started from A merged.** Groups 3 and 4 run in each PR for its own part. No server group: the server does not change.
+15 tasks: build as two PRs from this spec (design.md, Decision 13). **PR A = group 1 (Kai 2.2). PR B = group 2 (word garden), started from A merged.** Groups 3 and 4 run in each PR for its own part. No server group: the server does not change.
 
 ## 1. Mobile, part A: Kai 2.2 (PR A)
 
@@ -9,7 +9,8 @@
 - [ ] 1.3 Port the four renderer fixes into `src/kai/v3/engine.ts`, `kai-figure.tsx` and `kai-prop.tsx`; verify `__tests__/kai-engine.test.ts` and the new tests pass.
 - [ ] 1.4 Add the avatar head (guide `avatar`: art, blink, leaf wiggle, press 0.94) under 48 pt in `src/kai/kai.tsx`; verify the welcome mark (28 pt) on the simulator and the test.
 - [ ] 1.5 Replace `src/kai/v3/parts.ts` by `src/kai/v3/still.ts` (a mood's still pose from `kai-spec.json` as one SVG); point `scripts/gen-splash.mjs` and `scripts/gen-widget-kai.mjs` at it, run `npm run splash:gen` and `npm run widget:kai`, and look at the new pictures. The splash is a native asset: say in the PR that the next TestFlight build carries it (no new dev build needed for the rest).
-- [ ] 1.6 Quick check: `npm test`, `npm run typecheck`, `npm run lint` in `apps/mobile`; Kai on the simulator next to the guide's playground (idle, hello, thinking, speaking, celebrate, tap), pictures in the PR. Update the `src/kai/` lines of `apps/mobile/CLAUDE.md` (2.2, avatar, `still.ts`).
+- [ ] 1.6 Add the app state `eager` (`src/kai/v3/moods.ts`: the guide's `eager` when it exists, else `cheer`) with a test for both cases. Not done until Hamid delivers: the real `eager` state in the guide (design.md, "Missing from 2.2").
+- [ ] 1.7 Quick check: `npm test`, `npm run typecheck`, `npm run lint` in `apps/mobile`; Kai on the simulator next to the guide's playground (idle, hello, thinking, speaking, celebrate, tap), pictures in the PR. Update the `src/kai/` lines of `apps/mobile/CLAUDE.md` (2.2, avatar, `still.ts`).
 
 ## 2. Mobile, part B: the word garden (PR B)
 
@@ -18,7 +19,8 @@
 - [ ] 2.3 Build `src/garden/word-plant.tsx` (port of the guide's `WordGarden`, props in design.md Decision 3) and `src/garden/event.ts`; verify the tests of 2.1 pass and the web export (`npx expo export -p web`) builds.
 - [ ] 2.4 Make `PlantStage` and `PlantRow` wrap `WordPlant` (no `bare`, 20 pt rows, the empty pot for `unseen`), switch every screen of design.md Decision 6 and `src/widgets/plant-files.ts` to the new stills, and remove the soil mound, the unused theme colors and `assets/stages/`. Tests that check the V3 look of the soil mound or `bare` are replaced by tests of the 2.2 rule and listed under `Tests replaced:` in the PR. Verify all Jest tests, typecheck and lint pass.
 - [ ] 2.5 `GrowNote` plays the grow clip at 32 pt from `gardenEvent` (time 2.0 s); verify its test and a round on the simulator where a due seed grows. Add a Maestro flow `e2e/flows/garden-plant.yaml` with the one area tag `review` that plants a word and opens its deck page (the empty pot, then the seed), recording `e2e/videos/b20-garden-animations.mp4`; run it alone.
-- [ ] 2.6 Quick check: `npm test`, `npm run typecheck`, `npm run lint`; one look on the simulator at 20, 24 and 32 pt in light and dark, with Reduce Motion on and off; pictures in the PR. Tell `b20-practice-minutes` that `WordPlant` and `gardenEvent` are merged.
+- [ ] 2.6 Tests first, then `DayCounts` (`src/review/day-counts.tsx`): the planted side is `WordPlant` 96 pt with the `plant` event, the watered side `WordPlant` 96 pt with a `water` event on the sprout, each once, no hops, no drop, no watering can; Reduce Motion shows the stills. Item 127's "the water is a drop" test is replaced by the 2.2 rule (listed under `Tests replaced:`). Verify on the simulator on the round card and "All done for today". If draft PR #358 merged meanwhile, remove `plant-water.tsx` and the theme's `plant.*` colors. Not done until Hamid delivers: one-colour lock screen plant stills (the widget keeps the accented full-colour still).
+- [ ] 2.7 Quick check: `npm test`, `npm run typecheck`, `npm run lint`; one look on the simulator at 20, 24 and 32 pt in light and dark, with Reduce Motion on and off; pictures in the PR. Tell `b20-practice-minutes` that `WordPlant` and `gardenEvent` are merged.
 
 ## 3. Docs
 

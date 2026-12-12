@@ -126,3 +126,18 @@ The lock screen and home screen widgets SHALL show the word's plant as the 2.2 s
 #### Scenario: Home widget
 - **WHEN** the medium home widget shows a hard word at stage 3
 - **THEN** the bud still in its pot on the cream circle sits next to the word
+
+### Requirement: The day-end big pictures are 2.2 clips
+The big "planted" and "watered" pictures of the day's end SHALL be the 2.2 garden at 96 points: "planted" SHALL play the `plant` clip and "watered" the sprout's `water` clip, each once when it shows, then hold its still. No other planting or watering drawing SHALL be used. With Reduce Motion on, the seed still and the sprout still SHALL show at once. A side with 0 is still left out.
+
+#### Scenario: All done for today
+- **WHEN** the learner planted 3 words and watered 7 today and the day's end shows
+- **THEN** the empty pot gets its seed once next to "3 planted", the sprout is watered once next to "7 watered", and both then stay still
+
+#### Scenario: No watering can
+- **WHEN** any day-end or round-end card shows the watered side
+- **THEN** it shows the 2.2 sprout being watered, never a watering can or a lone drop
+
+#### Scenario: Reduce Motion
+- **WHEN** Reduce Motion is on and the day's end shows both sides
+- **THEN** the seed still and the sprout still show at once

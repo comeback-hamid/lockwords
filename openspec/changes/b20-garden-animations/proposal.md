@@ -12,9 +12,11 @@ Epic (`docs/roadmap.md`): the V3 look on `v2` (Kai, after `v2-kai-animations`, a
 - **The app picks the event itself** from what it already knows: the word before the save (`planted`, `stage`) and the save's answer (`planted`, `stage`, `known`). No server change.
 - **Where it plays:** the round's grow note (`GrowNote`) plays the grow clip. The end-of-practice cards of the parallel change `b20-practice-minutes` ("you planted these words", "you watered these words") use `WordPlant` with the plant, water, grow or back clip for each word. Every other place (word rows, the card, the garden, the widget) shows the still.
 - **Every screen that shows a plant switches to the new stills** (list in design.md).
+- **Only the 2.2 animations, everywhere** (Hamid, 2026-12-12). The day-end big pictures (today `DayCounts` on the round card and "All done for today"; after `b20-practice-minutes`, its "See you tomorrow" page and the headers of its planted and watered cards) use the 2.2 `plant` clip and a 2.2 `water` clip at 96 pt. **The seed and watering-can moves of draft PR #358 are dropped**; #358 itself is not edited here.
+- **Kai's "eager" move** on the practice more page of `b20-practice-minutes` is not in 2.2. Hamid makes it; until then that page plays 2.2's `cheer`.
 - **Figma (V3 file `r8NCAP58oDg6gIE0vaaFjl`) is updated** by the build session: Kai component set, garden stages, empty pot, and the frames that show plants (list in design.md).
 
-Out of scope: the end-of-practice cards themselves (`b20-practice-minutes`); new sounds or haptics (the garden plays visuals only); any change to SRS rules or to the server; the Lottie, WebP and earlier `Garden-Animations` files (2.2 replaces them, see design.md); the day-end big seed and watering pictures of `DayCounts` (open PR #358 owns them; see Questions).
+Out of scope: the end-of-practice cards themselves (`b20-practice-minutes`); new sounds or haptics (the garden plays visuals only); any change to SRS rules or to the server; the Lottie, WebP and earlier `Garden-Animations` files (2.2 replaces them, see design.md); Kai's new `eager` state and the one-colour lock screen plants until Hamid makes them (design.md, "Missing from 2.2").
 
 Analytics events: none.
 Other languages: no new text, except the screen reader name of the empty pot, which already exists (`common.stage.unseen`). Easy mode: nothing.
