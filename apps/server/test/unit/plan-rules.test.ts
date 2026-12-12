@@ -12,9 +12,9 @@ import { makeTemplate } from '../fixtures/plan.js';
 
 // V2 plan: the rules that need no database and no model.
 
-test('the level: brand new is A0, the word test wins over the self-rating, C2 takes the top journey', () => {
+test('the level: brand new is A0, the pick moves one level toward a far test (b20-level-fit), C2 takes the top journey', () => {
   expect(levelCode({ level: 'brand_new', cefr: null })).toBe('a0');
-  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('b1');
+  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('a2');
   expect(levelCode({ level: 'intermediate', cefr: null })).toBe('b1');
   expect(journey('b1')).toEqual({ from: 'b1', to: 'b2' });
   expect(journey('c2')).toEqual({ from: 'c1', to: 'c2' });

@@ -4,8 +4,8 @@ Three PRs, one per group below, in this order. Groups 1 and 2 are server only; o
 
 ## 1. Server, the level (PR A)
 
-- [ ] 1.1 Tests first for the level rule (every row of the table in design.md D1, Brand new, no test, a bad test value), and for Kai's chat, the Kai tab, the opener and `practiceOf` reading the plan level; run them, see them fail. Then change `levelCode` and the readers. Done when `npm test -w @lockwords/server` is green.
-- [ ] 1.2 Tests first for the estimate and profile answers (`planLevel` with `level` in the request; none without it; profile with and without a test); see them fail. Then the routes and `npm run openapi`. Done when the tests pass, `openapi.json` has only additive changes, typecheck, lint and CI are green, and the written result (request and answer from the local server) is in the PR.
+- [x] 1.1 Tests first for the level rule (every row of the table in design.md D1, Brand new, no test, a bad test value), and for Kai's chat, the Kai tab, the opener and `practiceOf` reading the plan level; run them, see them fail. Then change `levelCode` and the readers. Done when `npm test -w @lockwords/server` is green.
+- [x] 1.2 Tests first for the estimate and profile answers (`planLevel` with `level` in the request; none without it; profile with and without a test); see them fail. Then the routes and `npm run openapi`. Done when the tests pass, `openapi.json` has only additive changes, typecheck, lint and CI are green, and the written result (request and answer from the local server) is in the PR.
 
 ## 2. Server, the deck-fit check (PR B)
 
