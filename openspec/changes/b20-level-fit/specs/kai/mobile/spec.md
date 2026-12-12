@@ -10,7 +10,15 @@ After the first round's Day 1 card, the app SHALL open the Kai tab and Kai SHALL
 
 #### Scenario: About right
 - **WHEN** the message has kind fit
-- **THEN** Kai says it the same way, with "Cool, I’ll keep swiping 👍", and no card follows
+- **THEN** Kai says "Congrats on your first practice! 🎉 The level of your cards looks right. …" with the two options "Cool, I’ll keep swiping 👍" and "Change my plan", and no card follows
+
+#### Scenario: Change my plan from the message
+- **WHEN** the learner taps "Change my plan"
+- **THEN** it shows as the learner's bubble, goes to Kai's chat as their text with the message's id, and Kai's plan-change talk goes on in the Kai tab (no way back to Review is forced)
+
+#### Scenario: The level notice
+- **WHEN** Kai has a 20-swipe level notice (easy tells, hard asks)
+- **THEN** it is said in the Kai tab as today, with the new lines about checking the next decks, and its result is the "What changed" card
 
 #### Scenario: The result comes later
 - **WHEN** the deck-fit check ends after the learner went back to Review

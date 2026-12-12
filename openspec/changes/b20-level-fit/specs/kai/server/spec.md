@@ -35,7 +35,7 @@ The server SHALL give the first round one sign from its 10 swipes, with the same
 - **THEN** the sign is hard
 
 ### Requirement: Kai's first-round message
-After the first round, before the next round, Kai SHALL have one message that tells the sign, in the learned language with the learner's own under it, with one casual option. Easy and hard also say Kai is checking the next decks and changes only the ones that do not fit. About right says the plan stays. The message is a tell, never a question.
+After the first round, before the next round, Kai SHALL have one message that tells the sign, in the learned language with the learner's own under it. Easy and hard say Kai is checking the next decks and will change only the ones that do not fit, with one casual option. About right congratulates, says the level looks right, and offers help to change the plan. The message is a tell, never a question.
 
 #### Scenario: Easy
 - **WHEN** the sign is easy
@@ -49,11 +49,20 @@ After the first round, before the next round, Kai SHALL have one message that te
 
 #### Scenario: About right
 - **WHEN** the sign is about right
-- **THEN** Kai says the words fit well and the plan stays as it is, with the option "Cool, I’ll keep swiping 👍"
+- **THEN** Kai says "Congrats on your first practice! 🎉 The level of your cards looks right. If you have a question or want to change anything, I can help you change your plan."
+- **AND** the options are "Cool, I’ll keep swiping 👍" (key `ok`) and "Change my plan" (key `plan`)
 - **AND** no check starts and nothing changes
 
+#### Scenario: Change my plan
+- **WHEN** the learner answers the about-right message with "Change my plan" (sent as their text in Kai's chat with the message's id)
+- **THEN** the message closes and Kai's chat goes on as after the menu item "Change my plan"
+
+#### Scenario: Kai's lines come from the Kai script
+- **WHEN** the learner learns Spanish and speaks Persian
+- **THEN** every line and option of these messages comes from the Kai script in Spanish, with the Persian line under it
+
 ### Requirement: The result of the deck-fit check is told
-When the deck-fit check ends, Kai SHALL have a second message with the plan change card that exists today. The card counts decks made harder, made easier, and with other words, and adds "Your other next decks already fit you." when some were kept. When no deck changed, the message is one line: "I checked your next decks. They already fit you." When the check failed, Kai says today's line "I could not change your decks this time 😔 Your plan is as it was."
+When a deck-fit check ends (after the first round or after a level notice), Kai SHALL have a message with the plan change card that exists today. The card counts decks made harder, made easier, and with other words, and adds "Your other next decks already fit you." when some were kept. When no deck changed, the message is one line: "I checked your next decks. They already fit you." When the check failed, Kai says today's line "I could not change your decks this time 😔 Your plan is as it was."
 
 #### Scenario: Two decks changed
 - **WHEN** the check made 1 deck harder and gave 1 deck other words, and kept 4
@@ -65,7 +74,7 @@ When the deck-fit check ends, Kai SHALL have a second message with the plan chan
 
 #### Scenario: The check failed
 - **WHEN** the model failed twice or its answer was not usable
-- **THEN** no deck changed and Kai's second message is today's line "I could not change your decks this time 😔 Your plan is as it was."
+- **THEN** no deck changed and Kai's message is today's line "I could not change your decks this time 😔 Your plan is as it was."
 
 ### Requirement: The first-round message and the level notice
 The first-round message SHALL NOT start Kai's 7-day quiet time. The 20-swipe level notice SHALL count only swipes made after the first round, so the same swipes never move the words twice.
@@ -87,4 +96,36 @@ Apps that ask for Kai's message with `flow=2` SHALL get the easy and hard first-
 
 #### Scenario: New app, about right
 - **WHEN** an app with `flow=3` asks after an about-right first round
-- **THEN** it gets kind fit, part tell, and one `ok` option
+- **THEN** it gets kind fit, part tell, and the options `ok` and `plan`
+
+### Requirement: The level notice judges decks one by one
+The 20-swipe level notice SHALL keep its sign (the last 20 real swipes on new words: 8 or more Too easy with at most 2 Hard is easy; 10 or more Hard is hard; never fewer than 20, none older than 14 days). It SHALL NOT change the next 10 new words any more. Instead it starts the deck-fit check (decks/server), which judges each next deck on its own, both ways.
+
+#### Scenario: Too easy
+- **WHEN** the last 20 swipes give the sign easy
+- **THEN** Kai tells: "These words look **easy** for you 😄 I’m checking your next decks, and I’ll only change the ones that don’t fit.", with "Cool, I’ll keep swiping 👍"
+- **AND** the deck-fit check starts when the message is made, and no word of the next 10 is swapped
+
+#### Scenario: Too hard
+- **WHEN** the last 20 swipes give the sign hard
+- **THEN** Kai asks: "Some of your words are **hard** right now. Shall I check your next decks and make the ones that are too hard easier?", with "Yes, please" and "No, I like a challenge"
+- **AND** a yes starts the deck-fit check; a no changes nothing
+
+#### Scenario: Easy now, the next decks fit
+- **WHEN** the sign is easy but the check finds the next decks at the learner's level
+- **THEN** no deck changes and Kai's result is "I checked your next decks. They already fit you."
+
+#### Scenario: Quiet afterwards
+- **WHEN** Kai spoke about the level, whatever the answer and whatever the check did
+- **THEN** Kai is quiet about the level for 7 days, as today
+
+### Requirement: Old apps and the level notice
+Old app builds SHALL keep working with the new notice. Flow 2 apps get the easy message as a tell with `ok`, the hard message as a question with `yes` and `no`, and the result as part `changed`. A yes answer returns the plan change that runs, the shape old apps already read. Rows that were watching the next 10 cards when this ships finish as before.
+
+#### Scenario: Old app, too hard, yes
+- **WHEN** a flow 2 app answers yes to the hard question
+- **THEN** the reply carries Kai's line and `planChange: { id, state: "working" }`, and the card comes as part changed
+
+#### Scenario: A watch from before
+- **WHEN** a learner's row was watching the next 10 cards before this ships
+- **THEN** it ends as today (closed, quiet 7 days) and no deck-fit check starts for it

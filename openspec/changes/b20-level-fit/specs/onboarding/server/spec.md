@@ -38,7 +38,7 @@ The server SHALL find the learner's plan level with one rule. Pick = the self-ra
 - **THEN** the plan level is A0, whatever the profile holds
 
 ### Requirement: One plan level everywhere on the server
-Every server part that needs the learner's level SHALL use the plan level from the rule above: the plan and its journey, the level check, the deck-fit check, quick checks, card content, the next-10-cards swap, the practice language, and Kai's voice in every chat. The profile still saves the test's level as it came.
+Every server part that needs the learner's level SHALL use the plan level from the rule above: the plan and its journey, the level check, the deck-fit check, quick checks, card content, the practice language, and Kai's voice in every chat. The profile still saves the test's level as it came.
 
 #### Scenario: Kai talks at the plan level
 - **WHEN** a learner picked Advanced and the test said A2, so the plan level is B1
