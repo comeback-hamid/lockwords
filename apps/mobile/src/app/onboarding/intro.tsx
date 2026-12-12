@@ -33,27 +33,32 @@ const copies = (): Copy[] => [
   { head: 'onboarding.intro.plantsTitle', line: 'onboarding.intro.plantsLine' },
 ];
 
-// O0a: the welcome screen of a fresh install (V3). Then O0b to O0e: the four intro cards. Swipe, or tap Next. The last
-// button opens O1. "I already have an account" opens the log in page.
+// O0a: the welcome screen of a fresh install (V3). "Let's start" opens O1 ("What do you want to learn?"), and
+// "I already have an account" the log in page. The four intro cards (O0b to O0e) come after the two language pages
+// (b20-language-guess, Hamid 2026-12-12), at `/onboarding/cards` (./cards.tsx): swipe, or tap Next; the last button
+// opens the level page. The cards are then in the learner's language, with a word of the language they learn.
 export default function IntroScreen() {
+  return <Intro welcome />;
+}
+
+export function Intro({ welcome }: { welcome: boolean }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
-  const [welcome, setWelcome] = useState(true);
   useEffect(() => track('onboarding_intro_card', { card: welcome ? 0 : page + 1 }), [welcome, page]); // analytics: 0 = the welcome screen
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [waves, wave] = useWaves();
   const { learning, speaks } = useAnswers();
-  // Before a language is picked the lock screen shows the Figma sample; a learner who comes back sees their own.
+  // The languages are picked before the cards; with none (a test, a deep link) the lock screen shows the Figma sample.
   const lock = learning ? sampleWord(learning, speaks) : INTRO_LOCK_WORD;
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (width > 0) setPage(Math.max(0, Math.min(CARDS - 1, Math.round(e.nativeEvent.contentOffset.x / width))));
   };
   const next = () => {
-    if (page >= CARDS - 1) return router.push('/onboarding/learning');
+    if (page >= CARDS - 1) return router.push('/onboarding/level');
     setPage(page + 1);
     scroll.current?.scrollTo({ x: (page + 1) * width, animated: true });
   };
@@ -79,7 +84,7 @@ export default function IntroScreen() {
         </View>
         <Hills />
         <View style={styles.footer}>
-          <ButtonPrimary label={t('onboarding.welcome.start')} onPress={() => setWelcome(false)} />
+          <ButtonPrimary label={t('onboarding.welcome.start')} onPress={() => router.push('/onboarding/learning')} />
           <TextLink label={t('onboarding.welcome.haveAccount')} onPress={() => router.push('/welcome-back')} />
         </View>
       </View>

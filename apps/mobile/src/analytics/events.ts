@@ -16,7 +16,9 @@ export type Events = {
   network_error: { route: string; method: string };
 
   // Onboarding.
+  onboarding_language_guess: { guess: string; from: 'phone' | 'region_and_time' | 'none' }; // once, at first start
   onboarding_intro_card: { card: number };
+  onboarding_app_language_pick: { pick: 'native' | 'target'; suggested: 'native' | 'target' };
   onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'goal' | 'exam'; value: string };
   word_test_started: { language: string };
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };

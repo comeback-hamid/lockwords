@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { api } from '@/auth/boot';
+import AppLanguageScreen from '@/app/onboarding/app-language';
 import LearningScreen from '@/app/onboarding/learning';
 import LevelScreen from '@/app/onboarding/level';
 import SpeaksScreen from '@/app/onboarding/speaks';
@@ -76,13 +77,14 @@ describe('the onboarding pages', () => {
     expect(screen.getByRole('header', { name: 'سطح انگلیسی تو' })).toBeOnTheScreen();
   });
 
-  test('the note that the app language changes names the language in the current app language', async () => {
-    setAnswers({ learning: english, speaks: spanish });
+  // b20: the note under the levels is gone; the page after the level names both languages instead.
+  test('"Keep going in …?" names both languages in the current app language', async () => {
+    setAnswers({ learning: english, speaks: spanish, level: 'intermediate' });
     setLanguage('es');
-    await render(<LevelScreen />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Intermedio' }));
-    expect(screen.getByText(/en inglés/)).toBeOnTheScreen();
-    expect(screen.queryByText(/English/)).toBeNull();
+    await render(<AppLanguageScreen />);
+    expect(screen.getByRole('radio', { name: /inglés/ })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: /español/ })).toBeOnTheScreen();
+    expect(screen.queryByText(/English|Spanish/)).toBeNull();
   });
 
   test('the language lists show each name in the app language', async () => {

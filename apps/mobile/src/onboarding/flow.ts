@@ -1,13 +1,15 @@
 import type { Profile } from '@/api/client';
+import { withFile } from '@/i18n/app-language';
 
 import type { Answers, LanguageChoice } from './store';
 
 export const TOTAL_STEPS = 10;
 
-type Screen = 'learning' | 'speaks' | 'level' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'words-a-day';
+type Screen = 'learning' | 'speaks' | 'level' | 'app-language' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'words-a-day';
 // V2: every page has its own number. The two language pages are 1 and 2, the Kai chat after "words a day" is the tenth
-// (it has no bar). "Which exam?" is a side page of the goal and keeps its number.
-const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'words-a-day': 9 };
+// (it has no bar). "Which exam?" is a side page of the goal and keeps its number; "Keep going in …?" (b20) keeps the
+// level's. The intro cards come between the language pages and the level, with no number.
+const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'app-language': 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'words-a-day': 9 };
 
 // The n in "n/10" (Figma Top bar).
 // Word test pages A, B, C take steps 4–6. The rare EXPERT page (D) keeps step 6, so later steps do not move.
@@ -19,6 +21,19 @@ export const startRoute = (finished: boolean) => (finished ? '/' : '/onboarding/
 
 // "Brand new" has no words to test.
 export const afterLevel = (level: Profile['level']) => (level === 'brand_new' ? '/onboarding/goal' : '/onboarding/word-test?page=A');
+
+// "Keep going in Persian?" (O3b, b20-language-guess) comes right after the level, but only when both languages have
+// app texts: with one missing there is nothing to choose, and the level rule decides as before.
+const valueOf = (choice: LanguageChoice | null) => (choice ? (choice.code ?? choice.name) : null);
+export const asksAppLanguage = (a: Pick<Answers, 'learning' | 'speaks'>) => !!withFile(valueOf(a.speaks)) && !!withFile(valueOf(a.learning));
+export const afterLevelPage = (a: Pick<Answers, 'learning' | 'speaks' | 'level'>) => (asksAppLanguage(a) ? '/onboarding/app-language' : afterLevel(a.level ?? 'beginner'));
+
+// The option picked when that page opens: today's level rule (own language for Brand new and Beginner, the learned one
+// for every other level). The learner's pick wins over it.
+export const suggestedAppLanguage = (level: Profile['level'] | null): 'native' | 'target' => (isStarter(level) ? 'native' : 'target');
+
+// The onboarding chat's translation switch starts on when the learner kept their own language; with no choice, by the level.
+export const translationStartsOn = (a: Pick<Answers, 'level' | 'appLanguage'>) => (a.appLanguage ? a.appLanguage === 'native' : isStarter(a.level));
 
 // What the server gets for a language: the code for a listed one, the typed text for Other.
 // "Pass an exam" asks which exam first (O8c). Every other goal goes to the words a day (O9).
@@ -42,5 +57,6 @@ export function profileBody(a: Answers): Profile {
     interests: [], // V2 does not ask for them
     exam: a.goal === 'exam' ? a.exam : null,
     wordsPerDay: a.wordsPerDay,
+    appLanguage: a.appLanguage, // the choice after the level; null = follow the level
   };
 }
