@@ -74,7 +74,8 @@ describe('the onboarding pages', () => {
     setAnswers({ learning: english, speaks: { code: 'fa', name: 'Persian' } });
     setLanguage('fa');
     await render(<LevelScreen />);
-    expect(screen.getByRole('header', { name: 'سطح انگلیسی تو' })).toBeOnTheScreen();
+    // b20-language-guess: the Persian title was made again (test changed: it was «سطح انگلیسی تو»).
+    expect(screen.getByRole('header', { name: 'چقدر انگلیسی بلدی؟' })).toBeOnTheScreen();
   });
 
   // b20: the note under the levels is gone; the page after the level names both languages instead.
