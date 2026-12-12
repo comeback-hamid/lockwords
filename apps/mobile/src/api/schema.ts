@@ -1148,6 +1148,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/review/practice-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PracticeTime"];
+                };
+            };
+            responses: {
+                /** @description Today's kept practice seconds, the goal and the streak */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PracticeDay"];
+                    };
+                };
+                /** @description Not a whole number of seconds from 0 to 86400 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/review/rules": {
         parameters: {
             query?: never;
@@ -2928,6 +2985,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/profile/daily-minutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DailyMinutes"];
+                };
+            };
+            responses: {
+                /** @description The profile after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProfileView"];
+                    };
+                };
+                /** @description Not one of the allowed values */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No profile yet */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoProfile"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/profile/app-language": {
         parameters: {
             query?: never;
@@ -3496,6 +3619,7 @@ export interface components {
             wordsPerDay?: 5 | 10 | 15 | 20;
             /** @enum {string|null} */
             appLanguage?: "native" | "target" | null;
+            dailyMinutes?: 2 | 3 | 4;
         };
         BadRequest: {
             /** @enum {string} */
@@ -3712,6 +3836,9 @@ export interface components {
             day: string;
             name: string | null;
             streakDays: number;
+            goalMinutes?: number;
+            practiceSeconds?: number;
+            goalReached?: boolean;
             today: {
                 words: number;
                 minutes: number;
@@ -3725,6 +3852,16 @@ export interface components {
                 watered?: number;
                 grew?: number;
             };
+        };
+        PracticeDay: {
+            day: string;
+            seconds: number;
+            goalSeconds: number;
+            goalReached: boolean;
+            streakDays: number;
+        };
+        PracticeTime: {
+            seconds: number;
         };
         ReviewRules: {
             gotItBackInDays: number[];
@@ -3879,6 +4016,10 @@ export interface components {
             translation: string;
             /** @enum {string} */
             kind: "hard" | "next";
+            more?: {
+                cardId: string;
+                word: string;
+            }[];
         };
         KaiScript: {
             native: {
@@ -4172,6 +4313,7 @@ export interface components {
             goalOther: string | null;
             exam: string | null;
             wordsPerDay: number;
+            dailyMinutes?: number;
             /** @enum {string|null} */
             appLanguage: "native" | "target" | null;
             name: string | null;
@@ -4181,6 +4323,9 @@ export interface components {
         };
         WordsPerDay: {
             wordsPerDay: 5 | 10 | 15 | 20;
+        };
+        DailyMinutes: {
+            dailyMinutes: 2 | 3 | 4;
         };
         AppLanguage: {
             /** @enum {string} */
