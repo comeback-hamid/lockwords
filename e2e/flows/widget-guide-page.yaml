@@ -13,7 +13,7 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 # Round 4: the widget card comes between rounds, after the round card is swiped (not on the round card itself)
 - swipe:
-    id: round-card
+    id: end-card
     direction: LEFT
 - runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:

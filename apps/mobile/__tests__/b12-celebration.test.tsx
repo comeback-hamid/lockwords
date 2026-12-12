@@ -4,10 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { play } from '@/feel/sounds';
 import { Confetti, makeRain, partyMs, RoundConfetti } from '@/review/confetti';
-import { DayCounts, daySides } from '@/review/day-counts';
-import { RoundCard } from '@/review/round-card';
-import { dayNumbers } from '@/review/round-end';
-import type { RoundEnd } from '@/review/round-store';
+import { DayCounts, dayNumbers, daySides } from '@/review/day-counts'; // b20: dayNumbers moved here with the round card gone
 
 // Build 12 feedback (Hamid, 2026-12-09), the celebration items:
 // 96: the end of the day shows the words planted and the words watered, big; a side with nothing is left out, never a 0.
@@ -16,7 +13,6 @@ jest.mock('@/feel/sounds', () => ({ play: jest.fn(), prepareSounds: jest.fn() })
 jest.mock('@/auth/boot', () => ({ api: {} }));
 
 const show = (el: ReactElement) => render(<GestureHandlerRootView>{el}</GestureHandlerRootView>);
-const end = (over: Partial<RoundEnd> = {}): RoundEnd => ({ counts: { newWords: 7, reviewed: 12, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: null, big: false, bigStreak: false, practiceLine: false, celebrated: false, ...over });
 const sound = jest.mocked(play);
 beforeEach(() => sound.mockClear());
 
@@ -56,33 +52,6 @@ describe('96: planted and watered at the end of the day', () => {
     expect(dayNumbers({ planted: 4, watered: 9 })).toEqual({ planted: 4, watered: 9 });
     expect(dayNumbers({})).toBeNull();
     expect(dayNumbers(null)).toBeNull();
-  });
-
-  test("the day's last round card shows the day's numbers, big", async () => {
-    await show(<RoundCard end={end({ kind: 'allDone', today: { planted: 10, watered: 0 } })} onGoOn={jest.fn()} />);
-    expect(screen.getByText('All done for today.')).toBeOnTheScreen();
-    expect(screen.getByTestId('day-planted-count', { includeHiddenElements: true })).toHaveTextContent('10');
-    expect(screen.queryByTestId('day-watered', { includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByTestId('round-counts', { includeHiddenElements: true })).toBeNull();
-  });
-
-  test('a round card between rounds leaves out a side with 0', async () => {
-    await show(<RoundCard end={end({ counts: { newWords: 0, reviewed: 8, practiceRight: 0, practiceTotal: 0 } })} onGoOn={jest.fn()} />);
-    expect(screen.queryByTestId('day-planted', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByTestId('day-watered', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText('0', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Great job!. 8 watered. Next round');
-  });
-
-  // Item 127 (Hamid, 2026-12-09) took Kai's line about the seeds off the round card (#327 had put it there): the
-  // card shows the two numbers, big. The line stays on the "All done for today" screen (`DayCounts`, above).
-  test('a round card between rounds has no line about the seeds, with or without planted words', async () => {
-    const view = await show(<RoundCard end={end({ counts: { newWords: 5, reviewed: 3, practiceRight: 0, practiceTotal: 0 } })} onGoOn={jest.fn()} />);
-    expect(screen.queryByText('Come back tomorrow. Your seeds sprout when you remember them.', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByTestId('day-planted-count', { includeHiddenElements: true })).toHaveTextContent('5');
-    await view.unmount();
-    await show(<RoundCard end={end({ counts: { newWords: 0, reviewed: 8, practiceRight: 0, practiceTotal: 0 } })} onGoOn={jest.fn()} />);
-    expect(screen.queryByTestId('day-seeds-line', { includeHiddenElements: true })).toBeNull();
   });
 });
 

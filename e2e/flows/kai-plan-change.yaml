@@ -12,8 +12,7 @@ tags:
 - startRecording: kai-plan-change
 - runFlow: ../subflows/finish-onboarding.yaml
 # Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 - runFlow: ../subflows/kai-tab.yaml
 # Kai's opener first, then the learner asks

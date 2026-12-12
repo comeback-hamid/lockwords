@@ -6,7 +6,7 @@ import { setFeelOn } from '@/feel/setting';
 import { forgetOnboardingFinished, markOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 import { markIntroDone } from '@/review/intro';
-import { setPhase, setRound, type RoundEnd } from '@/review/round-store';
+import { setPhase, setRound, type SessionEnd } from '@/review/round-store';
 
 // The phone-side moments that make no server call (openspec b18-posthog): screens, onboarding steps, the end of a
 // round, the first round, the sounds switch, JS errors.
@@ -26,7 +26,9 @@ afterEach(() => setClient(null));
 
 const CARD = { id: 'c1', deckId: 'd1', deckTopic: 'Food', word: 'apple', translation: 'سیب', example: '', exampleTranslation: '', stage: 0, planted: false, canUseIt: false };
 const CHECK = { id: 'k1', cardId: 'c1', type: 'spell' as const, prompt: '', options: [], answer: 0, optionsIn: 'target' as const };
-const END: RoundEnd = { counts: { newWords: 5, reviewed: 3, practiceRight: 2, practiceTotal: 4 }, kind: 'more', streakDays: 4, big: false, bigStreak: false, practiceLine: false, celebrated: false };
+// b20 (2B): the end cards of a session replaced the round card.
+const word = (id: string) => ({ id, word: id, before: { stage: 0 }, after: { stage: 1 }, event: null });
+const END: SessionEnd = { minutes: 4, extra: false, streakDays: 4, streakFrom: 3, planted: [word('a'), word('b')], watered: [word('c')], card: 0, celebrated: false, stamp: '1' };
 
 describe('screens', () => {
   function Screens() {
@@ -85,16 +87,18 @@ describe('onboarding', () => {
 });
 
 describe('rounds', () => {
-  test('the round card coming up is the end of a round, with its numbers', () => {
+  // b20: practice_goal_reached replaced round_finished (Tests replaced: "the round card coming up is the end of a round").
+  test('the end cards coming up: the goal was reached, with the session’s numbers', () => {
     const stop = watchRound();
     setRound([CARD]);
     setPhase('end', END);
     setPhase('end', { ...END, celebrated: true }); // the confetti ran: the same end
+    setPhase('end', { ...END, card: 1 }); // the next end card: the same end
     stop();
-    expect(events).toEqual([['round_finished', { new_words: 5, reviewed: 3, practice_right: 2, practice_total: 4, next: 'more', streak_days: 4 }]]);
+    expect(events).toEqual([['practice_goal_reached', { minutes: 4, extra: false, planted: 2, watered: 1, streak_days: 4 }]]);
   });
 
-  test('a round kept on the phone that opens on its round card again is not a second end', () => {
+  test('a session kept on the phone that opens on its end cards again is not a second goal', () => {
     const stop = watchRound();
     setRound([CARD], 'today', 1, { phase: 'end', end: END });
     stop();

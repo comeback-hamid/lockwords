@@ -10,8 +10,7 @@ tags:
 - startRecording: delete-account
 - runFlow: ../subflows/finish-onboarding.yaml
 # Round 4: the dev user id shows on the empty stack (here with the widget card), not on the round card
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:

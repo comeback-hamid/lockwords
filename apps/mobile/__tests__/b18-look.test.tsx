@@ -52,7 +52,7 @@ beforeEach(() => {
 
 describe('108: the two corner buttons of the round are bare icons', () => {
   const top = (sound: boolean) => (
-    <RoundTop progress={{ now: 1, max: 5 }} undo={<UndoButton label="Undo" onPress={() => {}} />} deck={{ id: 'd1', name: 'Marketing' }} onDeck={() => {}} sound={sound} onSound={() => {}} />
+    <RoundTop undo={<UndoButton label="Undo" onPress={() => {}} />} deck={{ id: 'd1', name: 'Marketing' }} onDeck={() => {}} sound={sound} onSound={() => {}} />
   );
 
   test('no circle around Undo or the speaker: no border, no fill, no round shape', async () => {

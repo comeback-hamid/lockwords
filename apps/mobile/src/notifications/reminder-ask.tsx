@@ -15,15 +15,15 @@ import { localDay, mayAsk } from './rules';
 import { notNow, turnOn, useKept } from './sync';
 
 const KAI = 72;
-const WAIT_MS = 1500; // the round card and its confetti come first
+const WAIT_MS = 1500; // the practice more page and Kai's cheer come first
 
-// Our own small ask before the system's question (feedback item 121): Kai asks, on a round card, if he may send one
-// word a day. "Not now" costs nothing: the system's one question is kept for a yes. The Review tab mounts this; it
+// Our own small ask before the system's question (feedback item 121): Kai asks, over the practice more page after a
+// goal (b20; it was the round card), if he may send one word a day. "Not now" costs nothing: the system's one question is kept for a yes. The Review tab mounts this; it
 // reads the round's phase itself, so the round screen knows nothing about it. When it shows: `mayAsk` in rules.ts.
 export function ReminderAsk() {
   const round = useRound();
   const kept = useKept();
-  const onCard = round.phase === 'end' && !round.end?.dayOne;
+  const onCard = round.phase === 'more';
   return supported && onCard && mayAsk(kept, localDay(new Date())) ? <Ask /> : null;
 }
 

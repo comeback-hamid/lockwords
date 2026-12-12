@@ -126,27 +126,29 @@ describe('the Review tab after a restart', () => {
     expect(screen.getByText('w3')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(getRound().index).toBe(3);
-    expect(mockApi.nextRound).not.toHaveBeenCalled();
+    // b20 (Tests replaced): with 3 items left the stream asks the server's next answer ahead (it was: never asked).
+    expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+    expect(getRound().items).toHaveLength(before.length);
   });
 
-  // Round 4 (A1): a new word waits for the next round.
-  test('a word gone on the server is left out; a new word waits for the next round', async () => {
+  // b20 (Tests replaced: "a new word waits for the next round"): no rounds; a new word joins the end of the stream.
+  test('a word gone on the server is left out; a new word joins the end of the stream', async () => {
     keep(3);
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(4), asCard(3), asCard(8)]));
     await render(<ReviewScreen />);
-    await waitFor(() => expect(itemsLeft()).toBe(2));
-    expect(getRound().items.slice(3).map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c3', 'c4']);
-    expect(getRound().rest.map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c8']);
+    await waitFor(() => expect(itemsLeft()).toBe(3));
+    expect(getRound().items.slice(3).map((i) => (i.kind === 'card' ? i.card.id : i.check.id))).toEqual(['c3', 'c4', 'c8']);
   });
 
   // Build 18 (item 114): the learner was sent to the Kai tab for Kai's message and the app was closed there. Kai's
-  // message is not a screen of the Review tab any more, so the tab opens on that round's card again.
-  test.each(['kaiOpen', 'kai'] as const)('left while Kai\'s message was open (%s): the same round card again', async (phase) => {
-    const end = { counts: { newWords: 0, reviewed: 3, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: null, big: false, bigStreak: false, practiceLine: false, celebrated: true };
+  // message is not a screen of the Review tab any more. b20 (Tests replaced: "the same round card again"): the end
+  // cards were seen, so the tab opens on the practice more page.
+  test.each(['kaiOpen', 'kai'] as const)('left while Kai\'s message was open (%s): the practice more page', async (phase) => {
+    const end = { minutes: 4, extra: false, streakDays: null, streakFrom: null, planted: [], watered: [], card: 0, celebrated: true, stamp: '1' };
     stored = JSON.stringify({ day: '2026-12-05', source: 'today', items: before, index: before.length, phase, end });
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByTestId('round-card')).toBeOnTheScreen());
-    expect(getRound().phase).toBe('end');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Practice for 4 more minutes' })).toBeOnTheScreen());
+    expect(getRound().phase).toBe('more');
     expect(screen.queryByText('Kai has a message for you')).toBeNull();
     expect(mockApi.fetchRoundItems).not.toHaveBeenCalled();
   });
@@ -156,7 +158,9 @@ describe('the Review tab after a restart', () => {
     mockApi.nextRound.mockResolvedValue(roundOf([asCard(3), asCheck(3), asCard(4)]));
     await render(<ReviewScreen />);
     await waitFor(() => expect(itemsLeft()).toBe(3));
-    expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
+    // b20: once to read the open round again, once more to ask the stream's next answer ahead (3 items left).
+    expect(mockApi.nextRound).toHaveBeenCalledTimes(2);
+    expect(getRound().items).toHaveLength(before.length);
   });
 
   // Round 4 (A1): "as usual" is a new round on the stack, no Start screen.

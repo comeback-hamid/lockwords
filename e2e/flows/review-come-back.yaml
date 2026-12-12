@@ -44,7 +44,7 @@ tags:
       - runFlow:
           when:
             visible:
-              id: "round-card"
+              id: "end-card"
           commands:
             - runFlow: ../subflows/next-round.yaml
       - runFlow: ../subflows/close-reminder-ask.yaml

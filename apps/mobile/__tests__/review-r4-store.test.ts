@@ -1,5 +1,5 @@
 import { readKept, reopen, resetKeeper, setKeeperClock, setShelf, startKeeping, type Kept, type Shelf } from '@/review/round-keeper';
-import { addToRound, getRound, nextFromRest, record, setOpenInTab, setPhase, setRound, startRounds, swiped, undone, unrecord } from '@/review/round-store';
+import { addToRound, appendItems, getRound, newSessionLog, record, setOpenInTab, setPhase, setRound, startRounds, swiped, undone, unrecord } from '@/review/round-store';
 import type { Round, RoundItem } from '@/review/types';
 
 // Round 4, A1 and A5: the round store cuts the server's list into rounds, counts what the learner did, and the keeper
@@ -22,28 +22,31 @@ beforeEach(() => {
   setRound([]);
 });
 
-describe('rounds of 10 to 15', () => {
-  test('a long list opens its first round; the rest waits for the next rounds', () => {
+// b20 (2B; Tests replaced: "a long list opens its first round…", "words made meanwhile wait for the next rounds…"):
+// no rounds. The whole server list is the stream; the next answer and words made meanwhile join at its end.
+describe('one stream of cards (b20)', () => {
+  test('a long list is not cut: every item is in the stream', () => {
     startRounds({ items: cards(1, 31), canContinue: true, newWordsDone: false });
-    expect(getRound().items).toHaveLength(11);
-    expect(getRound().rest).toHaveLength(20);
+    expect(getRound().items).toHaveLength(31);
     expect(getRound().info).toEqual({ canContinue: true, newWordsDone: false, wordsMaking: undefined });
-    expect(nextFromRest()).toBe(true);
-    expect(ids(getRound().items)).toEqual(ids(cards(12, 10)));
-    expect(nextFromRest()).toBe(true); // the last 10: a round of its own
-    expect(getRound().items).toHaveLength(10);
-    expect(nextFromRest()).toBe(false);
   });
   test('15 or fewer: one round', () => {
     startRounds({ items: cards(1, 14) });
     expect(getRound().items).toHaveLength(14);
     expect(getRound().rest).toHaveLength(0);
   });
-  test('words made meanwhile wait for the next rounds; the round on screen keeps its size', () => {
+  test('words made meanwhile join the end of the stream, none twice', () => {
     startRounds({ items: cards(1, 12) });
     addToRound([asCard(3), asCard(50)]);
-    expect(getRound().items).toHaveLength(12);
-    expect(ids(getRound().rest)).toEqual(['c50']);
+    expect(ids(getRound().items).slice(-2)).toEqual(['c12', 'c50']);
+  });
+  test('the next answer joins after the items there; an item still to come is not added twice, a done one may come again', () => {
+    startRounds({ items: cards(1, 3) });
+    swiped();
+    appendItems({ items: [asCard(1), asCard(3), asCard(4)], canContinue: false });
+    expect(ids(getRound().items)).toEqual(['c1', 'c2', 'c3', 'c1', 'c4']);
+    expect(getRound().index).toBe(1);
+    expect(getRound().info.canContinue).toBe(false);
   });
 });
 
@@ -59,11 +62,15 @@ describe('the log the round card counts', () => {
     unrecord('c1');
     expect(getRound().log).toEqual([]);
   });
-  test('a new round starts with an empty log', () => {
+  // b20 (Tests replaced: "a new round starts with an empty log"): a new session ("Practice for 4 more minutes") does.
+  test('a new session starts with an empty log; the items that waited stay', () => {
     startRounds({ items: cards(1, 20) });
     record({ key: 'c1', cardId: 'c1', kind: 'new' });
-    nextFromRest();
+    swiped();
+    newSessionLog();
     expect(getRound().log).toEqual([]);
+    expect(getRound().index).toBe(1);
+    expect(getRound().items).toHaveLength(20);
   });
 });
 
@@ -74,9 +81,10 @@ describe('kept between rounds (A5)', () => {
     setOpenInTab(true);
     swiped();
     swiped();
-    setPhase('end', { counts: { newWords: 2, reviewed: 0, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: null, big: false, bigStreak: false, practiceLine: false, celebrated: true });
+    // b20: the end cards of a session in place of the round card.
+    setPhase('end', { minutes: 4, extra: false, streakDays: null, streakFrom: null, planted: [], watered: [], card: 1, celebrated: true, stamp: '1' });
     const kept = await readKept();
-    expect(kept).toMatchObject({ phase: 'end', index: 2, end: { counts: { newWords: 2 }, celebrated: true } });
+    expect(kept).toMatchObject({ phase: 'end', index: 2, end: { minutes: 4, card: 1, celebrated: true } });
     setPhase('kai');
     expect((await readKept())?.phase).toBe('kai');
     setOpenInTab(false); // no round any more today

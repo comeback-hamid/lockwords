@@ -106,3 +106,8 @@ const styles = StyleSheet.create({
   number: { color: colors.greenText },
   label: { color: colors.text, marginTop: -space[4] },
 });
+
+// The server's numbers of today (an older server sends none: then nothing is shown).
+export function dayNumbers(today: { planted?: number; watered?: number } | null | undefined): DayNumbers | null {
+  return today && today.planted != null && today.watered != null ? { planted: today.planted, watered: today.watered } : null;
+}

@@ -62,15 +62,15 @@ export function useAnalytics() {
   useEffect(() => setPerson({ app_language: language }), [language]);
 }
 
-// The round card comes up (`showRoundEnd` in src/review/round-end.ts): the round is finished. A round kept on the
-// phone that opens on its card again is a new list of items, so it is not counted twice.
+// b20-practice-minutes: the goal was reached (the end cards come up). A session kept on the phone that opens on its end
+// cards again is a new list of items, so it is not counted twice. It replaced `round_finished`.
 export function watchRound(): () => void {
   let before = getRound();
   return onRoundChange(() => {
     const now = getRound();
     if (before.phase === 'round' && now.phase === 'end' && now.items === before.items && now.end) {
-      const { counts, kind, streakDays } = now.end;
-      track('round_finished', { new_words: counts.newWords, reviewed: counts.reviewed, practice_right: counts.practiceRight, practice_total: counts.practiceTotal, next: kind, streak_days: streakDays });
+      const { minutes, extra, planted, watered, streakDays } = now.end;
+      track('practice_goal_reached', { minutes, extra, planted: planted.length, watered: watered.length, streak_days: streakDays });
     }
     before = now;
   });
