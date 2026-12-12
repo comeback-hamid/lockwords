@@ -29,6 +29,10 @@ const dir = mkdtempSync(`${tmpdir()}/lw-plan-level-`);
 const b2 = makeTemplate('en-b2-c1', 3, 20);
 b2.decks[0]!.items[0] = { text: 'think', kind: 'word', band: 'easy' }; // a word among the 2,000 most common
 writeFileSync(`${dir}/en-b2-c1.json`, JSON.stringify(b2));
+// b20-level-fit: the "advanced, slipped to A1" learner now gets the B1 → B2 journey (the pick moved one level down).
+const b1 = { ...makeTemplate('en-b1-b2', 3, 20) };
+b1.decks[0]!.items[0] = { text: 'think', kind: 'word', band: 'easy' };
+writeFileSync(`${dir}/en-b1-b2.json`, JSON.stringify(b1));
 writeFileSync(`${dir}/en-a1-a2.json`, JSON.stringify(makeTemplate('en-a1-a2', 3, 12)));
 
 let tailor: PlanTailor = fixturePlanTailor;
@@ -73,10 +77,11 @@ async function learner(chat: Record<string, unknown>) {
 const words = async (sub: string, position: number) =>
   (await db.execute(sql`select c.word from cards c join decks d on d.id = c.deck_id where d.user_id = ${sub} and d.position = ${position} and c.removed_at is null order by c.position`)).rows.map((r) => r.word);
 
-test('an "advanced" learner whose word test slipped to A1 gets the B2 plan, not the A1 one', async () => {
+// b20-level-fit (Hamid, 2026-12-12) replaced "the self-rating wins": the pick moves one level toward the test.
+test('an "advanced" learner whose word test slipped to A1 gets the B1 plan (one level down), not the A1 one', async () => {
   const { sub, me } = await learner({ name: 'Ana' }); // nothing asked first: the template is used as it is
   await me('/v1/plan', 'POST');
-  expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: 'en-b2-c1' }]);
+  expect((await db.execute(sql`select template_id from plans where user_id = ${sub}`)).rows).toEqual([{ template_id: 'en-b1-b2' }]);
   // The template deck lost "think" to its first spare. A template deck never goes to the judge.
   expect(await words(sub, 0)).toContain('spare 1-1');
   expect(await words(sub, 0)).not.toContain('think');

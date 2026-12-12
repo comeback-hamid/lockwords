@@ -24,6 +24,12 @@ const schema = z.object({
     .default('ar')
     .transform((list) => list.split(',').map((l) => l.trim().toLowerCase()).filter(Boolean))
     .transform((list) => (list.length ? list : ['ar'])), // empty = the default
+  // b20-level-fit, the rollback switch (on by default): "false" = no first-round message from Kai and no new 20-swipe
+  // notice, so the deck-fit check never runs (src/kai/notice.ts). The level rule stays.
+  DECK_FIT: z
+    .string()
+    .default('true')
+    .transform((v) => v.trim().toLowerCase() !== 'false'),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.

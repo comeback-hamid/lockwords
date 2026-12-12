@@ -298,8 +298,11 @@ export const planChanges = pgTable(
       .notNull()
       .references(() => users.id),
     request: text('request').notNull(), // what the learner wants, in Kai's words
+    // b20-level-fit: who asked. 'kai' = the learner in Kai's chat; 'first_round' / 'notice' = the deck-fit check (src/plan/fit.ts),
+    // whose data (the swipes) is kept in `request` as JSON.
+    source: text('source').notNull().default('kai'),
     state: text('state').notNull().default('working'), // 'working' | 'done' | 'failed'
-    summary: jsonb('summary').$type<{ added: string[]; harder: string[]; changed: string[]; removed: string[] }>(), // deck titles, when done
+    summary: jsonb('summary').$type<{ added: string[]; harder: string[]; changed: string[]; removed: string[]; easier?: string[]; kept?: number }>(), // deck titles, when done
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -365,7 +368,7 @@ export const kaiNotices = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id),
-    kind: text('kind').notNull(), // 'easy' | 'hard'
+    kind: text('kind').notNull(), // 'easy' | 'hard' | 'fit' (b20-level-fit: first-round rows only)
     step: integer('step').notNull(), // 1 | 2
     // step 1: 'open' (Kai asks) → 'watching' (the learner said yes; the next 20 words are counted) → 'closed'
     // step 2: 'changing' (the plan change runs) → 'ready' (Kai tells) → 'closed'
@@ -377,6 +380,9 @@ export const kaiNotices = pgTable(
     // step 2 is a question first: 'open' (Kai asks) → 'changing' after a yes → 'ready' (the card) → 'closed'.
     flow: integer('flow').notNull().default(1),
     shows: integer('shows').notNull().default(0), // flow 2, step 2: how often the question was opened and not answered
+    // b20-level-fit: 'swipes' = the 20-swipe notice; 'first_round' = Kai's message after the first round (one per learner;
+    // kind 'fit' = the words looked right). A first-round row is one row through its life (open → changing → ready → closed).
+    about: text('about').notNull().default('swipes'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

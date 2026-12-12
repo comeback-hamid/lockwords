@@ -63,8 +63,7 @@ import { claudePlanChanger, fixturePlanChanger } from './llm/change-plan.js';
 import { readLibrary } from './plan/deck-picture.js';
 import { readTemplates } from './plan/template.js';
 import { createQueuedSpareJobs } from './review/spare.js';
-import { createQueuedNextCards } from './review/next-cards.js';
-import { claudeNextWordsMaker, fixtureNextWordsMaker } from './llm/next-words.js';
+import { claudeDeckFit, fixtureDeckFit } from './llm/deck-fit.js';
 
 const env = loadEnv();
 // Errors and failed AI calls: a log line always, Sentry when SENTRY_DSN is set.
@@ -144,7 +143,9 @@ const planJobs = await createQueuedPlanJobs(boss, {
 });
 
 // V2, stream H: Kai changes the plan in a background job (one strong model call).
-const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? watch('change_plan', WRITER, claudePlanChanger(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanChanger, planJobs, level: levelJudge };
+const planChangeDeps = { changes: createPlanChangeStore(db), plan: learnerPlan, changer: env.ANTHROPIC_API_KEY ? watch('change_plan', WRITER, claudePlanChanger(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixturePlanChanger, planJobs, level: levelJudge,
+  // b20-level-fit: the deck-fit check (the judge is Claude Fable; the new words come from the content writer).
+  fit: env.ANTHROPIC_API_KEY ? watch('deck_fit', JUDGE_MODEL, claudeDeckFit(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureDeckFit };
 const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChangeJobs(boss, planChangeDeps));
 
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
@@ -153,19 +154,6 @@ const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, 
 
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
-
-// V3 batch 0: "too easy" / "too hard" swaps only the next 10 new words (src/review/next-cards.ts), never the plan.
-// Kai's notice calls `nextCards.adjust` when a notice starts watching (createKaiNotices below).
-export const nextCards = await createQueuedNextCards(boss, {
-  plan: learnerPlan,
-  cards,
-  wordsMaker: env.ANTHROPIC_API_KEY ? watch('next_words', WRITER, claudeNextWordsMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureNextWordsMaker,
-  contentMaker,
-  checkMaker,
-  wordPictures,
-  voices: voiceJobs,
-  now: standInPictures ? clock.now : undefined,
-});
 
 // Round 2: Kai notices that the new words are too easy or too hard (src/kai/notice.ts).
 const kaiScripts = createKaiScriptStore(db);
@@ -204,7 +192,7 @@ const app = createApp({
   notifications: createNotificationStore(db),
   deckPlanner: env.ANTHROPIC_API_KEY ? watch('plan_decks', STRONG, claudeDeckPlanner(env.ANTHROPIC_API_KEY)) : fixtureDeckPlanner,
   scriptTranslator,
-  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), nextCards, now: standInPictures ? clock.now : undefined }),
+  kaiNotices: createKaiNotices({ store: createNoticeStore(db), planChanges, script: scriptReader({ kaiScripts, scriptTranslator }), languages: (userId) => cards.languages(userId), deckFit: env.DECK_FIT, now: standInPictures ? clock.now : undefined }),
   kai: createKaiStore(db),
   // Round 5: the Kai tab. The daily opener is written by the fast model; a sentence Kai asks for is judged like Use it.
   kaiTab: createKaiTab({

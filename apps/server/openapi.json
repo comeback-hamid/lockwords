@@ -389,6 +389,18 @@
           },
           "fakesTicked": {
             "type": "integer"
+          },
+          "planLevel": {
+            "type": "string",
+            "enum": [
+              "A0",
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
           }
         },
         "required": [
@@ -399,6 +411,33 @@
           "startingFresh",
           "reliable",
           "fakesTicked"
+        ]
+      },
+      "EstimateRequest": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "known": {
+            "$ref": "#/components/schemas/TestAnswers"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "brand_new",
+              "beginner",
+              "some_basics",
+              "intermediate",
+              "advanced"
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "known"
         ]
       },
       "LanguageCheckResult": {
@@ -3039,6 +3078,9 @@
               "null"
             ]
           },
+          "planLevel": {
+            "type": "string"
+          },
           "goal": {
             "type": "string"
           },
@@ -3311,7 +3353,8 @@
             "type": "string",
             "enum": [
               "easy",
-              "hard"
+              "hard",
+              "fit"
             ]
           },
           "step": {
@@ -3354,7 +3397,8 @@
                   "enum": [
                     "yes",
                     "no",
-                    "ok"
+                    "ok",
+                    "plan"
                   ]
                 },
                 "text": {
@@ -3409,6 +3453,12 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "easier": {
+                "type": "integer"
+              },
+              "kept": {
+                "type": "integer"
               }
             },
             "required": [
@@ -3417,6 +3467,12 @@
               "harder",
               "changed",
               "removed"
+            ]
+          },
+          "firstRound": {
+            "type": "boolean",
+            "enum": [
+              true
             ]
           }
         },
@@ -3943,21 +3999,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "language": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  },
-                  "known": {
-                    "$ref": "#/components/schemas/TestAnswers"
-                  }
-                },
-                "required": [
-                  "language",
-                  "known"
-                ]
+                "$ref": "#/components/schemas/EstimateRequest"
               }
             }
           }

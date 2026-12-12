@@ -4,6 +4,8 @@ import type { AuthUser } from '../auth.js';
 import { languageName } from '../llm/make-deck.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import type { AccountStore } from './account.js';
+import { LEVELS, type Profile } from '../onboarding/profile.js';
+import { planCefr } from '../plan/template.js';
 import { memoryOf } from './memory.js';
 import { minutesOf } from '../review/practice-time.js';
 import type { ProfileViewStore } from './store.js';
@@ -28,6 +30,7 @@ const ProfileViewSchema = z
     nativeName: z.string(),
     level: z.string(),
     cefr: z.string().nullable(),
+    planLevel: z.string().optional(), // b20-level-fit: the plan's level ("B1"); the app shows it in Profile
     goal: z.string(),
     goalOther: z.string().nullable(),
     exam: z.string().nullable(),
@@ -70,6 +73,8 @@ export function profileRoutes(deps: Deps) {
     appLanguage: p.appLanguage === 'native' ? ('native' as const) : p.appLanguage === 'target' ? ('target' as const) : null,
     learningName: languageName(p.learningLanguage),
     nativeName: languageName(p.nativeLanguage),
+    // b20-level-fit: the level the plan uses; Profile shows it (the test's own level stays in `cefr`).
+    ...((LEVELS as readonly string[]).includes(p.level) ? { planLevel: planCefr({ level: p.level as Profile['level'], cefr: p.cefr }) } : {}),
   });
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),

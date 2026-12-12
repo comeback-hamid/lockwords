@@ -42,17 +42,24 @@ export const LEVEL_CODES = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as const;
 export type LevelCode = (typeof LEVEL_CODES)[number];
 type Levelled = Pick<Profile, 'level' | 'cefr'>;
 
-// Where the learner is now. "Brand new" took no word test; for everyone else the test's level wins over the self-rating,
-// except when it is two or more levels below it: that is a slip (a page left empty, a wrong tap), not the learner's
-// level. Round 3 (2026-12-05): a learner who said "advanced" left page B empty, the test said A1, and the plan was the
-// A1 → A2 template ("think", "go"). One level below is believed: people often rate themselves a little high.
+// Where the learner is now (b20-level-fit, Hamid 2026-12-12; docs/vocab-engine.md 2.6): the learner's own pick, moved
+// one level toward the word test when the two are two or more levels apart (picks B2, test A2 → B1; picks A1, test
+// B2 → A2). One level apart or the same: the pick (the test is only "within one level", and the learner chose).
+// "Advanced" is the top pick, so a C1 or C2 test agrees with it: C1. "Brand new" took no test: A0. No test, or one we
+// cannot read: the pick. Before: the test won, unless it was two or more levels below the pick.
 export function levelCode(p: Levelled): LevelCode {
   if (p.level === 'brand_new') return 'a0';
   const said = LEVEL_CODE[p.level] as LevelCode;
   const tested = p.cefr?.trim().toLowerCase();
   if (!tested || !(LEVEL_CODES as readonly string[]).includes(tested)) return said;
-  return LEVEL_CODES.indexOf(said) - LEVEL_CODES.indexOf(tested as LevelCode) >= 2 ? said : (tested as LevelCode);
+  const at = LEVEL_CODES.indexOf(said), test = LEVEL_CODES.indexOf(tested as LevelCode);
+  if (p.level === 'advanced' && test > at) return 'c1';
+  if (Math.abs(at - test) < 2) return said;
+  return LEVEL_CODES[at + Math.sign(test - at)]!;
 }
+// The same level as Kai's prompts and the answers write it ("B1").
+export const planCefr = (p: Levelled): string => levelCode(p).toUpperCase();
+
 // The journey: one level up. A C2 learner gets the top journey.
 export function journey(from: LevelCode): { from: LevelCode; to: LevelCode } {
   const at = Math.min(LEVEL_CODES.indexOf(from), LEVEL_CODES.length - 2);

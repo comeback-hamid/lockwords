@@ -1,5 +1,5 @@
 {
-  "id": "6317bc21-81ed-41bd-af2e-abecda57f4e8",
+  "id": "17c80dad-75b0-4123-bcd5-1ae894f39b08",
   "prevId": "955f98f6-c24a-4de6-8ad5-cceb73eed95b",
   "version": "7",
   "dialect": "postgresql",
@@ -994,6 +994,13 @@
           "notNull": true,
           "default": 0
         },
+        "about": {
+          "name": "about",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'swipes'"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1235,6 +1242,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'kai'"
         },
         "state": {
           "name": "state",
@@ -1482,12 +1496,6 @@
           "notNull": true,
           "default": 10
         },
-        "daily_minutes": {
-          "name": "daily_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "app_language": {
           "name": "app_language",
           "type": "text",
@@ -1714,24 +1722,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "active_seconds": {
-          "name": "active_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "practice_at": {
-          "name": "practice_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goal_met_at": {
-          "name": "goal_met_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
