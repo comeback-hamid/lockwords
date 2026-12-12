@@ -7,6 +7,8 @@ import { claudeScriptTranslator } from '../../src/llm/claude.js';
 // thrown away as "not good", the new translation of all 35 lines was cut off by the model's answer limit, and a
 // Persian learner got every fixed line of Kai in English, on every request.
 // The rules now: a kept line is always used. Only the missing lines are translated, and what comes back good is kept.
+// b20-language-guess (2026-12-12): Persian now comes from its file, so these tests use Swedish, a language with no file
+// (tests replaced: they read 'Persian'). The fake lines stay Persian text; only the language name changed.
 const fa = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, `فا ${ENGLISH_SCRIPT[k]}`]));
 const OLD_KEYS = SCRIPT_KEYS.slice(0, 19); // the script as it was kept on 2 Dec
 const NEW_KEYS = SCRIPT_KEYS.slice(19);
@@ -14,7 +16,7 @@ const pick = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, ENGLISH_
 
 type Translate = (language: string, english: Record<string, string>) => Promise<Record<string, string>>;
 function setup(keptLines: Record<string, string> | null, translate: Translate, waitMs?: number) {
-  const kept = new Map<string, Record<string, string>>(keptLines ? [['persian', keptLines]] : []);
+  const kept = new Map<string, Record<string, string>>(keptLines ? [['swedish', keptLines]] : []);
   const spy = vi.fn(translate);
   const saves: Record<string, string>[] = [];
   const read = scriptReader({ kaiScripts: { get: async (l) => kept.get(l) ?? null, save: async (l, lines) => (saves.push(lines), void kept.set(l, lines)) }, scriptTranslator: { translate: spy } }, { waitMs });
@@ -25,13 +27,13 @@ test('a kept script that misses keys: the kept lines are used, only the missing 
   const old = Object.fromEntries(OLD_KEYS.map((k) => [k, `قدیمی ${ENGLISH_SCRIPT[k]}`]));
   // The model may answer with more than it was asked for: a kept line is never replaced.
   const s = setup(old, async () => fa(SCRIPT_KEYS));
-  const first = await s.read('Persian');
+  const first = await s.read('Swedish');
   expect(s.spy).toHaveBeenCalledTimes(1);
-  expect(s.spy).toHaveBeenCalledWith('Persian', pick(NEW_KEYS));
+  expect(s.spy).toHaveBeenCalledWith('Swedish', pick(NEW_KEYS));
   expect(first).toEqual({ ...old, ...fa(NEW_KEYS) });
-  expect(s.kept.get('persian')).toEqual({ ...old, ...fa(NEW_KEYS) });
+  expect(s.kept.get('swedish')).toEqual({ ...old, ...fa(NEW_KEYS) });
   // The second request reads the kept copy: no AI call.
-  expect(await s.read('persian')).toEqual({ ...old, ...fa(NEW_KEYS) });
+  expect(await s.read('swedish')).toEqual({ ...old, ...fa(NEW_KEYS) });
   expect(s.spy).toHaveBeenCalledTimes(1);
 });
 
@@ -42,13 +44,13 @@ test('the translation of the missing lines fails: the kept lines stay in the lea
     if (fail) throw new Error('model down');
     return fa(Object.keys(english));
   });
-  const first = await s.read('Persian');
+  const first = await s.read('Swedish');
   expect(first).toEqual({ ...old, ...pick(NEW_KEYS) });
   expect(first.hi).toBe('فا Hi! I’m Kai 👋');
-  expect(s.kept.get('persian')).toEqual(old); // the kept copy is not touched
+  expect(s.kept.get('swedish')).toEqual(old); // the kept copy is not touched
   fail = false;
-  expect(await s.read('Persian')).toEqual(fa(SCRIPT_KEYS));
-  expect(s.kept.get('persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(await s.read('Swedish')).toEqual(fa(SCRIPT_KEYS));
+  expect(s.kept.get('swedish')).toEqual(fa(SCRIPT_KEYS));
 });
 
 test('some new lines come back bad or not at all: the good ones are kept, and the next request asks only for the rest', async () => {
@@ -60,58 +62,58 @@ test('some new lines come back bad or not at all: the good ones are kept, and th
     if (round++ > 0) return fa(Object.keys(english));
     return { ...fa(fine), [lostMarks!]: 'بدون ستاره' }; // noticeEasyAsk lost its ** marks; noticeNo is missing
   });
-  const first = await s.read('Persian');
+  const first = await s.read('Swedish');
   expect(first).toEqual({ ...fa(OLD_KEYS), ...fa(fine), ...pick([lostMarks!, notThere!]) });
-  expect(Object.keys(s.kept.get('persian')!).sort()).toEqual([...OLD_KEYS, ...fine].sort());
-  expect(await s.read('Persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(Object.keys(s.kept.get('swedish')!).sort()).toEqual([...OLD_KEYS, ...fine].sort());
+  expect(await s.read('Swedish')).toEqual(fa(SCRIPT_KEYS));
   expect(asked[1]!.sort()).toEqual([lostMarks, notThere].sort());
-  expect(s.kept.get('persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(s.kept.get('swedish')).toEqual(fa(SCRIPT_KEYS));
 });
 
 test('a kept line that is not good (it lost its marks, or it is not one of our keys) counts as missing', async () => {
   const s = setup({ ...fa(OLD_KEYS), askName: 'اسمت چیست؟', old: 'a key from an older script' }, async (_l, english) => fa(Object.keys(english)));
-  expect(await s.read('Persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(await s.read('Swedish')).toEqual(fa(SCRIPT_KEYS));
   expect(Object.keys(s.spy.mock.calls[0]![1]).sort()).toEqual(['askName', ...NEW_KEYS].sort());
-  expect(Object.keys(s.kept.get('persian')!)).not.toContain('old');
+  expect(Object.keys(s.kept.get('swedish')!)).not.toContain('old');
 });
 
 test('the learner does not wait for a slow translation of new lines: the kept lines now, the rest in English for this one request, and the full script is kept when it is ready', async () => {
   let done: () => void = () => {};
   const s = setup(fa(OLD_KEYS), (_l, english) => new Promise((resolve) => (done = () => resolve(fa(Object.keys(english))))), 30);
-  const first = await s.read('Persian');
+  const first = await s.read('Swedish');
   expect(first).toEqual({ ...fa(OLD_KEYS), ...pick(NEW_KEYS) });
   // A second request while the translation still runs shares it: one AI call.
-  const second = s.read('Persian');
+  const second = s.read('Swedish');
   await new Promise((r) => setTimeout(r, 5));
   expect(s.spy).toHaveBeenCalledTimes(1);
   done();
   expect(await second).toEqual(fa(SCRIPT_KEYS));
-  expect(s.kept.get('persian')).toEqual(fa(SCRIPT_KEYS));
-  expect(await s.read('Persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(s.kept.get('swedish')).toEqual(fa(SCRIPT_KEYS));
+  expect(await s.read('Swedish')).toEqual(fa(SCRIPT_KEYS));
   expect(s.spy).toHaveBeenCalledTimes(1);
 });
 
 test('a language with nothing kept waits for its translation (there is nothing to show meanwhile)', async () => {
   const s = setup(null, (_l, english) => new Promise((resolve) => setTimeout(() => resolve(fa(Object.keys(english))), 60)), 10);
-  expect(await s.read('Persian')).toEqual(fa(SCRIPT_KEYS));
-  expect(s.spy).toHaveBeenCalledWith('Persian', ENGLISH_SCRIPT);
+  expect(await s.read('Swedish')).toEqual(fa(SCRIPT_KEYS));
+  expect(s.spy).toHaveBeenCalledWith('Swedish', ENGLISH_SCRIPT);
 });
 
 test('a save that fails does not take the translated lines away from this request', async () => {
   const spy = vi.fn(async (_l: string, english: Record<string, string>) => fa(Object.keys(english)));
   const read = scriptReader({ kaiScripts: { get: async () => fa(OLD_KEYS), save: async () => Promise.reject(new Error('database down')) }, scriptTranslator: { translate: spy } });
-  expect(await read('Persian')).toEqual(fa(SCRIPT_KEYS));
+  expect(await read('Swedish')).toEqual(fa(SCRIPT_KEYS));
 });
 
 test('two servers fill the same language at once: a save never drops a line the other one kept meanwhile', async () => {
   const s = setup(fa(OLD_KEYS), async (_l, english) => {
     // Another server kept `noticeNo` while this translation ran.
-    s.kept.set('persian', { ...s.kept.get('persian')!, noticeNo: 'نه، خوب است' });
+    s.kept.set('swedish', { ...s.kept.get('swedish')!, noticeNo: 'نه، خوب است' });
     return fa(Object.keys(english).filter((k) => k !== 'noticeNo'));
   });
-  await s.read('Persian');
-  expect(s.kept.get('persian')!.noticeNo).toBe('نه، خوب است');
-  expect(Object.keys(s.kept.get('persian')!).sort()).toEqual([...SCRIPT_KEYS].sort());
+  await s.read('Swedish');
+  expect(s.kept.get('swedish')!.noticeNo).toBe('نه، خوب است');
+  expect(Object.keys(s.kept.get('swedish')!).sort()).toEqual([...SCRIPT_KEYS].sort());
 });
 
 test('goodLines: the lines of our keys that are good, trimmed', () => {

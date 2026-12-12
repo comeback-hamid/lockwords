@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.build.json && cp -R src/onboarding/vocab dist/onboarding/ && cp -R src/plan/data dist/plan/",
+    "build": "tsc -p tsconfig.build.json && cp -R src/onboarding/vocab dist/onboarding/ && cp -R src/plan/data dist/plan/ && cp -R src/kai/script-texts dist/kai/",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -14,7 +14,8 @@
     "db:migrate": "drizzle-kit migrate",
     "openapi": "tsx scripts/write-openapi.ts",
     "test:engine": "tsx scripts/engine-check.mjs",
-    "kai:eval": "sh scripts/kai-eval/eval.sh"
+    "kai:eval": "sh scripts/kai-eval/eval.sh",
+    "kai:script:en": "tsx scripts/kai-script-en.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.8",
