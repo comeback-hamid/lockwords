@@ -33,9 +33,14 @@ const bandOf = (c: NextCard) => BAND[c.band ?? ''] ?? 2;
 // days and words of the next deck the odd ones; each kind walks through its list, one place per turn. With one kind
 // only, it has every day. A word already in the answer is passed over, and a kind with no word left gives its day to
 // the other. Both lists empty or used up: the answer is shorter than 7.
+const hardOrder = (list: HardCard[]) => [...list].sort((a, b) => (b.missedAt?.getTime() ?? 0) - (a.missedAt?.getTime() ?? 0));
+const nextOrder = (list: NextCard[]) => [...list].sort((a, b) => bandOf(a) - bandOf(b));
+// b20: every word that may be named, in the order the days take them (hard words newest miss first, then the next deck's).
+export const wordPool = (hard: HardCard[], next: NextCard[]) => [...hardOrder(hard), ...nextOrder(next)];
+
 export function dayWords(input: { hard: HardCard[]; next: NextCard[]; now: Date; timeZone?: string }): DayWord[] {
-  const hard = [...input.hard].sort((a, b) => (b.missedAt?.getTime() ?? 0) - (a.missedAt?.getTime() ?? 0)).map((c) => ({ ...c, kind: 'hard' as const }));
-  const next = [...input.next].sort((a, b) => bandOf(a) - bandOf(b)).map((c) => ({ ...c, kind: 'next' as const }));
+  const hard = hardOrder(input.hard).map((c) => ({ ...c, kind: 'hard' as const }));
+  const next = nextOrder(input.next).map((c) => ({ ...c, kind: 'next' as const }));
   const both = hard.length > 0 && next.length > 0;
   const local = input.now.getTime() + offsetMinutes(input.now, validZone(input.timeZone)) * 60_000; // the wall clock, as if it were UTC
   const today = Math.floor(local / DAY_MS);
@@ -57,4 +62,15 @@ export function dayWords(input: { hard: HardCard[]; next: NextCard[]; now: Date;
     out.push({ day: new Date(n * DAY_MS).toISOString().slice(0, 10), cardId: picked.id, word: picked.word, translation: picked.translation, kind: picked.kind });
   }
   return out;
+}
+
+// b20-practice-minutes: a reminder may name a few words ("Do you know these words?"). Each day gets up to 2 more words
+// from the same lists, in the same order, after the 7 days' own words are picked: no word is used twice in the 7 days,
+// and a day never loses its own word to another day's extras.
+export const MORE_PER_DAY = 2;
+export type MoreWord = { cardId: string; word: string };
+export function withMore<T extends DayWord>(days: T[], pool: readonly { id: string; word: string }[]): (T & { more: MoreWord[] })[] {
+  const used = new Set(days.map((d) => d.cardId));
+  const left = pool.filter((c) => !used.has(c.id) && (used.add(c.id), true));
+  return days.map((d) => ({ ...d, more: left.splice(0, MORE_PER_DAY).map((c) => ({ cardId: c.id, word: c.word })) }));
 }

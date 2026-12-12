@@ -255,6 +255,20 @@ The app shows the steps in the "Making your plan" box and polls every second.
 - **Which word on which day** follows the day's number, not the moment of the call, so a day keeps its word when the app asks again: hard words have the even days, next words the odd ones, and each kind walks through its list. With only one kind, it has every day.
 - `language`: the language of the notification's own text. `native` for Brand new and Beginner, `target` for everyone else; the profile's `appLanguage` wins (the app-language rule, `docs/product.md` 7.6). No profile yet: `native`.
 - Nothing is saved, and no card changes. `401` without a login.
+- **(b20-practice-minutes, 2026-12-12)** Each word may have **`more?`**: up to 2 more words `[{ "cardId": "…", "word": "…" }]` for a reminder that names a few ("Do you know these words?"). Same lists, same order, picked after the 7 days' own words; no word is used twice in the 7 days. Older apps read the day's word as before.
+
+### 5c. Practice minutes (b20-practice-minutes, 2026-12-12)
+The learner promises a daily **minimum** of 2, 3 or 4 minutes (`dailyMinutes`, section 6). The phone counts active practice seconds and sends the day's total.
+`POST /v1/review/practice-time` `{ "seconds": 185 }` (header `X-Time-Zone`) →
+```json
+{ "day": "2026-12-12", "seconds": 185, "goalSeconds": 240, "goalReached": false, "streakDays": 5 }
+```
+- `seconds`: a whole number from 0 to 86400, else `400 { "error": "bad_request" }`. Kept per review day (starts at 04:00). The larger number is kept, so a late older send changes nothing.
+- A rise larger than the real time since the last send (or, for the first send of the day, since the day's first swipe or answer) plus 60 s is cut to that.
+- `goalReached` is true once `seconds >= dailyMinutes × 60`. A reached day stays reached when the goal is raised later. A lowered goal counts from the next send.
+- **The streak** (here and in `GET /v1/review/summary`): a day the app sent practice time counts only when its goal was reached. A day with no practice time sent (an older app, every day before this change) counts when it has a swipe, as before.
+- `GET /v1/review/summary` also has **`goalMinutes?`**, **`practiceSeconds?`** (0 when none was sent today) and **`goalReached?`**.
+- New words a day are not changed by the minutes.
 
 ## 6. Profile
 `GET /v1/memory` →
@@ -269,10 +283,11 @@ The app shows the steps in the "Making your plan" box and polls every second.
 ```json
 { "learningLanguage": "en", "nativeLanguage": "es", "learningName": "English", "nativeName": "Spanish",
   "level": "intermediate", "cefr": "B1", "goal": "work", "goalOther": null, "exam": null,
-  "wordsPerDay": 10, "appLanguage": null,
+  "wordsPerDay": 10, "dailyMinutes": 4, "appLanguage": null,
   "name": "Maya", "occupation": "designer", "targetDate": "2027-01-20", "targetNote": "Be ready for my interview" }
 ```
 - `PUT /v1/profile/words-per-day` `{ "wordsPerDay": 5 | 10 | 15 }` and `PUT /v1/profile/app-language` `{ "appLanguage": "native" | "target" }` → the same shape. Each changes one value and keeps every other answer. Anything else → `400 { "error": "bad_request" }`.
+- **(b20-practice-minutes)** `dailyMinutes` is 2, 3 or 4; a learner with none saved reads 4. `PUT /v1/profile/daily-minutes` `{ "dailyMinutes": 2 | 3 | 4 }` → the same shape (`404 no_profile` before onboarding). `PUT /v1/profile` takes `dailyMinutes?` too; left out, the saved minutes stay. Kai's onboarding prompt names the minimum instead of words a day.
 - `DELETE /v1/me` → `204`. Delete account: every row of the caller is deleted in one transaction (profile, plan, decks, cards, quick checks, review history, Kai messages and notes, word test results, widget plan, and the pictures no other learner's card shows). Word sounds stay. `204` also when there was nothing to remove. The same token used again starts as a learner with nothing.
 - "Translations in chat" is the chat's own switch: `PUT /v1/kai/chat/translation` (V1).
 - **Built by stream C** (`apps/server/src/profile/`). Is the learner a guest: `GET /v1/me`.

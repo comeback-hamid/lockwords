@@ -253,6 +253,13 @@
       "when": 1796825606927,
       "tag": "0035_srs_growth",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797073690997,
+      "tag": "0036_practice_minutes",
+      "breakpoints": true
     }
   ]
 }

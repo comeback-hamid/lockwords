@@ -18,7 +18,8 @@ const DATE_GOALS = ['exam', 'travel', 'move_abroad', 'work'];
 
 export type OnboardingTurn = { from: 'kai' | 'user'; text: string };
 // today: the learner's day (2026-12-02), so "in three weeks" becomes a date.
-export type OnboardingInput = { learner: Learner; turns: OnboardingTurn[]; today: string };
+// dailyMinutes (b20-practice-minutes): the daily minimum the learner chose; left out by older callers (the prompt then names words a day).
+export type OnboardingInput = { learner: Learner; turns: OnboardingTurn[]; today: string; dailyMinutes?: number };
 // text: in the language being learned. translation: the same in the learner's own language (the translation switch).
 export type OnboardingLine = { text: string; translation?: string };
 // goal: the answer to the goal question, in short. The plan's sentence is written from it (src/plan/sentence.ts).
@@ -133,7 +134,7 @@ export function onboardingPrompt(input: OnboardingInput): { system: string; prom
 - They learn ${language}. Their own language is ${native}.
 - Why they learn: ${goal}.
 - Their level (for your wording and your options only, never say it): ${levelCode(l).toUpperCase()}.
-- They want ${l.wordsPerDay} new words a day.
+- ${input.dailyMinutes ? `They promised to practice at least ${input.dailyMinutes} minutes a day.` : `They want ${l.wordsPerDay} new words a day.`}
 - Today is ${input.today}.
 
 Your task now:

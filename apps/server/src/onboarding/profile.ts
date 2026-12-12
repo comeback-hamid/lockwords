@@ -45,6 +45,7 @@ export const ProfileSchema = z
     exam: z.enum(EXAMS).nullable().optional(), // kept only with goal = 'exam'
     wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20)]).optional(), // none = 10
     appLanguage: z.enum(['native', 'target']).nullable().optional(), // null = follow the level
+    dailyMinutes: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(), // b20: the daily minimum; none = keep what is saved (4 when nothing is)
   })
   .openapi('Profile');
 

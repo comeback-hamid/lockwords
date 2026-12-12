@@ -34,6 +34,7 @@ export const profiles = pgTable('profiles', {
   // V2 (docs/v2/contract.md 1).
   exam: text('exam'), // 'ielts' | 'toefl' | 'gre' | 'cambridge' | 'other'; only with goal = 'exam'
   wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15 | 20
+  dailyMinutes: integer('daily_minutes'), // b20: the daily minimum, 2 | 3 | 4; null = 4 (every learner from before)
   appLanguage: text('app_language'), // 'native' | 'target'; null = follow the level
   occupation: text('occupation'), // answers from the onboarding chat, free text
   targetDate: text('target_date'), // ISO date
@@ -345,6 +346,12 @@ export const reviewDays = pgTable(
     practiced: jsonb('practiced').$type<Record<string, Partial<Record<'gap' | 'meaning' | 'spell' | 'sentence' | 'card', 'first' | 'right' | 'wrong' | 'skip' | 'later'>>>>().notNull().default({}),
     // Round 3 (docs/v2/round-3.md C): today's own round was filled up to 10 items with practice once, when it started.
     filled: boolean('filled').notNull().default(false),
+    // b20-practice-minutes: the day's active practice seconds as the phone sent them (null = never sent that day, so the
+    // day counts for the streak by its swipes, as before), when the last send came (a too-fast rise is cut), and when
+    // the day's goal was reached (it stays reached).
+    activeSeconds: integer('active_seconds'),
+    practiceAt: timestamp('practice_at', { withTimezone: true }),
+    goalMetAt: timestamp('goal_met_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );

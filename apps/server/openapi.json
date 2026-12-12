@@ -187,6 +187,28 @@
               "target",
               null
             ]
+          },
+          "dailyMinutes": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -1062,6 +1084,15 @@
           "streakDays": {
             "type": "integer"
           },
+          "goalMinutes": {
+            "type": "integer"
+          },
+          "practiceSeconds": {
+            "type": "integer"
+          },
+          "goalReached": {
+            "type": "boolean"
+          },
           "today": {
             "type": "object",
             "properties": {
@@ -1119,6 +1150,46 @@
           "name",
           "streakDays",
           "today"
+        ]
+      },
+      "PracticeDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "seconds": {
+            "type": "integer"
+          },
+          "goalSeconds": {
+            "type": "integer"
+          },
+          "goalReached": {
+            "type": "boolean"
+          },
+          "streakDays": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "seconds",
+          "goalSeconds",
+          "goalReached",
+          "streakDays"
+        ]
+      },
+      "PracticeTime": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "seconds"
         ]
       },
       "ReviewRules": {
@@ -1750,6 +1821,24 @@
               "hard",
               "next"
             ]
+          },
+          "more": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cardId",
+                "word"
+              ]
+            }
           }
         },
         "required": [
@@ -2968,6 +3057,9 @@
           "wordsPerDay": {
             "type": "integer"
           },
+          "dailyMinutes": {
+            "type": "integer"
+          },
           "appLanguage": {
             "type": [
               "string",
@@ -3056,6 +3148,36 @@
         },
         "required": [
           "wordsPerDay"
+        ]
+      },
+      "DailyMinutes": {
+        "type": "object",
+        "properties": {
+          "dailyMinutes": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "dailyMinutes"
         ]
       },
       "AppLanguage": {
@@ -4635,6 +4757,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReviewSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/review/practice-time": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeTime"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Today's kept practice seconds, the goal and the streak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a whole number of seconds from 0 to 86400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
                 }
               }
             }
@@ -6239,6 +6412,67 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/WordsPerDay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one of the allowed values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profile/daily-minutes": {
+      "put": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyMinutes"
               }
             }
           }

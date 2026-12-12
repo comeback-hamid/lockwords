@@ -5,14 +5,16 @@ Group 2 has more than 10 tasks: split it into two app PRs, **2A** (tasks 2.1 to 
 
 ## 1. Server (PR 1, alone, first)
 
-- [ ] 1.1 Tests first: server tests for every scenario in `specs/onboarding/server` and `specs/review/server` (practice time up and down and cut, goal reached, streak by goal days with old days and old apps, summary fields, daily minutes save, read, change, 400 and 404, words a day unchanged, plan field, new-word numbers unchanged). Run them, see them fail.
-- [ ] 1.2 Migration: `profiles.daily_minutes` (int, null = 4), `review_days.active_seconds` (int, null), `review_days.goal_met_at` (timestamptz, null). Verify with `npm run db:migrate -w @lockwords/server` on a fresh dev database.
-- [ ] 1.3 Profile: `dailyMinutes` in the onboarding profile body (`onboarding/profile.ts`, `db/profiles.ts`), in `GET /v1/profile`, and `PUT /v1/profile/daily-minutes` (`profile/routes.ts`, `profile/store.ts`). Verify with the 1.1 tests.
-- [ ] 1.4 `POST /v1/review/practice-time` (`routes/review.ts`, `review/store.ts`): keep the larger total, cut a too-fast rise, set `goal_met_at`. Verify with the 1.1 tests.
-- [ ] 1.5 Streak by goal days: the history's days follow the rule (`review/store.ts` history, `review/summary.ts` `streakDays`); the summary, the practice-time answer and Kai's streak opener (`kai/tab.ts`) all use it. Verify with the 1.1 tests and the existing Kai tab tests.
-- [ ] 1.6 Summary fields `goalMinutes`, `practiceSeconds`, `goalReached`; plan field `dailyMinutes` (`plan/routes.ts`); Kai's onboarding prompt says the minutes (`kai/onboarding.ts`); up to 2 `more` words per reminder day with no repeats in 7 days (`notifications/words.ts`, `routes/notifications.ts`). Verify with the 1.1 tests (add the `specs/notifications/server` scenarios to 1.1).
-- [ ] 1.7 `npm run openapi`, all server tests, typecheck, lint. Short written result: the requests and answers from the local server.
-- [ ] 1.8 `docs/v2/contract.md` (the route and fields). Merge after one yes; check one request on the live server.
+- [x] 1.1 Tests first: server tests for every scenario in `specs/onboarding/server` and `specs/review/server` (practice time up and down and cut, goal reached, streak by goal days with old days and old apps, summary fields, daily minutes save, read, change, 400 and 404, words a day unchanged, plan field, new-word numbers unchanged). Run them, see them fail.
+- [x] 1.2 Migration: `profiles.daily_minutes` (int, null = 4), `review_days.active_seconds` (int, null), `review_days.goal_met_at` (timestamptz, null). Verify with `npm run db:migrate -w @lockwords/server` on a fresh dev database.
+- [x] 1.3 Profile: `dailyMinutes` in the onboarding profile body (`onboarding/profile.ts`, `db/profiles.ts`), in `GET /v1/profile`, and `PUT /v1/profile/daily-minutes` (`profile/routes.ts`, `profile/store.ts`). Verify with the 1.1 tests.
+- [x] 1.4 `POST /v1/review/practice-time` (`routes/review.ts`, `review/store.ts`): keep the larger total, cut a too-fast rise, set `goal_met_at`. Verify with the 1.1 tests.
+- [x] 1.5 Streak by goal days: the history's days follow the rule (`review/store.ts` history, `review/summary.ts` `streakDays`); the summary, the practice-time answer and Kai's streak opener (`kai/tab.ts`) all use it. Verify with the 1.1 tests and the existing Kai tab tests.
+- [x] 1.6 Summary fields `goalMinutes`, `practiceSeconds`, `goalReached`; plan field `dailyMinutes` (`plan/routes.ts`); Kai's onboarding prompt says the minutes (`kai/onboarding.ts`); up to 2 `more` words per reminder day with no repeats in 7 days (`notifications/words.ts`, `routes/notifications.ts`). Verify with the 1.1 tests (add the `specs/notifications/server` scenarios to 1.1).
+  - Not done: the plan field `dailyMinutes` in `GET /v1/plan` (`plan/routes.ts`), because `src/plan` belongs to the level-fit session building at the same time. The app can read `dailyMinutes` from `GET /v1/profile` until a later small PR adds it.
+  - Note: the migration also adds `review_days.practice_at` (when the last practice time came), for the too-fast rise cut.
+- [x] 1.7 `npm run openapi`, all server tests, typecheck, lint. Short written result: the requests and answers from the local server.
+- [ ] 1.8 `docs/v2/contract.md` (the route and fields; done in #360). Merge after one yes; check one request on the live server.
 
 ## 2. Mobile (PR 2A, then PR 2B)
 

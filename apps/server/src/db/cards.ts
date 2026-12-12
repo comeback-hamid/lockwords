@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, min, sql } from 'drizzle-orm';
 
 import type { CardsStore } from '../app.js';
 import { cardRows, createReviewStore, kept, toCard, type ReviewStore } from '../review/store.js';
+import { countedDays, goalSeconds, keptSeconds, minutesOf } from '../review/practice-time.js';
 import { isPlanted } from '../review/srs.js';
 import type { TodayEvent } from '../review/summary.js';
 import type { createDb } from './client.js';
@@ -34,22 +35,46 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
     async history(userId, day) {
       const live = and(eq(reviewEvents.userId, userId), isNull(reviewEvents.undoneAt));
       const [marks] = await db.select({ practiced: reviewDays.practiced }).from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
-      const [[profile], dayRows, rows] = await Promise.all([
-        db.select({ name: profiles.name }).from(profiles).where(eq(profiles.userId, userId)),
+      const [[profile], dayRows, rows, timed] = await Promise.all([
+        db.select({ name: profiles.name, dailyMinutes: profiles.dailyMinutes }).from(profiles).where(eq(profiles.userId, userId)),
         db.selectDistinct({ day: reviewEvents.reviewDay }).from(reviewEvents).where(live).orderBy(desc(reviewEvents.reviewDay)).limit(1000),
         db
           .select({ cardId: reviewEvents.cardId, kind: reviewEvents.kind, at: reviewEvents.createdAt, before: reviewEvents.before, after: reviewEvents.after })
           .from(reviewEvents)
           .where(and(live, eq(reviewEvents.reviewDay, day)))
           .orderBy(asc(reviewEvents.createdAt)),
+        // b20: the days the new app sent practice time, and whether their goal was reached.
+        db.select({ day: reviewDays.reviewDay, seconds: reviewDays.activeSeconds, metAt: reviewDays.goalMetAt }).from(reviewDays).where(and(eq(reviewDays.userId, userId), isNotNull(reviewDays.activeSeconds))),
       ]);
+      const todayRow = timed.find((r) => r.day === day);
       return {
         name: profile?.name ?? null,
-        days: dayRows.map((r) => r.day),
+        days: countedDays(
+          dayRows.map((r) => r.day),
+          timed.map((r) => ({ day: r.day, met: r.metAt !== null })),
+        ).sort((a, b) => (a < b ? 1 : -1)),
+        practice: { seconds: todayRow?.seconds ?? 0, goalMinutes: minutesOf(profile?.dailyMinutes), goalReached: !!todayRow?.metAt },
         events: rows.map((r) => ({ cardId: r.cardId, kind: r.kind as TodayEvent['kind'], at: r.at, stage: r.after.stage, fresh: !isPlanted(r.before), from: r.before.stage })),
         // Item 107 follow-up: a word card shown again today and swiped Got it (an early review, or a word that came back).
         early: Object.entries(marks?.practiced ?? {}).filter(([, had]) => (had as { card?: string }).card === 'right').map(([cardId]) => cardId),
       };
+    },
+    async practiceTime(userId, day, sent, now) {
+      // One send per learner at a time, so two quick sends are judged one after the other on what is saved.
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'practice:' + userId}))`);
+        const [[profile], [row], [first]] = await Promise.all([
+          tx.select({ dailyMinutes: profiles.dailyMinutes }).from(profiles).where(eq(profiles.userId, userId)),
+          tx.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day))),
+          tx.select({ at: min(reviewEvents.createdAt) }).from(reviewEvents).where(and(eq(reviewEvents.userId, userId), eq(reviewEvents.reviewDay, day), isNull(reviewEvents.undoneAt))),
+        ]);
+        const goalMinutes = minutesOf(profile?.dailyMinutes);
+        const seconds = keptSeconds({ kept: row?.activeSeconds ?? null, keptAt: row?.practiceAt ?? null, firstAt: first?.at ?? null, sent, now });
+        const goalMetAt = row?.goalMetAt ?? (seconds >= goalSeconds(goalMinutes) ? now : null);
+        const values = { activeSeconds: seconds, practiceAt: now, goalMetAt };
+        await tx.insert(reviewDays).values({ userId, reviewDay: day, ...values }).onConflictDoUpdate({ target: [reviewDays.userId, reviewDays.reviewDay], set: values });
+        return { seconds, goalMinutes, goalReached: goalMetAt !== null };
+      });
     },
     async get(userId, id) {
       const [row] = await mine().where(and(kept(userId), eq(cards.id, id)));
