@@ -69,6 +69,7 @@
     "test": "jest",
     "api:gen": "npx -y openapi-typescript@7 ../server/openapi.json -o src/api/schema.ts",
     "kai:spec": "node scripts/gen-kai-spec.mjs",
+    "garden:gen": "node --experimental-strip-types scripts/gen-garden.mjs",
     "widget:kai": "node --experimental-strip-types scripts/gen-widget-kai.mjs",
     "icon:app": "node scripts/gen-app-icon.mjs",
     "icons:gen": "node scripts/gen-icons.mjs",

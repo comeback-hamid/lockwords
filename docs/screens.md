@@ -86,7 +86,8 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | PR1d / PR1e | **Build 18:** an answered practice leaves as a swipe: right with GOT IT · left with HARD (item 113) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3016) |
 | KN1 / KN2 / KN3 | **Build 18:** Kai's message as a talk in the Kai tab: typing dots · the message with its answers · "Back to Review" (item 114; KM1 to KM4 and K6 to K8 are marked "REMOVED b18" in the file) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6134-1364) |
 | RA | **Build 18:** Kai asks for the daily word reminder, a sheet over the round card (item 121); the notification is N1, the Profile row is in P1 | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3224) |
-| Garden stage / Unseen | **Build 18:** a word not planted yet is a mound of ground (item 109) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6118-233) |
+| Garden clips (2.2) | The 17 garden clips and their lengths (plant, water, grow, step back) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6145-167) |
+| Garden stage / Unseen | **Build 20 (2.2):** a word not planted yet is the empty pot (build 18 had a mound of ground) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6118-233) |
 | — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Profile

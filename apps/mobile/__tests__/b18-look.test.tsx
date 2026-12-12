@@ -97,55 +97,50 @@ describe('108: the two corner buttons of the round are bare icons', () => {
   });
 });
 
-describe('109: a word not planted yet is a mound of ground, drawn like the plants', () => {
-  test('the unseen icon is a drawing (curved shapes in the soil colors), not a flat dot', async () => {
+// b20 (Lockwords 2.2, Hamid's yes on the spec, 2026-12-12): a word not planted yet is the guide's empty pot (the
+// terracotta pot with soil, on its cream circle), drawn from the same data as the plants. It replaces item 109's mound
+// of ground and its four tests (the soil drawing, the mound in a circle View, the bare mound in rows, the soil colors).
+describe('109 (b20): a word not planted yet is the empty pot, drawn like the plants', () => {
+  test('the unseen icon is the empty pot, named "Not planted yet"', async () => {
     await render(<PlantStage stage={0} unseen size={44} testID="p" />);
-    const soil = screen.getByTestId('p-soil');
-    expect(soil.props.accessibilityLabel).toBe('Not planted yet');
-    const [drawing] = drawings(52); // the plants' own frame
-    expect(new Set(paints(drawing!))).toEqual(new Set([colors.soil, colors.soilGround, colors.soilLight].map(paint)));
-    const mound = screen.getByTestId('p-soil-mound', hidden);
-    expect(mound.props.d).toMatch(/C/); // curved, not a box
-    expect((mound.props.fill as { payload: number }).payload).toBe(paint(colors.soil));
-    expect(screen.queryByTestId('plant-stage', hidden)).toBeNull(); // and no seed picture
+    expect(screen.getByTestId('p').props.accessibilityLabel).toBe('Not planted yet');
+    expect(screen.getByTestId('p-still-empty', hidden)).toBeTruthy();
+    expect(screen.queryByTestId('p-still-seed', hidden)).toBeNull(); // and no seed
   });
 
-  test('the mound takes the same room in its circle as a plant does', async () => {
+  test('the empty pot takes the same room as a plant', async () => {
     await render(
       <>
         <PlantStage stage={0} unseen size={40} testID="soil" />
         <PlantStage stage={0} size={40} testID="seed" />
       </>,
     );
-    expect(flat(screen.getByTestId('soil-circle'))).toMatchObject({ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.plantCircle });
-    expect(screen.getByTestId('soil-soil').props.bbWidth).toBe(flat(screen.getByTestId('seed')).width);
+    expect(flat(screen.getByTestId('soil')).width).toBe(flat(screen.getByTestId('seed')).width);
   });
 
-  test('a row of small plants draws the same mound, with no circle', async () => {
-    await render(<PlantRow stages={[-1, 0, -1]} size={16} testID="sq" />);
-    const mounds = screen.getAllByTestId('sq-soil', hidden);
-    expect(mounds).toHaveLength(2);
-    expect(mounds[0]!.props.bbWidth).toBe(16);
-    expect(screen.queryAllByTestId('sq-circle', hidden)).toHaveLength(0);
+  test('a row of plants draws the same empty pot, 20 points', async () => {
+    await render(<PlantRow stages={[-1, 0, -1]} testID="sq" />);
+    expect(screen.getAllByTestId('sq-still-empty', hidden)).toHaveLength(2);
+    expect(flat(screen.getAllByTestId('sq', hidden)[0]!).width).toBe(20);
   });
 
-  test('the soil colors are in the theme', () => {
-    for (const color of [colors.soil, colors.soilGround, colors.soilLight]) expect(color).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(new Set([colors.soil, colors.soilGround, colors.soilLight]).size).toBe(3);
+  test('the soil colors are gone from the theme (the pot has its own colors)', () => {
+    for (const name of ['soil', 'soilGround', 'soilLight', 'plantCircle']) expect(colors).not.toHaveProperty(name);
   });
 });
 
 describe('124: a card with no picture shows the plant of its word', () => {
   afterEach(() => jest.useRealTimers());
 
-  test('no picture, an unseen word: the ground mound, big, on both sides of the card', async () => {
+  // b20: the empty pot in place of the ground mound (replaces "the ground mound, big"; the plant's own box is its size).
+  test('no picture, an unseen word: the empty pot, big, on both sides of the card', async () => {
     setRound([card('take the guesswork out of', { planted: false })]);
     await render(<RoundScreen />);
     for (const side of [screen.getByTestId('card-front'), screen.getByTestId('card-back', hidden)]) {
       const place = within(side).getByTestId('card-picture-placeholder', hidden);
       expect(flat(place)).toMatchObject({ alignItems: 'center', justifyContent: 'center' });
-      expect(within(place).getByTestId('card-picture-plant-soil', hidden)).toBeTruthy();
-      expect(flat(within(place).getByTestId('card-picture-plant-circle', hidden)).width).toBeGreaterThanOrEqual(100);
+      expect(within(place).getByTestId('card-picture-plant-still-empty', hidden)).toBeTruthy();
+      expect(flat(within(place).getByTestId('card-picture-plant', hidden)).width).toBeGreaterThanOrEqual(100);
     }
   });
 
@@ -155,6 +150,7 @@ describe('124: a card with no picture shows the plant of its word', () => {
     const place = within(screen.getByTestId('card-front')).getByTestId('card-picture-placeholder');
     expect(within(place).getByTestId('card-picture-plant', hidden).props.accessibilityLabel).toBeUndefined(); // the word row names the stage
     expect(within(place).queryByTestId('card-picture-plant-soil', hidden)).toBeNull();
+    expect(within(place).getByTestId('card-picture-plant-still-bud', hidden)).toBeTruthy();
   });
 
   test('a picture that fails to load gives way to the plant, on both sides', async () => {
@@ -163,7 +159,7 @@ describe('124: a card with no picture shows the plant of its word', () => {
     for (const side of [screen.getByTestId('card-front'), screen.getByTestId('card-back', hidden)]) {
       await act(async () => within(side).getByTestId('card-image', hidden).props.onError({ nativeEvent: { error: 'gone' } }));
       expect(within(side).queryByTestId('card-image', hidden)).toBeNull();
-      expect(within(side).getByTestId('card-picture-plant-soil', hidden)).toBeTruthy();
+      expect(within(side).getByTestId('card-picture-plant-still-empty', hidden)).toBeTruthy(); // b20: the empty pot, not the mound
     }
   });
 
@@ -190,7 +186,7 @@ describe('124: a card with no picture shows the plant of its word', () => {
 
   test('an empty picture address is no picture', async () => {
     await render(<Picture url="" share="50%" unseen />);
-    expect(screen.getByTestId('card-picture-plant-soil', hidden)).toBeTruthy();
+    expect(screen.getByTestId('card-picture-plant-still-empty', hidden)).toBeTruthy(); // b20: the empty pot, not the mound
     expect(screen.queryByTestId('card-image', hidden)).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import { useMe } from "@/auth/me-store";
 import { ButtonPrimary } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { LoadError, Loading } from "@/components/load-state";
-import { PlantStage } from "@/components/plant-stage";
+import { PLANT_MIN, PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
 import * as KeyStore from '@/platform/key-store';
 import { preloadPictures } from "@/review/flashcard";
@@ -357,7 +357,7 @@ export default function ReviewScreen() {
               <Text style={[type.smallStrong, styles.onGreen, styles.widgetWordText]} numberOfLines={1}>
                 {getRound().cards.at(-1)?.word ?? ''}
               </Text>
-              <PlantStage stage={1} size={space[16]} testID="widget-plant" hidden bare />
+              <PlantStage stage={1} size={PLANT_MIN} testID="widget-plant" hidden />
             </View>
           </View>
           <Text style={[type.heading, styles.ink, styles.center]}>{t(widgetTexts().title)}</Text>

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { type SharedValue, cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Ellipse, Path, Rect, SvgXml } from 'react-native-svg';
 
 import { Text } from '@/components/app-text';
 import { PlantStage } from '@/components/plant-stage';
 import { useReduceMotion } from '@/components/use-reduce-motion';
+import GARDEN from '@/garden/garden-spec.json';
+import { GARDEN_STILLS, gardenPlantSvg, PLANT_FOOT_Y, type GardenSpec } from '@/garden/still';
 import { useT, type TextKey } from '@/i18n';
 import { colors, green, ochre, sky, space, terra, type } from '@/theme/theme';
 
@@ -29,8 +31,10 @@ const W = 250;
 const H = 172;
 const MID = W / 2;
 const SOIL_Y = 120; // the top of the soil in the pot
-const PLANT = 128; // the plant picture (52 × 52 frame; its ground sits at 44 of 52)
-const PLANT_TOP = SOIL_Y - (PLANT * 44) / 52;
+const PLANT = 128; // the 2.2 garden plant without its pot (64 × 64 box; its foot sits at 40.65 of 64)
+const PLANT_TOP = SOIL_Y - (PLANT * PLANT_FOOT_Y) / 64;
+// The 2.2 plant of each stage (1–5), drawn once: the story's own pot holds it (b20, "only the 2.2 art").
+const PLANT_SVG = GARDEN_STILLS.map((id) => gardenPlantSvg(GARDEN as unknown as GardenSpec, id));
 const SEED_FALL = 104;
 const CAN_X = 178;
 const CAN_Y = 14;
@@ -170,22 +174,22 @@ function Scene({ step, grown, watering, still }: { step: number; grown: number; 
       {grown === 0 ? (
         <Animated.View testID="grow-seed" style={[styles.seed, seedStyle]} pointerEvents="none">
           <Svg width={14} height={10} viewBox="0 0 14 10">
-            <Ellipse cx={7} cy={5} rx={6} ry={4} fill={colors.soil} />
-            <Ellipse cx={5.5} cy={3.8} rx={2.2} ry={1.2} fill={colors.soilLight} />
+            <Ellipse cx={7} cy={5} rx={6} ry={4} fill={ochre.ochre} />
+            <Ellipse cx={5.5} cy={3.8} rx={2.2} ry={1.2} fill={colors.gardenShine} />
           </Svg>
         </Animated.View>
       ) : (
         <Animated.View testID="grow-plant" accessibilityHint={String(grown)} style={[styles.plant, plantStyle]} pointerEvents="none">
-          <PlantStage stage={grown} size={PLANT} bare hidden />
+          <SvgXml testID={`grow-plant-art-${GARDEN_STILLS[grown + 1]}`} xml={PLANT_SVG[grown + 1]!} width={PLANT} height={PLANT} />
         </Animated.View>
       )}
       {grown === 0 ? <View testID="grow-plant" accessibilityHint="0" /> : null}
 
       {/* The pot's front, over the foot of the plant. */}
       <Svg style={StyleSheet.absoluteFill} width={W} height={H} pointerEvents="none">
-        <Ellipse cx={MID} cy={SOIL_Y + 2} rx={40} ry={5} fill={colors.soil} />
+        <Ellipse cx={MID} cy={SOIL_Y + 2} rx={40} ry={5} fill={colors.gardenSoil} />
         {/* The same pot as Kai's: a round rim, a body that narrows, a darker right side, a soft shadow under it. */}
-        <Ellipse cx={MID} cy={H - 3} rx={40} ry={3} fill={colors.soilGround} opacity={0.6} />
+        <Ellipse cx={MID} cy={H - 3} rx={40} ry={3} fill={terra.deep} opacity={0.25} />
         <Path d={`M${MID - 38} ${SOIL_Y + 10} L${MID + 38} ${SOIL_Y + 10} L${MID + 30} ${H - 8} Q${MID + 29} ${H - 4} ${MID + 25} ${H - 4} L${MID - 25} ${H - 4} Q${MID - 29} ${H - 4} ${MID - 30} ${H - 8} Z`} fill={terra.terracotta} />
         <Path d={`M${MID + 14} ${SOIL_Y + 10} L${MID + 38} ${SOIL_Y + 10} L${MID + 30} ${H - 8} Q${MID + 29} ${H - 4} ${MID + 25} ${H - 4} L${MID + 8} ${H - 4} Q${MID + 18} ${H - 24} ${MID + 14} ${SOIL_Y + 10} Z`} fill={terra.deep} />
         <Rect x={MID - 44} y={SOIL_Y - 2} width={88} height={14} rx={7} fill={terra.terracotta} />

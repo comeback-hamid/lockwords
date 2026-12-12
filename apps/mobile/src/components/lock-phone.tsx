@@ -23,7 +23,7 @@ export function LockPhone({ word, translation, highlight = false, height = 270, 
             <LangText style={[whole ? type.bodyStrong : type.headline, styles.clock, styles.word]} numberOfLines={1} adjustsFontSizeToFit>
               {word}
             </LangText>
-            <PlantStage stage={stage} size={20} testID="lock-plant" bare />
+            <PlantStage stage={stage} size={20} testID="lock-plant" />
           </View>
           <LangText style={[whole ? type.caption : type.callout, styles.date]} numberOfLines={1}>
             {translation}

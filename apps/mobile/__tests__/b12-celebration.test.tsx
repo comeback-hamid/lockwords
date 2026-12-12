@@ -28,11 +28,13 @@ describe('96: planted and watered at the end of the day', () => {
     expect(daySides({ planted: 0, watered: 0 })).toEqual([]);
   });
 
-  // Item 127 (Hamid, 2026-12-09): the water is a big drop (it was a watering can).
-  test('both: a big seed with its number and "planted", a big water drop with its number and "watered"', async () => {
+  // Item 127 (Hamid, 2026-12-09): the water was a big drop (it was a watering can). b20 (Hamid, 2026-12-12: "only the
+  // 2.2 animations"): planted plays the 2.2 plant clip, watered the sprout's water clip, at 96 pt. Replaces the drop.
+  test('both: the 2.2 planting with its number and "planted", the 2.2 watered sprout with its number and "watered"', async () => {
     await show(<DayCounts planted={5} watered={12} />);
-    expect(screen.getByTestId('day-seed', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByTestId('day-drop', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('day-seed-clip-plant', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('day-sprout-clip-water-sprout', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('day-sprout', { includeHiddenElements: true }).props.style).toMatchObject({ width: 96 });
     expect(screen.getByTestId('day-planted-count', { includeHiddenElements: true })).toHaveTextContent('5');
     expect(screen.getByTestId('day-watered-count', { includeHiddenElements: true })).toHaveTextContent('12');
     expect(screen.getByLabelText('5 planted. 12 watered. Come back tomorrow. Your seeds sprout when you remember them.')).toBeOnTheScreen();

@@ -32,7 +32,9 @@ describe('item 127: the round card shows planted and watered, big', () => {
     expect(screen.getByTestId('day-planted-label', hidden)).toHaveTextContent('planted');
     expect(screen.getByTestId('day-watered-label', hidden)).toHaveTextContent('watered');
     expect(rowStyle()).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
-    const order = ['day-planted', 'day-seed', 'day-planted-count', 'day-planted-label', 'day-watered', 'day-drop', 'day-watered-count', 'day-watered-label'].map(place);
+    // b20 (Hamid, 2026-12-12, "only the 2.2 animations"): the watered side's picture is the 2.2 sprout being watered
+    // (`day-sprout`), not the drop.
+    const order = ['day-planted', 'day-seed', 'day-planted-count', 'day-planted-label', 'day-watered', 'day-sprout', 'day-watered-count', 'day-watered-label'].map(place);
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -43,9 +45,12 @@ describe('item 127: the round card shows planted and watered, big', () => {
     expect(size('day-planted-count')).toBeGreaterThanOrEqual(2 * size('day-planted-label'));
   });
 
-  test('the water is a drop, not a watering can', async () => {
+  // b20 (Hamid, 2026-12-12: "only the 2.2 animations, everywhere"; #358's moves and item 127's drop are dropped).
+  // Replaces "the water is a drop, not a watering can".
+  test('the water is the 2.2 sprout being watered: no drop and no watering can', async () => {
     await show(<RoundCard end={round(0, 5)} onGoOn={jest.fn()} />);
-    expect(screen.getByTestId('day-drop', hidden)).toBeTruthy();
+    expect(screen.getByTestId('day-sprout-clip-water-sprout', hidden)).toBeTruthy();
+    expect(screen.queryByTestId('day-drop', hidden)).toBeNull();
     expect(screen.queryByTestId('day-can', hidden)).toBeNull();
   });
 
@@ -95,7 +100,7 @@ describe('item 127: the round card shows planted and watered, big', () => {
 
   test('the "All done for today" screen has the same two sides, and keeps Kai\'s line under them', async () => {
     await render(<DayCounts planted={3} watered={5} />);
-    expect(screen.getByTestId('day-drop', hidden)).toBeTruthy();
+    expect(screen.getByTestId('day-sprout', hidden)).toBeTruthy(); // b20: the 2.2 sprout, not the drop
     expect(screen.getByText(SEEDS)).toBeOnTheScreen();
     expect(screen.getByLabelText(`3 planted. 5 watered. ${SEEDS}`)).toBeOnTheScreen();
   });

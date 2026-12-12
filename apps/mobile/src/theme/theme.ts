@@ -69,12 +69,10 @@ export const colors = {
   streak: terra.deep, // the streak number
   buttonEdge: dark ? 'rgba(242,237,224,0.15)' : 'rgba(42,42,34,0.15)',
   buttonLift: '#24512a', // Figma Paper/Button: the hard 3 pt edge under a primary button, the same in both modes
-  // A word not planted yet is a mound of ground (build 17, item 109), in the earth tones of the plant stages:
-  // `soil` is the mound, `soilLight` the light on it, `soilGround` the ground it lies on (the plants' own ground).
-  soil: dark ? '#8a6f4a' : '#b98e5e',
-  soilLight: dark ? '#a98c62' : '#d2ac7c',
-  soilGround: dark ? '#57492f' : '#d9c6a0',
-  plantCircle: dark ? '#33372a' : '#f1e6c9', // the soft cream circle behind a plant stage (build 12, item 87)
+  // The 2.2 word garden's own soil (src/garden/garden-spec.json), the same in both modes as the garden art: for a scene
+  // that draws its own pot around a garden plant (intro card 4's grow story).
+  gardenSoil: '#754330',
+  gardenShine: '#f1e6c9',
   white: dark ? ink.onGreen : '#ffffff', // text and icons on a green or terracotta fill (Figma ink/on-green on dark)
   black: '#000000',
   knobOff: dark ? ink.tertiary : '#ffffff', // a switch's knob while it is off (on dark a light knob, so it shows on the gray track)
