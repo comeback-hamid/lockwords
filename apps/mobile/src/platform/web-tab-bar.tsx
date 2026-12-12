@@ -1,18 +1,20 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useT, type TextKey } from '@/i18n';
 import { colors, levelColors, radius, space, type } from '@/theme/theme';
 
 import { WEB } from './web-layout';
 
-const TABS = {
+// b20: the names come from the same keys as the phone's tab bar (My plan · Practice · Kai).
+const TABS: Record<string, { label: TextKey; icon: number; iconOpen: number }> = {
   // V3: a full-color icon when open, a gray one when not (the same pictures as the phone's tab bar).
-  decks: { label: 'Decks', icon: require('../../assets/tabs/decks-off.png'), iconOpen: require('../../assets/tabs/decks-on.png') },
-  review: { label: 'Review', icon: require('../../assets/tabs/review-off.png'), iconOpen: require('../../assets/tabs/review-on.png') },
-  kai: { label: 'Kai', icon: require('../../assets/tabs/kai-off.png'), iconOpen: require('../../assets/tabs/kai-on.png') },
-  profile: { label: 'Profile', icon: require('../../assets/tabs/profile.png'), iconOpen: require('../../assets/tabs/profile.png') }, // a tab until round 5
-} as const;
-export type TabName = keyof typeof TABS;
+  decks: { label: 'tabs.decks', icon: require('../../assets/tabs/decks-off.png'), iconOpen: require('../../assets/tabs/decks-on.png') },
+  review: { label: 'tabs.review', icon: require('../../assets/tabs/review-off.png'), iconOpen: require('../../assets/tabs/review-on.png') },
+  kai: { label: 'tabs.kai', icon: require('../../assets/tabs/kai-off.png'), iconOpen: require('../../assets/tabs/kai-on.png') },
+  profile: { label: 'tabs.profile', icon: require('../../assets/tabs/profile.png'), iconOpen: require('../../assets/tabs/profile.png') }, // a tab until round 5
+};
+export type TabName = 'decks' | 'review' | 'kai' | 'profile';
 
 // `onOpen` gets the tab's route key (the navigator's own name for it).
 type Props = { state: { index: number; routes: { key: string; name: string }[] }; dot: boolean; onOpen(routeKey: string): void; side?: boolean };
@@ -20,6 +22,7 @@ type Props = { state: { index: number; routes: { key: string; name: string }[] }
 // The web app's tab bar (Figma Tab bar): the same three tabs, icons and colors as the phone's system bar.
 // Drawn by us, because a browser has no system tab bar. `dot` = the red dot on Review.
 export function WebTabBar({ state, dot, onOpen, side = false }: Props) {
+  const t = useT();
   if (side) return <SideBar state={state} dot={dot} onOpen={onOpen} />;
   return (
     <View accessibilityRole="tablist" style={styles.bar}>
@@ -31,16 +34,16 @@ export function WebTabBar({ state, dot, onOpen, side = false }: Props) {
           <Pressable
             key={route.key}
             accessibilityRole="tab"
-            accessibilityLabel={tab.label}
+            accessibilityLabel={t(tab.label)}
             accessibilityState={{ selected: open }}
               aria-selected={open} // the browser reads this one
             onPress={() => (open ? undefined : onOpen(route.key))}
             style={styles.tab}>
             <View>
               <Image source={open ? tab.iconOpen : tab.icon} style={styles.icon} contentFit="contain" />
-              {route.name === 'review' && dot ? <View accessibilityLabel="New words to review" style={styles.dot} /> : null}
+              {route.name === 'review' && dot ? <View accessibilityLabel={t('tabs.newWordsDot')} style={styles.dot} /> : null}
             </View>
-            <Text style={[open ? type.tabActive : type.tab, styles.label, { color: open ? colors.button : colors.muted }]}>{tab.label}</Text>
+            <Text style={[open ? type.tabActive : type.tab, styles.label, { color: open ? colors.button : colors.muted }]}>{t(tab.label)}</Text>
           </Pressable>
         );
       })}
@@ -50,6 +53,7 @@ export function WebTabBar({ state, dot, onOpen, side = false }: Props) {
 
 // A wide window (Figma Web · Side bar): the same three tabs as rows on the left, under the name.
 function SideBar({ state, dot, onOpen }: Props) {
+  const t = useT();
   return (
     <View style={styles.side}>
       <View style={styles.brand}>
@@ -68,16 +72,16 @@ function SideBar({ state, dot, onOpen }: Props) {
             <Pressable
               key={route.key}
               accessibilityRole="tab"
-              accessibilityLabel={tab.label}
+              accessibilityLabel={t(tab.label)}
               accessibilityState={{ selected: open }}
               aria-selected={open} // the browser reads this one
               onPress={() => (open ? undefined : onOpen(route.key))}
               style={[styles.row, open && styles.rowOpen]}>
               <View>
                 <Image source={open ? tab.iconOpen : tab.icon} style={styles.icon} contentFit="contain" />
-                {route.name === 'review' && dot ? <View accessibilityLabel="New words to review" style={styles.dot} /> : null}
+                {route.name === 'review' && dot ? <View accessibilityLabel={t('tabs.newWordsDot')} style={styles.dot} /> : null}
               </View>
-              <Text style={[open ? type.bodyStrong : type.body, { color: open ? colors.text : colors.text2 }]}>{tab.label}</Text>
+              <Text style={[open ? type.bodyStrong : type.body, { color: open ? colors.text : colors.text2 }]}>{t(tab.label)}</Text>
             </Pressable>
           );
         })}

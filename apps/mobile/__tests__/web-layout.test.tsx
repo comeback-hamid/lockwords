@@ -47,11 +47,11 @@ test('the side bar: the name, three rows, the open one marked, a click opens ano
   const onOpen = jest.fn();
   await render(<WebTabBar state={state(1)} dot onOpen={onOpen} side />);
   expect(screen.getByText('Lockwords')).toBeOnTheScreen();
-  expect(screen.getByRole('tab', { name: 'Review' })).toBeSelected();
-  expect(screen.getByRole('tab', { name: 'Decks' })).not.toBeSelected();
+  expect(screen.getByRole('tab', { name: 'Practice' })).toBeSelected();
+  expect(screen.getByRole('tab', { name: 'My plan' })).not.toBeSelected();
   await fireEvent.press(screen.getByRole('tab', { name: 'Profile' }));
   expect(onOpen).toHaveBeenCalledWith('c');
-  await fireEvent.press(screen.getByRole('tab', { name: 'Review' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Practice' }));
   expect(onOpen).toHaveBeenCalledTimes(1);
   expect(screen.getByLabelText('New words to review')).toBeOnTheScreen();
 });

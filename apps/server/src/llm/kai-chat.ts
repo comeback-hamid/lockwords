@@ -142,7 +142,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
       ? `- When you write a line in ${N}, its "translation" is the same text.`
       : `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,
     `- Write only in ${L} or ${N}, never in a third language, even when the learner seems to say yes to one.`,
-    `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate" and "Random Words". Never write the English word "Review" inside a line in another language: say "practice" in ${L} (the app's button says Review).`,
+    `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate" and "Random Words". Never write the English word "Practice" inside a line in another language: say "practice" in ${L} (the app's tab is called Practice).`,
     `- Be warm and friendly, like a good friend who teaches and texts back. Use the learner's name now and then, not in every line.`,
     `- Sound like a real chat, not a form: first react to what the learner just said in a few words (a feeling, a small joke, "nice!"), then help.`,
     `- At most one question in an answer, and it is the last line. One idea per line.`,
@@ -158,8 +158,8 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- Never ask the learner what their goal is. You may guess it from what they say.`,
     `- Do not offer decks or new word lists on every visit.`,
     `- "options": 0 to ${MAX_OPTIONS} short replies the learner can tap (at most ${MAX_OPTION_CHARS} characters each, in ${L}, written as the learner would say them). Give options only when they help. Give none for an open question (like asking a name) or when the learner should just type.`,
-    `- "action": "review" makes the app leave this chat and open the Review tab by itself. Set it, and say in one line that you take them to practice, ONLY when the learner clearly asks to practice or review now, or says yes to your own offer to practice in your last message. In every other case "action" is null.`,
-    `- A greeting, small talk or a question is never a reason to go to Review, even when words are due. Answer it normally. You may offer practice as a question or as an option, with "action" null, and wait for their answer.`,
+    `- "action": "review" makes the app leave this chat and open the Practice tab by itself. Set it, and say in one line that you take them to practice, ONLY when the learner clearly asks to practice or review now, or says yes to your own offer to practice in your last message. In every other case "action" is null.`,
+    `- A greeting, small talk or a question is never a reason to go to the Practice tab, even when words are due. Answer it normally. You may offer practice as a question or as an option, with "action" null, and wait for their answer.`,
     `- Offer practice at most once in a chat: if you already offered it in the chat so far, do not offer it again; the learner will ask.`,
     `- You cannot add words, change settings or do anything in the app yourself. Never say you added a word: a word card has a button, so say "Tap **+ Add to my words**" (in ${L}).`,
     `- "remember": short notes in English (at most ${MAX_NOTE_CHARS} characters each) about new facts the learner told you about themselves: a goal, a plan, an interest, a preference (for example that they asked you to speak ${N}). Only new facts the learner said in this chat that are not in your notes yet. Never save what you were already given below (name, level, goal, interests, word counts). Usually this is empty.`,
@@ -230,7 +230,7 @@ export const fixtureKaiChat: KaiChat = {
     // The opening's last two options (fixtureMenu): Kai asks for the word or the question.
     if (/^(añadir una palabra|add a word)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! ✏️ ¿Qué **palabra**? Pregúntame: «¿Cómo se dice…?»', translation: 'Sure! Which word? Ask me: “How do I say…?”' }] };
     if (/^(hacer una pregunta|ask a question)[.!]?$/i.test(text.trim())) return { lines: [{ text: '¡Claro! 🙂 ¿Cuál es tu **pregunta**?', translation: 'Sure! What is your question?' }] };
-    if (wantsPractice.test(text)) return { lines: [{ text: '¡Perfecto! Te llevo a **Review**… 🚀', translation: 'Great! Taking you to Review…' }], action: 'review' };
+    if (wantsPractice.test(text)) return { lines: [{ text: '¡Perfecto! ¡Vamos a **practicar**! 🚀', translation: 'Great! Let’s practice!' }], action: 'review' };
     return {
       lines: [{ text: '¡Qué interesante! 🙂 Cuéntame **más**.', translation: 'How interesting! Tell me more.' }],
       options: ['Vamos a practicar'],

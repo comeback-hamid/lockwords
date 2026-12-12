@@ -104,7 +104,7 @@ test('prompt for the ready event names the deck and asks for the two options', (
   expect(p).toContain('Pedir comida');
   expect(p).toContain('24');
   expect(p).toContain('ready');
-  expect(p).toContain('Review');
+  expect(p).toContain('Practice'); // b20: the tab is called Practice (was Review)
   expect(p).toContain('another deck');
   expect(p).not.toContain('The learner now says');
 });

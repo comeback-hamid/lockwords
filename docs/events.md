@@ -119,6 +119,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `widget_added` | the app finds a Lockwords widget on the phone for the first time (iOS) | `lock` (true/false), `home` (true/false) | Client `widgetAdded`, called by `widgets/installed.ts` |
 | `widget_card_closed` | the widget card on Review is closed | none | Client `closeWidgetCard` |
 | `widget_tapped` | a word on the widget opened the app | none | `app/_layout.tsx` |
+| `practice_button_tapped` | the floating Practice button on My plan or a deck page was tapped (b20) | `from` (`plan`, `deck`) | `decks/practice-button.tsx` |
 
 ### Profile
 | Event | Fired when | Properties (type, example) | Where |

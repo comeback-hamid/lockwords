@@ -44,7 +44,7 @@ test('no hard words: the widget says so', async () => {
   mockApi.fetchWidgetPlan.mockResolvedValue({ slots: [], endsAt: null });
   await syncWidget(now);
   const entries = JSON.parse(mockSetEntries.mock.calls[0]![0] as string);
-  expect(entries).toEqual([{ at: now.getTime(), kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Review', look: 0, url: 'lockwords://review', example: '' }]);
+  expect(entries).toEqual([{ at: now.getTime(), kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, url: 'lockwords://review', example: '' }]);
 });
 
 test('no connection: the widget keeps what it had, and nothing is thrown', async () => {

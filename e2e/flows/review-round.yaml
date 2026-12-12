@@ -67,7 +67,7 @@ tags:
     visible: ".*Let.s look at .*my word 14.*"
     timeout: 20000
 - assertVisible: "Make a sentence with “my word 14”"
-- tapOn: "Review"
+- tapOn: "Practice"
 - extendedWaitUntil:
     visible: "my word 14"
     timeout: 10000
@@ -87,7 +87,7 @@ tags:
 - assertVisible: "(Great job|🔥).*Next round"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words. Item 107: the line
 # is "A2 · N PLANTED · M TO GO" (no word count), so planted and to go must add up to 20
-- tapOn: "Decks"
+- tapOn: "My plan"
 - tapOn: "Open deck, For you: A job interview"
 - extendedWaitUntil:
     visible: ".* · (1 PLANTED · 19 TO GO|2 PLANTED · 18 TO GO|3 PLANTED · 17 TO GO|4 PLANTED · 16 TO GO|5 PLANTED · 15 TO GO|6 PLANTED · 14 TO GO|7 PLANTED · 13 TO GO|8 PLANTED · 12 TO GO|9 PLANTED · 11 TO GO|10 PLANTED · 10 TO GO|11 PLANTED · 9 TO GO|12 PLANTED · 8 TO GO|13 PLANTED · 7 TO GO|14 PLANTED · 6 TO GO|15 PLANTED · 5 TO GO|16 PLANTED · 4 TO GO|17 PLANTED · 3 TO GO|18 PLANTED · 2 TO GO|19 PLANTED · 1 TO GO|20 PLANTED · 0 TO GO)"

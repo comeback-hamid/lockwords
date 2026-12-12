@@ -54,7 +54,7 @@ My plan SHALL show a floating **Practice** button at the bottom while the plan i
 
 #### Scenario: Last row not hidden
 - **WHEN** the learner scrolls My plan to the end
-- **THEN** the last row ("+ New deck") is fully visible above the button
+- **THEN** the last deck row is fully visible above the button
 
 #### Scenario: Edit mode
 - **WHEN** the learner taps Edit

@@ -50,12 +50,12 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
   await test.step('the side bar: three rows on the left, the open one marked, no bar at the bottom', async () => {
     const tabs = page.getByRole('tab').locator('visible=true');
     await expect(tabs).toHaveCount(3, { timeout: 40_000 });
-    for (const name of ['Decks', 'Review', 'Kai']) {
+    for (const name of ['My plan', 'Practice', 'Kai']) {
       const b = (await shown(page.getByRole('tab', { name })).boundingBox())!;
       expect(b.x + b.width).toBeLessThanOrEqual(248);
       expect(b.y).toBeLessThan(300);
     }
-    await expect(shown(page.getByRole('tab', { name: 'Review' }))).toHaveAttribute('aria-selected', 'true');
+    await expect(shown(page.getByRole('tab', { name: 'Practice' }))).toHaveAttribute('aria-selected', 'true');
   });
 
   await test.step('the Kai tab from the side bar: Kai moves, the chat is a 600 column in the middle of the room', async () => {
@@ -70,7 +70,7 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
   });
 
   await test.step('a deck page: a word is pulled left with the mouse and deleted', async () => {
-    await shown(page.getByRole('tab', { name: 'Decks' })).click();
+    await shown(page.getByRole('tab', { name: 'My plan' })).click();
     await see(page, 'YOUR PLAN');
     await press(page, 'Open deck, For you: A job interview');
     await see(page, /^20 WORDS/);
@@ -94,7 +94,7 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
 
   await test.step('a narrower window: the side bar goes, the tab bar is at the bottom; phone size fills the window', async () => {
     await page.setViewportSize({ width: 800, height: 900 });
-    const tab = shown(page.getByRole('tab', { name: 'Review' }));
+    const tab = shown(page.getByRole('tab', { name: 'Practice' }));
     await expect(async () => expect((await tab.boundingBox())!.y).toBeGreaterThan(800)).toPass();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(async () => expect((await tab.boundingBox())!.y).toBeGreaterThan(760)).toPass();

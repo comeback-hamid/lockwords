@@ -284,7 +284,7 @@ export function createKaiTab(deps: KaiTabDeps) {
       const own = !opts.asked && !about; // not an answer to a question the app showed itself
       if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, now);
       else if (own && says('tabQuiz', 'tabQuizAgain')) result = await chatQuiz(chat, s, userId, text, now, opts.zone);
-      else if (own && says('tabPractice')) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
+      else if (own && (says('tabPracticeNow') || same(text, 'Practice in Review'))) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
       if (result) {
         /* the server answered */
       } else if (askToday && !tapped && own) result = await judge(chat, s, userId, askToday, text, now, opts.zone, many);
@@ -329,7 +329,7 @@ export function createKaiTab(deps: KaiTabDeps) {
     const card = await deps.cards.get(userId, cardId);
     if (!card) return null;
     const line = s.line(same(text, card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
-    return fixedTurn(chat, userId, text, now, [line], [s.choice('tabQuizAgain'), s.choice('tabPractice')], null);
+    return fixedTurn(chat, userId, text, now, [line], [s.choice('tabQuizAgain'), s.choice('tabPracticeNow')], null);
   }
 
   // The learner's sentence with the word Kai asked for. A good one counts like a Got it: once a day, only for a word

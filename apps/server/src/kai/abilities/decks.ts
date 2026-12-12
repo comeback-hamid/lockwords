@@ -131,7 +131,7 @@ export const decksAbility = {
       return ready.pictures === 'failed'
         ? [
             '',
-            `You could not draw the pictures of the deck "${ready.title}" this time. The deck is not lost: all ${ready.wordCount} words are in their word list and in Review, and the deck works without pictures.`,
+            `You could not draw the pictures of the deck "${ready.title}" this time. The deck is not lost: all ${ready.wordCount} words are in their word list and in Practice, and the deck works without pictures.`,
             `Tell them in 1 or 2 short lines, kindly and without drama, that the pictures did not work this time but the deck is ready and they can open the deck now, and ask if they want to practice. ${twoOptions}`,
           ]
         : [
@@ -142,15 +142,15 @@ export const decksAbility = {
     if (ready?.pictures === 'making')
       return [
         '',
-        `The words of the deck "${ready.title}" that the learner asked you to make are ready now: they are in their word list and in Review already. You are drawing a picture for each of its ${ready.wordCount} words right now. That takes about half a minute. The card under your lines shows how many pictures are ready, and you will tell them when all are done.`,
+        `The words of the deck "${ready.title}" that the learner asked you to make are ready now: they are in their word list and in Practice already. You are drawing a picture for each of its ${ready.wordCount} words right now. That takes about half a minute. The card under your lines shows how many pictures are ready, and you will tell them when all are done.`,
         `In 2 or 3 short lines: say the words are ready, say you are drawing the pictures now and about how long it takes, and invite them to use the wait with you. They can ask you a language question, practice with you, ask you to correct a sentence they write, or hear something about you.`,
         `Give exactly 3 short options to tap for that (for example: a question about a word, a sentence of theirs to correct, something about you). Do not send "decks" and leave "action" null.`,
       ];
     if (ready)
       return [
         '',
-        `The deck "${ready.title}" (${ready.wordCount} words) that the learner asked you to make is ready now. Its words are in their word list and in Review already; there is nothing more to add.`,
-        `Tell them in 1 or 2 short lines that the deck is ready and is in Review now, and ask if they want to practice now. ${twoOptions}`,
+        `The deck "${ready.title}" (${ready.wordCount} words) that the learner asked you to make is ready now. Its words are in their word list and in Practice already; there is nothing more to add.`,
+        `Tell them in 1 or 2 short lines that the deck is ready and is in Practice now, and ask if they want to practice now. ${twoOptions}`,
       ];
     const plan = c.planDeck;
     if (plan)
@@ -190,7 +190,7 @@ export function fixtureDecks(c: KaiContext): unknown {
   if (ready?.pictures === 'making')
     return {
       lines: [
-        { text: '¡Tus **palabras** están listas! 🎉 Ya están en **Review**.', translation: 'Your words are ready! They are in Review now.' },
+        { text: '¡Tus **palabras** están listas! 🎉 Ya puedes **practicarlas**.', translation: 'Your words are ready! You can practice them now.' },
         { text: 'Ahora hago un **dibujo** para cada una 🎨 Tarda medio minuto.', translation: 'Now I am drawing a picture for each one. It takes half a minute.' },
         { text: 'Mientras tanto: hazme una **pregunta**, practica una frase, o pregúntame algo sobre mí 🙂', translation: 'Meanwhile: ask me a question, practice a sentence, or ask me something about me.' },
       ],
@@ -199,7 +199,7 @@ export function fixtureDecks(c: KaiContext): unknown {
   if (ready)
     return {
       lines: [
-        { text: '¡Tu mazo está **listo**! 🎉 Ya está en **Review**.', translation: 'Your deck is ready! It is in Review now.' },
+        { text: '¡Tu mazo está **listo**! 🎉 Ya puedes **practicarlo**.', translation: 'Your deck is ready! You can practice it now.' },
         { text: '¿Practicamos ahora? 💪', translation: 'Shall we practice now?' },
       ],
       options: practiceOrMore,

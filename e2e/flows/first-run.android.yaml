@@ -42,7 +42,7 @@ tags:
 - assertVisible: "Swipe to continue"
 - assertNotVisible: ".* words? left"
 # Since #304 (Figma V3 O14) no tab bar under the Day 1 card
-- assertNotVisible: "Decks"
+- assertNotVisible: "My plan"
 - assertNotVisible: "Profile"
 # A restart: still in the app, on the same round card (A5)
 - stopApp

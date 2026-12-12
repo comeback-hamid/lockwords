@@ -11,7 +11,7 @@ tags:
 - startRecording: decks
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
-- tapOn: "Decks"
+- tapOn: "My plan"
 # The band: a word counts once it was swiped Got it or Hard (10 in the first round). Item 107: it says "N planted · M to go"
 - extendedWaitUntil:
     visible: "YOUR PLAN"
@@ -137,7 +137,7 @@ tags:
 # The order is kept after a restart
 - stopApp
 - launchApp
-- tapOn: "Decks"
+- tapOn: "My plan"
 - extendedWaitUntil:
     visible: "44 decks"
     timeout: 15000

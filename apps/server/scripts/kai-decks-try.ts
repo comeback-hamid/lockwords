@@ -36,7 +36,7 @@ const cases: [string, KaiContext][] = [
   ['B1 es · own deck, after the one question', level('B1', 1800, { history: [{ from: 'user', text: 'Quiero un mazo para mi trabajo' }, { from: 'kai', text: '¡Claro! 💼 ¿En qué trabajas?' }], userText: 'Soy enfermera en un hospital' })],
   ['B1 es · own deck with a number (25)', level('B1', 1800, { userText: 'Hazme un mazo de 25 palabras sobre el fútbol' })],
   ['A1 es · deck is ready (event)', level('A1', 150, { event: { deckReady: { title: 'Pedir comida y pagar la cuenta.', wordCount: 12 } } })],
-  ['A1 es · make another deck', level('A1', 150, { history: [{ from: 'kai', text: '¡Tu mazo está **listo**! 🎉 Ya está en **Review**.' }], userText: 'Hacer otro mazo' })],
+  ['A1 es · make another deck', level('A1', 150, { history: [{ from: 'kai', text: '¡Tu mazo está **listo**! 🎉 Ya puedes **practicarlo**.' }], userText: 'Hacer otro mazo' })],
   ['A1 es · small talk (no decks)', level('A1', 150, { userText: 'Hola Kai, ¿cómo estás?' })],
 ];
 
