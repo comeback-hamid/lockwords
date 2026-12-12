@@ -21,3 +21,9 @@ export function logAiFailure(what: string, id: string, error: unknown): void {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`ai failed: ${what}`, id, message.slice(0, MAX));
 }
+
+// One line with how long the steps of a job took, in seconds (faster-plan, 2026-12-12). Ids and numbers only.
+export function logTiming(what: string, id: string, seconds: Record<string, number>): void {
+  if (process.env.NODE_ENV === 'test') return;
+  console.log(`timing: ${what}`, id, JSON.stringify(seconds));
+}
