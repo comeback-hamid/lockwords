@@ -1,29 +1,28 @@
-// Makes the splash pictures with the V3 Kai (the sprout in a pot, src/kai/v3/parts.ts, idle mood). Run: npm run splash:gen
+// Makes the splash pictures with Kai in his idle pose (guide 2.2, drawn by src/kai/v3/still.ts from src/kai/v3/kai-spec.json).
+// Run: npm run splash:gen
 // - splash.png: Kai with the name under it (iOS, light). splash-dark.png: the same with a light name (iOS, dark).
 // - splash-android.png: Kai alone. Android cuts the splash to a circle, so the name does not fit.
 // The name (two cards + "Lockwords") is assets/images/splash-name.png; its dark parts become the V3 ink of each mode,
 // its green card the V3 leaf green. Colors are the theme's (src/theme/theme.ts, Figma "Paper notebook").
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-import { KAI_BASE, KAI_BOX, KAI_MOODS } from '../src/kai/v3/parts.ts';
+import { stillSvg } from '../src/kai/v3/still.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const images = join(root, 'assets/images');
 const INK = { light: '#2a2a22', dark: '#f2ede0' }; // ink.primary
 const LEAF = '#7bb661'; // green.leaf
 
-const idle = KAI_MOODS.idle;
-// The same layer order as src/kai/v3/kai-figure.tsx.
-const layers = [KAI_BASE.shadow, KAI_BASE.feet, KAI_BASE.pot, idle.sprout, idle.head, idle.face, idle.eyes, idle.armL, idle.armR, KAI_BASE.rim, idle.extra];
+const SPEC = JSON.parse(readFileSync(join(root, 'src/kai/v3/kai-spec.json'), 'utf8'));
+const BOX_H = SPEC.box[1];
 const kai = (height) =>
-  sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${KAI_BOX.width} ${KAI_BOX.height}">${layers.join('')}</svg>`), { density: 72 * (height / KAI_BOX.height) * 2 })
+  sharp(Buffer.from(stillSvg(SPEC, 'idle')), { density: 72 * (height / BOX_H) * 2 })
     .resize({ height })
     .png()
     .toBuffer();
-
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /** The name picture, its dark parts in `ink` and its green card in leaf green. */
