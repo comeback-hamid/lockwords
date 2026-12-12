@@ -79,7 +79,8 @@
     "splash:gen": "node --experimental-strip-types --no-warnings scripts/gen-splash.mjs",
     "i18n:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs",
     "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs --check",
-    "i18n:csv": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n/csv.mjs"
+    "i18n:csv": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n/csv.mjs",
+    "grow:gen": "node --experimental-strip-types scripts/gen-grow.mjs"
   },
   "private": true,
   "jest": {

@@ -467,12 +467,13 @@ async function translateReviewed(language, redo, redoAll, dry) {
   return problems.concat(missing.filter((id) => !problems.some((p) => p.key === id)).map((id) => ({ key: id, problem: 'is missing (the writer gave no good text)' })));
 }
 
-// scripts/i18n/review-<code>.md: every line the checker changed, refused or was unsure about, for Hamid.
+// scripts/i18n/review-<code>.md: every line the checker changed, refused or was unsure about, for Hamid. One section per
+// run, the newest first.
 function writeReview(language, log, work) {
   const quote = (text) => (text ?? '').replace(/\n/g, ' ⏎ ').replace(/\|/g, '\\|');
   const english = (id) => (isKai(id) ? kaiEn[id.slice(11)] : sourceOf(id, en) ?? '');
   const lines = [
-    `# Review of the ${language.name} texts (${new Date().toISOString().slice(0, 10)})`,
+    `## Run of ${new Date().toISOString().slice(0, 10)}`,
     '',
     `Written by \`${WRITER}\`, checked by \`${CHECKER}\` (scripts/translate.mjs). ${work.app.length} app texts and ${work.kai.length} of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.`,
     '',
@@ -485,7 +486,11 @@ function writeReview(language, log, work) {
     ...log.sort((a, b) => a.key.localeCompare(b.key)).map((l) => `| ${l.kind === 'fixed' ? '' : `**${l.kind}** `}\`${l.key}\` | ${quote(english(l.key))} | ${quote(l.before)} | ${quote(l.after)} | ${quote(l.reason)} |`),
     '',
   ];
-  writeFileSync(join(here, `i18n/review-${language.code}.md`), lines.join('\n'));
+  // The newest run on top; the older runs stay under it.
+  const file = join(here, `i18n/review-${language.code}.md`);
+  const title = `# Review of the ${language.name} texts`;
+  const older = existsSync(file) ? readFileSync(file, 'utf8').split('\n').slice(1).join('\n').trim() : '';
+  writeFileSync(file, `${title}\n\n${lines.join('\n').trim()}\n${older ? `\n${older}\n` : ''}`);
 }
 
 // ---- start --------------------------------------------------------------------------------------------------------

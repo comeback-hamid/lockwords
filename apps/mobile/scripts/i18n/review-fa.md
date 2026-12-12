@@ -1,4 +1,10 @@
-# Review of the Persian texts (2026-12-12)
+# Review of the Persian texts
+
+## Run of 2026-12-12: the new texts of intro card 4 (#372)
+
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2`. 8 app texts (`onboarding.intro.grow.*`, `onboarding.intro.time.new`, `onboarding.intro.plantsSpoken`) after #372 changed their English. The checker fixed none; about $0.36.
+
+## Run of 2026-12-12: all texts (`--redo-all fa`)
 
 Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 466 app texts and 90 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
 
@@ -19,7 +25,7 @@ Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs
 | `review.round.saving` | Saving… | ذخیره… | داره ذخیره می‌شه… | The bare noun "ذخیره…" reads as "Save", not as a save in progress. |
 | `useIt.movedUp` | {word} MOVED UP A LEVEL | «{word}» یه سطح رفت بالاتر | «{word}» یه مرحله رفت بالاتر | The app calls a word's growth step «مرحله», while «سطح» is used for the learner's own level, so «سطح» here is inconsistent and confusing. |
 
-## Fixed by hand after reading the whole file (Claude, 2026-12-12)
+### Fixed by hand after reading the whole file (Claude, 2026-12-12)
 
 | key | before | after | why |
 | --- | --- | --- | --- |

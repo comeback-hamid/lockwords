@@ -49,14 +49,3 @@ export function gardenStillSvg(spec: GardenSpec, id: GardenStill): string {
   const [w, h] = spec.box;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${layersSvg(spec, stillLayers(spec, id))}</svg>\n`;
 }
-
-// The pot and its circle (the parts every still shares). `gardenPlantSvg` leaves them out: the plant alone, for a
-// scene that draws its own pot (intro card 4's grow story). The plant's foot stays at (32, 40.65) of the 64 box.
-export const POT_PARTS = ['porcelainsky', 'castshadow', 'terracotta', 'soil', 'planterrim'];
-export const PLANT_FOOT_Y = 40.65;
-
-export function gardenPlantSvg(spec: GardenSpec, id: GardenStill): string {
-  const [w, h] = spec.box;
-  const plant = stillLayers(spec, id).filter((layer) => !(layer.part && POT_PARTS.includes(layer.part)));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${layersSvg(spec, plant)}</svg>\n`;
-}

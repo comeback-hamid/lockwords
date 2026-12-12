@@ -23,6 +23,15 @@ require('react-native-reanimated').setUpTests();
 // test switches between fake and real timers. The moves themselves are plain functions (__tests__/kai-engine.test.ts).
 jest.mock('@/kai/v3/frames', () => ({ useFrames: () => ({ setActive: () => {} }) }));
 
+// Intro card 4's art (Hamid's "How a word grows") moves about 50 groups on every frame for 12 s: in Jest each frame
+// costs Reanimated's test mode a lot, and the screen tests only read its texts. So it is a plain view here;
+// __tests__/grow-intro.test.tsx draws the real art (jest.unmock).
+jest.mock('@/onboarding/grow/grow-art', () => {
+  const { View } = jest.requireActual('react-native');
+  const actual = jest.requireActual('@/onboarding/grow/grow-art');
+  return { ...actual, GrowArt: () => <View testID="grow-art" /> };
+});
+
 // The mic in the chat box records with expo-audio, a native part that does not load in Jest. The permission is
 // granted and the recorder is a plain object; a test that needs more mocks `@/components/chat/voice-recorder`.
 jest.mock('expo-audio', () => ({
