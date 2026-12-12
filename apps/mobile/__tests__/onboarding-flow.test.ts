@@ -55,6 +55,7 @@ test('profile body: listed languages send the code, typed ones send the text', (
     interests: [], // V2 does not ask for interests
     exam: null,
     wordsPerDay: 15,
+    appLanguage: null, // b20: the choice after the level; not asked here
   });
 });
 

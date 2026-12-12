@@ -1,5 +1,5 @@
-import { languageCode } from '@/i18n/app-language';
-import { phoneLanguage } from '@/platform/phone-language';
+import { phoneGuess } from '@/i18n/guess';
+import appLanguages from '@/i18n/languages.json';
 
 import type { LanguageChoice } from './store';
 
@@ -20,10 +20,15 @@ export const LANGUAGES = [
   { code: 'ko', name: 'Korean' },
 ];
 
-// "What language do you speak?" starts with the phone's language picked (UX review 2026-12-07, #1), when it is one of
-// the listed languages and not the one being learned.
-export function phoneChoice(learning: LanguageChoice | null): LanguageChoice | null {
-  const code = languageCode(phoneLanguage())?.split('-')[0]; // "zh" for a phone in Traditional Chinese (zh-Hant) too
-  const listed = LANGUAGES.find((l) => l.code === code);
-  return listed && listed.code !== learning?.code ? { ...listed } : null;
+// "What is your mother tongue?" starts with the first-start guess picked (b20-language-guess; before: the phone's first
+// language, UX review 2026-12-07, #1), when the guess came from a phone signal and is not the language being learned.
+// A guessed language with app texts that is not on the list (Urdu, Dutch) is Other with its English name typed in.
+export function guessChoice(learning: LanguageChoice | null): LanguageChoice | null {
+  const guess = phoneGuess();
+  if (guess.from === 'none') return null;
+  const listed = LANGUAGES.find((l) => l.code === guess.code.split('-')[0]); // "zh" for Traditional Chinese (zh-Hant) too
+  if (listed) return listed.code !== learning?.code ? { ...listed } : null;
+  const name = appLanguages.find((l) => l.code === guess.code)?.name.replace(/ \(.*\)$/, '');
+  if (!name || (!learning?.code && learning?.name.trim().toLowerCase() === name.toLowerCase())) return null;
+  return { code: null, name };
 }

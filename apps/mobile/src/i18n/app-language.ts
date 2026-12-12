@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 
+import { track } from '@/analytics';
 import { useAnswers } from '@/onboarding/store';
 import * as KeyStore from '@/platform/key-store';
 import { phoneLanguage } from '@/platform/phone-language';
 
+import { phoneGuess } from './guess';
 import { getLanguage, hasLanguage, setLanguage } from './index';
 import languages from './languages.json';
 
@@ -14,8 +16,9 @@ import languages from './languages.json';
 // - Chinese has two files: "zh" (Simplified) and "zh-Hant" (Traditional, as written in Taiwan). A learner who says
 //   "Traditional Chinese" gets zh-Hant. The list of onboarding has one "Chinese", so for that one the phone decides:
 //   a phone set to Taiwan, Hong Kong, Macau or to Traditional Chinese gets zh-Hant, every other phone Simplified;
-// - before the level is known (the first onboarding pages): the own language once it is picked, else the phone's
-//   language, else English (UX review 2026-12-07, #1: a Persian beginner saw six English pages first).
+// - before the learner chose (the first onboarding pages, and the level page): the own language once it is picked,
+//   else our guess from the phone (./guess.ts: preferred languages, then region + time zone, else English;
+//   b20-language-guess). The page after the level ("Keep going in Persian?") then decides.
 
 const KEY = 'lockwords.appLanguage'; // listed in SECURE_KEYS, so a fresh install clears it
 const OWN_KEY = 'lockwords.appLanguageOwn'; // '1' = the app is in the learner's own language (also in SECURE_KEYS)
@@ -70,7 +73,7 @@ export const withFile = (value: string | null | undefined) => {
 };
 
 export function appLanguageFor(p: Learner): string {
-  if (!p.nativeLanguage || !p.level) return withFile(p.nativeLanguage) ?? withFile(phoneLanguage()) ?? 'en';
+  if (!p.nativeLanguage || !p.level) return withFile(p.nativeLanguage) ?? withFile(phoneGuess().code) ?? 'en';
   return withFile(whichAppLanguage(p) === 'native' ? p.nativeLanguage : p.learningLanguage) ?? 'en';
 }
 
@@ -98,7 +101,11 @@ export const shownTitle = (deck: { title: string; titleTranslation?: string | nu
 export async function loadAppLanguage() {
   const [code, isOwn] = await Promise.all([KeyStore.getItemAsync(KEY).catch(() => null), KeyStore.getItemAsync(OWN_KEY).catch(() => null)]);
   own = isOwn === '1';
-  setLanguage(code && hasLanguage(code) ? code : appLanguageFor({})); // nothing kept: a fresh install, the phone's language
+  if (code && hasLanguage(code)) return setLanguage(code);
+  // Nothing kept: a fresh install (or a kept language we no longer have). The guess, before the first screen is drawn.
+  const guess = phoneGuess();
+  setLanguage(hasLanguage(guess.code) ? guess.code : 'en');
+  if (!code) track('onboarding_language_guess', { guess: guess.code, from: guess.from });
 }
 
 // At app start, after sign-in: the profile is the truth (it may have been changed on another phone, or this is a
@@ -108,13 +115,16 @@ export async function syncAppLanguage(fetchProfile: () => Promise<Learner>) {
 }
 
 // Onboarding: the answers are only in memory until the profile is saved. The app switches to the learner's own language
-// as soon as it is picked, and follows the level once that is picked. No answers (onboarding is over, or not started)
-// changes nothing.
+// as soon as it is picked. After the level it waits for the learner's choice on the next page ("Keep going in
+// Persian?", b20) and then follows it; when that page is skipped (a language with no app texts) it follows the level
+// as before. No answers (onboarding is over, or not started) changes nothing.
 export function useOnboardingLanguage() {
-  const { speaks, learning, level } = useAnswers();
+  const { speaks, learning, level, appLanguage } = useAnswers();
   const native = speaks ? (speaks.code ?? speaks.name) : null;
   const target = learning ? (learning.code ?? learning.name) : null;
+  const asked = !!withFile(native) && !!withFile(target);
+  const decided = asked ? (appLanguage ? level : null) : level;
   useEffect(() => {
-    if (native || target) applyAppLanguage({ nativeLanguage: native, learningLanguage: target, level });
-  }, [native, target, level]);
+    if (native || target) applyAppLanguage({ nativeLanguage: native, learningLanguage: target, level: decided, appLanguage });
+  }, [native, target, decided, appLanguage]);
 }
