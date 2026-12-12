@@ -1,0 +1,44 @@
+# Tasks: b20-language-guess
+
+Two parts, two PRs into `v2`: the server part first (group 1), then the app (groups 2 to 4). Answers to the Questions in design.md come before group 3.
+
+## 1. Server: Kai's fixed lines from files
+
+- [ ] 1.1 Tests first: `scriptReader` answers Persian (`Persian`, `فارسی`, `fa`) from `src/kai/script-texts/fa.json` with no translator call and an empty store; a language with no file still calls the translator once and keeps it; every file in `script-texts/` keeps each key's place holders and `**bold**` count. Run them, see them fail.
+- [ ] 1.2 `npm run kai:script:en -w @lockwords/server` writes the English script (`ENGLISH_SCRIPT`) to `src/kai/script-texts/en.json` for the translate script; a test fails when that file is behind the code. Verify: the test passes after the run.
+- [ ] 1.3 `scriptReader` reads the language's file first (by `languageCode`), then today's path. Verify: 1.1 green, `npm test -w @lockwords/server`, typecheck, lint.
+- [ ] 1.4 `GET /v1/kai/script?native=Persian&learning=English` on the local server (no AI keys) answers the Persian file. Verify: the request and answer pasted in the PR (server-only rule).
+
+## 2. Mobile: the guess and the new onboarding order
+
+- [ ] 2.1 Tests first: `guessLanguage()` for every scenario of "Language guess at first start" (Persian phone, English phone in Iran, signals disagree, Arabic second, Swahili, nothing); `phoneSignals()` reads all `AppleLanguages`, the region from `AppleLocale` and the time zone; `phoneChoice()` picks the guess, Other + "Urdu", nothing for an English fallback. Run them, see them fail.
+- [ ] 2.2 Build `src/i18n/guess.ts`, `src/i18n/countries.json` and the time zone table; `loadAppLanguage()` uses the guess on a fresh install; `track('onboarding_language_guess')` once. Verify: 2.1 green.
+- [ ] 2.3 Tests first: the order (welcome → learning → speaks → intro cards → level), back from learning opens welcome, step numbers unchanged, an unfinished learner starts again at welcome. Run them, see them fail. Then move the cards (`intro.tsx`, `learning.tsx`, `speaks.tsx`, `flow.ts`). Verify: green.
+- [ ] 2.4 Tests first: the new page (suggested option by level, Hamid's Persian lines, skipped when a language has no texts, choice kept on back, saved as `appLanguage` in `profileBody`, app stays in the own language until Continue, Kai's translation switch follows the choice). Run them, see them fail.
+- [ ] 2.5 Build `src/app/onboarding/app-language.tsx`, `store.ts` (`appLanguage`), `useOnboardingLanguage()`, `level.tsx` (note line and its key removed), the three new keys and the new mother-tongue title in `en.json`, `track('onboarding_app_language_pick')`, and the event in `docs/events.md`. Verify: 2.4 green, `npm test`, typecheck, lint in `apps/mobile`.
+- [ ] 2.6 Add the frame "O3b App language" to the V3 Figma file next to O3 (Persian and English states) and its row in `docs/screens.md`. Verify: link in the PR.
+
+## 3. Mobile: translation pipeline and the texts table
+
+- [ ] 3.1 Tests first: the texts check fails on a key with no note and on a pinned Persian text that changed; `approved` is read from `languages.json` (only `fa` true); the table script output for a small sample (byte order mark, quoting of commas, new lines and quotes, plural rows, Kai rows, empty cells); `__tests__/app-texts-csv.test.ts` compares `docs/app-texts.csv` with the script's output. Run them, see them fail.
+- [ ] 3.2 Write a "where it shows" note for every key and one paragraph per screen in `scripts/i18n/notes.json`; add `pinned` with Hamid's three Persian lines. Verify: `npm run i18n:check` has no missing-note problem.
+- [ ] 3.3 `translate.mjs`: for approved languages, requests by screen with the whole English file and the language's texts as context, the new casual-tone prompt, Persian's spoken `style`, the review pass by the second model, `review-<code>.md`; Kai's lines into `apps/server/src/kai/script-texts/<code>.json`; the models from Question 1; not-approved languages unchanged; new flags `--redo-all` and `--dry`. Verify: 3.1 green, a dry run (`--dry`) prints the requests for `fa` with no model call.
+- [ ] 3.4 Run `npm run i18n:translate -- --redo-all fa` (Persian app texts and Kai's lines). Read the review report and the whole Persian file as a native reader would; fix what is wrong. Verify: `npm run i18n:check` clean, server test of 1.1 green on the new `fa.json`, cost printed in the PR.
+- [ ] 3.5 `npm run i18n:csv` makes `docs/app-texts.csv`; `npm run i18n:translate` makes it at its end. Verify: 3.1 table test green; the file opens in Numbers with right Persian letters.
+- [ ] 3.6 If Hamid says yes to Question 2: the hidden "App texts" page (dev and TestFlight builds only), with a test that it is not reachable in a store build. Not done until his answer.
+- [ ] 3.7 Not done: all other 23 languages through the new pipeline (`--redo-all <code>` per language, and `"approved": true`), and Kai's lines made ahead of time for them. Why: Hamid reviews the Persian quality first and then allows the other languages (his words, 2026-12-12). It is a line under "Next up" in `docs/roadmap.md`.
+
+## 4. Docs
+
+- [ ] 4.1 Change `docs/product.md` 7.1 and 7.6, `docs/roadmap.md`, `AGENTS.md` and `apps/mobile/CLAUDE.md` with the exact lines in design.md ("Lines the build PR must change"); add `docs/app-texts.csv` to the generated-files table in `docs/parallel-work.md`. Verify: `docs/*.html` rebuilt by the pre-commit hook, `openspec validate --all --strict` passes.
+
+## 5. Rollout
+
+- [ ] 5.1 Quick check: Jest, typecheck and lint of both apps; one look on the simulator with the phone set to English, region Iran, time zone Tehran (welcome screen in Persian, right-aligned) and to English in the US (English).
+- [ ] 5.2 Maestro flow `e2e/onboarding-language-guess.yaml` (area tag `onboarding`) that records `e2e/videos/b20-language-guess.mp4`: Persian guess → learn English → Persian picked → intro cards in Persian → Beginner → «میخوای به فارسی ادامه بدیم؟» → switch to English. Update `e2e/subflows/finish-onboarding.yaml` for the new order. Verify: the flow passes alone.
+- [ ] 5.3 Per V2 rules: merge into `v2` when CI is green; Hamid's yes comes on the integrated build. Full tests (all onboarding flows, verifier agent `/opsx:verify` and `/code-review`) after that yes.
+
+## Workflow follow-up
+
+- After Hamid approves the Persian column of `docs/app-texts.csv`: run the new pipeline for the other 23 languages (task 3.7), one PR.
+- `/opsx:archive` as the last commit, after Hamid's second yes.
