@@ -1,6 +1,6 @@
 import type { PicturesStore } from '../app.js';
 import type { LearnerPlanStore } from '../db/plan.js';
-import { drawDeckPictures } from '../decks/pictures.js';
+import { drawDeckPictures, type PictureTodo } from '../decks/pictures.js';
 import type { SheetMaker } from '../llm/deck-pictures.js';
 import type { PlanTexts } from '../llm/plan-texts.js';
 import { checkGapLevel, type GapJudge } from '../llm/gap-level.js';
@@ -30,7 +30,9 @@ export type PrepareDeps = { gapJudge?: GapJudge; level?: LevelJudge; cardChecker
 const twice = async <T>(run: () => Promise<T>): Promise<T> => run().catch(() => run());
 
 // The words: content and quick checks. true = saved. The deck must be claimed (`preparing`) by the caller.
-export async function prepareWords(deps: PrepareDeps, userId: string, deckId: string, { levelDone = false, gapLater = false } = {}): Promise<boolean> {
+// `onContent` (faster-plan, 2026-12-12): called once the words have their content, before the card check, the short
+// answers and the save. The first deck of a new plan starts its pictures there, so they are drawn while the rest is made.
+export async function prepareWords(deps: PrepareDeps, userId: string, deckId: string, { levelDone = false, gapLater = false, onContent }: { levelDone?: boolean; gapLater?: boolean; onContent?: (items: PictureTodo[]) => void } = {}): Promise<boolean> {
   try {
     const [learner, found] = await Promise.all([deps.plan.learner(userId), deps.plan.words(userId, deckId)]);
     if (!learner || !found || found.cards.length === 0) return false;
@@ -43,6 +45,10 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     // Build 18 (item 112): a right option longer than 5 words gets a short form, made while the checks are still written.
     const [{ content, shorts }, rawChecks] = await Promise.all([
       twice(async () => checkContent(words, await deps.contentMaker.content(learner, deck, words), meaningFor(learner)))
+        .then((made) => {
+          onContent?.(made.map((c, at) => ({ cardId: deck.cards[at]!.id, word: deck.cards[at]!.word, translation: c.translation, pictureHint: c.pictureHint ?? null })));
+          return made;
+        })
         .then((made) => checkCards(deps.cardChecker, learner, deck, words.map((w) => w.text), made, deckId))
         .then(async (content) => ({ content, shorts: await shortRights(deps.checkMaker, learner, content.map((c, at) => ({ word: deck.cards[at]!.word, translation: c.translation, meaning: c.meaning })), lang) })),
       // The checks are extra: a deck whose checks failed is still a deck. Its cards just have none.

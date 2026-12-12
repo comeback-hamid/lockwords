@@ -513,6 +513,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return plan;
     },
     // A learner with no plan yet (from before V2): ask for one, then read the status every second until it is ready.
+    // faster-plan part 2: right after the profile is saved, the server starts the plan's skeleton from it while the
+    // learner answers Kai. Nobody waits for it and it never throws: without it the plan is made the old way.
+    async draftPlan(): Promise<void> {
+      await client.POST('/v1/plan/draft').catch(() => undefined);
+    },
     async startPlan(): Promise<components['schemas']['PlanStatus']> {
       const status = unwrap(await client.POST('/v1/plan', { params: { query: { with: 'level' } } }));
       track('plan_started');
