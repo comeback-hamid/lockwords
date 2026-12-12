@@ -67,6 +67,9 @@ export type Events = {
   widget_card_closed: undefined;
   widget_tapped: undefined;
 
+  // My plan and the deck page (b20-practice-tab-names): the floating Practice button.
+  practice_button_tapped: { from: 'plan' | 'deck' };
+
   // Profile.
   words_per_day_set: { words_per_day: number };
   app_language_set: { choice: 'native' | 'target' };

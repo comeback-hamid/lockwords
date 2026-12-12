@@ -8,8 +8,8 @@ tags:
     clearState: true
     clearKeychain: true
 - runFlow: ../subflows/intro-cards.yaml
-- assertNotVisible: "Decks"
-- assertNotVisible: "Review"
+- assertNotVisible: "My plan"
+- assertNotVisible: "Practice"
 - stopApp
 - launchApp
 - extendedWaitUntil:

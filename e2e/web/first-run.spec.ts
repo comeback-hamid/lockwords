@@ -62,7 +62,7 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
   await test.step('the Day 1 card; no commitment page (build 18) and no widget card in a browser', async () => {
     await see(page, 'Day 1 done!');
     await expect(page.getByText(/words? left/).locator('visible=true')).toHaveCount(0);
-    for (const tab of ['Decks', 'Review', 'Kai']) await expect(shown(page.getByRole('tab', { name: tab }))).toBeVisible();
+    for (const tab of ['My plan', 'Practice', 'Kai']) await expect(shown(page.getByRole('tab', { name: tab }))).toBeVisible();
     await shown(page.getByTestId('round-card')).click();
     await expect(page.getByText('Keep it going?').locator('visible=true')).toHaveCount(0);
     // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
@@ -93,7 +93,7 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
       await expect(box(page)).toHaveValue('', { timeout: 1000 });
     }).toPass({ timeout: 40_000 });
     await see(page, 'every day.');
-    await shown(page.getByRole('tab', { name: 'Review' })).click();
+    await shown(page.getByRole('tab', { name: 'Practice' })).click();
     await onTop(page, 'my word 12');
   });
 
@@ -127,7 +127,7 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
   });
 
   await test.step('the Decks tab and a deck page', async () => {
-    await shown(page.getByRole('tab', { name: 'Decks' })).click();
+    await shown(page.getByRole('tab', { name: 'My plan' })).click();
     await see(page, 'YOUR PLAN');
     await press(page, 'Open deck, For you: A job interview');
     await see(page, /^20 WORDS/);
@@ -136,7 +136,7 @@ test('a new learner goes through the whole web app', async ({ page, browserName 
 
   await test.step('a reload keeps the learner', async () => {
     await page.goto('/');
-    await expect(shown(page.getByRole('tab', { name: 'Review' }))).toBeVisible({ timeout: 40_000 });
+    await expect(shown(page.getByRole('tab', { name: 'Practice' }))).toBeVisible({ timeout: 40_000 });
     await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
   });
 

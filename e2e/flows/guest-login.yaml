@@ -23,7 +23,7 @@ tags:
 - launchApp
 # After the restart the same guest: its id shows on the Kai tab (Review may be in a round, where no id shows)
 - extendedWaitUntil:
-    visible: "Decks"
+    visible: "My plan"
     timeout: 20000
 - assertNotVisible: "Profile"
 - runFlow: ../subflows/kai-tab.yaml

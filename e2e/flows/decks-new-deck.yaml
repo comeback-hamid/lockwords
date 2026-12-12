@@ -12,7 +12,7 @@ tags:
 - startRecording: decks-new-deck
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
-- tapOn: "Decks"
+- tapOn: "My plan"
 - scrollUntilVisible:
     element: "Add your own deck"
     direction: DOWN
@@ -30,7 +30,7 @@ tags:
 - assertNotVisible: "Tell me more"
 - assertNotVisible: "Quiz me"
 # Leaving and coming back keeps it
-- tapOn: "Review"
+- tapOn: "Practice"
 - runFlow: ../subflows/kai-tab.yaml
 - waitForAnimationToEnd:
     timeout: 5000

@@ -12,10 +12,12 @@
   ],
   "notes": {
     "common": "Shared button or label, used on many screens.",
+    "common.practice": "Button that floats at the bottom of the plan and of a deck page. It opens the Practice tab, where the learner swipes flashcards. Same idea as the Practice tab name; a short verb is fine.",
     "common.words": "A count of vocabulary words.",
     "common.other": "Last option in a list of choices: 'Other' (something not listed).",
     "dialog": "Button of a system pop-up.",
-    "tabs": "Name of a tab in the bottom tab bar. One short word.",
+    "tabs": "Name of a tab in the bottom tab bar. One or two short words. \"My plan\" is the learner's own plan of decks (their next words). \"Practice\" is where they swipe flashcards (spaced repetition).",
+    "tabs.newWordsDot": "Screen reader label of the small red dot on the Practice tab icon: new words wait there.",
     "decks": "Decks tab: the learner's plan, a list of decks (a deck = a small set of words to learn).",
     "decks.band": "Green band on top of the Decks tab: the plan for the learner's next 1,000 words.",
     "decks.strip": "Thin gray strip above the list of decks. Short label, capital letters in English.",

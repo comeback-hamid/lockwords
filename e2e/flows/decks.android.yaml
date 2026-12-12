@@ -17,7 +17,7 @@ tags:
 - tapOn:
     id: "round-card"
 - runFlow: ../subflows/close-commitment.yaml
-- tapOn: "Decks"
+- tapOn: "My plan"
 # The band: a word counts once it was swiped Got it or Hard (10 in the first round). Item 107: it says "N planted · M to go"
 - extendedWaitUntil:
     visible: "YOUR PLAN"
@@ -116,7 +116,7 @@ tags:
 # The order is kept after a restart
 - stopApp
 - launchApp
-- tapOn: "Decks"
+- tapOn: "My plan"
 - extendedWaitUntil:
     visible: "44 decks"
     timeout: 15000
