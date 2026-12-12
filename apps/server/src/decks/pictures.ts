@@ -31,14 +31,26 @@ export async function drawSheet({ pictures, sheetMaker, now = Date.now }: Pictur
   }
 }
 
+// The sheets for these cards, all at the same time. true = every sheet was saved.
+async function drawAll(deps: PictureDeps, deckId: string, todo: PictureTodo[]): Promise<boolean> {
+  let at = 0;
+  const sheets = todo.length ? sheetSizes(todo.length).map((size) => todo.slice(at, (at += size))) : [];
+  const done = await Promise.all(sheets.map((items) => drawSheet(deps, deckId, items))); // more than one sheet: at the same time
+  return done.every(Boolean);
+}
+
+// faster-plan (2026-12-12): the first deck of a new plan starts its pictures from the card content in memory, before
+// the cards are checked and saved. Draws and saves only: the deck's picture status is left to drawDeckPictures, which
+// runs after and draws only what is still missing. Never throws.
+export async function drawItems(deps: PictureDeps, deckId: string, items: PictureTodo[]): Promise<void> {
+  await drawAll(deps, deckId, items).catch(() => false);
+}
+
 // Never throws. Draws the cards that have no picture yet, so a job that runs twice draws nothing twice.
 export async function drawDeckPictures(deps: PictureDeps, deckId: string): Promise<void> {
   try {
     const todo = await deps.pictures.todo(deckId);
-    let at = 0;
-    const sheets = todo.length ? sheetSizes(todo.length).map((size) => todo.slice(at, (at += size))) : [];
-    const done = await Promise.all(sheets.map((items) => drawSheet(deps, deckId, items))); // more than one sheet: at the same time
-    await deps.pictures.finish(deckId, done.every(Boolean) ? 'ready' : 'failed');
+    await deps.pictures.finish(deckId, (await drawAll(deps, deckId, todo)) ? 'ready' : 'failed');
   } catch {
     await deps.pictures.finish(deckId, 'failed').catch(() => {});
   }
