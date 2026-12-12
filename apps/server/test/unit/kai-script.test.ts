@@ -35,6 +35,8 @@ test('English is known by code or name', () => {
 });
 
 // The route
+// b20-language-guess (2026-12-12): Persian now comes from its file (src/kai/script-texts/fa.json, test/unit/kai-script-files.test.ts),
+// so the tests of the translate-and-keep path below use Swedish, a language with no file (tests replaced: they used Persian).
 let t: Awaited<ReturnType<typeof makeTestKeys>>;
 let kept: Map<string, Record<string, string>>;
 let translate: ReturnType<typeof vi.fn<ScriptTranslator['translate']>>;
@@ -61,12 +63,12 @@ test('English for both: the built-in script, no AI call', async () => {
 });
 
 test('another language is translated once and kept; the second call makes no AI call', async () => {
-  const first = (await (await call('native=Persian&learning=en')).json()) as { native: Record<string, string>; learning: Record<string, string> };
+  const first = (await (await call('native=Swedish&learning=en')).json()) as { native: Record<string, string>; learning: Record<string, string> };
   expect(first.native.hi).toBe('فا Hi! I’m Kai 👋');
   expect(first.learning).toEqual(ENGLISH_SCRIPT);
   expect(translate).toHaveBeenCalledTimes(1);
-  expect(translate).toHaveBeenCalledWith('Persian', ENGLISH_SCRIPT);
-  await call('native=persian&learning=en'); // the same language, typed another way
+  expect(translate).toHaveBeenCalledWith('Swedish', ENGLISH_SCRIPT);
+  await call('native=swedish&learning=en'); // the same language, typed another way
   expect(translate).toHaveBeenCalledTimes(1);
 });
 
@@ -74,13 +76,13 @@ test('another language is translated once and kept; the second call makes no AI 
 // with the bad ones. The old test wanted the whole English script and nothing kept for an answer with one good line.
 test('a failed translation: the English script, and nothing is kept. An answer with only some good lines: those are kept, the rest is English', async () => {
   translate.mockRejectedValueOnce(new Error('model down'));
-  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
+  expect(((await (await call('native=Swedish&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
   translate.mockResolvedValueOnce({ askName: 'lost its marks', other: 'not our key' });
-  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
+  expect(((await (await call('native=Swedish&learning=en')).json()) as { native: unknown }).native).toEqual(ENGLISH_SCRIPT);
   expect(kept.size).toBe(0);
   translate.mockResolvedValueOnce({ hi: 'only one line' });
-  expect(((await (await call('native=Persian&learning=en')).json()) as { native: unknown }).native).toEqual({ ...ENGLISH_SCRIPT, hi: 'only one line' });
-  expect(kept.get('persian')).toEqual({ hi: 'only one line' });
+  expect(((await (await call('native=Swedish&learning=en')).json()) as { native: unknown }).native).toEqual({ ...ENGLISH_SCRIPT, hi: 'only one line' });
+  expect(kept.get('swedish')).toEqual({ hi: 'only one line' });
 });
 
 test('a missing or too long language name is refused', async () => {
@@ -108,7 +110,7 @@ test('the app’s built-in English lines are the same as the server’s', async 
 test('two calls for the same language at the same time make one AI call', async () => {
   let done: (lines: Record<string, string>) => void = () => {};
   translate.mockImplementationOnce(() => new Promise((resolve) => (done = resolve)));
-  const both = Promise.all([call('native=Persian&learning=en'), call('native=persian&learning=en')]);
+  const both = Promise.all([call('native=Swedish&learning=en'), call('native=swedish&learning=en')]);
   // Wait until the one AI call has really started (a fixed 20 ms was too short on a busy Mac: `done` was not set yet).
   await vi.waitFor(() => expect(translate).toHaveBeenCalledTimes(1), { timeout: 15_000 });
   await new Promise((resolve) => setTimeout(resolve, 20)); // the second request reaches the same wait

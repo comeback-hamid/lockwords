@@ -4,10 +4,10 @@ Two parts, two PRs into `v2`: the server part first (group 1), then the app (gro
 
 ## 1. Server: Kai's fixed lines from files
 
-- [ ] 1.1 Tests first: `scriptReader` answers Persian (`Persian`, `فارسی`, `fa`) from `src/kai/script-texts/fa.json` with no translator call and an empty store; a language with no file still calls the translator once and keeps it; every file in `script-texts/` keeps each key's place holders and `**bold**` count. Run them, see them fail.
-- [ ] 1.2 `npm run kai:script:en -w @lockwords/server` writes the English script (`ENGLISH_SCRIPT`) to `src/kai/script-texts/en.json` for the translate script; a test fails when that file is behind the code. Verify: the test passes after the run.
-- [ ] 1.3 `scriptReader` reads the language's file first (by `languageCode`), then today's path. Verify: 1.1 green, `npm test -w @lockwords/server`, typecheck, lint.
-- [ ] 1.4 `GET /v1/kai/script?native=Persian&learning=English` on the local server (no AI keys) answers the Persian file. Verify: the request and answer pasted in the PR (server-only rule).
+- [x] 1.1 Tests first: `scriptReader` answers Persian (`Persian`, `فارسی`, `fa`) from `src/kai/script-texts/fa.json` with no translator call and an empty store; a language with no file still calls the translator once and keeps it; every file in `script-texts/` keeps each key's place holders and `**bold**` count. Run them, see them fail.
+- [x] 1.2 `npm run kai:script:en -w @lockwords/server` writes the English script (`ENGLISH_SCRIPT`) to `src/kai/script-texts/en.json` for the translate script; a test fails when that file is behind the code. Verify: the test passes after the run.
+- [x] 1.3 `scriptReader` reads the language's file first (by `languageCode`), then today's path. Verify: 1.1 green, `npm test -w @lockwords/server`, typecheck, lint.
+- [x] 1.4 `GET /v1/kai/script?native=Persian&learning=English` on the local server (no AI keys) answers the Persian file. Verify: the request and answer pasted in the PR (server-only rule).
 
 ## 2. Mobile: the guess and the new onboarding order
 

@@ -1,3 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+import { listedLanguage } from '../onboarding/languages.js';
+
 // Kai's fixed lines in the V2 onboarding chat (O10 to O10f; Kai's questions are written per learner, src/kai/onboarding.ts) and in the Use it chat (the `useIt…` keys and its three tap
 // answers), in English, by key. The app has the same English copy built
 // in (apps/mobile/src/onboarding/kai-script.ts); other languages are translated from this one and kept.
@@ -129,6 +133,32 @@ export function goodScript(lines: unknown): lines is Record<string, string> {
 // "en", "English", "english " → English needs no translation.
 export const isEnglish = (language: string) => ['en', 'english'].includes(language.trim().toLowerCase()) || language.trim().toLowerCase().startsWith('en-');
 
+// b20-language-guess (Hamid, 2026-12-12): Kai's fixed lines are made ahead of time for each approved language, one
+// file per language in src/kai/script-texts/<code>.json (en.json is the English source, `npm run kai:script:en`).
+// A language with a file is answered from it: no model call and no database read. Persian (fa) is the first one.
+// test/unit/kai-script-files.test.ts checks every file: every key, the same place holders and **bold** count.
+const OWN_NAMES: Record<string, string> = { فارسی: 'fa', farsi: 'fa' };
+export const scriptLanguageCode = (language: string): string | null => {
+  const name = language.trim().toLowerCase();
+  return OWN_NAMES[name] ?? listedLanguage(name)?.code ?? null;
+};
+const files = new Map<string, Record<string, string> | null>();
+function scriptFile(language: string): Record<string, string> | null {
+  const code = scriptLanguageCode(language);
+  if (!code || code === 'en') return null;
+  if (!files.has(code)) {
+    const url = new URL(`./script-texts/${code}.json`, import.meta.url);
+    let lines: Record<string, string> | null;
+    try {
+      lines = existsSync(url) ? goodLines(JSON.parse(readFileSync(url, 'utf8'))) : null;
+    } catch {
+      lines = null;
+    }
+    files.set(code, lines && Object.keys(lines).length > 0 ? lines : null);
+  }
+  return files.get(code) ?? null;
+}
+
 // The script in one language, for GET /v1/kai/script (src/routes/kai.ts) and for server code that says Kai's fixed
 // lines itself (src/kai/notice.ts). English is built in. Another language is read from the kept copy.
 //
@@ -138,6 +168,7 @@ export const isEnglish = (language: string) => ['en', 'english'].includes(langua
 // - With kept lines to show, a request waits `waitMs` at most for the new lines; then it answers with the kept lines
 //   and English for the rest, and the translation goes on and is kept for the next request.
 // - With nothing kept (a new language) the request waits for the translation, as before.
+// - A language with a file (above) skips all of this: the file, with English for a key it does not have yet.
 // Nothing here throws: the worst answer is the English script.
 export type ScriptReader = (language: string) => Promise<Record<string, string>>;
 type ScriptDeps = { kaiScripts?: { get(language: string): Promise<Record<string, string> | null>; save(language: string, lines: Record<string, string>): Promise<void> }; scriptTranslator?: { translate(language: string, english: Record<string, string>): Promise<Record<string, string>> } };
@@ -168,6 +199,8 @@ export function scriptReader(deps: ScriptDeps, opts: { waitMs?: number } = {}): 
   }
 
   return async (name) => {
+    const file = scriptFile(name);
+    if (file) return withEnglish(file);
     if (!name.trim() || isEnglish(name) || !deps.kaiScripts || !deps.scriptTranslator) return ENGLISH_SCRIPT;
     const key = name.trim().toLowerCase();
     let run = running.get(key);
