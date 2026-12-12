@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
-import { PlantStage } from '@/components/plant-stage';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT } from '@/i18n';
-import { colors, sky, space, type } from '@/theme/theme';
+import { PlantingSeed, WateringCan } from '@/review/plant-water';
+import { colors, space, type } from '@/theme/theme';
 
 // Build 12 feedback, item 96 (Hamid, 2026-12-09; docs/product.md 7.0): the end of the day shows two things, big: the
 // words planted today (new words) and the words watered today (reviewed). A big seed with a big number and a small
@@ -17,14 +16,17 @@ import { colors, sky, space, type } from '@/theme/theme';
 // Build 17 feedback, item 127 (Hamid, 2026-12-09): every round card shows its round the same way (it had one small row,
 // "3 planted"), and the water is a drop (it was a watering can here). Kai's line about the seeds is only on the
 // "All done for today" screen: a round card passes `seedsLine={false}`.
-// It is lively: each side pops in, its number counts up, the seed hops and the drop falls a little, three times. Then
-// it rests (battery, and test tools wait for a still screen). Reduce Motion: the end state at once.
+// It is lively: each side pops in and its number counts up. Then it rests (battery, and test tools wait for a still
+// screen). Reduce Motion: the end state at once.
+// The two pictures move (Hamid, 2026-12-12, he picked them from six): planting is the "not planted yet" mound that
+// opens for a seed; watering is the watering can again, tipping over a sprout (src/review/plant-water.tsx). Each
+// plays three times, then stands still: the seed on its ground, the can upright by the sprout.
 const ICON = 96;
-const DROP = 60; // the drop inside its circle
+const PICTURE = 86; // the moving picture inside its cream circle
+const PLAY_AFTER_MS = 350; // a picture starts to move once its side has popped in
 const POP_MS = 220; // the second side comes this long after the first
 const COUNT_MS = 700;
 const COUNT_STEPS = 14;
-const HOPS = 3;
 const animate = process.env.NODE_ENV !== 'test'; // Jest sees the end state at once
 
 export type DayNumbers = { planted: number; watered: number };
@@ -60,13 +62,10 @@ function Side({ side, count, label, order }: { side: 'planted' | 'watered'; coun
   const still = useReduceMotion() || !animate;
   const [n, setN] = useState(still ? count : 0);
   const pop = useSharedValue(still ? 1 : 0);
-  const move = useSharedValue(0); // the seed's hop, the drop's fall: 0 = at rest
   useEffect(() => {
     if (still) return;
     const wait = order * POP_MS;
     pop.set(withDelay(wait, withSpring(1, { damping: 12, stiffness: 150 })));
-    const turn = withSequence(withTiming(1, { duration: 380, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 380, easing: Easing.inOut(Easing.quad) }));
-    move.set(withDelay(wait + 350, withRepeat(turn, HOPS)));
     // The number counts up from 0 while its side pops in.
     let step = 0;
     let tick: ReturnType<typeof setInterval> | undefined;
@@ -81,13 +80,12 @@ function Side({ side, count, label, order }: { side: 'planted' | 'watered'; coun
       clearTimeout(start);
       if (tick) clearInterval(tick);
     };
-  }, [still, count, order, pop, move]);
+  }, [still, count, order, pop]);
   const popStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.get() * 2), transform: [{ scale: 0.4 + 0.6 * pop.get() }] }));
-  const iconStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (side === 'planted' ? -10 : 8) * move.get() }, { scale: 1 + 0.06 * move.get() }] }));
   return (
     <Animated.View testID={`day-${side}`} style={[styles.side, popStyle]}>
-      <View style={styles.icon}>
-        <Animated.View style={iconStyle}>{side === 'planted' ? <PlantStage stage={0} size={ICON} hidden testID="day-seed" /> : <Drop />}</Animated.View>
+      <View style={styles.circle}>
+        {side === 'planted' ? <PlantingSeed size={PICTURE} still={still} delay={order * POP_MS + PLAY_AFTER_MS} testID="day-seed" /> : <WateringCan size={PICTURE} still={still} delay={order * POP_MS + PLAY_AFTER_MS} testID="day-can" />}
       </View>
       <Text testID={`day-${side}-count`} style={[type.display, styles.number]}>
         {still ? count : n}
@@ -99,24 +97,11 @@ function Side({ side, count, label, order }: { side: 'planted' | 'watered'; coun
   );
 }
 
-// The water drop of "N watered" (Figma RC's drop, big), on the same cream circle as the seed.
-function Drop() {
-  return (
-    <View testID="day-drop" style={styles.circle} accessibilityElementsHidden importantForAccessibility="no">
-      <Svg width={DROP} height={DROP} viewBox="0 0 24 24">
-        <Path d="M12 2.5C9 7 5.5 10.8 5.5 15a6.5 6.5 0 0 0 13 0c0-4.2-3.5-8-6.5-12.5Z" fill={sky.drop} />
-        <Path d="M9.2 14.2c-.4 1.6.3 3.2 1.6 3.9" stroke={colors.white} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-      </Svg>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: space[32], marginTop: space[16] },
   side: { alignItems: 'center', minWidth: 120 },
   seeds: { color: colors.text2, textAlign: 'center', marginTop: space[16], paddingHorizontal: space[24] },
-  icon: { width: ICON, height: ICON, marginBottom: space[4] },
-  circle: { width: ICON, height: ICON, borderRadius: ICON / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.plantCircle },
+  circle: { width: ICON, height: ICON, borderRadius: ICON / 2, marginBottom: space[4], alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.plantCircle },
   number: { color: colors.greenText },
   label: { color: colors.text, marginTop: -space[4] },
 });

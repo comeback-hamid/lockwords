@@ -141,7 +141,7 @@ describe('the round card (RC, RC4a, RC4b)', () => {
     expect(screen.getByText('7')).toBeOnTheScreen();
     expect(screen.getByText('12')).toBeOnTheScreen();
     expect(screen.getByTestId('day-seed', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByTestId('day-drop', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId('day-can', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByText(/practice right/)).toBeNull();
     expect(screen.queryByText(/in a row/)).toBeNull();
   });

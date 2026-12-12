@@ -35,6 +35,9 @@ export const green = {
 export const terra = { terracotta: dark ? '#e07a55' : '#c2532d', deep: dark ? '#f09b79' : '#a8431f', soft: dark ? '#4a2e24' : '#f6dccd' };
 export const ochre = { ochre: '#e9b83a', butter: dark ? '#4a3d1c' : '#f6e3ad', deep: dark ? '#f2cf73' : '#7a5a0c' };
 export const sky = { drop: dark ? '#7fb4cc' : '#9cc8dc' };
+// The colors inside the plant stage pictures (assets/v3-src), for the parts the app draws itself and moves
+// (src/review/plant-water.tsx). The pictures are the same in both modes, so these are too.
+export const plant = { seed: '#a7774a', seedLight: '#c99b6b', stem: '#3f7d3a', leaf: '#7bb661' } as const;
 // The streak flame (Figma Review top bar): outer and inner flame. The same in both modes.
 export const flame = { outer: '#e07a3e', inner: '#f2c14e' } as const;
 // The drawn lock screen (Figma V3 O0b "Phone peek"): a dark green phone screen, white text, a see-through widget.
