@@ -190,7 +190,7 @@ test('the back link says Profile when the page was opened from Profile', async (
   expect(screen.getByRole('button', { name: 'Back' })).toHaveTextContent('Profile');
 });
 
-test('the back link says Review when the page was opened from the card on Review', async () => {
+test('the back link says Practice when the page was opened from the card on Review', async () => {
   await render(<WidgetHowToScreen />);
-  expect(screen.getByRole('button', { name: 'Back' })).toHaveTextContent('Review');
+  expect(screen.getByRole('button', { name: 'Back' })).toHaveTextContent('Practice');
 });

@@ -172,7 +172,7 @@ describe('Kai’s message after a round is a talk in the Kai tab (item 114)', ()
     expect(mockRouter.navigate).toHaveBeenCalledWith('/review'); // the round goes on
   });
 
-  test('a question: the answer goes to the server with its label, Kai’s reply comes in the chat, then "Back to Review"', async () => {
+  test('a question: the answer goes to the server with its label, Kai’s reply comes in the chat, then "Back to Practice"', async () => {
     mockApi.replyKaiNotice.mockResolvedValue({ lines: [{ text: 'OK! Your next cards will be **easier**.' }] });
     await kaiHas(ASK);
     await tabOpens();
@@ -184,7 +184,7 @@ describe('Kai’s message after a round is a talk in the Kai tab (item 114)', ()
     expect(getKaiNotice()).toBeNull(); // closed: the line on top and the dot stay away
     expect(screen.queryByRole('button', { name: 'No, keep them' })).toBeNull();
     expect(mockRouter.navigate).not.toHaveBeenCalled(); // the learner reads Kai's answer first
-    await fireEvent.press(screen.getByRole('button', { name: 'Back to Review' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to Practice' }));
     expect(mockRouter.navigate).toHaveBeenCalledWith('/review');
   });
 
@@ -299,12 +299,12 @@ describe('Kai’s message after a round is a talk in the Kai tab (item 114)', ()
     expect(screen.getByLabelText(ASK_LINE)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Yes, easier please' })).toBeOnTheScreen();
     expect(screen.queryByTestId('kai-notice-line')).toBeNull();
-    // Not sent by Review: no "Back to Review" after the answer.
+    // Not sent by Review: no "Back to Practice" after the answer.
     mockApi.replyKaiNotice.mockResolvedValue({ lines: [{ text: 'OK, we keep going.' }] });
     await fireEvent.press(screen.getByRole('button', { name: 'No, keep them' }));
     await settle(5000);
     expect(screen.getByLabelText('Kai: OK, we keep going.')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Back to Review' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back to Practice' })).toBeNull();
   });
 
   test('sent here, but the message was answered meanwhile: Kai opens the chat as on any visit', async () => {

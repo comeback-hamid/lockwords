@@ -43,7 +43,7 @@ tags:
     visible: "App language, English"
     timeout: 10000
 - tapOn: "Back"
-- assertVisible: "Decks"
+- assertVisible: "My plan"
 - tapOn: "Profile"
 # Translations in chat: off for A2, switch it on
 - tapOn: "Translations in chat, Off"

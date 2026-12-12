@@ -405,7 +405,7 @@ test('praise with Persian digits is kept; a quiz answered with 👍 tells Kai no
 }, 90_000);
 
 // The Kai chat review, proposals 3, 5, 10, 11 (Hamid: apply all of them, 2026-12-07).
-test('"Quiz me" is a quiz in the chat, answered by the server; "Practice in Review" goes to Review', async () => {
+test('"Quiz me" is a quiz in the chat, answered by the server; "Practice now" goes to Practice (b20)', async () => {
   const l = await learner();
   seen = [];
   const q = await turn(l.me, { text: 'Quiz me', tab: true });
@@ -418,13 +418,13 @@ test('"Quiz me" is a quiz in the chat, answered by the server; "Practice in Revi
   const wrong = q.choices.find((c) => c.text !== meaning)!.text;
   const no = await turn(l.me, { text: wrong, tab: true });
   expect(no.messages.at(-1)!.text).toBe(`Not quite 🙂 **${word}** = ${meaning}`);
-  expect(no.choices.map((c) => c.text)).toEqual(['Another quiz', 'Practice in Review']);
+  expect(no.choices.map((c) => c.text)).toEqual(['Another quiz', 'Practice now']);
   const again = await turn(l.me, { text: 'Another quiz', tab: true });
   expect(again.choices).toHaveLength(3);
   const word2 = again.messages.at(-1)!.text.match(/\*\*(.+)\*\*/)![1]!;
   const meaning2 = (await db.execute(sql`select c.translation from cards c join decks d on d.id = c.deck_id where d.user_id = ${l.sub} and c.word = ${word2} limit 1`)).rows[0]!.translation as string;
   expect((await turn(l.me, { text: meaning2, tab: true })).messages.at(-1)!.text).toBe(`Right! ✅ **${word2}** = ${meaning2}`);
-  const go = await turn(l.me, { text: 'Practice in Review', tab: true });
+  const go = await turn(l.me, { text: 'Practice now', tab: true });
   expect(go.action).toBe('review');
   expect(go.choices).toEqual([]);
   expect(seen).toHaveLength(0);
