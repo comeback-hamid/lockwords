@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { scriptRule } from '../plan/content-rules.js';
-import { levelCode } from '../plan/template.js';
+import { levelCode, planCefr } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
@@ -117,7 +117,7 @@ export const CHECKS_SYSTEM = 'You write short test questions for a vocabulary ap
 
 export function checksPrompt(l: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): string {
   const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
-  return `A learner who speaks ${native} learns these ${words.length} ${language} items (level ${l.cefr ?? l.level}):
+  return `A learner who speaks ${native} learns these ${words.length} ${language} items (level ${planCefr(l)}):
 ${words.map((w, i) => `${i + 1}. ${w.word}`).join('\n')}
 
 For each item, in the same order:

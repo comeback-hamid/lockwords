@@ -301,10 +301,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        language: string;
-                        known: components["schemas"]["TestAnswers"];
-                    };
+                    "application/json": components["schemas"]["EstimateRequest"];
                 };
             };
             responses: {
@@ -3538,6 +3535,14 @@ export interface components {
             startingFresh: boolean;
             reliable: boolean;
             fakesTicked: number;
+            /** @enum {string} */
+            planLevel?: "A0" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        };
+        EstimateRequest: {
+            language: string;
+            known: components["schemas"]["TestAnswers"];
+            /** @enum {string} */
+            level?: "brand_new" | "beginner" | "some_basics" | "intermediate" | "advanced";
         };
         LanguageCheckResult: {
             /** @enum {string} */
@@ -4162,6 +4167,7 @@ export interface components {
             nativeName: string;
             level: string;
             cefr: string | null;
+            planLevel?: string;
             goal: string;
             goalOther: string | null;
             exam: string | null;

@@ -248,7 +248,8 @@ test('what Kai is told: profile, notes, word facts with at most 10 words, and on
   for (let i = 0; i < 60; i++) rows.push({ id: `m${i}`, userId: ids.a, from: i % 2 ? 'kai' : 'user', text: `msg ${i}`, translation: null, options: [], opening: false, createdAt: now });
   await alice('/v1/kai/chat/turns', 'POST', { text: 'Hola' });
   const c = seen[0]!;
-  expect(c).toMatchObject({ name: 'Maya', cefr: 'A2', learningLanguage: 'Spanish', nativeLanguage: 'English', knownWords: 600, goal: 'travel', interests: ['food'], opening: false, firstVisit: false, userText: 'Hola' });
+  // b20-level-fit: Kai is told the plan level (Beginner + a test of A2, one level apart = A1), not the raw test level.
+  expect(c).toMatchObject({ name: 'Maya', cefr: 'A1', learningLanguage: 'Spanish', nativeLanguage: 'English', knownWords: 600, goal: 'travel', interests: ['food'], opening: false, firstVisit: false, userText: 'Hola' });
   expect(c.notes).toEqual(['Likes tacos', 'Trip to Mexico in May']);
   expect(c.words).toMatchObject({ total: 30, reviewedLastDay: 12, dueNow: 5 });
   expect(c.words.sample.length).toBeLessThanOrEqual(10);
