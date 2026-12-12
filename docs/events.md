@@ -97,7 +97,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `kai_tab_opened` | the Kai tab opens | none | Client `kaiTabOpened` |
 | `kai_opener_loaded` | Kai's opener of the day is loaded (also when it is read ahead at app start) | `kind` (text or null, `quiz`), `answered` (true/false/null) | Client `fetchKaiOpener` |
 | `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`) | Client `postKaiTurn` |
-| `kai_notice_shown` | Kai's message (too easy, too hard) is opened | `notice_id` (text) | Client `seenKaiNotice` |
+| `kai_notice_shown` | Kai's message (too easy, too hard, or b20's first-round message) is opened | `notice_id` (text), `kind` (`easy`, `hard` or `fit`), `first_round` (true or false; b20-level-fit) | Client `seenKaiNotice` |
 | `kai_notice_answered` | the learner answered Kai's message | `notice_id` (text), `answer` (`ok`, `yes`, `no`) | Client `replyKaiNotice`, `answerKaiNotice` |
 | `kai_translation_set` | the translation switch is changed | `on` (true/false) | Client `setKaiTranslation` |
 | `plan_change_started` | Kai started to change the plan | `change_id` (text), `source` (`kai` = a chat message, `notice` = a yes to Kai's message) | Client `postKaiTurn`, `replyKaiNotice` |

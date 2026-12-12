@@ -26,6 +26,9 @@ type Chat = {
 };
 
 const choice = (o: { text: string; translation?: string }): KaiChoice => ({ text: o.text, translation: o.translation ?? null, action: null });
+// An option that is an answer of the message route (not b20's "Change my plan", which is text for Kai's chat).
+type Answer = NoticeOption & { key: 'ok' | 'yes' | 'no' };
+const isAnswer = (o: NoticeOption): o is Answer => o.key !== 'plan';
 const isChange = (n: KaiNotice) => n.part === 'changed' || (!n.part && n.step === 2);
 
 // Kai's message after a round (docs/product.md 7.6; docs/v2/contract.md 12b), said in the Kai tab's chat. Build 18
@@ -44,7 +47,7 @@ export function useNoticeTalk(chat: Chat) {
   const [on, setOn] = useState(false); // the same, for the screen: the line on top of the tab hides
   const sent = useRef(false); // the Review tab sent the learner here: the talk ends with a way back
   const seenSent = useRef(new Set<string>());
-  const failed = useRef<{ option: NoticeOption; label: string } | null>(null); // the answer that did not go through
+  const failed = useRef<{ option: Answer; label: string } | null>(null); // the answer that did not go through
   const change = useRef<string | null>(null); // the plan change a yes started
   const backText = t('kai.tab.backToReview');
 
@@ -100,7 +103,7 @@ export function useNoticeTalk(chat: Chat) {
     return true;
   }
 
-  async function answer(option: NoticeOption, label: string) {
+  async function answer(option: Answer, label: string) {
     const notice = now.current;
     if (!notice || !chat.isQuiet()) return; // a double tap answers once
     chat.setQuiet(false);
@@ -159,12 +162,15 @@ export function useNoticeTalk(chat: Chat) {
     typed() {
       const notice = now.current;
       if (!notice) return;
-      if (notice.part === 'ask' || (!notice.part && notice.step === 1)) clearKaiNotice();
+      // A question, and the first-round message about right (its "Change my plan"), are closed by the text.
+      if (notice.part === 'ask' || notice.kind === 'fit' || (!notice.part && notice.step === 1)) clearKaiNotice();
       end();
     },
     // A tapped option, as the learner saw it (`label`). True = it was one of the message's own, or "Back to Review".
     pick(picked: KaiChoice, label: string): boolean {
       const option = now.current?.options?.find((o) => o.text === picked.text);
+      // b20: "Change my plan" is the learner's text to Kai, with the message (the chat sends it with `id()`).
+      if (option && !isAnswer(option)) return false;
       if (option) {
         void answer(option, label);
         return true;
