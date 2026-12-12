@@ -15,7 +15,9 @@ export function PlanChangeCard({ card }: { card: KaiPlanChanged }) {
   const rows: { key: string; sign: string; tone: 'green' | 'red'; text: string }[] = [
     ...(card.added.length ? [{ key: 'added', sign: '+', tone: 'green' as const, text: t('kai.planChange.added', { count: card.added.length, titles: titleList(card.added) }) }] : []),
     ...(card.harder ? [{ key: 'harder', sign: '↑', tone: 'green' as const, text: t('kai.planChange.harder', { count: card.harder }) }] : []),
-    ...(card.changed ? [{ key: 'changed', sign: '↻', tone: 'green' as const, text: t('kai.planChange.changed', { count: card.changed }) }] : []),
+    // b20-level-fit: decks made easier have their own row; `changed` counts them too (for older apps), so not again.
+    ...(card.easier ? [{ key: 'easier', sign: '↓', tone: 'green' as const, text: t('kai.planChange.easier', { count: card.easier }) }] : []),
+    ...(card.changed - (card.easier ?? 0) > 0 ? [{ key: 'changed', sign: '↻', tone: 'green' as const, text: t('kai.planChange.changed', { count: card.changed - (card.easier ?? 0) }) }] : []),
     ...(card.removed.length ? [{ key: 'removed', sign: '−', tone: 'red' as const, text: t('kai.planChange.removed', { titles: titleList(card.removed) }) }] : []),
   ];
   return (
@@ -27,7 +29,8 @@ export function PlanChangeCard({ card }: { card: KaiPlanChanged }) {
           <LangText style={[type.callout, styles.text]}>{row.text}</LangText>
         </View>
       ))}
-      <Text style={[type.caption, styles.muted]}>{t('kai.planChange.kept')}</Text>
+      {/* After a deck-fit check (b20) the server counts the next decks that already fit. */}
+      <Text style={[type.caption, styles.muted]}>{card.kept ? t('kai.planChange.fitKept') : t('kai.planChange.kept')}</Text>
     </View>
   );
 }
