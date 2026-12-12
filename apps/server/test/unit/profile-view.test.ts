@@ -56,7 +56,7 @@ test('GET /v1/memory counts the words the store gives', async () => {
 test('GET /v1/profile: the answers, the chat answers and the two language names', async () => {
   const res = await call(store(maya), '/v1/profile');
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ ...maya, learningName: 'English', nativeName: 'Spanish' });
+  expect(await res.json()).toEqual({ ...maya, learningName: 'English', nativeName: 'Spanish', planLevel: 'B1' }); // planLevel: b20-level-fit
 });
 
 test('GET /v1/profile before onboarding → 404 no_profile', async () => {

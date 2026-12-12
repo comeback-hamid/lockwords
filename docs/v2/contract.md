@@ -268,10 +268,11 @@ The app shows the steps in the "Making your plan" box and polls every second.
 `GET /v1/profile` → the learner as the Profile tab shows them (`404 { "error": "no_profile" }` before onboarding):
 ```json
 { "learningLanguage": "en", "nativeLanguage": "es", "learningName": "English", "nativeName": "Spanish",
-  "level": "intermediate", "cefr": "B1", "goal": "work", "goalOther": null, "exam": null,
+  "level": "intermediate", "cefr": "B1", "planLevel": "B1", "goal": "work", "goalOther": null, "exam": null,
   "wordsPerDay": 10, "appLanguage": null,
   "name": "Maya", "occupation": "designer", "targetDate": "2027-01-20", "targetNote": "Be ready for my interview" }
 ```
+- **`planLevel` (b20-level-fit, 2026-12-12):** the level the plan uses: the pick (`level`), moved one level toward the word test (`cefr`) when they are two or more levels apart (`docs/vocab-engine.md` 2.6). `cefr` stays the test's own level. Profile shows `planLevel`. `POST /v1/word-test/estimate` takes an optional `level` (the pick) and then also answers `planLevel`; without `level` the answer is as before.
 - `PUT /v1/profile/words-per-day` `{ "wordsPerDay": 5 | 10 | 15 }` and `PUT /v1/profile/app-language` `{ "appLanguage": "native" | "target" }` → the same shape. Each changes one value and keeps every other answer. Anything else → `400 { "error": "bad_request" }`.
 - `DELETE /v1/me` → `204`. Delete account: every row of the caller is deleted in one transaction (profile, plan, decks, cards, quick checks, review history, Kai messages and notes, word test results, widget plan, and the pictures no other learner's card shows). Word sounds stay. `204` also when there was nothing to remove. The same token used again starts as a learner with nothing.
 - "Translations in chat" is the chat's own switch: `PUT /v1/kai/chat/translation` (V1).
