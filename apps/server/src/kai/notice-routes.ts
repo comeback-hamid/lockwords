@@ -17,14 +17,15 @@ const LineSchema = z.object({ text: z.string(), translation: z.string().optional
 const NoticeSchema = z
   .object({
     id: z.string(),
-    kind: z.enum(['easy', 'hard']),
+    kind: z.enum(['easy', 'hard', 'fit']), // fit (b20-level-fit, flow 3 only): Kai's first-round message when the words looked right
     step: z.union([z.literal(1), z.literal(2)]), // 1: Kai asks, nothing changed. 2: Kai changed the plan and tells
     part: z.enum(['tell', 'ask', 'changed']).optional(), // round 4, flow 2 only: tell (step 1), ask (step 2, yes or no), changed (step 2, the card)
     lines: z.array(LineSchema),
-    options: z.array(z.object({ key: z.enum(['yes', 'no', 'ok']), text: z.string(), translation: z.string().optional() })).optional(), // step 1 (flow 2: one `ok`); flow 2 step 2 `ask`: yes and no
+    options: z.array(z.object({ key: z.enum(['yes', 'no', 'ok', 'plan']), text: z.string(), translation: z.string().optional() })).optional(), // step 1 (flow 2: one `ok`); flow 2 step 2 `ask`: yes and no. plan (flow 3, kind fit): the app sends its text to Kai's chat with `noticeId`, never to /reply
     changed: z.array(z.string()).optional(), // step 2: the lines of the "What changed" card, in the learned language
     changedTranslations: z.array(z.string()).optional(), // the same lines in the learner's own language; left out when it is the same language
-    planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()) }).optional(), // step 2: the same shape as in the Kai chat
+    planChanged: z.object({ state: z.enum(['done', 'failed']), added: z.array(z.string()), harder: z.number().int(), changed: z.number().int(), removed: z.array(z.string()), easier: z.number().int().optional(), kept: z.number().int().optional() }).optional(), // step 2: the same shape as in the Kai chat. easier, kept (b20-level-fit): the deck-fit check's decks made easier (also in changed) and kept
+    firstRound: z.literal(true).optional(), // b20-level-fit: Kai's message after the first round (flow 2 and 3)
   })
   .openapi('KaiNotice');
 const getNotice = createRoute({ method: 'get', path: '/kai/notice', security, request: { query: z.object({ flow: z.string().optional() }) }, responses: { 200: json(z.object({ notice: NoticeSchema.nullable() }).openapi('KaiNoticeNow'), 'What Kai has to say about the level of the new words; null = nothing'), ...unauthorized } });
@@ -76,7 +77,8 @@ export function kaiNoticeRoutes(deps: { kaiNotices?: KaiNotices; kai?: Pick<KaiS
   return app
     .openapi(getNotice, async (c) => {
       // Anything that goes wrong here must never break Review or Decks: Kai then has nothing to say.
-      const flow = c.req.valid('query').flow === '2' ? 2 : 1; // round 4: only an app that asks for it gets flow 2
+      const asked = c.req.valid('query').flow;
+      const flow = asked === '3' ? 3 : asked === '2' ? 2 : 1; // round 4: only an app that asks for it gets flow 2; b20-level-fit: flow 3
       const notice = deps.kaiNotices ? await deps.kaiNotices.current(c.get('user').id, flow).catch(() => null) : null;
       return c.json({ notice }, 200);
     })

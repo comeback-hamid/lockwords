@@ -20,6 +20,7 @@ import { createNoticeStore } from '../../src/kai/notice-store.js';
 import { createPlanChanges, inlinePlanChangeJobs, type PlanChangeDeps } from '../../src/kai/plan-change.js';
 import { scriptReader } from '../../src/kai/script.js';
 import { fixturePlanChanger } from '../../src/llm/change-plan.js';
+import { fixtureDeckFit } from '../../src/llm/deck-fit.js';
 import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
 import { fixturePlanTailor } from '../../src/llm/tailor-plan.js';
@@ -51,7 +52,7 @@ beforeAll(async () => {
   const sheetMaker = fixtureSheetMaker();
   const deps: PlanDeps = { plan, pictures, sheetMaker, templates: readTemplates(dir), checkMaker: fixtureQuickCheckMaker, tailor: fixturePlanTailor, contentMaker: fixtureContentMaker };
   const planJobs = inlinePlanJobs(deps);
-  const changeDeps: PlanChangeDeps = { changes: createPlanChangeStore(db, () => now), plan, changer: fixturePlanChanger, planJobs };
+  const changeDeps: PlanChangeDeps = { changes: createPlanChangeStore(db, () => now), plan, changer: fixturePlanChanger, planJobs, fit: fixtureDeckFit };
   const planChanges = createPlanChanges(changeDeps, inlinePlanChangeJobs(changeDeps));
   // The learner's own language is "translated" by a stand-in, and kept nowhere.
   const script = scriptReader({ kaiScripts: { get: async () => null, save: async () => {} }, scriptTranslator: { translate: async (_language, english) => Object.fromEntries(Object.entries(english).map(([k, v]) => [k, `ES ${v}`])) } });
@@ -74,6 +75,10 @@ type Round = { items: { kind: string; card: { id: string; stage: number; planted
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
 const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_basics', knownWords: 1800, cefr: 'A2', goal: 'travel', goalOther: null, interests: [], wordsPerDay: 15 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// The deck-fit check started by Kai's check after a swipe runs in the background: wait until it ended.
+const settled = async (sub: string) => {
+  for (let i = 0; i < 100 && (await db.execute(sql`select 1 from plan_changes where user_id = ${sub} and state = 'working'`)).rowCount; i++) await wait(100);
+};
 
 async function learner() {
   const sub = crypto.randomUUID();
@@ -107,21 +112,24 @@ async function learner() {
     }
     return null;
   };
-  const rows = async () => (await db.execute(sql`select kind, step, state from kai_notices where user_id = ${sub} order by created_at, step`)).rows;
+  // b20-level-fit: Kai speaks once after the first 10 swipes on new words; an app before round 4 is never shown it.
+  // These tests are about the 20-swipe notice after it, so each learner first passes the first round with 10 Got it.
+  await swipeNew([['got_it', 10]]);
+  expect(await notice()).toBe(null);
+  const rows = async () => (await db.execute(sql`select kind, step, state from kai_notices where user_id = ${sub} and about = 'swipes' order by created_at, step`)).rows;
   return { sub, me, notice, noticeSoon, swipeNew, rows };
 }
 
 // Build 18 (Hamid, 2026-12-09, item 115): Kai needs 20 swipes on new words with a clear sign, and swipes made in a
-// quiet time do not count. Batch 0 (Hamid, 2026-12-08): the watch is one round (10 new words) and the plan never changes. These tests were the
-// round 2 story (20 words, then a plan change); they now check the same steps with the new rule.
-test('too easy: after 20 new words Kai asks and changes nothing; a yes, and after the next 10 the watch ends with no plan change', async () => {
+// quiet time do not count. b20-level-fit (Hamid, 2026-12-12) replaced batch 0's watch: too easy starts the deck-fit
+// check at once, too hard after a yes. An app from before round 4 still gets the round-2 question and card.
+test('too easy: after 20 new words the old app gets the question; the check runs already; a yes, then the card; seen = 7 quiet days', async () => {
   const l = await learner();
   expect(await l.notice()).toBe(null);
   await l.swipeNew([['too_easy', 8], ['got_it', 11]]);
-  expect(await l.notice()).toBe(null); // 19 words: not yet
+  expect(await l.notice()).toBe(null); // 19 words after the first round: not yet
   await l.swipeNew([['got_it', 1]]);
 
-  // Step 1: Kai asks (an app from before round 4 gets the question). Lines in the learned language, the learner's own under them.
   const asked = (await l.noticeSoon())!;
   expect(asked).toEqual({
     id: expect.any(String),
@@ -138,24 +146,21 @@ test('too easy: after 20 new words Kai asks and changes nothing; a yes, and afte
   expect((await l.me(`/v1/kai/notice/${crypto.randomUUID()}/answer`, 'POST', { key: 'yes' })).status).toBe(404);
   const stranger = await signIn(crypto.randomUUID());
   expect((await stranger(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' })).status).toBe(404);
+  expect((await db.execute(sql`select source from plan_changes where user_id = ${l.sub}`)).rows).toEqual([{ source: 'notice' }]);
+  await settled(l.sub);
   now = new Date(now.getTime() + 1000);
-  expect((await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' })).status).toBe(200);
-  expect(await l.notice()).toBe(null);
+  expect(await json(l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'yes' }))).toEqual({ lines: [{ text: 'OK! I’m checking your next decks now.', translation: 'ES OK! I’m checking your next decks now.' }] });
   expect((await l.me(`/v1/kai/notice/${asked.id}/answer`, 'POST', { key: 'no' })).status).toBe(409); // answered before
-  expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'watching' }]);
-
-  // The next 10 words are still easy: the watch ends. No plan change, no message, and Kai is quiet for 7 days.
-  now = new Date(now.getTime() + DAY);
-  await l.swipeNew([['got_it', 5], ['too_easy', 5]]);
-  await wait(300);
+  const card = (await l.notice())!;
+  expect(card).toMatchObject({ id: asked.id, kind: 'easy', step: 2, changed: ['Decks one step harder: **1**', 'Your other next decks already fit you.'], planChanged: { state: 'done', harder: 1, kept: 5 } });
+  expect((await l.me(`/v1/kai/notice/${asked.id}/seen`, 'POST')).status).toBe(204);
   expect(await l.notice()).toBe(null);
-  expect(await l.rows()).toEqual([{ kind: 'easy', step: 1, state: 'closed' }]);
-  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
-  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where user_id = ${l.sub}`)).rows;
-  expect(new Date(String(quiet!.quiet_until)).getTime()).toBeGreaterThan(now.getTime() + 6 * DAY);
+  expect(await l.rows()).toEqual([{ kind: 'easy', step: 2, state: 'closed' }]);
+  const [quiet] = (await db.execute(sql`select quiet_until from kai_notices where id = ${asked.id}`)).rows;
+  expect(new Date(String(quiet!.quiet_until)).getTime()).toBe(now.getTime() + 7 * DAY);
 }, 120_000);
 
-test('too hard: a no keeps everything, the count starts again and Kai does not ask for 7 days; after a yes with the sign gone Kai says nothing', async () => {
+test('too hard: a no keeps everything, the count starts again and Kai does not ask for 7 days; a yes starts the check', async () => {
   const l = await learner();
   await l.swipeNew([['hard', 10], ['got_it', 10]]);
   const asked = (await l.noticeSoon())!;
@@ -177,13 +182,11 @@ test('too hard: a no keeps everything, the count starts again and Kai does not a
   const again = (await l.noticeSoon())!;
   expect(again).toMatchObject({ kind: 'hard', step: 1 });
   expect(again.id).not.toBe(asked.id);
+  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
 
-  // Yes, but the next 10 words are fine: Kai says nothing, nothing changes, and Kai is quiet for 7 days (build 18).
+  // Yes: the deck-fit check runs on those 20 swipes and the card tells what got easier.
   now = new Date(now.getTime() + 1000);
   expect((await l.me(`/v1/kai/notice/${again.id}/answer`, 'POST', { key: 'yes' })).status).toBe(200);
-  await l.swipeNew([['got_it', 10]]);
-  await wait(300);
-  expect(await l.notice()).toBe(null);
-  expect((await l.rows()).map((r) => r.state)).toEqual(['closed', 'closed']);
-  expect(await db.execute(sql`select 1 from plan_changes where user_id = ${l.sub}`)).toMatchObject({ rowCount: 0 });
+  expect((await db.execute(sql`select source, state from plan_changes where user_id = ${l.sub}`)).rows).toEqual([{ source: 'notice', state: 'done' }]);
+  expect(await l.notice()).toMatchObject({ kind: 'hard', step: 2, changed: ['Decks that are easier now: **1**', 'Your other next decks already fit you.'] });
 }, 120_000);
