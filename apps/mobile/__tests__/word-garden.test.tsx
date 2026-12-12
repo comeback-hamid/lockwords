@@ -1,14 +1,15 @@
 // The word garden (b20-garden-animations, PR B): every word's plant is the 2.2 garden still, and one practice event
 // (plant, water, grow, step back) plays its clip once. Guide: docs/design/CHARACTER-KAI-V2.html ("garden").
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AccessibilityInfo } from 'react-native';
 
 import { gardenEvent } from '@/garden/event';
 import GARDEN from '@/garden/garden-spec.json';
-import { GARDEN_STILLS, gardenStillSvg, type GardenSpec } from '@/garden/still';
+import { GARDEN_STILLS, gardenPlantSvg, gardenStillSvg, type GardenSpec } from '@/garden/still';
 import { stageId, WordPlant } from '@/garden/word-plant';
+import { GrowStory, STEP_MS } from '@/onboarding/grow-story';
 
 const html = readFileSync(join(__dirname, '../../../docs/design/CHARACTER-KAI-V2.html'), 'utf8');
 const guide = JSON.parse(html.match(/id="kai-spec">\s*(\{[\s\S]*?)<\/script>/)![1]).garden;
@@ -115,4 +116,25 @@ describe('WordPlant', () => {
       jest.restoreAllMocks();
     }
   });
+});
+
+// b20 after #364: intro card 4's grow story draws its own pot, so it takes the 2.2 plant without the pot and circle.
+describe('the plant alone (for a scene with its own pot)', () => {
+  test('it leaves out the circle and the pot, and keeps the plant', () => {
+    const svg = gardenPlantSvg(GARDEN as unknown as GardenSpec, 'sprout');
+    expect(svg).not.toContain('rx="32"'); // the cream circle
+    expect(svg).not.toContain('#754330'); // the soil
+    expect(svg).toContain(GARDEN.parts.mainstem[0].d);
+  });
+});
+
+test('intro card 4: the grow story grows the 2.2 plant in its own pot, ending in full bloom', async () => {
+  jest.useFakeTimers();
+  try {
+    await render(<GrowStory active />);
+    for (const ms of STEP_MS) await act(async () => jest.advanceTimersByTime(ms));
+    expect(screen.getByTestId('grow-plant-art-bloom', { includeHiddenElements: true })).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
 });

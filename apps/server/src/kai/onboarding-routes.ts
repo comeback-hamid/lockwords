@@ -37,7 +37,7 @@ const postTurn = createRoute({
 });
 
 // kai (build 12, 95): Kai is one chat. When Kai is done, the questions and answers join the Kai thread, once per learner.
-export type OnboardingKaiDeps = { onboardingKai?: OnboardingKai; onboardingLearner?: (userId: string) => Promise<Learner | null>; onboardingNow?: () => Date; kai?: Pick<KaiStore, 'addTalk'> };
+export type OnboardingKaiDeps = { onboardingKai?: OnboardingKai; onboardingLearner?: (userId: string) => Promise<Learner | null>; onboardingNow?: () => Date; onboardingMinutes?: (userId: string) => Promise<number | null>; kai?: Pick<KaiStore, 'addTalk'> };
 const TRIES = 2; // a wrong answer is asked for once more
 
 export function kaiOnboardingRoutes(deps: OnboardingKaiDeps) {
@@ -48,7 +48,8 @@ export function kaiOnboardingRoutes(deps: OnboardingKaiDeps) {
     const { turns } = c.req.valid('json');
     const learner = deps.onboardingLearner ? await deps.onboardingLearner(c.get('user').id) : null;
     if (!learner) return c.json({ error: 'no_profile' as const }, 409);
-    const input = { learner, turns, today: (deps.onboardingNow?.() ?? new Date()).toISOString().slice(0, 10) };
+    const dailyMinutes = (await deps.onboardingMinutes?.(c.get('user').id).catch(() => null)) ?? undefined; // b20: the daily minimum
+    const input = { learner, turns, today: (deps.onboardingNow?.() ?? new Date()).toISOString().slice(0, 10), ...(dailyMinutes ? { dailyMinutes } : {}) };
     for (let attempt = 1; attempt <= TRIES; attempt++) {
       try {
         if (!deps.onboardingKai) break;

@@ -19,7 +19,7 @@ const STILL = { lock: require('../../assets/widget/steps-lock-first.jpg'), home:
 const TEXT: Record<VideoKind, { button: TextKey; next: TextKey; watch: TextKey; play: TextKey }> = {
   lock: { button: 'profile.widget.setUpLock', next: 'profile.widget.nextLock', watch: 'profile.widget.watchLock', play: 'profile.widget.playLock' },
   home: { button: 'profile.widget.setUpHome', next: 'profile.widget.nextHome', watch: 'profile.widget.watchHome', play: 'profile.widget.playHome' },
-  android: { button: 'profile.widget.setUpHome', next: 'profile.widget.nextHome', watch: 'profile.widget.watchHome', play: 'profile.widget.playHome' },
+  android: { button: 'profile.widget.setUpHomeAndroid', next: 'profile.widget.nextHomeAndroid', watch: 'profile.widget.watchHomeAndroid', play: 'profile.widget.playHomeAndroid' }, // Google's own name for the home screen
 };
 
 // `onSetUp` (Android): the button runs it in place of picture in picture; false = it could not, so the line says to

@@ -18,6 +18,7 @@ import { cardOut, checkOut, isUuid, QuickCheckSchema, ReviewCardSchema, RoundIte
 import type { SpareJobs } from '../review/spare.js';
 import { leftOf } from '../review/round.js';
 import { applySwipe, canSwipe, isPlanted, stateOf, direction as swipeDirection } from '../review/srs.js';
+import { goalSeconds, MAX_SECONDS } from '../review/practice-time.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
@@ -90,9 +91,27 @@ const SummarySchema = z
     name: z.string().nullable(),
     streakDays: z.number().int(),
     // gotIt, hard, tooEasy: each word counts once, by its last swipe or answer today. easy and known are the V1 names of gotIt and tooEasy.
+    // b20-practice-minutes (optional, so older apps read the summary as before): the learner's daily minimum, today's kept
+    // practice seconds (0 when none), and whether today's goal was reached.
+    goalMinutes: z.number().int().optional(),
+    practiceSeconds: z.number().int().optional(),
+    goalReached: z.boolean().optional(),
     today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional(), grew: z.number().int().optional() }), // optional: an older server has none. planted: words first met today · watered: planted words reviewed today (build 12) · grew: words whose stage went up today (item 107)
   })
   .openapi('ReviewSummary');
+const PracticeTimeSchema = z.object({ seconds: z.number().int().min(0).max(MAX_SECONDS) }).openapi('PracticeTime');
+const PracticeDaySchema = z
+  .object({ day: z.string(), seconds: z.number().int(), goalSeconds: z.number().int(), goalReached: z.boolean(), streakDays: z.number().int() })
+  .openapi('PracticeDay');
+// b20-practice-minutes: the phone sends today's total of active practice seconds. Kept as the larger number; a rise faster
+// than real time (plus 60 s) is cut. The answer says whether today's goal is reached, and the streak.
+const postPracticeTime = createRoute({
+  method: 'post',
+  path: '/review/practice-time',
+  security,
+  request: { body: { required: true, content: { 'application/json': { schema: PracticeTimeSchema } } } },
+  responses: { 200: json(PracticeDaySchema, "Today's kept practice seconds, the goal and the streak"), 400: json(BadRequest, 'Not a whole number of seconds from 0 to 86400'), ...unauthorized },
+});
 const getSummary = createRoute({ method: 'get', path: '/review/summary', security, responses: { 200: json(SummarySchema, 'The streak and what was done today'), ...unauthorized } });
 // The Got it label on a card says "BACK IN N DAYS" while the finger still moves, before the swipe is saved.
 // The app reads the numbers here; it never works them out itself.
@@ -258,7 +277,18 @@ export function reviewRoutes(deps: Deps) {
       const store = need('cards');
       const { day } = reviewDay(clock(), c.req.header('X-Time-Zone'));
       const h = store.history ? await store.history(c.get('user').id, day) : { name: null, days: [], events: [] };
-      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), today: todayNumbers(h.events, h.early) }, 200);
+      const practice = h.practice ? { goalMinutes: h.practice.goalMinutes, practiceSeconds: h.practice.seconds, goalReached: h.practice.goalReached } : {};
+      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), ...practice, today: todayNumbers(h.events, h.early) }, 200);
+    })
+    .openapi(postPracticeTime, async (c) => {
+      const store = need('cards');
+      if (!store.practiceTime || !store.history) throw new Error('practice time needs a store with history');
+      const userId = c.get('user').id;
+      const now = clock();
+      const { day } = reviewDay(now, c.req.header('X-Time-Zone'));
+      const kept = await store.practiceTime(userId, day, c.req.valid('json').seconds, now);
+      const h = await store.history(userId, day);
+      return c.json({ day, seconds: kept.seconds, goalSeconds: goalSeconds(kept.goalMinutes), goalReached: kept.goalReached, streakDays: streakDays(h.days, day) }, 200);
     })
     .openapi(getRules, (c) => {
       const now = clock();

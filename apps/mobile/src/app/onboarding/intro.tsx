@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,25 +9,22 @@ import { track } from '@/analytics';
 import { Text } from '@/components/app-text';
 import { ButtonPrimary, TextLink } from '@/components/button';
 import { LockPhone } from '@/components/lock-phone';
-import { PlantStage } from '@/components/plant-stage';
 import { useT, type TextKey } from '@/i18n';
 import { Kai, kaiSidePad, kaiSizeFor, type KaiState } from '@/kai/kai';
 import { useWaves } from '@/kai/use-waves';
+import { GrowStory } from '@/onboarding/grow-story';
 import { boldAfterColon } from '@/onboarding/intro-copy';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
-import { colors, green, layout, levelColors, lift, ochre, radius, sky, space, type } from '@/theme/theme';
-
-const CARDS = 4;
-// Intro card 4: the time under each plant stage, seed to full bloom.
-const PLANT_TIMES: TextKey[] = ['onboarding.intro.time.new', 'onboarding.intro.time.day', 'onboarding.intro.time.threeDays', 'onboarding.intro.time.week', 'onboarding.intro.time.month', 'onboarding.intro.time.mastered'];
+import { colors, green, layout, levelColors, lift, ochre, radius, space, type } from '@/theme/theme';
+import { byPlace, widgetPlace } from '@/widgets/how-to';
 type Copy = { head: TextKey; line?: TextKey; bold?: boolean };
 // A function, so the platform is read when the screen draws.
 // V3 batch 2 (Figma O0b to O0e): the welcome screen comes before them; card 4 is new, "Words grow like plants".
 const copies = (): Copy[] => [
-  // Android has no lock screen widgets: this card says home screen there (round 3, part E).
-  { head: Platform.OS === 'android' ? 'onboarding.intro.lockTitleHome' : 'onboarding.intro.lockTitle', line: 'onboarding.intro.lockLine' },
+  // Card 1 says where the words show: lock screen (iPhone), home screen (Android, no lock screen widgets).
+  { head: byPlace({ lock: 'onboarding.intro.lockTitle', home: 'onboarding.intro.lockTitleHome', none: 'onboarding.intro.lockTitle' }), line: 'onboarding.intro.lockLine' },
   { head: 'onboarding.intro.decksTitle', line: 'onboarding.intro.decksLine' },
   { head: 'onboarding.intro.swipeTitle', line: 'onboarding.intro.swipeLine', bold: true },
   { head: 'onboarding.intro.plantsTitle', line: 'onboarding.intro.plantsLine' },
@@ -48,6 +45,9 @@ export function Intro({ welcome }: { welcome: boolean }) {
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   useEffect(() => track('onboarding_intro_card', { card: welcome ? 0 : page + 1 }), [welcome, page]); // analytics: 0 = the welcome screen
+  // Hamid, 2026-12-12: a browser has no widget, so card 1 (the phone with a word on it) is left out there.
+  const shown = widgetPlace() === 'none' ? [1, 2, 3] : [0, 1, 2, 3];
+  const CARDS = shown.length;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [waves, wave] = useWaves();
   const { learning, speaks } = useAnswers();
@@ -125,20 +125,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
     </View>,
     <SwipeDemo key="swipe" />,
     <View key="plants" style={overhang(KAI_4)}>
-      <View testID="intro-plants" style={styles.garden} accessible accessibilityLabel={t('onboarding.intro.plantsSpoken')}>
-        <View style={styles.gardenRow}>
-          {[0, 1, 2, 3, 4, 5].map((stage) => (
-            <View key={stage} style={styles.gardenPlant}>
-              {/* A review waters the word: a drop over every plant after the seed. */}
-              <View style={[styles.drop, stage === 0 && styles.noDrop]} />
-              <PlantStage testID="intro-plant" stage={stage} size={PLANT} hidden />
-              {/* Build 12, item 82: when each stage comes, so the time between reviews is clear. */}
-              <Text testID="intro-plant-time" style={[type.tab, styles.plantTime]}>
-                {t(PLANT_TIMES[stage]!)}
-              </Text>
-            </View>
-          ))}
-        </View>
+      <View style={styles.garden}>
+        <GrowStory active={!welcome && page === CARDS - 1} />
       </View>
       {/* "Kai / Mastered": the proud mood has the heart. */}
       <CornerKai testID="intro-kai-4" state="proud" at={KAI_4} />
@@ -156,9 +144,9 @@ export function Intro({ welcome }: { welcome: boolean }) {
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onMomentumScrollEnd={onScrollEnd}
         style={styles.pages}>
-        {copies().map((copy, i) => (
+        {shown.map((n, i) => ({ copy: copies()[n]!, picture: pictures[n] })).map(({ copy, picture }, i) => (
           <View key={copy.head} testID={`intro-card-${i + 1}`} style={[styles.page, { width: width || layout.frameWidth }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
-            <View style={styles.picture}>{pictures[i]}</View>
+            <View style={styles.picture}>{picture}</View>
             <View style={styles.copy}>
               <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
                 {t(copy.head)}
@@ -169,8 +157,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
         ))}
       </ScrollView>
       <View style={styles.dots} accessible accessibilityLabel={t('onboarding.intro.page', { page: page + 1, total: CARDS })}>
-        {copies().map((copy, i) => (
-          <View key={copy.head} testID={i === page ? 'intro-dot-on' : 'intro-dot'} style={[styles.dot, i === page && styles.dotOn]} />
+        {shown.map((n, i) => (
+          <View key={n} testID={i === page ? 'intro-dot-on' : 'intro-dot'} style={[styles.dot, i === page && styles.dotOn]} />
         ))}
       </View>
       <View style={styles.footer}>
@@ -182,6 +170,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
 
 // The paper pictures of intro card 2's three decks, exported from Figma V3 O0c at 3x (56 pt squares).
 const DECK_PICTURES = [require('../../../assets/intro/v3-deck-work.png'), require('../../../assets/intro/v3-deck-eating-out.png'), require('../../../assets/intro/v3-deck-trip.png')];
+// Room under the row of plants for Kai's head, so Kai never covers a label.
+const KAI_ROOM = 52;
 const DECK_ROW = 73;
 const DECK_PICTURE = 56;
 
@@ -201,10 +191,7 @@ const PHONE_H = 352; // a whole phone, about 1 : 2
 const PHONE_W = 180;
 const PHONE_ROOM = 76; // Kai's room to the right of the phone
 const PLAN_W = 300; // Figma O0c
-const GARDEN_H = 260; // Figma O0e
 const LOGO_KAI = 28; // Figma O0a: the small sprout-head mark next to the name
-const PLANT = 44; // Figma O0e: six plants in a row on the card
-const DROP = 10;
 const HILLS_HEIGHT = 200;
 const SUN = 56;
 
@@ -221,12 +208,7 @@ const styles = StyleSheet.create({
   logoName: { color: colors.greenText },
   welcomeTop: { paddingTop: space[24] },
   welcomeMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[24], paddingBottom: space[48] },
-  garden: { height: GARDEN_H, justifyContent: 'center', paddingBottom: space[24], paddingHorizontal: space[8], borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
-  gardenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  gardenPlant: { width: PLANT + space[8], alignItems: 'center', gap: space[12] },
-  plantTime: { color: colors.text2, textAlign: 'center', minHeight: 2 * type.tab.lineHeight },
-  drop: { width: DROP, height: DROP, borderTopLeftRadius: 0, borderTopRightRadius: DROP, borderBottomLeftRadius: DROP, borderBottomRightRadius: DROP, transform: [{ rotate: '45deg' }], backgroundColor: sky.drop, marginBottom: space[16] },
-  noDrop: { opacity: 0 },
+  garden: { paddingBottom: KAI_ROOM, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
   phoneWrap: { width: PHONE_W + PHONE_ROOM, alignSelf: 'center' },
   planWrap: { width: PLAN_W, alignSelf: 'center' },
   plan: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface, overflow: 'hidden', ...lift, shadowOpacity: 0.06 },

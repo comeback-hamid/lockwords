@@ -260,6 +260,13 @@
       "when": 1797074726525,
       "tag": "0036_b20_level_fit",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797078254609,
+      "tag": "0037_practice_minutes",
+      "breakpoints": true
     }
   ]
 }

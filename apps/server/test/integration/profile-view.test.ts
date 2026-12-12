@@ -63,7 +63,7 @@ test('profile: 404 before onboarding; then the answers, the chat answers and the
   expect((await call('/v1/profile')).status).toBe(404);
   expect((await call('/v1/profile', 'PUT', profile)).status).toBe(200);
   expect((await call('/v1/profile/chat', 'PUT', { name: 'Maya', occupation: 'designer', targetDate: '2027-01-20', targetNote: 'Be ready for my interview' })).status).toBe(200);
-  expect(await get('/v1/profile')).toEqual({ learningLanguage: 'en', nativeLanguage: 'es', learningName: 'English', nativeName: 'Spanish', level: 'intermediate', cefr: 'B1', planLevel: 'B1', goal: 'work', goalOther: null, exam: null, wordsPerDay: 10, appLanguage: null, name: 'Maya', occupation: 'designer', targetDate: '2027-01-20', targetNote: 'Be ready for my interview' }); // planLevel: b20-level-fit
+  expect(await get('/v1/profile')).toEqual({ learningLanguage: 'en', nativeLanguage: 'es', learningName: 'English', nativeName: 'Spanish', level: 'intermediate', cefr: 'B1', planLevel: 'B1', goal: 'work', goalOther: null, exam: null, wordsPerDay: 10, dailyMinutes: 4, appLanguage: null, name: 'Maya', occupation: 'designer', targetDate: '2027-01-20', targetNote: 'Be ready for my interview' }); // planLevel: b20-level-fit
 });
 
 test('words a day and app language change one value and keep every other answer', async () => {
