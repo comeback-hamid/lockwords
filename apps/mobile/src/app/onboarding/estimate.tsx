@@ -31,8 +31,9 @@ export default function EstimateScreen() {
   const app = useLanguage();
   const languageName = language ? languageNameIn(language.code ?? language.name, app) : ''; // in the app's language
   const load = useCallback(() => {
-    const { learning, known } = getAnswers();
-    return api.fetchEstimate(learning ? languageValue(learning) : '', known);
+    const { learning, known, level } = getAnswers();
+    // The pick goes with it (b20-level-fit): the server says where the plan starts (`planLevel`).
+    return api.fetchEstimate(learning ? languageValue(learning) : '', known, level ?? undefined);
   }, []);
   const { data: estimate, failed, retry } = useLoad<Estimate>(load);
   const [showAnyway, setShowAnyway] = useState(false);
@@ -103,6 +104,12 @@ export default function EstimateScreen() {
               <PlantStage testID="estimate-level-plant" stage={levelStage(estimate.cefr)} size={PILL_PLANT} hidden />
               <Text style={[type.bodyStrong, styles.pillText]}>{t('onboarding.estimate.level', { level: estimate.cefr })}</Text>
             </View>
+            {/* b20-level-fit: the plan starts between the pick and the test. Only the server decides it. */}
+            {estimate.planLevel && estimate.planLevel !== estimate.cefr ? (
+              <Text testID="estimate-plan-level" style={[type.caption, styles.muted, styles.center]}>
+                {t('onboarding.estimate.planStarts', { level: estimate.planLevel })}
+              </Text>
+            ) : null}
             {estimate.fakesTicked > 0 ? (
               <Text style={[type.caption, styles.muted, styles.center]}>{t('onboarding.estimate.lowered')}</Text>
             ) : null}
