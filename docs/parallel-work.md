@@ -28,6 +28,7 @@ Different screens rarely clash. These files do, because almost every feature tou
 | `e2e/subflows/finish-onboarding.yaml` | Every flow starts with it | Only the session that changes onboarding edits it, and it runs every flow after. |
 | `docs/roadmap.md`, `docs/tech-debt.md` | Every PR updates them | Keep both sides' lines. Fix the "Last updated" line last. |
 | `docs/roadmap.html`, `docs/product.html` | Made from the `.md` files on commit | Never merge by hand. Take either side; the pre-commit hook makes them again. |
+| `docs/app-texts.csv` | Made by `npm run i18n:csv` (also at the end of `npm run i18n:translate`) from the language files | Never merge by hand. Take either side, then run `npm run i18n:csv -w @lockwords/mobile` and commit it. |
 
 ## When a conflict happens
 

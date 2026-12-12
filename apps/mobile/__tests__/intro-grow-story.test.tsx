@@ -7,13 +7,16 @@ import { resetAnswers } from '@/onboarding/store';
 
 // Intro card 4, "Words grow like plants" (Hamid, 2026-12-12): a seed drops into a pot, then sun and water on day 1,
 // day 3, 1 week and 1 month make it grow, until it stays in the mind. Every line is an app text, so it is translated.
+// b20-grow-intro (Hamid's design "How a word grows", 2026-12-12): the lines are the design's; the art is its Lottie
+// file (__tests__/grow-intro.test.tsx). Replaced here: the six lines' words, "a step grows the plant only after the
+// sun and the water" (#364's own drawing), and the plant checks of Reduce Motion and of card 4.
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 0 }) }));
 
 const all = { includeHiddenElements: true };
-const LINES = ['You learn a word: a seed goes in.', 'Day 1: a review waters it.', 'Day 3: sun and water again.', '1 week: it keeps growing.', '1 month: one more drink.', 'Now it stays in your mind.'];
+const LINES = ['A new word starts as a seed.', 'Your first review waters the seed.', 'On day three, new leaves unfold.', 'After a week, a bud appears.', 'A month later, it blooms.', 'Now the word stays with you.'];
 const caption = () => screen.getByTestId('grow-caption', all).props.children;
-const stage = () => screen.getByTestId('grow-plant', all).props.accessibilityHint;
+const lit = () => screen.getAllByTestId('intro-plant-time', all).findIndex((el) => el.props.accessibilityState?.selected);
 
 beforeEach(() => {
   resetAnswers();
@@ -29,26 +32,13 @@ test('the story plays once, a line for each stage, and stops on the last one', a
     seen.push(caption());
   }
   expect(seen).toEqual(LINES);
-  expect(stage()).toBe('5');
+  expect(lit()).toBe(5);
   await act(async () => jest.advanceTimersByTime(20_000));
   expect(caption()).toBe(LINES[5]); // no loop: test tools and the battery want a still screen
 });
 
-test('a step grows the plant only after the sun and the water', async () => {
-  await render(<GrowStory active />);
-  expect(screen.getByTestId('grow-seed', all)).toBeTruthy();
-  await act(async () => jest.advanceTimersByTime(STEP_MS[0]!));
-  expect(caption()).toBe(LINES[1]);
-  expect(screen.getByTestId('grow-sun', all)).toBeTruthy();
-  expect(screen.getByTestId('grow-can', all)).toBeTruthy();
-  expect(stage()).toBe('0'); // still the seed while the water falls
-  await act(async () => jest.advanceTimersByTime(STEP_MS[1]! - 1));
-  expect(stage()).toBe('1');
-});
-
 test('the row under the pot lights the stage of the story', async () => {
   await render(<GrowStory active />);
-  const lit = () => screen.getAllByTestId('intro-plant-time', all).findIndex((el) => el.props.accessibilityState?.selected);
   expect(lit()).toBe(0);
   await act(async () => jest.advanceTimersByTime(STEP_MS[0]! + STEP_MS[1]!));
   expect(lit()).toBe(2);
@@ -76,11 +66,12 @@ test('Reduce Motion: the end of the story, still', async () => {
   await render(<GrowStory active />);
   await act(async () => {});
   expect(caption()).toBe(LINES[5]);
-  expect(stage()).toBe('5');
+  expect(lit()).toBe(5);
 });
 
 test('intro card 4 shows the story on top', async () => {
   await render(<CardsScreen />); // b20 (#362): the intro cards have their own page after the language pages
   expect(screen.getByTestId('grow-scene', all)).toBeTruthy();
-  expect(screen.getAllByTestId('intro-plant', all)).toHaveLength(6);
+  expect(screen.getByTestId('grow-art', all)).toBeTruthy();
+  expect(screen.getAllByTestId('intro-plant-time', all)).toHaveLength(6);
 });

@@ -36,7 +36,7 @@ test('the 4 intro cards (b20: their own page); card 4 is Words grow like plants,
   expect(screen.queryByRole('header', { name: 'Hello, I’m Kai' })).toBeNull();
   for (const title of ['Your words,\non your lock screen.', 'Decks made\nfor you.', 'Review by swiping.', 'Words grow\nlike plants.']) expect(screen.getByText(title, all)).toBeTruthy();
   expect(screen.getByText('Spaced repetition: you review each word on a schedule, so it sticks.', all)).toBeTruthy();
-  expect(screen.getAllByTestId('intro-plant', all)).toHaveLength(6);
+  expect(screen.getAllByTestId('intro-plant-time', all)).toHaveLength(6); // b20-grow-intro: the six stages are the design's art, each with its label
   expect(screen.getByLabelText('Page 1 of 4')).toBeOnTheScreen();
   for (const page of [2, 3, 4]) {
     await fireEvent.press(button('Next'));

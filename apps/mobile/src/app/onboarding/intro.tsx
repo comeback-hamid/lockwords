@@ -170,7 +170,7 @@ export function Intro({ welcome }: { welcome: boolean }) {
 
 // The paper pictures of intro card 2's three decks, exported from Figma V3 O0c at 3x (56 pt squares).
 const DECK_PICTURES = [require('../../../assets/intro/v3-deck-work.png'), require('../../../assets/intro/v3-deck-eating-out.png'), require('../../../assets/intro/v3-deck-trip.png')];
-// Room under the row of plants for Kai's head, so Kai never covers a label.
+// Room under card 4's art for Kai's head, so Kai never covers a label.
 const KAI_ROOM = 52;
 const DECK_ROW = 73;
 const DECK_PICTURE = 56;
@@ -208,7 +208,8 @@ const styles = StyleSheet.create({
   logoName: { color: colors.greenText },
   welcomeTop: { paddingTop: space[24] },
   welcomeMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[24], paddingBottom: space[48] },
-  garden: { paddingBottom: KAI_ROOM, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.06 },
+  // Card 4's art brings its own cream card and keyline (Hamid's "How a word grows"); Kai stands under it, never on it.
+  garden: { paddingBottom: KAI_ROOM },
   phoneWrap: { width: PHONE_W + PHONE_ROOM, alignSelf: 'center' },
   planWrap: { width: PLAN_W, alignSelf: 'center' },
   plan: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sheet, backgroundColor: colors.surface, overflow: 'hidden', ...lift, shadowOpacity: 0.06 },
