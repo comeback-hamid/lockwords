@@ -95,6 +95,8 @@ export type PicturesStore = {
 export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; plantedAt?: Date | null; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses. plantedAt (item 107): null = unseen
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
+// b20-practice-minutes: a review day's practice time and goal, as the summary and the practice-time answer show them.
+export type PracticeDay = { seconds: number; goalMinutes: number; goalReached: boolean };
 export type CardsStore = {
   round(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<(ReviewCard & CardState)[]>; // today = due by review day and the daily number of new words
   // V2 review (src/review/store.ts): the round with its quick checks, spare words, check answers, the review day, the widget card.
@@ -123,7 +125,12 @@ export type CardsStore = {
   reviewedBefore?(userId: string, day: string): Promise<boolean>;
   // Brings back a card marked "I know it". 'not_known' = the card is not known; 'not_found' = no such card for this user.
   restore?(userId: string, id: string, now: Date): Promise<{ id: string; stage: number; planted?: boolean } | 'not_known' | 'not_found'>;
-  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[]; early?: string[] }>; // early: the words of today's early reviews that were remembered (no history row)
+  // days: the review days that count for the streak (b20: a day with practice time sent counts only with its goal reached;
+  // src/review/practice-time.ts `countedDays`). practice: that day's practice time and goal (b20-practice-minutes).
+  history?(userId: string, day: string): Promise<{ name: string | null; days: string[]; events: TodayEvent[]; early?: string[]; practice?: PracticeDay }>; // early: the words of today's early reviews that were remembered (no history row)
+  // b20-practice-minutes: keeps the day's active practice seconds the phone sent (never down, a too-fast rise cut) and
+  // marks the day's goal once it is reached.
+  practiceTime?(userId: string, day: string, seconds: number, now: Date): Promise<PracticeDay>;
   get(userId: string, id: string): Promise<(ReviewCard & CardState) | null>; // null also for another user's card
   save(id: string, patch: CardState): Promise<void>;
   hardWords(userId: string): Promise<{ word: string; translation: string }[]>;
@@ -172,7 +179,7 @@ export function createApp(deps?: AppDeps) {
   app.route('/v1', planRoutes(deps ?? {}));
   app.route('/v1', profileRoutes(deps ?? {}));
   // The onboarding chat reads the learner the plan will be made for (stream E).
-  app.route('/v1', kaiOnboardingRoutes({ ...(deps ?? {}), onboardingLearner: deps?.onboardingLearner ?? (deps?.learnerPlan ? (userId) => deps.learnerPlan!.learner(userId) : undefined) }));
+  app.route('/v1', kaiOnboardingRoutes({ ...(deps ?? {}), onboardingLearner: deps?.onboardingLearner ?? (deps?.learnerPlan ? (userId) => deps.learnerPlan!.learner(userId) : undefined), onboardingMinutes: deps?.onboardingMinutes ?? (deps?.profileView ? async (userId) => (await deps.profileView!.view(userId))?.dailyMinutes ?? null : undefined) }));
   app.route('/v1', kaiNoticeRoutes(deps ?? {}));
   app.route('/v1', kaiTabRoutes(deps ?? {}));
   app.openAPIRegistry.registerComponent('securitySchemes', 'bearer', { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' });

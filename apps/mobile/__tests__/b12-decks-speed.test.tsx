@@ -100,7 +100,8 @@ describe('92: a card with no picture looks meant, not broken', () => {
     await render(<Picture url={null} share="50%" stage={2} />);
     expect(screen.getByTestId('card-picture-placeholder')).toBeOnTheScreen();
     expect(screen.getByTestId('card-picture-plant', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByTestId('card-picture-plant-circle', { includeHiddenElements: true })).toBeTruthy();
+    // b20 (Lockwords 2.2): the circle is part of the plant's art; replaces the check of a separate circle View.
+    expect(screen.getByTestId('card-picture-plant-still-young', { includeHiddenElements: true })).toBeTruthy();
   });
 
   test('a picture that cannot be loaded gives way to the plant', async () => {

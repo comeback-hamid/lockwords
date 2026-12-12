@@ -15,10 +15,12 @@ test('Kai’s poses in the Android widget are the same files as the iOS home scr
   }
 });
 
-test('the plant stage icons in the Android widget are the app’s own plant pictures (V3)', () => {
-  for (const stage of [0, 1, 2, 3, 4, 5]) {
+// b20 (Lockwords 2.2): the plant pictures are the 2.2 garden stills in assets/garden (made by `npm run garden:gen`);
+// assets/stages is gone. Replaces the same check against assets/stages.
+test('the plant stage icons in the Android widget are the app’s own plant pictures (2.2 garden)', () => {
+  for (const [stage, id] of ['seed', 'sprout', 'young', 'bud', 'flower', 'bloom'].entries()) {
     const android = readFileSync(join(res, `drawable-nodpi/lw_plant_${stage}.png`));
-    expect(android.equals(readFileSync(join(root, `assets/stages/stage-${stage}@3x.png`)))).toBe(true);
+    expect(android.equals(readFileSync(join(root, `assets/garden/${id}@3x.png`)))).toBe(true);
   }
 });
 

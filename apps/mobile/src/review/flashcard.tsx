@@ -2,7 +2,7 @@ import { isUnseen } from '@/review/growth';
 import { Image } from 'expo-image';
 import { exampleMark } from './example-mark';
 import { memo, useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
@@ -20,6 +20,7 @@ import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
 import { card as tokens, colors, green, ink, layout, lift, ochre, radius, space, terra, type } from '@/theme/theme';
+import { byPlace } from '@/widgets/how-to';
 
 // Where a card is in the stack. `top` is the one the learner reads and moves. `under` is the next card, already
 // drawn so it is there the moment the top one leaves. `leaving` is on its way off the screen.
@@ -144,7 +145,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
           {role === 'under' ? null : (
           <View style={styles.stamps} pointerEvents="none" {...UNREAD}>
             <Stamp testID="stamp-got-it" style={labelStyles.gotIt} title={t('review.stamp.gotIt')} note={t('review.stamp.gotItNote')} color={green.forest} tilt="12deg" />
-            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t(Platform.OS === 'android' ? 'review.stamp.hardNoteHome' : 'review.stamp.hardNote')} color={terra.terracotta} tilt="-12deg" />
+            <Stamp testID="stamp-hard" style={labelStyles.hard} title={t('review.stamp.hard')} note={t(byPlace({ lock: 'review.stamp.hardNote', home: 'review.stamp.hardNoteHome', none: 'review.stamp.hardNoteWeb' }))} color={terra.terracotta} tilt="-12deg" />
             <Stamp testID="stamp-too-easy" style={labelStyles.tooEasy} title={t('review.stamp.tooEasy')} note={t('review.stamp.tooEasyNote')} color={ochre.deep} />
           </View>
           )}

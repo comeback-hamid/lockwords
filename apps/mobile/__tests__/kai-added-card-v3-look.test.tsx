@@ -19,5 +19,8 @@ test('the added card has the sizes of Figma K3', async () => {
   expect(added.fontSize).toBe(type.caption.fontSize);
   expect(added.color).toBe(colors.button);
   // Build 12, item 87: the seed stands on a cream circle; the circle has the Figma size.
-  expect(screen.getByTestId('added-word-seed-circle').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ width: space[24] })]));
+  // b20 (Lockwords 2.2): the circle is part of the plant's art, so the plant itself has the Figma size (it replaces
+  // the check of a separate circle View).
+  expect(flat(screen.getByTestId('added-word-seed'))).toMatchObject({ width: space[24] });
+  expect(screen.getByTestId('added-word-seed-still-seed')).toBeTruthy();
 });

@@ -7,6 +7,7 @@ import type { AccountStore } from './account.js';
 import { LEVELS, type Profile } from '../onboarding/profile.js';
 import { planCefr } from '../plan/template.js';
 import { memoryOf } from './memory.js';
+import { minutesOf } from '../review/practice-time.js';
 import type { ProfileViewStore } from './store.js';
 
 // The Profile tab (docs/v2/contract.md 6): the learner as the app shows them, and "Your memory".
@@ -34,6 +35,7 @@ const ProfileViewSchema = z
     goalOther: z.string().nullable(),
     exam: z.string().nullable(),
     wordsPerDay: count,
+    dailyMinutes: count.optional(), // b20: the daily minimum, 2 to 4 (4 when none was saved); always sent, optional for older readers
     appLanguage: z.enum(['native', 'target']).nullable(),
     name: z.string().nullable(),
     occupation: z.string().nullable(),
@@ -42,6 +44,7 @@ const ProfileViewSchema = z
   })
   .openapi('ProfileView');
 const WordsPerDaySchema = z.object({ wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20)]) }).openapi('WordsPerDay');
+const DailyMinutesSchema = z.object({ dailyMinutes: z.union([z.literal(2), z.literal(3), z.literal(4)]) }).openapi('DailyMinutes');
 const AppLanguageSchema = z.object({ appLanguage: z.enum(['native', 'target']) }).openapi('AppLanguage');
 const NoProfile = z.object({ error: z.literal('no_profile') }).openapi('NoProfile');
 const BadRequest = z.object({ error: z.literal('bad_request') }).openapi('BadRequest');
@@ -51,6 +54,7 @@ const getProfile = createRoute({ method: 'get', path: '/profile', security, resp
 const body = <T extends z.ZodType>(schema: T) => ({ body: { required: true, content: { 'application/json': { schema } } } });
 const changed = { 200: json(ProfileViewSchema, 'The profile after the change'), 400: json(BadRequest, 'Not one of the allowed values'), 404: json(NoProfile, 'No profile yet'), ...unauthorized };
 const putWordsPerDay = createRoute({ method: 'put', path: '/profile/words-per-day', security, request: body(WordsPerDaySchema), responses: changed });
+const putDailyMinutes = createRoute({ method: 'put', path: '/profile/daily-minutes', security, request: body(DailyMinutesSchema), responses: changed });
 const putAppLanguage = createRoute({ method: 'put', path: '/profile/app-language', security, request: body(AppLanguageSchema), responses: changed });
 
 // Delete account: everything of the caller goes (account.ts). 204 also when there was nothing to remove.
@@ -65,6 +69,7 @@ export function profileRoutes(deps: Deps) {
   };
   const out = (p: NonNullable<Awaited<ReturnType<ProfileViewStore['view']>>>) => ({
     ...p,
+    dailyMinutes: minutesOf(p.dailyMinutes),
     appLanguage: p.appLanguage === 'native' ? ('native' as const) : p.appLanguage === 'target' ? ('target' as const) : null,
     learningName: languageName(p.learningLanguage),
     nativeName: languageName(p.nativeLanguage),
@@ -81,6 +86,10 @@ export function profileRoutes(deps: Deps) {
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
     })
     .openapi(putWordsPerDay, async (c) => {
+      const profile = await store().change(c.get('user').id, c.req.valid('json'));
+      return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
+    })
+    .openapi(putDailyMinutes, async (c) => {
       const profile = await store().change(c.get('user').id, c.req.valid('json'));
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
     })

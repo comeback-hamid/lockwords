@@ -9,7 +9,9 @@ export function createProfilesStore(db: ReturnType<typeof createDb>['db']): Prof
   return {
     async upsert(userId, p) {
       // A new save replaces the old answers. The chat's answers (name, occupation, …) are other columns and stay.
-      const values = { ...p, exam: p.goal === 'exam' ? (p.exam ?? null) : null, wordsPerDay: p.wordsPerDay ?? DEFAULT_WORDS_PER_DAY, appLanguage: p.appLanguage ?? null, updatedAt: new Date() };
+      // b20: the minutes change only when sent, so an older app that saves the answers again keeps them.
+      const { dailyMinutes, ...rest } = p;
+      const values = { ...rest, ...(dailyMinutes ? { dailyMinutes } : {}), exam: p.goal === 'exam' ? (p.exam ?? null) : null, wordsPerDay: p.wordsPerDay ?? DEFAULT_WORDS_PER_DAY, appLanguage: p.appLanguage ?? null, updatedAt: new Date() };
       const [row] = await db
         .insert(profiles)
         .values({ userId, ...values })

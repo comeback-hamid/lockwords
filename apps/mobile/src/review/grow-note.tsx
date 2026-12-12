@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { LangText } from '@/components/lang-text';
 import { PlantStage } from '@/components/plant-stage';
@@ -8,30 +8,24 @@ import { useT } from '@/i18n';
 import { colors, green, lift, radius, space, type } from '@/theme/theme';
 
 // SRS and plant growth (Hamid, 2026-12-09, item 107): "Day 2: the first sprouts appear, with a small grow animation
-// when a word moves up a stage. That makes coming back feel rewarding." The card has left by the time the server says
-// the word grew (a swipe never waits), so a short note shows over the bottom of the stack: the word's new plant pops
-// up from the soil, with "<word> grew". About 1.8 s (`GROW_NOTE_MS`). It never takes a touch; a screen reader hears
-// it once. Reduce Motion and Jest: the plant is just there.
-export const GROW_NOTE_MS = 1800;
+// when a word moves up a stage." The card has left by the time the server says the word grew (a swipe never waits),
+// so a short note shows over the bottom of the stack: "<word> grew", next to the word's plant. Since b20 the plant
+// plays the 2.2 garden's grow clip (the plant is watered, then grows one stage: 1.6 s), then holds the new stage.
+// The note lasts the clip plus its fades (`GROW_NOTE_MS`). It never takes a touch; a screen reader hears it once.
+// Reduce Motion: the new stage's still (WordPlant decides). No sound or tap of its own.
 const FADE_MS = 200;
+const GROW_CLIP_MS = 1600; // the guide's grow clips (garden-spec.json)
+export const GROW_NOTE_MS = GROW_CLIP_MS + 2 * FADE_MS;
 const PLANT = 32;
-const animate = process.env.NODE_ENV !== 'test';
+
+let notes = 0; // each note's clip is its own event, played once
 
 export function GrowNote({ word, stage }: { word: string; stage: number }) {
   const t = useT();
-  const still = useReducedMotion() || !animate;
-  const grow = useSharedValue(still ? 1 : 0);
-  useEffect(() => {
-    if (still) return;
-    // Up from the soil, a little too tall, then it settles.
-    grow.set(withDelay(FADE_MS, withSequence(withSpring(1.25, { damping: 7, stiffness: 160 }), withTiming(1, { duration: 180 }))));
-  }, [still, grow]);
-  const plant = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - Math.min(1, grow.get())) * (PLANT / 2) }, { scale: 0.3 + 0.7 * grow.get() }] }));
+  const [event] = useState(() => ({ id: `grow-note:${++notes}`, action: 'grow' as const, from: Math.max(0, stage - 1) }));
   return (
     <Animated.View testID="grow-note" entering={FadeIn.duration(FADE_MS)} exiting={FadeOut.duration(FADE_MS)} pointerEvents="none" accessible accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={t('review.grow.spoken', { word })} style={styles.note}>
-      <Animated.View style={plant}>
-        <PlantStage stage={stage} size={PLANT} hidden testID="grow-note-plant" />
-      </Animated.View>
+      <PlantStage stage={stage} event={event} size={PLANT} hidden testID="grow-note-plant" />
       <LangText numberOfLines={1} style={[type.small, styles.text]}>
         {t('review.grow.note', { word })}
       </LangText>

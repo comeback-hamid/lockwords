@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { createDb } from '../db/client.js';
 import { cards, decks, profiles } from '../db/schema.js';
 import { plantedSql } from '../db/growth.js';
+import { minutesOf } from '../review/practice-time.js';
 
 // What the Profile tab reads. Rules are not here: memory.ts counts.
 export type ProfileView = {
@@ -14,6 +15,7 @@ export type ProfileView = {
   goalOther: string | null;
   exam: string | null;
   wordsPerDay: number;
+  dailyMinutes?: number; // b20: the daily minimum; 4 when none was saved
   appLanguage: string | null;
   name: string | null;
   occupation: string | null;
@@ -23,7 +25,7 @@ export type ProfileView = {
 export type ProfileViewStore = {
   view(userId: string): Promise<ProfileView | null>; // null = no profile yet
   // One setting changed on the Profile tab. Every other answer stays. null = no profile yet.
-  change(userId: string, values: { wordsPerDay?: number; appLanguage?: string }): Promise<ProfileView | null>;
+  change(userId: string, values: { wordsPerDay?: number; dailyMinutes?: number; appLanguage?: string }): Promise<ProfileView | null>;
   // Every word of the learner's prepared decks, without removed and "Too easy" words: its stage, and whether it is
   // planted (item 107: an unseen word and a seed both have stage 0).
   words(userId: string): Promise<{ stage: number; planted: boolean }[]>;
@@ -51,4 +53,4 @@ export function createProfileViewStore(db: ReturnType<typeof createDb>['db']): P
   };
 }
 
-const toView = (r: typeof profiles.$inferSelect): ProfileView => ({ learningLanguage: r.learningLanguage, nativeLanguage: r.nativeLanguage, level: r.level, cefr: r.cefr, goal: r.goal, goalOther: r.goalOther, exam: r.exam, wordsPerDay: r.wordsPerDay, appLanguage: r.appLanguage, name: r.name, occupation: r.occupation, targetDate: r.targetDate, targetNote: r.targetNote });
+const toView = (r: typeof profiles.$inferSelect): ProfileView => ({ learningLanguage: r.learningLanguage, nativeLanguage: r.nativeLanguage, level: r.level, cefr: r.cefr, goal: r.goal, goalOther: r.goalOther, exam: r.exam, wordsPerDay: r.wordsPerDay, dailyMinutes: minutesOf(r.dailyMinutes), appLanguage: r.appLanguage, name: r.name, occupation: r.occupation, targetDate: r.targetDate, targetNote: r.targetNote });

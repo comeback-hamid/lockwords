@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/app-text';
@@ -10,6 +10,7 @@ import { LangText } from '@/components/lang-text';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT } from '@/i18n';
 import { colors, levelColors, lift, radius, space, type } from '@/theme/theme';
+import { byPlace } from '@/widgets/how-to';
 
 import { INTRO_CARD } from './sample-word';
 
@@ -67,8 +68,8 @@ export function SwipeDemo() {
         </Animated.View>
         <Animated.View testID="demo-stamp-hard" style={[styles.stamp, styles.stampHard, hard]}>
           <Text style={[type.stamp, styles.onFill]}>{t('onboarding.intro.hard')}</Text>
-          {/* Android has no lock screen widgets: the stamp says home screen there, as on the real card (round 4 Android run). */}
-          <Text style={[type.labelTag, styles.onFill, styles.center]}>{t(Platform.OS === 'android' ? 'onboarding.intro.hardNoteHome' : 'onboarding.intro.hardNote')}</Text>
+          {/* The stamp says where hard words show: lock screen (iPhone), home screen (Android), nothing more in a browser. */}
+          <Text style={[type.labelTag, styles.onFill, styles.center]}>{t(byPlace({ lock: 'onboarding.intro.hardNote', home: 'onboarding.intro.hardNoteHome', none: 'onboarding.intro.hardNoteWeb' }))}</Text>
         </Animated.View>
       </Animated.View>
     </View>
