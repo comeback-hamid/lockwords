@@ -43,7 +43,7 @@
     "onboarding.step": "Progress like 3/10.",
     "onboarding.hello": "Very first page. Kai (the app's character) greets the learner.",
     "onboarding.learning.title": "Question above a list of languages to learn.",
-    "onboarding.speaks.title": "Question above a list of languages: the learner's own (native) language.",
+    "onboarding.speaks.title": "Onboarding page title: which language is the learner's mother tongue (first language). Casual question.",
     "onboarding.language": "Small page where the learner types a language that is not on the list.",
     "onboarding.level": "Question 'what is your level' with five options; each option has a name and a short note said by the learner ('I can order food').",
     "onboarding.level.title": "{language} is a language name, e.g. 'Your English level'.",
@@ -140,6 +140,7 @@
     "profile.widget.nextHomeAndroid": "Line under the button: what to do next to reach the home screen. Android phones only. Name the home screen with Google's own Android word in this language (as in Android Help for that language). Android phones have no lock screen widget: never mention a lock screen.",
     "onboarding.intro.hardNoteWeb": "Small line under the demo stamp 'Hard': this word is reviewed more often. Capital letters in English. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
     "review.stamp.hardNoteWeb": "Small line under the stamp 'Hard': this word comes back for review more often. Same words as the other stamps' notes. Capital letters in English. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
-    "review.tutorial.hard.lineWeb": "First-round tutorial, the Hard step: the word comes back more often. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget."
+    "review.tutorial.hard.lineWeb": "First-round tutorial, the Hard step: the word comes back more often. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
+    "onboarding.appLanguage": "Onboarding page right after the level: asks whether the app keeps going in the learner's own language or switches to the language they learn. {language} is a language name (in the app's language). Title is a casual question to a friend; the two options are short answers. Never say 'target language' or 'native language'."
   }
 }

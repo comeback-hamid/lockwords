@@ -315,8 +315,9 @@ test('the real queue: the answer comes at once, the steps move, and the next two
 }, 60_000);
 
 // docs/product.md 7.6: a learner whose app is in their own language reads the plan in it.
+// b20-level-fit: these beginners tested B1 (two levels up), so their plan is A2 → B1, the journey this file's template has.
 test('the plan in the learner\'s own language: the sentence follows the app language, every deck has its name translated', async () => {
-  const { me } = await learner({ level: 'beginner' }); // a beginner: the app is in their own language (Spanish)
+  const { me } = await learner({ level: 'beginner', cefr: 'B1' }); // a beginner: the app is in their own language (Spanish)
   expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE });
   const p = await json<Plan>(me('/v1/plan'));
   expect(p.sentence).toBe('[es] You can reach B1.');
@@ -325,7 +326,7 @@ test('the plan in the learner\'s own language: the sentence follows the app lang
   expect(await json(me(`/v1/decks/${p.decks[0]!.id}`))).toMatchObject({ title: 'For you: ordering coffee', titleTranslation: '[es] For you: ordering coffee' });
 
   // They switch the app to the learned language (Profile): the sentence is in it; the names keep their translation.
-  expect((await me('/v1/profile', 'PUT', { ...profile, level: 'beginner', appLanguage: 'target' })).status).toBe(200);
+  expect((await me('/v1/profile', 'PUT', { ...profile, level: 'beginner', cefr: 'B1', appLanguage: 'target' })).status).toBe(200);
   const target = await json<Plan>(me('/v1/plan'));
   expect(target.sentence).toBe('You can reach B1.');
   expect(target.decks[1]!.titleTranslation).toBe('[es] Deck 1');
@@ -340,7 +341,7 @@ test('the plan in the learner\'s own language: the sentence follows the app lang
 
 test('a plan made before this rule gets its translations the next time it is read; a failed call costs nothing', async () => {
   texts = { translate: async () => Promise.reject(new Error('model down')) };
-  const { sub, me } = await learner({ level: 'beginner' });
+  const { sub, me } = await learner({ level: 'beginner', cefr: 'B1' });
   expect(await json<Status>(me('/v1/plan', 'POST'))).toEqual({ state: 'ready', steps: ALL_DONE }); // the plan is ready all the same
   const before = await json<Plan>(me('/v1/plan'));
   expect(before.sentence).toBe('You can reach B1.');
@@ -358,7 +359,7 @@ test('a plan made before this rule gets its translations the next time it is rea
 
   // Same two languages: nothing to translate, no call.
   texts = { translate: async () => Promise.reject(new Error('must not be called')) };
-  const same = await learner({ nativeLanguage: 'en', level: 'beginner' });
+  const same = await learner({ nativeLanguage: 'en', level: 'beginner', cefr: 'B1' });
   await same.me('/v1/plan', 'POST');
   expect((await json<Plan>(same.me('/v1/plan'))).sentence).toBe('You can reach B1.');
   texts = fixturePlanTexts;

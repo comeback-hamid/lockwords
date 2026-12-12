@@ -28,7 +28,9 @@ export function goalLine(p: Pick<ProfileView, 'goal' | 'goalOther' | 'targetNote
 }
 
 // "B1" from the word test, or the level the learner picked.
-export const levelName = (p: Pick<ProfileView, 'cefr' | 'level'>, t: (key: TextKey) => string): string => p.cefr ?? t(LEVELS[p.level] ?? 'onboarding.level.beginner');
+// b20-level-fit: the plan's level (the pick moved toward the test) when the server sends it; an older server: the test
+// level, then the pick.
+export const levelName = (p: Pick<ProfileView, 'cefr' | 'level' | 'planLevel'>, t: (key: TextKey) => string): string => p.planLevel ?? p.cefr ?? t(LEVELS[p.level] ?? 'onboarding.level.beginner');
 
 // 'native' or 'target': the profile's choice, or by level when nothing is chosen. The rule lives in src/i18n/app-language.ts.
 export { whichAppLanguage as appLanguageOf } from '@/i18n/app-language';

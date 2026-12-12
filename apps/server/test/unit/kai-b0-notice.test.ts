@@ -34,21 +34,22 @@ test('the plan never changes: after the next 10 cards the watch just ends', () =
   expect(decide(row({}), swipes(10, 0, 9), T0)).toEqual({ do: 'nothing' });
 });
 
+// b20-level-fit (Hamid, 2026-12-12) replaced "the next 10 cards": Kai checks the next decks one by one and changes
+// only the ones that do not fit. The casual button and the yes/no question stay.
 const text = (l: { text: string }) => l.text;
-test('too easy: a friendly line about the next 10 cards, and one casual button', () => {
+test('too easy: a friendly line about checking the next decks, and one casual button', () => {
   const tell = flow2Lines('easy', 'tell', ENGLISH_SCRIPT, ENGLISH_SCRIPT);
   const said = tell.lines.map(text).join(' ');
-  expect(said).toMatch(/next \*\*10 cards\*\*/);
-  expect(said).not.toMatch(/\b(10|20) words\b/);
-  expect(said).not.toMatch(/plan|decks/i);
+  expect(said).toMatch(/checking your next decks/);
+  expect(said).toMatch(/only change the ones that don’t fit/);
+  expect(said).not.toMatch(/\b(10|20) (words|cards)\b/);
   expect(tell.options).toEqual([{ key: 'ok', text: 'Cool, I’ll keep swiping 👍' }]);
 });
 
-test('too hard: Kai asks to make the next 10 cards easier, with yes and no', () => {
+test('too hard: Kai asks to check the next decks and make the too hard ones easier, with yes and no', () => {
   const ask = flow2Lines('hard', 'tell', ENGLISH_SCRIPT, ENGLISH_SCRIPT);
   const said = ask.lines.map(text).join(' ');
-  expect(said).toMatch(/next \*\*10 cards\*\*/);
-  expect(said).toMatch(/\?$/);
-  expect(said).not.toMatch(/plan|decks/i);
-  expect(ask.options!.map((o) => o.key)).toEqual(['yes', 'no']);
+  expect(said).toMatch(/check your next decks and make the ones that are too hard easier\?$/);
+  expect(said).not.toMatch(/\b(10|20) (words|cards)\b/);
+  expect(ask.options!.map((o) => [o.key, o.text])).toEqual([['yes', 'Yes, please'], ['no', 'No, I like a challenge']]);
 });

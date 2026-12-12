@@ -24,8 +24,9 @@ export const asItems = (list: readonly (ReviewCard | RoundItem)[]): RoundItem[] 
 // Kai's notice (round 2, part 7; docs/v2/round-2.md): Kai saw that the new words are too easy or too hard.
 // Step 1: Kai asks, with two options. Step 2: Kai changed the plan and shows the "What changed" card.
 export type NoticeLine = { text: string; translation?: string };
-// Round 4 (flow 2, docs/v2/contract.md 12b): `ok` is the one option of a `tell` message.
-export type NoticeOption = { key: 'ok' | 'yes' | 'no'; text: string; translation?: string };
+// Round 4 (flow 2, docs/v2/contract.md 12b): `ok` is the one option of a `tell` message. b20 (flow 3): `plan` is
+// "Change my plan" of the first-round message about right; it goes to Kai's chat as text, never to the reply route.
+export type NoticeOption = { key: 'ok' | 'yes' | 'no' | 'plan'; text: string; translation?: string };
 // Step 2 also brings `planChanged` (the same shape as in the Kai chat: the "What changed" card is drawn from it) and
 // `changedTranslations` (the `changed` lines in the learner's own language).
 // `part` (round 4, flow 2): 'tell' (Kai only tells), 'ask' (Kai asks), 'changed' (the plan changed after a yes).
@@ -33,11 +34,12 @@ export type NoticeOption = { key: 'ok' | 'yes' | 'no'; text: string; translation
 export type KaiNotice = {
   id: string;
   part?: 'tell' | 'ask' | 'changed';
-  kind: 'easy' | 'hard';
+  kind: 'easy' | 'hard' | 'fit'; // fit (b20, flow 3): the first round was about right
+  firstRound?: true; // b20: Kai's message after the first 10 new words
   step: 1 | 2;
   lines: NoticeLine[];
   options?: NoticeOption[];
   changed?: string[];
   changedTranslations?: string[];
-  planChanged?: NonNullable<components['schemas']['KaiMessage']['planChanged']>;
+  planChanged?: NonNullable<NonNullable<components['schemas']['KaiNotice']>['planChanged']>;
 };

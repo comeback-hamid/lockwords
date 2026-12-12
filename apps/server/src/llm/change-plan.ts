@@ -39,7 +39,9 @@ const AnswerSchema = z.object({
 });
 
 // What Kai's card says (titles).
-export type ChangeSummary = { added: string[]; harder: string[]; changed: string[]; removed: string[] };
+// b20-level-fit: `easier` = decks made easier by the deck-fit check (also counted in `changed`, so older apps show them);
+// `kept` = decks the check looked at and kept. Both are left out by a chat change.
+export type ChangeSummary = { added: string[]; harder: string[]; changed: string[]; removed: string[]; easier?: string[]; kept?: number };
 export type ChangeStep = { kind: 'keep'; id: string } | { kind: 'remove'; id: string } | { kind: 'edit'; id: string; deck: SkeletonDeck };
 export type ChangeResult = {
   decks: ChangeStep[]; // one per deck that could change, in the same order

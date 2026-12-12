@@ -14,6 +14,7 @@ import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
 import { isSentenceTry } from './sentence-try.js';
 import { dueTeach, NOTHING_TAUGHT, TEACH_KINDS, teachOf, type TeachWhat } from './teach.js';
 import type { EventName, KaiTabStore, OpenerKind, OpenerRow, OpenerToSave, TabWord } from './tab-store.js';
+import { planCefr } from '../plan/template.js';
 
 // Round 5: the Kai tab (docs/v2/round-5.md A, docs/v2/contract.md 13). The daily opener, the dot, turns that always end
 // with something to answer, a sentence Kai asked for that counts as a review, and the counting (A6).
@@ -210,7 +211,7 @@ export function createKaiTab(deps: KaiTabDeps) {
         const c = {
           userId, s, words, last, day, now, about, job: known.occupation,
           streak: STREAK_DAYS.includes(streak) ? streak : 0,
-          input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: profile.cefr, name: withName ? name : null },
+          input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: planCefr(profile), name: withName ? name : null },
         };
         // A streak day (7, 30, 100…) comes first. Else the kinds take turns after the last one; a kind that cannot be
         // made is skipped. The model failing gives a quiz the server makes (or, with no quiz, the new-word opener).

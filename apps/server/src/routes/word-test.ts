@@ -6,6 +6,8 @@ import type { WordPackMaker } from '../llm/word-pack.js';
 import { EST_U, EST_VERSION, packVocab, type Vocab } from '../onboarding/estimate.js';
 import type { WordTestStore } from '../onboarding/word-test-store.js';
 import { nextPage, packKey, publicPages, scoreTest, vocabFor } from '../onboarding/word-test.js';
+import { LEVELS } from '../onboarding/profile.js';
+import { planCefr } from '../plan/template.js';
 import { UnauthorizedSchema } from './me.js';
 
 // Word test (O4–O7) following docs/vocab-engine.md. The app gets words only; the server keeps ranks and made-up flags,
@@ -35,9 +37,13 @@ const EstimateSchema = z
     startingFresh: z.boolean(),
     reliable: z.boolean(),
     fakesTicked: z.number().int(),
+    // b20-level-fit: the level the plan uses (the pick moved toward the test, docs/vocab-engine.md 2.6). Only when the
+    // request named the pick; old apps do not, and get the answer as before.
+    planLevel: z.enum(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
   })
   .openapi('Estimate');
 const body = z.object({ language, known: KnownSchema });
+const estimateBody = body.extend({ level: z.enum(LEVELS).optional() }).openapi('EstimateRequest');
 
 const getWordTest = createRoute({
   method: 'get',
@@ -57,7 +63,7 @@ const postEstimate = createRoute({
   method: 'post',
   path: '/word-test/estimate',
   security,
-  request: { body: { required: true, content: { 'application/json': { schema: body } } } },
+  request: { body: { required: true, content: { 'application/json': { schema: estimateBody } } } },
   responses: { 200: json(EstimateSchema, 'About how many of the 5,000 most common words the user recognises'), ...errors },
 });
 
@@ -96,7 +102,7 @@ export function wordTestRoutes(deps: Deps) {
       return c.json({ next: nextPage(vocab, known) }, 200);
     })
     .openapi(postEstimate, async (c) => {
-      const { language: lang, known } = c.req.valid('json');
+      const { language: lang, known, level } = c.req.valid('json');
       const vocab = await vocabOf(lang, false);
       if (!vocab) return c.json({ error: 'bad_request' as const }, 400);
       const r = scoreTest(vocab, known);
@@ -122,7 +128,7 @@ export function wordTestRoutes(deps: Deps) {
         });
       }
       return c.json(
-        { words: r.words, outOf: EST_U, plus: r.plus, cefr: r.cefr as z.infer<typeof EstimateSchema>['cefr'], startingFresh: r.startingFresh, reliable: r.reliable, fakesTicked: r.fakesTicked },
+        { words: r.words, outOf: EST_U, plus: r.plus, cefr: r.cefr as z.infer<typeof EstimateSchema>['cefr'], startingFresh: r.startingFresh, reliable: r.reliable, fakesTicked: r.fakesTicked, ...(level ? { planLevel: planCefr({ level, cefr: r.cefr }) as z.infer<typeof EstimateSchema>['planLevel'] } : {}) },
         200,
       );
     });

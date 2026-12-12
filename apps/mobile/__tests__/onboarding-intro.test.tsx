@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import ExamScreen from '@/app/onboarding/exam';
 import GoalScreen from '@/app/onboarding/goal';
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import WordsADayScreen from '@/app/onboarding/words-a-day';
 import { api } from '@/auth/boot';
 import { getAnswers, resetAnswers, setAnswers } from '@/onboarding/store';
@@ -28,8 +28,7 @@ describe('the intro cards', () => {
   const all = { includeHiddenElements: true };
   // V3 batch 2 (Hamid's yes, 2026-12-08): the welcome screen (O0a) comes first; "Let's start" opens the cards.
   const renderCards = async () => {
-    await render(<IntroScreen />);
-    await fireEvent.press(button('Let’s start'));
+    await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
   };
   test('four cards in the order of the product doc, with one dot lit', async () => {
     await renderCards();
@@ -39,7 +38,7 @@ describe('the intro cards', () => {
     expect(screen.getByLabelText('Page 1 of 4')).toBeOnTheScreen();
   });
 
-  test('Next goes card by card; the last button is Get started and opens the first question', async () => {
+  test('Next goes card by card; the last button is Get started and opens the level page (b20)', async () => {
     await renderCards();
     for (const page of [2, 3, 4]) {
       await fireEvent.press(button('Next'));
@@ -48,7 +47,7 @@ describe('the intro cards', () => {
     expect(mockRouter.push).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     await fireEvent.press(button('Get started'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/learning');
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/level'); // b20: the cards come after the language pages
   });
 
   test('a swipe moves the dots too', async () => {

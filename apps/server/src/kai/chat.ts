@@ -15,6 +15,7 @@ import { teachNow } from './abilities/teach.js';
 import type { KaiMemory } from './memory.js';
 import type { TeachWhat } from './teach.js';
 import { deckNote, NO_DECK_FACTS, plannedDeck, readyEvent, withPlanSize, type ChatDeck, type DeckEvent, type DeckFacts, type DeckIdea } from './abilities/decks.js';
+import { planCefr } from '../plan/template.js';
 
 // One turn of the New words chat: check the limits, tell Kai what it knows, save what it said.
 
@@ -191,7 +192,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     name: facts.name,
     learningLanguage: languageName(profile.learningLanguage),
     nativeLanguage: languageName(profile.nativeLanguage),
-    cefr: profile.cefr,
+    cefr: planCefr(profile), // b20-level-fit: Kai talks at the plan level, not the raw test level
     knownWords: profile.knownWords,
     goal: profile.goal,
     goalOther: profile.goalOther,

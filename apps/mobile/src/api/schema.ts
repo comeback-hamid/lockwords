@@ -301,10 +301,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        language: string;
-                        known: components["schemas"]["TestAnswers"];
-                    };
+                    "application/json": components["schemas"]["EstimateRequest"];
                 };
             };
             responses: {
@@ -3538,6 +3535,14 @@ export interface components {
             startingFresh: boolean;
             reliable: boolean;
             fakesTicked: number;
+            /** @enum {string} */
+            planLevel?: "A0" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        };
+        EstimateRequest: {
+            language: string;
+            known: components["schemas"]["TestAnswers"];
+            /** @enum {string} */
+            level?: "brand_new" | "beginner" | "some_basics" | "intermediate" | "advanced";
         };
         LanguageCheckResult: {
             /** @enum {string} */
@@ -4162,6 +4167,7 @@ export interface components {
             nativeName: string;
             level: string;
             cefr: string | null;
+            planLevel?: string;
             goal: string;
             goalOther: string | null;
             exam: string | null;
@@ -4209,14 +4215,14 @@ export interface components {
         KaiNotice: {
             id: string;
             /** @enum {string} */
-            kind: "easy" | "hard";
+            kind: "easy" | "hard" | "fit";
             step: 1 | 2;
             /** @enum {string} */
             part?: "tell" | "ask" | "changed";
             lines: components["schemas"]["KaiNoticeLine"][];
             options?: {
                 /** @enum {string} */
-                key: "yes" | "no" | "ok";
+                key: "yes" | "no" | "ok" | "plan";
                 text: string;
                 translation?: string;
             }[];
@@ -4229,7 +4235,11 @@ export interface components {
                 harder: number;
                 changed: number;
                 removed: string[];
+                easier?: number;
+                kept?: number;
             };
+            /** @enum {boolean} */
+            firstRound?: true;
         } | null;
         KaiNoticeLine: {
             text: string;

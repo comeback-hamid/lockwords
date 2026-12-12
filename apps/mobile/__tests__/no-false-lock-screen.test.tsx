@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform, Vibration } from 'react-native';
 
 import type { ReviewCard } from '@/api/client';
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
@@ -38,9 +38,10 @@ beforeEach(() => {
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
 });
 
+// The four intro cards (b20: their own page, after the language pages).
 async function intro() {
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />);
+  expect(screen.getByTestId('intro-cards')).toBeTruthy();
 }
 
 async function tutorialRound() {
