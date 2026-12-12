@@ -52,7 +52,7 @@ export type Events = {
   kai_tab_opened: undefined;
   kai_opener_loaded: { kind: string | null; answered: boolean | null };
   kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string };
-  kai_notice_shown: { notice_id: string };
+  kai_notice_shown: { notice_id: string; kind?: 'easy' | 'hard' | 'fit'; first_round?: boolean }; // b20: kind and first_round of the message read
   kai_notice_answered: { notice_id: string; answer: 'ok' | 'yes' | 'no' };
   kai_translation_set: { on: boolean };
 

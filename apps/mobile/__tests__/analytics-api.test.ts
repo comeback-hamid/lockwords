@@ -123,11 +123,15 @@ test('Kai: the tab was opened, the opener of the day, the translation switch', a
 });
 
 test('Kai’s message: shown, answered; a yes that starts a plan change', async () => {
-  const { api, events } = apiWith((_req, path) => (path.endsWith('/seen') ? json({}) : json({ lines: [], planChange: { id: 'p1', state: 'working' } })));
+  // b20-level-fit: the shown event says which message it was (kind, first_round), from the message the app read.
+  const { api, events } = apiWith((_req, path) =>
+    path.endsWith('/seen') ? json({}) : path === '/v1/kai/notice' ? json({ notice: { id: 'n1', kind: 'hard', step: 1, part: 'ask', lines: [] } }) : json({ lines: [], planChange: { id: 'p1', state: 'working' } }),
+  );
+  await api.fetchKaiNotice();
   await api.seenKaiNotice('n1');
   await api.replyKaiNotice('n1', 'yes', 'Yes please');
   expect(events).toEqual([
-    ['kai_notice_shown', { notice_id: 'n1' }],
+    ['kai_notice_shown', { notice_id: 'n1', kind: 'hard', first_round: false }],
     ['kai_notice_answered', { notice_id: 'n1', answer: 'yes' }],
     ['plan_change_started', { change_id: 'p1', source: 'notice' }],
   ]);

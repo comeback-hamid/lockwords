@@ -12,6 +12,7 @@ export type Me = components['schemas']['Me'];
 export type WordTest = components['schemas']['WordTest'];
 export type Estimate = components['schemas']['Estimate'];
 export type TestAnswers = components['schemas']['TestAnswers'];
+export type EstimateLevel = NonNullable<components['schemas']['EstimateRequest']['level']>;
 export type TestPage = 'A' | 'B' | 'C' | 'D';
 export type LanguageCheck = components['schemas']['LanguageCheckResult'];
 export type Profile = components['schemas']['Profile'];
@@ -40,7 +41,8 @@ export type KaiAddedWord = components['schemas']['KaiAddedWord'];
 export type KaiAddedWords = components['schemas']['KaiAddedWords'];
 export type ChatDeck = components['schemas']['KaiChatDeck'];
 export type KaiChoice = components['schemas']['KaiChoice'];
-export type KaiPlanChanged = NonNullable<KaiMessage['planChanged']>;
+// The "What changed" card. A card of Kai's message after a deck-fit check (b20) also has `easier` and `kept`.
+export type KaiPlanChanged = NonNullable<KaiMessage['planChanged']> & Pick<NonNullable<NonNullable<components['schemas']['KaiNotice']>['planChanged']>, 'easier' | 'kept'>;
 export type KaiPlanChangeState = components['schemas']['KaiPlanChange']['state'];
 export type PlanStatus = components['schemas']['PlanStatus'];
 export type KaiOnboardingReply = components['schemas']['KaiOnboardingReply'];
@@ -138,6 +140,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   // calls name their answer themselves. Same client: same token, time zone and failure path.
   type Loose = <T = unknown>(path: string, init?: { body?: unknown }) => Promise<{ data?: T; response: Response }>;
   const round2 = client as unknown as { GET: Loose; POST: Loose };
+  const noticeKinds = new Map<string, { kind: KaiNotice['kind']; first_round: boolean }>(); // Kai's messages read, by id
   // One turn of the New words chat: the learner's text, `open` for Kai's opening, or an event Kai speaks about.
   async function kaiTurn(body: { text: string; noticeId?: string } | { open: true } | { event: 'deck_ready' | 'deck_pictures'; deckId: string } | { event: 'plan_changed'; changeId: string }): Promise<KaiTurnResult> {
     return postKaiTurn(body);
@@ -226,8 +229,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchNextPage(language: string, known: TestAnswers): Promise<'C' | 'D' | null> {
       return unwrap(await client.POST('/v1/word-test/next', { body: { language, known } })).next;
     },
-    async fetchEstimate(language: string, known: TestAnswers): Promise<Estimate> {
-      const estimate = unwrap(await client.POST('/v1/word-test/estimate', { body: { language, known } }));
+    // `level` (b20-level-fit): the learner's pick, so the answer has `planLevel` (where the plan starts).
+    async fetchEstimate(language: string, known: TestAnswers, level?: EstimateLevel): Promise<Estimate> {
+      const estimate = unwrap(await client.POST('/v1/word-test/estimate', { body: level ? { language, known, level } : { language, known } }));
       track('word_test_finished', { cefr: estimate.cefr, known_words: estimate.words, out_of: estimate.outOf, reliable: estimate.reliable, starting_fresh: estimate.startingFresh, fakes_ticked: estimate.fakesTicked });
       return estimate;
     },
@@ -362,8 +366,12 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
         // not counted this time
       }
     },
+    // b20-level-fit: flow 3 also brings Kai's first-round message (`firstRound`, kind `fit` with the option `plan`).
+    // The kind of each message read is kept for its `kai_notice_shown` event.
     async fetchKaiNotice(): Promise<KaiNotice | null> {
-      return unwrap(await round2.GET<{ notice: KaiNotice | null }>('/v1/kai/notice?flow=2')).notice;
+      const notice = unwrap(await round2.GET<{ notice: KaiNotice | null }>('/v1/kai/notice?flow=3')).notice;
+      if (notice) noticeKinds.set(notice.id, { kind: notice.kind, first_round: notice.firstRound === true });
+      return notice;
     },
     // Round 4, flow 2: the learner's answer to Kai's message (`ok` on tell, `yes` or `no` on ask). Kai's next lines, and
     // after a yes the plan change that started. 409 = answered before.
@@ -388,7 +396,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async seenKaiNotice(id: string): Promise<void> {
       const { response } = await round2.POST(`/v1/kai/notice/${encodeURIComponent(id)}/seen`);
       if (!response.ok) throw new Error('request failed');
-      track('kai_notice_shown', { notice_id: id });
+      track('kai_notice_shown', { notice_id: id, ...noticeKinds.get(id) }); // a message never read here: no kind
     },
     // The widget setup card on Review home stays closed.
     async closeWidgetCard(): Promise<void> {

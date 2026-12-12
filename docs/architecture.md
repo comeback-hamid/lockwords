@@ -47,7 +47,7 @@ Tables and endpoints. Filled in by each change; the server's OpenAPI document is
 | GET | `/v1/me` | `{ id, isGuest, createdAt }`. Makes the user row on the first call. | local-backend-and-guest-login |
 | GET | `/v1/word-test?language=` | `{ supported, madeUp, pages: { A, B, C, D } }`: the onboarding word test (`docs/vocab-engine.md`). Words only, order fixed per user. 13 word files; a typed language gets an AI pack (A, B, C) once. | vocab-engine-word-test |
 | POST | `/v1/word-test/next` | `{ language, known }` → `{ next: "C" \| "D" \| null }`: the server decides the next page. | vocab-engine-word-test |
-| POST | `/v1/word-test/estimate` | `{ language, known }` → `{ words, outOf: 5000, plus, cefr, startingFresh, reliable, fakesTicked }`; saves a `word_test_results` row. | vocab-engine-word-test |
+| POST | `/v1/word-test/estimate` | `{ language, known, level? }` → `{ words, outOf: 5000, plus, cefr, planLevel?, startingFresh, reliable, fakesTicked }` (`level` = the pick; `planLevel` only with it, b20); saves a `word_test_results` row. | vocab-engine-word-test |
 | PUT | `/v1/profile` | Saves the onboarding answers (one row per user). | onboarding-profile |
 | PUT | `/v1/profile/chat` | `{ name, chatLanguage }` from the Kai chat. `409` with no profile. | onboarding-kai-deck |
 | GET | `/v1/kai/script?native=&learning=` | Kai's onboarding lines and tap answers in both languages (`{ native, learning }`, key → line). English is built in (`src/kai/script.ts`); another language is translated once by the AI and kept in `kai_scripts`. A failed or incomplete translation gives English. | onboarding-kai-language |
