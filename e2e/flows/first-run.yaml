@@ -27,7 +27,7 @@ tags:
 - assertVisible:
     id: "plan-sheet"
 - assertVisible: "45 decks"
-- assertVisible: "Meeting and greeting people.*"
+- assertVisible: "Writing everyday work emails.*"  # b20 level fit: the plan starts at B1 (was "Meeting and greeting people")
 - tapOn: "Close"
 - assertNotVisible:
     id: "plan-sheet"
@@ -54,12 +54,18 @@ tags:
 # stack once (A6); closing it starts the next round
 - runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - assertNotVisible: "Keep it going\\?"
+# b20-level-fit: Kai's first-round message in the Kai tab, then back to Practice
+- extendedWaitUntil:
+    visible: "Congrats on your first practice!.*"
+    timeout: 20000
+- runFlow: ../subflows/kai-first-message.yaml
 - extendedWaitUntil:
     visible: "Put your hard words on your lock screen"
     timeout: 15000
 - tapOn: "Close"
+# b20-practice-minutes: the goal is met, so the practice more page, not a next round
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Practice for 4 more minutes"
     timeout: 20000
 - assertNotVisible: "Start"
 - stopRecording

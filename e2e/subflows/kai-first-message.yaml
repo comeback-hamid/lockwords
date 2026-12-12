@@ -1,0 +1,16 @@
+# b20-level-fit (#368, docs/product.md "First round"): after the first session's end cards the Kai tab opens with Kai's
+# first-round message. "Cool, I'll keep swiping 👍" goes back to Practice. Harmless when the message is not there.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible: "Congrats on your first practice!.*"
+    commands:
+      - extendedWaitUntil:
+          visible: "Cool, I.ll keep swiping 👍"
+          timeout: 20000
+      - tapOn: "Cool, I.ll keep swiping 👍"
+      - extendedWaitUntil:
+          notVisible:
+            id: "composer"
+          timeout: 15000
