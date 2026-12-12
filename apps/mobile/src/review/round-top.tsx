@@ -7,8 +7,9 @@ import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
+import { ClockRow } from '@/practice/clock-row';
 import { roundFrame } from '@/review/frame';
-import { colors, flame, paper, space, type } from '@/theme/theme';
+import { colors, flame, space, type } from '@/theme/theme';
 
 const CHEVRON = ' ›';
 const CORNER_ICON = 24;
@@ -44,7 +45,6 @@ export function Flame({ size = roundFrame.flame }: { size?: number }) {
 }
 
 type Props = {
-  progress: { now: number; max: number };
   // Left of the second row: Undo, or nothing (its place stays, so the deck name does not move).
   undo: ReactNode;
   deck: { id: string; name: string } | null;
@@ -56,24 +56,22 @@ type Props = {
   bare?: boolean;
 };
 
-// V3 top bar of a round (docs/product.md 7.0; Figma component "Review top bar", Sound=On/Off). Row 1: the round's
-// progress and the streak flame with its number. Row 2: Undo · "<deck> deck ›" (a quiet link to the deck's word list)
+// V3 top bar of a round (docs/product.md 7.0; Figma component "Review top bar", Sound=On/Off). Row 1: the practice
+// clock (b20; it was the round's progress bar) and the streak flame with its number. Row 2: Undo · "<deck> deck ›" (a quiet link to the deck's word list)
 // · the speaker (on = every swipe says the word).
 // Build 17, item 108 (Hamid: "Remove the circle around the top-corner speaker, and remove the circle around Undo too,
 // so the two corner buttons match"): both are bare icons, 24 pt, in the text color, with no circle; the speaker on the
 // card keeps its filled circle, so the two speakers no longer look alike. Each still has 44 × 44 to touch. With no
 // circle, the icon itself lines up with the ends of the progress row above (`EDGE`).
-export function RoundTop({ progress, undo, deck, onDeck, sound, onSound, close, bare = false }: Props) {
+export function RoundTop({ undo, deck, onDeck, sound, onSound, close, bare = false }: Props) {
   const t = useT();
   const streak = useStreakDays();
-  const share = progress.max ? Math.min(progress.now, progress.max) / progress.max : 0;
   return (
     <View style={styles.top}>
       <View style={styles.row1}>
         {close}
-        {bare ? <View style={styles.space} /> : <View testID="round-progress" accessible accessibilityRole="progressbar" accessibilityLabel={t('review.round.progress')} accessibilityValue={{ min: 0, max: progress.max, now: Math.min(progress.now, progress.max) }} style={styles.track}>
-          <View style={[styles.fill, { width: `${share * 100}%` }]} />
-        </View>}
+        {/* b20-practice-minutes: the clock and its circle; no progress bar, no countdown. */}
+        {bare ? <View style={styles.space} /> : <ClockRow />}
         {streak !== null ? (
           <View testID="round-streak" accessible accessibilityLabel={t('review.round.streak', { count: streak })} style={styles.streak}>
             <Flame />
@@ -119,8 +117,6 @@ const styles = StyleSheet.create({
   top: { gap: roundFrame.rowGap },
   row1: { height: roundFrame.streakRow, flexDirection: 'row', alignItems: 'center', gap: space[12] },
   space: { flex: 1 },
-  track: { flex: 1, height: roundFrame.track, borderRadius: roundFrame.track / 2, backgroundColor: paper.sunk, overflow: 'hidden' },
-  fill: { height: roundFrame.track, minWidth: roundFrame.track, borderRadius: roundFrame.track / 2, backgroundColor: colors.button },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   streakText: { color: colors.streak },
   row2: { height: roundFrame.controls, flexDirection: 'row', alignItems: 'center', zIndex: 3 },

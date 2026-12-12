@@ -1,0 +1,15 @@
+# b20-practice-minutes (2B): after the goal, the end cards (the celebration or the Day 1 card, then the planted and the
+# watered words) take a tap each. Taps them until none is left. Harmless when there is none.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 4
+    while:
+      visible:
+        id: "end-card"
+    commands:
+      - runFlow: close-reminder-ask.yaml  # build 18: Kai's reminder sheet may cover the card
+      - tapOn:
+          id: "end-card"
+      - waitForAnimationToEnd:
+          timeout: 1500

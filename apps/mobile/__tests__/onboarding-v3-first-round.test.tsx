@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import type { ReviewCard } from '@/api/client';
 import RoundScreen from '@/app/review/round';
 import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
+import { resetPractice, setSessionSecondsForTests } from '@/practice/session';
 import { startFirstRound, takeTutorial } from '@/review/first-round';
 import { getRound, setOpenInTab, setRound } from '@/review/round-store';
 import { resetSaves } from '@/review/saver';
@@ -39,6 +40,7 @@ beforeEach(async () => {
   resetSaves();
   takeTutorial();
   setOpenInTab(false);
+  resetPractice();
   (jest.requireMock('@/platform/key-store') as { mockClear(): void }).mockClear();
   mockApi.fetchReviewRules.mockResolvedValue({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] });
   mockApi.swipeCard.mockResolvedValue({ id: 'c1', stage: 1, known: false, hard: false, backInDays: 3, again: false });
@@ -56,9 +58,12 @@ test('the swipe lesson: "Swipe left: more review", "Swipe right: less review", o
   expect(screen.getByText('Swipe right: less review')).toBeOnTheScreen();
 });
 
-test('the first round ends with the Day 1 card; a swipe goes on, and no commitment page opens (item 118)', async () => {
+// b20 (2B; Tests replaced): the first session ends at its goal, not at the end of a round. The goal is reached while
+// the first word shows; its swipe brings the Day 1 card, now with the promise line.
+test('the first session ends at its goal with the Day 1 card and the promise line; a swipe goes on, and no commitment page opens (item 118)', async () => {
   setRound([two[0]!]);
   const full = await render(<RoundScreen />);
+  await act(() => setSessionSecondsForTests(240));
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'), { timeout: 3000 });
   expect(getRound().end?.dayOne).toBe(true);
@@ -76,8 +81,12 @@ test('the first round ends with the Day 1 card; a swipe goes on, and no commitme
   // No long text, no counts of the round (the V2 round card's rows).
   expect(screen.queryByText(/planted your first words/)).toBeNull();
   expect(screen.queryByText(/new words?$/)).toBeNull();
+  expect(screen.getByText('At least 4 minutes, done. Promise kept.')).toBeOnTheScreen();
 
-  await fireEvent.press(screen.getByTestId('round-card'));
+  await fireEvent.press(screen.getByTestId('end-card'));
+  // Then the planted card (the first word was planted), and its swipe goes on.
+  expect(await screen.findByRole('header', { name: 'You planted 1 word' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId('end-card'));
   await waitFor(() => expect(onGoOn).toHaveBeenCalled());
   await new Promise((r) => setTimeout(r, 20));
   expect(mockRouter.push).not.toHaveBeenCalled();
@@ -88,6 +97,7 @@ test('the first round ends with the Day 1 card; a swipe goes on, and no commitme
 test('the Day 1 card looks like Figma O14: tape strip, confetti, no bar under the flame', async () => {
   setRound([two[0]!]);
   const full = await render(<RoundScreen />);
+  await act(() => setSessionSecondsForTests(240)); // b20: the Day 1 card comes at the goal
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)/review'), { timeout: 3000 });
   await full.unmount();

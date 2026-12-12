@@ -85,7 +85,9 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `card_swiped` | a swipe is saved | `card_id` (text), `direction` (`got_it`, `hard`, `too_easy`), `stage` (number 0 to 5, after the swipe), `stage_before` (number), `kind` (`new` or `review`), `again` (true = it comes back today), `replaced` (true = a Too easy word got a new word) | Client `swipeCard`; `stage_before` and `kind` from `analytics/watch.ts` `withRoundFacts` |
 | `swipe_undone` | Undo is saved | `card_id` (text) | Client `undoSwipe` |
 | `check_answered` | a practice answer is saved | `check_id` (text), `result` (`right`, `wrong`, `skip`), `stage` (number), `typed` (true for Spell it and Make a sentence), `type` (`gap`, `meaning`, `spell`, `sentence`), `card_id` (text) | Client `answerCheck`; `type` and `card_id` from `withRoundFacts` |
-| `round_finished` | the round card comes up | `new_words`, `reviewed`, `practice_right`, `practice_total` (numbers), `next` (`more`, `soon`, `allDone`), `streak_days` (number or null) | `analytics/watch.ts` `watchRound` |
+| `practice_goal_reached` | the learner's minutes are reached and the end cards come up (b20; it replaced `round_finished`) | `minutes` (number), `extra` (true for a "more minutes" session), `planted`, `watered` (numbers), `streak_days` (number or null) | `analytics/watch.ts` `watchRound` |
+| `practice_more_tapped` | "Practice for N more minutes" (or "Practice more" on the done page) is tapped (b20) | `minutes` (number), `from` (`more` or `done`) | Review tab |
+| `practice_stopped_today` | "I'm done for today" is tapped (b20) | `minutes` (number) | Review tab |
 | `sentence_made` | a Make a sentence answer came back (the Use it page) | `card_id` (text), `good` (true/false), `moved_up` (true/false), `stage` (number) | Client `useIt` |
 | `word_question_asked` | a question about a word was answered | `card_id` (text) | Client `askAboutWord` |
 | `card_restored` | a Too easy word is brought back | `card_id` (text) | Client `restoreCard` |
@@ -140,7 +142,7 @@ Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` 
 | `notification_permission_answered` | the learner answered | `granted` (true/false) |
 | `notification_scheduled` | a notification is planned | `kind` (text), `in_hours` (number) |
 | `notification_opened` | a notification opened the app | `kind` (text) |
-| `review_prompt_shown` | the App Store rating prompt was asked for | `after` (text: the moment, like `round_finished`) |
+| `review_prompt_shown` | the App Store rating prompt was asked for | `after` (text: the moment, like `practice_goal_reached`) |
 
 ## How to query (for Hamid, with the PostHog MCP)
 Ask in plain words. These are the events and properties behind each question.
@@ -155,7 +157,7 @@ Ask in plain words. These are the events and properties behind each question.
 | **Too easy rate** | `card_swiped` where `direction` = `too_easy`, divided by all `card_swiped`. Only new words: add `kind` = `new`. |
 | Hard rate by stage | `card_swiped` where `direction` = `hard`, broken down by `stage_before`. |
 | **Practice accuracy** | `check_answered`: `result` = `right` divided by `right` + `wrong`. Break down by `type` (`gap`, `meaning`, `spell`, `sentence`). Skip rate: `result` = `skip` divided by all. |
-| Rounds per day | `round_finished`, count per day and per user. Average `new_words` and `reviewed`. |
+| Goals per day | `practice_goal_reached`, count per day and per user; `extra` = more minutes after the goal. Average `planted` and `watered`. |
 | **Kai use** | `kai_tab_opened` (unique users per day), `kai_message_sent` (count, by `where`). Share of active users who wrote to Kai: unique users of `kai_message_sent` divided by unique users of `app_opened`. |
 | Does Kai fail? | `kai_message_sent` where `ok` = false, by `error`. |
 | Own decks | `deck_asked` → `deck_ready` funnel; `deck_ready` average `seconds`; `deck_failed` count. |

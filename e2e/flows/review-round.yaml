@@ -16,9 +16,9 @@ tags:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 11" }
 - assertVisible: "TAP TO FLIP"
-# Only the round's progress bar at the top, no "N words left" (round 4, A4)
+# b20: the practice clock at the top (it replaced the progress bar), no "N words left"
 - assertVisible:
-    id: "round-progress"
+    id: "practice-clock"
 - assertNotVisible: ".* words? left"
 # The sound button, then flip: the back has the meaning, the example and the round Kai button (V3)
 - tapOn: "Say the word"
@@ -76,15 +76,12 @@ tags:
     file: ../subflows/next-card.yaml
     env: { WORD: "my word 15" }
 - tapOn: "Got it"
-# The rest of the round (practice checks skipped) ends with the round card: what this round did
+# b20: the session (practice checks skipped) ends at the goal with the end cards
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
-# V3 batch 3 (Figma RC): planted (new words) and watered (reviewed words)
-- assertVisible: "Great job.*\\d+ planted.*\\d+ watered.*"
-# The card can be swiped on: its label ends with "Next round" (Maestro does not always list the hint line inside the
-# labelled card; the screenshot of pass r4a shows it)
-- assertVisible: "(Great job|🔥).*Next round"
+# b20: the celebration card; its label ends with "Continue"
+- assertVisible: "You made it!.*Continue"
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words. Item 107: the line
 # is "A2 · N PLANTED · M TO GO" (no word count), so planted and to go must add up to 20
 - tapOn: "My plan"

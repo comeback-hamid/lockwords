@@ -1,6 +1,6 @@
 # From the plan box to the first round card: the plan pop-up, the first round with its 5 tutorial steps on "my word 1", then
 # 10 words with the two quick checks (pick the meaning after card 3, answered right; fill the gap after card 7,
-# answered wrong), one Hard. Ends on the round card (round 4). The stand-in deck's words are "my word 1" to 20.
+# answered wrong), one Hard. Ends on the Day 1 card at the first goal (b20). The stand-in deck's words are "my word 1" to 20.
 appId: com.dailydoses.lockwords
 ---
 - tapOn: "Let.s practice your first deck"
@@ -82,9 +82,10 @@ appId: com.dailydoses.lockwords
     file: swipe-to.yaml
     env: { ANSWER: "Hard", NEXT: "my word 10" }
 - tapOn: "Got it"
-# Round 4: the round ends with the round card (no "All cards done" screen). V3 batch 2: for the first round it is the
-# Day 1 card (testID round-card too); a tap on it opens the commitment once (close-commitment.yaml).
-- extendedWaitUntil:
-    visible:
-      id: "round-card"
-    timeout: 20000
+# b20-practice-minutes (2B): no round card. The session goes on until the goal (with the short minute of the e2e
+# setup, EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS=30, the goal is 2:00: after these 10 words); then the first goal's Day 1
+# card (testID end-card) comes.
+- runFlow:
+    file: play-round.yaml
+    env: { ANSWER: "Got it" }
+- assertVisible: "Day 1 done!.*"

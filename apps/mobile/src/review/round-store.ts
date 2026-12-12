@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 import type { ReviewCard } from '@/api/client';
-import { cutRound, opensAlone, type Done, type EndKind, type RoundCounts, type RoundInfo } from '@/review/rounds';
+import type { EndWord } from '@/practice/end-words';
+import type { Done, RoundInfo } from '@/review/rounds';
 import { asItems, itemId, type Round, type RoundItem } from '@/review/types';
 
 // Today's round: loaded by the Review tab, walked by the round screen, read by Make a sentence.
@@ -23,10 +24,18 @@ export type RoundSource = 'today' | 'next';
 // starts); 'widget' = the widget setup card on the empty stack, 'widgetOpen' = its how-to page was opened. Kept on the
 // phone with the round (round-keeper.ts). 'kai' = Kai's message on the empty stack: no longer set (it was a screen of
 // the Review tab before build 18); a round kept by an older build may still have it, and it is read as 'kaiOpen'.
-export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen';
-// The round card: this round's numbers, what it offers next, the streak line, and the celebration. `celebrated`: its
-// confetti ran (a round card that opens again after the app was left has none).
-export type RoundEnd = { counts: RoundCounts; kind: EndKind; today?: { planted: number; watered: number } | null; name?: string | null; streakDays: number | null; big: boolean; bigStreak: boolean; streakCard?: boolean; practiceLine: boolean; celebrated: boolean; dayOne?: boolean };
+//
+// b20-practice-minutes (2B; it replaces the rounds of round 4): the learner sees one stream of cards. `items` grows with
+// each server answer (`appendItems`); there is no cut and no round card. `phase` 'end' = the end cards after the goal
+// (`end`, a `SessionEnd`); then Kai's message and the widget card as before; 'more' = the practice more page;
+// 'done' = "See you tomorrow".
+export type Phase = 'round' | 'end' | 'kai' | 'kaiOpen' | 'widget' | 'widgetOpen' | 'more' | 'done';
+// The end cards of a session (specs/review/mobile): the celebration (card 0), the planted words and the watered words
+// (left out when empty). `card` = the one on screen. `streakFrom`: the streak number counts up from it (the day's first
+// goal). `extra`: a "Practice for N more minutes" session. `dayOne`: the first goal ever (the Day 1 card).
+// `celebrated`: its confetti ran (the same card after a restart has none).
+export type SessionEnd = { minutes: number; extra: boolean; dayOne?: boolean; streakDays: number | null; streakFrom: number | null; planted: EndWord[]; watered: EndWord[]; card: number; celebrated: boolean; stamp: string };
+export type RoundEnd = SessionEnd;
 type RoundState = {
   items: RoundItem[];
   cards: ReviewCard[];
@@ -91,39 +100,32 @@ export function setRound(
 const infoOf = (r: Pick<Round, 'canContinue'> & RoundInfo): RoundInfo => ({ canContinue: r.canContinue, newWordsDone: r.newWordsDone, wordsMaking: r.wordsMaking });
 // A round from the server (today's, or the next one): its first piece opens now, the others wait in `rest`.
 export function startRounds(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo, from: RoundSource = 'today') {
-  const all = asItems(server.items);
-  const n = cutRound(all.length);
-  setRound(all.slice(0, n), from, 0, { rest: all.slice(n), info: infoOf(server) });
+  setRound(asItems(server.items), from, 0, { info: infoOf(server), log });
 }
-// Item 128: will the items that wait open as the next round (rounds.ts `opensAlone`)? false = none waits, or only a
-// few: then the server's next round is asked for.
-export const restOpens = () => opensAlone(rest.length, info);
-// The round card was swiped: the next piece of the same server answer opens. false = none waits, or too few to be a
-// round of their own (they stay in `rest`). `anyway`: the server had no next round, so the few that wait are the round.
-export function nextFromRest(anyway = false): boolean {
-  if (!rest.length || !(anyway || restOpens())) return false;
-  const n = cutRound(rest.length);
-  setRound(rest.slice(0, n), source, 0, { rest: rest.slice(n), info });
-  return true;
-}
-// Item 128: the server's next round joins the round that is open. For a word tapped on the widget with only a few of
-// today's cards behind it: alone that was a round of 1 to 3. What was done and the card on screen stay; after it come
-// the server's items (they take the place of the cards that were to come). From then on it is a round from "next".
-// Nothing changes when the round ended meanwhile, or when the server has nothing that is not in it.
-export function joinNext(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo) {
-  if (phase !== 'round' || round.index >= round.items.length) return;
-  const kept = round.items.slice(0, round.index + 1);
-  const have = new Set(kept.map(itemId));
+// b20: the server's next answer joins the stream, after the items there. An item still to come is not added twice (a
+// word done before may come again: a Hard word the server sends back). The log of the session stays.
+export function appendItems(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo) {
+  const have = new Set(round.items.slice(round.index).map(itemId));
   const more = asItems(server.items).filter((i) => !have.has(itemId(i)));
-  if (!more.length) return;
   source = 'next';
-  rest = [];
   info = infoOf(server);
-  set(make([...kept, ...more], round.index, round.added));
+  set(make([...round.items, ...more], round.index, round.added));
 }
-// What the learner did, for the round card (src/review/rounds.ts, `countRound`).
+// A new session (the goal was reached before): its log starts empty; the items that waited stay first.
+export function newSessionLog() {
+  log = [];
+  set(make(round.items, round.index, round.added));
+}
+// What the learner did in this session, for the end cards (src/practice/end-words.ts).
 export function record(done: Done) {
   log = [...log, done];
+  set(make(round.items, round.index, round.added));
+}
+// The save answered: the word's garden state after it (for the end cards' clips).
+export function recordAfter(key: string, after: Done['after']) {
+  const at = log.map((d) => d.key).lastIndexOf(key);
+  if (at < 0) return;
+  log = log.map((d, i) => (i === at ? { ...d, after } : d));
   set(make(round.items, round.index, round.added));
 }
 // A swipe or an answer that could not be saved does not count.
@@ -213,14 +215,12 @@ export function practiceLater(item: RoundItem, cardId: string) {
   if (item.kind === 'check') later = { ...later, [cardId]: item.check.id };
   set(make(items, round.index, round.added));
 }
-// Words made while a round is open (a new deck, a word from Kai) join the rounds that wait (round 4: the round on screen
-// keeps its size). Items already in the round or waiting, answered or not, are left as they are.
+// Words made while a round is open (a new deck, a word from Kai) join the end of the stream (b20). Items already in the round or waiting, answered or not, are left as they are.
 export function addToRound(list: readonly (ReviewCard | RoundItem)[]) {
   const have = new Set([...round.items, ...rest].map(itemId));
   const fresh = asItems(list).filter((i) => !have.has(itemId(i)));
   if (!fresh.length) return;
-  rest = [...rest, ...fresh];
-  set(make(round.items, round.index, round.added));
+  set(make([...round.items, ...fresh], round.index, round.added)); // b20: at the end of the stream
 }
 // The word tapped on the widget while a round is open: it is the current card now. If it was still to come in this
 // round, it moves up; a card already swiped today comes as the server sent it (a look card).

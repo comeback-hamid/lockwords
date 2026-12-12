@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
 
@@ -12,7 +12,7 @@ import { resetSaves } from '@/review/saver';
 // Batch 0 (Hamid's iPhone, 2026-12-08): pictures stayed empty for a long time, and after the last swipe the screen
 // was blank (only the progress bar and Undo) while the swipes were saved and the round card was made.
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }) }));
-jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchMemory: jest.fn(), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
+jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchMemory: jest.fn(), nextRound: jest.fn(), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
@@ -64,10 +64,13 @@ test('after the last swipe, while it is saved, a waiting card shows: the screen 
   await act(async () => fireEvent.press(screen.getByLabelText('Got it')));
   expect(getRound().index).toBe(1);
   expect(screen.getByTestId('round-waiting')).toBeTruthy();
+  // b20 (2B; Tests replaced: it ended on the round card): the stream goes on; the server's next answer joins.
+  jest.mocked(api.nextRound).mockResolvedValue({ items: [{ kind: 'card', card: card(2) }], cards: [card(2)], canLearnMore: false, canContinue: true });
   await act(async () => saved({ again: false, stage: 2 }));
   await act(async () => {});
-  expect(getRound().phase).toBe('end');
-  expect(screen.queryByTestId('round-waiting')).toBeNull();
+  await waitFor(() => expect(screen.queryByTestId('round-waiting')).toBeNull());
+  expect(getRound().phase).toBe('round');
+  expect(getRound().items[getRound().index]?.card.word).toBe('w2');
 });
 
 test('the waiting card does not cover the round card or a card that came back by Undo', async () => {

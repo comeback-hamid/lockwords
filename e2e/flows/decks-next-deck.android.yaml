@@ -15,8 +15,7 @@ tags:
 - startRecording: decks-next-deck
 - runFlow: ../subflows/finish-onboarding.yaml
 # Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 # Round 5: Profile is the round button on the Kai tab, a page with a back arrow
 - tapOn:
@@ -31,7 +30,7 @@ tags:
 # Since #304 the Day 1 card was left before the tabs, so Review shows the widget card first (as in next-round.yaml)
 - extendedWaitUntil:
     visible:
-      id: "round-card|widget-card"
+      id: "end-card|widget-card"
     timeout: 15000
 - runFlow:
     when:
@@ -52,7 +51,7 @@ tags:
       - runFlow:
           when:
             visible:
-              id: "round-card"
+              id: "end-card"
           commands:
             - runFlow: ../subflows/next-round.yaml
       - repeat:
@@ -64,10 +63,9 @@ tags:
             - runFlow:
                 when:
                   visible:
-                    id: "round-card"
+                    id: "end-card"
                 commands:
-                  - tapOn:
-                      id: "round-card"
+                  - runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
                   - runFlow: ../subflows/close-commitment.yaml
                   - waitForAnimationToEnd:
                       timeout: 1500

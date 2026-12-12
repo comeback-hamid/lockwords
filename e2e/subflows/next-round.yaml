@@ -1,11 +1,10 @@
-# Round 4: tap the round card to go on. The first time a day, the widget setup card waits on the empty stack: close it,
-# and the next round starts. (Kai's message between rounds is left to the caller.)
+# b20-practice-minutes (2B; it was "tap the round card to go on"): from the end cards to a new session. The end cards
+# go by taps; the first time a day the widget setup card comes next (closed here); then the practice more page, where
+# "Practice for N more minutes" starts the next session at 0:00. (Kai's message after the end cards is left to the
+# caller.)
 appId: com.dailydoses.lockwords
 ---
-- runFlow: close-reminder-ask.yaml  # build 18: the reminder sheet after round 2 covers the round card
-- tapOn:
-    id: "round-card"
-- runFlow: close-commitment.yaml
+- runFlow: end-cards.yaml
 - waitForAnimationToEnd:
     timeout: 2000
 - runFlow:
@@ -16,3 +15,8 @@ appId: com.dailydoses.lockwords
       - tapOn: "Close"
       - waitForAnimationToEnd:
           timeout: 2000
+- runFlow:
+    when:
+      visible: "Practice for \\d+ more minutes"
+    commands:
+      - tapOn: "Practice for \\d+ more minutes"

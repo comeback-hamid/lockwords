@@ -14,8 +14,7 @@ tags:
 - startRecording: review-next-day
 - runFlow: ../subflows/finish-onboarding.yaml
 # The first round's Day 1 card, then the commitment screen once
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 # Day 2. Item 107 (docs/product.md 7.5): every word met in the first round is a seed and comes back the next day, my
 # word 9 (Hard) with them, in the deck's order. The wrong quick check of the first round changes no level (contract 5, B2).

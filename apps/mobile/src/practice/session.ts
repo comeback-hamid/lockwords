@@ -1,0 +1,204 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
+
+import { api } from '@/auth/boot';
+import * as KeyStore from '@/platform/key-store';
+import { appNow } from '@/review/dev-clock';
+import { reviewDayOf } from '@/review/round-keeper';
+
+import { advance, newClock, run, stop, touched, type Clock } from './clock';
+
+// b20-practice-minutes (docs/product.md 7.2 "Practice minutes"; specs/review/mobile): the day's practice time and the
+// session on screen. A session starts at 0:00 and ends at the learner's minutes (2, 3 or 4): the day's first one, then
+// one per "Practice for N more minutes". The phone counts active seconds (`clock.ts`) and sends the day's total to the
+// server (`POST /v1/review/practice-time`) every 30 s while the clock runs, when the clock stops (the app leaves the
+// front, another tab) and at the goal. A send that fails is tried again 30 s later; it never shows an error.
+// Kept on the phone (`lockwords.practice`, in SECURE_KEYS), so a restart the same review day opens where it was; the
+// next review day (04:00) starts at 0:00.
+// `stage`: 'play' = the clock and the cards; 'ended' = the goal was reached, the end cards and what follows them;
+// 'more' = the practice more page; 'done' = "See you tomorrow" for the rest of the day.
+export const PRACTICE_KEY = 'lockwords.practice';
+export type Stage = 'play' | 'ended' | 'more' | 'done';
+export type Practice = { day: string; dayMs: number; startMs: number; extra: boolean; goals: number; stage: Stage; minutes: number };
+
+// Dev builds may make a minute shorter, so a Maestro flow reaches the goal fast. Release builds ignore it.
+const devMinute = Number(process.env.EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS);
+export const MINUTE_S = __DEV__ && devMinute > 0 ? devMinute : 60;
+const SEND_EVERY_S = 30;
+const KEEP_EVERY_MS = 5_000;
+export const DEFAULT_MINUTES = 4;
+
+const today = () => reviewDayOf(appNow());
+const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes });
+let state: Practice = fresh();
+let clock: Clock = newClock();
+let ticker: ReturnType<typeof setInterval> | null = null;
+let sent = 0; // the seconds the server has
+let tried = 0; // the seconds of the last try
+let kept = 0; // when the state was last written to the phone (ms)
+let goalSent = false;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+const now = () => appNow().getTime();
+
+function keep() {
+  kept = now();
+  try {
+    void KeyStore.setItemAsync(PRACTICE_KEY, JSON.stringify(state)).catch(() => {});
+  } catch {
+    // Not kept this time: the next change writes it.
+  }
+}
+// Nothing changed: no save and no new render (a screen that reloads on each render would never stop).
+const same = (a: Practice, b: Practice) => (Object.keys(b) as (keyof Practice)[]).every((k) => a[k] === b[k]) && Object.keys(a).length === Object.keys(b).length;
+function set(next: Practice, save = true) {
+  if (same(state, next)) return;
+  state = next;
+  if (save) keep();
+  notify();
+}
+function send(force = false) {
+  const s = Math.floor(state.dayMs / 1000);
+  if (s <= sent) return;
+  if (!force && s - tried < SEND_EVERY_S) return; // every 30 counted seconds; a failed send is tried again 30 s later
+  tried = s;
+  void Promise.resolve()
+    .then(() => api.savePracticeTime(s))
+    .then(() => void (sent = Math.max(sent, s)))
+    .catch(() => {}); // tried again later; the clock goes on
+}
+// A new review day: 0:00, the day's first session.
+function checkDay() {
+  if (state.day === today()) return;
+  clock = newClock();
+  sent = 0;
+  tried = 0;
+  goalSent = false;
+  set(fresh(state.minutes));
+}
+
+export const practiceState = () => state;
+export const goalSeconds = () => state.minutes * MINUTE_S;
+export const sessionSeconds = () => Math.max(0, Math.floor((state.dayMs - state.startMs) / 1000));
+export const goalHit = () => state.stage === 'play' && sessionSeconds() >= goalSeconds();
+
+function tick() {
+  checkDay();
+  clock = advance(clock, now());
+  const was = state.dayMs;
+  state = { ...state, dayMs: clock.ms };
+  if (state.dayMs !== was) {
+    if (goalHit() && !goalSent) {
+      goalSent = true;
+      send(true);
+    } else send();
+    if (now() - kept >= KEEP_EVERY_MS) keep();
+    notify();
+  }
+}
+
+// The practice screen shows a card, in front, in the tab that is open: the clock runs. Anything else stops it.
+export function practiceRun(on: boolean) {
+  checkDay();
+  if (on === (clock.at !== null)) return;
+  if (on) {
+    clock = run({ ...clock, ms: state.dayMs }, now());
+    ticker = setInterval(tick, 1000);
+    return;
+  }
+  if (ticker) clearInterval(ticker);
+  ticker = null;
+  clock = stop(clock, now());
+  state = { ...state, dayMs: clock.ms };
+  keep();
+  send(true);
+  notify();
+}
+export const practiceTouch = () => void (clock = touched(clock, now()));
+
+// The learner's minutes (onboarding, Profile, the server's summary).
+export function setPracticeMinutes(minutes: number) {
+  if (minutes === state.minutes) return;
+  set({ ...state, minutes });
+}
+// The server's numbers at the start: the larger count of today's seconds wins.
+let streak: number | null = null;
+export const knownStreak = () => streak;
+export function fromServer(summary: { practiceSeconds?: number; goalMinutes?: number; streakDays?: number }) {
+  checkDay();
+  if (summary.streakDays != null) streak = summary.streakDays;
+  const ms = Math.max(state.dayMs, (summary.practiceSeconds ?? 0) * 1000);
+  sent = Math.max(sent, summary.practiceSeconds ?? 0);
+  tried = Math.max(tried, sent);
+  clock = { ...clock, ms };
+  set({ ...state, dayMs: ms, minutes: summary.goalMinutes ?? state.minutes });
+}
+
+// The goal was reached and the card on screen was finished: the end cards come.
+export function endSession() {
+  goalSent = true;
+  send(true);
+  set({ ...state, stage: 'ended', goals: state.goals + 1 });
+}
+export const toMorePage = () => set({ ...state, stage: 'more' });
+// "Practice for N more minutes" (and "Practice more" on the done page): a new session from 0:00.
+export function moreSession() {
+  goalSent = false;
+  set({ ...state, stage: 'play', extra: true, startMs: state.dayMs });
+}
+export const doneToday = () => set({ ...state, stage: 'done' });
+
+export async function loadPractice(): Promise<void> {
+  try {
+    const text = await KeyStore.getItemAsync(PRACTICE_KEY);
+    const saved = text ? (JSON.parse(text) as Practice) : null;
+    if (saved && saved.day === today()) {
+      clock = { ...newClock(saved.dayMs), at: clock.at };
+      goalSent = saved.stage !== 'play';
+      set(saved, false);
+    } else if (saved) set(fresh(saved.minutes ?? DEFAULT_MINUTES));
+  } catch {
+    // A broken value: the day starts again.
+  }
+}
+// Delete account, and tests. `keepStore`: forget only what is in memory (a restart).
+export function resetPractice(opts: { keepStore?: boolean } = {}) {
+  if (ticker) clearInterval(ticker);
+  ticker = null;
+  clock = newClock();
+  sent = 0;
+  tried = 0;
+  kept = 0;
+  goalSent = false;
+  state = fresh();
+  if (!opts.keepStore) void Promise.resolve().then(() => KeyStore.deleteItemAsync(PRACTICE_KEY)).catch(() => {});
+  notify();
+}
+
+const read = () => state;
+export function usePractice(): Practice {
+  return useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), read, read);
+}
+// The clock of the session on screen, for the top row: m:ss and the circle.
+export function useSessionClock(): { seconds: number; goal: number } {
+  usePractice();
+  return { seconds: Math.min(sessionSeconds(), goalSeconds()), goal: goalSeconds() };
+}
+// The screen's part: the clock runs while `on` and the app is in front.
+export function usePracticeClock(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    practiceRun(AppState.currentState === 'active' || AppState.currentState == null);
+    const sub = AppState.addEventListener('change', (s) => practiceRun(s === 'active'));
+    return () => {
+      sub.remove();
+      practiceRun(false);
+    };
+  }, [on]);
+}
+// Tests only: the session on screen has run `s` seconds.
+export function setSessionSecondsForTests(s: number) {
+  clock = { ...clock, ms: state.startMs + s * 1000 };
+  state = { ...state, dayMs: clock.ms };
+  notify();
+}

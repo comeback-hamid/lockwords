@@ -1,8 +1,12 @@
 import { screen } from '@testing-library/react-native';
 
-// Round 4 (A4): the round shows only its progress bar, no "N words left". Tests read how many items are left from the
-// bar's value (what a screen reader reads too).
+import { getRound } from '@/review/round-store';
+
+// b20-practice-minutes (2B): the practice screen has no progress bar (the practice clock took its place) and no
+// "N words left". Tests read how many items are left in the stream from the round store, while the stack is on screen.
+// (Round 4 read the bar's value; that bar is gone.)
 export function itemsLeft(): number {
-  const { max = 0, now = 0 } = screen.getByTestId('round-progress').props.accessibilityValue ?? {};
-  return max - now;
+  screen.getByTestId('review-round');
+  const { items, index } = getRound();
+  return items.length - index;
 }

@@ -46,16 +46,16 @@ tags:
     notVisible:
       id: "check-wrong-.*"
     timeout: 10000
-# The rest of the round: practice skipped, Got it on each new word, up to the round card
+# b20: practice skipped, Got it on each new word, up to the goal's end cards
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "Great job.*\\d+ planted.*\\d+ watered.*"
-# Round 3: again from the round card, and again a round card at its end
+- assertVisible: "You made it!.*Continue"
+# b20: through the end cards to "Practice for 4 more minutes", and the end cards again at its goal
 - runFlow:
     file: ../subflows/continue-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "(Great job|🔥).*Next round"
+- assertVisible: "(You made it!|You did|You planted|You watered).*Continue"
 - assertNotVisible: ".* words? left"
 - assertNotVisible: "All cards done"
 - stopRecording

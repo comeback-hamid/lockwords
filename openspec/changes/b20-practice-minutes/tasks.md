@@ -27,20 +27,24 @@ PR 2A: minutes everywhere outside the practice screen
   Not done: the picture of the minutes pages is Kai's greeting pose, a stand-in until guide 2.2 has it ("Missing from 2.2").
 
 PR 2B: the practice screen
-- [ ] 2.5 Tests first: unit tests for the clock (`src/practice/clock.ts`: gaps up to 20 s, background, other tab, 04:00), the session (kept and restored, sent totals, larger of phone and server), and component tests for every scenario in `specs/review/mobile` and the rest of `specs/notifications/mobile`. Run them, see them fail.
-- [ ] 2.6 The clock and its sending: `src/practice/clock.ts`, `src/practice/session.ts`, the top row (circle and `m:ss`, no progress bar) in `src/review/round-top.tsx`. Verify with 2.5 tests.
-- [ ] 2.7 One stream, no rounds: remove `cutRound`, `ROUND_MIN`, `opensAlone` and the round card from `src/review/rounds.ts`, `round-store.ts`, `round-card.tsx`, `src/app/(tabs)/review.tsx`, `src/app/review/round.tsx`; next answer asked with 3 items left; "Kai is making your next words" stops the clock; time up mid-card. Verify with 2.5 tests.
-- [ ] 2.8 End cards: celebration (Kai `celebrate`, and the Day 1 card on the first goal), planted list, watered list, each word with a 2.2 `WordPlant` and its `gardenEvent`; no PR #358 moves; the session log keeps word and stages (`src/review/round-end.ts`, `streak.ts`, `day-one-card.tsx`, new `src/practice/end-cards.tsx`). Verify with 2.5 tests.
-- [ ] 2.9 The practice more page (Kai `cheer`) and the done page (Kai `goodnight`, 2.2 `WordPlant`s over the numbers); kept across restarts (`round-keeper.ts`). Verify with 2.5 tests.
-- [ ] 2.10 Move the round-end parts: Kai's message, widget card, rate prompt (`src/rate/rule.ts` and `ask.ts`: goal days), reminder ask over the more page and "goal reached today" (`src/notifications/rules.ts`, `reminder-ask.tsx`, `sync.ts`), the first session in onboarding (`src/review/first-round.ts`). Analytics: `practice_goal_reached`, `practice_more_tapped`, `practice_stopped_today`; `round_finished` goes (`src/analytics/watch.ts`). Verify with 2.5 tests.
-- [ ] 2.11 i18n keys and `npm run i18n:translate`; Jest, typecheck, lint. List every replaced test under `Tests replaced:` in the PR.
-- [ ] 2.12 Maestro: update the round subflows (`play-round`, `next-round`, `first-round`, `leave-day-one`) and add `e2e/flows/practice-minutes.yaml` (one area tag: `review`) with `EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS`, recording `e2e/videos/b20-practice-minutes.mp4`. Only this flow runs before Hamid's first yes.
+- [x] 2.5 Tests first: unit tests for the clock (`src/practice/clock.ts`: gaps up to 20 s, background, other tab, 04:00), the session (kept and restored, sent totals, larger of phone and server), and component tests for every scenario in `specs/review/mobile` and the rest of `specs/notifications/mobile`. Run them, see them fail.
+- [x] 2.6 The clock and its sending: `src/practice/clock.ts`, `src/practice/session.ts`, the top row (circle and `m:ss`, no progress bar) in `src/review/round-top.tsx`. Verify with 2.5 tests.
+- [x] 2.7 One stream, no rounds: remove `cutRound`, `ROUND_MIN`, `opensAlone` and the round card from `src/review/rounds.ts`, `round-store.ts`, `round-card.tsx`, `src/app/(tabs)/review.tsx`, `src/app/review/round.tsx`; next answer asked with 3 items left; "Kai is making your next words" stops the clock; time up mid-card. Verify with 2.5 tests.
+- [x] 2.8 End cards: celebration (Kai `celebrate`, and the Day 1 card on the first goal), planted list, watered list, each word with a 2.2 `WordPlant` and its `gardenEvent`; no PR #358 moves; the session log keeps word and stages (`src/review/round-end.ts`, `streak.ts`, `day-one-card.tsx`, new `src/practice/end-cards.tsx`). Verify with 2.5 tests.
+- [x] 2.9 The practice more page (Kai `cheer`) and the done page (Kai `goodnight`, 2.2 `WordPlant`s over the numbers); kept across restarts (`round-keeper.ts`). Verify with 2.5 tests.
+- [x] 2.10 Move the round-end parts: Kai's message, widget card, rate prompt (`src/rate/rule.ts` and `ask.ts`: goal days), reminder ask over the more page and "goal reached today" (`src/notifications/rules.ts`, `reminder-ask.tsx`, `sync.ts`), the first session in onboarding (`src/review/first-round.ts`). Analytics: `practice_goal_reached`, `practice_more_tapped`, `practice_stopped_today`; `round_finished` goes (`src/analytics/watch.ts`). Verify with 2.5 tests.
+  - Kept the name `roundDone` in `src/rate/rule.ts` (now called on a reached goal) so the rate tests did not change; "3 review days" are 3 goal days.
+- [x] 2.11 i18n keys and `npm run i18n:translate`; Jest, typecheck, lint. List every replaced test under `Tests replaced:` in the PR.
+- [x] 2.12 Maestro: update the round subflows (`play-round`, `next-round`, `first-round`, `leave-day-one`) and add `e2e/flows/practice-minutes.yaml` (one area tag: `review`) with `EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS`, recording `e2e/videos/b20-practice-minutes.mp4`. Only this flow runs before Hamid's first yes.
+  - Not done: the flows were written but not run (no simulator or Maestro in this wave, the coordinator's rule). No video `e2e/videos/b20-practice-minutes.mp4`. The other flows that tapped the round card now tap through the end cards (`subflows/end-cards.yaml`); their head comments still speak of rounds.
 - [ ] 2.13 Full tests after Hamid's first yes: Maestro areas review and onboarding on iOS (Android and web per `docs/v2/README.md`), verifier agent (`/opsx:verify`, `/code-review`).
+  - Not done: full tests come after Hamid's first yes on the integrated build (docs/v2/README.md).
 
 ## 3. Docs (in PR 2B)
 
-- [ ] 3.1 `docs/product.md` sections listed in design.md ("Docs the build must change"), `docs/screens.md`, `docs/events.md`, `docs/roadmap.md`. Verify the pre-commit hook rebuilt `docs/product.html` and `docs/roadmap.html`.
+- [x] 3.1 `docs/product.md` sections listed in design.md ("Docs the build must change"), `docs/screens.md`, `docs/events.md`, `docs/roadmap.md`. Verify the pre-commit hook rebuilt `docs/product.html` and `docs/roadmap.html`.
 - [ ] 3.2 Figma V3: the "Missing from 2.2" pictures from Hamid (design.md) replace their stand-ins when he sends them; frames for the clock row, the three end cards, the more page, the done page, the two onboarding pages and the Profile row (with a design session or Hamid).
+  - Not done: no Figma frames yet for the clock row, the end cards, the more page and the done page; the "Missing from 2.2" pictures wait for Hamid. The app uses the stand-ins listed in design.md.
 
 ## Workflow follow-up
 

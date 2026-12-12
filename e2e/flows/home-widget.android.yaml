@@ -14,8 +14,7 @@ tags:
 - runFlow: ../subflows/finish-onboarding.yaml
 # The hard word: my word 9 (the first round's wrong quick check changes no level). Round 4 (A6): after the round card
 # the widget setup card waits on the empty stack. The round's end already sent the hard word to the widget.
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible:
@@ -74,6 +73,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(Great job|🔥).*Next round"
+    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
     timeout: 15000
 - stopRecording

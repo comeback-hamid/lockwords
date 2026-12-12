@@ -5,14 +5,12 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
-import { RoundCard } from '@/review/round-card';
-import type { RoundEnd } from '@/review/round-store';
 import { spellTiles } from '@/review/spell';
 import type { QuickCheck } from '@/review/types';
 
 jest.mock('@/review/speak', () => ({ ...jest.requireActual('@/review/speak'), sayWord: jest.fn() }));
 
-// V3 batch 3 (docs/product.md 7.0 and 7.2; Figma PR2b, PR6, PR7, PR7b, PR7c, RC, RC4a, RC4b, S1).
+// V3 batch 3 (docs/product.md 7.0 and 7.2; Figma PR2b, PR6, PR7, PR7b, PR7c; b20 took away the round card RC and the streak card S1).
 const show = (el: ReactElement) => render(<GestureHandlerRootView>{el}</GestureHandlerRootView>);
 const check = (over: Partial<QuickCheck>): QuickCheck => ({ id: 'q1', cardId: 'c1', type: 'meaning', prompt: 'salario', word: 'salario', options: ['salary', 'salad', 'sale'], answer: 0, optionsIn: 'native', ...over });
 
@@ -126,55 +124,5 @@ describe('Make a sentence (PR7)', () => {
     await show(<Card c={sentence} sentence={{ state: 'failed', text: 'The negotiation went well.' }} />);
     expect(screen.getByTestId('sentence-failed')).toBeOnTheScreen();
     expect(screen.getByDisplayValue('The negotiation went well.')).toBeOnTheScreen();
-  });
-});
-
-describe('the round card (RC, RC4a, RC4b)', () => {
-  const end = (over: Partial<RoundEnd> = {}): RoundEnd => ({ counts: { newWords: 7, reviewed: 12, practiceRight: 1, practiceTotal: 2 }, kind: 'more', name: 'Maya', streakDays: 4, big: false, bigStreak: false, practiceLine: false, celebrated: false, ...over });
-
-  // Item 127 (Hamid, 2026-12-09): the two numbers are big, each under its icon (it was one small row).
-  test('"Great job, <name>!", then planted and watered: icon, number, word. No practice count, no streak line', async () => {
-    await show(<RoundCard end={end()} onGoOn={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'Great job, Maya!' })).toBeOnTheScreen();
-    expect(screen.getByText('planted')).toBeOnTheScreen();
-    expect(screen.getByText('watered')).toBeOnTheScreen();
-    expect(screen.getByText('7')).toBeOnTheScreen();
-    expect(screen.getByText('12')).toBeOnTheScreen();
-    expect(screen.getByTestId('day-seed', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByTestId('day-sprout', { includeHiddenElements: true })).toBeOnTheScreen(); // b20: the 2.2 sprout, not the drop
-    expect(screen.queryByText(/practice right/)).toBeNull();
-    expect(screen.queryByText(/in a row/)).toBeNull();
-  });
-
-  test('no name yet: "Great job!"', async () => {
-    await show(<RoundCard end={end({ name: null })} onGoOn={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'Great job!' })).toBeOnTheScreen();
-  });
-
-  test('RC4a: the next words are being made, same look, no swipe', async () => {
-    await show(<RoundCard end={end({ kind: 'soon' })} onGoOn={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'Kai is making your next words.' })).toBeOnTheScreen();
-    expect(screen.getByText('Come back in a little while.')).toBeOnTheScreen();
-    expect(screen.getByText('planted')).toBeOnTheScreen();
-    expect(screen.queryByRole('button')).toBeNull();
-  });
-
-  test('RC4b: all done for today', async () => {
-    await show(<RoundCard end={end({ kind: 'allDone' })} onGoOn={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'All done for today.' })).toBeOnTheScreen();
-    expect(screen.getByText('See you tomorrow.')).toBeOnTheScreen();
-  });
-});
-
-describe('the streak card (S1)', () => {
-  test('a flame, the big number, "days in a row!" and the days of the streak this week', async () => {
-    jest.useFakeTimers({ now: new Date(2026, 11, 10, 12) }); // a Thursday
-    const end: RoundEnd = { counts: { newWords: 7, reviewed: 0, practiceRight: 0, practiceTotal: 0 }, kind: 'more', name: 'Maya', streakDays: 4, big: true, bigStreak: false, streakCard: true, practiceLine: false, celebrated: false };
-    await show(<RoundCard end={end} onGoOn={jest.fn()} />);
-    expect(screen.getByTestId('streak-days')).toHaveTextContent('4');
-    expect(screen.getByRole('header', { name: 'days in a row!' })).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^week-day-on-/, { includeHiddenElements: true }).map((d) => d.props.testID)).toEqual(['week-day-on-0', 'week-day-on-1', 'week-day-on-2', 'week-day-on-3']);
-    expect(screen.getAllByTestId(/^week-day-\d/, { includeHiddenElements: true })).toHaveLength(3);
-    jest.useRealTimers();
   });
 });

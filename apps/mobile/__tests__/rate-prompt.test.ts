@@ -6,7 +6,7 @@ import * as KeyStore from '@/platform/key-store';
 import { ASK_WAIT_MS, maybeAskForReview, watchRounds } from '@/rate/ask';
 import { asked, mayAsk, newState, roundDone, wentWell, type RateState } from '@/rate/rule';
 import { RATE_KEY, readRateState } from '@/rate/state';
-import { cameBack, record, setPhase, setRound, swiped, type RoundEnd } from '@/review/round-store';
+import { cameBack, record, setPhase, setRound, swiped, type SessionEnd } from '@/review/round-store';
 import type { Done } from '@/review/rounds';
 import { noteFailedSave, resetSaves } from '@/review/saver';
 import type { RoundItem } from '@/review/types';
@@ -223,7 +223,7 @@ describe('maybeAskForReview', () => {
 });
 
 describe('watchRounds: the round card of the Review tab', () => {
-  const end: RoundEnd = { counts: { newWords: 0, reviewed: 5, practiceRight: 0, practiceTotal: 0 }, kind: 'more', streakDays: 3, big: false, bigStreak: false, practiceLine: false, celebrated: false };
+  const end: SessionEnd = { minutes: 4, extra: false, streakDays: 3, streakFrom: null, planted: [], watered: [], card: 0, celebrated: false, stamp: '1' }; // b20: the end cards
   const five = ['a', 'b', 'c', 'd', 'e'];
   let stop: () => void;
 

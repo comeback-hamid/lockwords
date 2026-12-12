@@ -14,8 +14,7 @@ tags:
 - startRecording: decks
 - runFlow: ../subflows/finish-onboarding.yaml
 # Since #304 (Figma O14) the Day 1 card has no tab bar under it: leave it first, then close the commitment screen.
-- tapOn:
-    id: "round-card"
+- runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
 - runFlow: ../subflows/close-commitment.yaml
 - tapOn: "My plan"
 # The band: a word counts once it was swiped Got it or Hard (10 in the first round). Item 107: it says "N planted · M to go"
