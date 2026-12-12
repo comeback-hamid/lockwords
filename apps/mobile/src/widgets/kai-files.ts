@@ -4,7 +4,7 @@ import { widgetsDirectory } from 'expo-widgets';
 
 import type { KaiFiles, KaiPose } from './timeline';
 
-// Kai's five still poses in one color (white, the eyes cut out), made by scripts/gen-widget-kai.mjs from the V3 Kai (src/kai/v3/parts.ts).
+// Kai's five still poses in one color (white, the eyes cut out), made by scripts/gen-widget-kai.mjs from the guide 2.2 parts (src/kai/v3/still.ts).
 // The lock screen has no color: iOS only keeps how bright a pixel is.
 const SOURCES: Record<KaiPose, number> = {
   greeting: require('../../assets/widget/kai-mono-greeting.png'),

@@ -1,5 +1,5 @@
 import SPEC from './kai-spec.json';
-import type { KaiMood } from './parts';
+import type { KaiMood } from './still';
 
 /** How Kai moves in a mood. Figma "Kai · character": idle breathes and blinks, hello waves, happy hops, thinking ponders. */
 export type KaiMotion = 'breathe' | 'wave' | 'hop' | 'think' | 'sleep';
@@ -24,6 +24,8 @@ const LOOKS = {
   leave: { mood: 'idle', motion: 'breathe' },
 
   celebrate: { mood: 'celebrate', motion: 'hop' },
+  // b20: Kai keen to go on (the practice more page). The guide has no eager state yet (Hamid makes it): it plays cheer.
+  eager: { mood: 'celebrate', motion: 'hop' },
   streak: { mood: 'celebrate', motion: 'hop' },
   levelUp: { mood: 'celebrate', motion: 'hop' },
   deckDone: { mood: 'celebrate', motion: 'hop' },
@@ -105,9 +107,20 @@ export function kaiReturnsToPrevious(state: string): boolean {
 }
 
 const PLAYS = SPEC.appStates as Record<string, string>;
+// App states the guide does not name yet, and the guide state they play until it does. `eager` (b20, the practice
+// more page) plays the guide's own `eager` as soon as `npm run kai:spec` brings one in, with no screen change.
+const STAND_IN: Record<string, string> = { eager: 'cheer' };
+
+/** Which guide state an app state plays, for a given guide map and guide states. Pure, for tests. */
+export function playsFor(state: string, map: Record<string, string>, states: Record<string, unknown>): string {
+  if (map[state]) return map[state];
+  if (state in STAND_IN) return state in states ? state : STAND_IN[state];
+  return 'idle';
+}
+
 /** The state of the animation guide (docs/design/CHARACTER-KAI-V2.html) that an app state plays. */
 export function kaiPlays(state: string): string {
-  return PLAYS[state] ?? 'idle';
+  return playsFor(state, PLAYS, SPEC.states);
 }
 
 // Thinking, speaking and listening end by themselves when the answer or the line ends: they never rest.
