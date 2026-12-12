@@ -2784,6 +2784,22 @@
           "steps"
         ]
       },
+      "PlanDraft": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "making",
+              "ready",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
       "NoPlan": {
         "type": "object",
         "properties": {
@@ -6227,6 +6243,47 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NoPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan/draft": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The draft skeleton is being made from the saved profile (or a fresh one is there). It is no plan: POST /v1/plan makes the plan and uses it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDraft"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Save the profile first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoProfile"
                 }
               }
             }
