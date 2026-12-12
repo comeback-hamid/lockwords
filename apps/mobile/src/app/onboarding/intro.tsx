@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,14 +18,13 @@ import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-wo
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 import { colors, green, layout, levelColors, lift, ochre, radius, space, type } from '@/theme/theme';
-
-const CARDS = 4;
+import { byPlace, widgetPlace } from '@/widgets/how-to';
 type Copy = { head: TextKey; line?: TextKey; bold?: boolean };
 // A function, so the platform is read when the screen draws.
 // V3 batch 2 (Figma O0b to O0e): the welcome screen comes before them; card 4 is new, "Words grow like plants".
 const copies = (): Copy[] => [
-  // Android has no lock screen widgets: this card says home screen there (round 3, part E).
-  { head: Platform.OS === 'android' ? 'onboarding.intro.lockTitleHome' : 'onboarding.intro.lockTitle', line: 'onboarding.intro.lockLine' },
+  // Card 1 says where the words show: lock screen (iPhone), home screen (Android, no lock screen widgets).
+  { head: byPlace({ lock: 'onboarding.intro.lockTitle', home: 'onboarding.intro.lockTitleHome', none: 'onboarding.intro.lockTitle' }), line: 'onboarding.intro.lockLine' },
   { head: 'onboarding.intro.decksTitle', line: 'onboarding.intro.decksLine' },
   { head: 'onboarding.intro.swipeTitle', line: 'onboarding.intro.swipeLine', bold: true },
   { head: 'onboarding.intro.plantsTitle', line: 'onboarding.intro.plantsLine' },
@@ -46,6 +45,9 @@ export function Intro({ welcome }: { welcome: boolean }) {
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   useEffect(() => track('onboarding_intro_card', { card: welcome ? 0 : page + 1 }), [welcome, page]); // analytics: 0 = the welcome screen
+  // Hamid, 2026-12-12: a browser has no widget, so card 1 (the phone with a word on it) is left out there.
+  const shown = widgetPlace() === 'none' ? [1, 2, 3] : [0, 1, 2, 3];
+  const CARDS = shown.length;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [waves, wave] = useWaves();
   const { learning, speaks } = useAnswers();
@@ -142,9 +144,9 @@ export function Intro({ welcome }: { welcome: boolean }) {
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onMomentumScrollEnd={onScrollEnd}
         style={styles.pages}>
-        {copies().map((copy, i) => (
+        {shown.map((n, i) => ({ copy: copies()[n]!, picture: pictures[n] })).map(({ copy, picture }, i) => (
           <View key={copy.head} testID={`intro-card-${i + 1}`} style={[styles.page, { width: width || layout.frameWidth }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
-            <View style={styles.picture}>{pictures[i]}</View>
+            <View style={styles.picture}>{picture}</View>
             <View style={styles.copy}>
               <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
                 {t(copy.head)}
@@ -155,8 +157,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
         ))}
       </ScrollView>
       <View style={styles.dots} accessible accessibilityLabel={t('onboarding.intro.page', { page: page + 1, total: CARDS })}>
-        {copies().map((copy, i) => (
-          <View key={copy.head} testID={i === page ? 'intro-dot-on' : 'intro-dot'} style={[styles.dot, i === page && styles.dotOn]} />
+        {shown.map((n, i) => (
+          <View key={n} testID={i === page ? 'intro-dot-on' : 'intro-dot'} style={[styles.dot, i === page && styles.dotOn]} />
         ))}
       </View>
       <View style={styles.footer}>
