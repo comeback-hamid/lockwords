@@ -115,6 +115,7 @@
     "kai.tab.addedAll": "Green line under that table after the words were added. 'My words' is the app's name for the learner's own words: translate it as in the other kai.tab texts.",
     "kai.tab.addAllFailed": "Small red line under that table when adding the words failed.",
     "kai.composer.placeholder": "Gray hint in the text box of the chat with Kai. Kai is a name: keep it.",
+    "onboarding.intro.grow": "One line over a small animation on an intro card: a seed is planted in a pot, then a review waters it on day 1, day 3, after 1 week and after 1 month, until the word stays in the learner's mind. A review is like watering a plant. Short: at most about 36 letters, never more than two lines.",
     "onboarding.intro.time": "Tiny label under one plant in a row of six growth stages: how long after the last review the word comes back. Very short; it may take two lines.",
     "onboarding.intro.swipeLine": "Two lines, each 'Swipe <side>: <what it does>'. Keep the colon and the line break; the part after the colon is drawn bold. No period at the end.",
     "onboarding.intro.plantsLine": "One short sentence that names spaced repetition (use the usual name for it in this language). At most about 70 letters.",
