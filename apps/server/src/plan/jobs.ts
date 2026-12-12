@@ -1,5 +1,6 @@
 import type { PgBoss } from 'pg-boss';
 
+import { makeDraft } from './draft.js';
 import { makePlan, type MakeDeps } from './make.js';
 import { beingPrepared, toPrepare } from './order.js';
 import { drawOwnPictures } from './own-pictures.js';
@@ -17,7 +18,9 @@ export type PlanDeps = MakeDeps & Pick<PictureRetryDeps, 'wordPictures'>;
 //   It also draws again the pictures of a deck whose picture sheet failed, when its wait is over, and of single
 //   cards left with no picture (src/plan/pictures.ts).
 // - `openDeck`: the learner opens a deck or starts a round. The same picture retry, with the longer life of "open".
-export type PlanJobs = { start(userId: string): Promise<void>; keepPrepared(userId: string): Promise<void>; openDeck(userId: string, deckId?: string): Promise<void> };
+// - `draft` (faster-plan part 2): make the draft skeleton from the profile alone (src/plan/draft.ts); the route has
+//   already set it to "making". Optional: older test doubles have none.
+export type PlanJobs = { start(userId: string): Promise<void>; keepPrepared(userId: string): Promise<void>; openDeck(userId: string, deckId?: string): Promise<void>; draft?(userId: string): Promise<void> };
 
 async function claimNext(deps: PlanDeps, userId: string): Promise<string[]> {
   const status = await deps.plan.status(userId);
@@ -46,6 +49,7 @@ export function inlinePlanJobs(deps: PlanDeps): PlanJobs {
     },
     keepPrepared,
     openDeck: (userId, deckId) => retryPictures(deps, userId, 'open', deckId),
+    draft: async (userId) => void (await makeDraft(deps, userId)),
   };
 }
 
@@ -53,6 +57,7 @@ const MAKE = 'make-plan';
 const PREPARE = 'prepare-deck';
 const PICTURES = 'deck-pictures-again';
 const OWN_PICTURES = 'deck-own-pictures';
+const DRAFT = 'plan-draft';
 // Each worker takes one job at a time. A plan takes about a minute and a deck about as long, so a few learners can be served at once.
 const WORKERS = 4;
 // Making a plan is nearly all waiting for the models, so more plans run at once (2026-12-08: the 5th of 5 learners
@@ -95,6 +100,13 @@ export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promi
       if (job && (await makePlan(deps, job.data.userId))) await keepPrepared(job.data.userId);
     });
   }
+  // The draft is one long skeleton call, made while the learner answers Kai: as many at once as plans.
+  await boss.createQueue(DRAFT);
+  for (let i = 0; i < PLAN_WORKERS; i++) {
+    await boss.work<{ userId: string }>(DRAFT, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
+      if (job) await makeDraft(deps, job.data.userId);
+    });
+  }
   for (let i = 0; i < WORKERS; i++) {
     await boss.work<{ userId: string; deckId: string }>(PREPARE, { pollingIntervalSeconds: 0.5 }, async ([job]) => {
       // A failed try puts the deck back to skeleton (prepareDeck); the next look at the plan starts it again.
@@ -108,5 +120,9 @@ export async function createQueuedPlanJobs(boss: PgBoss, given: PlanDeps): Promi
     },
     keepPrepared,
     openDeck: async (userId, deckId) => void retryPictures(deps, userId, 'open', deckId),
+    // No retry: a lost draft only means the plan makes its skeleton itself, as before.
+    async draft(userId) {
+      await boss.send(DRAFT, { userId }, { retryLimit: 0, expireInSeconds: 300 });
+    },
   };
 }

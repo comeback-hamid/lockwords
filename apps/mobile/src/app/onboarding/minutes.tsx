@@ -24,6 +24,16 @@ const PAGES: Record<Minutes, { heading: TextKey; line: TextKey; yes: TextKey; no
 const minutesOf = (n: string | undefined): Minutes => (n === '3' ? 3 : n === '2' ? 2 : 4);
 const KAI = 152;
 
+// faster-plan part 2 (Hamid, 2026-12-12): the server starts the plan's skeleton from the saved profile while the
+// learner answers Kai. Fire and forget: never awaited, no error shown, nothing stops if it fails.
+function askForDraft() {
+  try {
+    void api.draftPlan().catch(() => undefined);
+  } catch {
+    // an api with no draftPlan: the plan is made the old way
+  }
+}
+
 // O9 (b20): "Can you practice at least 4 minutes a day?" (`?n=3`, `?n=2` for the next pages). Yes saves the whole
 // profile with the minutes, then the Kai chat starts.
 export default function MinutesScreen() {
@@ -40,6 +50,7 @@ export default function MinutesScreen() {
     setFailed(false);
     try {
       await api.saveProfile(profileBody(getAnswers()));
+      askForDraft();
       await saveSpeechLanguage(getAnswers().learning?.code ?? null);
       void setReminderMinutes(minutes);
       router.push('/onboarding/kai'); // onboarding is marked finished when the first round opens

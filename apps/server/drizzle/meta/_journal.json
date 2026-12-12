@@ -267,6 +267,13 @@
       "when": 1797078254609,
       "tag": "0037_practice_minutes",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797092157374,
+      "tag": "0038_faster_plan_draft",
+      "breakpoints": true
     }
   ]
 }

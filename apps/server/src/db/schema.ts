@@ -279,12 +279,19 @@ export const plans = pgTable('plans', {
   userId: uuid('user_id')
     .primaryKey()
     .references(() => users.id),
-  state: text('state').notNull(), // 'making' | 'ready' | 'failed'
+  state: text('state').notNull(), // 'making' | 'ready' | 'failed'; 'draft' = only a draft yet, no plan asked for (faster-plan part 2)
   steps: text('steps').array().notNull().default([]), // the steps that are done: 'pick' | 'tailor' | 'check' | 'first_deck' | 'pictures'
   templateId: text('template_id'), // null = the skeleton was made by the model (no template for that language)
   sentence: text('sentence').notNull().default(''), // one sentence for this learner, on the plan band
   sentenceNative: text('sentence_native'), // the same sentence in the learner's own language (src/plan/texts.ts); null = not made yet
   textsTriedAt: timestamp('texts_tried_at', { withTimezone: true }), // the last try to translate the plan's texts: one try a minute at most
+  // faster-plan part 2 (2026-12-12): the skeleton made early from the profile alone (src/plan/draft.ts), while the
+  // learner still answers Kai. makePlan tailors it. `draft_key` = the profile fields it was made from (`draftKey`):
+  // a profile that changed makes it stale. `draft_state`: 'making' | 'ready' | 'failed'.
+  draft: jsonb('draft').$type<{ title: string; titleTranslation?: string | null; situation?: string | null; items: { text: string; kind: string; band: string }[]; spares?: { text: string; kind: string }[] | null }[]>(),
+  draftState: text('draft_state'),
+  draftKey: text('draft_key'),
+  draftStartedAt: timestamp('draft_started_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

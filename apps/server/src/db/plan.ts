@@ -70,13 +70,23 @@ export type LearnerPlanStore = {
   claimOwnPictures(deckIds: string[]): Promise<string[]>;
   saveOwnPictures(pictures: { deckId: string; data: Buffer }[]): Promise<void>;
   card(userId: string, id: string): Promise<PlanCardBack | 'not_ready' | null>;
+  // faster-plan part 2: the draft skeleton, made from the profile alone before the plan is asked for (src/plan/draft.ts).
+  // `beginDraft`: true only for the one caller that should make it now: no plan was begun (or it failed), and there is
+  // no draft of this key being made or ready (a draft "making" for DRAFT_STALE_MS was left by a job that died).
+  // `saveDraft`: kept only while the row still has the same key; null = the draft failed.
+  // Optional: older test doubles have none, and then there is no draft.
+  beginDraft?(userId: string, key: string): Promise<boolean>;
+  draft?(userId: string): Promise<Draft | null>;
+  saveDraft?(userId: string, key: string, decks: SkeletonDeck[] | null): Promise<void>;
 };
+export type Draft = { state: 'making' | 'ready' | 'failed'; key: string; decks: SkeletonDeck[] | null };
 
 type Db = ReturnType<typeof createDb>['db'];
 export const RETRY_AFTER_MS = 10 * 60_000;
 export const STALE_PREPARE_MS = 15 * 60_000;
 // Single cards with no picture that one look at the plan starts again (`wordsWithoutPicture`): each is one image call.
 export const HEAL_PER_LOOK = 10;
+export const DRAFT_STALE_MS = 5 * 60_000;
 
 export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Date()): LearnerPlanStore {
   const live = (userId: string) => and(eq(decks.userId, userId), isNull(decks.removedAt));
@@ -144,14 +154,15 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     },
     async status(userId) {
       const [row] = await db.select().from(plans).where(eq(plans.userId, userId));
-      return row ? { state: row.state as PlanStatus['state'], steps: row.steps as PlanStep[], sentence: row.sentence, sentenceNative: row.sentenceNative, templateId: row.templateId } : null;
+      // A row with only a draft is not a plan yet (faster-plan part 2).
+      return row && row.state !== 'draft' ? { state: row.state as PlanStatus['state'], steps: row.steps as PlanStep[], sentence: row.sentence, sentenceNative: row.sentenceNative, templateId: row.templateId } : null;
     },
     async begin(userId) {
       // One statement decides, so two taps make one plan.
       const started = await db
         .insert(plans)
         .values({ userId, state: 'making' })
-        .onConflictDoUpdate({ target: plans.userId, set: { state: 'making', steps: [], updatedAt: new Date() }, setWhere: sql`${plans.state} = 'failed' or (${plans.state} = 'making' and ${plans.updatedAt} < now() - interval '15 minutes')` })
+        .onConflictDoUpdate({ target: plans.userId, set: { state: 'making', steps: [], updatedAt: new Date() }, setWhere: sql`${plans.state} in ('failed', 'draft') or (${plans.state} = 'making' and ${plans.updatedAt} < now() - interval '15 minutes')` })
         .returning({ userId: plans.userId });
       return started.length > 0;
     },
@@ -319,6 +330,30 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
     async finish(deckId) {
       // Ready for V1 readers too (the round reads status).
       await db.update(decks).set({ planState: 'ready', status: 'ready' }).where(and(eq(decks.id, deckId), eq(decks.planState, 'preparing')));
+    },
+    async beginDraft(userId, key) {
+      // One statement decides, so two calls make one draft.
+      const stale = new Date(clock().getTime() - DRAFT_STALE_MS);
+      const started = await db
+        .insert(plans)
+        .values({ userId, state: 'draft', draftState: 'making', draftKey: key, draftStartedAt: clock() })
+        .onConflictDoUpdate({
+          target: plans.userId,
+          set: { draft: null, draftState: 'making', draftKey: key, draftStartedAt: clock() },
+          setWhere: sql`${plans.state} in ('draft', 'failed') and (${plans.draftState} is null or ${plans.draftState} = 'failed' or ${plans.draftKey} is distinct from ${key} or (${plans.draftState} = 'making' and ${plans.draftStartedAt} < ${stale}))`,
+        })
+        .returning({ userId: plans.userId });
+      return started.length > 0;
+    },
+    async draft(userId) {
+      const [row] = await db.select({ state: plans.draftState, key: plans.draftKey, decks: plans.draft }).from(plans).where(eq(plans.userId, userId));
+      return row?.state && row.key ? { state: row.state as Draft['state'], key: row.key, decks: (row.decks as SkeletonDeck[] | null) ?? null } : null;
+    },
+    async saveDraft(userId, key, list) {
+      await db
+        .update(plans)
+        .set({ draft: list, draftState: list ? 'ready' : 'failed' })
+        .where(and(eq(plans.userId, userId), eq(plans.draftKey, key), eq(plans.draftState, 'making')));
     },
     async card(userId, id) {
       const [row] = await db.select({ card: cards }).from(cards).innerJoin(decks, eq(cards.deckId, decks.id)).where(and(live(userId), isNull(cards.removedAt), eq(cards.id, id)));

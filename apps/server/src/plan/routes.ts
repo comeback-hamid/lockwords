@@ -9,6 +9,7 @@ import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl as voiceAddress } from '../voice/routes.js';
 import { pictureOf, type PictureLibrary } from './deck-picture.js';
 import type { PlanJobs } from './jobs.js';
+import { draftKey } from './draft.js';
 import { appIsNative } from './learner.js';
 import { checkOrder, goalWords, isMet, isStarted, listed, randomTitles } from './order.js';
 
@@ -61,6 +62,12 @@ const StepsQuery = z.object({ with: z.enum(['level']).optional() });
 const postPlan = createRoute({
   method: 'post', path: '/plan', security, request: { query: StepsQuery },
   responses: { 202: json(PlanStatusSchema, 'The plan is being made (or is already there): poll GET /v1/plan/status'), 409: json(NoProfile, 'Save the profile first'), ...unauthorized },
+});
+// faster-plan part 2: the app calls it right after the profile is saved and never waits for it.
+const PlanDraftSchema = z.object({ state: z.enum(['making', 'ready', 'failed']) }).openapi('PlanDraft');
+const postDraft = createRoute({
+  method: 'post', path: '/plan/draft', security,
+  responses: { 202: json(PlanDraftSchema, 'The draft skeleton is being made from the saved profile (or a fresh one is there). It is no plan: POST /v1/plan makes the plan and uses it'), 409: json(NoProfile, 'Save the profile first'), ...unauthorized },
 });
 const getStatus = createRoute({ method: 'get', path: '/plan/status', security, request: { query: StepsQuery }, responses: { 200: json(PlanStatusSchema, 'How far the plan is'), 404: json(NoPlan, 'No plan was asked for yet'), ...unauthorized } });
 const getPlan = createRoute({ method: 'get', path: '/plan', security, responses: { 200: json(PlanSchema, "The learner's plan"), 404: json(NoPlan, 'No plan yet'), ...unauthorized } });
@@ -123,6 +130,16 @@ export function planRoutes(deps: Deps) {
       if (!(await store.learner(userId))) return c.json({ error: 'no_profile' as const }, 409);
       if (await store.begin(userId)) await need('planJobs').start(userId).catch(() => store.end(userId, 'failed'));
       return c.json(statusOut((await store.status(userId))!, c.req.valid('query').with === 'level'), 202);
+    })
+    .openapi(postDraft, async (c) => {
+      const userId = c.get('user').id;
+      const store = need('learnerPlan');
+      const learner = await store.learner(userId);
+      if (!learner) return c.json({ error: 'no_profile' as const }, 409);
+      const key = draftKey(learner);
+      const jobs = deps.planJobs;
+      if (jobs?.draft && (await store.beginDraft?.(userId, key))) await jobs.draft(userId).catch(() => store.saveDraft?.(userId, key, null));
+      return c.json({ state: (await store.draft?.(userId))?.state ?? ('failed' as const) }, 202);
     })
     .openapi(getStatus, async (c) => {
       const status = await need('learnerPlan').status(c.get('user').id);

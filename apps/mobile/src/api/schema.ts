@@ -2690,6 +2690,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plan/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The draft skeleton is being made from the saved profile (or a fresh one is there). It is no plan: POST /v1/plan makes the plan and uses it */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanDraft"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description Save the profile first */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NoProfile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plan/status": {
         parameters: {
             query?: never;
@@ -4234,6 +4287,10 @@ export interface components {
                 key: "pick" | "tailor" | "check" | "level" | "first_deck" | "pictures";
                 done: boolean;
             }[];
+        };
+        PlanDraft: {
+            /** @enum {string} */
+            state: "making" | "ready" | "failed";
         };
         NoPlan: {
             /** @enum {string} */
