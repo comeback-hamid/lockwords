@@ -63,8 +63,8 @@ The day's goal SHALL be reached when today's kept seconds are at least the learn
 ### Requirement: New words while time is left, with a safe cap
 The order of items SHALL stay the server's: due words first, then new words, with practice mixed in. The minutes SHALL NOT change the new-word numbers: today's first answer holds at most the learner's `wordsPerDay` new words (10 by default), each next round at most 5, and a day has at most 20 new words, or 2 × `wordsPerDay` if that is more. The extra-round rule after practice runs out stays as it is.
 
-#### Scenario: A learner with 1 minute
-- **WHEN** a new learner with 1 minute a day and nothing due opens practice
+#### Scenario: A learner with 2 minutes
+- **WHEN** a new learner with 2 minutes a day and nothing due opens practice
 - **THEN** the first answer has the same new words as for a learner with 4 minutes
 
 #### Scenario: The cap

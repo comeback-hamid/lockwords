@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Daily minutes in the profile
-The profile SHALL keep the learner's daily practice goal in minutes: 1, 2, 3 or 4. Saving the profile (`POST /v1/profile`) SHALL accept an optional `dailyMinutes`. `GET /v1/profile` SHALL return `dailyMinutes`. A learner with no saved minutes (every learner from before this change) SHALL read as 4.
+The profile SHALL keep the learner's daily practice goal in minutes, a minimum ("at least"): 2, 3 or 4. Saving the profile (`POST /v1/profile`) SHALL accept an optional `dailyMinutes`. `GET /v1/profile` SHALL return `dailyMinutes`. A learner with no saved minutes (every learner from before this change) SHALL read as 4.
 
 #### Scenario: A new learner says yes to 4 minutes
 - **WHEN** the app saves the profile with `dailyMinutes: 4`
@@ -12,11 +12,11 @@ The profile SHALL keep the learner's daily practice goal in minutes: 1, 2, 3 or 
 - **THEN** `dailyMinutes` is 4 and `wordsPerDay` is still 15
 
 #### Scenario: A value that is not allowed
-- **WHEN** the app sends `dailyMinutes: 0`, `5` or `2.5`
+- **WHEN** the app sends `dailyMinutes: 1`, `5` or `2.5`
 - **THEN** the server answers 400 `bad_request` and nothing is saved
 
 ### Requirement: Change the daily minutes
-`PUT /v1/profile/daily-minutes` with `{ dailyMinutes: 1 | 2 | 3 | 4 }` SHALL change the goal and answer with the whole profile. The new goal SHALL count from the next practice time the app sends. A day whose goal was already reached SHALL stay reached.
+`PUT /v1/profile/daily-minutes` with `{ dailyMinutes: 2 | 3 | 4 }` SHALL change the goal and answer with the whole profile. The new goal SHALL count from the next practice time the app sends. A day whose goal was already reached SHALL stay reached.
 
 #### Scenario: Lower the goal
 - **WHEN** a learner with 4 minutes changes to 2 minutes after 3 minutes of practice today

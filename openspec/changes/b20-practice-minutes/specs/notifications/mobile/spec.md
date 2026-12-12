@@ -4,19 +4,42 @@ The daily reminder notification: when the phone shows it, what it says, and when
 
 ## ADDED Requirements
 
-### Requirement: The reminder speaks of the minutes
-The daily reminder SHALL have the title "Your N minutes are waiting" (N = the learner's daily minutes; "Your 1 minute is waiting" for 1) and the body "Do you remember “<word>”?" with the server's word for that day. The title and body text are in the app's language; the word is never translated. A tap opens practice on that word, as before.
+### Requirement: Rotating reminder texts
+The daily reminder SHALL use one of five templates, each an i18n title and body under `notifications.reminder.*`: `waiting`, `know`, `remember`, `just` and `one`. N is the learner's daily minutes. The words come from the server's day (its word, and its `more` words for `know` and `remember`).
 
-#### Scenario: Four minutes
-- **WHEN** a learner with 4 minutes gets the reminder for "harvest"
-- **THEN** the title is "Your 4 minutes are waiting" and the body is "Do you remember “harvest”?"
+#### Scenario: The five texts
+- **WHEN** the five templates are shown for a learner with 4 minutes
+- **THEN** they read: "Your 4 minutes are waiting" · "Start with “<word>”."; "Do you know these words?" · the words joined by " · "; "Can you remember these words?" · the words joined by " · "; "Just 4 minutes today?" · "“<word>” is waiting for you."; "Do you remember “<word>”?" · "Give it at least 4 minutes today."
+
+#### Scenario: Four minutes, a waiting day
+- **WHEN** a learner with 4 minutes gets the `waiting` reminder for "harvest"
+- **THEN** the title is "Your 4 minutes are waiting" and the body is "Start with “harvest”."
+
+#### Scenario: Several words
+- **WHEN** the `know` template is used on a day with "harvest" and `more` "mild" and "rent"
+- **THEN** the body is "harvest · mild · rent"
+
+#### Scenario: Language
+- **WHEN** a Beginner who speaks Persian gets a reminder
+- **THEN** the title and body texts are in Persian and the words are in the learned language, never translated
+
+### Requirement: Which template a day gets
+A pure function SHALL pick the template from the reminder's local day and its word count: the number of days since 2026-01-01, modulo 5, picks templates 1 to 5 in order, so two days in a row never get the same one. A day with one word SHALL swap `know` for `just` and `remember` for `one`, so two days in a row still differ. The waiting reminders are made again when the minutes change.
+
+#### Scenario: Two days in a row
+- **WHEN** the reminders of 2026-12-13 and 2026-12-14 are made, each day with 3 words
+- **THEN** they use two templates that follow each other in the list
+
+#### Scenario: Only one word
+- **WHEN** a day falls on `remember` and has no `more` words
+- **THEN** it uses `one`
 
 #### Scenario: The minutes change
 - **WHEN** the learner changes to 2 minutes on Profile
-- **THEN** the waiting reminders are made again with "Your 2 minutes are waiting"
+- **THEN** the waiting reminders are made again with 2 in their texts
 
 ### Requirement: No reminder on a goal day
-A learner who reached today's goal SHALL get no reminder today; the reminders of the next days stay. Practice that did not reach the goal does not take today's reminder away. The reminders are made again when the goal is reached, in place of when a round ended.
+A learner who reached today's goal SHALL get no reminder today; the reminders of the next days stay. Practice that did not reach the goal does not take today's reminder away. The reminders are made again when the goal is reached, in place of when a round ended. A tap opens practice on the day's word, as before.
 
 #### Scenario: Goal reached before 19:00
 - **WHEN** the learner reaches the goal at 08:30

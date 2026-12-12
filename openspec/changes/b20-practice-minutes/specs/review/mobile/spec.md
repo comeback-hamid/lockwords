@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: The practice clock
-The top row of the practice screen SHALL show, on the left, a small circle that fills clockwise and, next to it, a clock that counts up from 0:00 to the goal (for example 4:00). There SHALL be no progress bar and never a countdown. The circle is full and the clock stops at the goal. The streak flame stays at the right of the row. The clock is also read aloud as "2 of 4 minutes".
+The top row of the practice screen SHALL show, on the left, a small circle that fills clockwise and, next to it, a clock that counts up from 0:00 to the day's minimum (for example 4:00). There SHALL be no progress bar and never a countdown. The circle is full and the clock stops at the goal. The streak flame stays at the right of the row. The clock is also read aloud as "2 of 4 minutes".
 
 #### Scenario: Halfway
-- **WHEN** a learner with 4 minutes has practiced 2 minutes today
+- **WHEN** a learner with at least 4 minutes a day has practiced 2 minutes today
 - **THEN** the clock shows 2:00 and the circle is half full, clockwise from the top
 
 #### Scenario: No progress bar
@@ -68,22 +68,22 @@ When the goal is reached while a card or a quick check is on screen, the app SHA
 - **THEN** nothing is undone: the end cards have no Undo
 
 ### Requirement: Celebration card
-The first end card SHALL show a happy Kai, the title "You made it!", the line "You kept your 4-minute promise" (the learner's minutes), the streak (flame and "N days in a row") and confetti with its sound. On the day's first goal the streak number counts up by one. "Swipe to continue" is under the card; a swipe in any direction or a tap goes on.
+The first end card SHALL show Kai in the 2.2 `celebrate` state, the title "You made it!", the line "At least 4 minutes, done. Promise kept." (the learner's minutes), the streak (flame and "N days in a row") and confetti with its sound. On the day's first goal the streak number counts up by one. "Swipe to continue" is under the card; a swipe in any direction or a tap goes on.
 
 #### Scenario: Day 6
 - **WHEN** a learner with a 5-day streak reaches the goal
-- **THEN** the card shows "You made it!", "You kept your 4-minute promise" and the flame counting from 5 to 6
+- **THEN** the card shows "You made it!", "At least 4 minutes, done. Promise kept." and the flame counting from 5 to 6
 
 #### Scenario: Four more minutes reached
 - **WHEN** the learner reaches the goal again after "Practice for 4 more minutes"
-- **THEN** the card says "You did 4 more minutes!", the streak shows with no count-up, and the confetti is the normal one
+- **THEN** the card says "You did 4 more minutes!" with Kai in `cheer`, the streak shows with no count-up, and the confetti is the normal one
 
 #### Scenario: The streak cannot be read
 - **WHEN** the server does not answer in 1.5 seconds
 - **THEN** the card shows the streak the phone knows plus one on the day's first goal, or no streak line when it knows none
 
 ### Requirement: Planted words card
-When words were planted in this session, the next end card SHALL say "You planted N words" with a planting move, and list those words under it, each with its seed. Words swiped Too easy are not planted. With none planted, this card is left out.
+When words were planted in this session, the next end card SHALL say "You planted N words" over a big 2.2 `WordPlant` that plays `plant`, and list those words under it, each with a 32 pt `WordPlant` that plays `plant` once. Words swiped Too easy are not planted. With none planted, this card is left out.
 
 #### Scenario: Three new words
 - **WHEN** the session planted "harvest", "mild" and "rent"
@@ -94,18 +94,18 @@ When words were planted in this session, the next end card SHALL say "You plante
 - **THEN** no planted card shows
 
 ### Requirement: Watered words card
-When planted words were practiced in this session, the next end card SHALL say "You watered N words" and list them. Each word has its own small plant at its stage now, which plays one event: water (same stage), grow (a higher stage), or step back (a lower stage, after Hard). With none watered, this card is left out.
+When planted words were practiced in this session, the next end card SHALL say "You watered N words" and list them. Each word has a 32 pt 2.2 `WordPlant` that plays its one event once: `water`, `grow` or `back`, as `gardenEvent` of `b20-garden-animations` picks it. The card's big picture is a `WordPlant` that plays `water`. With none watered, this card is left out.
 
 #### Scenario: One grew, one stepped back
 - **WHEN** "bold" went from sprout to young plant and "cozy" was swiped Hard from bud
-- **THEN** "bold" plays grow and shows a young plant, and "cozy" plays step back and shows a sprout
+- **THEN** "bold" plays `grow` and ends on a young plant, and "cozy" plays `back` and ends on a sprout
 
 #### Scenario: A practice answer
 - **WHEN** a planted word was only answered in a quick check this session
 - **THEN** it is in the list with a water event at its stage
 
 ### Requirement: Practice more page
-After the end cards the practice screen SHALL show a page (not a card) with Kai in an eager move, one big button "Practice for 4 more minutes" (the learner's minutes) and, under it, a quiet link "I'm done for today". The page shows no counts. The button starts a new session: the clock starts at 0:00 again, and the items that waited come first.
+After the end cards the practice screen SHALL show a page (not a card) with Kai (the 2.2 `cheer` state, then idle), one big button "Practice for 4 more minutes" (the learner's minutes) and, under it, a quiet link "I'm done for today". The page shows no counts. The button starts a new session: the clock starts at 0:00 again, and the items that waited come first.
 
 #### Scenario: More
 - **WHEN** the learner taps "Practice for 4 more minutes"
@@ -116,7 +116,7 @@ After the end cards the practice screen SHALL show a page (not a card) with Kai 
 - **THEN** the practice more page shows
 
 ### Requirement: Done for today
-"I'm done for today" SHALL show a calm page: Kai, "See you tomorrow", the day's planted and watered numbers (as on the old day-end screen, never a 0), and a quiet "Practice more" link that starts a session as the big button does. The practice tab shows this page for the rest of the review day. The next review day starts a new session at 0:00.
+"I'm done for today" SHALL show a calm page: Kai in the 2.2 `goodnight` state, "See you tomorrow", the day's planted and watered numbers (never a 0), each over a big 2.2 `WordPlant` (a seed that plays `plant`, a sprout that plays `water`), with no other pictures, and a quiet "Practice more" link that starts a session as the big button does. The practice tab shows this page for the rest of the review day. The next review day starts a new session at 0:00.
 
 #### Scenario: Stop
 - **WHEN** the learner taps "I'm done for today"
@@ -125,6 +125,17 @@ After the end cards the practice screen SHALL show a page (not a card) with Kai 
 #### Scenario: The next day
 - **WHEN** the learner opens the practice tab after 04:00 the next day
 - **THEN** a card shows and the clock shows 0:00
+
+### Requirement: Only the 2.2 garden and Kai move here
+The end cards, the practice more page and the done page SHALL use only the 2.2 garden (`WordPlant` and its clips) and the 2.2 Kai states for pictures and motion. They SHALL NOT use the seed, drop or watering-can moves of PR #358. A picture that 2.2 does not have shows a 2.2 still in its place until Hamid adds it.
+
+#### Scenario: The done page
+- **WHEN** the done page shows 3 planted and 5 watered
+- **THEN** the pictures over the numbers are 2.2 `WordPlant`s, and no watering can or drop is drawn
+
+#### Scenario: Reduce Motion
+- **WHEN** Reduce Motion is on and an end card shows
+- **THEN** every plant shows its saved still at once, as the 2.2 garden says
 
 ### Requirement: Round-end parts move after the goal
 What came after a round card SHALL come after the end cards, before the practice more page, in this order: Kai's unread message (the app opens the Kai tab, as before), then the widget setup card (once a day, while the widget is not set up). The rate prompt SHALL come about 3 seconds after the celebration card shows.
@@ -142,7 +153,7 @@ What came after a round card SHALL come after the end cards, before the practice
 - **THEN** the app does not ask
 
 ### Requirement: The first practice is a session
-The first practice after onboarding SHALL be a timed session like every other, full screen, with the clock and the tutorial on its first card. When its first items run out before the goal, the next items follow. On the first goal the celebration card SHALL be the Day 1 card: "Day 1 done!", the promise line, and the flame counting from 0 to 1. After the end cards the tabs show with the practice more page.
+The first practice after onboarding SHALL be a timed session like every other, full screen, with the clock and the tutorial on its first card. When its first items run out before the goal, the next items follow. On the first goal the celebration card SHALL be the Day 1 card: "Day 1 done!", the line "At least 4 minutes, done. Promise kept.", and the flame counting from 0 to 1. After the end cards the tabs show with the practice more page.
 
 #### Scenario: Day one
 - **WHEN** a new learner with 4 minutes finishes the first 10 items in 3 minutes

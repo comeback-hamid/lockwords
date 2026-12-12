@@ -9,7 +9,7 @@ See proposal.md for the why. What the code does today:
 ## Goals / Non-Goals
 **Goals:** a daily goal in minutes that the server knows; a clock the learner trusts; one clear end per session; old app builds keep working while the new app ships.
 
-**Non-Goals:** changing the SRS, the item order or the practice rules; new art or Kai moves (`b20-garden-animations`); a reminder hour; more than 4 minutes.
+**Non-Goals:** changing the SRS, the item order or the practice rules; new art or Kai moves (`b20-garden-animations`, and the "Missing from 2.2" list for Hamid); a reminder hour; a goal above 4 minutes.
 
 ## Decisions
 
@@ -33,8 +33,19 @@ A session starts at 0:00 and ends at the goal: the day's first one, then one per
 ### 6. The clock
 A pure module (`src/practice/clock.ts`) takes events (touch, app in front or not, screen on or not, now) and gives seconds. Each gap between two events counts up to 20 seconds. The screen ticks once a second from it. The top row shows the circle (an SVG arc; `react-native-svg` is already in the app) and `m:ss`. Dev builds may set `EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS` (for example 10) so a Maestro flow reaches the goal fast; release builds ignore it.
 
-### 7. The end cards and pages
-The end cards use the round card's frame (the size of a word card, washi tape, swipe or tap to go on, "Swipe to continue" under it, no Undo). Card a replaces the round card and the streak card; on the very first goal it is the Day 1 card with the promise line added. Cards b and c show a scrolling list of words; each row has `WordPlant` from `b20-garden-animations` with its event (`plant`, `water`, `grow`, `stepBack`). If that change is not merged when this one is built, each row shows today's `PlantStage` with no move, and the task says "Not done". The practice more page and the done page are pages on the empty stack, like the old widget card. Kai's eager move is Kai's existing most eager state until `b20-garden-animations` gives a new one.
+### 7. The end cards and pages: only the 2.2 garden and Kai
+Hamid (2026-12-12): use only the 2.2 garden and Kai animations everywhere. So every picture and move on the end cards, the practice more page and the done page comes from `b20-garden-animations` (the "Kai & the word garden · Lockwords 2.2" handoff): `WordPlant` with an event (`plant`, `water`, `grow`, `back`), `gardenEvent(before, after, id)` to pick the event, and the Kai states `celebrate`, `cheer`, `goodnight`. PR #358's seed, drop and watering-can moves are not used, here or on the done page.
+- The end cards use the round card's frame (the size of a word card, washi tape, swipe or tap to go on, "Swipe to continue" under it, no Undo). Card a replaces the round card and the streak card (Kai `celebrate`); on the very first goal it is the Day 1 card with the promise line added; a "4 more" session's card a has Kai `cheer`.
+- Cards b and c: a big `WordPlant` (96 pt) on top playing `plant` or `water`, then a scrolling list of words, each with a 32 pt `WordPlant` that plays its event once when its row first shows (the size `b20-garden-animations` proposes). The session log keeps each word's state before the first save and after the last, which is what `gardenEvent` needs.
+- The practice more page: Kai plays `cheer` once, then idle. The done page: Kai `goodnight`, and over each number a 96 pt `WordPlant` (seed playing `plant`, sprout playing `water`) in place of today's `DayCounts` seed and drop.
+- Order of work: app PR 2B starts after the `WordPlant` PR of `b20-garden-animations` (its PR B) is merged. If it is not, 2B waits; it does not draw its own plants.
+
+#### Missing from 2.2 (Hamid makes them; until then the stand-in in brackets)
+1. **An eager "let's go" Kai loop** for the practice more page (2.2 has `celebrate` and `cheer` as one-shots, then Kai rests) [`cheer` once, then idle].
+2. **A big "planted" picture** for card b and the done page, for example a row of fresh pots with seeds going in [one 96 pt `WordPlant` playing `plant`].
+3. **A big "watered" picture** for card c and the done page; 2.2 has no watering can or drop of its own, only the water inside each clip [one 96 pt `WordPlant` (sprout) playing `water`].
+4. **The picture for the three minutes pages in onboarding** (the same picture on each page), for example Kai with a small clock [Kai `hello`].
+5. **A streak picture in the 2.2 style** for card a and the Day 1 card; the flame is the app's own V3 drawing, not part of 2.2 [the current flame].
 
 ### 8. Where each round-end part goes
 | Before (round end) | After |
@@ -51,13 +62,23 @@ The end cards use the round card's frame (the size of a word card, washi tape, s
 | "Done for today ✅" round card, "All done for today" screen | The done page ("See you tomorrow") after "I'm done for today". |
 | "Kai is making your next words" round card | The same line on the empty stack, clock stopped. |
 
+### 9. Onboarding pages and the reminder rule
+- The three minutes pages are one screen with a `minutes` value (4, 3, 2): the picture, title, line and buttons come from i18n keys per value. Page 3 has no quiet link. The step number stays 9.
+- `reminderTemplate(day, wordCount)` in `src/notifications/rules.ts`: days since 2026-01-01 modulo 5 picks `waiting`, `know`, `remember`, `just`, `one`; with one word `know` → `just` and `remember` → `one`, so two days in a row never match. Pure and tested.
+
+### Hamid decided (2026-12-12)
+- The minutes are a minimum ("at least"); every text stresses "at least" or "just".
+- Onboarding: 4 minutes first, copy that pushes toward yes; no → 3 minutes; no → 2 minutes with only a yes. No 1-minute goal. Goals: 2, 3, 4; default 4.
+- The reminder texts rotate (five templates) and carry the word or words.
+- Only the 2.2 garden and Kai animations, everywhere; nothing from PR #358. What 2.2 lacks is listed above for Hamid.
+
 ### Decided (small things Hamid left to us)
 - **Time up mid-card:** the card or quick check on screen is finished first; the end cards come after its swipe or answer. Items not shown wait for the next session that day.
 - **Stop for today:** a quiet text link "I'm done for today" under the big button; it opens a calm "See you tomorrow" page with the day's numbers and a quiet "Practice more" link. Leaving the tab also works.
-- **Profile choices:** 1, 2, 3 and 4 minutes (the onboarding choices).
+- **Profile choices:** 2, 3 and 4 minutes, the same as onboarding. No longer goals: Hamid did not ask for them, and after the goal the learner can always go on.
 - **"4 more minutes":** a new session from 0:00; its end cards say "You did 4 more minutes!", no count-up of the streak, normal confetti.
 - **Streak flame** stays at the right of the top row.
-- **Reminder body:** "Do you remember “<word>”?" under the new title.
+- **Reminder texts:** five templates that take turns by day (spec `notifications/mobile`); the server adds up to 2 `more` words per day for the plural ones.
 - **The new-word numbers do not follow the minutes:** 10 new words in the day's first answer, 5 per next answer, a cap of 20 a day (as today). Time decides how many the learner sees.
 - **Kai tab and Make a sentence do not count** as practice time; Spell it and Make a sentence cards inside practice do.
 - **A gap without touch counts up to 20 seconds.** At 04:00 the clock starts again for the new day.
@@ -76,9 +97,10 @@ The end cards use the round card's frame (the size of a word card, washi tape, s
 
 ## Docs the build must change (not in this spec PR)
 `docs/product.md`:
-- 7.1 Onboarding: step 6 "Words a day" → the minutes question and the fewer-minutes page; step 9 plan box ("words a day" → minutes); step 11 "First round" → the first session; the O14 "After the first round" streak card lines.
+- 7.1 Onboarding: step 6 "Words a day" → the three minimum pages (4, 3, 2); step 9 plan box ("words a day" → minutes); step 11 "First round" → the first session; the O14 "After the first round" streak card lines.
 - 7.0 V3: "End of a round" block, "Top row: the progress bar…", the round page and streak card lines.
 - 7.2 Review: "Round 4" (rounds of 10 to 15, the round card, confetti on every round card, only the progress bar, after the round card, New words per day), "Rate the app" (the moment and "3 review days"), "Streak", the "All cards done" / "All done for today" lines, Profile "You" and Settings ("Words a day" → "Practice time").
-- 7.4a The daily word reminder: title and body, "Not after practice", "We ask at a good moment".
+- 7.4a The daily word reminder: the five rotating texts and the extra words, "Not after practice", "We ask at a good moment".
+- Line 267 (the day-end pictures): the done page's 2.2 plants.
 - 7.5 SRS: "Extra rounds go past the day's cap… (2 × the words a day)" wording; "Planted and watered" stays.
 `docs/screens.md` (new frames), `docs/events.md` (the events in proposal.md), `docs/v2/contract.md` (practice-time route, summary and profile fields), `docs/roadmap.md`, `apps/mobile/CLAUDE.md` if it names rounds.
