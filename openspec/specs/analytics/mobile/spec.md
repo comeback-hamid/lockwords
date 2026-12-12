@@ -1,7 +1,7 @@
 # analytics/mobile Specification
 
 ## Purpose
-TBD - created by archiving change b19-session-replay. Update Purpose after archive.
+What the phone app sends to PostHog about how it is used, and how it keeps the learner's own words out of it.
 
 ## Requirements
 
