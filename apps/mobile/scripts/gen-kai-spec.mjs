@@ -1,4 +1,5 @@
-// Copies Kai's numbers from the animation guide (docs/design/CHARACTER-KAI-V2.html, the JSON in #kai-spec) into the app.
+// Copies Kai's numbers from the animation guide (docs/design/CHARACTER-KAI-V2.html: "Kai & the word garden · Lockwords 2.2",
+// the JSON in #kai-spec) into the app.
 // The guide is the one place they are written. Run: npm run kai:spec  (then commit src/kai/v3/kai-spec.json)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -48,9 +49,16 @@ export function appSpec(html) {
       entryMs: r.timeline.entryMs,
       restBreaths: r.rest.breaths,
       wakeAfterMs: r.rest.wakeAfterMs,
+      reduceMotionFadeMs: r.reduceMotion.fadeMs,
     },
     states,
     appStates: s.appStates.map,
+    // 2.2: the 32-unit head for Kai under 48 pt (the welcome mark), with its own small moves.
+    avatar: {
+      svg: s.avatar.svg,
+      pivots: s.avatar.pivots,
+      moves: Object.fromEntries(Object.entries(s.avatar.moves).map(([k, v]) => { const { text: _t, ...rest } = v; return [k, rest]; })),
+    },
   };
 }
 

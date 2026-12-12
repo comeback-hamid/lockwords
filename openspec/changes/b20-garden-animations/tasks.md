@@ -4,13 +4,16 @@
 
 ## 1. Mobile, part A: Kai 2.2 (PR A)
 
-- [ ] 1.1 Tests first: the spec test expects version 2.2 and the 2.2 numbers; new engine tests for the four renderer fixes (Reduce Motion leaf spring and fade, no replay under Reduce Motion, a prop that leaves fades from its current size); a `kai.tsx` test that a size under 48 draws the avatar head; a `still.ts` test that a mood's still SVG has the pot's book and seed stamp. Run them, see them fail for the expected reason.
-- [ ] 1.2 Replace `docs/design/CHARACTER-KAI-V2.html` with `~/Downloads/Lockwords-Kai-Garden.html` (same path) and run `npm run kai:spec`; verify the spec test passes and `git diff --stat` shows only `kai-spec.json` and the guide.
-- [ ] 1.3 Port the four renderer fixes into `src/kai/v3/engine.ts`, `kai-figure.tsx` and `kai-prop.tsx`; verify `__tests__/kai-engine.test.ts` and the new tests pass.
-- [ ] 1.4 Add the avatar head (guide `avatar`: art, blink, leaf wiggle, press 0.94) under 48 pt in `src/kai/kai.tsx`; verify the welcome mark (28 pt) on the simulator and the test.
-- [ ] 1.5 Replace `src/kai/v3/parts.ts` by `src/kai/v3/still.ts` (a mood's still pose from `kai-spec.json` as one SVG); point `scripts/gen-splash.mjs` and `scripts/gen-widget-kai.mjs` at it, run `npm run splash:gen` and `npm run widget:kai`, and look at the new pictures. The splash is a native asset: say in the PR that the next TestFlight build carries it (no new dev build needed for the rest).
+- [x] 1.1 Tests first (`__tests__/kai-2-2.test.tsx`; the leaf spring under Reduce Motion needs no change: still mode runs no engine, so nothing springs): the spec test expects version 2.2 and the 2.2 numbers; new engine tests for the four renderer fixes (Reduce Motion leaf spring and fade, no replay under Reduce Motion, a prop that leaves fades from its current size); a `kai.tsx` test that a size under 48 draws the avatar head; a `still.ts` test that a mood's still SVG has the pot's book and seed stamp. Run them, see them fail for the expected reason.
+- [x] 1.2 Replace `docs/design/CHARACTER-KAI-V2.html` with `~/Downloads/Lockwords-Kai-Garden.html` (same path) and run `npm run kai:spec`; verify the spec test passes and `git diff --stat` shows only `kai-spec.json` and the guide.
+- [x] 1.3 Port the four renderer fixes into `src/kai/v3/engine.ts`, `kai-figure.tsx` and `kai-prop.tsx`; verify `__tests__/kai-engine.test.ts` and the new tests pass.
+- [x] 1.4 Add the avatar head (guide `avatar`: art, blink, leaf wiggle, press 0.94) under 48 pt in `src/kai/kai.tsx`; verify the welcome mark (28 pt) on the simulator and the test.
+  - Not done: the simulator look and the leaf wiggle on notice, why: the coordinator skips the simulator in this wave (one integrated check at the end); the avatar blinks and presses, the wiggle comes with the integrated check if Hamid wants it.
+- [x] 1.5 Replace `src/kai/v3/parts.ts` by `src/kai/v3/still.ts` (a mood's still pose from `kai-spec.json` as one SVG); point `scripts/gen-splash.mjs` and `scripts/gen-widget-kai.mjs` at it, run `npm run splash:gen` and `npm run widget:kai`, and look at the new pictures. The splash is a native asset: say in the PR that the next TestFlight build carries it (no new dev build needed for the rest).
 - [ ] 1.6 Add the app state `eager` (`src/kai/v3/moods.ts`: the guide's `eager` when it exists, else `cheer`) with a test for both cases. Not done until Hamid delivers: the real `eager` state in the guide (design.md, "Missing from 2.2").
-- [ ] 1.7 Quick check: `npm test`, `npm run typecheck`, `npm run lint` in `apps/mobile`; Kai on the simulator next to the guide's playground (idle, hello, thinking, speaking, celebrate, tap), pictures in the PR. Update the `src/kai/` lines of `apps/mobile/CLAUDE.md` (2.2, avatar, `still.ts`).
+  - Done in PR A: `eager` plays `cheer` (`playsFor` in `moods.ts`, tested both ways). Not done: the guide's own `eager` state, why: Hamid makes it (Missing from 2.2, item 1).
+- [x] 1.7 Quick check: `npm test`, `npm run typecheck`, `npm run lint` in `apps/mobile`; Kai on the simulator next to the guide's playground (idle, hello, thinking, speaking, celebrate, tap), pictures in the PR. Update the `src/kai/` lines of `apps/mobile/CLAUDE.md` (2.2, avatar, `still.ts`).
+  - Not done: the simulator look, why: skipped in this wave by the coordinator (the lead session checks the integrated build).
 
 ## 2. Mobile, part B: the word garden (PR B)
 
@@ -24,7 +27,7 @@
 
 ## 3. Docs
 
-- [ ] 3.1 In each PR: `docs/product.md` (the lines listed in design.md Decision 12 for its part), `apps/mobile/CLAUDE.md` (garden lines: `src/garden/`, `PlantStage`, `GrowNote`), `docs/screens.md` (new Figma node ids), `docs/roadmap.md` status rows; the Figma update of design.md Decision 11 (PR A: Kai component set and avatar; PR B: garden stills, clips frame and every plant frame), with before and after pictures in `~/research/lockscreen-words/v3-figma-2026-12-12/`. Verify `openspec validate --all --strict` and the pre-commit hook rebuild of `docs/*.html`.
+- [ ] 3.1 In each PR (PR A done: product.md lines 15 and 606, CLAUDE.md `src/kai/` lines, roadmap; Figma: the ten "Kai / …" mood components on "Kai · character" redrawn in place from the 2.2 parts, so every instance follows; "Kai avatar" and "Tab/Kai" already match the 2.2 avatar head and are unchanged; pictures in `~/research/lockscreen-words/v3-figma-2026-12-12/`): `docs/product.md` (the lines listed in design.md Decision 12 for its part), `apps/mobile/CLAUDE.md` (garden lines: `src/garden/`, `PlantStage`, `GrowNote`), `docs/screens.md` (new Figma node ids), `docs/roadmap.md` status rows; the Figma update of design.md Decision 11 (PR A: Kai component set and avatar; PR B: garden stills, clips frame and every plant frame), with before and after pictures in `~/research/lockscreen-words/v3-figma-2026-12-12/`. Verify `openspec validate --all --strict` and the pre-commit hook rebuild of `docs/*.html`.
 
 ## 4. Rollout
 
