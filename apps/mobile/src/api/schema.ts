@@ -4215,14 +4215,14 @@ export interface components {
         KaiNotice: {
             id: string;
             /** @enum {string} */
-            kind: "easy" | "hard";
+            kind: "easy" | "hard" | "fit";
             step: 1 | 2;
             /** @enum {string} */
             part?: "tell" | "ask" | "changed";
             lines: components["schemas"]["KaiNoticeLine"][];
             options?: {
                 /** @enum {string} */
-                key: "yes" | "no" | "ok";
+                key: "yes" | "no" | "ok" | "plan";
                 text: string;
                 translation?: string;
             }[];
@@ -4235,7 +4235,11 @@ export interface components {
                 harder: number;
                 changed: number;
                 removed: string[];
+                easier?: number;
+                kept?: number;
             };
+            /** @enum {boolean} */
+            firstRound?: true;
         } | null;
         KaiNoticeLine: {
             text: string;

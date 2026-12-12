@@ -3,6 +3,8 @@ import type { PgBoss } from 'pg-boss';
 import type { LearnerPlanStore } from '../db/plan.js';
 import type { PlanChange, PlanChangeStore } from '../db/plan-changes.js';
 import { applyChange, type ChangeResult, type PlanChanger } from '../llm/change-plan.js';
+import type { DeckFitMaker } from '../llm/deck-fit.js';
+import { fitChange, readFitRequest } from '../plan/fit.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { goalWords, isStarted, listed, placed, type PlanRow } from '../plan/order.js';
 import { checkLevel, type LevelJudge } from '../plan/level.js';
@@ -14,7 +16,8 @@ import { logFailure } from '../log.js';
 // starts this job; the job makes one strong model call, applies and checks the answer, and saves it. The row's
 // own state tells the app how the job is doing (GET /v1/kai/plan-changes/{id}). Slow AI work is never a web request.
 // `level`: the judge of the level check (round 3, src/plan/level.ts). None = the frequency step only.
-export type PlanChangeDeps = { changes: PlanChangeStore; plan: LearnerPlanStore; changer: PlanChanger; planJobs?: Pick<PlanJobs, 'keepPrepared'>; level?: LevelJudge };
+// `fit` (b20-level-fit): the judge and writer of the deck-fit check, for changes whose source is not the chat.
+export type PlanChangeDeps = { changes: PlanChangeStore; plan: LearnerPlanStore; changer: PlanChanger; planJobs?: Pick<PlanJobs, 'keepPrepared'>; level?: LevelJudge; fit?: DeckFitMaker };
 
 // The decks a change wrote go to the level judge (round 3): the first few in plan order, at the same time. More would
 // make Kai's answer slow; the frequency step already ran on every deck (applyChange).
@@ -49,8 +52,15 @@ export async function runPlanChange(deps: PlanChangeDeps, changeId: string): Pro
     const [decks, taken] = await Promise.all([deps.changes.skeletons(userId, ids), deps.changes.taken(userId, ids)]);
     const { from, to } = journey(levelCode(learner));
     const fixed = rows.filter((d) => !ids.includes(d.id)).map((d) => d.title);
-    // One strong call, one more try. A wrong or failed answer saves nothing.
+    // b20-level-fit: the deck-fit check (src/plan/fit.ts) judges the next decks one by one and may keep them all.
+    const fit = !!change.source && change.source !== 'kai';
+    const signal = fit ? readFitRequest(change.request) : null;
     let result: ChangeResult | null = null;
+    if (fit) {
+      if (!signal || !deps.fit) throw new Error('no deck-fit check');
+      result = await fitChange(deps.fit, { learner, from, to, signal, decks, fixed, taken, english: learnsEnglish(learner.learningLanguage) });
+    }
+    // One strong call, one more try. A wrong or failed answer saves nothing.
     let lastError: unknown;
     for (let attempt = 0; attempt < 2 && !result; attempt++) {
       try {
