@@ -162,7 +162,7 @@ export function Intro({ welcome }: { welcome: boolean }) {
         ))}
       </View>
       <View style={styles.footer}>
-        <ButtonPrimary label={page >= CARDS - 1 ? t('onboarding.intro.start') : t('onboarding.intro.next')} onPress={next} />
+        <ButtonPrimary testID="intro-next" label={page >= CARDS - 1 ? t('onboarding.intro.start') : t('onboarding.intro.next')} onPress={next} />
       </View>
     </View>
   );

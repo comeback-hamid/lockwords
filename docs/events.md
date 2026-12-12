@@ -36,7 +36,7 @@ Person properties:
 | `level` | text | `beginner` | profile saved or read |
 | `cefr` | text or null | `A2` | profile saved or read |
 | `goal` | text | `travel` | profile saved or read |
-| `words_per_day` | number | `10` | profile saved, read, or changed |
+| `daily_minutes` | number | `4` | profile saved, read, or changed (b20: the daily minimum; replaced `words_per_day`) |
 | `app_language` | text | `fa` | app start, and when the app's language changes |
 | `app_language_choice` | `native`, `target` or null | `native` | profile read, or changed on Profile |
 | `app_version` | text | `1.0.0` | app start |
@@ -69,7 +69,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `goal`, `exam`), `value` (text: `es`, `beginner`, `travel`, `ielts`; a typed language is `other`) | `analytics/watch.ts` `useOnboardingTracking` |
 | `word_test_started` | the word test is loaded | `language` (text, `es`) | Client `fetchWordTest` |
 | `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
-| `profile_saved` | the answers are saved (after "words a day") | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `words_per_day` (number, `10`) | Client `saveProfile` |
+| `profile_saved` | the answers are saved (after the minutes question) | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `daily_minutes` (number, `4`) | Client `saveProfile` |
 | `onboarding_kai_turn` | Kai asked his next onboarding question | `turn` (number of lines so far, `2`), `done` (true/false) | Client `kaiOnboarding` |
 | `plan_started` | the app asked for the plan | none | Client `startPlan` |
 | `plan_made` | the plan is ready | `seconds` (number, `45`) | Client `fetchPlanStatus` |
@@ -126,7 +126,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 ### Profile
 | Event | Fired when | Properties (type, example) | Where |
 |---|---|---|---|
-| `words_per_day_set` | words a day is changed on Profile | `words_per_day` (number, `15`) | Client `saveWordsPerDay` |
+| `practice_minutes_set` | the daily minimum is changed on Profile (b20) | `daily_minutes` (number, `2`) | Client `saveDailyMinutes` |
 | `app_language_set` | the app language is changed on Profile | `choice` (`native`, `target`) | Client `saveAppLanguage` |
 | `sounds_set` | the "Sounds and vibration" switch is changed | `on` (true/false) | `feel/setting.ts` `setFeelOn` |
 | `account_deleted` | the account is deleted | none | Client `deleteMe` |

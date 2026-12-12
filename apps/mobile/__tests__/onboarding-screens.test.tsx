@@ -262,5 +262,5 @@ test('O8 Goal: eight goals with Pass an exam; pick one and continue', async () =
   await fireEvent.press(screen.getByRole('radio', { name: 'Travel' }));
   await fireEvent.press(continueButton());
   expect(getAnswers().goal).toBe('travel');
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/words-a-day');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
 });

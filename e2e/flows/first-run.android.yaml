@@ -1,6 +1,6 @@
 # Android twin of first-run.yaml (e2e/README.md, "Android"), redone for round 4 from the iOS flow (#168). One difference:
 # Android phones have no lock screen widgets, so the widget texts say "home screen" there (PR #134).
-# The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → words a day →
+# The whole V2 first run (docs/product.md 7.1): intro cards → languages → level → word test → goal → the daily minimum (b20) →
 # Kai's chat → making the plan → the plan box → the plan pop-up → the first round (5 tutorial steps, 2 quick checks)
 # → the round card → the next round (round 4). Needs the local stack with the stand-in AI (`env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY`). Dev build.
 appId: com.dailydoses.lockwords
@@ -12,14 +12,14 @@ tags:
     clearKeychain: true
 - startRecording: first-run
 - runFlow: ../subflows/to-plan.yaml
-# O10e: the plan's steps are all done; O10f: the plan box (decks, words, words a day, the first deck)
+# O10e: the plan's steps are all done; O10f: the plan box (decks, words, the daily minimum, the first deck)
 - assertVisible:
     id: "plan-steps"
 - assertVisible:
     id: "plan-box"
 - assertVisible: "Your next [0-9,]+ words"
-# V3 (audit, Figma O10f): decks, words and words a day are one line
-- assertVisible: "45 DECKS · [0-9,]+ WORDS · 10 A DAY"
+# V3 (audit, Figma O10f): decks, words and the daily minimum are one line
+- assertVisible: "45 DECKS · [0-9,]+ WORDS · AT LEAST 4 MIN A DAY"
 - assertVisible: "FIRST DECK"
 - assertVisible: "For you: A job interview"
 # No typing after the plan box

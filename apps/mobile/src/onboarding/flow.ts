@@ -5,11 +5,11 @@ import type { Answers, LanguageChoice } from './store';
 
 export const TOTAL_STEPS = 10;
 
-type Screen = 'learning' | 'speaks' | 'level' | 'app-language' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'words-a-day';
-// V2: every page has its own number. The two language pages are 1 and 2, the Kai chat after "words a day" is the tenth
+type Screen = 'learning' | 'speaks' | 'level' | 'app-language' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'minutes';
+// V2: every page has its own number. The two language pages are 1 and 2, the Kai chat after the minutes question is the tenth
 // (it has no bar). "Which exam?" is a side page of the goal and keeps its number; "Keep going in …?" (b20) keeps the
 // level's. The intro cards come between the language pages and the level, with no number.
-const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'app-language': 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'words-a-day': 9 };
+const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'app-language': 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, minutes: 9 }; // b20: the minutes pages (4, 3, 2) all keep 9
 
 // The n in "n/10" (Figma Top bar).
 // Word test pages A, B, C take steps 4–6. The rare EXPERT page (D) keeps step 6, so later steps do not move.
@@ -36,8 +36,8 @@ export const suggestedAppLanguage = (level: Profile['level'] | null): 'native' |
 export const translationStartsOn = (a: Pick<Answers, 'level' | 'appLanguage'>) => (a.appLanguage ? a.appLanguage === 'native' : isStarter(a.level));
 
 // What the server gets for a language: the code for a listed one, the typed text for Other.
-// "Pass an exam" asks which exam first (O8c). Every other goal goes to the words a day (O9).
-export const afterGoal = (goal: Profile['goal']) => (goal === 'exam' ? '/onboarding/exam' : '/onboarding/words-a-day');
+// "Pass an exam" asks which exam first (O8c). Every other goal goes to the minutes question (O9, b20).
+export const afterGoal = (goal: Profile['goal']) => (goal === 'exam' ? '/onboarding/exam' : '/onboarding/minutes');
 
 // Brand new and Beginner (A0, A1): Kai's translation switch starts on, and app text is in the learner's own language.
 export const isStarter = (level: Profile['level'] | null) => level === 'brand_new' || level === 'beginner';
@@ -56,7 +56,7 @@ export function profileBody(a: Answers): Profile {
     goalOther: a.goal === 'other' ? a.goalOther.trim() || null : null,
     interests: [], // V2 does not ask for them
     exam: a.goal === 'exam' ? a.exam : null,
-    wordsPerDay: a.wordsPerDay,
+    dailyMinutes: a.dailyMinutes, // b20: no words a day any more (the server keeps 10)
     appLanguage: a.appLanguage, // the choice after the level; null = follow the level
   };
 }

@@ -1,10 +1,12 @@
-# A fresh install up to O3 Level (Spanish, speaks English): the four intro cards, then the two language questions.
+# A fresh install up to O3 Level (Spanish, speaks English): the welcome, the two language questions, then the four
+# intro cards (b20, #362: the cards come after the languages).
 appId: com.dailydoses.lockwords
 ---
-- runFlow: intro-cards.yaml
+- runFlow: welcome.yaml
 - tapOn: "Spanish"
 - tapOn: "Continue"
-- assertVisible: "What language do you speak?"
+- assertVisible: "What is your mother tongue\\?"
 - tapOn: "English"
 - tapOn: "Continue"
+- runFlow: intro-cards.yaml
 - assertVisible: "Your Spanish level"

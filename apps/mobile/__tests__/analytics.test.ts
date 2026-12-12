@@ -63,7 +63,7 @@ test('ids are taken out of a route', () => {
   expect(withoutIds('/use-it/42?from=round')).toBe('/use-it/:id');
   expect(withoutIds('/v1/kai/notice/n_8f2c9a7b6d5e4f3a/reply')).toBe('/v1/kai/notice/:id/reply');
   expect(withoutIds('/v1/cards/{id}/swipe')).toBe('/v1/cards/:id/swipe');
-  expect(withoutIds('/onboarding/words-a-day')).toBe('/onboarding/words-a-day');
+  expect(withoutIds('/onboarding/minutes')).toBe('/onboarding/minutes');
   expect(withoutIds('/')).toBe('/');
 });
 

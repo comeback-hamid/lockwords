@@ -1,5 +1,5 @@
-# Smoke test: a fresh install opens on the welcome (Kai says hello, V3), Let's start and Next go through the four cards and
-# "Get started" opens the first question; a restart before onboarding is finished opens the welcome again.
+# Smoke test: a fresh install opens on the welcome (Kai says hello, V3), and Let's start opens the first question (b20,
+# #362: the intro cards come after the language pages); a restart before onboarding is finished opens the welcome again.
 appId: com.dailydoses.lockwords
 tags:
   - platform
@@ -7,7 +7,7 @@ tags:
 - launchApp:
     clearState: true
     clearKeychain: true
-- runFlow: ../subflows/intro-cards.yaml
+- runFlow: ../subflows/welcome.yaml
 - assertNotVisible: "My plan"
 - assertNotVisible: "Practice"
 - stopApp

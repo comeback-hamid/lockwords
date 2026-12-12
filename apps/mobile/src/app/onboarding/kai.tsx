@@ -339,7 +339,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
           ) : m.from === 'plan' ? (
             shownPlan ? (
               <TextLanguage key={i} value={textLanguage}>
-                <PlanBox plan={shownPlan} onShowPlan={() => setSheet(true)} />
+                <PlanBox plan={shownPlan} dailyMinutes={getAnswers().dailyMinutes} onShowPlan={() => setSheet(true)} />
               </TextLanguage>
             ) : null
           ) : m.from === 'user' && m.tapped ? (

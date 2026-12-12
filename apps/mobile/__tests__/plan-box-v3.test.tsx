@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 test('the numbers are one mono line in forest green', () => {
-  const line = screen.getByText('40 DECKS · 1,000 WORDS · 10 A DAY');
+  const line = screen.getByText('40 DECKS · 1,000 WORDS · AT LEAST 4 MIN A DAY'); // b20: the daily minimum, not words a day
   expect(flat(line.props.style).fontFamily).toBe(type.label.fontFamily);
   expect(flat(line.props.style).color).toBe(colors.button);
 });

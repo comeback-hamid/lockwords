@@ -1,5 +1,5 @@
 # The exam goal (docs/product.md 7.1 step 5): "Pass an exam" leads to "Which exam?" (IELTS, TOEFL, GRE, Cambridge,
-# Other); then 15 words a day, Kai's chat and the plan. Needs the local stack with the stand-in AI. Dev build.
+# Other); then at least 3 minutes a day (b20: "Not every day", then yes), Kai's chat and the plan. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - onboarding
@@ -8,14 +8,18 @@ tags:
     clearState: true
     clearKeychain: true
 - startRecording: onboarding-exam
-- runFlow: ../subflows/intro-cards.yaml
+- runFlow: ../subflows/welcome.yaml
 - tapOn: "English"
 - tapOn: "Continue"
 - tapOn: "Spanish"
 - tapOn: "Continue"
+- runFlow: ../subflows/intro-cards.yaml
 # The level screen is in Spanish (the learner's own language, #206): read it by test IDs.
 - tapOn:
     id: "option-intermediate"
+- tapOn:
+    id: "question-continue"
+# "Keep going in Spanish?" (b20): the suggested pick, English
 - tapOn:
     id: "question-continue"
 - runFlow: ../subflows/word-test-a2.yaml
@@ -35,10 +39,13 @@ tags:
 - tapOn: "IELTS"
 - tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "How many new words a day?"
+    visible: "Can you practice at least 4 minutes a day\\?"
     timeout: 10000
-- tapOn: "15 words"
-- tapOn: "Continue"
+- tapOn: "Not every day"
+- extendedWaitUntil:
+    visible: "How about at least 3 minutes a day\\?"
+    timeout: 10000
+- tapOn: "Yes, 3 minutes works"
 - extendedWaitUntil:
     visible: ".*What.s your name.*"
     timeout: 30000
@@ -66,5 +73,5 @@ tags:
     visible: "Let.s practice your first deck"
     timeout: 90000
 - assertVisible: "Ready for your IELTS on 14 March\\."
-- assertVisible: ".*15.*"
+- assertVisible: ".*AT LEAST 3 MIN A DAY.*"
 - stopRecording

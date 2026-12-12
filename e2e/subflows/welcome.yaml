@@ -1,0 +1,11 @@
+# V3 (batch 2): O0a the welcome ("Hello, I'm Kai", Let's start), then O1 "What do you want to learn?". Since b20 (#362)
+# the intro cards come after the two language pages (`intro-cards.yaml`). Used with runFlow after launchApp with clearState.
+appId: com.dailydoses.lockwords
+---
+- extendedWaitUntil:
+    visible: "Hello, I.m Kai"
+    timeout: 15000
+- tapOn: "Let.s start"
+- extendedWaitUntil:
+    visible: "What do you want to learn?"
+    timeout: 10000

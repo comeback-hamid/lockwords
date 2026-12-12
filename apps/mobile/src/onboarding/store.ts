@@ -16,17 +16,17 @@ export type Answers = {
   goal: Profile['goal'] | null;
   goalOther: string;
   exam: NonNullable<Profile['exam']> | null; // only with the goal "Pass an exam"
-  wordsPerDay: 5 | 10 | 15 | 20;
+  dailyMinutes: 2 | 3 | 4; // b20-practice-minutes: the daily minimum (onboarding page O9)
   // "Keep going in Persian?" right after the level (b20): 'native' = keep the own language, 'target' = switch to the
   // learned one. null = not asked yet, or the page was skipped (a language with no app texts).
   appLanguage: 'native' | 'target' | null;
 };
 
 const empty = (): Answers => ({
-  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, wordsPerDay: 10, appLanguage: null,
+  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, dailyMinutes: 4, appLanguage: null,
 });
 
-// Onboarding answers live in memory until the words-a-day page (O9) saves them. A restart starts onboarding again.
+// Onboarding answers live in memory until the minutes page (O9) saves them. A restart starts onboarding again.
 let answers = empty();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

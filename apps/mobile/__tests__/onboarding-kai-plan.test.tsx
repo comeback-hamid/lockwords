@@ -181,7 +181,7 @@ describe('Making your plan → Your plan is ready', () => {
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
     expect(kaiSays('Done, Maya! 🎉 I designed a plan for you.')).toBeOnTheScreen();
     const box = within(screen.getByTestId('plan-box'));
-    for (const text of ['Your next 1,000 words', 'Ready for your interview on 20 January.', '40', 'DECKS', '1,000', 'WORDS', '10', 'A DAY', 'FIRST DECK', 'Your job interview', '20 words · made for you']) expect(box.getByText(text)).toBeOnTheScreen();
+    for (const text of ['Your next 1,000 words', 'Ready for your interview on 20 January.', '40', 'DECKS', '1,000', 'WORDS', 'AT LEAST 4 MIN A DAY', 'FIRST DECK', 'Your job interview', '20 words · made for you']) expect(box.getByText(text)).toBeOnTheScreen();
     expect(box.queryByTestId('plan-first-deck-picture')).toBeNull();
     expect(button('Show the plan')).toBeOnTheScreen();
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();

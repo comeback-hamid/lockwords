@@ -97,13 +97,13 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   };
   // A listed language is a code ("es", "zh-Hant"). One typed in the Other box is the learner's own text: sent as "other".
   const languageFact = (value: string) => (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(value) ? value : 'other');
-  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; wordsPerDay?: number }) => ({
+  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; dailyMinutes?: number }) => ({
     learning_language: languageFact(p.learningLanguage),
     native_language: languageFact(p.nativeLanguage),
     level: p.level,
     cefr: p.cefr,
     goal: p.goal,
-    words_per_day: p.wordsPerDay ?? 10,
+    daily_minutes: p.dailyMinutes ?? 4, // b20: the daily minimum (words a day is no longer the learner's choice)
   });
   const roundFacts = (round: Round) => {
     const cards = round.items.flatMap((i) => (i.kind === 'card' ? [i.card] : []));
@@ -528,10 +528,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchMemory(): Promise<Memory> {
       return unwrap(await client.GET('/v1/memory'));
     },
-    async saveWordsPerDay(wordsPerDay: 5 | 10 | 15 | 20): Promise<ProfileView> {
-      const profile = unwrap(await client.PUT('/v1/profile/words-per-day', { body: { wordsPerDay } }));
-      track('words_per_day_set', { words_per_day: wordsPerDay });
-      person({ words_per_day: wordsPerDay });
+    // b20-practice-minutes: the daily minimum, from the Profile row.
+    async saveDailyMinutes(dailyMinutes: 2 | 3 | 4): Promise<ProfileView> {
+      const profile = unwrap(await client.PUT('/v1/profile/daily-minutes', { body: { dailyMinutes } }));
+      track('practice_minutes_set', { daily_minutes: dailyMinutes });
+      person({ daily_minutes: dailyMinutes });
       return profile;
     },
     async saveAppLanguage(appLanguage: 'native' | 'target'): Promise<ProfileView> {

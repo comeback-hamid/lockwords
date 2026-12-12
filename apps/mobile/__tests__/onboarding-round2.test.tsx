@@ -102,13 +102,13 @@ describe('part 1: one line, never two', () => {
     ready({ state: 'ready', steps: steps(5) });
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
     const box = () => within(screen.getByTestId('plan-box'));
-    for (const text of ['Your next 1,000 words', 'Grow your English to C2.', 'DECKS', 'WORDS', 'A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of ['Your next 1,000 words', 'Grow your English to C2.', 'DECKS', 'WORDS', 'AT LEAST 4 MIN A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
     expect(box().queryByText('ارائه به سرمایه‌گذاران')).toBeNull();
     expect(button('Show the plan')).toBeOnTheScreen();
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    for (const text of ['1,000 کلمهٔ بعدی تو', 'انگلیسی‌ات را به C2 برسان.', 'دسته', 'کلمه', 'در روز', 'اولین دسته', 'ارائه به سرمایه‌گذاران', '20 کلمه · ساخته‌شده برای تو']) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of ['1,000 کلمهٔ بعدی تو', 'انگلیسی‌ات را به C2 برسان.', 'دسته', 'کلمه', 'روزی حداقل 4 دقیقه', 'اولین دسته', 'ارائه به سرمایه‌گذاران', '20 کلمه · ساخته‌شده برای تو']) expect(box().getByText(text)).toBeOnTheScreen();
     for (const text of ['Pitch to investors', 'Grow your English to C2.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull();
     expect(button('برنامه را ببین')).toBeOnTheScreen();
     expect(button('بیا اولین دسته‌ات را تمرین کنیم')).toBeOnTheScreen();
