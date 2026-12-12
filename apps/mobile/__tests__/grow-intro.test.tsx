@@ -5,7 +5,10 @@ import { AccessibilityInfo } from 'react-native';
 
 import SPEC from '@/onboarding/grow/grow-spec.json';
 import { CAPTION_LAYERS, colorAt, growFrameSvg, growSpec, LABEL_LAYERS, movesIn, sample, seenIn, stepWindow, type GrowSpec } from '@/onboarding/grow/lottie';
+import { GrowArt } from '@/onboarding/grow/grow-art';
 import { GrowStory, STEP_MS } from '@/onboarding/grow-story';
+
+jest.unmock('@/onboarding/grow/grow-art'); // hoisted by Jest: this file draws the real art
 
 // Intro card 4 is Hamid's "How a word grows" (2026-12-12): docs/design/lockwords-grow.json, a Lottie file (360 × 386,
 // 60 fps, 12 s, markers 0, 98, 216, 334, 452, 570). The app plays it with its own small player, and draws the
@@ -65,4 +68,16 @@ test('in each step only the layers that move there run on every frame', () => {
   for (let step = 1; step < 5; step++) expect(count(step)).toBeLessThan(ever(spec.layers) * 0.6); // the middle steps move less than 60 % of it
   const sun = spec.layers.find((l) => l.n === 'Sun · orbit')!;
   expect(movesIn(sun, ...stepWindow(spec, 0))).toBe(true); // the sun turns all the time
+});
+
+test('the real art draws every step (the screen tests get a stand-in, jest.setup.tsx)', async () => {
+  const { makeMutable } = jest.requireActual('react-native-reanimated');
+  type Node = { type: string; children: (Node | string)[] };
+  const paths = (n: Node | string): number => (typeof n === 'string' ? 0 : (n.type === 'RNSVGPath' ? 1 : 0) + n.children.reduce((sum, c) => sum + paths(c), 0));
+  const frame = makeMutable(0);
+  const view = await render(<GrowArt frame={frame} width={360} step={0} />);
+  for (let step = 0; step < 6; step++) {
+    await view.rerender(<GrowArt frame={frame} width={360} step={step} />);
+    expect(paths(screen.getByTestId('grow-art', all) as unknown as Node)).toBeGreaterThan(40); // the pot, the plant, the sun, the row
+  }
 });
