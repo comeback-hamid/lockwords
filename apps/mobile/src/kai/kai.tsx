@@ -6,6 +6,7 @@ import { tap } from '@/feel/haptics';
 
 import { useT } from '@/i18n';
 import { KaiCanvas } from './kai-canvas';
+import { KaiAvatar, kaiAvatarFor } from './v3/kai-avatar';
 import { KAI_STILL_FOR_TESTS } from './still-for-tests';
 import type { KaiState } from './states';
 
@@ -47,7 +48,8 @@ export function Kai({ state = 'idle', talking = false, listening = false, playKe
     setTaps((n) => n + 1);
     tap('light');
   };
-  const canvas = <KaiCanvas state={liveState(state, talking, listening)} playKey={playKey} progress={progress} still={still} width={size} tapKey={taps} look={look} appear={appear} />;
+  // Guide 2.2: under 48 pt Kai is the head only (the avatar), with its own blink; no moods, no props.
+  const canvas = kaiAvatarFor(size) ? <KaiAvatar size={size} still={still} /> : <KaiCanvas state={liveState(state, talking, listening)} playKey={playKey} progress={progress} still={still} width={size} tapKey={taps} look={look} appear={appear} />;
   if (onPress) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.kai')} onPress={onPress}>
