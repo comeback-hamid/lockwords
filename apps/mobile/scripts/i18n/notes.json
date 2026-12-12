@@ -115,8 +115,8 @@
     "kai.tab.addedAll": "Green line under that table after the words were added. 'My words' is the app's name for the learner's own words: translate it as in the other kai.tab texts.",
     "kai.tab.addAllFailed": "Small red line under that table when adding the words failed.",
     "kai.composer.placeholder": "Gray hint in the text box of the chat with Kai. Kai is a name: keep it.",
-    "onboarding.intro.grow": "One line over a small animation on an intro card: a seed is planted in a pot, then a review waters it on day 1, day 3, after 1 week and after 1 month, until the word stays in the learner's mind. A review is like watering a plant. Short: at most about 36 letters, never more than two lines.",
-    "onboarding.intro.time": "Tiny label under one plant in a row of six growth stages: how long after the last review the word comes back. Very short; it may take two lines.",
+    "onboarding.intro.grow": "One line at the top of a small animation on an intro card (the line changes with the picture): a new word is a seed in a pot; the first review waters it; on day three new leaves unfold; after a week a bud appears; a month later it blooms; then the word stays in the learner's mind. A review is like watering a plant. Short: at most about 36 letters; it must fit on one or two lines over a picture.",
+    "onboarding.intro.time": "Tiny label under one plant in a row of six growth stages in an animation: how long after the last review the word comes back ('New word' = just learned, 'Mastered' = full bloom). Very short: about 10 letters; it may take two lines.",
     "onboarding.intro.swipeLine": "Two lines, each 'Swipe <side>: <what it does>'. Keep the colon and the line break; the part after the colon is drawn bold. No period at the end.",
     "onboarding.intro.plantsLine": "One short sentence that names spaced repetition (use the usual name for it in this language). At most about 70 letters.",
     "notifications.remember.title": "Title of a phone notification, shown once a day on the lock screen. Under it stands one vocabulary word the learner is learning. A friendly question to one person. Short.",
@@ -142,6 +142,7 @@
     "onboarding.intro.hardNoteWeb": "Small line under the demo stamp 'Hard': this word is reviewed more often. Capital letters in English. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
     "review.stamp.hardNoteWeb": "Small line under the stamp 'Hard': this word comes back for review more often. Same words as the other stamps' notes. Capital letters in English. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
     "review.tutorial.hard.lineWeb": "First-round tutorial, the Hard step: the word comes back more often. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",
-    "onboarding.appLanguage": "Onboarding page right after the level: asks whether the app keeps going in the learner's own language or switches to the language they learn. {language} is a language name (in the app's language). Title is a casual question to a friend; the two options are short answers. Never say 'target language' or 'native language'."
+    "onboarding.appLanguage": "Onboarding page right after the level: asks whether the app keeps going in the learner's own language or switches to the language they learn. {language} is a language name (in the app's language). Title is a casual question to a friend; the two options are short answers. Never say 'target language' or 'native language'.",
+    "onboarding.intro.plantsSpoken": "Screen reader description of an animation on an intro card: a pot where a word grows from a seed to a full bloom with reviews after 1 day, 3 days, 1 week and 1 month."
   }
 }
