@@ -19,7 +19,7 @@ import { useKaiTyping } from '@/components/chat/use-kai-typing';
 import { useTranslation } from '@/components/chat/use-translation';
 import { TextLanguage, translatorFor } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
-import { isStarter } from '@/onboarding/flow';
+import { translationStartsOn } from '@/onboarding/flow';
 import { chatBody, chatTextLanguage, nextBuiltIn, optionLabel, planInOneLanguage, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
 import { askNameVars, isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { PlanSheet } from '@/onboarding/plan-sheet';
@@ -79,15 +79,15 @@ export default function KaiScreen() {
 function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { learning, speaks, level } = getAnswers();
+  const { learning, speaks, level, appLanguage } = getAnswers();
   // `resume`: the app was closed while the plan was being made (src/onboarding/resume.ts). The chat starts at
   // "Making your plan": the name and the answers are already on the server.
   const params = useLocalSearchParams<{ resume?: string; name?: string }>();
   const resumed = useRef(params.resume === '1').current;
   const [step, setStep] = useState<Step>(resumed ? 'making' : 'name');
   const [script] = useState(() => makeScript(loaded));
-  // The switch starts on for Brand new and Beginner (A0, A1), off for everyone else.
-  const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, isStarter(level));
+  // The switch starts on when the learner kept their own language after the level (b20); with no choice, by the level.
+  const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, translationStartsOn({ level, appLanguage }));
   // One line, never two (round 2): the chat's own texts (buttons, the hint under the options, "Making your plan", the
   // plan box and pop-up) are in the learner's language while the switch is on, in the learned language while it is off.
   const textLanguage = chatTextLanguage(translation.on, speaks, learning);

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import { boldAfterColon } from '@/onboarding/intro-copy';
 import { resetAnswers } from '@/onboarding/store';
 import { type } from '@/theme/theme';
@@ -13,8 +13,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 const all = { includeHiddenElements: true };
 const flat = (s: unknown): ViewStyle => StyleSheet.flatten(s as StyleProp<ViewStyle>) ?? {};
 const openCards = async () => {
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
 };
 
 beforeEach(() => resetAnswers());
