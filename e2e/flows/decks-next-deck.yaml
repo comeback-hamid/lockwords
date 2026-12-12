@@ -19,7 +19,7 @@ tags:
     visible: "15 WORDS A DAY"
     timeout: 10000
 - tapOn: "Back"
-- tapOn: "Review"
+- tapOn: "Practice"
 # V3 (#304): the Day 1 card was left on the way to the Kai tab, so the widget setup card waits: close it, a round starts
 - extendedWaitUntil:
     visible:

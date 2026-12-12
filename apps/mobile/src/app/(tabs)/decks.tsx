@@ -15,6 +15,7 @@ import { canMove, moved, orderIds } from '@/decks/order';
 import { deckPictureParams } from '@/decks/picture-params';
 import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { PlanBand, PlanStrip, PlanView, preloadDeckPictures } from '@/decks/plan-view';
+import { PRACTICE_GAP, PracticeButton, practiceRoom } from '@/decks/practice-button';
 import { tap } from '@/feel';
 import { startKaiDeck } from '@/kai-tab/start';
 import { useT } from '@/i18n';
@@ -190,6 +191,8 @@ export default function DecksScreen() {
     );
 
   const bottomSpace = layout.tabBarClearance + space[24];
+  // b20: the floating Practice button sits above the iOS tab bar; the rows keep room to scroll above it. Not in Edit.
+  const practiceBottom = layout.tabBarClearance + PRACTICE_GAP;
   const note = problem ? (
     <Text accessibilityRole="alert" style={[type.callout, styles.problem]}>
       {problem}
@@ -211,7 +214,7 @@ export default function DecksScreen() {
       <PlanView
         plan={plan}
         topInset={insets.top}
-        bottomSpace={bottomSpace}
+        bottomSpace={practiceRoom(practiceBottom)}
         shrink
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
         onNewDeck={() => {
@@ -221,6 +224,7 @@ export default function DecksScreen() {
         }}
         onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length), ...deckPictureParams(deck) } })}
       />
+      <PracticeButton from="plan" bottom={practiceBottom} />
     </View>
   );
 }

@@ -9,8 +9,8 @@ const state = (index: number) => ({ index, routes: [{ key: 'a', name: 'decks' },
 test('three tabs with their names; the open one is marked; a tap opens another one', async () => {
   const onOpen = jest.fn();
   await render(<WebTabBar state={state(0)} dot={false} onOpen={onOpen} />);
-  expect(screen.getByRole('tab', { name: 'Decks' })).toBeSelected();
-  expect(screen.getByRole('tab', { name: 'Review' })).not.toBeSelected();
+  expect(screen.getByRole('tab', { name: 'My plan' })).toBeSelected();
+  expect(screen.getByRole('tab', { name: 'Practice' })).not.toBeSelected();
   await fireEvent.press(screen.getByRole('tab', { name: 'Profile' }));
   expect(onOpen).toHaveBeenCalledWith('c');
   expect(screen.queryByLabelText('New words to review')).toBeNull();

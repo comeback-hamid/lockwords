@@ -1,0 +1,41 @@
+# b20-practice-tab-names (Hamid, 2026-12-12): the tabs are My plan · Practice · Kai, and a floating Practice button on
+# My plan and on a deck page opens the Practice tab. Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - decks
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: b20-practice-tab-names
+- runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml
+- assertVisible: "My plan"
+- assertVisible: "Practice"
+- assertNotVisible: "Decks"
+- tapOn: "My plan"
+- extendedWaitUntil:
+    visible: "YOUR PLAN"
+    timeout: 15000
+- assertVisible:
+    id: "practice-button"
+- tapOn:
+    id: "practice-button"
+- extendedWaitUntil:
+    notVisible: "YOUR PLAN"
+    timeout: 5000
+# A deck page has the button too; it closes the page and opens the Practice tab
+- tapOn: "My plan"
+- tapOn: "Open deck, For you: A job interview"
+- extendedWaitUntil:
+    visible: "Tap a word for its card · swipe left to remove"
+    timeout: 15000
+- assertVisible:
+    id: "practice-button"
+- tapOn:
+    id: "practice-button"
+- extendedWaitUntil:
+    notVisible: "Tap a word for its card · swipe left to remove"
+    timeout: 5000
+- assertNotVisible: "YOUR PLAN"
+- stopRecording

@@ -30,7 +30,7 @@ tags:
     visible: "15 WORDS A DAY"
     timeout: 10000
 - tapOn: "Back"
-- tapOn: "Review"
+- tapOn: "Practice"
 # Since #304 the Day 1 card was left before the tabs, so Review shows the widget card first (as in next-round.yaml)
 - extendedWaitUntil:
     visible:

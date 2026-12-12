@@ -74,7 +74,7 @@ function repeatPlan(entries: TimelineEntry[], end: number): number {
 // The server's plan as the widget's timeline. The server decided the words, the order and the looks.
 export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: HomeExtras = {}): TimelineEntry[] {
   const inColor = (pose: KaiPose) => (home.color?.[pose] ? { kaiColor: home.color[pose] } : {});
-  if (plan.slots.length === 0 || !plan.endsAt) return [{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Review', look: 0, kai: kai.idle, url: REVIEW, ...inColor('idle') } }];
+  if (plan.slots.length === 0 || !plan.endsAt) return [{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: kai.idle, url: REVIEW, ...inColor('idle') } }];
   const entries: TimelineEntry[] = plan.slots.map((s) => ({
     date: new Date(s.at),
     props: { kind: 'word', word: s.word, meaning: s.translation, look: s.look, kai: roomForKai(s.word, s.translation) ? kai[poseOf(s.look)] : '', url: `${REVIEW}?first=${s.cardId}`,

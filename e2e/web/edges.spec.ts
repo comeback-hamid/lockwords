@@ -74,15 +74,15 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
   });
 
   await test.step('the card keys do nothing while another tab is open over the round', async () => {
-    await shown(page.getByRole('tab', { name: 'Review' })).click();
+    await shown(page.getByRole('tab', { name: 'Practice' })).click();
     await skipTo(page, 'my word 11');
-    await shown(page.getByRole('tab', { name: 'Decks' })).click();
+    await shown(page.getByRole('tab', { name: 'My plan' })).click();
     await see(page, 'YOUR PLAN');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Space');
     await page.waitForTimeout(1500);
-    await shown(page.getByRole('tab', { name: 'Review' })).click();
+    await shown(page.getByRole('tab', { name: 'Practice' })).click();
     await onTop(page, 'my word 11');
     await see(page, 'TAP TO FLIP');
   });
@@ -91,7 +91,7 @@ test('reloads, odd addresses and a lost connection', async ({ page }) => {
     await page.keyboard.press('ArrowRight');
     await skipTo(page, 'my word 12');
     await page.reload();
-    await expect(shown(page.getByRole('tab', { name: 'Review' }))).toBeVisible({ timeout: 40_000 });
+    await expect(shown(page.getByRole('tab', { name: 'Practice' }))).toBeVisible({ timeout: 40_000 });
     await onTop(page, 'my word 12', 40_000);
   });
 
