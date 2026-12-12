@@ -3,7 +3,6 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Text } from '@/components/app-text';
 import { getLanguage, setLanguage, useT } from '@/i18n';
 import { appLanguageFor, appIsOwnLanguage, applyAppLanguage, shownTitle, languageCode, loadAppLanguage, ownName, syncAppLanguage, useOnboardingLanguage, whichAppLanguage } from '@/i18n/app-language';
-import { phoneChoice } from '@/onboarding/languages';
 import { resetAnswers, setAnswers } from '@/onboarding/store';
 import { phoneLanguage } from '@/platform/phone-language';
 
@@ -169,7 +168,8 @@ describe('onboarding', () => {
     return <Text>{useT()('common.continue')}</Text>;
   }
 
-  it('is in the own language once it is picked, then follows the level', async () => {
+  // b20-language-guess: after the level the app waits for "Keep going in …?" (before: it followed the level at once).
+  it('is in the own language once it is picked, then follows the choice after the level', async () => {
     await render(<Page />);
     await act(async () => setAnswers({ learning: { code: 'en', name: 'English' } }));
     expect(screen.getByText('Continue')).toBeOnTheScreen();
@@ -177,8 +177,9 @@ describe('onboarding', () => {
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
     await act(async () => setAnswers({ level: 'brand_new' }));
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
-    // Back to the level page: another level, another language.
     await act(async () => setAnswers({ level: 'advanced' }));
+    expect(screen.getByText('Continuar')).toBeOnTheScreen(); // no choice yet
+    await act(async () => setAnswers({ appLanguage: 'target' }));
     expect(screen.getByText('Continue')).toBeOnTheScreen();
   });
 
@@ -232,22 +233,4 @@ describe('the name of a deck', () => {
   });
 });
 
-// UX review 2026-12-07, #1: "What language do you speak?" starts with the phone's language picked.
-describe("the phone's language on the I speak page", () => {
-  it('is picked when it is one of the listed languages and not the one being learned', () => {
-    const english = { code: 'en', name: 'English' };
-    mockPhone.mockReturnValue('fa-IR');
-    expect(phoneChoice(english)).toEqual({ code: 'fa', name: 'Persian' });
-    mockPhone.mockReturnValue('en-GB');
-    expect(phoneChoice(english)).toBeNull(); // the learned language is blocked there
-    mockPhone.mockReturnValue('sw');
-    expect(phoneChoice(english)).toBeNull();
-    // A phone in Traditional Chinese: the list has one Chinese.
-    mockPhone.mockReturnValue('zh-Hant-TW');
-    expect(phoneChoice(english)).toEqual({ code: 'zh', name: 'Chinese' });
-    mockPhone.mockReturnValue('nl-NL'); // an app language that is not on the list
-    expect(phoneChoice(english)).toBeNull();
-    mockPhone.mockReturnValue(null);
-    expect(phoneChoice(english)).toBeNull();
-  });
-});
+// The mother-tongue page's start (the phone's language before b20) is now the guess: language-guess.test.ts.

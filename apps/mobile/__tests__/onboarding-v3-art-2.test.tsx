@@ -3,7 +3,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import LoginScreen from '@/app/login';
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import WelcomeBackScreen from '@/app/welcome-back';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 import { resetAnswers } from '@/onboarding/store';
@@ -21,8 +21,7 @@ const kaiHeight = (size: number) => Math.round((size * 20) / 28);
 beforeEach(() => resetAnswers());
 
 async function openCards() {
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
 }
 
 test('Kai is as big as in Figma: 130 pt tall on intros 1 and 2, 120 pt on intro 4 (with the heart)', async () => {
