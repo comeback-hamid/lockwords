@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
@@ -11,6 +11,7 @@ import { useT, type TextKey } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { boldAfterColon } from '@/onboarding/intro-copy';
 import { card, colors, green, ink, lift, radius, space, type } from '@/theme/theme';
+import { byPlace } from '@/widgets/how-to';
 
 // The first-round tutorial (Figma O12a to O12e): five steps on the first card.
 // 1 tap the card · 2 swipe left (Hard) · 3 swipe right (Got it) · 4 swipe up (Too easy) · 5 tap Undo.
@@ -81,8 +82,8 @@ function Typed({ text, shown, style, boldFrom = 0 }: { text: string; shown: numb
 export function TutorialPanel({ step, bottomInset }: { step: TutorialStep; bottomInset: number }) {
   const t = useT();
   const title = t(TEXT[step].head);
-  // Android has no lock screen widgets: the Hard step says "home screen", as the stamp does (round 3, part E).
-  const line = t(step === 2 && Platform.OS === 'android' ? 'review.tutorial.hard.lineHome' : TEXT[step].line);
+  // The Hard step says where hard words show, as the stamp does: lock screen (iPhone), home screen (Android), nothing in a browser.
+  const line = t(step === 2 ? byPlace({ lock: TEXT[2].line, home: 'review.tutorial.hard.lineHome', none: 'review.tutorial.hard.lineWeb' }) : TEXT[step].line);
   const titleShown = useTyped(title);
   const lineShown = useTyped(line, title.length * TYPE_MS);
   // Each step is Kai's new message: a soft tap and the short pop (round 5, part B).

@@ -17,3 +17,10 @@ export const widgetTexts = (os: string = Platform.OS): WidgetTexts => (os === 'a
 // V3 (Figma page 5): a browser has no widgets, so web shows no widget setup: no card on Review home, no Profile row,
 // no guide page.
 export const widgetSetupShown = (os: string = Platform.OS) => os !== 'web';
+
+// Hamid, 2026-12-12: where the hard words show, so no text promises a place a learner cannot have. An iPhone has the
+// lock screen (and the home screen), Android the home screen only, a browser no widget at all.
+export type WidgetPlace = 'lock' | 'home' | 'none';
+export const widgetPlace = (os: string = Platform.OS): WidgetPlace => (os === 'ios' ? 'lock' : os === 'android' ? 'home' : 'none');
+// One text per place: `byPlace({ lock: 'a.lock', home: 'a.home', none: 'a.web' })`.
+export const byPlace = <T,>(texts: Record<WidgetPlace, T>, os: string = Platform.OS): T => texts[widgetPlace(os)];

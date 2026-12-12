@@ -175,6 +175,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **The widget shows the word fast** (today it takes 5 to 6 seconds, also during setup): the app sends the words and pictures ahead.
 - **How-to page (iOS):** the step video is a **landscape** video in each part. An **Android widget video** is made too (today only iOS has videos).
 - **Web: no widget setup at all.** Every page is checked for iOS, Android and web; pages or parts that do not apply on a platform are removed there.
+- **Where hard words show, by platform (Hamid, 2026-12-12).** iPhone: the **lock screen** (and the home screen). Android: the **home screen only** (most Android phones have no lock screen widget). Web: **no widget at all**. No text, stamp, picture or Kai line promises a place the learner's platform does not have, in any app language. On the web the Hard stamp and the tutorial say only "more review" / "You see it more often.", and intro card 1 (the drawn phone) is left out, so the web has 3 intro cards. Each language uses Apple's own word for the lock screen and home screen on iPhone texts and Google's own word on Android texts.
 
 **Speed:** card pictures and deck data are **preloaded**, so nothing waits on a spinner in a round.
 
@@ -189,7 +190,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **Template or live plans:** decided, every plan is live (7.1, Hamid 2026-12-08).
 
 ### 7.1 Onboarding (Figma page "Onboarding", V2 file)
-1. **Intro cards (4, with dots, swipe or Next):** Kai says welcome → your words on your lock screen → decks made for you → review by swiping. Card 4 is a moving flashcard (see `docs/v2/behavior.md`).
+1. **Intro cards (4, with dots, swipe or Next; 3 on the web, with no lock screen card):** Kai says welcome → your words on your lock screen (home screen on Android) → decks made for you → review by swiping. Card 4 is a moving flashcard (see `docs/v2/behavior.md`).
 2. **Languages:** what you want to learn (any language, "Other" = type it) → what language you speak. "What language do you speak?" starts with the **phone's language** picked, when it is listed and not the language being learned (UX review 2026-12-07).
 3. **Level:** self-rated (Brand new → Advanced). "Brand new" skips the word test. When the picked level changes the app's language (7.6), **one line under the levels says so** before Continue: "From the next page on, the app is in Spanish, to help you learn. You can change this any time in Profile → App language." (UX review 2026-12-07.)
 4. **Word test (3 pages):** tap the words you know → **Your estimate** (one big number). The plan is made for the test's level. **Round 3 (2026-12-05):** when the test lands two or more levels below the self-rating (a page left empty, a wrong tap), it is taken as a slip and the plan follows the self-rating. One level below is believed.
