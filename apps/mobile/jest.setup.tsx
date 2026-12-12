@@ -87,3 +87,7 @@ jest.mock('expo-notifications', () => ({
 beforeEach(() => {
   (jest.requireActual('@/decks/plan-cache') as typeof import('@/decks/plan-cache')).forgetPlan();
 });
+
+// The phone's languages, region and time zone (b20 language guess) are read from the machine running the tests unless
+// a test sets them: none here, so every test starts the same. A test mocks this module itself to set them.
+jest.mock('@/platform/phone-signals', () => ({ ...jest.requireActual('@/platform/phone-signals'), phoneSignals: jest.fn(() => ({ preferred: [], region: null, timeZone: null })) }));

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import IntroScreen from '@/app/onboarding/intro';
+import CardsScreen from '@/app/onboarding/cards';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
@@ -31,15 +31,13 @@ test('iOS: the intro HARD stamp still says lock screen', async () => {
 // Intro card 1's title (O0b; card 2 in V2) follows the same rule (round 3, part E): Android says home screen where iOS says lock screen.
 test('Android: the intro card title says home screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' })); // // V3 batch 2 (Hamid's yes, 2026-12-08): the welcome screen comes first
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
   expect(screen.getByText('Your words,\non your home screen.', all)).toBeTruthy();
   expect(screen.queryByText('Your words,\non your lock screen.', all)).toBeNull();
 });
 
 test('iOS: the intro card title still says lock screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
-  await render(<IntroScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Let’s start' }));
+  await render(<CardsScreen />); // b20: the intro cards have their own page after the language pages
   expect(screen.getByText('Your words,\non your lock screen.', all)).toBeTruthy();
 });

@@ -17,7 +17,7 @@ On a fresh install, before the first screen is drawn, the app SHALL guess the le
 
 #### Scenario: Signals do not agree
 - **WHEN** the only preferred language is English, the region is the United States and the time zone is Asia/Tehran
-- **THEN** the guess is English (no clear guess)
+- **THEN** the guess is English, from the phone's English (region and time zone are not a clear guess)
 
 #### Scenario: Second language on the list
 - **WHEN** the preferred languages are English, then Arabic

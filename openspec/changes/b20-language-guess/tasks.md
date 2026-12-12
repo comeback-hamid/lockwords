@@ -11,12 +11,16 @@ Two parts, two PRs into `v2`: the server part first (group 1), then the app (gro
 
 ## 2. Mobile: the guess and the new onboarding order
 
-- [ ] 2.1 Tests first: `guessLanguage()` for every scenario of "Language guess at first start" (Persian phone, English phone in Iran, signals disagree, Arabic second, Swahili, nothing); `phoneSignals()` reads all `AppleLanguages`, the region from `AppleLocale` and the time zone; `phoneChoice()` picks the guess, Other + "Urdu", nothing for an English fallback. Run them, see them fail.
-- [ ] 2.2 Build `src/i18n/guess.ts`, `src/i18n/countries.json` and the time zone table; `loadAppLanguage()` uses the guess on a fresh install; `track('onboarding_language_guess')` once. Verify: 2.1 green.
-- [ ] 2.3 Tests first: the order (welcome → learning → speaks → intro cards → level), back from learning opens welcome, step numbers unchanged, an unfinished learner starts again at welcome. Run them, see them fail. Then move the cards (`intro.tsx`, `learning.tsx`, `speaks.tsx`, `flow.ts`). Verify: green.
-- [ ] 2.4 Tests first: the new page (suggested option by level, Hamid's Persian lines, skipped when a language has no texts, choice kept on back, saved as `appLanguage` in `profileBody`, app stays in the own language until Continue, Kai's translation switch follows the choice). Run them, see them fail.
-- [ ] 2.5 Build `src/app/onboarding/app-language.tsx`, `store.ts` (`appLanguage`), `useOnboardingLanguage()`, `level.tsx` (note line and its key removed), the three new keys and the new mother-tongue title in `en.json`, `track('onboarding_app_language_pick')`, and the event in `docs/events.md`. Verify: 2.4 green, `npm test`, typecheck, lint in `apps/mobile`.
+Built 2026-12-12 (#362). Decided while building: an English-only phone counts as a phone signal for English (so it still picks English on the mother-tongue page, as before b20); the intro cards are their own route `/onboarding/cards` (the welcome screen stays `/onboarding/intro`); a new level drops the old choice, so the page asks again with that level's suggestion; the old note key `onboarding.level.switchNote` is deleted.
+
+
+- [x] 2.1 Tests first: `guessLanguage()` for every scenario of "Language guess at first start" (Persian phone, English phone in Iran, signals disagree, Arabic second, Swahili, nothing); `phoneSignals()` reads all `AppleLanguages`, the region from `AppleLocale` and the time zone; `phoneChoice()` picks the guess, Other + "Urdu", nothing for an English fallback. Run them, see them fail.
+- [x] 2.2 Build `src/i18n/guess.ts`, `src/i18n/countries.json` and the time zone table; `loadAppLanguage()` uses the guess on a fresh install; `track('onboarding_language_guess')` once. Verify: 2.1 green.
+- [x] 2.3 Tests first: the order (welcome → learning → speaks → intro cards → level), back from learning opens welcome, step numbers unchanged, an unfinished learner starts again at welcome. Run them, see them fail. Then move the cards (`intro.tsx`, `learning.tsx`, `speaks.tsx`, `flow.ts`). Verify: green.
+- [x] 2.4 Tests first: the new page (suggested option by level, Hamid's Persian lines, skipped when a language has no texts, choice kept on back, saved as `appLanguage` in `profileBody`, app stays in the own language until Continue, Kai's translation switch follows the choice). Run them, see them fail.
+- [x] 2.5 Build `src/app/onboarding/app-language.tsx`, `store.ts` (`appLanguage`), `useOnboardingLanguage()`, `level.tsx` (note line and its key removed), the three new keys and the new mother-tongue title in `en.json`, `track('onboarding_app_language_pick')`, and the event in `docs/events.md`. Verify: 2.4 green, `npm test`, typecheck, lint in `apps/mobile`.
 - [ ] 2.6 Add the frame "O3b App language" to the V3 Figma file next to O3 (Persian and English states) and its row in `docs/screens.md`. Verify: link in the PR.
+  - Not done: the Figma frame "O3b App language" and its `docs/screens.md` row. Why: not attempted in the group 2 build session (app-only, quick check); it goes with the lead's integrated design check. The screen reuses the existing question-page parts (title, OptionBox with two rows, Continue), so its look follows O3.
 
 ## 3. Mobile: translation pipeline and the texts table
 
@@ -36,6 +40,7 @@ Two parts, two PRs into `v2`: the server part first (group 1), then the app (gro
 
 - [ ] 5.1 Quick check: Jest, typecheck and lint of both apps; one look on the simulator with the phone set to English, region Iran, time zone Tehran (welcome screen in Persian, right-aligned) and to English in the US (English).
 - [ ] 5.2 Maestro flow `e2e/onboarding-language-guess.yaml` (area tag `onboarding`) that records `e2e/videos/b20-language-guess.mp4`: Persian guess → learn English → Persian picked → intro cards in Persian → Beginner → «میخوای به فارسی ادامه بدیم؟» → switch to English. Update `e2e/subflows/finish-onboarding.yaml` for the new order. Verify: the flow passes alone.
+  - Not done yet (group 2 build): the Maestro flows still walk the old order (intro cards before the language pages, no "Keep going in …?" page). The shared subflows `e2e/subflows/intro-cards.yaml`, `to-level.yaml`, `to-kai-answers.yaml` (and the flows that call `intro-cards.yaml`) need the new order. Why: Maestro runs are skipped in V2 builds (the lead runs one integrated check), and an untested edit of every flow would be a guess; `b20-practice-minutes` app 2A changes the same subflows next.
 - [ ] 5.3 Per V2 rules: merge into `v2` when CI is green; Hamid's yes comes on the integrated build. Full tests (all onboarding flows, verifier agent `/opsx:verify` and `/code-review`) after that yes.
 
 ## Workflow follow-up
