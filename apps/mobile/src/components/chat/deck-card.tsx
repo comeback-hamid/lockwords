@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Deck } from '@/api/client';
 import { Text } from '@/components/app-text';
-import { PlantStage } from '@/components/plant-stage';
+import { PLANT_MIN, PlantStage } from '@/components/plant-stage';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
@@ -109,7 +109,7 @@ export function DeckCard({ deck, state, onGenerate, onOpen, count, pictures, hid
         <View style={styles.readyRows}>
           <View style={styles.squares}>
             {squares.map((card) => (
-              <PlantStage key={card.id} stage={card.stage} size={14} testID="level-square" hidden bare />
+              <PlantStage key={card.id} stage={card.stage} size={PLANT_MIN} testID="level-square" hidden />
             ))}
           </View>
           <Text style={[type.labelTag, styles.muted]}>{inWordList ? t('deck.card.inWordList', { n: deck.wordCount }) : t('deck.card.added', { n: deck.wordCount })}</Text>

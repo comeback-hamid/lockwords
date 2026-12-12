@@ -1,5 +1,5 @@
 // SRS and plant growth (Hamid, 2026-12-09, item 107; docs/product.md 7.5). A word the learner has not met is not a
-// plant yet: it shows a small soil dot. Meeting it plants a seed; it grows one stage each time it is remembered after
+// plant yet: it shows the empty pot (b20; it was a soil dot). Meeting it plants a seed; it grows one stage each time it is remembered after
 // its wait. The server says which is which with fields an older server does not send (`planted`, `growth`,
 // `plantedWords`); without them the app shows what it showed before (a seed for every new word).
 type Word = { stage: number; planted?: boolean; known?: boolean };

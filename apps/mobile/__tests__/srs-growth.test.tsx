@@ -50,23 +50,27 @@ describe('growth: what the server says about a word', () => {
 });
 
 describe('growth: what the learner sees', () => {
-  test('an unseen word shows a soil dot, not the seed picture', async () => {
+  // b20 (Lockwords 2.2): a word not planted yet is the empty pot (it was a soil dot, then a mound of ground).
+  // Replaces "an unseen word shows a soil dot, not the seed picture".
+  test('an unseen word shows the empty pot, not the seed picture', async () => {
     await render(<PlantStage stage={0} unseen testID="p" />);
-    expect(screen.getByTestId('p-soil')).toBeOnTheScreen();
+    expect(screen.getByTestId('p-still-empty')).toBeOnTheScreen();
     expect(screen.getByLabelText('Not planted yet')).toBeOnTheScreen();
-    expect(screen.queryByTestId('p')).toBeNull();
+    expect(screen.queryByTestId('p-still-seed')).toBeNull();
   });
 
   test('a planted seed still shows the seed picture', async () => {
     await render(<PlantStage stage={0} testID="p" />);
     expect(screen.getByTestId('p')).toBeOnTheScreen();
     expect(screen.queryByTestId('p-soil')).toBeNull();
+    expect(screen.getByTestId('p-still-seed')).toBeOnTheScreen();
   });
 
-  test('a row of plants: a soil dot for each word not planted yet', async () => {
+  // b20: replaces "a row of plants: a soil dot for each word not planted yet".
+  test('a row of plants: the empty pot for each word not planted yet', async () => {
     await render(<PlantRow stages={[-1, -1, 0, 2]} testID="sq" />);
-    expect(screen.getAllByTestId('sq-soil', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByTestId('sq', { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByTestId('sq-still-empty', { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByTestId('sq', { includeHiddenElements: true })).toHaveLength(4);
   });
 
   test("the day's end: Kai's line about the seeds shows only when words were planted today", async () => {
