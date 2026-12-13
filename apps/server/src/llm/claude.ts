@@ -14,6 +14,7 @@ import { listedLanguage } from '../onboarding/languages.js';
 import { marks } from '../kai/script.js';
 import { nameRule } from './name.js';
 import { INFORMAL_YOU } from './kai-voice.js';
+import { taughtWordRule } from '../kai/taught-word.js';
 import { askJson, STRONG_MODEL } from '../plan/model.js';
 
 const MODEL = 'claude-sonnet-5-5'; // Kai's live chat turns and quick judgements: the learner waits for each answer
@@ -134,7 +135,11 @@ Answer with JSON only: {"title": string, "titleTranslation": string, "reason": s
 // The language Kai speaks in a learner's chat, and the extra ask for the translation switch (chat in the learned language).
 type Spoken = { learningLanguage: string; nativeLanguage: string; chat?: 'native' | 'target' };
 const spoken = (i: Spoken) => inFull(i.chat === 'target' ? i.learningLanguage : i.nativeLanguage);
-const alsoTranslated = (i: Spoken) => (i.chat === 'target' ? `\nAlso give "translations": the same lines in ${inFull(i.nativeLanguage)}, one per line, in the same order (same emoji, same **bold** words).` : '');
+// Build 23 (Hamid, 2026-12-13): the word practiced stays in the learned language inside each translation.
+const alsoTranslated = (i: Spoken & { word?: string }) =>
+  i.chat === 'target'
+    ? `\nAlso give "translations": the same lines in ${inFull(i.nativeLanguage)}, one per line, in the same order (same emoji, same **bold** words). ${taughtWordRule(inFull(i.learningLanguage))}${i.word ? ` Here every translation keeps "${i.word}" (and any form of it you used) in ${inFull(i.learningLanguage)}.` : ''}`
+    : '';
 
 // Round 2: an example Kai gives is always new. The model sees what it must not repeat and names the examples it gives.
 const newExamples = (i: Spoken & { avoid?: string[] }) =>
@@ -241,7 +246,7 @@ export function claudeKaiReplier(apiKey: string, fetchFn: Fetch = fetch): KaiRep
       const prompt = `Learner: speaks ${inFull(i.nativeLanguage)}, learning ${inFull(i.learningLanguage)}${i.name ? `, name ${i.name}` : ''}.${i.name ? `\n${nameRule(i.name)}` : ''}
 Current step: ${i.step}. An on-script answer is ${KAI_ANSWER[i.step]}.
 Options on screen: ${i.options.length ? i.options.map((o) => `"${o}"`).join(', ') : 'none'}.
-${translated ? `The chat is in ${L}: write your lines in ${L}, in simple words a beginner can read. Also give "translations": the same lines in ${N}, one for each line, in the same order, plain text without **.` : `The chat is in ${N}: write your lines in ${N}.`}
+${translated ? `The chat is in ${L}: write your lines in ${L}, in simple words a beginner can read. Also give "translations": the same lines in ${N}, one for each line, in the same order, plain text without **. ${taughtWordRule(L ?? i.learningLanguage)}` : `The chat is in ${N}: write your lines in ${N}.`}
 They typed: "${i.text}"`;
       const res = await fetchFn('https://api.anthropic.com/v1/messages', {
         method: 'POST',

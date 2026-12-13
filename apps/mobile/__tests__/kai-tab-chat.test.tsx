@@ -332,10 +332,10 @@ describe('a sentence that counts (contract 13b)', () => {
 });
 
 describe('the feel (round 5 part B, R13’s src/feel)', () => {
-  test('each new Kai bubble comes with a soft tap and a pop', async () => {
+  test('each new Kai bubble comes with a light tap (build 23; was soft) and a pop', async () => {
     mockApi.openKaiChat.mockResolvedValue(turn([kai('Hi Maya!'), kai('What do you need today?')]));
     await tabOpens();
-    expect(jest.mocked(tap).mock.calls.filter(([k]) => k === 'soft')).toHaveLength(2);
+    expect(jest.mocked(tap).mock.calls.filter(([k]) => k === 'light')).toHaveLength(2);
     expect(jest.mocked(play).mock.calls.filter(([s]) => s === 'pop')).toHaveLength(2);
   });
 

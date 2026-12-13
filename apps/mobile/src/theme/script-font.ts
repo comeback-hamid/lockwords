@@ -39,6 +39,23 @@ export function fontFor(text: string, style: StyleProp<TextStyle>): TextStyle | 
   return script === 'arabic' ? { fontFamily: match.arabic, letterSpacing: 0 } : { fontFamily: SYSTEM_FONT, fontWeight: match.weight, letterSpacing: 0 };
 }
 
+// The small labels (`type.label`, `labelTag`, `badge`) are JetBrains Mono, which has no Arabic, Persian or Hebrew
+// letters, and their letter spacing pulls joined letters apart («سـخـتـه», build 23). A label in the Arabic script is
+// drawn in Vazirmatn, one in any other non-Latin script in the phone's font, both with no letter spacing. Nothing for a
+// Latin label or a style that is not mono. Use it for every label text that does not go through the app's `Text`
+// (an `Animated.Text`).
+const LABEL_WEIGHTS: Record<string, { arabic: string; weight: '500' | '600' }> = {
+  JetBrainsMono_500Medium: { arabic: 'Vazirmatn_500Medium', weight: '500' },
+  JetBrainsMono_700Bold: { arabic: 'Vazirmatn_600SemiBold', weight: '600' },
+};
+export function labelFontFor(text: string, style: StyleProp<TextStyle>): TextStyle | null {
+  const script = scriptOf(text);
+  if (script === 'latin') return null;
+  const match = LABEL_WEIGHTS[StyleSheet.flatten(style)?.fontFamily ?? ''];
+  if (!match) return null;
+  return script === 'arabic' ? { fontFamily: match.arabic, letterSpacing: 0 } : { fontFamily: SYSTEM_FONT, fontWeight: match.weight, letterSpacing: 0 };
+}
+
 // Build 12 feedback, item 85: the top of some words was cut by about two rows of pixels, mostly Persian (the dot of
 // ف, the top of ک and آ) and also English (tall letters and accents in a tight line). iOS clips a text at its own box,
 // and a line that is not much taller than its font puts the tops of the letters outside that box. So every text gets a

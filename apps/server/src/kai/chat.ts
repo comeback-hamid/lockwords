@@ -2,6 +2,7 @@ import { logAiFailure } from '../log.js';
 import { z } from 'zod';
 
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
+import { withTaughtWords } from './taught-word.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { inFull } from '../llm/make-deck.js';
@@ -241,8 +242,11 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   const toAdd = ownedMany.filter((o) => !o).length;
   // A card on a word they do not have shows only "+ Add to my words", so its line asks that, not "here is your card" (Figma KT2).
   // A table with words to add asks "Add them all?".
-  const lines =
+  const answerLines =
     many && toAdd && tab?.addWordsLine ? [...answer.lines.slice(0, -1), tab.addWordsLine(toAdd)] : tab && word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(word.word)] : answer.lines;
+  // Build 23: a line about a word card keeps the word in its translation, else it shows as the line itself.
+  const taughtWords = [word?.word, ...(many ?? []).map((w) => w.word), tab?.context.card?.word].filter((w): w is string => !!w);
+  const lines = withTaughtWords(answerLines, quiet ? [] : taughtWords);
   const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
   const moves = !!request || (answer.action === 'review' && !quiet);
   const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : word && !quiet && !request ? 'word' : 'talk') : choices;
