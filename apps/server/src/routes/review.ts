@@ -22,6 +22,7 @@ import { goalSeconds, MAX_SECONDS } from '../review/practice-time.js';
 import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
+import { translationsKeeping } from '../kai/taught-word.js';
 
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const error = <T extends string>(code: T, name: string) => z.object({ error: z.literal(code) }).openapi(name);
@@ -195,7 +196,10 @@ export function reviewRoutes(deps: Deps) {
     const examples = namedExamples(answer);
     if (examples.length) await deps.cards?.addExamples?.(cardId, examples).catch(() => {});
   };
-  const translated = (r: { lines: string[]; translations?: string[] | null }) => (r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: r.translations } : {});
+  // Build 23 (Hamid, 2026-12-13): a translation that lost the card's word is replaced by its line, so the app shows
+  // the original there (it shows one language at a time).
+  const translated = (r: { lines: string[]; translations?: string[] | null }, word: string) =>
+    r.translations && r.translations.length === r.lines.length && r.translations.every((t) => t.trim() !== '') ? { translations: translationsKeeping(r.lines, r.translations, [word]) } : {};
   return app
     .openapi(getReview, async (c) => {
       const now = clock();
@@ -313,13 +317,13 @@ export function reviewRoutes(deps: Deps) {
         if (asker && asksForExample(sentence, card.word)) {
           const told = await askNew(async () => AskSchema.parse(await asker.ask({ word: card.word, translation: card.translation, question: sentence, ...languages, avoid })), avoid);
           await keepExamples(card.id, told);
-          await keepTalk(userId, card, { user: sentence, lines: told.lines, ...translated(told) }, languages, clock());
-          return c.json({ good: false, lines: told.lines, ...translated(told), followUp: null, movedUp: false, stage: card.stage }, 200);
+          await keepTalk(userId, card, { user: sentence, lines: told.lines, ...translated(told, card.word) }, languages, clock());
+          return c.json({ good: false, lines: told.lines, ...translated(told, card.word), followUp: null, movedUp: false, stage: card.stage }, 200);
         }
         const result = await askNew(async () => UseItSchema.parse(await need('useItJudge').check({ word: card.word, translation: card.translation, sentence, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
-        await keepTalk(userId, card, { user: sentence, lines: result.lines, ...translated(result) }, languages, clock());
-        const answer = { good: result.good, lines: result.lines, ...translated(result), followUp: result.good ? (result.followUp ?? null) : null };
+        await keepTalk(userId, card, { user: sentence, lines: result.lines, ...translated(result, card.word) }, languages, clock());
+        const answer = { good: result.good, lines: result.lines, ...translated(result, card.word), followUp: result.good ? (result.followUp ?? null) : null };
         if (!result.good) return c.json({ ...answer, movedUp: false, stage: card.stage }, 200);
         // A good sentence counts like a Got it swipe.
         const now = clock();
@@ -362,8 +366,8 @@ export function reviewRoutes(deps: Deps) {
         const avoid = await notAgain(card);
         const result = await askNew(async () => AskSchema.parse(await need('wordAsker').ask({ word: card.word, translation: card.translation, question, sentence: sentence || undefined, ...languages, avoid })), avoid);
         await keepExamples(card.id, result);
-        await keepTalk(userId, card, { user: question, lines: result.lines, ...translated(result) }, languages, clock());
-        return c.json({ lines: result.lines, ...translated(result) }, 200);
+        await keepTalk(userId, card, { user: question, lines: result.lines, ...translated(result, card.word) }, languages, clock());
+        return c.json({ lines: result.lines, ...translated(result, card.word) }, 200);
       } catch (error) {
         logAiFailure('ask-word', userId, error);
         return c.json({ error: 'ask_failed' as const }, 502);
