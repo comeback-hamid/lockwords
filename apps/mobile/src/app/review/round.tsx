@@ -31,7 +31,7 @@ import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
 import { EndCard, endCardsOf } from '@/practice/end-cards';
 import { makeSessionEnd } from '@/practice/session-end';
-import { endSession, goalSeconds, practiceState, practiceTouch, sessionSeconds, usePractice, usePracticeClock } from '@/practice/session';
+import { endSession, goalSeconds, practiceState, practiceTouch, sessionSeconds, usePractice } from '@/practice/session';
 import { AHEAD_AT, askAhead, takeNext } from '@/practice/stream';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, recordAfter, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
@@ -75,12 +75,12 @@ const KEY_MOVE = { hard: 'hard', easy: 'got_it', known: 'too_easy' } as const;
 //
 // b20-practice-minutes (2B; it replaces round 4's rounds and round card): one stream of items with the practice clock on
 // top. With 3 items left the next answer is asked ahead (src/practice/stream.ts); past the last item it joins at once.
-// Nothing more: `onEmpty` (the tab says why). The clock runs while a card shows, the screen is `active` and the app is in
-// front; each touch keeps it going. When the learner's minutes are reached the card on screen is finished first, then
+// Nothing more: `onEmpty` (the tab says why). The clock runs on every screen while the learner is active (Hamid,
+// 2026-12-13; src/practice/activity.tsx at the app's root), so it is not started here. When the learner's minutes are reached the card on screen is finished first, then
 // the end cards (src/practice/end-cards.tsx) come in the card's place; after the last one `onGoOn` (Kai's message, the
 // widget card, the practice more page). The very first session (full screen) ends on the Day 1 card in the tab.
 // `onDone`: a server answer was used up (the widget gets its new hard words).
-export default function RoundScreen({ inTab = false, active = true, onDone, onGoOn, onEmpty }: { inTab?: boolean; active?: boolean; onDone?: () => void; onGoOn?: () => void; onEmpty?: (why: 'soon' | 'allDone' | 'failed') => void }) {
+export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: { inTab?: boolean; onDone?: () => void; onGoOn?: () => void; onEmpty?: (why: 'soon' | 'allDone' | 'failed') => void }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -212,7 +212,6 @@ export default function RoundScreen({ inTab = false, active = true, onDone, onGo
   // b20: the clock runs while a card of the stream shows (and the tab is open, and the app is in front).
   const prac = usePractice();
   const playing = prac.stage === 'play' && phase === 'round';
-  usePracticeClock(active && playing && !!item);
   // The goal: the card on screen is finished first (`goalAt` = its place); the end cards come after its swipe or answer.
   const hit = playing && sessionSeconds() >= goalSeconds();
   const [goalAt, setGoalAt] = useState<number | null>(null);
@@ -553,7 +552,7 @@ export default function RoundScreen({ inTab = false, active = true, onDone, onGo
   if (!inTab && Platform.OS === 'web' && items.length === 0 && !end) return <NoRound />;
 
   return (
-    <GestureHandlerRootView testID={ROUND_TEST_ID} onTouchStart={practiceTouch} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
+    <GestureHandlerRootView testID={ROUND_TEST_ID} style={[styles.root, { paddingTop: insets.top + space[4], paddingBottom: inTab ? layout.tabBarClearance : Math.max(insets.bottom, space[16]) }]}>
       {/* iOS swipe-back would steal the Easy swipe (right). */}
       {inTab ? null : <Stack.Screen options={{ gestureEnabled: false }} />}
       <SwipeTint pull={pull} />

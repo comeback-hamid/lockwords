@@ -122,14 +122,6 @@ export default function ReviewScreen() {
     roundOpen.current = inRound;
   }, [inRound]);
   const tutorialPushed = useRef(false);
-  // The clock runs only while this tab is the one on screen.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
 
   // Nothing more for now. Build 12 (item 96): the screen shows what was planted and watered today; the numbers come a
   // moment later (an older server, or no network: the screen stays without them).
@@ -328,7 +320,7 @@ export default function ReviewScreen() {
   if (inRound && (phase === 'round' || phase === 'end'))
     return (
       <View style={styles.fill}>
-        <RoundScreen inTab active={focused && practice.stage === 'play'} onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
+        <RoundScreen inTab onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
       </View>
     );
 
