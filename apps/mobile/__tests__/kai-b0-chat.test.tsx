@@ -126,7 +126,7 @@ describe('the Kai tab opens with no typing dots (G27)', () => {
     expect(screen.queryByLabelText('Kai is typing')).toBeNull();
     expect(screen.getByText(/comes from prisons/)).toBeOnTheScreen();
     expect(mockApi.fetchKaiOpener).toHaveBeenCalledTimes(1); // taken from the preload, not read again
-    expect(tap).toHaveBeenCalledWith('soft'); // a new Kai message: a gentle vibration and a soft sound (G30)
+    expect(tap).toHaveBeenCalledWith('light'); // a new Kai message: a light vibration (build 23; was soft, G30) and a soft sound
     expect(play).toHaveBeenCalledWith('pop');
   });
 
@@ -163,8 +163,10 @@ describe('one translation switch for every screen (L42)', () => {
 });
 
 describe('the translation line (G: emojis twice)', () => {
+  // Build 23: the translation now shows alone, so its emojis show once, with it.
   test('the translation does not repeat the line’s emojis', async () => {
     await render(<ChatBubble from="kai" text="سلام Hamid! 👋 امروز ۱۰ کلمه تمرین کردی 🌟" translation="Hello Hamid! 👋 Today you practiced 10 words 🌟" showTranslation />);
-    expect(screen.getByText('Hello Hamid! Today you practiced 10 words')).toBeOnTheScreen();
+    expect(screen.getByText('Hello Hamid! 👋 Today you practiced 10 words 🌟')).toBeOnTheScreen();
+    expect(screen.queryByText(/امروز/)).toBeNull();
   });
 });

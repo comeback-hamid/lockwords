@@ -6,31 +6,48 @@ import { useT } from '@/i18n';
 import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
-import { KaiText, plainText } from './kai-text';
+import { boldParts, KaiText, plainText } from './kai-text';
 
-// Figma Chat bubble. Kai: white, on the left. User: green, on the right. **word** is bold, in the text and in its translation (`KaiText`).
-// A Kai bubble can show a translation: the same message in the learner's language in small gray text, under it.
-// The text and the translation are each aligned by their own script (Persian to the right, English to the left).
+// Figma Chat bubble. Kai: white, on the left. User: green, on the right. **word** is bold (`KaiText`).
+// One language at a time (Hamid, 2026-12-13, build 23: "people don't read it when there is the translation and the
+// original text together"). Switch on: a Kai bubble shows only its translation, in the learner's language. Switch off,
+// or no translation, or one that says the same: only Kai's line. The learner's own bubble is always as typed.
+// The text is aligned by its own script (Persian to the right, English to the left).
 type Props = { from: 'kai' | 'user'; text: string; translation?: string | null; showTranslation?: boolean };
 export function ChatBubble({ from, text, translation, showTranslation = false }: Props) {
   const t = useT();
+  const line = bubbleLine(from, text, translation, showTranslation);
+  // The bubble's name stays Kai's own line, as before this rule (screen readers, tests and Maestro find a line by it).
   const plain = plainText(text);
-  // A line Kai already says in the learner's own language comes with the same text as its translation: shown once.
-  const under = translation ? withoutEmoji(translation) : '';
-  const translated = from === 'kai' && showTranslation && under && plainText(under) !== withoutEmoji(plain) ? under : null;
   // Hidden from the screen recording (openspec b19-session-replay): the learner's words and Kai's lines stay private.
   return (
     <MaskView>
       <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
-        <KaiText text={text} style={[type.body, styles.text, directionStyle(plain)]} boldStyle={[type.bodyStrong, styles.text]} />
-        {/* Build 12 feedback, item 86: a thin line between Kai's line and its translation (Figma O10b, K-chat). */}
-        {translated ? <View testID="translation-divider" style={styles.divider} /> : null}
-        {translated ? (
-          <KaiText text={translated} style={[type.caption, styles.translation, directionStyle(translated)]} boldStyle={[type.captionStrong, styles.translation]} />
-        ) : null}
+        <KaiText text={line} style={[type.bodyLarge, styles.text, directionStyle(plainText(line))]} boldStyle={[type.bodyLargeStrong, styles.text]} />
       </View>
     </MaskView>
   );
+}
+
+// The one line a bubble shows. With the translation: the word Kai teaches stays in the learned language inside it (the
+// server asks for that and checks it), and is bold there as it is in Kai's line.
+export function bubbleLine(from: 'kai' | 'user', text: string, translation: string | null | undefined, showTranslation: boolean): string {
+  if (from !== 'kai' || !showTranslation || !translation?.trim()) return text;
+  if (plainText(withoutEmoji(translation)) === withoutEmoji(plainText(text))) return text; // said in the learner's own language
+  return translation.includes('**') ? translation : boldLike(translation, text);
+}
+
+// Marks in `translation` the words that are bold in `text` and appear in it as they are (the taught word).
+function boldLike(translation: string, text: string): string {
+  let out = translation;
+  boldParts(text).forEach((part, i) => {
+    const word = part.trim();
+    if (i % 2 === 0 || word.length < 2) return;
+    const at = out.toLocaleLowerCase().indexOf(word.toLocaleLowerCase());
+    if (at < 0) return;
+    out = `${out.slice(0, at)}**${out.slice(at, at + word.length)}**${out.slice(at + word.length)}`;
+  });
+  return out;
 }
 
 // Batch 0 (2026-12-08): the translation line under a bubble shows the words only. The emojis are already on the line
@@ -93,8 +110,6 @@ const styles = StyleSheet.create({
   kai: { alignSelf: 'flex-start', gap: space[4], paddingVertical: space[12], borderRadius: 18, borderTopLeftRadius: 6, backgroundColor: colors.surface, ...sheetShadow },
   user: { alignSelf: 'flex-end', backgroundColor: colors.knowTint, marginVertical: space[8] },
   text: { color: colors.text },
-  translation: { color: colors.muted },
-  divider: { alignSelf: 'stretch', height: StyleSheet.hairlineWidth * 2, marginVertical: space[4] / 2, backgroundColor: colors.line },
   dots: { flexDirection: 'row', gap: space[4], paddingVertical: 16 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.muted },
 });

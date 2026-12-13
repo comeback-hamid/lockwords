@@ -7,7 +7,7 @@ import { resetFeel } from '@/feel/setting';
 import { resetSounds } from '@/feel/sounds';
 
 // Round 5 (R13): every chat that types Kai's lines (onboarding, Use it, Kai's message after a round) gives each Kai
-// bubble a soft tap and a pop when it shows. The learner's own bubbles and cards make none.
+// bubble a tap and a pop when it shows (a light tap since build 23, Hamid 2026-12-13; it was soft). The learner's own bubbles and cards make none.
 // The hook is loaded by jest.setup, so this checks the real src/feel through its native stand-ins.
 type M = { from: 'kai' | 'user'; text: string };
 const typed = (m: M) => (m.from === 'kai' ? m.text : null);
@@ -15,7 +15,7 @@ const typed = (m: M) => (m.from === 'kai' ? m.text : null);
 const pass = async (ms: number) => {
   for (let left = ms; left >= 0; left -= 50) await act(async () => void jest.advanceTimersByTime(Math.min(50, left)));
 };
-const softTaps = () => jest.mocked(Haptics.impactAsync).mock.calls.filter(([style]) => style === Haptics.ImpactFeedbackStyle.Soft).length;
+const softTaps = () => jest.mocked(Haptics.impactAsync).mock.calls.filter(([style]) => style === Haptics.ImpactFeedbackStyle.Light).length; // build 23: light (was Soft)
 const plays = () => jest.mocked(createAudioPlayer).mock.results.reduce((n, r) => n + ((r.value as { play: jest.Mock }).play.mock.calls.length ?? 0), 0);
 
 beforeEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-test('each Kai bubble comes with a soft tap and a pop, when it shows', async () => {
+test('each Kai bubble comes with a light tap and a pop, when it shows', async () => {
   const { result } = await renderHook(() => useKaiTyping<M>(typed));
   await act(async () => result.current.say({ from: 'kai', text: 'Hi!' }, { from: 'kai', text: 'How are you?' }));
   expect(softTaps()).toBe(0); // Kai is still typing
