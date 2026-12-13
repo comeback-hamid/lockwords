@@ -17,6 +17,8 @@ tags:
 # The first session ended at its goal on the Day 1 card, with the promise line
 - assertVisible: "Day 1 done!.*"
 - runFlow: ../subflows/end-cards.yaml
+# Kai's first-round message in the Kai tab (b20-level-fit); "Cool, I'll keep swiping" comes back here
+- runFlow: ../subflows/kai-first-message.yaml
 # The widget setup card waits once a day after the end cards
 - runFlow:
     when:

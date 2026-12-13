@@ -30,7 +30,9 @@ SplashScreen.preventAutoHideAsync();
 // The same for expo-router's own notice that it read isFocused() while drawing the root screen (no call of ours): with
 // no debugger open its banner covered the word test's "I don't know any of these" (found 2026-12-09). And Expo's notice
 // that live reload lost its link to the dev server: the app runs on, and the banner covered the word test again.
-LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI']);
+// And Reanimated's notice that a hook got a list of dependencies (b20 check, 2026-12-12: no hook of ours passes one on
+// the phone; it comes from a library): its banner covered the tab bar, and the flows' tap on "My plan" missed.
+LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI', '[Reanimated] Dependencies should only be used on the web']);
 installPageStyle(); // the browser only
 startAnalytics(); // release builds only; nothing in a dev build or in tests (src/analytics, docs/events.md)
 

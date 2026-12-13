@@ -21,7 +21,9 @@ export function sessionWords(log: readonly Done[], stamp: string): { planted: En
     const after = last.after ?? before;
     const key = `${stamp}:${id}`;
     if (first.kind === 'new') {
-      if (after.planted === false) continue;
+      // Planted or not is what the new word's own swipe said. A quick check on it later in the session was made before
+      // that swipe, so its card still says "not planted" (b20 check: "my word 2" was missing from the first session).
+      if ((first.after ?? after).planted === false) continue;
       const to = { ...after, planted: true };
       planted.push({ id, word: first.word, before: { stage: 0, planted: false }, after: to, event: gardenEvent({ stage: 0, planted: false }, to, key) });
     } else if (before.planted !== false) watered.push({ id, word: first.word, before, after, event: gardenEvent(before, after, key) });

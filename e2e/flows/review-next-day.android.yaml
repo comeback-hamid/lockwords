@@ -26,7 +26,7 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
+    visible: "(?-i)(TAP TO FLIP|QUICK CHECK|PRACTICE|Close)"
     timeout: 20000
 - runFlow:
     when:
@@ -50,7 +50,7 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
+    visible: "(?-i)(TAP TO FLIP|QUICK CHECK|PRACTICE|Close)"
     timeout: 20000
 - runFlow:
     when:
@@ -77,7 +77,7 @@ tags:
             - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
-- assertVisible: "QUICK CHECK|PRACTICE"
+- assertVisible: "(?-i)(QUICK CHECK|PRACTICE)"
 - assertVisible: "Skip"
 # Any swipe skips the check: nothing changes and its word comes back as a normal card
 - swipe:

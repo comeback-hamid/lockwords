@@ -38,6 +38,15 @@ const restY = (text: GrowText) => sample(text.ks.p, text.op - 1)[1]!;
 const LABEL_WIDTH = (GROW.w / GROW.labels.length) * 1.05; // a label may be a little wider than its stage
 const CAPTION_SIDE = 20; // room left and right of the line
 
+// How many lines a label may take: one for each word, two at most. With more lines than words, iOS breaks a long
+// word inside itself ("Dominada / s", b20 check) instead of making it smaller. Scripts that write no spaces between
+// words (Chinese, Japanese, Thai, …) may break anywhere, so they keep two lines.
+const NO_SPACES = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF]/;
+export function labelLines(text: string): number {
+  if (NO_SPACES.test(text)) return 2;
+  return Math.min(2, text.trim().split(/\s+/).length);
+}
+
 export function GrowStory({ active }: { active: boolean }) {
   const t = useT();
   const still = useReduceMotion();
@@ -118,7 +127,7 @@ function Label({ text, k, at, lit, marker, children }: { text: GrowText; k: numb
   const color = colorAt(text.color, at === 'next' ? 0 : at === 'lit' ? marker + 30 : GROW_LAST); // the design's color at that time
   return (
     <View pointerEvents="none" style={[styles.label, { left: (x - LABEL_WIDTH / 2) * k, width: LABEL_WIDTH * k, top: y * k - BASELINE * size }]}>
-      <Text testID="intro-plant-time" accessibilityState={{ selected: lit }} aria-selected={lit} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2} style={[lit ? type.tabActive : type.tab, styles.center, { fontSize: size, lineHeight: size * 1.25, color }]}>
+      <Text testID="intro-plant-time" accessibilityState={{ selected: lit }} aria-selected={lit} numberOfLines={labelLines(children)} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={[lit ? type.tabActive : type.tab, styles.center, { fontSize: size, lineHeight: size * 1.25, color }]}>
         {children}
       </Text>
     </View>

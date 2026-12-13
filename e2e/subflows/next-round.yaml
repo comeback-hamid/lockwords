@@ -7,6 +7,7 @@ appId: com.dailydoses.lockwords
 - runFlow: end-cards.yaml
 - waitForAnimationToEnd:
     timeout: 2000
+- runFlow: kai-first-message.yaml  # b20: after the first session, Kai's first-round message in the Kai tab
 - runFlow:
     when:
       visible:

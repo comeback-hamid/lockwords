@@ -1,7 +1,7 @@
 import { phoneLanguage } from '@/platform/phone-language';
 import { phoneSignals, type PhoneSignals } from '@/platform/phone-signals';
 
-import { languageCode } from './app-language';
+import { languageCode } from './language-code';
 import countries from './countries.json';
 import { hasLanguage } from './index';
 

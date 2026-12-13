@@ -60,7 +60,7 @@ tags:
     timeout: 15000
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "(?-i)(QUICK CHECK|PRACTICE|TAP TO FLIP)"
     timeout: 20000
 - assertNotVisible: "Start"
 - stopRecording

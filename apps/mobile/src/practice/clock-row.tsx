@@ -3,7 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
-import { useSessionClock } from '@/practice/session';
+import { MINUTE_S, useSessionClock } from '@/practice/session';
 import { colors, paper, space, type } from '@/theme/theme';
 
 const SIZE = 22;
@@ -24,13 +24,13 @@ function arc(share: number): string {
 
 // b20-practice-minutes (specs/review/mobile, "The practice clock"): the left of the practice screen's top row. A small
 // circle that fills clockwise and the clock from 0:00 to the learner's minutes (4:00). The circle is full and the clock
-// stops at the goal. The row is one element: a screen reader hears whole minutes: "2 of 4 minutes".
+// stops at the goal. The row is one element: a screen reader hears whole minutes: "2 of 4 minutes" (the learner's minutes, also with a short dev minute).
 export function ClockRow() {
   const t = useT();
   const { seconds, goal } = useSessionClock();
   const share = goal ? seconds / goal : 0;
   return (
-    <View testID="practice-clock" accessible accessibilityLabel={t('review.clock.spoken', { done: Math.floor(seconds / 60), goal: Math.round(goal / 60) })} style={styles.row}>
+    <View testID="practice-clock" accessible accessibilityLabel={t('review.clock.spoken', { done: Math.floor(seconds / MINUTE_S), goal: Math.round(goal / MINUTE_S) })} style={styles.row}>
       <View testID="practice-circle" accessibilityValue={{ min: 0, max: goal, now: seconds }}>
         <Svg width={SIZE} height={SIZE}>
           <Circle cx={C} cy={C} r={R} fill={paper.sunk} />
