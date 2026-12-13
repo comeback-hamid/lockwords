@@ -65,8 +65,10 @@ export async function runCase(c: Case, keys: { anthropic: string; openai?: strin
   let decks = checkSkeleton(withWords, from, { english });
   const mine = tailored.personalAt != null ? tailored.decks[tailored.personalAt]!.title.trim() : null;
   const mineAt = mine ? decks.findIndex((d) => d.title === mine) : -1;
+  const judgeStarted = Date.now();
   const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: claudeLevelJudge(keys.anthropic, counted, 60_000), judged: (_d, at) => at < 3 || at === mineAt, teacher: true });
   decks = checked.decks;
+  console.log(`  (level and teacher judge: ${[...Array(decks.length).keys()].filter((at) => at < 3 || at === mineAt).length} calls at once, ${((Date.now() - judgeStarted) / 1000).toFixed(1)} s)`);
 
   // Pass or fail. The order is checked on the whole tailored plan (all 40 decks), the words on the decks shown.
   const why: string[] = [];

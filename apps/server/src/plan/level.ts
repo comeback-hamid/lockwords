@@ -97,8 +97,18 @@ const HARD_FOR = (from: LevelCode, language: string) =>
 For each item that is too hard, give a "replacement": one clear B2 item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
     : `Then list in "tooHard" the items that are too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word. A topic never makes a hard word right. A bit easy is better than a bit hard.
 For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`;
+// A0–A2 (coordinator, 2026-12-13): the judge's too-easy list is not used. It swapped core everyday words ("morgens",
+// "heißen") for rarer ones ("plaudern", "der Smalltalk"). Only the frequency floor (`tooCommon`, docs/vocab-engine.md
+// 2.6) makes a beginner's word too easy.
+export const judgesEasy = (from: LevelCode) => !(from === 'a0' || from === 'a1' || from === 'a2');
 export function judgePrompt({ language, from, knownWords, deck }: Parameters<LevelJudge['judge']>[0]): string {
   const items = deck.items.map((i) => `- ${i.text} (${i.kind})`).join('\n');
+  if (!judgesEasy(from))
+    return `The learner is ${CEFR_WORDS[from]} of ${language}${knownWords != null ? `; a word test says they know about ${knownWords.toLocaleString('en-US')} of the 5,000 most common words` : ''}.
+The deck "${deck.title}"${deck.situation ? ` (${deck.situation})` : ''} has these items:
+${items}
+
+This learner is a beginner, so nothing is too easy: leave "tooEasy" empty. Everyday basic words are what they need.${checksHard(from) ? `\n${HARD_FOR(from, language)}` : ''}${checksTeacher(from) ? `\n${TEACHER(from, language)}` : ''}`;
   return `The learner is ${CEFR_WORDS[from]} of ${language}${knownWords != null ? `; a word test says they know about ${knownWords.toLocaleString('en-US')} of the 5,000 most common words` : ''}.
 The deck "${deck.title}"${deck.situation ? ` (${deck.situation})` : ''} has these items:
 ${items}
@@ -128,8 +138,8 @@ export function claudeLevelJudge(apiKey: string, fetchFn: Fetch = fetch, timeout
         const kind = typeof r?.kind === 'string' && (ITEM_KINDS as readonly string[]).includes(r.kind) ? r.kind : 'word';
         return [{ text: v.text, replacement: text && text.length <= 60 ? { text, kind } : null, way }];
       };
-      // A beginner's deck is never too easy (the prompt says so; a slip is not followed).
-      const easy = input.from === 'a0' || input.from === 'a1' ? [] : raw.tooEasy;
+      // A beginner's deck (A0–A2) is never too easy (the prompt says so; a slip is not followed).
+      const easy = judgesEasy(input.from) ? raw.tooEasy : [];
       const verdicts = [...easy.flatMap(read('easy')), ...hard.flatMap(read('hard')), ...traps.flatMap(read('theme'))];
       if (!teacher || typeof raw.teacherFit !== 'boolean') return verdicts;
       return { verdicts, teacher: { fit: raw.teacherFit, note: typeof raw.teacherNote === 'string' ? raw.teacherNote.trim().slice(0, 300) : '' } };
@@ -166,14 +176,16 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
   const fits = (text: string) => !(english && tooCommon(text, o.from));
   const beginner = (o.from === 'a0' || o.from === 'a1') && !o.teacher;
 
+  // At A0–A2 a too-easy verdict is never followed, whatever judge gave it (judgesEasy).
+  const followed = (v: LevelVerdict) => judgesEasy(o.from) || v.way === 'hard' || v.way === 'theme';
   const verdicts = await Promise.all(
     decks.map(async (deck, at): Promise<LevelVerdict[]> => {
       if (!o.judge || beginner || !(o.judged?.(deck, at) ?? true)) return [];
       try {
         const answer = await o.judge.judge({ language: o.language, from: o.from, knownWords: o.knownWords ?? null, deck });
-        if (Array.isArray(answer)) return answer;
+        if (Array.isArray(answer)) return answer.filter(followed);
         if (answer.teacher) report.teacher.push({ deck: deck.title, ...answer.teacher });
-        return answer.verdicts;
+        return answer.verdicts.filter(followed);
       } catch {
         report.judgeFailed++;
         return [];

@@ -93,11 +93,13 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       // the learner wait too long. A plan made from a draft too: the draft was not judged, and its first three decks
       // include the tailored first deck.
       // The deck written for this learner is judged wherever it is (from A0 to B1 a theme deck sits after the core block).
-      // From A0 to B1 the judge is also the teacher check (Hamid, 2026-12-13): it swaps theme traps for everyday items,
-      // so A0–A1 decks are judged too now.
+      // From A2 to B1 the judge is also the teacher check (Hamid, 2026-12-13), in the same calls. At A0–A1 the plan
+      // waits for no judge, as before (a Fable call would add about 5 to 12 s to "Making your plan"): deck 1 is a core
+      // deck written without the theme; every later deck, the theme deck too, gets the teacher check when it is
+      // prepared, in the background (prepare.ts).
       const judged = (_deck: SkeletonDeck, at: number) => (template ? at === personalAt : at < 3 || at === personalAt);
       if (deps.level && (!template || personalAt != null)) {
-        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged, teacher: true });
+        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged });
         decks = checkSkeleton(checked.decks, from, { english });
       }
       lap('level');
