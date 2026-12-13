@@ -188,12 +188,15 @@ describe('right-to-left text', () => {
     expect(directionStyle(FA)).toEqual(RTL);
     expect(directionStyle(EN)).toEqual(LTR);
   });
+  // Build 23 (Hamid, 2026-12-13): a bubble shows one language at a time, each aligned by its own script.
   test('learning Persian: Kai’s line is right-aligned, its English translation left-aligned; and the other way round', async () => {
-    const view = await render(<ChatBubble from="kai" text={FA} translation={EN} showTranslation />);
+    const view = await render(<ChatBubble from="kai" text={FA} translation={EN} showTranslation={false} />);
     expect(styleOf(screen.getByText(FA))).toMatchObject(RTL);
+    await view.rerender(<ChatBubble from="kai" text={FA} translation={EN} showTranslation />);
+    expect(styleOf(screen.getByText(EN))).toMatchObject(LTR);
+    await view.rerender(<ChatBubble from="kai" text={EN} translation={FA} showTranslation={false} />);
     expect(styleOf(screen.getByText(EN))).toMatchObject(LTR);
     await view.rerender(<ChatBubble from="kai" text={EN} translation={FA} showTranslation />);
-    expect(styleOf(screen.getByText(EN))).toMatchObject(LTR);
     expect(styleOf(screen.getByText(FA))).toMatchObject(RTL);
     await view.rerender(<ChatBubble from="user" text="سلام" />);
     expect(styleOf(screen.getByText('سلام'))).toMatchObject(RTL);

@@ -12,6 +12,7 @@ import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiS
 import type { KaiNotices } from './notice.js';
 import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
 import { isSentenceTry } from './sentence-try.js';
+import { withTaughtWords } from './taught-word.js';
 import { dueTeach, NOTHING_TAUGHT, TEACH_KINDS, teachOf, type TeachWhat } from './teach.js';
 import type { EventName, KaiTabStore, OpenerKind, OpenerRow, OpenerToSave, TabWord } from './tab-store.js';
 import { planCefr } from '../plan/template.js';
@@ -351,7 +352,8 @@ export function createKaiTab(deps: KaiTabDeps) {
       return { ok: false, error: 'kai_unavailable' };
     }
     const translations = verdict.translations && verdict.translations.length === verdict.lines.length ? verdict.translations : null;
-    const lines = verdict.lines.map((l, i) => ({ text: l, translation: plain(translations?.[i] || l) }));
+    // Build 23: a translation that lost the practiced word shows the line itself.
+    const lines = withTaughtWords(verdict.lines.map((l, i) => ({ text: l, translation: plain(translations?.[i] || l) })), [card.word]);
     let counted = false;
     let stage = card.stage;
     if (verdict.good && deps.cards.today && deps.cards.saveSwipe) {

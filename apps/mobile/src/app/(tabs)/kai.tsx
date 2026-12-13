@@ -18,6 +18,7 @@ import { TranslationToggle } from '@/components/chat/translation-toggle';
 import { useTranslation } from '@/components/chat/use-translation';
 import { LoadError } from '@/components/load-state';
 import { play, prepareSounds, tap } from '@/feel';
+import { inFront } from '@/feel/in-front';
 import { getLanguage, useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
 import { asChoices, CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS, optionLabel, pendingChange } from '@/new-words/plan-change';
@@ -47,6 +48,13 @@ import { colors, layout, radius, space, type } from '@/theme/theme';
 // after: called once the last line is on screen (Kai's message after a round is then read).
 type Coming = { lines: Line[]; options: KaiChoice[]; action: 'review' | null; keepOptions?: boolean; changeId?: string; after?: () => void };
 const NONE: Coming = { lines: [], options: [], action: null };
+// A new Kai bubble: a light tap and a pop, to take attention (Hamid, 2026-12-13, build 23; it was a soft tap, not felt).
+// None while the app is not on screen.
+function kaiLineFelt() {
+  if (!inFront()) return;
+  tap('light');
+  play('pop');
+}
 const KEEP_PLACE = { minIndexForVisible: 0 };
 let localId = 0;
 const LOCAL = 'local-'; // a line the app made itself; the server does not know its id
@@ -346,8 +354,7 @@ export default function KaiChatScreen() {
       setGreeting(true);
       setLines((all) => next.fresh.reduce(withLine, all));
       setOptions(buttons);
-      tap('soft');
-      play('pop');
+      kaiLineFelt();
       quiet.current = true;
       return;
     }
@@ -445,8 +452,7 @@ export default function KaiChatScreen() {
     const timer = setTimeout(() => {
       setLines((all) => withLine(all, next));
       setComing((c) => ({ ...c, lines: rest }));
-      tap('soft'); // round 5: each new Kai bubble comes with a soft tap and a pop
-      play('pop');
+      kaiLineFelt(); // round 5: each new Kai bubble comes with a tap and a pop
       if (rest.length === 0) {
         coming.after?.();
         if (!coming.keepOptions) setOptions(coming.options);

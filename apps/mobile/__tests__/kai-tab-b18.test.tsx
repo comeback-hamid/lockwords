@@ -332,12 +332,13 @@ describe('every way into the Kai tab: typing dots, then ONE line with a pop and 
     expect(screen.queryByLabelText(line)).toBeNull();
     if (option) expect(screen.queryByRole('button', { name: option })).toBeNull();
     expect(play).not.toHaveBeenCalledWith('pop');
+    const tapsBefore = jest.mocked(tap).mock.calls.length; // "Add your own deck" taps its own button (light) before
     await settle(1300); // never more than 1.2 s of dots
     expect(dots()).toHaveLength(0);
     expect(screen.getAllByLabelText(line)).toHaveLength(1);
     expect(screen.getAllByLabelText(/^Kai: /)).toHaveLength(1); // one line, not two
     expect(jest.mocked(play).mock.calls.filter(([s]) => s === 'pop')).toHaveLength(1);
-    expect(jest.mocked(tap).mock.calls.filter(([s]) => s === 'soft')).toHaveLength(1);
+    expect(jest.mocked(tap).mock.calls.slice(tapsBefore)).toEqual([['light']]); // build 23: the line's tap is light (was soft)
     if (option) expect(screen.getByRole('button', { name: option })).toBeOnTheScreen();
   };
 

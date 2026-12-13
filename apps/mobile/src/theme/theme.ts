@@ -159,6 +159,9 @@ export const type = {
   headline: { fontFamily: 'MonaSans_600SemiBold', fontSize: 22, lineHeight: 28 },
   body: { fontFamily: 'MonaSans_400Regular', fontSize: 16, lineHeight: 24 }, // Paper/Body
   bodyStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 16, lineHeight: 24 }, // Paper/Body strong
+  // Kai's chat bubbles, one step above body (Hamid, 2026-12-13: "make the font a bit bigger, just one size").
+  bodyLarge: { fontFamily: 'MonaSans_400Regular', fontSize: 17, lineHeight: 25 },
+  bodyLargeStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 25 },
   headlineSmall: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 22 }, // Paper/Headline
   small: { fontFamily: 'MonaSans_400Regular', fontSize: 14, lineHeight: 20 }, // Paper/Small
   smallStrong: { fontFamily: 'MonaSans_500Medium', fontSize: 14, lineHeight: 20 }, // Paper/Small strong

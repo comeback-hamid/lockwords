@@ -175,12 +175,14 @@ describe('bold words (**word**), one renderer', () => {
     expect(screen.queryByText(/\*/)).toBeNull();
   });
 
-  test('the translation under the divider: bold word, no stars', async () => {
-    await render(<ChatBubble from="kai" text="Creo **mazos** para ti" translation="برات **دسته** می‌سازم" showTranslation />);
+  // Build 23: the translation shows alone (switch on), in the bubble's size; the line shows alone with it off.
+  test('the translation: bold word, no stars', async () => {
+    const view = await render(<ChatBubble from="kai" text="Creo **mazos** para ti" translation="برات **دسته** می‌سازم" showTranslation />);
     expect(screen.getByText('برات دسته می‌سازم')).toBeOnTheScreen();
     expect(screen.queryByText(/\*/)).toBeNull();
-    expect(fonts(bold('دسته'))).toContain(type.captionStrong.fontFamily);
-    expect(fonts(bold('mazos'))).toContain(type.bodyStrong.fontFamily);
+    expect(fonts(bold('دسته'))).toContain(type.bodyLargeStrong.fontFamily);
+    await view.rerender(<ChatBubble from="kai" text="Creo **mazos** para ti" translation="برات **دسته** می‌سازم" showTranslation={false} />);
+    expect(fonts(bold('mazos'))).toContain(type.bodyLargeStrong.fontFamily);
   });
 
   test('word card: stars in the example translation or the meaning do not show', async () => {
