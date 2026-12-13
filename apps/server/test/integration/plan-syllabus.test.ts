@@ -53,7 +53,7 @@ const words = (prefix: string, n: number) => Array.from({ length: n }, (_, i) =>
 const spares = (prefix: string) => Array.from({ length: 5 }, (_, i) => ({ text: `${prefix} spare ${i + 1}`, kind: 'word' }));
 const deck = (title: string, core: number, theme = false) => ({ title, situation: 's', items: words(title, 12), spares: spares(title), core, theme });
 
-test('A1 + "words for my major": deck 1 is the first core topic, the major is a late theme deck, and the judge checks it as a teacher', async () => {
+test('A1 + "words for my major": deck 1 is the first core topic, the major is a late theme deck; the teacher check runs off the plan\'s critical path', async () => {
   tailor = {
     // The draft, in the teacher's order (the real writer is told so, and placeCore makes sure).
     skeleton: async () => ({ sentence: null, decks: [deck('Meeting people', 1), deck('Numbers and time', 2), deck('My family', 3), deck('At home', 4)] }),
@@ -68,6 +68,9 @@ test('A1 + "words for my major": deck 1 is the first core topic, the major is a 
   expect((await json<{ state: string }>(me('/v1/plan', 'POST'))).state).toBe('ready');
   const titles = (await json<{ decks: { title: string }[] }>(me('/v1/plan'))).decks.map((d) => d.title);
   expect(titles).toEqual(['Meeting people', 'Numbers and time', 'My family', 'At home', 'Power engineering']);
-  // A1 decks go to the judge now (the teacher check), and the deck written for this learner too, wherever it is.
-  expect(judged).toEqual(expect.arrayContaining(['Meeting people', 'Numbers and time', 'My family', 'Power engineering']));
+  // Plan making at A1 waits for no judge (it would add a Fable call, about 5 to 12 s, to "Making your plan"): deck 1
+  // is a core deck written without the theme, prepared with the plan and never judged. Decks 2 and 3 get the teacher
+  // check when they are prepared, in the background (src/plan/prepare.ts), and so does the theme deck later.
+  expect(judged).not.toContain('Meeting people');
+  expect(judged).toEqual(expect.arrayContaining(['Numbers and time', 'My family']));
 });

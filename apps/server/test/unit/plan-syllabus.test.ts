@@ -186,3 +186,31 @@ test('the real judge reads the teacher verdict and the theme traps; an A1 deck i
   expect(Object.keys(schema!.properties)).toContain('themeTrap');
   expect(answer).toEqual({ verdicts: [{ text: 'voltage', replacement: { text: 'class', kind: 'word' }, way: 'theme' }], teacher: { fit: false, note: 'A teacher would not teach this at A1.' } });
 });
+
+// Coordinator, 2026-12-13 (seen in the trap eval): at A2 the judge's "too easy" list swapped core everyday words
+// ("morgens", "heißen") for rarer ones ("plaudern", "der Smalltalk"). At A0–A2 the judge's too-easy list is not used:
+// only the frequency floor of docs/vocab-engine.md 2.6 (English, A2: the 300 most common forms) makes a word too easy.
+test('A2: the judge never swaps an everyday word as "too easy"; too-hard items and theme traps still are swapped', async () => {
+  const judge: LevelJudge = {
+    judge: async () => [
+      { text: 'morgens', replacement: { text: 'plaudern', kind: 'word' }, way: 'easy' },
+      { text: 'heißen', replacement: { text: 'der Smalltalk', kind: 'word' } }, // no way = too easy
+      { text: 'das Dachgeschoss', replacement: { text: 'der Balkon', kind: 'word' }, way: 'hard' },
+      { text: 'den Blutdruck messen', replacement: { text: 'Wie fühlen Sie sich?', kind: 'phrase' }, way: 'theme' },
+    ],
+  };
+  const d = deck('Mein Alltag', ['morgens', 'heißen', 'das Dachgeschoss', 'den Blutdruck messen'], { core: 2, theme: false });
+  const { decks } = await checkLevel([d], { language: 'de', from: 'a2', judge, teacher: true });
+  expect(decks[0]!.items.map((i) => i.text)).toEqual(['morgens', 'heißen', 'der Balkon', 'Wie fühlen Sie sich?']);
+  // From B1 the judge's too-easy list is used as before.
+  const b1 = await checkLevel([d], { language: 'de', from: 'b1', judge });
+  expect(b1.decks[0]!.items.map((i) => i.text)).not.toContain('morgens');
+});
+
+test('A2: the real judge is told nothing is too easy and its too-easy list is not read', async () => {
+  const input = { language: 'German', knownWords: 1200, deck: deck('Mein Alltag', ['morgens']) };
+  expect(judgePrompt({ ...input, from: 'a2' })).toMatch(/nothing is too easy: leave "tooEasy" empty/);
+  expect(judgePrompt({ ...input, from: 'b1' })).not.toMatch(/leave "tooEasy" empty/);
+  const fetchFn = (async () => new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ tooEasy: [{ text: 'morgens', replacement: { text: 'plaudern', kind: 'word' } }], tooHard: [], teacherFit: true, teacherNote: 'ok', themeTrap: [] }) }], stop_reason: 'end_turn' }))) as unknown as typeof fetch;
+  expect(await claudeLevelJudge('k', fetchFn).judge({ ...input, from: 'a2' })).toEqual({ verdicts: [], teacher: { fit: true, note: 'ok' } });
+});
