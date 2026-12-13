@@ -15,6 +15,7 @@ import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } f
 import { resumeOnStart } from '@/onboarding/resume';
 import { startReminders } from '@/notifications/sync';
 import { installPageStyle } from '@/platform/page-style';
+import { PracticeActivity } from '@/practice/activity';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
 import { loadSpeechLanguage } from '@/review/speech-language';
@@ -38,7 +39,8 @@ export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
   // On a font error we still open the app (system font) instead of a stuck splash screen.
   // Web is server-rendered: waiting here would break hydration, and the browser swaps fonts in by itself.
-  const onboardingKnown = useOnboardingFinished() !== null;
+  const onboarded = useOnboardingFinished();
+  const onboardingKnown = onboarded !== null;
   useFollowPhoneScheme(scheme); // light or dark, as the phone; a change starts the app again in the new colors
   useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
   useAnalytics(); // one `screen` event per route, and the onboarding steps
@@ -79,12 +81,15 @@ export default function RootLayout() {
   }, []);
 
   if (!ready) return null;
+  // The practice clock counts on every screen while the learner is active, once onboarding is done (Hamid, 2026-12-13).
   const stack = (
-    <Stack screenOptions={{ headerShown: false, statusBarStyle: scheme === 'dark' ? 'light' : 'dark' }}>
-      {/* The tabs are the bottom of the app. With the iOS swipe-back on, a swipe to the right from the screen edge
-          (the Easy swipe on a review card) left the tabs for whatever screen was open before them. */}
-      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
-    </Stack>
+    <PracticeActivity on={onboarded === true}>
+      <Stack screenOptions={{ headerShown: false, statusBarStyle: scheme === 'dark' ? 'light' : 'dark' }}>
+        {/* The tabs are the bottom of the app. With the iOS swipe-back on, a swipe to the right from the screen edge
+            (the Easy swipe on a review card) left the tabs for whatever screen was open before them. */}
+        <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+      </Stack>
+    </PracticeActivity>
   );
   // Android draws the app under the status bar and picks its icon color by itself: ask for the one that reads on our page.
   if (Platform.OS !== 'web')

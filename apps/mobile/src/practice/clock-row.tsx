@@ -4,11 +4,14 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
 import { useSessionClock } from '@/practice/session';
-import { colors, paper, space, type } from '@/theme/theme';
+import { colors, space, type } from '@/theme/theme';
 
-const SIZE = 22;
-const R = 9;
+// A round clock (Hamid, 2026-12-13): an outlined face and, inside it, a disc that fills clockwise from 12 o'clock.
+const SIZE = space[24];
 const C = SIZE / 2;
+const LINE = SIZE / 12; // the outline, 2 pt at 24
+const FACE_R = C - LINE / 2;
+const R = C - LINE * 2; // the inner disc, a small gap inside the outline
 
 // "m:ss": the clock counts up, never down.
 export const clockText = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -22,8 +25,9 @@ function arc(share: number): string {
   return `M${C} ${C} L${C} ${C - R} A${R} ${R} 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y} Z`;
 }
 
-// b20-practice-minutes (specs/review/mobile, "The practice clock"): the left of the practice screen's top row. A small
-// circle that fills clockwise and the clock from 0:00 to the learner's minutes (4:00). The circle is full and the clock
+// b20-practice-minutes (specs/review/mobile, "The practice clock"); the look by Hamid, 2026-12-13: the left of the
+// practice screen's top row. A small round clock: the outlined face, and inside it a disc that fills clockwise from 12
+// o'clock to a full circle at the learner's minutes (4:00), next to the time from 0:00. The disc is full and the time
 // stops at the goal. The row is one element: a screen reader hears whole minutes: "2 of 4 minutes".
 export function ClockRow() {
   const t = useT();
@@ -33,8 +37,13 @@ export function ClockRow() {
     <View testID="practice-clock" accessible accessibilityLabel={t('review.clock.spoken', { done: Math.floor(seconds / 60), goal: Math.round(goal / 60) })} style={styles.row}>
       <View testID="practice-circle" accessibilityValue={{ min: 0, max: goal, now: seconds }}>
         <Svg width={SIZE} height={SIZE}>
-          <Circle cx={C} cy={C} r={R} fill={paper.sunk} />
-          {share >= 1 ? <Circle cx={C} cy={C} r={R} fill={colors.button} /> : <Path d={arc(share)} fill={colors.button} />}
+          <Circle testID="practice-clock-face" cx={C} cy={C} r={FACE_R} fill={colors.surface} stroke={colors.text} strokeWidth={LINE} />
+          <Circle cx={C} cy={C} r={R} fill={colors.chip} />
+          {share >= 1 ? (
+            <Circle testID="practice-clock-full" cx={C} cy={C} r={R} fill={colors.button} />
+          ) : share > 0 ? (
+            <Path testID="practice-clock-fill" d={arc(share)} fill={colors.button} />
+          ) : null}
         </Svg>
       </View>
       <Text style={[type.bodyStrong, styles.time]}>

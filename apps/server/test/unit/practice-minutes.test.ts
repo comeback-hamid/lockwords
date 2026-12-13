@@ -35,6 +35,19 @@ test('a rise faster than real time (plus the slack) is cut', () => {
   expect(keptSeconds({ kept: 100, keptAt: at('2026-12-12T10:00:00Z'), firstAt: null, sent: 130, now: at('2026-12-12T10:00:30Z') })).toBe(130);
 });
 
+test('a steady clock (Hamid 2026-12-13: it counts on every screen, sends every 30 s) is kept whole, never cut', () => {
+  // The learner opens the app and stays active on other screens before the first swipe: no swipe yet today.
+  const start = at('2026-12-12T10:00:00Z').getTime();
+  let kept: number | null = null;
+  let keptAt: Date | null = null;
+  for (let s = 30; s <= 600; s += 30) {
+    const now = new Date(start + s * 1000);
+    kept = keptSeconds({ kept, keptAt, firstAt: null, sent: s, now });
+    keptAt = now;
+    expect(kept).toBe(s);
+  }
+});
+
 test('counted days: a timed day counts only with the goal; a day with no time counts by its swipes', () => {
   const swipeDays = ['2026-12-12', '2026-12-11', '2026-12-10', '2026-12-09'];
   const practice = [
