@@ -2,6 +2,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/app-text';
 import { closeKeyboard } from '@/components/chat/keyboard';
+import { noteActivity } from '@/practice/activity-note';
 import { fontFor } from '@/theme/script-font';
 import { colors, radius, space, type } from '@/theme/theme';
 
@@ -15,7 +16,10 @@ export function TextField({ label, accessibilityLabel, value, onChangeText, maxL
       <TextInput
         accessibilityLabel={accessibilityLabel}
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(next) => {
+          noteActivity(); // typing keeps the practice clock going
+          onChangeText(next);
+        }}
         maxLength={maxLength}
         autoFocus
         autoCorrect={false}

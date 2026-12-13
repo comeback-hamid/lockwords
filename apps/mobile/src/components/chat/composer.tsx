@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { micRefused } from '@/platform/dialog';
 import { sendOnEnter } from '@/platform/enter-key';
+import { noteActivity } from '@/practice/activity-note';
 import { useGrowingTextBox } from '@/platform/grow-text-box';
 import { fontFor } from '@/theme/script-font';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -97,7 +98,10 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               ref={input}
               accessibilityLabel={t('chat.composer.message')}
               value={text}
-              onChangeText={setText}
+              onChangeText={(next) => {
+                noteActivity(); // typing keeps the practice clock going
+                setText(next);
+              }}
               onSubmitEditing={() => {
                 send();
                 input.current?.blur(); // the box itself lets go, also when another view took the keyboard call
