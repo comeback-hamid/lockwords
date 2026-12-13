@@ -42,6 +42,7 @@ import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { kaiHintDue, markKaiHintShown } from '@/review/kai-hint';
 import { KaiButtonCoach, STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
+import { labelFontFor } from '@/theme/script-font';
 import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
 import { syncWidget } from '@/widgets/sync';
 
@@ -701,7 +702,8 @@ function Action({ label, arrow, color, onPress, arrowLast = false, pull, answer 
 // A hint that turns gray while the card is pulled toward another answer (Figma R3–R5).
 function PulledText({ text, color, pull, answer }: { text: string; color: string; pull: SharedValue<Pull>; answer: keyof Pull }) {
   const colorStyle = useHintColor(pull, answer, color);
-  return <Animated.Text testID={`hint-${answer}`} style={[type.label, colorStyle]}>{text}</Animated.Text>;
+  // An Animated.Text skips the app's Text, so it takes the label font of its script itself (Persian hints, build 23).
+  return <Animated.Text testID={`hint-${answer}`} style={[type.label, labelFontFor(text, type.label), colorStyle]}>{text}</Animated.Text>;
 }
 
 const styles = StyleSheet.create({

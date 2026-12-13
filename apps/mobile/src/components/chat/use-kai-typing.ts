@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { inFront } from '@/feel/in-front';
+
 // R13's src/feel, loaded when the first Kai bubble shows and not when this file loads (jest.setup loads this file
 // before every test, and src/feel reads its saved setting as it loads).
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded late on purpose (above)
@@ -36,9 +38,11 @@ export function useKaiTyping<M>(typedText: (m: M) => string | null, initial: () 
     const t = setTimeout(
       () => {
         setChat((c) => (c.queue[0] === head ? { shown: [...c.shown, head], queue: c.queue.slice(1) } : c));
-        // Round 5 (R13's src/feel): a Kai bubble that was typed shows with a soft tap and a pop.
-        if (headText != null) {
-          feel().tap('soft');
+        // Round 5 (R13's src/feel): a Kai bubble that was typed shows with a tap and a pop. A light tap since build 23
+        // (Hamid, 2026-12-13: "add vibration whenever Kai sends a new text, to take attention"; the soft one was not
+        // felt), and none while the app is not on screen.
+        if (headText != null && inFront()) {
+          feel().tap('light');
           feel().play('pop');
         }
       },

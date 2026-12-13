@@ -7,6 +7,7 @@ import { teachNow } from '../kai/abilities/teach.js';
 import { memoryLines, type KaiMemory } from '../kai/memory.js';
 import { INFORMAL_YOU, levelVoice, ownLanguageFirst } from './kai-voice.js';
 import { nameRule } from './name.js';
+import { taughtWordRule } from '../kai/taught-word.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
 // Later abilities (decks, word cards) add optional fields to the answer; see src/kai/abilities/.
@@ -136,6 +137,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- Write in ${L}, with words and grammar a CEFR ${level} learner can read. For A1 and A2 use very simple, short sentences.`,
     `- At most one emoji in a line, and not in every line. Put the key words in **bold** (markdown).`,
     `- Give every line a "translation": the same line in ${N}, plain text, no markdown.`,
+    `- ${taughtWordRule(L)} The app shows either the line or its translation, never both, so the word must be in both.`,
     ...levelVoice(c.cefr, L, N),
     `- ${INFORMAL_YOU}`,
     ownLanguageFirst(c.cefr)
