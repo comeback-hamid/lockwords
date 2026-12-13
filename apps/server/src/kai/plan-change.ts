@@ -29,7 +29,7 @@ async function judgeLevel(result: ChangeResult, o: { judge: LevelJudge; language
   });
   result.adds.forEach((add, i) => written.push({ deck: add.deck, put: (deck) => (result.adds[i] = { ...add, deck }) }));
   const some = written.slice(0, JUDGED);
-  const { decks } = await checkLevel(some.map((w) => w.deck), { language: o.language, from: o.from, knownWords: o.knownWords, judge: o.judge, taken: [...o.taken, ...written.slice(JUDGED).flatMap((w) => w.deck.items.map((i) => i.text))] });
+  const { decks } = await checkLevel(some.map((w) => w.deck), { language: o.language, from: o.from, knownWords: o.knownWords, judge: o.judge, teacher: true, taken: [...o.taken, ...written.slice(JUDGED).flatMap((w) => w.deck.items.map((i) => i.text))] });
   // A deck the judge emptied too much keeps its words: a thin deck is worse than a few easy words.
   decks.forEach((deck, i) => (deck.items.length >= Math.ceil(some[i]!.deck.items.length * 0.7) ? some[i]!.put(deck) : null));
   return result;

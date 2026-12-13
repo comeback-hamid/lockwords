@@ -1,5 +1,6 @@
 import { looksLikeSentence } from './content-rules.js';
-import { tooCommon } from './level.js';
+import { tooCommon, tooRare } from './level.js';
+import { placeCore } from './syllabus.js';
 import type { LevelCode, SkeletonDeck } from './template.js';
 
 // The code check of a plan skeleton, after the model and before anything is saved: shape, duplicates, level rules.
@@ -12,6 +13,8 @@ export const deckSize = (from: LevelCode) => (from === 'a0' || from === 'a1' ? {
 // and a leading "to" or article do not count. "to cast doubt on" = "cast doubt on", "a red herring" = "red herring",
 // "el arroz" = "arroz". The articles of the languages people learn most; a rare false match only drops one item.
 const LEADING = /^(?:to|a|an|the|el|la|los|las|un|una|le|les|l'|der|die|das|ein|eine|il|lo|gli|um|uma)\s+/u;
+const tags = (d: SkeletonDeck) => ({ ...(d.core != null ? { core: d.core } : {}), ...(d.theme != null ? { theme: d.theme } : {}) });
+
 export function key(text: string): string {
   const plain = text.toLocaleLowerCase().replace(/[\p{P}\p{S}]+/gu, (m) => (m.includes("'") || m.includes('’') ? "'" : ' ')).replace(/\s+/gu, ' ').trim();
   return plain.replace(LEADING, '').trim() || plain;
@@ -21,7 +24,11 @@ export function key(text: string): string {
 // `taken`: words the learner already has in decks that are not checked here (stream H: a plan change checks only the decks it touches).
 // `english`: the plan is for a learner of English, so a single word among the most common ones for this level is too
 // easy (src/plan/level.ts, the frequency step of the level check). It takes the deck's first spare that fits.
+// Low-level plans (src/plan/syllabus.ts, Hamid 2026-12-13): the decks the writer tagged keep the teacher's order (core
+// topics first, no theme deck before the core block, at most a few theme decks), and in English a theme deck at A0–A2
+// loses its rare single words (not among the 8,000 most common forms: "voltage", "transformer"), each for a spare.
 export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFirst = false, taken = [] as readonly string[], english = false } = {}): SkeletonDeck[] {
+  decks = placeCore(decks, from, { keepFirst: true });
   // A first deck the model wrote is judged whole as the model gave it; the frequency step may then take some of its
   // spares (round 3: two tailored decks were refused for that in the eval).
   if (english && strictFirst) checkSkeleton(decks, from, { strictFirst, taken });
@@ -29,11 +36,11 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
   const size = deckSize(from);
   const allowed = (kind: string) => !(from === 'a0' && kind === 'idiom'); // A0 gets no idioms
   // V3 batch 0: a whole sentence is never a card; it is swapped for a spare like a word that is too easy.
-  const fits = (text: string) => !(english && tooCommon(text, from)) && !looksLikeSentence(text, from);
+  const fits = (text: string, deck: SkeletonDeck) => !(english && (tooCommon(text, from) || (deck.theme && tooRare(text, from)))) && !looksLikeSentence(text, from);
   decks = decks.map((deck) => {
-    const spares = (deck.spares ?? []).filter((s) => fits(s.text));
+    const spares = (deck.spares ?? []).filter((s) => fits(s.text, deck));
     const items = deck.items.flatMap((item) => {
-      if (fits(item.text)) return [item];
+      if (fits(item.text, deck)) return [item];
       const spare = spares.shift();
       return spare ? [{ text: spare.text, kind: spare.kind, band: item.band }] : [];
     });
@@ -71,7 +78,7 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
     }
     // A template deck that lost most of its words (they were in earlier decks) is not a deck any more.
     if (!title || items.length < Math.ceil(size.min / 2)) continue;
-    out.push({ title, titleTranslation: deck.titleTranslation?.trim() || null, situation: deck.situation?.trim() || null, items: items.slice(0, MAX_ITEMS), spares: spares.slice(0, SPARES) });
+    out.push({ title, titleTranslation: deck.titleTranslation?.trim() || null, situation: deck.situation?.trim() || null, items: items.slice(0, MAX_ITEMS), spares: spares.slice(0, SPARES), ...tags(deck) });
   }
   if (out.length === 0) throw new Error('the plan has no deck');
   return out;

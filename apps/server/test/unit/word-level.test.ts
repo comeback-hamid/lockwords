@@ -155,7 +155,8 @@ test('a too-hard item takes the judge\'s easier item first, then a spare; it nev
 
 test('the real judge reads both lists; an answer with only tooEasy still works', async () => {
   const answer = (json: string) => (async () => new Response(JSON.stringify({ content: [{ type: 'text', text: json }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }))) as unknown as typeof fetch;
-  const input = { language: 'German', from: 'a2' as const, knownWords: null, deck: deck('D', ['das Dachgeschoss', 'gut']) };
+  // B1, not A2: since 2026-12-13 an A2 judge's too-easy list is not read (plan-syllabus.test.ts); both lists still are from B1.
+  const input = { language: 'German', from: 'b1' as const, knownWords: null, deck: deck('D', ['das Dachgeschoss', 'gut']) };
   const both = await claudeLevelJudge('k', answer('{"tooEasy": [{"text": "gut", "replacement": {"text": "prima", "kind": "word"}}], "tooHard": [{"text": "das Dachgeschoss", "replacement": {"text": "der Balkon", "kind": "word"}}]}')).judge(input);
   expect(both).toEqual([
     { text: 'gut', replacement: { text: 'prima', kind: 'word' }, way: 'easy' },
