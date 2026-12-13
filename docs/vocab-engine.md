@@ -304,7 +304,7 @@ export function deckBand(level, est) {
 | 3 | 1,500 – 3,249 (or b1) | Intermediate (B1) |
 | 4 | 3,250 and up (or b2) | Upper-intermediate to advanced (B2–C1) |
 
-**Changed 2026-12-12 (Hamid, b20-level-fit):** the level is the self-rating, moved one level toward the test when they are two or more levels apart (`levelCode` in `apps/server/src/plan/template.ts`; 2.6). One level apart: the self-rating. Advanced with a C1 or C2 test: C1. *Before: "The test result always wins over the self-rating. (People rate themselves wrong both ways.)" The `deckBand` code above is V1's deck maker and is kept as it is; V2 plans use `levelCode`.*
+**Changed 2026-12-13 (Hamid):** a word test **higher** than the self-rating wins: the test's level (Hamid, 2026-12-13; picks A1, test B2 → B2). A test **two or more levels lower**: the self-rating moved one level toward it (picks B2, test A2 → B1). One level lower or the same: the self-rating. No test: the self-rating (`levelCode` in `apps/server/src/plan/template.ts`; 2.6). *Before: "The test result always wins over the self-rating. (People rate themselves wrong both ways.)" The `deckBand` code above is V1's deck maker and is kept as it is; V2 plans use `levelCode`.*
 
 ### 2.2 What each band gets
 
@@ -390,7 +390,7 @@ A deck Kai offers in the New words chat has its own size, from 10 to 30 words (K
 
 Before a learner sees a deck, the server checks every word against the learner's level (`apps/server/src/plan/level.ts`):
 
-1. **Which level** (changed 2026-12-12, Hamid, b20-level-fit). The self-rating, moved one level toward the word test's level when they are two or more levels apart (picks B2, test A2 → B1; picks A1, test B2 → A2). One level apart or the same: the self-rating. "Advanced" with a C1 or C2 test: C1. No test: the self-rating. *Before: the test's level, unless it was two or more levels below the self-rating (the cause of 2026-12-05: "Advanced", page B left empty, the test said A1); one level below was believed.*
+1. **Which level** (changed 2026-12-13, Hamid): a word test **higher** than the self-rating wins: the test's level (Hamid, 2026-12-13; picks A1, test B2 → B2). A test **two or more levels lower**: the self-rating moved one level toward it (picks B2, test A2 → B1). One level lower or the same: the self-rating. No test: the self-rating. *2026-12-12 (b20-level-fit) a higher test also moved the pick only one level, and a test one level apart kept the pick.* *Before: the test's level, unless it was two or more levels below the self-rating (the cause of 2026-12-05: "Advanced", page B left empty, the test said A1); one level below was believed.*
 2. **Frequency (English).** A single word (after "to", "a", "the") ranked among the most common forms of the FrequencyWords list (the same source as the word test, `src/plan/data/en-ranks.txt`, 8,000 forms) is too easy: A2 top 300, B1 top 1,200, B2 and C1 top 2,000, C2 top 3,000. A0 and A1 have no floor. Simple forms count ("decisions" = "decision").
 3. **A judge model** (the fast Claude model, 12 s at most while a plan is made) reads decks a model wrote for this learner: the tailored first deck, the first three decks of a plan with no template, and up to 6 decks a Kai plan change wrote. It names items the learner surely knows and gives a harder item for the same situation. Never for A0 and A1.
 4. **The swap.** A too-easy word takes the deck's first spare that fits the level, then the judge's word; with neither it leaves the deck. A slow or failed judge never stops the plan: the frequency step still ran.

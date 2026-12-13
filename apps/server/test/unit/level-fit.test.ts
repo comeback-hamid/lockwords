@@ -18,18 +18,18 @@ import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
 type Level = Profile['level'];
 const rows: [Level, string | null, string][] = [
   ['advanced', 'A2', 'b1'],
-  ['beginner', 'B2', 'a2'],
-  ['beginner', 'C1', 'a2'],
+  ['beginner', 'B2', 'b2'], // 2026-12-13: a higher test wins
+  ['beginner', 'C1', 'c1'],
   ['intermediate', 'A2', 'b1'],
-  ['intermediate', 'B2', 'b1'],
+  ['intermediate', 'B2', 'b2'],
   ['some_basics', 'A2', 'a2'],
   ['advanced', 'C1', 'c1'],
-  ['advanced', 'C2', 'c1'],
+  ['advanced', 'C2', 'c2'],
   ['advanced', 'A1', 'b1'],
   ['advanced', 'B1', 'b2'],
   ['some_basics', null, 'a2'],
-  ['beginner', 'A2', 'a1'],
-  ['intermediate', 'C1', 'b2'],
+  ['beginner', 'A2', 'a2'],
+  ['intermediate', 'C1', 'c1'],
   ['some_basics', 'A1', 'a2'],
 ];
 
@@ -40,7 +40,7 @@ test.each(rows)('pick %s, test %s → plan %s', (level, cefr, plan) => {
 test('brand new is A0 whatever the profile holds; a test we cannot read counts as no test', () => {
   expect(levelCode({ level: 'brand_new', cefr: 'B2' })).toBe('a0');
   expect(levelCode({ level: 'intermediate', cefr: 'X9' })).toBe('b1');
-  expect(levelCode({ level: 'intermediate', cefr: ' b2 ' })).toBe('b1');
+  expect(levelCode({ level: 'intermediate', cefr: ' b2 ' })).toBe('b2'); // read after a trim; higher, so it wins
 });
 
 test('planCefr: the plan level as Kai and the answers write it', () => {
@@ -54,8 +54,9 @@ test('quick checks are written for the plan level, not the raw test level', () =
 });
 
 test('the practice language follows the plan level', () => {
-  // Beginner + a B2 test was B2 (the learned language); now A2 (the chat language decides, here none = own language).
-  expect(practiceOf({ level: 'beginner', cefr: 'B2', chatLanguage: null })).toBe('native');
+  // Hamid 2026-12-13: Beginner + a B2 test = B2 again (a higher test wins), so from B1 the learned language.
+  expect(practiceOf({ level: 'beginner', cefr: 'B2', chatLanguage: null })).toBe('target');
+  expect(practiceOf({ level: 'advanced', cefr: 'A1', chatLanguage: null })).toBe('target'); // lower test: B1, in between
 });
 
 // ---- Routes ----
@@ -89,7 +90,7 @@ test('GET /v1/profile carries planLevel', async () => {
   const view: ProfileView = { learningLanguage: 'en', nativeLanguage: 'es', level: 'beginner', cefr: 'B2', goal: 'work', goalOther: null, exam: null, wordsPerDay: 10, appLanguage: null, name: null, occupation: null, targetDate: null, targetNote: null };
   const profileView: ProfileViewStore = { view: async () => view, change: async () => view, words: async () => [] };
   const res = await createApp({ keys: t.keys, issuer: ISSUER, users, profileView }).request('/v1/profile', { headers: await headers() });
-  expect(await res.json()).toMatchObject({ cefr: 'B2', planLevel: 'A2' });
+  expect(await res.json()).toMatchObject({ cefr: 'B2', planLevel: 'B2' });
 });
 
 test('POST /v1/word-test/estimate: planLevel only when the request names the pick', async () => {

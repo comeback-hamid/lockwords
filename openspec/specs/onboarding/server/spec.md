@@ -224,22 +224,22 @@ If the AI call throws, times out or answers something that does not fit the shap
 - **THEN** the answer is `502` with `{ "error": "check_failed" }`
 
 ### Requirement: Plan level from the pick and the word test
-The server SHALL find the learner's plan level with one rule. Pick = the self-rating (Brand new A0, Beginner A1, Some basics A2, Intermediate B1, Advanced B2). Test = the word test's CEFR level. Two or more levels apart: the pick moved one level toward the test. One level apart or the same: the pick. Advanced with a test of C1 or C2: C1. No test or a test the server cannot read: the pick. Brand new: A0.
+The server SHALL find the learner's plan level with one rule. Pick = the self-rating (Brand new A0, Beginner A1, Some basics A2, Intermediate B1, Advanced B2). Test = the word test's CEFR level. A test higher than the pick wins: the plan level is the test's level (Hamid, 2026-12-13). A test two or more levels lower than the pick: the pick moved one level toward the test. A test one level lower, or the same: the pick. No test or a test the server cannot read: the pick. Brand new: A0.
 
 #### Scenario: Pick far above the test
 - **WHEN** the learner picked Advanced (B2) and the word test says A2
 - **THEN** the plan level is B1
 
-#### Scenario: Pick far below the test
+#### Scenario: Test above the pick wins
 - **WHEN** the learner picked Beginner (A1) and the word test says B2
-- **THEN** the plan level is A2
+- **THEN** the plan level is B2
 
-#### Scenario: Three levels apart
-- **WHEN** the learner picked Beginner (A1) and the word test says C1
-- **THEN** the plan level is A2 (one level, never more)
+#### Scenario: Test one level above the pick wins
+- **WHEN** the learner picked Intermediate (B1) and the word test says B2
+- **THEN** the plan level is B2
 
-#### Scenario: One level apart keeps the pick
-- **WHEN** the learner picked Intermediate (B1) and the word test says A2 or B2
+#### Scenario: Test one level below keeps the pick
+- **WHEN** the learner picked Intermediate (B1) and the word test says A2
 - **THEN** the plan level is B1
 
 #### Scenario: Same level
@@ -250,7 +250,7 @@ The server SHALL find the learner's plan level with one rule. Pick = the self-ra
 - **WHEN** the learner picked Advanced and the word test says C1
 - **THEN** the plan level is C1
 - **AND WHEN** the word test says C2
-- **THEN** the plan level is C1
+- **THEN** the plan level is C2
 
 #### Scenario: No test
 - **WHEN** the learner picked Some basics and the profile has no test level

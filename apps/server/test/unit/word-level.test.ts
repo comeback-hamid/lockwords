@@ -17,11 +17,11 @@ test('a word test far below the self-rating moves the pick one level down', () =
   expect(levelCode({ level: 'intermediate', cefr: 'A1' })).toBe('a2');
 });
 
-test('a word test one level from the self-rating keeps the pick; far above moves it one level up', () => {
+test('a word test one level below the self-rating keeps the pick; a higher test wins (Hamid 2026-12-13)', () => {
   expect(levelCode({ level: 'advanced', cefr: 'B1' })).toBe('b2');
   expect(levelCode({ level: 'intermediate', cefr: 'A2' })).toBe('b1');
-  expect(levelCode({ level: 'intermediate', cefr: 'C1' })).toBe('b2');
-  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('a2');
+  expect(levelCode({ level: 'intermediate', cefr: 'C1' })).toBe('c1');
+  expect(levelCode({ level: 'beginner', cefr: 'B1' })).toBe('b1');
   expect(levelCode({ level: 'some_basics', cefr: 'A1' })).toBe('a2');
 });
 

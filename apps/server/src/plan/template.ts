@@ -42,20 +42,19 @@ export const LEVEL_CODES = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as const;
 export type LevelCode = (typeof LEVEL_CODES)[number];
 type Levelled = Pick<Profile, 'level' | 'cefr'>;
 
-// Where the learner is now (b20-level-fit, Hamid 2026-12-12; docs/vocab-engine.md 2.6): the learner's own pick, moved
-// one level toward the word test when the two are two or more levels apart (picks B2, test A2 → B1; picks A1, test
-// B2 → A2). One level apart or the same: the pick (the test is only "within one level", and the learner chose).
-// "Advanced" is the top pick, so a C1 or C2 test agrees with it: C1. "Brand new" took no test: A0. No test, or one we
-// cannot read: the pick. Before: the test won, unless it was two or more levels below the pick.
+// Where the learner is now (docs/vocab-engine.md 2.6). Hamid, 2026-12-13: a word test HIGHER than the learner's pick
+// wins: the plan takes the test's level (picks Beginner, test B2 → B2). A test LOWER than the pick meets in between
+// (b20-level-fit, 2026-12-12): the pick moved one level toward the test when they are two or more levels apart (picks
+// B2, test A2 → B1); one level apart: the pick. "Brand new" took no test: A0. No test, or one we cannot read: the pick.
 export function levelCode(p: Levelled): LevelCode {
   if (p.level === 'brand_new') return 'a0';
   const said = LEVEL_CODE[p.level] as LevelCode;
   const tested = p.cefr?.trim().toLowerCase();
   if (!tested || !(LEVEL_CODES as readonly string[]).includes(tested)) return said;
   const at = LEVEL_CODES.indexOf(said), test = LEVEL_CODES.indexOf(tested as LevelCode);
-  if (p.level === 'advanced' && test > at) return 'c1';
-  if (Math.abs(at - test) < 2) return said;
-  return LEVEL_CODES[at + Math.sign(test - at)]!;
+  if (test > at) return tested as LevelCode;
+  if (at - test < 2) return said;
+  return LEVEL_CODES[at - 1]!;
 }
 // The same level as Kai's prompts and the answers write it ("B1").
 export const planCefr = (p: Levelled): string => levelCode(p).toUpperCase();
