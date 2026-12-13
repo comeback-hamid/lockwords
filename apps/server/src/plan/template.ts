@@ -18,6 +18,8 @@ export const SkeletonDeckSchema = z.object({
   situation: z.string().trim().max(300).nullish(),
   items: z.array(ItemSchema),
   spares: z.array(SpareSchema).nullish(),
+  core: z.number().int().min(0).nullish(), // a draft's tags (src/plan/syllabus.ts); template files have none
+  theme: z.boolean().nullish(),
 });
 // A deck in a model's answer (tailoring, a plan for a language with no template, a plan change). Forgiving: one bad
 // word (too long, empty, not text) is left out and a side text that is too long is dropped, so one slip never costs the
@@ -30,12 +32,16 @@ export const ModelDeckSchema = z.object({
   situation: z.string().trim().max(300).nullish().catch(null),
   items: kept(ItemSchema),
   spares: kept(SpareSchema).nullish().catch(null),
+  // Low-level plans (src/plan/syllabus.ts): which core topic a deck is (1 = the first; 0 = none), and whether it was
+  // made for the learner's job, study, hobby or exam. Only the plan writer sets them; they order the plan, nothing else.
+  core: z.number().int().min(0).nullish().catch(null),
+  theme: z.boolean().nullish().catch(null),
 });
 export const modelItems = () => kept(ItemSchema);
 export const modelSpares = () => kept(SpareSchema);
 export const TemplateSchema = z.object({ id: z.string(), learning: z.string(), from: z.string(), to: z.string(), focus: z.string().nullish(), decks: z.array(SkeletonDeckSchema).min(1) });
 export type SkeletonItem = z.infer<typeof ItemSchema>;
-export type SkeletonDeck = { title: string; titleTranslation?: string | null; situation?: string | null; items: SkeletonItem[]; spares?: z.infer<typeof SpareSchema>[] | null };
+export type SkeletonDeck = { title: string; titleTranslation?: string | null; situation?: string | null; items: SkeletonItem[]; spares?: z.infer<typeof SpareSchema>[] | null; core?: number | null; theme?: boolean | null };
 export type Template = z.infer<typeof TemplateSchema>;
 
 export const LEVEL_CODES = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as const;

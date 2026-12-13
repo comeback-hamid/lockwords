@@ -121,11 +121,15 @@ When the app is opened with the address `lockwords://review?first=<id>`, the Rev
 - **THEN** it can be flipped, the speaker and Use it work, "Next" shows, and a swipe does nothing
 
 ### Requirement: The practice clock
-The top row of the practice screen SHALL show, on the left, a small circle that fills clockwise and, next to it, a clock that counts up from 0:00 to the day's minimum (for example 4:00). There SHALL be no progress bar and never a countdown. The circle is full and the clock stops at the goal. The streak flame stays at the right of the row. The clock is also read aloud as "2 of 4 minutes".
+The top row of the practice screen SHALL show, on the left, a small round clock and, next to it, a clock that counts up from 0:00 to the day's minimum (for example 4:00). There SHALL be no progress bar and never a countdown. The circle is full and the clock stops at the goal. The streak flame stays at the right of the row. The clock is also read aloud as "2 of 4 minutes".
 
 #### Scenario: Halfway
 - **WHEN** a learner with at least 4 minutes a day has practiced 2 minutes today
 - **THEN** the clock shows 2:00 and the circle is half full, clockwise from the top
+
+#### Scenario: The look (Hamid, 2026-12-13)
+- **WHEN** the clock shows 1:00 of 4:00
+- **THEN** it is an outlined circle with a disc inside that has filled clockwise from 12 o'clock to 3 o'clock
 
 #### Scenario: No progress bar
 - **WHEN** the practice screen shows a card
@@ -136,7 +140,7 @@ The top row of the practice screen SHALL show, on the left, a small circle that 
 - **THEN** it says "1 of 4 minutes"
 
 ### Requirement: Active time only
-The clock SHALL count only while the practice screen is on screen, the app is in front, and the learner touched the screen in the last 20 seconds. A longer gap counts as 20 seconds. Kai's tab and Make a sentence in the Kai tab do not count. Time spent counts to the review day it was spent on, so the clock starts again at 0:00 after 04:00.
+The clock SHALL count every second while the app is in front, onboarding is done and the learner was active in the last 10 seconds, on any screen (Hamid, 2026-12-13). A touch, a drag or scroll, or typing is activity. A longer pause counts as 10 seconds; the next touch starts the clock again. It never goes down. Time counts to the review day it was spent on, so the clock starts again at 0:00 after 04:00, also while it runs.
 
 #### Scenario: The app goes to the background
 - **WHEN** the clock shows 1:10 and the learner leaves the app for 5 minutes
@@ -144,11 +148,15 @@ The clock SHALL count only while the practice screen is on screen, the app is in
 
 #### Scenario: No touch
 - **WHEN** the learner looks at a card for 45 seconds without a touch, then swipes
-- **THEN** 20 seconds of that time count, and the clock stood still after them
+- **THEN** 10 seconds of that time count, the clock stood still after them, and it runs again from the swipe
 
 #### Scenario: Another tab
-- **WHEN** the learner opens the Decks tab for a minute and comes back
-- **THEN** that minute does not count
+- **WHEN** the learner uses the My plan tab or the Kai tab for a minute, touching it every few seconds, and comes back
+- **THEN** that minute counts
+
+#### Scenario: The Practice tab loads again
+- **WHEN** the clock runs and the Practice tab reads its kept numbers again
+- **THEN** the clock keeps running and never shows less than before
 
 ### Requirement: The practice time is kept and sent
 The app SHALL keep today's active seconds on the phone and send them to the server (`POST /v1/review/practice-time`) every 30 seconds while the clock runs, when the app leaves the front, and when the goal is reached. On start it SHALL take the larger of the phone's number and the server's `practiceSeconds`. A send that fails is sent again later and never shows an error.

@@ -6,13 +6,16 @@ import * as KeyStore from '@/platform/key-store';
 import { appNow } from '@/review/dev-clock';
 import { reviewDayOf } from '@/review/round-keeper';
 
+import { onActivity } from './activity-note';
 import { advance, newClock, run, stop, touched, type Clock } from './clock';
 
 // b20-practice-minutes (docs/product.md 7.2 "Practice minutes"; specs/review/mobile): the day's practice time and the
 // session on screen. A session starts at 0:00 and ends at the learner's minutes (2, 3 or 4): the day's first one, then
 // one per "Practice for N more minutes". The phone counts active seconds (`clock.ts`) and sends the day's total to the
 // server (`POST /v1/review/practice-time`) every 30 s while the clock runs, when the clock stops (the app leaves the
-// front, another tab) and at the goal. A send that fails is tried again 30 s later; it never shows an error.
+// front) and at the goal. A send that fails is tried again 30 s later; it never shows an error.
+// Hamid, 2026-12-13: the clock runs on every screen while the app is in front (`PracticeActivity` at the app's root);
+// only 10 s with no touch, scroll or typing pauses it. It never goes down.
 // Kept on the phone (`lockwords.practice`, in SECURE_KEYS), so a restart the same review day opens where it was; the
 // next review day (04:00) starts at 0:00.
 // `stage`: 'play' = the clock and the cards; 'ended' = the goal was reached, the end cards and what follows them;
@@ -67,10 +70,10 @@ function send(force = false) {
     .then(() => void (sent = Math.max(sent, s)))
     .catch(() => {}); // tried again later; the clock goes on
 }
-// A new review day: 0:00, the day's first session.
+// A new review day: 0:00, the day's first session. A running clock goes on counting from 0:00.
 function checkDay() {
   if (state.day === today()) return;
-  clock = newClock();
+  clock = { ...newClock(), at: clock.at === null ? null : now(), touch: clock.touch };
   sent = 0;
   tried = 0;
   goalSent = false;
@@ -97,7 +100,7 @@ function tick() {
   }
 }
 
-// The practice screen shows a card, in front, in the tab that is open: the clock runs. Anything else stops it.
+// The app is in front and past onboarding: the clock runs. The app in the background stops it.
 export function practiceRun(on: boolean) {
   checkDay();
   if (on === (clock.at !== null)) return;
@@ -115,6 +118,7 @@ export function practiceRun(on: boolean) {
   notify();
 }
 export const practiceTouch = () => void (clock = touched(clock, now()));
+onActivity(practiceTouch); // typing in a text field or the chat box
 
 // The learner's minutes (onboarding, Profile, the server's summary).
 export function setPracticeMinutes(minutes: number) {
@@ -153,9 +157,12 @@ export async function loadPractice(): Promise<void> {
     const text = await KeyStore.getItemAsync(PRACTICE_KEY);
     const saved = text ? (JSON.parse(text) as Practice) : null;
     if (saved && saved.day === today()) {
-      clock = { ...newClock(saved.dayMs), at: clock.at };
+      // Read while the clock may be running (the Practice tab loads again): it keeps running from its last touch, and
+      // the kept value (written every 5 s) never puts it back.
+      const ms = Math.max(saved.dayMs, state.dayMs, clock.ms);
+      clock = { ...clock, ms };
       goalSent = saved.stage !== 'play';
-      set(saved, false);
+      set({ ...saved, dayMs: ms }, false);
     } else if (saved) set(fresh(saved.minutes ?? DEFAULT_MINUTES));
   } catch {
     // A broken value: the day starts again.
@@ -184,15 +191,20 @@ export function useSessionClock(): { seconds: number; goal: number } {
   usePractice();
   return { seconds: Math.min(sessionSeconds(), goalSeconds()), goal: goalSeconds() };
 }
-// The screen's part: the clock runs while `on` and the app is in front.
+// The clock runs while some part of the app asks for it (`on`) and the app is in front. Each part that asks is an
+// owner; the clock stops when the last owner goes, never when one of two goes (that left it stuck at 0:00).
+let owners = 0;
+const inFront = (s: string | null | undefined) => s !== 'background' && s !== 'inactive';
 export function usePracticeClock(on: boolean) {
   useEffect(() => {
     if (!on) return;
-    practiceRun(AppState.currentState === 'active' || AppState.currentState == null);
-    const sub = AppState.addEventListener('change', (s) => practiceRun(s === 'active'));
+    owners += 1;
+    practiceRun(inFront(AppState.currentState));
+    const sub = AppState.addEventListener('change', (s) => practiceRun(owners > 0 && inFront(s)));
     return () => {
       sub.remove();
-      practiceRun(false);
+      owners -= 1;
+      if (owners === 0) practiceRun(false);
     };
   }, [on]);
 }

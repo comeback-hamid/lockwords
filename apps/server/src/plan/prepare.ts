@@ -80,11 +80,11 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
 
 type Found = NonNullable<Awaited<ReturnType<LearnerPlanStore['words']>>>;
 
-// The level check of one deck. A too-easy word takes a spare (or the judge's harder word); a word with neither stays.
+// The level check of one deck, with the teacher check from A0 to B1 (theme traps; src/plan/level.ts). A too-easy word takes a spare (or the judge's harder word); a word with neither stays.
 // The card keeps its row: only its word changes. Never throws (checkLevel never does).
 async function judgeLevel(judge: LevelJudge, learner: Learner, found: Found) {
   const asDeck: SkeletonDeck = { title: found.title, situation: found.situation, items: found.cards.map((c) => ({ text: c.word, kind: (c.kind ?? 'word') as SkeletonItem['kind'], band: 'at_level' })), spares: (found.spares ?? []) as SkeletonDeck['spares'] };
-  const { decks, report } = await checkLevel([asDeck], { language: learner.learningLanguage, from: levelCode(learner), knownWords: learner.knownWords, judge });
+  const { decks, report } = await checkLevel([asDeck], { language: learner.learningLanguage, from: levelCode(learner), knownWords: learner.knownWords, judge, teacher: true });
   const into = new Map(report.swapped.filter((s) => s.to).map((s) => [s.from, s.to!] as const));
   const newItems = new Map(decks[0]!.items.map((i) => [i.text, i] as const));
   const swapped = new Map<string, SkeletonItem>();
