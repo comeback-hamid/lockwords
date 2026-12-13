@@ -55,10 +55,24 @@ export function tooCommon(text: string, from: LevelCode): boolean {
   return rank != null && rank <= floor;
 }
 
+// A rare single word for a beginner (A0–A2, English): not among the 8,000 most common forms. Used only on theme decks
+// (src/plan/syllabus.ts): the subtitle list misses some everyday words ("carrot", "toothbrush"), so a core deck is
+// never cut by it; a theme deck should hold only the most common words of its field.
+export function tooRare(text: string, from: LevelCode): boolean {
+  if (!(from === 'a0' || from === 'a1' || from === 'a2')) return false;
+  const w = bare(text);
+  return !!w && /^[a-z]+$/.test(w) && rankOf(w) == null;
+}
+
 // The judge: which items a learner at this level already knows, and a harder item for the same situation for each.
-// `way`: 'easy' = the learner knows it already (the default), 'hard' = above the level (A2 and B1 only, Hamid 2026-12-08).
-export type LevelVerdict = { text: string; replacement: { text: string; kind: string } | null; way?: 'easy' | 'hard' };
-export type LevelJudge = { judge(input: { language: string; from: LevelCode; knownWords: number | null; deck: SkeletonDeck }): Promise<LevelVerdict[]> };
+// `way`: 'easy' = the learner knows it already (the default), 'hard' = above the level (A2 and B1 only, Hamid 2026-12-08),
+// 'theme' = a theme trap (A0–B1, Hamid 2026-12-13): there only because of a job, study field, hobby or exam, and a
+// language teacher would not teach it at this level ("voltage" for an A1 student of electrical engineering).
+export type LevelVerdict = { text: string; replacement: { text: string; kind: string } | null; way?: 'easy' | 'hard' | 'theme' };
+// The teacher's view of a whole deck (A0–B1): would a language teacher teach this deck at this level?
+export type TeacherVerdict = { fit: boolean; note: string };
+export type JudgeAnswer = { verdicts: LevelVerdict[]; teacher?: TeacherVerdict | null };
+export type LevelJudge = { judge(input: { language: string; from: LevelCode; knownWords: number | null; deck: SkeletonDeck }): Promise<LevelVerdict[] | JudgeAnswer> };
 
 const CEFR_WORDS: Record<LevelCode, string> = {
   a0: 'a complete beginner',
@@ -73,6 +87,10 @@ export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning a
 // A2, B1 and B2 are also checked for items above the level (A0–A1 decks are not judged at all). B2 since the content
 // test of 2026-12-10: a B2 learner got "remit" and "be in someone's wheelhouse", C1 items the judge let through.
 const checksHard = (from: LevelCode) => from === 'a2' || from === 'b1' || from === 'b2';
+// A0 to B1 are also checked as a language teacher would (Hamid, 2026-12-13; docs/v2/personalization-traps.md).
+export const checksTeacher = (from: LevelCode) => from === 'a0' || from === 'a1' || from === 'a2' || from === 'b1';
+const TEACHER = (from: LevelCode, language: string) => `Then look at the deck as a language teacher with a ${from.toUpperCase()} student. Set "teacherFit" to true when a good teacher would teach this deck, with these items, to any learner at this level as part of a normal syllabus (everyday life first: greetings, numbers, family, food, home, daily routine, shopping, places, feelings${from === 'b1' ? '; at B1 also experiences, plans, opinions, work and study in plain words' : ''}), and to false when the deck follows the learner's job, study field, hobby or exam further than this level allows.${from === 'b1' ? ' At B1 a deck for the learner\'s job or field is fine after the core topics when its words are plain words a B1 learner meets at that work ("bug", "deadline", "run a test" for a software engineer); only experts\' words are traps.' : ''} "teacherNote": one short line, why.
+List in "themeTrap" the items that are in the deck only because of a job, a field of study, a hobby or an exam, and that a teacher would not teach at this level: a word of experts, of a trade or of an exam (for an A1 student of electrical engineering: "voltage", "circuit breaker", "transformer", "light bulb"; "electricity", "engineer" and "university" are fine). For each, a "replacement": one everyday item in ${language} at this level for the same deck, not in the list above, as a dictionary shows it, with its "kind".`;
 const HARD_FOR = (from: LevelCode, language: string) =>
   from === 'b2'
     ? `Then list in "tooHard" the items that are too hard for this upper-intermediate learner: C1 or C2 items. That is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2: it belongs in a C1 deck. Useful B2 collocations and phrasal verbs are fine.
@@ -88,18 +106,21 @@ ${items}
 List only the items that are too easy for this learner: they surely know and use them already, so learning them is a waste of their time. A basic word is too easy even when the topic needs it, unless the item is a fixed phrase they would not know. A common word inside a less common phrase, collocation or idiom is fine. When the learner is a beginner, nothing is too easy.
 For each item that is too easy, give a "replacement": one harder item in ${language} for the same situation, right for this level, not in the list above, as a dictionary shows it (at most 60 characters), with its "kind" (${ITEM_KINDS.join(', ')}).${
     checksHard(from) ? `\n${HARD_FOR(from, language)}` : ''
-  }`;
+  }${checksTeacher(from) ? `\n${TEACHER(from, language)}` : ''}`;
 }
 const VERDICTS = list(obj({ text: str, replacement: obj({ text: str, kind: { type: 'string', enum: ITEM_KINDS } }) }));
 const JUDGE_SCHEMA = obj({ tooEasy: VERDICTS, tooHard: VERDICTS });
+const TEACHER_SCHEMA = obj({ tooEasy: VERDICTS, tooHard: VERDICTS, teacherFit: { type: 'boolean' }, teacherNote: str, themeTrap: VERDICTS });
 
 export function claudeLevelJudge(apiKey: string, fetchFn: Fetch = fetch, timeoutMs = 20_000): LevelJudge {
   return {
     async judge(input) {
-      const raw = (await askJson({ apiKey, fetchFn, model: JUDGE_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown; tooHard?: unknown };
+      const teacher = checksTeacher(input.from);
+      const raw = (await askJson({ apiKey, fetchFn, model: JUDGE_MODEL, system: JUDGE_SYSTEM, prompt: judgePrompt(input), schema: teacher ? TEACHER_SCHEMA : JUDGE_SCHEMA, maxTokens: 3000, timeoutMs })) as { tooEasy?: unknown; tooHard?: unknown; teacherFit?: unknown; teacherNote?: unknown; themeTrap?: unknown };
       if (!Array.isArray(raw.tooEasy)) throw new Error('judge answer has no list');
       const hard = checksHard(input.from) && Array.isArray(raw.tooHard) ? raw.tooHard : [];
-      const read = (way: 'easy' | 'hard') => (x: unknown): LevelVerdict[] => {
+      const traps = teacher && Array.isArray(raw.themeTrap) ? raw.themeTrap : [];
+      const read = (way: 'easy' | 'hard' | 'theme') => (x: unknown): LevelVerdict[] => {
         const v = x as { text?: unknown; replacement?: { text?: unknown; kind?: unknown } };
         if (typeof v.text !== 'string') return [];
         const r = v.replacement;
@@ -107,7 +128,11 @@ export function claudeLevelJudge(apiKey: string, fetchFn: Fetch = fetch, timeout
         const kind = typeof r?.kind === 'string' && (ITEM_KINDS as readonly string[]).includes(r.kind) ? r.kind : 'word';
         return [{ text: v.text, replacement: text && text.length <= 60 ? { text, kind } : null, way }];
       };
-      return [...raw.tooEasy.flatMap(read('easy')), ...hard.flatMap(read('hard'))];
+      // A beginner's deck is never too easy (the prompt says so; a slip is not followed).
+      const easy = input.from === 'a0' || input.from === 'a1' ? [] : raw.tooEasy;
+      const verdicts = [...easy.flatMap(read('easy')), ...hard.flatMap(read('hard')), ...traps.flatMap(read('theme'))];
+      if (!teacher || typeof raw.teacherFit !== 'boolean') return verdicts;
+      return { verdicts, teacher: { fit: raw.teacherFit, note: typeof raw.teacherNote === 'string' ? raw.teacherNote.trim().slice(0, 300) : '' } };
     },
   };
 }
@@ -124,24 +149,31 @@ export type LevelOptions = {
   judge?: LevelJudge; // none = the frequency step only
   judged?: (deck: SkeletonDeck, at: number) => boolean; // which decks go to the judge (default: all)
   taken?: readonly string[]; // words the learner has elsewhere: a swap never brings one of them in
+  // The teacher check (A0–B1, Hamid 2026-12-13): beginners' decks go to the judge too, for theme traps only.
+  // None = A0–A1 decks are not judged (older callers).
+  teacher?: boolean;
 };
-export type LevelReport = { swapped: { deck: string; from: string; to: string | null }[]; judgeFailed: number };
+// `traps`: the theme traps among `swapped` (the teacher check).
+export type LevelReport = { swapped: { deck: string; from: string; to: string | null }[]; judgeFailed: number; teacher: { deck: string; fit: boolean; note: string }[]; traps: { deck: string; from: string; to: string | null }[] };
 
 // Checks the decks and swaps the words that are too easy. A too-easy word takes the deck's first spare that fits the
 // level, then the judge's harder word; with neither it leaves the deck. A judge that fails or is slow never fails the
 // plan: that deck keeps the frequency step only. Never throws.
 export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promise<{ decks: SkeletonDeck[]; report: LevelReport }> {
   const english = isEnglish(o.language);
-  const report: LevelReport = { swapped: [], judgeFailed: 0 };
+  const report: LevelReport = { swapped: [], judgeFailed: 0, teacher: [], traps: [] };
   const seen = new Set<string>([...(o.taken ?? []).map(key), ...decks.flatMap((d) => [...d.items.map((i) => key(i.text)), ...(d.spares ?? []).map((s) => key(s.text))])]);
   const fits = (text: string) => !(english && tooCommon(text, o.from));
-  const beginner = o.from === 'a0' || o.from === 'a1';
+  const beginner = (o.from === 'a0' || o.from === 'a1') && !o.teacher;
 
   const verdicts = await Promise.all(
-    decks.map(async (deck, at) => {
+    decks.map(async (deck, at): Promise<LevelVerdict[]> => {
       if (!o.judge || beginner || !(o.judged?.(deck, at) ?? true)) return [];
       try {
-        return await o.judge.judge({ language: o.language, from: o.from, knownWords: o.knownWords ?? null, deck });
+        const answer = await o.judge.judge({ language: o.language, from: o.from, knownWords: o.knownWords ?? null, deck });
+        if (Array.isArray(answer)) return answer;
+        if (answer.teacher) report.teacher.push({ deck: deck.title, ...answer.teacher });
+        return answer.verdicts;
       } catch {
         report.judgeFailed++;
         return [];
@@ -151,7 +183,9 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
 
   const out = decks.map((deck, at) => {
     const judged = new Map(verdicts[at]!.map((v) => [key(v.text), v.replacement] as const));
-    const tooHard = new Set(verdicts[at]!.filter((v) => v.way === 'hard').map((v) => key(v.text)));
+    // A theme trap is swapped like a word that is too hard: the judge's everyday item first.
+    const tooHard = new Set(verdicts[at]!.filter((v) => v.way === 'hard' || v.way === 'theme').map((v) => key(v.text)));
+    const traps = new Set(verdicts[at]!.filter((v) => v.way === 'theme').map((v) => key(v.text)));
     const spares = (deck.spares ?? []).filter((s) => fits(s.text) && !judged.has(key(s.text)));
     const items: SkeletonItem[] = [];
     for (const item of deck.items) {
@@ -170,6 +204,7 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
         items.push({ text: next.text, kind: next.kind, band: item.band });
       }
       report.swapped.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
+      if (traps.has(key(item.text))) report.traps.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
     }
     return { ...deck, items, spares };
   });

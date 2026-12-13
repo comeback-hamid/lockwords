@@ -56,17 +56,20 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       const base: Template | null = template ?? (draft ? { id: 'draft', learning: learner.learningLanguage, from, to, decks: draft } : null);
 
       let decks: SkeletonDeck[] | null = null;
-      let personal = false; // the first deck was written by the model for this learner
+      let personalAt: number | null = null; // where the deck the model wrote for this learner is (A0–B1: a theme deck goes after the core block)
       if (base) {
         // One strong call, one more try. A wrong or failed answer never costs the learner their plan: the template (or draft) is good as it is.
         for (let attempt = 0; attempt < 2 && !decks; attempt++) {
           try {
             const tailored = applyTailoring(base, await deps.tailor.tailor({ learner, from, to, template: base }));
             decks = checkSkeleton(tailored.decks, from, { strictFirst: tailored.personal, english });
-            personal = tailored.personal;
+            const mine = tailored.personalAt != null ? tailored.decks[tailored.personalAt]!.title.trim() : null;
+            const at = mine == null ? -1 : decks.findIndex((d) => d.title === mine);
+            personalAt = at >= 0 ? at : null;
           } catch (error) {
             logFailure('tailor-plan', userId, error); // the template is used as it is
             decks = null;
+            personalAt = null;
           }
         }
         lap('skeleton');
@@ -89,9 +92,12 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       // A plan with no template is judged on the decks that are made ready now (the first three): 40 calls would make
       // the learner wait too long. A plan made from a draft too: the draft was not judged, and its first three decks
       // include the tailored first deck.
-      const judged = (_deck: SkeletonDeck, at: number) => (template ? personal && at === 0 : at < 3);
-      if (deps.level && (!template || personal)) {
-        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged });
+      // The deck written for this learner is judged wherever it is (from A0 to B1 a theme deck sits after the core block).
+      // From A0 to B1 the judge is also the teacher check (Hamid, 2026-12-13): it swaps theme traps for everyday items,
+      // so A0–A1 decks are judged too now.
+      const judged = (_deck: SkeletonDeck, at: number) => (template ? at === personalAt : at < 3 || at === personalAt);
+      if (deps.level && (!template || personalAt != null)) {
+        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged, teacher: true });
         decks = checkSkeleton(checked.decks, from, { english });
       }
       lap('level');
