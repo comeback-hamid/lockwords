@@ -51,11 +51,15 @@ Each line: what goes wrong → the rule that stops it (P = prompt, C = code chec
 13. **Theme decks pile up** (the writer tags 10 decks for the major at A1) → the plan is half jargon. → Theme decks past
     `themeMax` are left out (C).
 
+14. **The level judge makes core words rarer** (found by the eval: A2 German "morgens", "heißen" swapped as too easy for
+    "plaudern", "der Smalltalk") → the core block loses its everyday words. → From A0 to A2 the judge's too-easy list
+    is not used; only the frequency floor (English, A2: the 300 most common forms) can call a word too easy (C, J).
+
 ## Where the rules live
 - Prompts: `syllabusRule` (`src/plan/syllabus.ts`), used by the outline (`outlinePrompt`) and the tailoring
   (`tailorPrompt`) in `src/llm/tailor-plan.ts`; core decks' words see only `coreLines` (language and level).
 - Code: `placeCore` (core first, theme never early, at most `themeMax`), run on the outline, in `applyTailoring` and in
   `checkSkeleton`; `tooRare` on theme decks (`src/plan/level.ts`). A plan that breaks a rule is put right, never failed.
 - Judge: `judgePrompt` asks, from A0 to B1, whether a teacher would teach the deck at this level (`teacherFit`) and
-  lists theme traps (`themeTrap`) with an everyday replacement. A0–A1 decks are now judged too (for traps only).
+  lists theme traps (`themeTrap`) with an everyday replacement. A0–A1 decks are judged too (for traps only), when they are prepared, never while the plan is made. From A0 to A2 its too-easy list is not used.
 - Eval: `apps/server/scripts/plan-trap-eval.ts` runs these traps as cases with the real models and prints pass or fail.
