@@ -69,7 +69,7 @@ None.
 
 ## Questions for Hamid (my recommended answer first)
 1. ~~Kai's gentle ask~~ **Decided by Hamid (2026-12-14):** a kind pop-up once a day from the 2nd practice day, until the learner logs in (see What Changes).
-2. **Look:** the log in page keeps Figma P3 / O0-L text and look. The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **Drawn now (links above): OK the pictures, then I build.**
+2. **Look:** the log in page keeps Figma P3 / O0-L text and look (**Hamid: yes, 2026-12-14**). The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **Drawn now (links above): OK the pictures, then I build.**
 3. **Second phone with its own plan:** no merge; ask once, then the phone's plan is removed and the saved account comes back. → **Yes.**
 4. **The email:** English only for now ("Your Lockwords code: 123456"). → **Yes**; other languages later.
 5. **Apple on Android and web:** show it there too (needs your 2 Apple clicks). → **Yes**, so an iPhone learner can log in on any device.
