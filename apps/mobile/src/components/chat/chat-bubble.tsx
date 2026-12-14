@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { MaskView } from '@/analytics/mask';
 import { useT } from '@/i18n';
 import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
 
@@ -19,13 +18,11 @@ export function ChatBubble({ from, text, translation, showTranslation = false }:
   const line = bubbleLine(from, text, translation, showTranslation);
   // The bubble's name stays Kai's own line, as before this rule (screen readers, tests and Maestro find a line by it).
   const plain = plainText(text);
-  // Hidden from the screen recording (openspec b19-session-replay): the learner's words and Kai's lines stay private.
+  // Shown in the screen recording (Hamid, 2026-12-14: hide nothing).
   return (
-    <MaskView>
-      <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
-        <KaiText text={line} style={[type.bodyLarge, styles.text, directionStyle(plainText(line))]} boldStyle={[type.bodyLargeStrong, styles.text]} />
-      </View>
-    </MaskView>
+    <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
+      <KaiText text={line} style={[type.bodyLarge, styles.text, directionStyle(plainText(line))]} boldStyle={[type.bodyLargeStrong, styles.text]} />
+    </View>
   );
 }
 
