@@ -100,8 +100,8 @@ List in "themeTrap" the items that are in the deck only because of a job, a fiel
 const HARD_FOR = (from: LevelCode, language: string) =>
   from === 'b2'
     ? `${MIX_FOR_JUDGE(from)}
-Then list in "tooHard" the items that are more than a bit above, too hard for this upper-intermediate learner: clear C1 or C2 items. That is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2: it belongs in a C1 deck. Useful B2 collocations and phrasal verbs are fine.
-For each item that is too hard, give a "replacement": one clear B2 item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
+Then list in "tooHard" the items that are more than a bit above, too hard for this upper-intermediate learner: any C2 item, and a C1 item that is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2. A common C1 item of everyday talk, work or the news (like "a trade-off", "in hindsight") is a bit above: it is right, do not list it. Useful B2 collocations and phrasal verbs are fine.
+For each item that is too hard, give a "replacement": one item in ${language} for the same situation that is a bit above B2 as said above, not in the list above, as a dictionary shows it, with its "kind".`
     : `${MIX_FOR_JUDGE(from as 'a1' | 'a2' | 'b1')}
 Then list in "tooHard" the items that are more than a bit above, too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word, an item two levels up. A topic never makes a hard word right. When you are not sure whether an item is a bit above or too hard, look at its form: a short, common, concrete item stays; a long or rare one goes.
 For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`;
@@ -171,11 +171,13 @@ export type LevelOptions = {
   // None = A0–A1 decks are not judged (older callers).
   teacher?: boolean;
 };
-// `traps`: the theme traps among `swapped` (the teacher check).
-export type LevelReport = { swapped: { deck: string; from: string; to: string | null }[]; judgeFailed: number; teacher: { deck: string; fit: boolean; note: string }[]; traps: { deck: string; from: string; to: string | null }[] };
+// `traps`: the theme traps among `swapped` (the teacher check). `atEnd`: the new item went to the end of the deck.
+export type LevelReport = { swapped: { deck: string; from: string; to: string | null; atEnd?: true }[]; judgeFailed: number; teacher: { deck: string; fit: boolean; note: string }[]; traps: { deck: string; from: string; to: string | null }[] };
 
 // Checks the decks and swaps the words that are too easy. A too-easy word takes the deck's first spare that fits the
-// level, then the judge's harder word; with neither it leaves the deck. A judge that fails or is slow never fails the
+// level, then the judge's harder word; with neither it leaves the deck. The harder word goes to the end of the deck
+// (Hamid, 2026-12-14), so the learner meets it after the deck's other words; a too-hard or theme-trap word's
+// easier item keeps its place. A judge that fails or is slow never fails the
 // plan: that deck keeps the frequency step only. Never throws.
 export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promise<{ decks: SkeletonDeck[]; report: LevelReport }> {
   const english = isEnglish(o.language);
@@ -208,6 +210,7 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
     const traps = new Set(verdicts[at]!.filter((v) => v.way === 'theme').map((v) => key(v.text)));
     const spares = (deck.spares ?? []).filter((s) => fits(s.text) && !judged.has(key(s.text)));
     const items: SkeletonItem[] = [];
+    const atEnd: SkeletonItem[] = [];
     for (const item of deck.items) {
       const easy = !fits(item.text) || judged.has(key(item.text));
       if (!easy) {
@@ -217,18 +220,19 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
       const offered = judged.get(key(item.text));
       const fresh = offered && fits(offered.text) && !seen.has(key(offered.text)) ? offered : null;
       // Too hard: the judge's easier item first (a spare may be as hard). Too easy: a spare first, then the judge's.
-      const spare = tooHard.has(key(item.text)) && fresh ? undefined : spares.shift();
+      const hard = tooHard.has(key(item.text));
+      const spare = hard && fresh ? undefined : spares.shift();
       const next = spare ? { text: spare.text, kind: spare.kind } : fresh ? { text: fresh.text, kind: fresh.kind as SkeletonItem['kind'] } : null;
       if (next) {
         seen.add(key(next.text));
         // The band says how hard the new item is, not the old one (Hamid's mix, 2026-12-14): a spare is a step above
         // the deck's hardest items, so it is a bit above; the judge's own item is written for the level. A0 has no stretch.
-        items.push({ text: next.text, kind: next.kind, band: spare ? (o.from === 'a0' ? item.band : 'stretch') : 'at_level' });
+        (hard ? items : atEnd).push({ text: next.text, kind: next.kind, band: spare ? (o.from === 'a0' ? item.band : 'stretch') : 'at_level' });
       }
-      report.swapped.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
+      report.swapped.push({ deck: deck.title, from: item.text, to: next?.text ?? null, ...(next && !hard ? { atEnd: true as const } : {}) });
       if (traps.has(key(item.text))) report.traps.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
     }
-    return { ...deck, items, spares };
+    return { ...deck, items: [...items, ...atEnd], spares };
   });
   return { decks: out, report };
 }

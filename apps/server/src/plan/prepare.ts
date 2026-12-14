@@ -40,7 +40,7 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     // Template decks were judged once, when the template was made (scripts/level-eval.ts): a plan made from a template
     // is not judged again here. Live plans (every plan on the real server since #208) are.
     if (!levelDone && deps.level) levelDone = !!(await deps.plan.status(userId))?.templateId;
-    const { deck, swapped, spares } = levelDone || !deps.level ? { deck: found, swapped: new Map<string, SkeletonItem>(), spares: null } : await judgeLevel(deps.level, learner, found);
+    const { deck, swapped, moved, spares } = levelDone || !deps.level ? { deck: found, swapped: new Map<string, SkeletonItem>(), moved: false, spares: null } : await judgeLevel(deps.level, learner, found);
     const words = deck.cards.map((c) => ({ text: c.word, kind: c.kind }));
     // The word sounds are made now, while the content is written (2026-12-14: a card should rarely be without one);
     // the deck's own sound job after the save only links them.
@@ -68,7 +68,7 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     }
     const cards = content.map((c, at) => {
       const id = deck.cards[at]!.id, swap = swapped.get(id);
-      return { ...c, cardId: id, ...(swap ? { word: swap.text, kind: swap.kind } : {}) };
+      return { ...c, cardId: id, ...(swap ? { word: swap.text, kind: swap.kind } : {}), ...(moved ? { position: at } : {}) };
     });
     // gapLater: the gap checks are held back until their sentences are checked, so none is shown unchecked.
     const later = !!deps.gapJudge && gapLater && !!deps.plan.addGapChecks;
@@ -85,20 +85,24 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
 type Found = NonNullable<Awaited<ReturnType<LearnerPlanStore['words']>>>;
 
 // The level check of one deck, with the teacher check from A0 to B1 (theme traps; src/plan/level.ts). A too-easy word takes a spare (or the judge's harder word); a word with neither stays.
-// The card keeps its row: only its word changes. Never throws (checkLevel never does).
+// The card keeps its row: only its word changes. A harder word that came in for a too-easy one moves to the end of the
+// deck (Hamid, 2026-12-14): `moved`, and every card then gets its new place. Never throws (checkLevel never does).
 async function judgeLevel(judge: LevelJudge, learner: Learner, found: Found) {
   const asDeck: SkeletonDeck = { title: found.title, situation: found.situation, items: found.cards.map((c) => ({ text: c.word, kind: (c.kind ?? 'word') as SkeletonItem['kind'], band: 'at_level' })), spares: (found.spares ?? []) as SkeletonDeck['spares'] };
   const { decks, report } = await checkLevel([asDeck], { language: learner.learningLanguage, from: levelCode(learner), knownWords: learner.knownWords, judge, teacher: true });
-  const into = new Map(report.swapped.filter((s) => s.to).map((s) => [s.from, s.to!] as const));
+  const into = new Map(report.swapped.filter((s) => s.to).map((s) => [s.from, s] as const));
   const newItems = new Map(decks[0]!.items.map((i) => [i.text, i] as const));
   const swapped = new Map<string, SkeletonItem>();
+  const toEnd = new Set<string>();
   const cards = found.cards.map((c) => {
-    const to = into.get(c.word), item = to ? newItems.get(to) : undefined;
+    const swap = into.get(c.word), item = swap ? newItems.get(swap.to!) : undefined;
     if (!item) return c;
     swapped.set(c.id, item);
+    if (swap!.atEnd) toEnd.add(c.id);
     return { ...c, word: item.text, kind: item.kind };
   });
-  return { deck: { ...found, cards }, swapped, spares: swapped.size ? (decks[0]!.spares ?? []).map((s) => ({ text: s.text, kind: s.kind })) : null };
+  const ordered = [...cards.filter((c) => !toEnd.has(c.id)), ...cards.filter((c) => toEnd.has(c.id))];
+  return { deck: { ...found, cards: ordered }, swapped, moved: toEnd.size > 0, spares: swapped.size ? (decks[0]!.spares ?? []).map((s) => ({ text: s.text, kind: s.kind })) : null };
 }
 
 // The card check. A failed or slow check keeps the cards as the writer made them.
