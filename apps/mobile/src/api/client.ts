@@ -440,6 +440,14 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async savePracticeTime(seconds: number): Promise<components['schemas']['PracticeDay']> {
       return unwrap(await client.POST('/v1/review/practice-time', { body: { seconds } }));
     },
+    // free-limits: the learner's plan and limits on this platform (`ios`, `android`, `web`).
+    async fetchAccess(platform: string): Promise<components['schemas']['Access']> {
+      return unwrap(await client.GET('/v1/access', { params: { query: { platform } } }));
+    },
+    // free-limits: a practice session starts (the day's first, or a "Practice for N more minutes"). The server counts it.
+    async startPracticeSession(minutes: number, first: boolean, platform: string): Promise<components['schemas']['PracticeSessionAnswer']> {
+      return unwrap(await client.POST('/v1/review/practice-session', { body: { minutes: minutes as 2 | 3 | 4, first, platform } }));
+    },
     async fetchSummary(): Promise<ReviewSummary> {
       return unwrap(await client.GET('/v1/review/summary'));
     },

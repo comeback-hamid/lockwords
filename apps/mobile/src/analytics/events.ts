@@ -49,7 +49,9 @@ export type Events = {
   practice_goal_reached: { minutes: number; extra: boolean; planted: number; watered: number; streak_days: number | null };
   // `changed`: on the practice more page, the learner tapped another number before the button (false = the kept pick).
   practice_more_tapped: { minutes: number; from: 'more' | 'done'; changed?: boolean };
-  practice_more_shown: undefined; // the practice more page opened
+  practice_more_shown: { left?: number }; // the practice more page opened. free-limits: `left` = free minutes left (only for a limited learner)
+  free_limit_reached: { minutes_used: number; from: 'more_page' | 'practice_button' | 'done_page' | 'app_open' }; // free-limits: the out-of-minutes page showed
+  upgrade_tapped: { from: 'minutes_used' | 'minutes_link' | 'done_link' }; // free-limits: a Try Pro button or link
   practice_more_minutes_picked: { minutes: number; before: number }; // a tap on 2 · 3 · 4 that changed the pick
   // The end cards (2026-12-14), each shown and swiped once. `word_count`: the card's planted or watered words (0 on the
   // celebration); `more_chip`: the "+N more" chip shows.
@@ -128,6 +130,7 @@ export type Person = {
   cefr?: string | null;
   goal?: string;
   daily_minutes?: number; // b20-practice-minutes
+  plan?: 'free' | 'trial' | 'pro'; // free-limits (GET /v1/access)
   app_language?: string;
   app_language_choice?: 'native' | 'target' | null;
   app_version?: string | null;

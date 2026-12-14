@@ -1,3 +1,4 @@
+import { startAccess } from '@/access/access';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { router, Stack } from 'expo-router';
@@ -60,10 +61,12 @@ export default function RootLayout() {
       .then(() => resumeOnStart(isOnboardingFinished(), api, (name) => router.replace({ pathname: '/onboarding/kai', params: { resume: '1', name } })).catch(() => {}))
       .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
       .then(() => (stopWidgetSync = startWidgetSync())) // the widget gets its hard words when the app opens or comes back
-      .then(() => (stopReminders = startReminders())); // the daily word reminder: the next 7 days are scheduled again
+      .then(() => (stopReminders = startReminders())) // the daily word reminder: the next 7 days are scheduled again
+      .then(() => (stopAccess = startAccess())); // free-limits: the plan and limits, read again whenever the app comes back
     let stopWidgetSync = () => {};
     let stopReminders = () => {};
-    return () => (stopWidgetSync(), stopReminders());
+    let stopAccess = () => {};
+    return () => (stopWidgetSync(), stopReminders(), stopAccess());
   }, []);
 
   // A tap on the widget opens `lockwords://review?first=<id>`: the router shows the Review tab, and the tab reads the id.

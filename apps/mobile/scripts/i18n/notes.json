@@ -745,6 +745,14 @@
     "review.tutorial.tip.hard": "Tip of step 2, beside a big left arrow. A command: slide the card to the left when this word is hard for you. Keep 'left'. The \\n is a line break: keep one, two short lines.",
     "review.tutorial.tip.gotIt": "Tip of step 3, beside a big right arrow. A command: slide the card to the right when this word is easy for you. Keep 'right'. The \\n is a line break: keep one, two short lines.",
     "review.tutorial.tip.tooEasy": "Tip of step 4, under a big up arrow. A command: slide the card upwards when this word is far too easy (it leaves the deck). Use the same words as the app's 'Too easy' answer. The \\n is a line break: keep one, two short lines.",
-    "review.tutorial.tip.undo": "Tip of step 5, a green bubble that points up at the Undo button (a curved back arrow) in the top left corner. A command: touch it to bring the last card back. One short line."
+    "review.tutorial.tip.undo": "Tip of step 5, a green bubble that points up at the Undo button (a curved back arrow) in the top left corner. A command: touch it to bring the last card back. One short line.",
+    "review.free.used": "Line under the title \"Great work!\" when a learner on the free version has used all the free practice minutes for today. {minutes} is a number, 4. Pro is the paid version of the app (keep the word Pro). Kind, not pushy: they did well, and Pro would let them go on.",
+    "review.free.left": "Line under the title \"Great work!\" on the page after a practice session, for a learner on the free version: how many free practice minutes are still left today. {count} is a number, usually 2.",
+    "review.free.tryPro": "Big button. Opens the page to start a free 7-day trial of Pro, the paid version of the app (keep the word Pro).",
+    "review.free.tomorrow": "Quiet text link under the big button. The learner stops for today and comes back tomorrow. Spoken by the learner or as a friendly goodbye.",
+    "review.free.moreLink": "Small quiet text link at the bottom of the page after a practice session, for a learner on the free version. Offers a free 7-day trial of Pro (the paid version; keep the word Pro) to practise longer.",
+    "review.free.doneLink": "Quiet text link on the calm \"See you tomorrow!\" page, for a learner who has used today's free minutes. Offers a free trial of Pro (the paid version; keep the word Pro) to practise longer.",
+    "paywall.soon.title": "Title of a small system pop-up. Pro (the paid version of the app; keep the words Lockwords and Pro) cannot be bought yet; it comes soon.",
+    "paywall.soon.line": "Text in the same pop-up, under the title. Pro can be tried here soon; until then the learner keeps their free practice minutes every day."
   }
 }
