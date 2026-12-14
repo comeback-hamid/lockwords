@@ -28,6 +28,8 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 Since 2026-12-14 anyone can install Lockwords on Android from https://lockwords.io: the "Download for Android" button links to
 `https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`, the APK of the newest GitHub Release (the repo is public).
 
+**Keep it current (Hamid, 2026-12-14: "always keep the apk updated on the website").** Every merge into `v2` that needs a new native build (a native package, `app.json`, `plugins/`, an Expo upgrade) ends with a new APK here. A JavaScript-only change goes out as an over-the-air update on `preview` (`docs/ota-updates.md`), which the site APK takes too.
+
 To send out a new APK:
 1. Raise `android.versionCode` in `apps/mobile/app.json` by one (a phone installs over an older APK only with a higher number). Merge that into `v2`.
 2. On that commit (pushed, nothing uncommitted in `apps/` or `scripts/`), run `npm run android:publish`. It:
