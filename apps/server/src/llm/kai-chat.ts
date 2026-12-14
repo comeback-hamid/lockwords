@@ -5,7 +5,7 @@ import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
 import { teachNow } from '../kai/abilities/teach.js';
 import { memoryLines, type KaiMemory } from '../kai/memory.js';
-import { INFORMAL_YOU, levelVoice, ownLanguageFirst } from './kai-voice.js';
+import { INFORMAL_YOU, learnedLanguageRule, levelVoice } from './kai-voice.js';
 import { nameRule } from './name.js';
 import { taughtWordRule } from '../kai/taught-word.js';
 
@@ -42,7 +42,8 @@ export type KaiContext = {
   // right meaning). asked: the learner tapped "+ Add a word" or "+ Make your own deck" and Kai asked its fixed question.
   // Build 12. manyWords (93): the app can show several words under one line. card (95): the learner opened Kai from
   // this card (the Kai button on its back) and Kai asked what they want to do with the word.
-  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string } };
+  // sentenceAsk (2026-12-14): Kai asked for a sentence with this word and the learner's text is not that sentence.
+  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string }; sentenceAsk?: { word: string } };
 };
 
 export const MAX_LINES = 3;
@@ -85,7 +86,8 @@ export const KaiAnswerSchema = z.object({
   optionTranslations: z
     .unknown()
     .optional()
-    .transform((t) => (Array.isArray(t) && t.every((o): o is string => typeof o === 'string') && t.length ? t.map((o) => o.trim().slice(0, MAX_OPTION_CHARS * 2)) : undefined)),
+    // An entry that is not a text (null: an option to say in the learned language) is '': that option has no translation.
+    .transform((t) => (Array.isArray(t) && t.length && t.some((o) => typeof o === 'string') ? t.map((o) => (typeof o === 'string' ? o.trim().slice(0, MAX_OPTION_CHARS * 2) : '')) : undefined)),
   // Notes are extra. A bad one (not text, empty, too long, too many) is cut or dropped; it never fails Kai's lines.
   remember: z
     .unknown()
@@ -140,9 +142,8 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- ${taughtWordRule(L)} The app shows either the line or its translation, never both, so the word must be in both.`,
     ...levelVoice(c.cefr, L, N),
     `- ${INFORMAL_YOU}`,
-    ownLanguageFirst(c.cefr)
-      ? `- When you write a line in ${N}, its "translation" is the same text.`
-      : `- Answer in ${L} even when the learner writes in ${N}. Switch to ${N} only when the learner asks you to, and go back to ${L} when they ask for that. When you write a line in ${N}, its "translation" is the same text.`,
+    `- ${learnedLanguageRule(L, N)}`,
+    `- When the learner asks you to speak ${N}, or says they do not understand: keep writing in ${L}, with easier words, and tell them in one short line that the translation button at the top of the chat shows every line in ${N}.`,
     `- Write only in ${L} or ${N}, never in a third language, even when the learner seems to say yes to one.`,
     `- Write every line fully in ${L}. Never drop English app words into a ${L} line: for a set of flashcards say ${L}'s own everyday word (in Spanish "mazo" or "lista de palabras", never "deck"), and the same for "card", "word list" and the like. The only words you keep as the app shows them are the names of things the learner taps: "Generate" and "Random Words". Never write the English word "Practice" inside a line in another language: say "practice" in ${L} (the app's tab is called Practice).`,
     `- Be warm and friendly, like a good friend who teaches and texts back. Use the learner's name now and then, not in every line.`,

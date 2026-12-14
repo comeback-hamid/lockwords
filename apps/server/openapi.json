@@ -1941,6 +1941,31 @@
           "lines"
         ]
       },
+      "KaiTabScript": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "translation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
       "KaiReply": {
         "anyOf": [
           {
@@ -5685,6 +5710,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UseItScript"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/tab-script": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Kai tab's own fixed lines in the learned language, each with its translation in the learner's own language. {word} is a place holder",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiTabScript"
                 }
               }
             }

@@ -705,6 +705,9 @@
     "review.more.choice": "One of three small round buttons under \"How much time do you have?\". {minutes} is 2, 3 or 4. \"min\" is the short form of minutes; use your language's usual short form and keep it very short.",
     "review.more.choiceLabel": "What a screen reader says for one of the three small buttons under \"How much time do you have?\". {count} is 2, 3 or 4 minutes.",
     "review.done.planted": "Small label under a number on the \"See you tomorrow!\" page: how many new words the learner met today. The number stands above it, so the label has no number. \"Planted\" is our garden metaphor for a new word learned. Small letters.",
-    "review.done.watered": "Small label under a number on the \"See you tomorrow!\" page: how many words the learner reviewed today. The number stands above it, so the label has no number. \"Watered\" is our garden metaphor for a reviewed word. Small letters."
+    "review.done.watered": "Small label under a number on the \"See you tomorrow!\" page: how many words the learner reviewed today. The number stands above it, so the label has no number. \"Watered\" is our garden metaphor for a reviewed word. Small letters.",
+    "kai.script.tabWordSentence": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner asks Kai for a sentence with the word. Written as the learner speaking to Kai. {word} is the word, in the language being learned: keep it as it is.",
+    "kai.script.tabWordExamples": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner asks Kai for more example sentences with the word. Written as the learner speaking to Kai. {word} is the word: keep it as it is.",
+    "kai.script.tabWordQuestion": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner says they have a question about the word. Written as the learner speaking. {word} is the word: keep it as it is."
   }
 }
