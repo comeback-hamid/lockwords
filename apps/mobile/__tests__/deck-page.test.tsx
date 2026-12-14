@@ -42,7 +42,7 @@ describe('Deck page (Figma D3, D4)', () => {
     let answer!: (d: Deck) => void;
     mockApi.fetchDeck.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<DeckScreen />);
-    expect(screen.getByText('Loading words…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading words…')).toBeOnTheScreen();
     await act(async () => answer(deck()));
     expect(mockApi.fetchDeck).toHaveBeenCalledWith('d1');
     expect(screen.getByText('3 WORDS · B1 · 2 LEARNING')).toBeOnTheScreen();
