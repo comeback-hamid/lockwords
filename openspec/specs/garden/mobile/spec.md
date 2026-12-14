@@ -142,3 +142,18 @@ The big "planted" and "watered" pictures of the day's end SHALL be the 2.2 garde
 #### Scenario: Reduce Motion
 - **WHEN** Reduce Motion is on and the day's end shows both sides
 - **THEN** the seed still and the sprout still show at once
+
+### Requirement: The watering animation
+The app SHALL have one watering animation made only from the garden's clips, joined in this order: `water-seed` once, then `grow-seed-sprout`, `grow-sprout-young`, `grow-young-bud`, `grow-bud-flower`. It ends on the flower, not on the full bloom. It SHALL play at 1.5 times the clips' own speed. In a loop (the watered words card) it SHALL hold the flower for about 0.9 seconds and start again; a loop SHALL rest on the flower after about a minute, so a card left open does not draw for ever. Played once (the done page's small picture) it SHALL rest on the flower. It has no watering can. With Reduce Motion on, in Jest, and in a dev build that holds Kai still for Maestro, it SHALL show the flower still at once. The planting picture of the planted words card and of the done page SHALL be the `plant` clip played the same way, resting on the seed.
+
+#### Scenario: One loop
+- **WHEN** the watered words card shows for 7 seconds
+- **THEN** the seed was watered once, grew to a flower in about 5.2 seconds, stayed about 0.9 seconds, and is a watered seed again
+
+#### Scenario: Reduce Motion
+- **WHEN** Reduce Motion is on and the watered words card shows
+- **THEN** the big picture is the flower, still
+
+#### Scenario: A film that never ran
+- **WHEN** the planting picture's animation does not run on a phone
+- **THEN** after its time the picture is the seed still, never the empty pot

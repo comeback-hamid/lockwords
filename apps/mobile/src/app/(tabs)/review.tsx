@@ -8,8 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import RoundScreen from "@/app/review/round";
 import { api } from "@/auth/boot";
 import { useMe } from "@/auth/me-store";
-import { ButtonPrimary, TextLink } from "@/components/button";
+import { ButtonPrimary } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { LangText } from "@/components/lang-text";
 import { LoadError, Loading } from "@/components/load-state";
 import { PLANT_MIN, PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
@@ -18,14 +19,15 @@ import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { startKaiNotice } from "@/kai-tab/start";
 import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
-import { DayCounts, type DayNumbers } from "@/review/day-counts";
+import { DayCounts, DayTotals, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
 import { watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
-import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
+import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { track } from "@/analytics";
-import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, usePractice } from "@/practice/session";
+import { MORE_CHOICES, MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-minutes";
+import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage } from "@/practice/session";
 import { dropAhead } from "@/practice/stream";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
@@ -66,6 +68,9 @@ async function reopenKept(): Promise<boolean> {
       setRound(kept.items, kept.source, kept.index, { info: kept.info, log: kept.log, phase: back, end: kept.end });
       return true;
     }
+    // The session goes on: its log comes back first, so it stays whatever stack opens (this one made true with the
+    // server, or a fresh one when the server has none of its cards any more, or after a read that failed).
+    restoreLog(kept.log ?? []);
     // "Next" answers are read again with the next answer, today's with today's.
     const server = kept.source === 'next' ? await api.nextRound() : await api.fetchRoundItems();
     const open = reopen(kept, server);
@@ -75,6 +80,15 @@ async function reopenKept(): Promise<boolean> {
   } catch {
     return false; // no connection: the tab loads as usual and says so
   }
+}
+
+// The log of the session that is going on: the one in memory, or after a new start of the app the one kept on the
+// phone with a stack that was still being played. A stack kept after the goal has an ended session's log: not that.
+async function sessionLog() {
+  const now = getRound().log;
+  if (now.length) return now;
+  const kept = await readKept().catch(() => null);
+  return kept && (kept.phase ?? 'round') === 'round' ? (kept.log ?? []) : [];
 }
 
 // The day's practice time and minutes: the phone's kept value and the server's, the larger wins.
@@ -113,7 +127,6 @@ export default function ReviewScreen() {
   const [view, setView] = useState<TabView>({ kind: 'loading' });
   const notice = useKaiNotice();
   const { phase } = useRound();
-  const practice = usePractice();
   // Whether the stack is on screen lives in the round store, so every copy of this screen agrees.
   const inRound = useOpenInTab();
   useEffect(() => startKeeping(), []); // the open stack is kept on the phone (round 3, part B; round 4, A5)
@@ -193,9 +206,11 @@ export default function ReviewScreen() {
   }, []);
   // "Practice for N more minutes" (and "Practice more" on the done page): a new session at 0:00; the items that waited
   // come first (the stream asks the server when none waits).
-  const practiceMore = useCallback((from: 'more' | 'done') => {
-    track('practice_more_tapped', { minutes: practiceState().minutes, from });
-    moreSession();
+  // `minutes`: the pick on the practice more page (2, 3 or 4). It is this session's length only; the daily minimum
+  // stays as it is.
+  const practiceMore = useCallback((from: 'more' | 'done', minutes: number) => {
+    track('practice_more_tapped', { minutes, from });
+    moreSession(minutes);
     newSessionLog();
     setPhase('round', null);
     setOpenInTab(true);
@@ -250,12 +265,14 @@ export default function ReviewScreen() {
     tapped.startOpening();
     Promise.resolve()
       .then(() => isIntroDone())
-      .then((introDone) => (introDone ? api.fetchRound(undefined, first) : null))
+      .then(async (introDone) => (introDone ? { cards: await api.fetchRound(undefined, first), log: open ? [] : await sessionLog() } : null))
       .then(
-        (cards) => {
+        (got) => {
+          const cards = got?.cards;
           if (cards?.[0]?.id !== first) return;
           if (open) return putFirst(cards[0]);
-          setRound(cards);
+          // The tapped word replaces the stack, never the session's log (the end cards count from it).
+          setRound(cards, 'today', 0, { log: got?.log });
           setOpenInTab(true);
         },
         () => {},
@@ -328,21 +345,10 @@ export default function ReviewScreen() {
   // The learner is in the Kai tab for Kai's message (or just back from it): the practice more page is on its way.
   if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
   else if (inRound && phase === 'more')
-    // The practice more page (specs/review/mobile): Kai cheers once, then rests; one big button and a quiet link. No counts.
-    middle = (
-      <>
-        <Kai state="eager" size={KAI_SIZE} appear />
-        <View style={styles.button}>
-          <ButtonPrimary label={t('review.more.button', { minutes: practice.minutes })} onPress={() => practiceMore('more')} />
-        </View>
-        <TextLink label={t('review.more.done')} onPress={stopToday} />
-        {/* Build 18 (item 121), b20: over the more page after a goal, Kai may ask once if he can send one word a day. */}
-        <ReminderAsk />
-      </>
-    );
+    middle = <MorePage onMore={(minutes) => practiceMore('more', minutes)} onStop={stopToday} />;
   else if (inRound && phase === 'done')
     // "See you tomorrow": calm, the day's numbers over 2.2 plants (never a 0), and a quiet way back.
-    middle = <DonePage onMore={() => practiceMore('done')} />;
+    middle = <DonePage onMore={(minutes) => practiceMore('done', minutes)} />;
   else if (inRound && (phase === 'widget' || phase === 'widgetOpen'))
     // The widget setup card (Figma R1b), on the empty stack after a round. X: the next round.
     middle = (
@@ -420,10 +426,94 @@ export default function ReviewScreen() {
   );
 }
 
-// "I'm done for today" (specs/review/mobile, "Done for today"): Kai says goodnight, "See you tomorrow", the day's planted
-// and watered numbers (the server's; each over a 2.2 plant, never a 0) and a quiet "Practice more".
-function DonePage({ onMore }: { onMore(): void }) {
+// The learner's last pick of extra minutes, read from the phone (3 until it is read, and when there is none).
+function useMoreMinutes(): [number, (minutes: number) => void] {
+  const [minutes, setMinutes] = useState<number>(MORE_DEFAULT);
+  const picked = useRef(false);
+  useEffect(() => {
+    let on = true;
+    void loadMoreMinutes().then((kept) => on && !picked.current && setMinutes(kept));
+    return () => {
+      on = false;
+    };
+  }, []);
+  const pick = useCallback((next: number) => {
+    picked.current = true;
+    setMinutes(next);
+    saveMoreMinutes(next);
+  }, []);
+  return [minutes, pick];
+}
+
+// A quiet green link under the page (Figma E3, E4): bigger than `TextLink`.
+function PageLink({ label, onPress }: { label: string; onPress(): void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={styles.pageLink}>
+      <Text style={[type.bodyLargeStrong, styles.green]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// The practice more page (specs/review/mobile, "Practice more"; Figma E3, 6150:4026): Kai cheers once, then rests;
+// "Great work, <name>!", one big button, "How much time do you have?" with 2 · 3 · 4 minutes, and a quiet link.
+// No counts. A tap on a choice changes the button's number and is kept on the phone for next time; it is extra time
+// for now only (it never changes the daily minimum or the reminders).
+function MorePage({ onMore, onStop }: { onMore(minutes: number): void; onStop(): void }) {
   const t = useT();
+  const [minutes, pick] = useMoreMinutes();
+  const [name, setName] = useState('');
+  useEffect(() => {
+    let on = true;
+    void Promise.resolve()
+      .then(() => api.fetchProfile())
+      .then((p) => on && setName((p?.name ?? '').trim()))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+  return (
+    <>
+      <Kai state="eager" size={KAI_SIZE} appear />
+      <LangText accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
+        {name ? t('review.more.title', { name }) : t('review.more.titleNoName')}
+      </LangText>
+      <Text style={[type.bodyLarge, styles.text2, styles.center]}>{t('review.more.line')}</Text>
+      <View style={styles.button}>
+        <ButtonPrimary label={t('review.more.button', { minutes })} onPress={() => onMore(minutes)} />
+      </View>
+      <Text style={[type.callout, styles.text2, styles.center]}>{t('review.more.ask')}</Text>
+      <View testID="more-choices" accessibilityRole="radiogroup" accessibilityLabel={t('review.more.ask')} style={styles.choices}>
+        {MORE_CHOICES.map((n) => {
+          const on = n === minutes;
+          return (
+            <Pressable
+              key={n}
+              testID={`more-choice-${n}`}
+              accessibilityRole="radio"
+              accessibilityLabel={t('review.more.choiceLabel', { count: n })}
+              accessibilityState={{ selected: on, checked: on }}
+              aria-selected={on}
+              onPress={() => pick(n)}
+              style={[styles.choice, on && styles.choiceOn]}>
+              <Text style={[type.bodyStrong, on ? styles.green : styles.ink]}>{t('review.more.choice', { minutes: n })}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <PageLink label={t('review.more.done')} onPress={onStop} />
+      {/* Build 18 (item 121), b20: over the more page after a goal, Kai may ask once if he can send one word a day. */}
+      <ReminderAsk />
+    </>
+  );
+}
+
+// "I'm done for today" (specs/review/mobile, "Done for today"; Figma E4, 6150:4142): Kai awake and happy, waving
+// (never asleep: the learner is still here), "See you tomorrow!", the day's planted and watered numbers, small (the
+// server's; never a 0), and a quiet "Practice more" that starts a session of the learner's last pick.
+function DonePage({ onMore }: { onMore(minutes: number): void }) {
+  const t = useT();
+  const [minutes] = useMoreMinutes();
   const [today, setToday] = useState<DayNumbers | null>(null);
   useEffect(() => {
     let on = true;
@@ -437,12 +527,12 @@ function DonePage({ onMore }: { onMore(): void }) {
   }, []);
   return (
     <>
-      <Kai state="goodnight" size={today && (today.planted || today.watered) ? KAI_SMALL : KAI_SIZE} appear />
-      <Text accessibilityRole="header" style={[type.headline, styles.ink, styles.center, styles.afterKai]}>
+      <Kai state="greeting" size={KAI_SIZE} appear />
+      <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
         {t('review.done.title')}
       </Text>
-      {today ? <DayCounts {...today} seedsLine={false} /> : null}
-      <TextLink label={t('review.done.more')} onPress={onMore} />
+      {today ? <DayTotals {...today} /> : null}
+      <PageLink label={t('review.done.more')} onPress={() => onMore(minutes)} />
     </>
   );
 }
@@ -463,6 +553,12 @@ const styles = StyleSheet.create({
   },
   afterKai: { marginTop: space[24] },
   button: { alignSelf: "stretch", marginTop: space[24] },
+  // Figma E3: three pills side by side; the chosen one is light green with a green edge.
+  choices: { flexDirection: "row", justifyContent: "center", gap: space[8] },
+  choice: { minWidth: 72, height: layout.minTapTarget, paddingHorizontal: space[16], alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface },
+  choiceOn: { borderColor: colors.button, backgroundColor: green.pale },
+  pageLink: { minHeight: layout.minTapTarget, alignItems: "center", justifyContent: "center", marginTop: space[8] },
+  green: { color: colors.button },
   line: { maxWidth: 300 },
   // Figma W1: a butter card (24 round, 24 inside, 14 between) with the Paper/Lifted shadow; Kai peeks over its top.
   widgetKai: { alignSelf: "flex-end", marginRight: space[24], marginBottom: -space[32], zIndex: 0 },

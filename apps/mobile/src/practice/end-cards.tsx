@@ -6,6 +6,7 @@ import Animated, { useSharedValue } from 'react-native-reanimated';
 import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { useReduceMotion } from '@/components/use-reduce-motion';
+import { GardenPlay, PLANTING, WATERING, WATERING_HOLD_MS, WATERING_SPEED } from '@/garden/garden-play';
 import { WordPlant } from '@/garden/word-plant';
 import { useT } from '@/i18n';
 import { Kai, kaiSizeFor } from '@/kai/kai';
@@ -18,8 +19,11 @@ import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, space, type } from '@/theme/theme';
 
 const KAI = kaiSizeFor(160);
-const BIG_PLANT = 96;
-const ROW_PLANT = 32;
+const BIG_PLANT = 128; // Figma E1, E2: the big picture on top of the card
+const CHIP_PLANT = 24;
+const CHIP_HEIGHT = 36;
+/** A card lists at most this many words; one more chip says how many are left out ("+18 more"). */
+export const CHIPS_MAX = 12;
 const TAPE_MIDDLE = 11;
 const COUNT_MS = 700; // the streak number waits this long, then counts up by one
 const animate = process.env.NODE_ENV !== 'test'; // Jest sees the end state at once
@@ -65,17 +69,31 @@ function SwipeCard({ kind, end, onNext }: { kind: EndCardKind; end: SessionEnd; 
             {kind === 'celebrate' ? (
               <Celebrate end={end} title={title} />
             ) : (
-              <>
-                <WordPlant testID={`end-big-${kind}`} stage={kind === 'planted' ? 0 : 1} event={{ id: `${end.stamp}:big-${kind}`, action: kind === 'planted' ? 'plant' : 'water', from: kind === 'planted' ? 'empty' : 1 }} size={BIG_PLANT} />
+              // Figma E1 (6150:3550), E2 (6150:3759): from the top of the card, whatever the number of words.
+              <View testID="end-words" style={styles.words}>
+                {kind === 'planted' ? (
+                  <GardenPlay testID="end-big-planted" clips={PLANTING} size={BIG_PLANT} />
+                ) : (
+                  // Water once, then the seed grows up to the flower, 1.5x, a short hold, and again (garden-play.tsx).
+                  <GardenPlay testID="end-big-watered" clips={WATERING} speed={WATERING_SPEED} holdMs={WATERING_HOLD_MS} loop size={BIG_PLANT} />
+                )}
                 <Text accessibilityRole="header" style={[type.handTitle, styles.green, styles.center, styles.hand]}>
                   {title}
                 </Text>
-                <ScrollView style={styles.list} contentContainerStyle={styles.listInner}>
-                  {words.map((w) => (
-                    <Row key={w.id} word={w} />
+                <Text testID="end-line" style={[type.body, styles.text2, styles.center, styles.line]}>
+                  {kind === 'planted' ? t('review.end.plantedLine', { count: words.length }) : t('review.end.wateredLine', { count: words.length })}
+                </Text>
+                <ScrollView style={styles.list} contentContainerStyle={styles.chips}>
+                  {words.slice(0, CHIPS_MAX).map((w) => (
+                    <Chip key={w.id} word={w} />
                   ))}
+                  {words.length > CHIPS_MAX ? (
+                    <View testID="end-more" style={[styles.chip, styles.moreChip]}>
+                      <Text style={[type.calloutMedium, styles.text2]}>{t('review.end.more', { count: words.length - CHIPS_MAX })}</Text>
+                    </View>
+                  ) : null}
                 </ScrollView>
-              </>
+              </View>
             )}
           </Pressable>
           <WashiTape testID="end-tape" style={styles.tape} />
@@ -86,11 +104,12 @@ function SwipeCard({ kind, end, onNext }: { kind: EndCardKind; end: SessionEnd; 
   );
 }
 
-function Row({ word }: { word: EndWord }) {
+// One word: its own small plant (the stage the server saved, with its one event), then the word.
+function Chip({ word }: { word: EndWord }) {
   return (
-    <View testID={`end-word-${word.id}`} style={styles.row}>
-      <WordPlant testID={`end-plant-${word.id}`} stage={word.after.stage} event={word.event ?? undefined} size={ROW_PLANT} />
-      <LangText style={[type.bodyStrong, styles.ink]}>{word.word}</LangText>
+    <View testID={`end-word-${word.id}`} style={styles.chip}>
+      <WordPlant testID={`end-plant-${word.id}`} stage={word.after.stage} known={word.after.known} event={word.event ?? undefined} size={CHIP_PLANT} />
+      <LangText style={[type.calloutMedium, styles.ink, styles.chipWord]}>{word.word}</LangText>
     </View>
   );
 }
@@ -129,13 +148,18 @@ const styles = StyleSheet.create({
   tape: { position: 'absolute', top: TAPE_MIDDLE - TAPE.height / 2, alignSelf: 'center', transform: [{ rotate: '4deg' }] },
   center: { textAlign: 'center' },
   hand: { paddingHorizontal: space[8] },
-  line: { maxWidth: 280 },
+  line: { maxWidth: 300 },
+  text2: { color: colors.text2 },
+  // The word cards start under the tape, never in the middle of a tall empty card (one word looked lost there).
+  words: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-start', gap: space[12], paddingTop: space[24] },
   green: { color: colors.greenText },
   ink: { color: colors.text },
   streak: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   streakText: { color: colors.streak },
-  list: { alignSelf: 'stretch', flexGrow: 0 },
-  listInner: { gap: space[8], paddingHorizontal: space[8] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  list: { alignSelf: 'stretch', flexGrow: 0, marginTop: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space[8], minHeight: CHIP_HEIGHT, maxWidth: '100%', paddingLeft: space[8] - 2, paddingRight: space[12] + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
+  moreChip: { paddingLeft: space[12] + 2 },
+  chipWord: { flexShrink: 1 },
   swipe: { position: 'absolute', bottom: -space[48], alignSelf: 'center', color: colors.text },
 });

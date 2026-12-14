@@ -147,7 +147,7 @@ describe('the Review tab after a restart', () => {
     const end = { minutes: 4, extra: false, streakDays: null, streakFrom: null, planted: [], watered: [], card: 0, celebrated: true, stamp: '1' };
     stored = JSON.stringify({ day: '2026-12-05', source: 'today', items: before, index: before.length, phase, end });
     await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Practice for 2 more minutes' })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Practice for 3 more minutes' })).toBeOnTheScreen());
     expect(getRound().phase).toBe('more');
     expect(screen.queryByText('Kai has a message for you')).toBeNull();
     expect(mockApi.fetchRoundItems).not.toHaveBeenCalled();

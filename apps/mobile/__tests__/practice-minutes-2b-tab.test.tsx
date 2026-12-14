@@ -60,7 +60,7 @@ const round = (n: number, over: Partial<Round> = {}): Round => {
 const notice: KaiNotice = { id: 'n1', kind: 'easy', step: 1, part: 'tell', lines: [{ text: 'These words look easy for you.' }], options: [{ key: 'ok', text: 'OK 👍' }] };
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 50))));
 const gotIt = async () => fireEvent.press(await screen.findByRole('button', { name: 'Got it' }));
-const more = () => screen.findByRole('button', { name: 'Practice for 4 more minutes' }, { timeout: 3000 });
+const more = () => screen.findByRole('button', { name: 'Practice for 3 more minutes' }, { timeout: 3000 });
 // The minutes are reached while a card shows; its swipe brings the end cards; taps go through them.
 async function reachGoalAndEnd() {
   await screen.findByRole('button', { name: 'Got it' });
