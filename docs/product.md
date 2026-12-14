@@ -124,7 +124,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **No widget setup in onboarding** (still true).
 - **After the first round:** the **streak card** (O14): only "Day 1 done!" or "Great job!" and the flame. No long text ("You planted your first words, see you tomorrow" goes). The flame moves and the number counts up (0 → 1; later 3 → 4).
 - **No commitment page for now** (Hamid, 2026-12-09, build 18 item 118). The page "Keep it going?" (O14b: commit to 5, 10 or 15 days) is removed. After the streak card, Review goes on. (Before: it was asked once, after the first round.)
-- **Then the paywall** (none yet; it comes before launch, what is Pro is (open)).
+- **Then the paywall** (soft, "7 days free, then $49.99 a year"; Hamid 2026-12-14; built by the paywall change). What is Pro: section 9.
 
 **Every chat (the V2 chat look, everywhere)**
 - Kai sits **on top in a header**, animated, with the translation switch. **No Kai icon beside messages** (like Telegram).
@@ -211,7 +211,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 12. **The plan pop-up** (the Decks tab look): only an X to close, and "Let's practice your first deck".
 13. **First round:** 10 words of the first deck, full screen, with a 5-step tutorial on the first card (tap, Hard, Got it, Too easy, Undo) and exactly 2 quick checks. After the Day 1 card the Kai tab opens with Kai's first-round message (b20-level-fit, 7.2): easy, about right or hard. "Cool, I'll keep swiping 👍" goes back to Practice; about right also offers "Change my plan", which goes on in Kai's chat.
 14. **Review home.** Onboarding ends here.
-- **No paywall and no trial screens in V2.** Everything is free for now; what becomes Pro is decided later.
+- **Free and Pro (Hamid, 2026-12-14; replaces "everything is free"):** free = 4 practice minutes a day (the widget stays free for now); trial and Pro = everything. Section 9. Until the paywall can sell, the server switch keeps everyone unlimited.
 - **No widget setup in onboarding** (the learner would have to leave the app). A card on Review home asks for it, and Profile has a fixed row.
 - No sign-in during onboarding. The learner starts as a guest.
 - **Every plan is made live** by the model for that learner, in every language, English too (Hamid, 2026-12-08, after the blind test in `docs/v2/template-vs-live-2026-12-08.md`). In a blind test of 10 English learners, live plans beat template + tailoring on lesson structure, personalization, level fit and usefulness (4.14 vs 2.94 of 5, preferred in 9 of 10). The cost: "Making your plan" takes about 85 s instead of 40 s, and a plan costs about $1.20 in AI calls instead of $0.40. The English templates (7.7) stay in the repo, unused by the live server.
@@ -630,9 +630,19 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
   - If the server cannot be reached, nothing is removed and the app says so.
 
 ## 9. Free vs Pro
-**V2 (2026-12-02, Hamid): everything is free for now.** No paywall, no trial screens, no weekly limits. What becomes Pro (for example plan changes through Kai) is decided after launch. The V1 limits and prices below are kept only as history.
+**Decided by Hamid, 2026-12-14** (replaces "V2: everything is free for now"). Plan: `openspec/changes/free-limits`. Figma: V3 file, page "7 · Free version (2026-12-14)", F1 to F3 (F4 to F7, a locked widget, are parked).
 
-Reviews, swipes, widgets and Progress are **always unlimited**.
+- **Trial and Pro: everything, no limit.** The trial is 7 days, then $49.99 a year (the paywall change).
+- **Free: 4 practice minutes a day.** Counted by the sessions the learner starts: the day's first session (their daily minimum, 2, 3 or 4) plus each "Practice for N more minutes". Only practice counts: time in Kai chat or My plan does not (Hamid, 2026-12-14).
+  - After 2 minutes: only "Practice for 2 more minutes" (no 2 · 3 · 4 chips), and a quiet link "Want more time? Try Pro free for 7 days".
+  - After 3 or 4 minutes: no next session. Kai still celebrates: "You've used today's 4 free minutes. With Pro you can practice as long as you like.", "Try Pro free for 7 days" and "See you tomorrow". The Practice buttons and "Practice more" lead here too.
+  - A session is never cut: it ends at its own goal after the card on screen, as always.
+- **The widget stays free for everyone for now** (Hamid, 2026-12-14). A widget limit can come later with a server setting (`FREE_WIDGET_LIMIT`, off).
+- **Everything else stays free and unlimited:** the widget, Kai chat, own decks, adding words, My plan, plan changes, reminders. More limits (for Kai or own decks) are only a later option.
+- **Kindly:** the paywall opens only at a moment of need or a tap. Kai never promotes Pro in the chat (Hamid, 2026-12-14). No price on the limit pages.
+- **The server decides** who is limited and the numbers (`FREE_LIMITS` off · test · on, `FREE_PRACTICE_MINUTES` = 4). Limits go live together with the paywall; until then only learners flagged `free` (test mode). iOS only for now; Android and the web later (Hamid, 2026-12-14).
+
+**History (V1 limits and prices, no longer used):** reviews, swipes, widgets and Progress were always unlimited.
 
 | Weekly limit (rolling 7 days) | Free | Pro |
 |---|---|---|
@@ -641,8 +651,8 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 | Use it practice | 10 | unlimited |
 | Kai questions | unlimited (a limit may come later) | unlimited |
 
-- **Pro price:** about **$4.99 / month** or **$29.99 / year**, 7-day free trial. Final numbers: (open), set before launch.
-- **Paywall headline:** "No weekly limits". (When Speak ships, we test it as the main reason to pay.)
+- **Pro price (V1 idea, replaced):** about $4.99 / month or $29.99 / year. Now: **7 days free, then $49.99 a year** (Hamid, 2026-12-14).
+- **Paywall headline (V1 idea, replaced by the paywall change):** "No weekly limits". (When Speak ships, we test it as the main reason to pay.)
 - Trial: reminder before it ends; cancel in 2 taps.
 - The upgrade prompt shows only at the moment of need (a limit is hit).
 - Ask for an App Store rating only after a good moment. Never fake or AI-written reviews. **V3 (2026-12-08): the in-app rating prompt must be in before launch** (7.0, "Before launch"); when and how often: (open).
