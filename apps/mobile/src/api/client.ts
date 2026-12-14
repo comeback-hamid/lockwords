@@ -472,6 +472,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // Kai's fixed lines of the Use it chat, in the language Kai speaks with this learner (with a translation when
     // that is the language they learn).
+    // The Kai tab's own fixed lines in the learned language, each with its translation ({word} is a place holder).
+    async fetchKaiTabScript(): Promise<components['schemas']['KaiTabScript']> {
+      return unwrap(await client.GET('/v1/kai/tab-script'));
+    },
     async fetchUseItScript(): Promise<components['schemas']['UseItScript']> {
       return unwrap(await client.GET('/v1/kai/use-it-script'));
     },
