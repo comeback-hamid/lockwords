@@ -519,11 +519,15 @@ On Continue of the language choice, the app SHALL switch to the chosen language 
 - **THEN** the choice page is in Persian
 
 ### Requirement: The Kai chat's translation switch follows the choice
-The onboarding chat's translation switch SHALL start on when the learner chose their own language, and off when they chose to switch. With no choice (the page was skipped), it SHALL follow the level as before.
+The onboarding chat's translation switch SHALL start on when the learner chose their own language, and off when they chose to switch, except at A2 (Some basics), where it SHALL always start on (Hamid, 2026-12-14). With no choice (the page was skipped), it SHALL follow the level: on for Brand new, Beginner and Some basics, off from Intermediate.
 
 #### Scenario: Beginner who switched
 - **WHEN** a Beginner chose "Switch to English"
 - **THEN** the Kai chat starts with its translation switch off
+
+#### Scenario: A2 starts with translations
+- **WHEN** a Some basics learner kept the learned language for the app text
+- **THEN** the Kai chat starts with its translation switch on
 
 ### Requirement: No choice when a language has no texts
 The language choice SHALL NOT show when the learner's own language or the learned language has no app texts. Then the app SHALL follow the level rule as before and the profile's App language SHALL stay empty.
