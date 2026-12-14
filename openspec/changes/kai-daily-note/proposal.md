@@ -1,6 +1,6 @@
 # Proposal: Kai chat step 1, part A: the daily note
 
-Planning only. No code before Hamid's yes.
+Approved by Hamid on 2026-12-14 (see "Decided by Hamid" at the end). The build follows `tasks.md`.
 
 Epic: **Kai chat (2026-12-14), step 1** (batch 3 of the next update). It is not in `docs/roadmap.md` yet; the first build PR adds the row.
 
@@ -93,19 +93,21 @@ Nothing for Easy mode. Other languages: the note is written in the learned langu
 - Cost: about **0.6 cent per learner per active day** (today about 0.05 cent). See design D6.
 - Texts: 4 new Kai script lines, translated by the reviewed pipeline. No new app text.
 
-## Open questions for Hamid
+## Decided by Hamid (2026-12-14)
 
-Each one has my recommended answer. Say "yes to all" or name the numbers you want changed.
+Hamid read the 12 open questions and said "the suggestion is good": the recommended answer is the decision for each one. He also said the build may start right away.
 
-1. **The dot comes back for the daily note.** On 2026-12-08 you said: the daily message gives no dot, because the dot was always on. The new rule gives a dot when a note waits. It will be on most mornings until you open the Kai tab. Is that what you want? **I recommend yes.** It goes off as soon as the tab opens, and we count how often people open it.
-2. **Which model checks the facts?** Sonnet 5.5 costs about 0.6 cent per learner per day. Haiku 5.5 costs about 0.1 cent but it is the same weak model that writes the note. **I recommend Sonnet.**
-3. **Day 1 stays the "add your own words" lesson in step 1.** The day-1 note with the Add button comes in step 2. **I recommend yes.**
-4. **A note you never read is replaced the next day. A note you read stays in the chat, also when you tapped nothing.** **I recommend yes.**
-5. **A good sentence counts as a review only when the word is due today** (today's rule). Most note words are not due that day, so most sentences will not count. **I recommend we keep the rule in step 1.** Changing it is an SRS change of its own.
-6. **Praise and "picking up our last talk" become rare.** Praise at 10, 25, 50 and 100 learned words, then every 100. Picking up the last talk at most once a week, only after you wrote something the day before. **I recommend yes.**
-7. **C2 learners get the B2–C1 kinds.** **I recommend yes.**
-8. **The first 3 days no word is 3 days old.** **I recommend:** use the words planted first, so a new learner still gets a note.
-9. **A0 and A1: the "try it" option is "Fill the gap" only.** "Change one word" comes later. **I recommend yes.**
-10. **Only the note and its example sentence are fact-checked.** Kai's later answers in the talk are not checked a second time (it would double the cost of every turn). **I recommend we accept this in step 1** and measure wrong facts with the eval.
-11. **Four new Kai lines need the Persian pipeline** (and about 10 more in part B). OpenAI has credit again. **I recommend we run it.**
-12. **Order:** part A (the note) ships first, then part B (the talk). **I recommend yes.**
+1. **The dot comes back for the daily note.** On when a note is ready and not read, or a level message waits. Off when the Kai tab opens. This replaces the rule of 2026-12-08 ("the daily message gives no dot").
+2. **The fact check uses Sonnet 5.5** (`claude-sonnet-5-5`, effort low).
+3. **Day 1 stays the "add your own words" lesson in step 1.** The day-1 note with the Add button comes in step 2.
+4. **A note never read is replaced the next day. A read note stays in the chat**, also when nothing was tapped.
+5. **A good sentence counts as a review only when the word is due that day.** Today's rule stays. Changing it is an SRS change of its own.
+6. **Praise at 10, 25, 50 and 100 learned words, then every 100. "Picking up our last talk" at most once a week**, only after the learner wrote something the day before.
+7. **C2 learners get the B2–C1 kinds.**
+8. **In the first 3 days the note uses the words planted first.**
+9. **A0 and A1: the "try it" option is "Fill the gap" only.** "Change one word" comes later.
+10. **Only the note and its example sentence are fact-checked.** Kai's later answers in the talk are not checked a second time. Wrong facts are measured with the eval.
+11. **The new Kai lines go through the reviewed Persian pipeline.** If it stops for OpenAI credit, the build reports it and never uses another model.
+12. **Order: part A (the note) ships first, then part B (the talk).**
+
+No open question is left.

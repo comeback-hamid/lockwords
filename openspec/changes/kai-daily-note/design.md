@@ -240,4 +240,4 @@ The judge and its lines stay (`useItJudge`, praise first, one short fix in bold)
 
 ## Open Questions
 
-None that can wait. Everything that changes what is built is in `proposal.md`, "Open questions for Hamid".
+None. Hamid decided all 12 on 2026-12-14: `proposal.md`, "Decided by Hamid".

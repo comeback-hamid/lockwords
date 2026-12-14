@@ -1,8 +1,8 @@
 # Proposal: Kai chat step 1, part B: the talk after the note
 
-Planning only. No code before Hamid's yes.
+Approved by Hamid on 2026-12-14. His answers are in `kai-daily-note/proposal.md`, "Decided by Hamid".
 
-Epic: **Kai chat (2026-12-14), step 1**. This is the second half. The first half is the change `kai-daily-note` (the note itself). **The design for both is `openspec/changes/kai-daily-note/design.md`, decisions D10 to D13.** Hamid's open questions for both halves are in one list, at the end of `kai-daily-note/proposal.md`.
+Epic: **Kai chat (2026-12-14), step 1**. This is the second half. The first half is the change `kai-daily-note` (the note itself). **The design for both is `openspec/changes/kai-daily-note/design.md`, decisions D10 to D13.** Hamid's decisions for both halves are in one list, at the end of `kai-daily-note/proposal.md`.
 
 Starts when PR A1 of `kai-daily-note` is merged.
 
