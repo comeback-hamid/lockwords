@@ -733,6 +733,22 @@ test('"Fill the gap" (A1): the card\'s own example with a gap and 3 words; the r
   expect((await turn(l.me, { text: wrongWord, tab: true })).messages[0]!.text).toContain('Not quite');
 }, 90_000);
 
+test('a counted turn says its number after the note (for the app\'s events); a turn that is not counted has none', async () => {
+  const l = await learner();
+  await opener(l.me);
+  await openTab(l.me);
+  kaiChat = { answer: async () => ({ lines: [{ text: 'Trips are fun. ✈️', translation: 'x' }], options: ['About my last trip', 'One more thing'] }) };
+  const numbers: unknown[] = [];
+  for (const text of ['I like it', 'Tell me more', 'And then?']) numbers.push(((await turn(l.me, { text, tab: true })) as { turn?: number }).turn);
+  expect(numbers).toEqual([1, 2, 3]);
+  // After "Keep going" the count starts again below 1: no number until it is 1 again.
+  expect(await turn(l.me, { text: 'Keep going', tab: true })).not.toHaveProperty('turn');
+  // A learner with the talk rules off never gets one.
+  const old = await learner({ before: true });
+  await opener(old.me);
+  expect(await turn(old.me, { text: 'I like it', tab: true })).not.toHaveProperty('turn');
+}, 90_000);
+
 test('a good stop: the third turn after the note closes with "Keep going" alone; a typed question is answered first; "Keep going" starts the count again', async () => {
   const l = await learner();
   await opener(l.me);

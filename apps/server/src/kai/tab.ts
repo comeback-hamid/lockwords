@@ -534,6 +534,7 @@ export function createKaiTab(deps: KaiTabDeps) {
         const closed = result.choices?.length === 1 && result.choices[0]!.kind === 'go_on';
         await store.setTurns(userId, counted.id, closed ? GO_ON_TURNS : turns).catch(() => {});
         if (closed) await count(userId, 'chat_closed', { turns }, now);
+        if (turns >= 1) result = { ...result, turn: turns };
       }
       if (result.ok && answering && (await store.answered(userId, answering.id, now).catch(() => false))) await count(userId, 'opener_answered', { kind: answering.kind, how: tapped ? 'tapped' : 'typed' }, now);
       return result;

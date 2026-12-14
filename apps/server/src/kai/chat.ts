@@ -113,7 +113,7 @@ export const kaiLanguageName = (saved: string) => inFull(listedLanguage(saved)?.
 const languageName = kaiLanguageName;
 
 export type TurnResult =
-  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview }
+  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview; turn?: number } // turn: this turn's number after the day's note (part B), for the app's events
   | { ok: false; error: 'no_profile' | 'too_many_messages' | 'kai_unavailable' | 'not_found' | 'deck_not_ready' | 'change_not_ready' };
 
 // Round 5: a sentence the learner wrote in the Kai tab, judged. counted = it moved the word like a Got it.

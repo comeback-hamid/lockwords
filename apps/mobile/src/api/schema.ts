@@ -4341,6 +4341,7 @@ export interface components {
             /** @enum {string|null} */
             action: "review" | null;
             review?: components["schemas"]["KaiSentenceReview"];
+            turn?: number;
         };
         KaiSentenceReview: {
             cardId: string;

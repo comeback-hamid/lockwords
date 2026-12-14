@@ -82,7 +82,7 @@ const ChatSchema = z
 // review (round 5): the turn was a sentence Kai asked for in the Kai tab, judged. counted = it moved the word like a Got it.
 const ReviewSchema = z.object({ cardId: z.string(), word: z.string(), good: z.boolean(), counted: z.boolean(), stage: z.number().int() }).openapi('KaiSentenceReview');
 const TurnSchema = z
-  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable(), review: ReviewSchema.optional() })
+  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable(), review: ReviewSchema.optional(), turn: z.number().int().optional() })
   .openapi('KaiTurn');
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
@@ -216,7 +216,7 @@ export function kaiChatRoutes(deps: Deps) {
         if (result.error === 'too_many_messages') return c.json({ error: result.error }, 429);
         return c.json({ error: result.error }, 502);
       }
-      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action, ...(result.review ? { review: result.review } : {}) }, 200);
+      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action, ...(result.review ? { review: result.review } : {}), ...(result.turn ? { turn: result.turn } : {}) }, 200);
     })
     .openapi(getChange, async (c) => {
       const { id } = c.req.valid('param');

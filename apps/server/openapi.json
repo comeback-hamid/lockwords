@@ -2516,6 +2516,9 @@
           },
           "review": {
             "$ref": "#/components/schemas/KaiSentenceReview"
+          },
+          "turn": {
+            "type": "integer"
           }
         },
         "required": [
