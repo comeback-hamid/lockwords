@@ -35,6 +35,8 @@
   "decks.addDeck": "Aggiungi un tuo mazzo",
   "decks.row.learning": "{words} · {learning} in studio",
   "decks.row.growth": "{planted} piantate · {toGo} da piantare",
+  "decks.row.done_one": "{planted} piantata · finito",
+  "decks.row.done_other": "{planted} piantate · finito",
   "decks.row.allNew": "{words} · tutte nuove",
   "decks.row.own": "{words} · parole tue",
   "decks.strip.editHint": "TRASCINA PER RIORDINARE · SCORRI A SINISTRA PER RIMUOVERE",

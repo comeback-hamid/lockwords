@@ -35,6 +35,8 @@
   "decks.addDeck": "Ajouter ton propre paquet",
   "decks.row.learning": "{words} · {learning} en cours",
   "decks.row.growth": "{planted} plantés · {toGo} à planter",
+  "decks.row.done_one": "{planted} planté · terminé",
+  "decks.row.done_other": "{planted} plantés · terminé",
   "decks.row.allNew": "{words} · tous nouveaux",
   "decks.row.own": "{words} · tes propres mots",
   "decks.strip.editHint": "FAIS GLISSER POUR RÉORDONNER · BALAIE À GAUCHE POUR RETIRER",

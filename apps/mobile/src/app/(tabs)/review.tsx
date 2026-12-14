@@ -27,6 +27,7 @@ import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, setOpenIn
 import { track } from "@/analytics";
 import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, usePractice } from "@/practice/session";
 import { dropAhead } from "@/practice/stream";
+import { clearPracticeStart, practiceStartMove, usePracticeStartAsked } from "@/practice/start-ask";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
 import { widgetSetupShown, widgetTexts } from "@/widgets/how-to";
 import { getInstalled } from "@/widgets/installed";
@@ -205,6 +206,15 @@ export default function ReviewScreen() {
     doneToday();
     setPhase('done', null);
   }, []);
+  // The Practice button on My plan or a deck page asked for a start (src/practice/start-ask.ts): from the practice more
+  // page or the done page a new session starts at once, the same as the button on that page.
+  const startAsked = usePracticeStartAsked();
+  useEffect(() => {
+    const move = practiceStartMove(startAsked, inRound ? phase : view.kind);
+    if (move === 'wait') return;
+    clearPracticeStart();
+    if (move === 'start') practiceMore(phase === 'done' ? 'done' : 'more');
+  }, [startAsked, inRound, phase, view.kind, practiceMore]);
   // After Kai's message: the widget card when it is due, else the practice more page.
   const afterKai = useCallback(async () => {
     if (await widgetCardDue()) return setPhase('widget');

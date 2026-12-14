@@ -33,6 +33,7 @@
   "decks.addDeck": "Tambah dekmu sendiri",
   "decks.row.learning": "{words} · {learning} sedang dipelajari",
   "decks.row.growth": "{planted} ditanam · {toGo} lagi",
+  "decks.row.done_other": "{planted} ditanam · selesai",
   "decks.row.allNew": "{words} · semua baru",
   "decks.row.own": "{words} · kata-katamu sendiri",
   "decks.strip.editHint": "SERET UNTUK URUTKAN · GESER KIRI UNTUK HAPUS",

@@ -20,10 +20,11 @@ const LEVELS: Record<string, TextKey> = {
   advanced: 'onboarding.level.advanced',
 };
 
-// The goal box: what the learner told Kai they want to be able to do; else their own reason; else the goal they picked.
-export function goalLine(p: Pick<ProfileView, 'goal' | 'goalOther' | 'targetNote'>, t: (key: TextKey) => string): string {
-  // Kai's note can start small ("ready for a job interview"): in its own box it starts with a capital letter.
-  const own = p.targetNote?.trim() || p.goalOther?.trim();
+// The goal box: the learner's own reason when they typed one ("Other"), else the goal they picked.
+// Hamid, 2026-12-14: the line written from the Kai chat (`targetNote`, "Ready for a job interview") is not shown any
+// more, like the goal sentence on My plan: only what the learner picked or typed themselves.
+export function goalLine(p: Pick<ProfileView, 'goal' | 'goalOther'>, t: (key: TextKey) => string): string {
+  const own = p.goalOther?.trim();
   return own ? own.charAt(0).toLocaleUpperCase() + own.slice(1) : t(GOALS[p.goal] ?? 'profile.goal.none');
 }
 

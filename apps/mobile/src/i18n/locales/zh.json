@@ -33,6 +33,7 @@
   "decks.addDeck": "添加自己的卡组",
   "decks.row.learning": "{words} · {learning} 个学习中",
   "decks.row.growth": "已种下 {planted} · 还剩 {toGo}",
+  "decks.row.done_other": "已种下 {planted} 个 · 已完成",
   "decks.row.allNew": "{words} · 全是新单词",
   "decks.row.own": "{words} · 你自己的单词",
   "decks.strip.editHint": "拖动排序 · 左滑移除",
