@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the Android APK and publish it as the newest GitHub Release, so the lockwords.io button gives it.
 # Usage: npm run android:publish      (raise android.versionCode in apps/mobile/app.json first, merge, then run on that commit)
+#        npm run android:publish -- --no-build   publishes the APK already built from this commit (after a check on the emulator)
 # Download link (always the newest): https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk
 # See docs/android-release.md, "Publish the APK on lockwords.io".
 set -euo pipefail
@@ -23,8 +24,14 @@ fi
 # 2. Build. Preview channel: the APK takes our over-the-air updates (docs/ota-updates.md).
 export GRADLE_USER_HOME=${GRADLE_USER_HOME:-$HOME/.config/lockwords/gradle-home}
 export LOCKWORDS_UPDATE_CHANNEL=${LOCKWORDS_UPDATE_CHANNEL:-preview}
-bash scripts/android-release.sh
 apk="$mobile/build/android/Lockwords-$version.apk"
+if [[ "${1:-}" == "--no-build" ]]; then
+  [[ -f "$apk" ]] || { echo "No $apk to publish: run without --no-build." >&2; exit 1; }
+  grep -q "expo-channel-name&quot;:&quot;$LOCKWORDS_UPDATE_CHANNEL&quot;" "$mobile/android/app/src/main/AndroidManifest.xml" \
+    || { echo "The last build was not on the '$LOCKWORDS_UPDATE_CHANNEL' channel: stopped." >&2; exit 1; }
+else
+  bash scripts/android-release.sh
+fi
 
 # 3. Only an APK signed with the upload key may go out (a debug-signed one cannot update later).
 sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
