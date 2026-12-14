@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { track } from '@/analytics';
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { closeKeyboard, useScrollToEndOnKeyboard } from '@/components/chat/keyboard';
@@ -50,6 +51,7 @@ export default function MinutesScreen() {
   // above the button on a small phone.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useScrollToEndOnKeyboard(scroll);
+  useEffect(() => track('promise_shown'), []); // analytics; signing it is the onboarding step "promise" (src/analytics/watch.ts)
 
   const save = async () => {
     if (!signed || saving) return;

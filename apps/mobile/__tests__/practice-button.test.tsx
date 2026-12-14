@@ -80,7 +80,8 @@ describe('My plan', () => {
     await shown();
     await fireEvent.press(button()!);
     expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/review');
-    expect(events).toEqual([['practice_button_tapped', { from: 'plan' }]]);
+    // 2026-12-14: My plan also says it was opened (`plan_tab_opened`, analytics-my-plan.test.tsx).
+    expect(events.filter(([e]) => e !== 'plan_tab_opened')).toEqual([['practice_button_tapped', { from: 'plan' }]]);
   });
 
   test('hidden in Edit mode, back after Done', async () => {
