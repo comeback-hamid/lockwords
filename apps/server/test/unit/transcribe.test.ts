@@ -28,14 +28,14 @@ test('a wrong request is 400 and a failed model call is 502', async () => {
 });
 
 test('the OpenAI call sends the file, the key and the expected languages, and reads the text and what was heard', async () => {
-  let sent: { url: string; auth: string | null; file: string; model: string; languages: string[] } | null = null;
+  let sent: { url: string; auth: string | null; file: string; type: string; model: string; languages: string[] } | null = null;
   const fake = (async (url: string, init: RequestInit) => {
     const form = init.body as FormData;
-    sent = { url, auth: new Headers(init.headers).get('Authorization'), file: (form.get('file') as File).name, model: String(form.get('model')), languages: form.getAll('languages[]').map(String) };
+    sent = { url, auth: new Headers(init.headers).get('Authorization'), file: (form.get('file') as File).name, type: (form.get('file') as File).type, model: String(form.get('model')), languages: form.getAll('languages[]').map(String) };
     return new Response(JSON.stringify({ text: ' hello there ', languages: [{ code: 'en' }] }), { status: 200 });
   }) as unknown as typeof fetch;
   expect(await openaiTranscriber('k', fake).transcribe(new Uint8Array([1, 2, 3]), 'm4a', ['en', 'fa'])).toEqual({ text: 'hello there', heard: ['en'] });
-  expect(sent).toEqual({ url: 'https://api.openai.com/v1/audio/transcriptions', auth: 'Bearer k', file: 'voice.m4a', model: 'gpt-transcribe', languages: ['en', 'fa'] });
+  expect(sent).toEqual({ url: 'https://api.openai.com/v1/audio/transcriptions', auth: 'Bearer k', file: 'voice.m4a', type: 'audio/mp4', model: 'gpt-transcribe', languages: ['en', 'fa'] });
   const down = (async () => new Response('no', { status: 500 })) as unknown as typeof fetch;
   await expect(openaiTranscriber('k', down).transcribe(new Uint8Array([1]), 'm4a', [])).rejects.toThrow();
 });
