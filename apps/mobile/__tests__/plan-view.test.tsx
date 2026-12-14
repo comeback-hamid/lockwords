@@ -23,11 +23,13 @@ const plan = (over: Partial<Plan> = {}): Plan => ({
 
 // V3 batch 4 (Hamid's yes, 2026-12-08): the V3 band ("YOUR PLAN", the goal line, the garden), "N decks" and deck cards.
 describe('PlanView (Figma D1: band, decks row, rows)', () => {
-  test('the green band: title, count, bar and the sentence from the plan', async () => {
+  // Hamid, 2026-12-14: the sentence from the plan is not shown any more; "Your next 1,000 words" is.
+  test('the green band: title, count and bar; the sentence from the plan is not shown', async () => {
     await render(<PlanView plan={plan()} />);
     expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
     expect(screen.getByText('360 of 1,000 words')).toBeOnTheScreen();
-    expect(screen.getByText('Ready for your interview on 20 January.')).toBeOnTheScreen();
+    expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen();
+    expect(screen.queryByText('Ready for your interview on 20 January.')).toBeNull();
     expect(screen.getByTestId('plan-bar').props.accessibilityValue).toEqual({ min: 0, max: 1000, now: 360 });
   });
 
@@ -89,10 +91,11 @@ test("deck names are in the learner's own language while the app is, and change 
   await act(async () => applyAppLanguage({}));
 });
 
-// Figma D1 (audit 2026-12-09): the bar sits 130 pt under "YOUR PLAN" (the height of Kai), not right under the goal line.
-test('the plan bar keeps Kai’s height under the goal line', async () => {
+// Figma D1d (Hamid, 2026-12-14): the band is shorter. The bar sits right under the title; no room is kept for Kai's
+// height any more (it was 134 pt: Figma D1, audit 2026-12-09).
+test('the plan bar sits right under the title: the top of the band keeps no room for Kai’s height', async () => {
   const { StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
   await render(<PlanView plan={plan()} />);
   const top = StyleSheet.flatten(screen.getByTestId('plan-band-top').props.style);
-  expect(top.minHeight).toBe(134);
+  expect(top.minHeight).toBeUndefined();
 });

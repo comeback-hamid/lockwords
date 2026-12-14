@@ -5,6 +5,7 @@ import { api } from '@/auth/boot';
 import * as KeyStore from '@/platform/key-store';
 import { appNow } from '@/review/dev-clock';
 import { reviewDayOf } from '@/review/round-keeper';
+import { newSessionLog } from '@/review/round-store';
 
 import { onActivity } from './activity-note';
 import { advance, newClock, run, stop, touched, type Clock } from './clock';
@@ -22,7 +23,10 @@ import { advance, newClock, run, stop, touched, type Clock } from './clock';
 // 'more' = the practice more page; 'done' = "See you tomorrow" for the rest of the day.
 export const PRACTICE_KEY = 'lockwords.practice';
 export type Stage = 'play' | 'ended' | 'more' | 'done';
-export type Practice = { day: string; dayMs: number; startMs: number; extra: boolean; goals: number; stage: Stage; minutes: number };
+// `minutes`: the daily minimum (onboarding, Profile). `extraMinutes`: the length of a "Practice for N more minutes"
+// session, picked on the practice more page (2, 3 or 4; Hamid, 2026-12-14). It is extra time for now only: it never
+// changes `minutes`, the promise or the reminders. null = the day's first session.
+export type Practice = { day: string; dayMs: number; startMs: number; extra: boolean; goals: number; stage: Stage; minutes: number; extraMinutes: number | null };
 
 // Dev builds may make a minute shorter, so a Maestro flow reaches the goal fast. Release builds ignore it.
 const devMinute = Number(process.env.EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS);
@@ -32,7 +36,7 @@ const KEEP_EVERY_MS = 5_000;
 export const DEFAULT_MINUTES = 2; // Hamid, 2026-12-13: onboarding asks for 2 minutes
 
 const today = () => reviewDayOf(appNow());
-const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes });
+const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes, extraMinutes: null });
 let state: Practice = fresh();
 let clock: Clock = newClock();
 let ticker: ReturnType<typeof setInterval> | null = null;
@@ -77,12 +81,15 @@ function checkDay() {
   sent = 0;
   tried = 0;
   goalSent = false;
+  newSessionLog(); // yesterday's answers are not this session's (the end cards count from the log)
   set(fresh(state.minutes));
 }
 
 export const practiceState = () => state;
 // From a given state, so a hook can read them from the state it subscribes to (see `useSessionClock`).
-export const goalSecondsOf = (p: Practice) => p.minutes * MINUTE_S;
+/** The minutes of the session on screen: the daily minimum, or the pick of a "practice more" session. */
+export const sessionMinutesOf = (p: Practice) => (p.extra && p.extraMinutes ? p.extraMinutes : p.minutes);
+export const goalSecondsOf = (p: Practice) => sessionMinutesOf(p) * MINUTE_S;
 export const sessionSecondsOf = (p: Practice) => Math.max(0, Math.floor((p.dayMs - p.startMs) / 1000));
 export const goalSeconds = () => goalSecondsOf(state);
 export const sessionSeconds = () => sessionSecondsOf(state);
@@ -149,9 +156,10 @@ export function endSession() {
 }
 export const toMorePage = () => set({ ...state, stage: 'more' });
 // "Practice for N more minutes" (and "Practice more" on the done page): a new session from 0:00.
-export function moreSession() {
+// `minutes`: the learner's pick on the practice more page; left out = as long as the daily minimum.
+export function moreSession(minutes?: number) {
   goalSent = false;
-  set({ ...state, stage: 'play', extra: true, startMs: state.dayMs });
+  set({ ...state, stage: 'play', extra: true, startMs: state.dayMs, extraMinutes: minutes ?? null });
 }
 export const doneToday = () => set({ ...state, stage: 'done' });
 
@@ -165,7 +173,7 @@ export async function loadPractice(): Promise<void> {
       const ms = Math.max(saved.dayMs, state.dayMs, clock.ms);
       clock = { ...clock, ms };
       goalSent = saved.stage !== 'play';
-      set({ ...saved, dayMs: ms }, false);
+      set({ ...saved, extraMinutes: saved.extraMinutes ?? null, dayMs: ms }, false);
     } else if (saved) set(fresh(saved.minutes ?? DEFAULT_MINUTES));
   } catch {
     // A broken value: the day starts again.

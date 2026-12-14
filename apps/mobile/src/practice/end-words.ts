@@ -15,13 +15,16 @@ export function sessionWords(log: readonly Done[], stamp: string): { planted: En
   const watered: EndWord[] = [];
   for (const [id, done] of words) {
     const first = done[0]!;
-    const last = done[done.length - 1]!;
-    if (!first.word || done.some((d) => d.easy)) continue;
+        if (!first.word || done.some((d) => d.easy)) continue;
     const before = first.before ?? { stage: 0 };
-    const after = last.after ?? before;
+    // The newest state a save answered with. An answer whose save said nothing (yet) keeps the one before it.
+    const after = [...done].reverse().find((d) => d.after)?.after ?? before;
     const key = `${stamp}:${id}`;
     if (first.kind === 'new') {
-      if (after.planted === false) continue;
+      // Planted once a save said so. A quick check's own answer carries the check's copy of the word, which may be
+      // older than the swipe ("not planted"): it never takes a planted word back (Hamid, build 25: "1 word planted").
+      const plantedNow = done.some((d) => d.after?.planted === true) || (done.some((d) => d.after) && after.planted !== false);
+      if (!plantedNow) continue;
       const to = { ...after, planted: true };
       planted.push({ id, word: first.word, before: { stage: 0, planted: false }, after: to, event: gardenEvent({ stage: 0, planted: false }, to, key) });
     } else if (before.planted !== false) watered.push({ id, word: first.word, before, after, event: gardenEvent(before, after, key) });

@@ -20,11 +20,10 @@ test('the numbers are one mono line in forest green', () => {
   expect(flat(line.props.style).color).toBe(colors.button);
 });
 
-test('the title is Paper/Heading, the goal line 14 pt in secondary ink', () => {
+// Hamid, 2026-12-14: the goal line under the title is gone (it was 14 pt in secondary ink).
+test('the title is Paper/Heading, with no goal line under it', () => {
   expect(flat(screen.getByText('Your next 1,000 words').props.style).fontSize).toBe(type.heading.fontSize);
-  const goal = flat(screen.getByText('Ready for your interview on 20 January.').props.style);
-  expect(goal.fontSize).toBe(14);
-  expect(goal.color).toBe(colors.text2);
+  expect(screen.queryByText('Ready for your interview on 20 January.')).toBeNull();
 });
 
 test('the first deck is a beige box with no picture', () => {

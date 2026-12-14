@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } fro
 
 import { Text } from '@/components/app-text';
 import { PlantStage } from '@/components/plant-stage';
+import { GardenPlay, PLANTING, WATERING, WATERING_SPEED } from '@/garden/garden-play';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT } from '@/i18n';
 import { colors, space, type } from '@/theme/theme';
@@ -105,7 +106,44 @@ const styles = StyleSheet.create({
   icon: { width: ICON, height: ICON, marginBottom: space[4] },
   number: { color: colors.greenText },
   label: { color: colors.text, marginTop: -space[4] },
+  totals: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: space[24], marginTop: space[8] },
+  total: { alignItems: 'center', minWidth: 120 },
+  totalNumber: { marginTop: space[8] },
+  totalLabel: { color: colors.text2 },
 });
+
+// "See you tomorrow" (Hamid, 2026-12-14; Figma E4, 6150:4142): the day's two numbers, small. A small picture, the
+// number at 32 pt, and "words planted" / "words watered" under it. Planted: the empty pot gets its seed (it showed the
+// empty pot for good in build 25). Watered: the small watering film (water once, then the seed grows to the flower).
+// Each picture plays once, then rests (the seed, the flower): `GardenPlay` swaps in the still when the film is over, so
+// a film that never ran still ends on the right picture. A side with nothing is left out; the screen never shows a 0.
+const SMALL = 72;
+export function DayTotals({ planted, watered }: DayNumbers) {
+  const t = useT();
+  const sides = daySides({ planted, watered });
+  if (!sides.length) return null;
+  const rows = sides.map((side) => {
+    const count = side === 'planted' ? planted : watered;
+    return { side, count, label: t(side === 'planted' ? 'review.done.planted' : 'review.done.watered', { count }) };
+  });
+  return (
+    <View testID="day-counts" accessible accessibilityLabel={rows.map((r) => `${r.count} ${r.label}`).join('. ')}>
+      <View testID="day-row" style={styles.totals}>
+        {rows.map(({ side, count, label }) => (
+          <View key={side} testID={`day-${side}`} style={styles.total}>
+            {side === 'planted' ? <GardenPlay testID="day-seed" clips={PLANTING} size={SMALL} /> : <GardenPlay testID="day-water" clips={WATERING} speed={WATERING_SPEED} size={SMALL} />}
+            <Text testID={`day-${side}-count`} style={[type.number, styles.number, styles.totalNumber]}>
+              {count}
+            </Text>
+            <Text testID={`day-${side}-label`} style={[type.callout, styles.totalLabel]}>
+              {label}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 // The server's numbers of today (an older server sends none: then nothing is shown).
 export function dayNumbers(today: { planted?: number; watered?: number } | null | undefined): DayNumbers | null {
