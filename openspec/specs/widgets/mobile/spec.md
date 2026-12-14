@@ -21,11 +21,11 @@ The widget "Lockwords" SHALL offer two lock screen sizes that follow Figma "Widg
 
 #### Scenario: Rectangular
 - **WHEN** the current slot is a word
-- **THEN** the widget shows the word, its meaning, five squares with one filled per look so far, and Kai in one color
+- **THEN** the widget shows only the word (as big and heavy as fits) and its meaning under it at full strength: no plant, no squares, no Kai (Hamid, 2026-12-14)
 
-#### Scenario: Long text has no Kai
-- **WHEN** the word has more than 12 letters or the meaning more than 14
-- **THEN** the rectangular widget shows no Kai and the text uses the whole width
+#### Scenario: A long word shrinks to fit
+- **WHEN** the word is too long for its line
+- **THEN** the rectangular widget makes the word smaller until it fits one line, and the meaning keeps its own line
 
 #### Scenario: Kai's pose
 - **WHEN** the look is 1, 2, 3, 4 or 5
@@ -37,7 +37,7 @@ The widget "Lockwords" SHALL offer two lock screen sizes that follow Figma "Widg
 
 #### Scenario: Third look of a hard word
 - **WHEN** the current slot is look 3 of the hard word "la cuenta"
-- **THEN** the rectangular widget shows "la cuenta", "the bill", three filled squares of five and Kai thinking
+- **THEN** the rectangular widget shows "la cuenta" and "the bill" only
 
 #### Scenario: No hard words
 - **WHEN** the plan has no slots, or the widget was added before the app had a plan
