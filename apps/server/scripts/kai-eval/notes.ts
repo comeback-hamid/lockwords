@@ -147,7 +147,7 @@ async function runJudge() {
   for (const r of rows.filter((x) => x.note.check.verdict !== 'fallback')) {
     const system = `You are a strict, expert teacher of English as a foreign language. You judge one short note a tutor app shows a learner about a word they learned. Answer with JSON only: {"true": boolean, "wrongFact": string | null, "short": 1-5, "levelFit": 1-5, "useful": 1-5}. "true": every claim about English in the note and its example sentence is correct (a small simplification is fine; a false or misleading claim is not). "wrongFact": the false claim, or null. "short": 5 = very brief. "levelFit": 5 = a learner at this CEFR level reads it easily. "useful": 5 = a learner really gains something new.`;
     const user = `Learner: CEFR ${r.cefr}, speaks ${NATIVES[r.native]!.name}. Their word: "${r.note.word.word}" (${r.note.word.translation}). Kind of note: ${r.kind}.\nThe note:\n${r.note.lines.map((l) => `- ${l.text}`).join('\n')}\nExample: ${r.note.example?.text ?? ''}${r.note.second ? `\nThe other word it teaches: ${r.note.second.word} (${r.note.second.translation}), example: ${r.note.second.example}` : ''}`;
-    const res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${OPENAI}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'gpt-5', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], response_format: { type: 'json_object' }, reasoning_effort: 'low' }) });
+    const res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${OPENAI}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'gpt-6.2-astra', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], response_format: { type: 'json_object' }, reasoning_effort: 'low' }) });
     if (!res.ok) throw new Error(`the judge answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const j: any = await res.json();
     const s = JSON.parse(j.choices[0].message.content);
@@ -156,7 +156,7 @@ async function runJudge() {
   }
   writeFileSync(`${OUT}/notes-judged.json`, JSON.stringify(scores, null, 2));
   const avg = (k: string) => (scores.reduce((a, s) => a + Number(s[k] ?? 0), 0) / scores.length).toFixed(2);
-  console.log(`\n${scores.length} notes judged by gpt-5: ${scores.filter((s) => s.true === false).length} with a wrong fact (bar: at most 2 of 80), short ${avg('short')}, level-fit ${avg('levelFit')} (bar: 4.0), useful ${avg('useful')}.`);
+  console.log(`\n${scores.length} notes judged by gpt-6.2-astra: ${scores.filter((s) => s.true === false).length} with a wrong fact (bar: at most 2 of 80), short ${avg('short')}, level-fit ${avg('levelFit')} (bar: 4.0), useful ${avg('useful')}.`);
 }
 
 const mode = process.argv[2];

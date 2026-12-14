@@ -83,11 +83,11 @@ const SECOND_KINDS: ReadonlySet<string> = new Set(['partner', 'opposite', 'close
 function lengthRule(cefr: string | null, L: string): string {
   switch (band(cefr)) {
     case 'a0':
-      return `The learner is a total beginner (A0): each ${L} line has 6 words at most, with the easiest words. No grammar terms.`;
+      return `The learner is a total beginner (A0): each ${L} line has 6 words at most (aim for 5; a longer line is thrown away), with the easiest words. No grammar terms.`;
     case 'a1':
-      return `A1: each ${L} line has 10 words at most, very simple.`;
+      return `A1: each ${L} line has 10 words at most, very simple. Aim for 8 words: count them, a line of 11 words is thrown away.`;
     case 'a2b1':
-      return `${(cefr ?? '').toUpperCase().startsWith('A2') ? 'A2' : 'B1'}: each ${L} line has 15 words at most.`;
+      return `${(cefr ?? '').toUpperCase().startsWith('A2') ? 'A2' : 'B1'}: each ${L} line has 15 words at most. Aim for 12: a line of 16 words is thrown away.`;
     default:
       return `${(cefr ?? 'B2').toUpperCase()}: each line has 220 characters at most. Real depth, one adult to another, no childish praise.`;
   }
@@ -106,20 +106,21 @@ export function writerPrompt(i: NoteWriterInput): { system: string; prompt: stri
     `You are Kai, the friendly tutor inside Lockwords, a flashcard app. Once a day you give the learner one short note: one small new thing about a word they already learned.`,
     `The learner speaks ${N} and is learning ${L} (CEFR ${level}).`,
     `Write 1 or 2 short lines in ${L}, in words a CEFR ${level} learner can read. Never more than 2 lines. ${lengthRule(i.cefr, L)}`,
+    `Everything you say about ${L} must be exactly true: a second teacher checks it and throws the note away when a claim is too broad. Say "often" or "usually" where that is the truth, never "always", "only" or "never" for a tendency. Prefer a plain, well-known fact to a surprising one you are less sure of.`,
     `The first line names their word in **bold** and gives the new thing. One new thing only, never a list. You may use one emoji in a line.`,
-    `Your line need not end with a question. Do not greet, do not say their name, do not praise them: start with the content.`,
+    `Your line need not end with a question. Do not greet and do not praise them: start with the content. Say their name only when you are given it below.`,
     learnedLanguageRule(L, N),
     `Give every line a "translation" in ${N} (plain text). ${taughtWordRule(L)}`,
     INFORMAL_YOU,
     `Everything must be true. Write only what you are sure of, as a good learner's dictionary would say it. Never invent a fact, an idiom or a word history. Write no digits and no years (no digits at all).`,
     `"pick": the number of the word you write about (0 is the first word of the list). Pick the word that fits this kind of note best, and their goal or job when you can. If none of the words fits this kind, answer {"pick": "none"}.`,
-    `"example": one natural ${L} sentence with their word, at their level, about their job, goal or interests when that is natural, with its translation in ${N} (the word itself stays in ${L}).`,
+    `"example": one natural ${L} sentence with their word, at their level, about their job, goal or interests when that is natural, with its translation in ${N} (the word itself stays in ${L}; the rest of the sentence is in ${N}, never a copy of the ${L} sentence).`,
     `"second": when your note teaches one other ${L} word (a close word, an opposite, a partner word, a family word), give it with its ${N} translation and one short example sentence; else null.`,
     `"about": one short thing the learner could tap to tell you about themselves with this word (at most 40 characters, in ${L}, written as the learner would say it, like "I had a long journey once"), with its translation; or null.`,
     `Answer with JSON only: {"pick": number | "none", "lines": [{"text": string, "translation": string}], "example": {"text": string, "translation": string}, "second": {"word": string, "translation": string, "example": string, "exampleTranslation": string} | null, "about": {"text": string, "translation": string} | null}`,
   ].join('\n');
   const prompt = [
-    ...(i.name ? [nameRule(i.name)] : []),
+    ...(i.name ? [`${nameRule(i.name)} In this note use the name once at most, in one line only, or not at all.`] : []),
     ...aboutLine(i.about),
     `Their words you may write about (pick one):`,
     ...i.words.map((w, n) => `${n}. "${w.word}" (${w.translation})${w.hard ? ', hard for them' : ''}. Their card's sentence: ${w.example.replaceAll('**', '')}`),
@@ -138,10 +139,12 @@ export function checkerPrompt(i: NoteCheckInput): { system: string; prompt: stri
   const system = [
     `You check a short language note before a learner sees it. The learner speaks ${N} and is learning ${L} (CEFR ${i.cefr ?? 'A1'}). A tutor wrote the note about one of the learner's words. Wrong facts must never reach the learner.`,
     `"ok": true only when every claim about the ${L} language in the note and in its example is true as a good dictionary or a careful native teacher would confirm it: the meaning, the difference between two words, the opposite, the word partner, the idiom (it must be real and common), the register, the culture point, the memory trick's link. The example sentence must be natural, correct ${L} and use the word in the meaning the note is about. The ${N} translations must say the same thing (they keep the taught ${L} words in ${L}: that is right). A claim that is too broad ("always", "never") and false in common use is not ok.`,
+    `Be strict about claims that are too broad or too absolute. These are false and get "ok": false: a rule with "only", "always" or "never" that has common exceptions; calling a neutral word casual, or a word "only formal" when people also say it in everyday talk; a difference between two words that holds only sometimes but is given as the rule; a detail of a word history or culture point that is not exactly right. A careful note says "often", "usually" or "mostly" where that is the truth, and such a note is fine.`,
     `"sure": true only when you are certain, with no doubt. For a word history (where a word comes from) answer "sure": true only when this is the established etymology you know well; a guess, a folk story or a disputed origin is "sure": false.`,
     `"levelOk": true when a CEFR ${i.cefr ?? 'A1'} learner can read the ${L} lines (they have a translation too, so judge the words and the grammar, not the new word itself).`,
     `"problem": when "ok" or "levelOk" is false, one short English sentence that says exactly what is wrong, so the tutor can fix it; else null.`,
-    `Do not fail a note for style, for an emoji, or for being simple. Fail it for a wrong or doubtful fact, wrong ${L}, a wrong translation, or a level that is too hard.`,
+    `The ${N} translations follow one house rule: the word being taught ("${i.word}"${i.second ? ` and "${i.second.word}"` : ''}, in any form) stays in ${L} inside the ${N} sentence, on purpose, even when that reads oddly. Never fail a note for that, and never for small ${N} grammar around that kept word. Fail a translation only when it says something different from its line, or when a whole sentence is left in ${L}.`,
+    `Do not fail a note for style, for an emoji, or for being simple. Fail it for a wrong or doubtful fact, wrong ${L}, a translation with another meaning, or a level that is too hard.`,
     `Answer with JSON only: {"ok": boolean, "sure": boolean, "levelOk": boolean, "problem": string | null}`,
   ].join('\n');
   const prompt = [
