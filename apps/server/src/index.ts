@@ -38,6 +38,8 @@ import { ELEVENLABS_MODEL, elevenLabsSpeechMaker, openaiSpeechMaker, SPEECH_MODE
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
+import { accessSettings } from './access/rule.js';
+import { createAccessStore } from './access/store.js';
 import { createAccountStore } from './profile/account.js';
 import { createLoginRemover } from './profile/login-remover.js';
 import { createProfileViewStore } from './profile/store.js';
@@ -192,6 +194,8 @@ const app = createApp({
   planChanges,
   profileView: createProfileViewStore(db),
   account: createAccountStore(db),
+  access: createAccessStore(db), // free-limits
+  accessSettings: accessSettings(env),
   loginRemover: createLoginRemover({
     supabaseUrl: env.SUPABASE_URL,
     secretKey: env.SUPABASE_SECRET_KEY,

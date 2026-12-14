@@ -42,6 +42,11 @@ services:
         scope: RUN_TIME
         type: SECRET
         value: ${ANTHROPIC_API_KEY}
+      # free-limits (docs/product.md 9): off until the paywall ships; "test" = only learners flagged with `npm run access:set`.
+      - key: FREE_LIMITS
+        value: "off"
+      - key: FREE_LIMITS_PLATFORMS
+        value: ios
       # openai-start (deck pictures; the deploy workflow removes these lines when the GitHub secret is not set)
       - key: OPENAI_API_KEY
         scope: RUN_TIME
