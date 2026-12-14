@@ -87,7 +87,7 @@ export type Events = {
   notification_permission_answered: { granted: boolean };
   notification_scheduled: { kind: string; in_hours?: number };
   notification_opened: { kind: string };
-  review_prompt_shown: { after?: string };
+  review_prompt_shown: { reason: 'first_round' | 'day_one_again' | 'regular' };
 };
 
 export type EventName = keyof Events;
