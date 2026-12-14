@@ -33,6 +33,7 @@
   "decks.addDeck": "自分のデッキを追加",
   "decks.row.learning": "{words} · {learning}語 学習中",
   "decks.row.growth": "{planted}語植えた · あと{toGo}語",
+  "decks.row.done_other": "{planted}語植えた · 完了",
   "decks.row.allNew": "{words} · すべて新しい",
   "decks.row.own": "{words} · 自分の単語",
   "decks.strip.editHint": "ドラッグで並べ替え · 左にスワイプで削除",

@@ -35,6 +35,8 @@
   "decks.addDeck": "अपना डेक जोड़ो",
   "decks.row.learning": "{words} · {learning} सीख रहे हो",
   "decks.row.growth": "{planted} बोए · {toGo} बाकी",
+  "decks.row.done_one": "{planted} बोया · पूरा",
+  "decks.row.done_other": "{planted} बोए · पूरा",
   "decks.row.allNew": "{words} · सब नए",
   "decks.row.own": "{words} · तुम्हारे अपने शब्द",
   "decks.strip.editHint": "क्रम बदलने के लिए खींचो · हटाने के लिए बाएँ स्वाइप करो",
