@@ -83,7 +83,7 @@ export function profileRoutes(deps: Deps) {
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
-  return app
+  const routes = app
     .openapi(getMemory, async (c) => c.json(memoryOf(await store().words(c.get('user').id)), 200))
     .openapi(getProfile, async (c) => {
       const profile = await store().view(c.get('user').id);
@@ -101,12 +101,17 @@ export function profileRoutes(deps: Deps) {
       const profile = await store().change(c.get('user').id, c.req.valid('json'));
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
     })
-    .openapi(deleteMe, async (c) => {
+    // Delete account is never refused for its body: old apps send none, some clients send a JSON content type with
+    // an empty body, and a code that is not right only means Apple is not asked. So the body is read here, not by the
+    // validator; the route stays in the OpenAPI document.
+    .delete('/me', async (c) => {
       if (!deps.account) throw new Error('account is not set');
       const { id } = c.get('user');
-      const appleCode = c.req.header('content-type')?.includes('application/json') ? c.req.valid('json')?.appleCode : undefined;
+      const appleCode = DeleteMeSchema.safeParse(await c.req.json().catch(() => ({}))).data?.appleCode;
       await deps.account.remove(id); // first: if this fails, the login stays and the learner can try again
       await deps.loginRemover?.remove(id, appleCode);
       return c.body(null, 204);
     });
+  app.openAPIRegistry.registerPath(deleteMe);
+  return routes;
 }
