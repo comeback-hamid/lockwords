@@ -7,7 +7,7 @@ import { nextRandomDeckTitle } from '../decks/random-words.js';
 import { OPENING_GAP_MS, type KaiMessage, type KaiStore, type TalkSource } from '../kai/chat.js';
 import type { createDb } from './client.js';
 import { plantedSql, unseenSql } from './growth.js';
-import { readMemory } from './kai-memory.js';
+import { readMemory, readNotesAbout } from './kai-memory.js';
 import { cards, decks, kaiEvents, kaiMessages, kaiNotes, kaiOpeners, planChanges, profiles, reviewEvents } from './schema.js';
 import { reviewDay } from '../review/day.js';
 
@@ -134,6 +134,7 @@ export function createKaiStore(db: ReturnType<typeof createDb>['db'], clock: () 
       const rows = await db.select({ text: kaiNotes.text }).from(kaiNotes).where(eq(kaiNotes.userId, userId)).orderBy(asc(kaiNotes.createdAt), asc(kaiNotes.id));
       return rows.map((r) => r.text);
     },
+    notesAbout: (userId, text) => readNotesAbout(db, userId, text),
     async facts(userId, now, zone) {
       // Cards the learner can meet in Review: ready decks, not marked "I know it".
       const ready = and(eq(decks.userId, userId), eq(decks.status, 'ready'), isNull(decks.removedAt), isNull(cards.removedAt)); // removed cards and decks do not count

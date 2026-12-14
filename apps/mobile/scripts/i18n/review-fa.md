@@ -14,6 +14,18 @@ Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs
 
 ## Run of 2026-12-14
 
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 0 app texts and 3 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 1
+- Fixes refused (they broke a rule, the writer's line stays): 0
+- The checker was unsure (the writer's line stays): 0
+
+| key | English | before | after | why |
+| --- | --- | --- | --- | --- |
+| `kai.script.noteGap` | Fill the gap | جای خالی بذار | جای خالی رو پر کنم | "جای خالی بذار" reads as "leave a blank space" and is unclear; the app's wording for this exercise is «جای خالی رو پر کن», here put in the learner's voice. |
+
+## Run of 2026-12-14
+
 Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 2 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
 
 - Fixed by the checker: 0
