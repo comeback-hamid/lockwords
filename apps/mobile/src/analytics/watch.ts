@@ -4,8 +4,9 @@ import { AppState } from 'react-native';
 
 import { useLanguage } from '@/i18n';
 import { useOnboardingFinished } from '@/onboarding/finished';
+import { CHIPS_MAX, endCardsOf } from '@/practice/end-card-kinds';
 import { useAnswers } from '@/onboarding/store';
-import { getRound, onRoundChange } from '@/review/round-store';
+import { getRound, onRoundChange, type SessionEnd } from '@/review/round-store';
 
 import type { Events, Track } from './events';
 import { setPerson, track, withoutIds } from './index';
@@ -26,13 +27,16 @@ export function useScreenTracking() {
 // Onboarding keeps its answers in memory until the profile is saved. Each answer is one step of the funnel.
 // A language typed in the Other box is sent as "other", never the text. Words a day goes with `profile_saved`.
 export function useOnboardingTracking() {
-  const { learning, speaks, level, goal, exam } = useAnswers();
+  const { learning, speaks, level, appLanguage, estimate, goal, exam, name } = useAnswers();
   const steps: [Events['onboarding_step_done']['step'], string | null][] = [
     ['learning', learning ? (learning.code ?? 'other') : null],
     ['speaks', speaks ? (speaks.code ?? 'other') : null],
     ['level', level],
+    ['app_language', appLanguage],
+    ['word_test', estimate ? (estimate.cefr ?? 'none') : null],
     ['goal', goal],
     ['exam', exam],
+    ['promise', name ? 'signed' : null], // the name itself is never sent
   ];
   const sent = useRef<Record<string, string | null>>({});
   const key = steps.map(([, value]) => value ?? '').join('|');
@@ -71,6 +75,32 @@ export function watchRound(): () => void {
     if (before.phase === 'round' && now.phase === 'end' && now.items === before.items && now.end) {
       const { minutes, extra, planted, watered, streakDays } = now.end;
       track('practice_goal_reached', { minutes, extra, planted: planted.length, watered: watered.length, streak_days: streakDays });
+    }
+    before = now;
+  });
+}
+
+// The end cards (2026-12-14): each card shown, and swiped (the next card, or what comes after the last one). A card
+// is one place in one session's end (`stamp`); a redraw of the same card says nothing.
+export function watchEndCards(): () => void {
+  const keyOf = (end: SessionEnd | null | undefined, phase: string) => (phase === 'end' && end ? `${end.stamp}:${end.card}` : null);
+  const factsOf = (end: SessionEnd) => {
+    const cards = endCardsOf(end);
+    return { card: cards[end.card] ?? 'celebrate', index: end.card, of: cards.length };
+  };
+  let before = getRound();
+  let shown = keyOf(before.end, before.phase);
+  return onRoundChange(() => {
+    const now = getRound();
+    const key = keyOf(now.end, now.phase);
+    if (key !== shown) {
+      if (shown && before.end) track('end_card_swiped', factsOf(before.end));
+      if (key && now.end) {
+        const facts = factsOf(now.end);
+        const words = facts.card === 'planted' ? now.end.planted.length : facts.card === 'watered' ? now.end.watered.length : 0;
+        track('end_card_shown', { ...facts, word_count: words, more_chip: words > CHIPS_MAX, day_one: !!now.end.dayOne && facts.card === 'celebrate', streak_days: now.end.streakDays });
+      }
+      shown = key;
     }
     before = now;
   });

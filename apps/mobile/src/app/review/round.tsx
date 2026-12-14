@@ -41,6 +41,7 @@ import { grewTo, isNewWord } from '@/review/growth';
 import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { kaiHintDue, markKaiHintShown } from '@/review/kai-hint';
 import { nudgeOf } from '@/review/nudge';
+import { noteTutorialStep } from '@/analytics/tutorial';
 import { KaiButtonCoach, STEP_MOVE, TutorialDots, TutorialLayer, UndoWaves, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { labelFontFor } from '@/theme/script-font';
@@ -113,6 +114,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
   // The tutorial is taught on a word card, in the full-screen round only.
   const [withTutorial] = useState(() => !inTab && (asked || isTutorial()) && getRound().items[0]?.kind === 'card');
   const [step, setStep] = useState<TutorialStep | 0>(withTutorial ? 1 : 0);
+  useEffect(() => noteTutorialStep(step), [step]); // analytics: each step shown and done (src/analytics/tutorial.ts)
   const [practice, setPractice] = useState(0);
   const [practiceGone, setPracticeGone] = useState(false);
   // The Kai button's coach (build 18, item 117): the first time the back of a card shows its round Kai button, once
