@@ -88,5 +88,8 @@
   "teachDeckTravel": "سفر",
   "teachDeckFood": "غذا",
   "teachDeckWork": "کارم",
-  "tabAboutWord": "بریم سراغ **{word}**. می‌خوای باهاش چی کار کنیم؟"
+  "tabAboutWord": "بریم سراغ **{word}**. می‌خوای باهاش چی کار کنیم؟",
+  "tabWordSentence": "با «{word}» یه جمله بساز",
+  "tabWordExamples": "با «{word}» چند تا مثال دیگه بزن",
+  "tabWordQuestion": "درباره‌ی «{word}» یه سؤال دارم"
 }

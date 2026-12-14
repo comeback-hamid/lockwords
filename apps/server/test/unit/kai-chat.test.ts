@@ -74,9 +74,11 @@ test('prompt for a later opening of a C1 learner has no first-visit rule and no 
   expect(all).not.toContain('may write in English');
 });
 
+// 2026-12-14 (Hamid: the translation switch wins): Kai no longer switches to the learner's language when asked; it
+// points at the translation button. Was: 'only when the learner asks'.
 test('prompt always carries the standing rules', () => {
   const p = buildKaiPrompt(ctx({ opening: false, firstVisit: false, userText: 'Hola' })).system;
-  for (const rule of ['160 characters', 'emoji', '**bold**', 'only when the learner asks', 'language learning', 'Never ask', 'not offer', '"review"']) expect(p).toContain(rule);
+  for (const rule of ['160 characters', 'emoji', '**bold**', 'translation button at the top of the chat', 'language learning', 'Never ask', 'not offer', '"review"']) expect(p).toContain(rule);
 });
 
 test('prompt carries notes, word facts, the words and the history', () => {

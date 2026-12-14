@@ -57,6 +57,22 @@ const getUseItScript = createRoute({
   },
 });
 
+// 2026-12-14: the lines the Kai tab says itself, with no server call (Kai's line when it is opened from a card and the
+// three things it offers there, and the questions of "Add a word" and "Make your own deck"). They were app texts, so
+// they showed in the app's language whatever the translation switch said. Here they are in the learned language, each
+// with its line in the learner's own language, like every Kai line of that chat.
+export const TAB_KEYS = ['tabAboutWord', 'tabWordSentence', 'tabWordExamples', 'tabWordQuestion', 'tabAskWord', 'tabAskDeck'] as const;
+const TabScript = z.object({ lines: z.record(z.string(), z.object({ text: z.string(), translation: z.string().optional() })) }).openapi('KaiTabScript');
+const getTabScript = createRoute({
+  method: 'get',
+  path: '/kai/tab-script',
+  security: [{ bearer: [] }],
+  responses: {
+    200: json(TabScript, "The Kai tab's own fixed lines in the learned language, each with its translation in the learner's own language. {word} is a place holder"),
+    401: json(UnauthorizedSchema, 'No valid login token'),
+  },
+});
+
 // The learner's two languages and the language Kai speaks in their chats, from the profile.
 export type ChatLanguages = (userId: string) => Promise<{ learningLanguage: string; nativeLanguage: string; chatLanguage?: string | null }>;
 type Deps = { profiles?: ProfilesStore; kaiReplier?: KaiReplier; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; chatLanguages?: ChatLanguages };
@@ -89,6 +105,18 @@ export function kaiRoutes(deps: Deps) {
         }),
       );
       return c.json({ nativeLanguage: p?.nativeLanguage || null, lines }, 200);
+    })
+    .openapi(getTabScript, async (c) => {
+      const p = deps.chatLanguages ? await deps.chatLanguages(c.get('user').id).catch(() => null) : null;
+      const [learned, own] = await Promise.all([p?.learningLanguage ? scriptIn(p.learningLanguage) : ENGLISH_SCRIPT, p?.nativeLanguage ? scriptIn(p.nativeLanguage) : null]);
+      const lines = Object.fromEntries(
+        TAB_KEYS.map((key) => {
+          const text = learned[key] ?? ENGLISH_SCRIPT[key]!;
+          const under = own?.[key]?.replaceAll('**', '');
+          return [key, under && under !== text.replaceAll('**', '') ? { text, translation: under } : { text }];
+        }),
+      );
+      return c.json({ lines }, 200);
     })
     .openapi(postReply, async (c) => {
     const { step, text, options = [], chat = 'native' } = c.req.valid('json');
