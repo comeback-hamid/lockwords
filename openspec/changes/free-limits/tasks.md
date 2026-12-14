@@ -3,12 +3,12 @@
 Two PRs into `v2`: the server first (old apps keep working), then the app. Nothing is built before Hamid's yes on this plan.
 
 ## 1. Server (PR 1, `feature/free-limits-server`)
-- [ ] 1.1 Tests first (Vitest): the plan order (test flag, RevenueCat, free), the switch `off` · `test` · `on`, the platform list, the number from `FREE_PRACTICE_MINUTES`, session minutes (2 + 2 allowed, 3 + 2 refused, first always allowed, Pro unlimited, new day at 04:00), `sessionMinutes` in the summary, `401`. Run them, see them fail.
-- [ ] 1.2 Table `learner_access` and the column `review_days.session_minutes` (one migration). Delete account removes the row.
-- [ ] 1.3 `src/access/` (pure rule + store with `setStoreAccess` for the paywall change), `GET /v1/access`, `POST /v1/access/refresh` (reads the row again; RevenueCat later).
-- [ ] 1.4 `POST /v1/review/practice-session`, `sessionMinutes` in the summary. Every new field optional.
-- [ ] 1.5 Script `npm run access:set -- <userId> free|pro|clear`. Settings in `.do/app.yaml` (`FREE_LIMITS=off`).
-- [ ] 1.6 `npm run openapi`, `npm run api:gen`; `docs/architecture.md` routes. Written result (request and answer from the local server) in the PR.
+- [x] 1.1 Tests first (Vitest): the plan order (test flag, RevenueCat, free), the switch `off` · `test` · `on`, the platform list, the number from `FREE_PRACTICE_MINUTES`, session minutes (2 + 2 allowed, 3 + 2 refused, first always allowed, Pro unlimited, new day at 04:00), `sessionMinutes` in the summary, `401`. Run them, see them fail.
+- [x] 1.2 Table `learner_access` and the column `review_days.session_minutes` (one migration). Delete account removes the row.
+- [x] 1.3 `src/access/` (pure rule + store with `setStoreAccess` for the paywall change), `GET /v1/access`, `POST /v1/access/refresh` (reads the row again; RevenueCat later).
+- [x] 1.4 `POST /v1/review/practice-session`, `sessionMinutes` in the summary. Every new field optional.
+- [x] 1.5 Script `npm run access:set -- free|pro|clear <userId> …` (user ids; Not done: by email, the server has no emails, find the id in Supabase). Settings in `.do/app.yaml` (`FREE_LIMITS=off`).
+- [x] 1.6 `npm run openapi`, `npm run api:gen`; `docs/architecture.md` routes. Written result (request and answer from the local server) in the PR.
 
 ## 2. Mobile (PR 2, `feature/free-limits-app`, after PR 1 is merged and deployed)
 - [ ] 2.1 Tests first (Jest + RNTL): access read and kept offline, the more page with 2 left (one button, no chips, link), out-of-minutes page (3 first, 2 + 2), the Practice button and done page, buy → chips back, close → page stays, offline session counting, the events. Run them, see them fail.
