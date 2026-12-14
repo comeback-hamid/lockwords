@@ -59,10 +59,12 @@ test('fill the gap has 3 options when the writer gave two good wrong ones', () =
   expect(checksPrompt(b1, [{ word: 'tip' }], 'native')).toContain('- gap_wrongs: exactly 2 wrong options');
 });
 
-test('a wrong option that is the answer, the word, a double or too long is not used; with one good one the check has 2', () => {
+// Hamid, 2026-12-14: "Three answers is good. From now on, we have three answers. Always we have three answers."
+// It was: with one good wrong option the check had 2 options.
+test('a wrong option that is the answer, the word, a double or too long is not used; with one good one there is no gap check (always 3 options)', () => {
   expect([...gapOf({ ...raw, gap_wrongs: ['Tip', 'door', 'door', 'rain'] })!.options].sort()).toEqual(['door', 'rain', 'tip']);
-  expect([...gapOf({ ...raw, gap_wrongs: ['door', 'x'.repeat(200)] })!.options].sort()).toEqual(['door', 'tip']);
-  expect([...gapOf({ ...raw, gap_wrongs: undefined, gap_wrong: 'door' })!.options].sort()).toEqual(['door', 'tip']); // an answer in the older shape
+  expect(gapOf({ ...raw, gap_wrongs: ['door', 'x'.repeat(200)] })).toBeUndefined();
+  expect(gapOf({ ...raw, gap_wrongs: undefined, gap_wrong: 'door' })).toBeUndefined(); // an answer in the older shape, one wrong option
   expect([...gapOf({ ...raw, gap_wrongs: ['rain'], gap_wrong: 'door' })!.options].sort()).toEqual(['door', 'rain', 'tip']);
   expect(gapOf({ ...raw, gap_wrongs: ['tip'] })).toBeUndefined(); // no good wrong option: no gap check
   expect(gapOf({ ...raw, gap_wrongs: 'door' as never })).toBeUndefined();
@@ -119,4 +121,22 @@ test('an older check of a learner at A0 or A1 gets its translation; nobody else�
   expect(gapMorePrompt(b1, [item])).not.toContain('gap_translation');
   const [raw1] = await fixtureQuickCheckMaker.gapMore!(a1, [item]);
   expect(moreGap({ options: ['goodbye', 'please'], answer: 1 }, raw1, true)).toMatchObject({ translation: `≈ A coffee, ${GAP}.`, translationAnswer: '≈ please' });
+});
+
+// Hamid, 2026-12-14: always three answers. A pick-the-meaning or fill-the-gap check with fewer than 3 options (an old
+// row the backfill did not reach) is never shown.
+test('always 3 options: a meaning or gap check with fewer is not shown; spell and sentence have none and are shown', async () => {
+  const { shownCheck } = await import('../../src/review/store.js');
+  expect(shownCheck({ type: 'gap', options: ['a', 'b'] })).toBe(false);
+  expect(shownCheck({ type: 'meaning', options: ['a', 'b'] })).toBe(false);
+  expect(shownCheck({ type: 'gap', options: ['a', 'b', 'c'] })).toBe(true);
+  expect(shownCheck({ type: 'meaning', options: ['a', 'b', 'c'] })).toBe(true);
+  expect(shownCheck({ type: 'spell', options: [] })).toBe(true);
+  expect(shownCheck({ type: 'sentence', options: [] })).toBe(true);
+});
+
+test('every check buildChecks makes has exactly 3 options', () => {
+  const made = buildChecks({ word: 'tip', translation: 'انعام' }, { ...raw, meaning_wrong: ['باران', 'در'] }, 'native', ['x', 'y']);
+  expect(made.map((c) => c.type).sort()).toEqual(['gap', 'meaning']);
+  for (const c of made) expect(c.options).toHaveLength(3);
 });

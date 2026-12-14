@@ -78,13 +78,14 @@ test('the content prompt names the words, the two languages and the level; the m
 });
 
 const card = { word: 'follow up', translation: 'hacer seguimiento', meaning: 'To contact someone again.' }; // build 18 (item 112): an option is 5 words at most, so the pinned meaning is shorter
-const rawCheck = { word: 'follow up', gap_sentence: 'I will ___ with the client after the meeting.', gap_answer: 'follow up', gap_wrong: 'give up', meaning_wrong: ['rendirse', 'hacer seguimiento', 'llegar tarde', 'posponer'] };
+const rawCheck = { word: 'follow up', gap_sentence: 'I will ___ with the client after the meeting.', gap_answer: 'follow up', gap_wrong: 'give up', gap_wrongs: ['put off'], meaning_wrong: ['rendirse', 'hacer seguimiento', 'llegar tarde', 'posponer'] };
 const first = () => 0; // a "random" number that never shuffles
 
-test('quick checks: fill the gap has 2 options and hides the word; pick the meaning has 3, in the learner’s language up to B1', () => {
+// Hamid, 2026-12-14: always three answers (fill the gap had 2 options here).
+test('quick checks: fill the gap has 3 options and hides the word; pick the meaning has 3, in the learner’s language up to B1', () => {
   const [gap, meaning] = buildChecks(card, rawCheck, 'native', [], first);
   expect(gap).toMatchObject({ type: 'gap', prompt: 'I will ______ with the client after the meeting.', optionsIn: 'target' });
-  expect([...gap!.options].sort()).toEqual(['follow up', 'give up']);
+  expect([...gap!.options].sort()).toEqual(['follow up', 'give up', 'put off']);
   expect(gap!.options[gap!.answer]).toBe('follow up');
   expect(meaning).toMatchObject({ type: 'meaning', prompt: 'follow up', optionsIn: 'native' });
   expect(meaning!.options).toHaveLength(3);

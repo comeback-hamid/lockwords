@@ -13,8 +13,8 @@ import { JUDGE_MODEL } from '../../src/plan/model.js';
 // model (Claude Fable) reads the gap sentences, names the words above the level and writes the sentence again.
 const learner: Learner = { learningLanguage: 'es', nativeLanguage: 'fa', level: 'beginner', knownWords: 300, cefr: 'A1', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 10, name: 'Ali', occupation: null, targetDate: null, targetNote: null, firstWords: null };
 const raw: RawCheck[] = [
-  { word: 'pollo', gap_sentence: `No quiero pescado; prefiero ${GAP} con su piel y sus alas.`, gap_answer: 'pollo', gap_wrong: 'leche', meaning_wrong: ['pan', 'agua'] },
-  { word: 'agua', gap_sentence: `Quiero un vaso de ${GAP}, por favor.`, gap_answer: 'agua', gap_wrong: 'pan', meaning_wrong: ['leche', 'pollo'] },
+  { word: 'pollo', gap_sentence: `No quiero pescado; prefiero ${GAP} con su piel y sus alas.`, gap_answer: 'pollo', gap_wrong: 'leche', gap_wrongs: ['pan'], meaning_wrong: ['pan', 'agua'] }, // 2026-12-14: always 3 options, so 2 wrong ones
+  { word: 'agua', gap_sentence: `Quiero un vaso de ${GAP}, por favor.`, gap_answer: 'agua', gap_wrong: 'pan', gap_wrongs: ['leche'], meaning_wrong: ['leche', 'pollo'] },
 ];
 const maker: QuickCheckMaker = { checks: async () => structuredClone(raw) };
 
@@ -103,7 +103,7 @@ test('the first deck of a plan is saved without waiting for the gap check; its g
   answer();
   await vi.waitFor(() => expect(fixed).toHaveLength(1));
   expect(fixed[0]!.map((c) => [c.cardId, c.type, c.prompt])).toEqual([['c1', 'gap', `Quiero ${GAP}.`], ['c2', 'gap', raw[1]!.gap_sentence]]);
-  expect([...fixed[0]![0]!.options].sort()).toEqual(['leche', 'pollo']);
+  expect([...fixed[0]![0]!.options].sort()).toEqual(['leche', 'pan', 'pollo']);
 });
 
 test('a deck prepared ahead waits for the gap check and is saved with the fixed sentences', async () => {

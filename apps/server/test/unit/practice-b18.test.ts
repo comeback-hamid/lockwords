@@ -69,7 +69,7 @@ test('112: an option of at most 5 words fits; a longer one does not', () => {
 });
 
 const long = { word: 'a single source of truth', translation: 'منبع واحد حقیقت', meaning: 'One trusted place where everyone gets the correct, current information.' };
-const raw = { word: long.word, gap_sentence: 'The wiki is ______ for the team.', gap_answer: long.word, gap_wrong: 'a waste of time', meaning_wrong: ['Copy kept in case the original disappears.', 'A spare copy', 'A finding from many studies and tests', 'A shared plan'] };
+const raw = { word: long.word, gap_sentence: 'The wiki is ______ for the team.', gap_answer: long.word, gap_wrong: 'a waste of time', gap_wrongs: ['a long story'], meaning_wrong: ['Copy kept in case the original disappears.', 'A spare copy', 'A finding from many studies and tests', 'A shared plan'] };
 
 test('112: a long right option takes the short form made for it; with none, the check is left out', () => {
   const meaning = buildChecks({ ...long, short: 'One trusted place for facts' }, raw, 'target', [], first).find((c) => c.type === 'meaning')!;
