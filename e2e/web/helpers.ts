@@ -109,20 +109,21 @@ export async function finishOnboarding(page: Page) {
     await tap(page, /Let.s practice your first deck/);
   });
 
-  await test.step('the first round\'s tutorial (5 steps; V3: more / less review)', () => throughTutorial(page));
+  await test.step('the first round\'s tutorial (5 steps, Figma T1 to T5)', () => throughTutorial(page));
 }
 
-// The first round's tutorial (O12a to O12e): tap, left, right, up, Undo. Ends on the first word card of the round.
+// The first round's tutorial (Figma T1 to T5, 2026-12-14): tap, left, right, up, Undo. Each tip is two short lines.
+// Ends on the first word card of the round.
 export async function throughTutorial(page: Page, first = 'my word 1') {
-  await see(page, 'Tap the card', 30_000);
+  await see(page, /Tap the card\s+to flip/, 30_000);
   await card(page).click();
-  await see(page, 'Swipe left: more review');
+  await see(page, /Swipe left\s+if it’s hard/);
   await press(page, 'Swipe left');
-  await see(page, 'Swipe right: less review');
+  await see(page, /Swipe right\s+if it’s easy/);
   await press(page, 'Swipe right');
-  await see(page, 'Swipe up: Too easy');
+  await see(page, /Swipe up\s+if it’s too easy/);
   await press(page, 'Swipe up');
-  await see(page, 'Tap Undo');
+  await see(page, 'Tap to go back');
   await press(page, 'Undo');
   await onTop(page, first);
 }

@@ -73,7 +73,7 @@ tags:
 - tapOn: "بیا اولین دسته‌ات را تمرین کنیم"
 # The tutorial in Persian
 - extendedWaitUntil:
-    visible: "روی کارت بزن"
+    visible: "روی کارت بزن.*"
     timeout: 30000
 - takeScreenshot: brand-new-tutorial-persian
 - stopRecording
