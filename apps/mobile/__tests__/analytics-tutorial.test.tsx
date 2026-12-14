@@ -16,7 +16,6 @@ jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.f
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => false), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
 jest.mock('@/feel', () => ({ ...jest.requireActual('@/feel'), play: jest.fn() }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
