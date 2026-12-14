@@ -72,7 +72,7 @@ The composer on this screen SHALL not show the mic. It shows the send button whe
 - **THEN** there is no mic button
 
 ### Requirement: Word card
-A Kai message with a word SHALL show a word card under the bubble: the word in large bold text, a round speaker button, the meaning, a divider, the example with the word in green bold, the example's translation in smaller gray text, and one button. The meaning and the example's translation always show, also when the translation button is off. The speaker says the word in the learning language.
+A Kai message with a word SHALL show a word card under the bubble: the word in large bold text, a round speaker button, the meaning, a divider, the example with the word in green bold, the example's translation in smaller gray text, and one button. The meaning and the example's translation always show, also when the translation button is off. The speaker plays the word's sound from the server, asked for when the card shows (never the phone's own voice, Hamid 2026-12-14).
 
 #### Scenario: Card
 - **WHEN** Kai's message has the word "para llevar" with the meaning "to go (takeaway)"
@@ -80,7 +80,7 @@ A Kai message with a word SHALL show a word card under the bubble: the word in l
 
 #### Scenario: Speaker
 - **WHEN** the user taps the speaker
-- **THEN** the phone says "para llevar" with the learning language's voice
+- **THEN** the server's sound of "para llevar" plays; while it is still being made the speaker shows a small spinner
 
 ### Requirement: Add to Random Words
 The card's button SHALL say "Add to" and the name of the deck the server gave. Tapping it adds the word. While it runs the button is busy. Then it says "Added" with a check and cannot be tapped, and the Review tab shows the red dot. If the word was already in the user's words, it says "Already in your words". If adding fails, the button comes back and a small line says "Couldn't add it. Try again." The state is kept after a restart.

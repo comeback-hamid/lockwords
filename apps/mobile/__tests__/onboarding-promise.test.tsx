@@ -19,7 +19,6 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchPar
 jest.mock('@/auth/boot', () => ({
   api: { saveProfile: jest.fn(), saveChat: jest.fn(), draftPlan: jest.fn(), kaiReply: jest.fn(), kaiOnboarding: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchPlan: jest.fn(), fetchKaiScript: jest.fn(), fetchKaiChat: jest.fn(), setKaiTranslation: jest.fn() },
 }));
-jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/notifications/sync', () => ({ setReminderMinutes: jest.fn(async () => {}) }));
 jest.mock('@/onboarding/finished', () => ({ markOnboardingFinished: jest.fn(async () => {}) }));
 jest.mock('@/kai-tab/preload', () => ({ forgetPreloadedKai: jest.fn() }));

@@ -15,10 +15,8 @@ import { resetSaves } from '@/review/saver';
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, Redirect: () => null, useRouter: () => mockRouter, useLocalSearchParams: () => ({ tutorial: '1' }) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), swipeCard: jest.fn(), undoSwipe: jest.fn(), answerCheck: jest.fn(), fetchReviewRules: jest.fn(), fetchRoundItems: jest.fn() } }));
-jest.mock('@/review/speech-language', () => ({ ...jest.requireActual('@/review/speech-language'), saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => false), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 // The keys need a real browser window; not part of this test.
 jest.mock('@/platform/round-keys', () => ({ ...jest.requireActual('@/platform/round-keys'), useRoundKeys: () => {} }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));

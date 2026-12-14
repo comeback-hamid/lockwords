@@ -467,6 +467,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return answer;
     },
     // The mic in the chat box: a short recording (base64) comes back as text. The server keeps nothing.
+    // A word's sound, made now on the server if it has none yet (Hamid 2026-12-14: never the phone's voice). Throws
+    // when no sound could be made (503): the speaker then shows "no sound". `cardId`: that card keeps the sound.
+    async wordVoice(word: string, cardId?: string): Promise<string> {
+      return unwrap(await client.POST('/v1/voices/word', { body: { word, ...(cardId ? { cardId } : {}) } })).voiceUrl;
+    },
     async transcribe(audio: string, format: 'm4a' | 'mp4' | 'webm' | 'wav' | '3gp' | 'ogg'): Promise<string> {
       return unwrap(await client.POST('/v1/transcribe', { body: { audio, format } })).text;
     },

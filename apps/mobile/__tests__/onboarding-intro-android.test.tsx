@@ -7,7 +7,6 @@ import { SwipeDemo } from '@/onboarding/swipe-demo';
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn() } }));
-jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 // Android has no lock screen widgets: the HARD stamp on intro card 4 says "home screen" there, as the stamp on the

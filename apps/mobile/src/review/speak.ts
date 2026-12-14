@@ -1,73 +1,95 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import * as Speech from 'expo-speech';
 
 import { resetAudioMode, setAudioMode } from '@/feel/audio-mode';
-import { getSpeechLanguage } from '@/review/speech-language';
+import { clearSoundStates, keyOf, setSoundState as setState } from '@/review/sound-state';
+import { voiceAsker } from '@/review/voice-asker';
 
-// A word is said in one of two ways (V2, Hamid 2026-12-02: the phone's own voice is too poor):
-// 1. The card's sound file (`voiceUrl`): made once on the server with a good AI voice. Played when it is loaded.
-// 2. The phone's own voice: the fallback, when the card has no file, or the file is not loaded or breaks.
+// A word is said only with its sound file, made once on the server with a good AI voice (V2, Hamid 2026-12-02).
+// Hamid, 2026-12-14: **never the phone's own voice.** A word with no file yet (`voiceUrl` missing) asks the server for
+// it (`POST /v1/voices/word`, `setVoiceAsker`); the speaker spins meanwhile and the word plays when it is there.
+// No sound at all = a quiet "no sound" speaker (`useSoundState` = 'none'); a new tap tries again.
 
-// ---- The phone's own voice ----
+export { useSoundState, type SoundState } from '@/review/sound-state';
 
-// `useApplicationAudioSession: false`: iOS speaks through its own speech session, so the word is heard with the
-// ring switch on silent too (with the app's session the phone stayed quiet; Hamid's iPhone, 2026-11-24).
-const options = () => ({ language: getSpeechLanguage(), useApplicationAudioSession: false });
+// ---- Asking the server ----
 
-let speaking = false;
-let warmFor: string | null = null;
-
-// The first word a phone says in a language starts late and with a hiccup: iOS loads the voice then
-// (Hamid's iPhone, 2026-11-25). So the voice is loaded before the learner needs it: one letter with no sound,
-// when a round's first card or a word card shows (not at app start: it would lower the learner's music for a moment
-// each time the app opens). Once per language.
-export function warmUpSpeech() {
-  const language = getSpeechLanguage() ?? '';
-  if (warmFor === language) return;
-  warmFor = language;
-  Speech.speak('a', { ...options(), volume: 0 });
+// The asker is set by `@/auth/boot` (src/review/voice-asker.ts); tests set it here too.
+export { setVoiceAsker, type VoiceAsker } from '@/review/voice-asker';
+const known = new Map<string, string>(); // word → the address the server gave
+const asking = new Map<string, Promise<string | null>>(); // one ask per word at a time
+function askFor(word: string, cardId?: string): Promise<string | null> {
+  const key = keyOf(word);
+  const kept = known.get(key);
+  if (kept) return Promise.resolve(kept);
+  const running = asking.get(key);
+  if (running) return running;
+  const asker = voiceAsker();
+  if (!asker) return Promise.resolve(null);
+  const ask = asker(word, cardId)
+    .then((url) => (known.set(key, url), url))
+    .catch(() => null)
+    .finally(() => asking.delete(key)); // a failed ask may be made again by the next tap
+  asking.set(key, ask);
+  return ask;
 }
 
-function sayWithPhone(word: string) {
-  // A word that is still being said is cut off by the next one; nothing is stopped when the phone is quiet
-  // (a stop right before a word makes its start stumble).
-  if (speaking) void Speech.stop();
-  const done = () => void (speaking = false);
-  Speech.speak(word, { ...options(), onStart: () => void (speaking = true), onDone: done, onStopped: done, onError: done });
-}
-
-// ---- The card's sound file ----
+// ---- The sound files ----
 
 // How many sounds stay loaded: the card on top, the one under it, and the ones just passed (Undo). About 10 KB each.
 export const VOICES_KEPT = 6;
+// How long a tapped word waits for its file to load before the speaker says "no sound".
+const LOAD_WAIT_MS = 10_000;
+const LOAD_CHECK_MS = 100;
 const players = new Map<string, AudioPlayer>(); // by address, oldest first
 let playing: AudioPlayer | null = null;
+let wanted: string | null = null; // the word the learner tapped last; only it may start when its sound comes
 
-// Loads a card's sound, so the first tap on its speaker has no delay. A screen calls it when the card shows.
-// The whole file is downloaded first (`downloadFirst`), then it plays from the phone. Never throws.
-export function loadVoice(voiceUrl: string | null | undefined) {
-  if (!voiceUrl || players.has(voiceUrl)) return;
+function loadFile(voiceUrl: string): AudioPlayer | null {
+  const had = players.get(voiceUrl);
+  if (had) return had;
   try {
-    // Heard with the ring switch on silent; other sound (music) gets lower while the word plays, like the phone's voice did.
+    // Heard with the ring switch on silent; other sound (music) gets lower while the word plays.
     setAudioMode('word');
-    players.set(voiceUrl, createAudioPlayer(voiceUrl, { downloadFirst: true }));
-    for (const [oldest, player] of players) {
+    const player = createAudioPlayer(voiceUrl, { downloadFirst: true });
+    players.set(voiceUrl, player);
+    for (const [oldest, old] of players) {
       if (players.size <= VOICES_KEPT) break;
       players.delete(oldest);
-      if (playing === player) playing = null;
-      player.remove();
+      if (playing === old) playing = null;
+      old.remove();
     }
+    return player;
   } catch {
-    // No player: the phone's own voice says the word.
+    return null;
+  }
+}
+function dropFile(voiceUrl: string) {
+  const player = players.get(voiceUrl);
+  players.delete(voiceUrl);
+  try {
+    player?.remove();
+  } catch {
+    // gone already
   }
 }
 
-// true = the file plays. false = it is not there (yet) or it broke.
+// Loads a card's sound, so the first tap on its speaker has no delay. A screen calls it when the card shows.
+// The whole file is downloaded first (`downloadFirst`), then it plays from the phone. A card with no file yet asks the
+// server for it now (with `word`), once per word. Never throws.
+export function loadVoice(voiceUrl: string | null | undefined, word?: string, cardId?: string) {
+  if (voiceUrl) {
+    loadFile(voiceUrl);
+    return;
+  }
+  if (!word || !keyOf(word)) return;
+  void askFor(word, cardId).then((url) => url && loadFile(url));
+}
+
+// true = the file plays. false = it is not loaded (yet) or it broke.
 function playFile(voiceUrl: string): boolean {
   const player = players.get(voiceUrl);
   if (!player?.isLoaded) return false;
   try {
-    if (speaking) void Speech.stop();
     if (playing && playing !== player) playing.pause();
     setAudioMode('word'); // a feedback sound (`@/feel`) may have set the quiet-on-silent mode
     // A second tap starts the word again. A file that played to its end sometimes ignores `play` until the seek is
@@ -86,26 +108,57 @@ function playFile(voiceUrl: string): boolean {
   }
 }
 
-// Says a word in the language being learned. The one place that speaks, for every speaker button.
-// `voiceUrl`: the card's sound file, when it has one.
-export function sayWord(word: string, voiceUrl?: string | null) {
-  if (voiceUrl && playFile(voiceUrl)) return;
-  loadVoice(voiceUrl); // not loaded when the card showed: ready for the next tap
-  if (playing) {
-    try {
-      playing.pause();
-    } catch {
-      // nothing to stop
-    }
-    playing = null;
+function stopPlaying() {
+  if (!playing) return;
+  try {
+    playing.pause();
+  } catch {
+    // nothing to stop
   }
-  sayWithPhone(word);
+  playing = null;
 }
 
-// Tests only: forget every loaded sound.
+// The file is loading: it plays when it is loaded, if this word is still the one tapped last.
+function playWhenLoaded(word: string, voiceUrl: string) {
+  const player = loadFile(voiceUrl);
+  if (!player) return setState(word, 'none');
+  const started = Date.now();
+  const check = () => {
+    if (wanted !== keyOf(word)) return setState(word, 'ready'); // another word was tapped since
+    if (player.isLoaded) return setState(word, playFile(voiceUrl) ? 'ready' : 'none');
+    if (Date.now() - started >= LOAD_WAIT_MS) {
+      dropFile(voiceUrl); // the next tap loads it again
+      return setState(word, 'none');
+    }
+    setTimeout(check, LOAD_CHECK_MS);
+  };
+  if (player.isLoaded) return check();
+  setState(word, 'loading');
+  setTimeout(check, LOAD_CHECK_MS);
+}
+
+// Says a word in the language being learned. The one place that speaks, for every speaker button.
+// `voiceUrl`: the card's sound file, when it has one. `cardId`: the card, so the server keeps the sound it makes for it.
+export function sayWord(word: string, voiceUrl?: string | null, cardId?: string) {
+  wanted = keyOf(word);
+  const url = voiceUrl || known.get(keyOf(word));
+  if (url && playFile(url)) return setState(word, 'ready');
+  stopPlaying();
+  if (url) return playWhenLoaded(word, url);
+  setState(word, 'loading');
+  void askFor(word, cardId).then((made) => {
+    if (!made) return setState(word, 'none');
+    playWhenLoaded(word, made);
+  });
+}
+
+// Tests only: forget every loaded sound, every answer and every state.
 export function resetVoices() {
   players.clear();
   playing = null;
+  wanted = null;
+  known.clear();
+  asking.clear();
+  clearSoundStates();
   resetAudioMode();
-  speaking = false;
 }
