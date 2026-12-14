@@ -100,7 +100,7 @@ test('new words per day: the first round has today\'s words of the first deck an
   expect(k1.check!.options[k1.check!.answer]).toBe('≈ word 1-2');
   expect(k2.check).toMatchObject({ type: 'gap', prompt: 'I often say ______ at work.', optionsIn: 'target' });
   expect(k2.check).not.toHaveProperty('word'); // a gap check never shows the word
-  expect(k2.check!.options).toHaveLength(2);
+  expect(k2.check!.options).toHaveLength(3); // Hamid, 2026-12-14: fill the gap has 3 options (it had 2)
 
   // Item 107 (2026-12-09): a new word is planted as a seed (stage 0), back tomorrow. No jump to stage 2.
   expect(await json(l.swipe(c1.card.id, 'easy'))).toMatchObject({ stage: 0, planted: true, backInDays: 1 }); // the V1 name

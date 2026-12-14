@@ -8,6 +8,7 @@ import type { AuthUser } from '../auth.js';
 import { ideasFor } from '../decks/ideas.js';
 import { inlineDeckJobs, type DeckJobs } from '../decks/jobs.js';
 import { CardSchema, type DeckMaker } from '../llm/make-deck.js';
+import { WordInfoSchema } from '../llm/word-info.js';
 import type { LearnerPlanStore } from '../db/plan.js';
 import type { PlanJobs } from '../plan/jobs.js';
 import { randomTitles } from '../plan/order.js';
@@ -44,7 +45,7 @@ export const DeckSchema = z
     // V2: skeleton = the words only (no card opens), preparing, ready = every word has its card. Always set by the server.
     state: z.enum(['skeleton', 'preparing', 'ready']).optional(),
     // imageUrl: the address of the card's picture (a WebP). Left out when the card has none (yet), like `meaning`.
-    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), planted: z.boolean().optional() /* item 107: false = unseen, not a plant yet; true = a plant at `stage` (0 = seed) */, hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */ }).openapi('Card')),
+    cards: z.array(CardSchema.omit({ pictureHint: true }).extend({ imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), id: z.string(), position: z.number().int(), stage: z.number().int(), planted: z.boolean().optional() /* item 107: false = unseen, not a plant yet; true = a plant at `stage` (0 = seed) */, hard: z.boolean().optional(), known: z.boolean().optional(), cardReady: z.boolean().optional() /* V2: this word's card can be opened */, info: WordInfoSchema.optional() /* the word info line's codes (review/shapes.ts); none = no line */ }).openapi('Card')),
   })
   .openapi('Deck');
 export type Deck = z.infer<typeof DeckSchema>;

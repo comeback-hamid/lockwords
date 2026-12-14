@@ -42,6 +42,9 @@ import { createAccountStore } from './profile/account.js';
 import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudeGapJudge, levelCheckedCheckMaker } from './llm/gap-level.js';
+import { claudeWordInfoMaker, fixtureWordInfoMaker } from './llm/word-info.js';
+import { createWordInfoStore } from './db/word-info.js';
+import { createWordInfoHeal } from './review/word-info.js';
 import { claudePlanTexts, fixturePlanTexts } from './llm/plan-texts.js';
 import { claudePlanTailor, fixturePlanTailor } from './llm/tailor-plan.js';
 import { claudeLevelJudge, fixtureLevelJudge } from './plan/level.js';
@@ -151,6 +154,8 @@ const planChanges = createPlanChanges(planChangeDeps, await createQueuedPlanChan
 // V2 review: the spare word that takes the place of a "Too easy" word gets its card, picture and sound in a job.
 const cards = createCardsStore(db);
 const spareJobs = await createQueuedSpareJobs(boss, { plan: learnerPlan, cards, contentMaker, checkMaker, wordPictures, voices: voiceJobs });
+// The word info line of cards that have none (older words, words from Kai): filled when a round is read.
+const wordInfo = createWordInfoHeal({ store: createWordInfoStore(db), maker: env.ANTHROPIC_API_KEY ? watch('word_info', WRITER, claudeWordInfoMaker(env.ANTHROPIC_API_KEY, fetch, env.OPENAI_API_KEY)) : fixtureWordInfoMaker });
 
 // Local test runs: the review clock can be moved forward by whole days (`POST /dev/clock`, src/routes/dev-clock.ts).
 const clock = devClock();
@@ -169,6 +174,7 @@ const app = createApp({
   account: createAccountStore(db),
   planJobs,
   spareJobs,
+  wordInfo,
   keys: createRemoteJWKSet(new URL('/auth/v1/.well-known/jwks.json', env.SUPABASE_URL)),
   issuer: env.SUPABASE_JWT_ISSUER,
   users: createUsersStore(db),

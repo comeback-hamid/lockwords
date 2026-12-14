@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { WordInfoSchema } from '../llm/word-info.js';
 import type { Context } from 'hono';
 
 import type { DecksStore } from '../app.js';
@@ -51,7 +52,7 @@ const PlanSchema = z
   .object({ goalWords: z.number().int(), learnedWords: z.number().int(), plantedWords: z.number().int().optional() /* item 107: the planted words of the plan (met at least once, a seed counts; no Too easy word) */, sentence: z.string(), sentenceIn: z.object({ learning: z.string(), own: z.string().optional() }).optional() /* round 2: the sentence in both languages, for a chat whose translation switch picks the language (the onboarding plan box) */, deckCount: z.number().int(), wordsPerDay: z.number().int(), decks: z.array(PlanDeckSchema) })
   .openapi('Plan');
 const CardBackSchema = z
-  .object({ id: z.string(), word: z.string(), translation: z.string(), meaning: z.string().optional(), example: z.string(), exampleTranslation: z.string(), pictureUrl: z.string().optional(), voiceUrl: z.string().optional(), stage: z.number().int(), planted: z.boolean().optional() })
+  .object({ id: z.string(), word: z.string(), translation: z.string(), meaning: z.string().optional(), info: WordInfoSchema.optional() /* the word info line's codes (review/shapes.ts) */, example: z.string(), exampleTranslation: z.string(), pictureUrl: z.string().optional(), voiceUrl: z.string().optional(), stage: z.number().int(), planted: z.boolean().optional() })
   .openapi('CardBack');
 
 const idParam = z.object({ id: z.string() });

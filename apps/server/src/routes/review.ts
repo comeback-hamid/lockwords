@@ -1,4 +1,5 @@
 import { logAiFailure } from '../log.js';
+import type { WordInfoHeal } from '../review/word-info.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
@@ -164,7 +165,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date } & CardTalkDeps;
+type Deps = { wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date } & CardTalkDeps;
 // Build 12 (95), Kai is one chat: a talk about a card joins the Kai thread (src/kai/card-talk.ts).
 type CardTalkDeps = { kai?: Pick<KaiStore, 'addTalk'> } & Parameters<typeof scriptReader>[0];
 
@@ -212,6 +213,7 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.keepPrepared(userId).catch(() => {});
       void deps.planJobs?.openDeck(userId).catch(() => {}); // a round starts: pictures that failed are drawn again (src/plan/pictures.ts)
       void deps.spareJobs?.retry(userId).catch(() => {});
+      void deps.wordInfo?.(userId).catch(() => {}); // cards with no word info line get theirs (src/review/word-info.ts)
       return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
     })
     .openapi(getHardWords, async (c) => c.json({ words: await need('cards').hardWords(c.get('user').id) }, 200))
