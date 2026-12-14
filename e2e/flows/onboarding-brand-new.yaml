@@ -31,21 +31,21 @@ tags:
 - assertNotVisible: "BASIC WORDS"
 - tapOn: "سفر"
 - tapOn: "ادامه"
-# The minutes question (b20, was words a day), in Persian: yes is the main button
+# The 2-minute promise (2026-12-14), in Persian: sign with a name, then the main button
 - extendedWaitUntil:
     visible:
       id: "minutes-picture"
     timeout: 10000
 - tapOn:
+    id: "promise-name"
+- inputText: "Sara"
+- tapOn:
     id: "question-continue"
-# Kai's chat: the translation switch is on for A0
+# Kai's chat: Kai greets by name (no name question); the translation switch is on for A0
 - extendedWaitUntil:
-    visible: ".*What.s your name.*"
+    visible: ".*Sara.*"
     timeout: 30000
 - assertVisible: "ترجمه، روشن"
-- tapOn: "پیام.*"
-- inputText: "Sara"
-- tapOn: "ارسال"
 - extendedWaitUntil:
     visible: ".*What do you .*do.*"
     timeout: 30000
