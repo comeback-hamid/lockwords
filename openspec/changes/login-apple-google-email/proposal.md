@@ -13,7 +13,7 @@ Epic: 8. Accounts (`docs/roadmap.md`, `docs/product.md` section 8).
 - **Profile:** the "Save your progress" row comes back (`features.logIn` on). Signed in, the row shows the email or "Apple" / "Google". A new **Log out** row for signed-in learners.
 - **Delete account** also removes the login at Supabase, and for an Apple login revokes Apple's token (Apple's rule).
 - **A hook for the paywall:** `askToSaveAfterPurchase()`. The paywall session calls it after a purchase; then the app asks to sign in at every open until done (product.md 8).
-- **Kai's gentle ask (open, Q1):** once, after day 3, for free guests.
+- **A kind daily pop-up (decided, Hamid 2026-12-14):** a guest who has not logged in sees, from their 2nd day of practice on, a kind pop-up once a day, in Kai's friendly voice (a pop-up, not a chat line): log in to save your progress. **Log in** opens the log in page; **Not now** closes it until tomorrow. It stops once they log in.
 
 ### Second phone (exact rule)
 1. Phone B has its own guest (made at first open). The learner taps "I already have an account" (or Profile → Save your progress) and signs in with a login that already belongs to account A.
@@ -31,17 +31,17 @@ Supabase works there; Google is blocked. The Google button stays. A tap that can
 - A new look. If any screen look changes, it goes to Figma V3 first and Hamid approves it.
 
 ### Analytics events (docs/events.md; no emails, no names, no tokens)
-- `login_page_shown` { from: welcome | profile | after_purchase | kai_ask }
+- `login_page_shown` { from: welcome | profile | after_purchase | daily_ask }
 - `login_started` { method: apple | google | email }
 - `login_done` { method, result: linked | switched }
 - `login_failed` { method, reason: cancelled | network | code_wrong | code_expired | other }
-- `login_ask_shown` { from: after_purchase | kai_ask }
+- `login_ask_shown` { from: after_purchase | daily_ask }
 - `logged_out`
 
 ### Figma
 - Log in from Profile, P3: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-15934
 - Log in from welcome, O0-L: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5666
-- Not drawn yet: the email code step (type email, then the code), the "Use my saved progress?" question, the Log out row, Kai's ask. They reuse existing parts (input field, primary button, the Delete account question). Q2 asks whether Hamid wants them drawn first.
+- Not drawn yet: the email code step (type email, then the code), the "Use my saved progress?" question, the Log out row, the daily pop-up. They reuse existing parts (input field, primary button, the Delete account question). Q2 asks whether Hamid wants them drawn first.
 
 ### Easy mode and other languages
 - Easy mode: nothing.
@@ -62,8 +62,8 @@ None.
 - Docs: `docs/product.md` 8, `docs/events.md`, `docs/roadmap.md`, `docs/tech-debt.md`.
 
 ## Questions for Hamid (my recommended answer first)
-1. **Kai's gentle ask:** once, after day 3, free guests only, Kai says "Save your garden so you never lose it", with Save and Not now. Never again after Not now. → **Yes.**
-2. **Look:** the log in page keeps Figma P3 / O0-L text and look. The 3 new small screens (email + code, "Use my saved progress?", Log out row) → **I draw them in Figma V3 first, you OK the pictures, then I build.**
+1. ~~Kai's gentle ask~~ **Decided by Hamid (2026-12-14):** a kind pop-up once a day from the 2nd practice day, until the learner logs in (see What Changes).
+2. **Look:** the log in page keeps Figma P3 / O0-L text and look. The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **I draw them in Figma V3 first, you OK the pictures, then I build.**
 3. **Second phone with its own plan:** no merge; ask once, then the phone's plan is removed and the saved account comes back. → **Yes.**
 4. **The email:** English only for now ("Your Lockwords code: 123456"). → **Yes**; other languages later.
 5. **Apple on Android and web:** show it there too (needs your 2 Apple clicks). → **Yes**, so an iPhone learner can log in on any device.

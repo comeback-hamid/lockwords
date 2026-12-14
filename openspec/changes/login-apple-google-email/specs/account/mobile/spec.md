@@ -59,6 +59,33 @@ A signed-in learner SHALL see a Log out row on Profile. Log out SHALL clear the 
 - **WHEN** the learner signs in
 - **THEN** the log in page no longer shows at app open
 
+### Requirement: A kind daily pop-up asks a guest to log in
+From the learner's 2nd day of practice on, a guest SHALL see a kind pop-up once a day, in Kai's friendly voice: log in to save your progress. It SHALL have **Log in** (opens the log in page) and **Not now** (closes it until the next day). It SHALL stop once the learner is logged in.
+
+#### Scenario: Not in the way
+- **WHEN** the learner is in onboarding, in a round, or sees the after-purchase log in page on this open
+- **THEN** the pop-up waits for a later open that day
+
+#### Scenario: Forgotten on delete
+- **WHEN** the learner uses Delete account, or installs the app fresh
+- **THEN** the pop-up's record is gone and the day count starts again
+
+#### Scenario: First day
+- **WHEN** a guest practices on their first day
+- **THEN** no pop-up shows
+
+#### Scenario: Second practice day
+- **WHEN** a guest who practiced yesterday opens the app today
+- **THEN** the pop-up shows once
+
+#### Scenario: Not now
+- **WHEN** the learner taps "Not now" and opens the app again the same day
+- **THEN** the pop-up does not show again until the next day
+
+#### Scenario: Logged in
+- **WHEN** the learner is logged in
+- **THEN** the pop-up never shows
+
 ### Requirement: Log in page states
 The log in page SHALL show these states: ready (three buttons), busy (the tapped button shows a spinner, the others are off), error (one line under the buttons), not ready on this platform (Apple or Google on Android and web until their accounts are set: the button says "Not ready yet").
 

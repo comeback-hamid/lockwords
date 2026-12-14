@@ -5,11 +5,11 @@ Two PRs into `v2`: the server first, then the app.
 - [ ] 1.2 `src/profile/login-remover.ts` (Supabase admin delete, Apple swap + revoke), new optional env `SUPABASE_SECRET_KEY`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY`, `APPLE_SERVICES_ID`; `npm run openapi`, `npm run api:gen`. Server tests, typecheck, lint.
 
 ## 2. Mobile
-- [ ] 2.1 Tests first: `__tests__/login.test.ts` (link, already-used login → switch, ask when the guest has a plan, cancel, Google not reachable in 10 s, wrong code, log out, the after-purchase flag). Run them, see them fail.
+- [ ] 2.1 Tests first: `__tests__/login.test.ts` (link, already-used login → switch, ask when the guest has a plan, cancel, Google not reachable in 10 s, wrong code, log out, the after-purchase flag, the daily pop-up rule: day 1 no, day 2 yes, twice the same day no, logged in no). Run them, see them fail.
 - [ ] 2.2 `npx expo install expo-apple-authentication @react-native-google-signin/google-signin`; config plugins in `app.json` (`usesAppleSignIn`, Google `iosUrlScheme`); Jest stand-ins.
 - [ ] 2.3 `src/auth/login.ts` (the rules) and `src/auth/ways/{apple,google}.ts` + `.web.ts`; `forgetThisPhone()` taken out of `delete-account.ts` and shared with switch and log out.
 - [ ] 2.4 `login.tsx` wired; new `login/email.tsx` (email, then the code); the "Use my saved progress?" question; Profile rows (Save your progress, Log out); `features.logIn` on.
-- [ ] 2.5 Delete account sends `appleCode` for an Apple login; `askToSaveAfterPurchase()` and the check at app open; Kai's ask if Hamid says yes (Q1).
+- [ ] 2.5 Delete account sends `appleCode` for an Apple login; `askToSaveAfterPurchase()` and the check at app open; the daily pop-up (from the 2nd practice day, once a day, until logged in; `lockwords.loginAsk` in `SECURE_KEYS`).
 - [ ] 2.6 New texts + `npm run i18n:translate`, notes in `scripts/i18n/notes.json`; events in `src/analytics`. Jest, typecheck, lint, `npm run i18n:check`.
 - [ ] 2.7 Maestro flow `e2e/login.yaml` (tag `account`): email code on the local Supabase (Inbucket gives the code), records `e2e/videos/login-apple-google-email.mp4`.
 
