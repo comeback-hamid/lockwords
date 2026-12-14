@@ -262,10 +262,10 @@ A text that equals the translation of an option of Kai's newest line SHALL count
 - **WHEN** the app sends the Persian label of "Quiz me"
 - **THEN** the server answers with its own quiz and no model call
 
-### Requirement: The card talk's offers are in Kai's script
-The script SHALL have the three things the app offers when Kai is opened from a card (`tabWordSentence`, `tabWordExamples`, `tabWordQuestion`), so the app can show them in both languages.
+### Requirement: The Kai tab's own lines come in both languages
+The script SHALL have the three things the app offers when Kai is opened from a card (`tabWordSentence`, `tabWordExamples`, `tabWordQuestion`). `GET /v1/kai/tab-script` SHALL give the lines the Kai tab says itself (Kai's line about a card's word, its three offers, and the questions of "Add a word" and "Make your own deck") in the learned language, each with its translation in the learner's own language (left out when it is the same).
 
-#### Scenario: Persian
-- **WHEN** the app reads the script for Persian and English
-- **THEN** both have the three lines with `{word}`
+#### Scenario: A Persian speaker learning English
+- **WHEN** the app asks for the tab script
+- **THEN** every line's text is English and its translation is Persian, with `{word}` kept
 

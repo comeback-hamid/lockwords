@@ -1,3 +1,4 @@
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { expect, test } from 'vitest';
 
 import { learnedChoices, learnedLines, linesInLearned, writtenIn } from '../../src/kai/one-language.js';
@@ -5,6 +6,7 @@ import { ENGLISH_SCRIPT } from '../../src/kai/script.js';
 import { buildKaiPrompt, KaiAnswerSchema, type KaiContext } from '../../src/llm/kai-chat.js';
 import { openerPrompt } from '../../src/llm/kai-opener.js';
 import { levelVoice } from '../../src/llm/kai-voice.js';
+import { kaiRoutes } from '../../src/routes/kai.js';
 
 // Hamid, 2026-12-14 (TestFlight build 25, a Persian speaker learning English at a low level, the chat about "three").
 // One language per bubble: with the translation switch on a Kai bubble shows its translation, off it shows Kai's line.
@@ -134,4 +136,23 @@ test('the three things the Kai button on a card offers are in Kai’s script, so
   expect(ENGLISH_SCRIPT.tabWordSentence).toBe('Make a sentence with “{word}”');
   expect(ENGLISH_SCRIPT.tabWordExamples).toBe('More examples of “{word}”');
   expect(ENGLISH_SCRIPT.tabWordQuestion).toBe('I have a question about “{word}”');
+});
+
+// Cause 2 of bug B: the Kai tab's own line about a card's word, and its three options, were app texts. They showed in
+// the app's language (Persian) with the switch off.
+test('GET /v1/kai/tab-script: the Kai tab’s own lines in the learned language, each with the learner’s own language', async () => {
+  const app = (learningLanguage: string, nativeLanguage: string) =>
+    new OpenAPIHono<{ Variables: { user: { id: string } } }>().use('*', async (c, next) => (c.set('user', { id: 'u1' }), next())).route('/v1', kaiRoutes({ chatLanguages: async () => ({ learningLanguage, nativeLanguage }) }));
+  const { lines } = (await (await app('en', 'fa').request('/v1/kai/tab-script')).json()) as { lines: Record<string, { text: string; translation?: string }> };
+  expect(Object.keys(lines).sort()).toEqual(['tabAboutWord', 'tabAskDeck', 'tabAskWord', 'tabWordExamples', 'tabWordQuestion', 'tabWordSentence']);
+  expect(lines.tabAboutWord!.text).toBe('Let’s look at **{word}**. What do you want to do with it?');
+  expect(lines.tabWordSentence).toEqual({ text: 'Make a sentence with “{word}”', translation: 'با «{word}» یه جمله بساز' });
+  for (const line of Object.values(lines)) {
+    expect(writtenIn(line.text, EN)).toBe('learned');
+    expect(writtenIn(line.translation!, EN)).toBe('own');
+    expect(line.translation).not.toContain('**');
+  }
+  // The same language on both sides: no translation.
+  const same = (await (await app('en', 'en').request('/v1/kai/tab-script')).json()) as { lines: typeof lines };
+  expect(same.lines.tabAskDeck).toEqual({ text: ENGLISH_SCRIPT.tabAskDeck });
 });
