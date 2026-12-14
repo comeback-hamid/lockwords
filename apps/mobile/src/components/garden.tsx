@@ -8,6 +8,10 @@ import { colors, decksLook, space, type } from '@/theme/theme';
 // "1,000": the same grouping in every phone language, as in Figma.
 export const grouped = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+// The plan's size in the title "Your next 500 words" (Hamid, 2026-12-14: "I said rounded to 500"): the nearest hundred,
+// never under 100 (511 → 500, 1,040 → 1,000, 260 → 300). Only the title: the counts under it stay exact.
+export const roundedGoal = (n: number) => grouped(Math.max(100, Math.round(n / 100) * 100));
+
 // How many words sit at each of the six stages, from lists of word stages (the decks of a plan).
 export function gardenCounts(stageLists: number[][]): number[] {
   const counts = [0, 0, 0, 0, 0, 0];
