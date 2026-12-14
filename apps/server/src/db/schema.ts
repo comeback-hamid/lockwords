@@ -431,6 +431,15 @@ export const kaiOpeners = pgTable(
     messageIds: uuid('message_ids').array().notNull().default([]), // its lines in kai_messages
     answeredAt: timestamp('answered_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    // Kai chat step 1 (the daily note, src/kai/note.ts). kind 'note' = a small new thing about a learned word.
+    noteKind: text('note_kind'), // 'partner' | 'close_word' | 'origin' | … | 'safe' (NOTE_KINDS)
+    asks: boolean('asks').notNull().default(false), // the note asks for a sentence with its word
+    readAt: timestamp('read_at', { withTimezone: true }), // the Kai tab was opened while this message was there
+    check: jsonb('check').$type<{ verdict: 'pass' | 'rewritten' | 'fallback'; tries: number; model: string | null; problem?: string }>(), // the fact check's result
+    secondWord: text('second_word'), // the new word a note taught (a partner, an opposite, a close word)
+    learned: integer('learned'), // the learner's learned-word count when it was made (the praise steps)
+    replaced: uuid('replaced').array().notNull().default([]), // the chat lines of an earlier, never-read message that left when this one was saved
+    note: jsonb('note').$type<{ example: { text: string; translation: string } | null; second: { word: string; translation: string; example: string; exampleTranslation: string } | null; about: { text: string; translation: string } | null }>(), // the checked extras of a note
   },
   (t) => [uniqueIndex('kai_openers_user_day').on(t.userId, t.day)],
 );

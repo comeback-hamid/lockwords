@@ -42,6 +42,8 @@ export const tabAbility = {
         if (o.tapped === false) lines.push(`It was ${games[o.kind]} "${o.answer}". The learner did not tap an answer, they wrote something else: never say they were right. Answer what they wrote, then give the right answer kindly.`);
         else lines.push(`It was ${games[o.kind]} "${o.answer}". Say kindly if they were right; if not, give the right one and say why in a few words.`);
       }
+      // Kai chat step 1: the daily note. Its example sentence and its quiz are answered by the server; the rest is Kai's.
+      if (o.kind === 'note') lines.push(`It was your daily note: one small new thing about their word${o.word ? ` "${o.word}"` : ''}${o.note ? ` (the kind of note: ${o.note.replace('_', ' ')})` : ''}. Stay with that word. Answer in 1 or 2 short lines; say nothing about the word you are not sure of.`);
       if (o.kind === 'yesterday') lines.push(`It picked up your last talk. Go on with it naturally.`);
       if (o.kind === 'streak') lines.push(`It celebrated their streak. If they want to keep going, offer to practice.`);
       // Build 12 (94): the teaching moments.
