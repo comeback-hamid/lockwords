@@ -33,7 +33,9 @@ export const afterLevelPage = (a: Pick<Answers, 'learning' | 'speaks' | 'level'>
 export const suggestedAppLanguage = (level: Profile['level'] | null): 'native' | 'target' => (isStarter(level) ? 'native' : 'target');
 
 // The onboarding chat's translation switch starts on when the learner kept their own language; with no choice, by the level.
-export const translationStartsOn = (a: Pick<Answers, 'level' | 'appLanguage'>) => (a.appLanguage ? a.appLanguage === 'native' : isStarter(a.level));
+// A2 (Some basics) starts on too (Hamid, 2026-12-14), also when the app text is in the learned language (A2's suggested pick).
+export const translationStartsOn = (a: Pick<Answers, 'level' | 'appLanguage'>) =>
+  a.appLanguage === 'native' || a.level === 'some_basics' || (!a.appLanguage && isStarter(a.level));
 
 // What the server gets for a language: the code for a listed one, the typed text for Other.
 // "Pass an exam" asks which exam first (O8c). Every other goal goes to the minutes question (O9, b20).
