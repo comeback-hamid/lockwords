@@ -10,7 +10,7 @@ import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
-import { LoadError, Loading } from '@/components/load-state';
+import { LoadError, Waiting } from '@/components/load-state';
 import { useLoad } from '@/components/use-load';
 import { REFRESH_FOR_MS, REFRESH_MS } from '@/decks/refresh';
 import { CardBackPopup } from '@/decks/card-back';
@@ -100,7 +100,7 @@ export default function DeckScreen() {
         {failed ? (
           <LoadError withKai message={t('deck.page.loadFailed')} onRetry={retry} />
         ) : !deck ? (
-          <Loading label={t('deck.page.loading')} />
+          <Waiting label={t('deck.page.loading')} />
         ) : (
           <>
             <View style={styles.head}>

@@ -11,7 +11,7 @@ import { Garden } from '@/components/garden';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { Icon, type IconName } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
-import { LoadError, Loading } from '@/components/load-state';
+import { LoadError, Waiting } from '@/components/load-state';
 import { features } from '@/config/features';
 import { useFeelSetting } from '@/feel';
 import { useLanguage, useT } from '@/i18n';
@@ -141,7 +141,7 @@ export default function ProfileScreen() {
     return (
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         {topBar}
-        <View style={[styles.root, styles.center]}>{failed ? <LoadError withKai message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Loading label={t('profile.loading')} />}</View>
+        <View style={[styles.root, styles.center]}>{failed ? <LoadError withKai message={t('profile.loadFailed')} onRetry={() => (setFailed(false), load())} /> : <Waiting label={t('profile.loading')} />}</View>
       </View>
     );
 

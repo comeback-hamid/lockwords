@@ -50,7 +50,7 @@ describe('Review tab', () => {
     let answer!: (c: ReviewCard[]) => void;
     mockApi.fetchRound.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<ReviewScreen />);
-    expect(screen.getByText('Loading your cards…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading your cards…')).toBeOnTheScreen();
     await act(async () => answer(two));
     await waitFor(() => expect(itemsLeft()).toBe(2));
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();

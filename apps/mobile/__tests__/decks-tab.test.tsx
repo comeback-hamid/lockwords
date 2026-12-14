@@ -67,7 +67,7 @@ describe('Decks tab (Figma D1)', () => {
     let answer!: (p: Plan) => void;
     mockApi.fetchPlan.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<DecksScreen />);
-    expect(screen.getByText('Loading your plan…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading your plan…')).toBeOnTheScreen();
     await act(async () => answer(plan()));
     expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
     expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen(); // 2026-12-14: the plan's size, in place of the goal sentence
