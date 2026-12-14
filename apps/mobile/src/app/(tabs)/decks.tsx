@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/analytics';
 import type { Plan, PlanDeck, PlanStatus } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
@@ -83,6 +84,7 @@ export default function DecksScreen() {
   const refreshUntil = useRef(0);
   useFocusEffect(
     useCallback(() => {
+      track('plan_tab_opened', { decks: keptPlan()?.decks.length ?? null });
       if (!busy.current) void load();
       void loadKaiNotice(); // Kai may have something to say (the words look too easy or too hard): the dot on the Kai tab
       refreshUntil.current = Date.now() + REFRESH_FOR_MS;
@@ -219,10 +221,14 @@ export default function DecksScreen() {
         onEdit={plan.decks.length ? () => void openEdit() : undefined}
         onNewDeck={() => {
           tap('light');
+          track('plan_add_deck_tapped');
           startKaiDeck();
           router.navigate('/kai');
         }}
-        onOpenDeck={(deck) => router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length), ...deckPictureParams(deck) } })}
+        onOpenDeck={(deck) => {
+          track('plan_deck_tapped', { deck_id: deck.id, position: deck.position, kind: deck.kind, state: deck.state, started: deck.started });
+          router.push({ pathname: '/deck/[id]', params: { id: deck.id, place: String(deck.position + 1), of: String(plan.decks.length), ...deckPictureParams(deck) } });
+        }}
       />
       <PracticeButton from="plan" bottom={practiceBottom} />
     </View>

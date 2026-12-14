@@ -7,7 +7,7 @@ import { POSTHOG } from '@/config/analytics';
 import { backend } from '@/config/backend';
 
 import { analyticsOn, setClient, setPerson, track } from './index';
-import { watchAppState, watchErrors, watchRound } from './watch';
+import { watchAppState, watchEndCards, watchErrors, watchRound } from './watch';
 
 // Starts analytics once, when the app starts (the root layout calls it). In Jest, in a dev build and on a local server
 // it does nothing (`analyticsOn`). It never throws: an app without analytics is still the app.
@@ -39,6 +39,7 @@ export function startAnalytics() {
     track('app_opened');
     watchAppState();
     watchRound();
+    watchEndCards();
     watchErrors(() => void posthog.flush().catch(() => {}));
   } catch {
     setClient(null);
