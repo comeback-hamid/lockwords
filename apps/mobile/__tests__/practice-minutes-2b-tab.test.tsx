@@ -211,7 +211,7 @@ test('the next answer is asked ahead with 3 cards left: the card after the last 
   for (let i = 0; i < 3; i++) await gotIt();
   await waitFor(() => expect(getRound().items[getRound().index]?.card.word).toBe('w10')); // beforeEach made c0 to c5, this list c6 to c9
   expect(mockApi.nextRound).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText('Loading your cards…')).toBeNull();
+  expect(screen.queryByLabelText('Loading your cards…')).toBeNull();
 });
 
 test('loading fails: a message and Try again', async () => {

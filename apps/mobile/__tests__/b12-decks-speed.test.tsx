@@ -40,14 +40,14 @@ describe('105: the Decks tab opens with no loading line', () => {
   test('nothing read before: the loading line, as before', async () => {
     mockApi.fetchPlan.mockReturnValue(never());
     await render(<DecksScreen />);
-    expect(screen.getByText('Loading your plan…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading your plan…')).toBeOnTheScreen();
   });
 
   test('the plan was read ahead: it shows at once, while the new read is still on its way', async () => {
     keepPlan(plan([planDeck()]));
     mockApi.fetchPlan.mockReturnValue(never());
     await render(<DecksScreen />);
-    expect(screen.queryByText('Loading your plan…')).toBeNull();
+    expect(screen.queryByLabelText('Loading your plan…')).toBeNull();
     expect(screen.getByText('Your job interview')).toBeOnTheScreen();
   });
 
@@ -73,7 +73,7 @@ describe('105: a deck opens with no loading line', () => {
     keepDeck(deck());
     mockApi.fetchDeck.mockReturnValue(never());
     await render(<DeckScreen />);
-    expect(screen.queryByText('Loading words…')).toBeNull();
+    expect(screen.queryByLabelText('Loading words…')).toBeNull();
     expect(screen.getByText('deadline')).toBeOnTheScreen();
   });
 
