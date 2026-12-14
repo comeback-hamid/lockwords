@@ -37,7 +37,9 @@ const ChatDeckSchema = z
   .object({ id: z.string(), title: z.string(), titleTranslation: z.string().nullable(), reason: z.string(), cefr: z.string(), wordCount: z.number().int(), status: z.enum(['proposed', 'generating', 'ready']), current: z.boolean() })
   .openapi('KaiChatDeck');
 // A tap option: its text in the learned language, in the learner's own language (null = none), and what a tap does besides sending it.
-const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable() }).openapi('KaiChoice');
+// kind: what the option is (example, sentence, gap, quiz, add, about, more, try_again, better_way, another_word, skip,
+// go_on, model). Optional: lines saved before Kai chat step 1 part B have none. The app sends only the tapped text.
+const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable(), kind: z.string().optional() }).openapi('KaiChoice');
 const ChangeState = z.enum(['working', 'done', 'failed']);
 export const MessageSchema = z
   .object({
@@ -80,7 +82,7 @@ const ChatSchema = z
 // review (round 5): the turn was a sentence Kai asked for in the Kai tab, judged. counted = it moved the word like a Got it.
 const ReviewSchema = z.object({ cardId: z.string(), word: z.string(), good: z.boolean(), counted: z.boolean(), stage: z.number().int() }).openapi('KaiSentenceReview');
 const TurnSchema = z
-  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable(), review: ReviewSchema.optional() })
+  .object({ userMessage: z.union([MessageSchema, z.null()]), messages: z.array(MessageSchema), options: z.array(z.string()), choices: z.array(ChoiceSchema).optional(), action: z.enum(['review']).nullable(), review: ReviewSchema.optional(), turn: z.number().int().optional() })
   .openapi('KaiTurn');
 // Exactly one of: the learner's text, `open` for Kai's opening, or an event: "deck_ready" (the words are made) and
 // "deck_pictures" (the deck's picture run ended) with their deck, "plan_changed" (a plan change ended) with its change.
@@ -214,7 +216,7 @@ export function kaiChatRoutes(deps: Deps) {
         if (result.error === 'too_many_messages') return c.json({ error: result.error }, 429);
         return c.json({ error: result.error }, 502);
       }
-      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action, ...(result.review ? { review: result.review } : {}) }, 200);
+      return c.json({ userMessage: result.userMessage ? toMessage(result.userMessage) : null, messages: result.messages.map(toMessage), options: result.options, choices: result.choices, action: result.action, ...(result.review ? { review: result.review } : {}), ...(result.turn ? { turn: result.turn } : {}) }, 200);
     })
     .openapi(getChange, async (c) => {
       const { id } = c.req.valid('param');

@@ -204,6 +204,9 @@ The server counts these itself (`docs/v2/contract.md` 13e). No line of Kai or th
 | `opener_answered` | the learner taps or types after it | `kind`, `how` = `tapped` / `typed` |
 | `note_checked` | once per daily note (Kai chat step 1, 2026-12-14) | `kind`, `verdict` = `pass` / `rewritten` / `fallback`, `tries` |
 | `note_read` | the first time a note is read (the Kai tab opens) | `kind` |
+| `option_tapped` | the learner taps an option in the Kai tab (part B, 2026-12-14) | `kind` (`example`, `sentence`, `gap`, `quiz`, `add`, `about`, `more`, `try_again`, `better_way`, `another_word`, `skip`, `go_on`, `practice`, `answer`, `gap_word`; `model` = the model wrote it; `old` = a line from before) |
+| `sentence_judged` | Kai judged a sentence the learner wrote in the Kai tab | `good`, `counted` |
+| `chat_closed` | Kai closed the talk after the note | `turns` |
 | `word_added`, `deck_made`, `taught` | as before | see the contract |
 
 Two more scripts read the database for the Kai chat (reads only):

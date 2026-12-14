@@ -4327,6 +4327,7 @@ export interface components {
             translation: string | null;
             /** @enum {string|null} */
             action: "show_plan" | null;
+            kind?: string;
         };
         KaiNotFound: {
             /** @enum {string} */
@@ -4340,6 +4341,7 @@ export interface components {
             /** @enum {string|null} */
             action: "review" | null;
             review?: components["schemas"]["KaiSentenceReview"];
+            turn?: number;
         };
         KaiSentenceReview: {
             cardId: string;

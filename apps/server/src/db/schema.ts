@@ -218,7 +218,7 @@ export const kaiMessages = pgTable(
     // A word card on Kai's last line of a turn, and what adding it gave (src/decks/random-words.ts).
     word: jsonb('word').$type<{ word: string; translation: string; example: string; exampleTranslation: string; result?: { deckId: string; deckTitle: string; deckLabel?: string; count: number; already: boolean } }>(),
     // V2 (stream H). choices: the tap options with their text in the learner's own language and what a tap does; null = `options` only.
-    choices: jsonb('choices').$type<{ text: string; translation: string | null; action: 'show_plan' | null }[]>(),
+    choices: jsonb('choices').$type<{ text: string; translation: string | null; action: 'show_plan' | null; kind?: string }[]>(), // kind (Kai chat step 1, part B): who answers a tap, src/kai/options.ts
     planChangeId: uuid('plan_change_id'), // set on Kai's "I am changing your plan" line: the change it started
     planChangedId: uuid('plan_changed_id'), // set on Kai's "I changed your plan" line (it shows the card), so Kai says it once per change
     // Round 5, the Kai tab (src/kai/tab*.ts). openerId: Kai's last line of a daily opener. sentenceCardId: this line asks
@@ -438,6 +438,9 @@ export const kaiOpeners = pgTable(
     check: jsonb('check').$type<{ verdict: 'pass' | 'rewritten' | 'fallback'; tries: number; model: string | null; problem?: string }>(), // the fact check's result
     secondWord: text('second_word'), // the new word a note taught (a partner, an opposite, a close word)
     learned: integer('learned'), // the learner's learned-word count when it was made (the praise steps)
+    // Part B, the good stop (src/kai/stop.ts): the learner's turns after this message. null = the talk left the note
+    // (a card's Kai button, Add a word, Make a deck, a level message): not counted any more that day.
+    turns: integer('turns').default(0),
     replaced: uuid('replaced').array().notNull().default([]), // the chat lines of an earlier, never-read message that left when this one was saved
     note: jsonb('note').$type<{ example: { text: string; translation: string } | null; second: { word: string; translation: string; example: string; exampleTranslation: string } | null; about: { text: string; translation: string } | null }>(), // the checked extras of a note
   },

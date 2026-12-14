@@ -2448,6 +2448,9 @@
               "show_plan",
               null
             ]
+          },
+          "kind": {
+            "type": "string"
           }
         },
         "required": [
@@ -2513,6 +2516,9 @@
           },
           "review": {
             "$ref": "#/components/schemas/KaiSentenceReview"
+          },
+          "turn": {
+            "type": "integer"
           }
         },
         "required": [

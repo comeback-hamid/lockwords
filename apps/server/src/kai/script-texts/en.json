@@ -94,5 +94,16 @@
   "tabWordQuestion": "I have a question about “{word}”",
   "noteExample": "Show me an example",
   "noteGap": "Fill the gap",
-  "noteFallback": "You know **{word}**. Here it is in a sentence:"
+  "noteFallback": "You know **{word}**. Here it is in a sentence:",
+  "tabTryAgain": "Try again",
+  "tabBetterWay": "Show me a better way to say it",
+  "tabAnotherWord": "Another word",
+  "tabGoOn": "Keep going",
+  "tabClose1": "Nice work today 🌱 See you tomorrow!",
+  "tabClose2": "That’s enough for today. Well done! 👏",
+  "tabClose3": "Good talk today 😊 Come back tomorrow for a new note.",
+  "tabSentenceAsk": "Your turn ✍️ Write one sentence with **{word}**.",
+  "tabGapAsk": "Which word fits in the gap? 🤔",
+  "noteAdd": "+ Add “{word}”",
+  "noteQuiz": "Quiz me on “{word}”"
 }

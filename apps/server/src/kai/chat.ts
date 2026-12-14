@@ -12,6 +12,7 @@ import type { Profile } from '../onboarding/profile.js';
 import type { AddWordResult } from '../decks/random-words.js';
 import { wordInHistory, type KaiMessageWord, type KaiWord } from './abilities/words.js';
 import type { PlanChanges } from './plan-change.js';
+import { closeLines } from './stop.js';
 import { afterChangeChoices, MENU, toCard, toChoices, type Choice, type PlanChangedCard, type PlanEvent } from './abilities/plan.js';
 import { teachNow } from './abilities/teach.js';
 import type { KaiMemory } from './memory.js';
@@ -112,7 +113,7 @@ export const kaiLanguageName = (saved: string) => inFull(listedLanguage(saved)?.
 const languageName = kaiLanguageName;
 
 export type TurnResult =
-  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview }
+  | { ok: true; userMessage: KaiMessage | null; messages: KaiMessage[]; options: string[]; choices: Choice[]; action: 'review' | null; review?: SentenceReview; turn?: number } // turn: this turn's number after the day's note (part B), for the app's events
   | { ok: false; error: 'no_profile' | 'too_many_messages' | 'kai_unavailable' | 'not_found' | 'deck_not_ready' | 'change_not_ready' };
 
 // Round 5: a sentence the learner wrote in the Kai tab, judged. counted = it moved the word like a Got it.
@@ -132,6 +133,9 @@ export type TabTurn = {
   cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
   addLine(word: string): { text: string; translation: string }; // the line that goes with a word card on a word the learner does not have yet
   keepAsking?: string; // this card's sentence ask stays on Kai's last line (the learner asked for an example first)
+  // Kai chat step 1, part B (src/kai/stop.ts): this answer closes the talk. Kai was told to end warmly; a last line
+  // that still asks is replaced by `line`, the one option is `choice`, and no sentence ask is kept.
+  close?: { line: { text: string; translation: string }; choice: Choice };
 };
 
 type Deps = { kai: KaiStore; profiles: ProfilesStore; kaiChat: KaiChat; decks?: DecksStore; plans?: PlanStore; planChanges?: PlanChanges };
@@ -258,10 +262,13 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // 2026-12-14, one language per bubble: Kai's lines are in the learned language, and so are the options. An option
   // that is itself a sentence or word to say has no translation (src/kai/one-language.ts). The opening's four options
   // and the two after a plan change are fixed texts and stay as they are.
-  const lines = withTaughtWords(learnedLines(answerLines, languages), quiet ? [] : taughtWords);
-  const choices = opening || changed ? given : learnedChoices(given, { ...languages, lines: lines.map((l) => l.text), words: quiet ? [] : taughtWords });
+  const spoken = withTaughtWords(learnedLines(answerLines, languages), quiet ? [] : taughtWords);
+  const choices = opening || changed ? given : learnedChoices(given, { ...languages, lines: spoken.map((l) => l.text), words: quiet ? [] : taughtWords });
   const moves = !!request || (answer.action === 'review' && !quiet);
-  const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : word && !quiet && !request ? 'word' : 'talk') : choices;
+  // A table of words to add is the app's own question (its "Add all" button): no options are added to it.
+  const closing = tab?.close && !moves ? tab.close : null;
+  const lines = closing ? closeLines(spoken, closing.line) : spoken;
+  const ended = closing ? [closing.choice] : tab ? tab.ending(choices, lines.at(-1)!.text, moves || (many && toAdd) ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : word && !quiet && !request ? 'word' : 'talk') : choices;
   const asked = tab?.asked ?? saidLine ?? undefined;
   const taught = text !== null && answer.taught && teachNow(ctx).includes(answer.taught) ? answer.taught : undefined;
   const options = ended.map((c) => c.text);
@@ -272,7 +279,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
       ...(many ? { words: many.map((w, i) => ({ ...w, ...(ownedMany[i] ? { result: ownedMany[i]! } : {}) })) } : {}),
       ...(asked ? { asked } : {}),
       ...(taught ? { taught } : {}),
-      ...(asksFor || tab?.keepAsking ? { sentenceCardId: asksFor?.cardId ?? tab!.keepAsking! } : {}),
+      ...((asksFor || tab?.keepAsking) && !closing ? { sentenceCardId: asksFor?.cardId ?? tab!.keepAsking! } : {}),
       ...(ideas && !request ? { decks: { ideas, cefr: profile.cefr ?? 'A1' } } : {}),
       ...(event ? (event.event === 'deck_pictures' ? { picturesDeckId: event.deckId } : { readyDeckId: event.deckId }) : {}),
       ...(request ? { planChange: { request } } : {}),
