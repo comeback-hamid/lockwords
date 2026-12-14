@@ -20,10 +20,13 @@ export type Answers = {
   // "Keep going in Persian?" right after the level (b20): 'native' = keep the own language, 'target' = switch to the
   // learned one. null = not asked yet, or the page was skipped (a language with no app texts).
   appLanguage: 'native' | 'target' | null;
+  // The name signed under the 2-minute promise (O9, 2026-12-14): the learner's name. '' = not signed (an old
+  // install in the middle of onboarding): Kai's chat then asks for it.
+  name: string;
 };
 
 const empty = (): Answers => ({
-  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, dailyMinutes: 2, appLanguage: null,
+  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, dailyMinutes: 2, appLanguage: null, name: '',
 });
 
 // Onboarding answers live in memory until the minutes page (O9) saves them. A restart starts onboarding again.
