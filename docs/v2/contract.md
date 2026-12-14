@@ -332,7 +332,7 @@ The chat keeps its V1 routes (`GET /v1/kai/chat`, `POST /v1/kai/chat/turns`, `PU
 - `translation` is the option in the learner's own language (null when Kai gave none). With the translation switch on the app shows only `translation`; with it off only `text`. The tapped text is what the app sends.
 - `action` is null or `show_plan`. On `show_plan` the app sends nothing: it closes the chat and shows the Decks tab.
 - `GET /v1/kai/chat` also has `menu`: the four options of the chat (Change my plan, Make my own deck, Add a word, Ask a question), as Kai wrote them in its last opening, or in English. The app shows them when the chat opens and `choices` is empty.
-- `options` (texts only) stays for older app versions. `translationOn` starts `true` for A0 and A1 (Brand new and Beginner when there is no level yet), `false` from A2.
+- `options` (texts only) stays for older app versions. `translationOn` starts `true` for A0, A1 and A2 (Brand new, Beginner and Some basics when there is no level yet), `false` from B1 (A2: Hamid, 2026-12-14). A saved choice wins.
 
 **The opening.** `{ "open": true }` gives Kai's short lines (hello, what Kai can do, "What do you need?") and the four options as `choices`. At most once in 12 hours, as in V1.
 
