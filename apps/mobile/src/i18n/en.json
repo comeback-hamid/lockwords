@@ -35,6 +35,8 @@
   "decks.addDeck": "Add your own deck",
   "decks.row.learning": "{words} · {learning} learning",
   "decks.row.growth": "{planted} planted · {toGo} to go",
+  "decks.row.done_one": "{planted} planted · done",
+  "decks.row.done_other": "{planted} planted · done",
   "decks.row.allNew": "{words} · all new",
   "decks.row.own": "{words} · your own words",
   "decks.strip.editHint": "DRAG TO REORDER · SWIPE LEFT TO REMOVE",

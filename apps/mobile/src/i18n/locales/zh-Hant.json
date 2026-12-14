@@ -33,6 +33,7 @@
   "decks.addDeck": "新增自己的字卡組",
   "decks.row.learning": "{words} · {learning} 個學習中",
   "decks.row.growth": "已種下 {planted} 個 · 還剩 {toGo} 個",
+  "decks.row.done_other": "已種下 {planted} 個 · 完成",
   "decks.row.allNew": "{words} · 全是新的",
   "decks.row.own": "{words} · 你自己的單字",
   "decks.strip.editHint": "拖移調整順序 · 向左滑動移除",

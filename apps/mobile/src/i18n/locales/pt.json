@@ -35,6 +35,8 @@
   "decks.addDeck": "Adicionar seu próprio baralho",
   "decks.row.learning": "{words} · {learning} aprendendo",
   "decks.row.growth": "{planted} plantadas · faltam {toGo}",
+  "decks.row.done_one": "{planted} plantada · concluído",
+  "decks.row.done_other": "{planted} plantadas · concluído",
   "decks.row.allNew": "{words} · todas novas",
   "decks.row.own": "{words} · suas próprias palavras",
   "decks.strip.editHint": "ARRASTE PARA REORDENAR · DESLIZE PARA A ESQUERDA PARA REMOVER",

@@ -35,6 +35,8 @@
   "decks.addDeck": "Kendi desteni ekle",
   "decks.row.learning": "{words} · {learning} öğreniliyor",
   "decks.row.growth": "{planted} ekildi · {toGo} kaldı",
+  "decks.row.done_one": "{planted} ekildi · bitti",
+  "decks.row.done_other": "{planted} ekildi · bitti",
   "decks.row.allNew": "{words} · hepsi yeni",
   "decks.row.own": "{words} · kendi kelimelerin",
   "decks.strip.editHint": "SIRALAMAK İÇİN SÜRÜKLE · KALDIRMAK İÇİN SOLA KAYDIR",

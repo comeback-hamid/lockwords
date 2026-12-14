@@ -35,6 +35,8 @@
   "decks.addDeck": "নিজের ডেক যোগ করো",
   "decks.row.learning": "{words} · {learning}টি শিখছ",
   "decks.row.growth": "{planted}টি লাগানো · {toGo}টি বাকি",
+  "decks.row.done_one": "{planted}টি লাগানো · শেষ",
+  "decks.row.done_other": "{planted}টি লাগানো · শেষ",
   "decks.row.allNew": "{words} · সব নতুন",
   "decks.row.own": "{words} · তোমার নিজের শব্দ",
   "decks.strip.editHint": "সাজাতে টেনে আনো · সরাতে বাঁয়ে সোয়াইপ করো",

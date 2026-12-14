@@ -10,21 +10,24 @@ import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
-import { Kai } from '@/kai/kai';
+import { Kai, kaiSidePad, kaiSizeFor } from '@/kai/kai';
 import { colors, decksLook, goalType, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
 // V3 (Figma "Deck row"): a deck is a card. Its height, with the gap under it, is one step of the Edit list's drag.
 export const DECK_ROW_HEIGHT = decksLook.rowPicture + 2 * space[12];
 export const DECK_ROW_STEP = DECK_ROW_HEIGHT + decksLook.rowGap;
+// Figma D1d (2026-12-14): Kai on the band is 83 pt high (he was about 89), 6 pt under the status bar, his figure 24 pt
+// from the right edge. He stands beside the texts and adds no height, so the band is as tall as its texts.
+const BAND_KAI = 83;
+const BAND_KAI_TOP = 6;
+const BAND_KAI_WIDTH = Math.ceil((BAND_KAI * 240) / 260); // the figure, without the empty sides of his box
 // V2 round 5, part E: a deck picture in a thin round frame (the deck page, a deck made in the Kai chat).
-// Figma D1: from "YOUR PLAN" to the bar is 130 pt (Kai's height); the bar row pulls up 4, so the top row keeps 134.
-const BAND_TOP = 134;
 const FRAME_ROW = 70;
 const FRAME_PAD = space[4];
 
 const share = (part: number, whole: number) => (whole > 0 ? Math.max(0, Math.min(1, part / whole)) : 0);
 
-type BandPlan = Pick<Plan, 'goalWords' | 'learnedWords' | 'sentence'> & { plantedWords?: number; decks?: (Pick<PlanDeck, 'stages'> & { growth?: number[] })[] };
+type BandPlan = Pick<Plan, 'goalWords' | 'learnedWords'> & { plantedWords?: number; decks?: (Pick<PlanDeck, 'stages'> & { growth?: number[] })[] };
 
 function PlanBar({ plan, testID = 'plan-bar', style }: { plan: BandPlan; testID?: string; style?: object }) {
   return (
@@ -34,28 +37,21 @@ function PlanBar({ plan, testID = 'plan-bar', style }: { plan: BandPlan; testID?
   );
 }
 
-// The plan band on top of Decks (Figma D1 "plan band"): "YOUR PLAN", the goal line in the hand font, Kai, the bar,
-// "360 of 1,000 words", and the garden: how many words of the plan sit at each plant stage.
+// The plan band on top of My plan (Figma D1d "plan band", Hamid 2026-12-14): "YOUR PLAN", the title "Your next 511
+// words" in the hand font (the plan's real size, `goalWords`: the same number the count under it adds up to), a small
+// Kai, the bar, "12 planted · 499 to go", and the garden: how many words of the plan sit at each plant stage.
+// The personal goal sentence the server writes (`plan.sentence`) is not shown any more: it was cut with "…", formal,
+// and wrong for low levels. The title has no line limit: in a long language it takes a second line, it is never cut.
 // `topInset` = the status bar, when the band is the top of a screen.
 export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: number }) {
   const t = useT();
   return (
     <View style={[styles.band, { paddingTop: topInset + space[16] }]}>
-      <View testID="plan-band-top" style={styles.bandTop}>
-        <View style={styles.bandTexts}>
-          {/* Not a header: the onboarding pop-up has its own "Your plan" title. */}
-          <Text style={[type.label, styles.forest]}>
-            {t('decks.band.plan').toUpperCase()}
-          </Text>
-          {plan.sentence ? (
-            <LangText testID="plan-sentence" numberOfLines={3} style={[goalType, styles.ink]}>
-              {plan.sentence}
-            </LangText>
-          ) : null}
-        </View>
-        <View style={styles.bandKai} pointerEvents="none">
-          <Kai size={decksLook.kai} />
-        </View>
+      <View testID="plan-band-top" style={styles.bandTexts}>
+        <Text style={[type.label, styles.forest]}>{t('decks.band.plan').toUpperCase()}</Text>
+        <Text testID="plan-title" accessibilityRole="header" style={[goalType, styles.ink]}>
+          {t('onboarding.plan.title', { goal: grouped(plan.goalWords) })}
+        </Text>
       </View>
       <View style={styles.bandProgress}>
         <PlanBar plan={plan} style={styles.bandBar} />
@@ -66,6 +62,9 @@ export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: nu
           <Garden counts={gardenCounts(plan.decks.map(growthOf))} />
         </View>
       ) : null}
+      <View testID="plan-band-kai" pointerEvents="none" style={[styles.bandKai, { top: topInset + BAND_KAI_TOP }]}>
+        <Kai size={kaiSizeFor(BAND_KAI)} />
+      </View>
     </View>
   );
 }
@@ -116,21 +115,28 @@ function AddDeckButton({ onPress }: { onPress(): void }) {
   );
 }
 
+// "12 planted · 8 to go". Nothing to go (Hamid, 2026-12-14: a finished deck said "13 planted · 0 to go"): "13 planted · done".
+function growthLine(t: ReturnType<typeof useT>, growth: { planted: number; toGo: number }, key: 'decks.band.growth' | 'decks.row.growth') {
+  if (growth.toGo <= 0 && growth.planted > 0) return t('decks.row.done', { count: growth.planted, planted: grouped(growth.planted) });
+  return t(key, { planted: grouped(growth.planted), toGo: grouped(growth.toGo) });
+}
+
 // The line under the plan's bar (SRS and growth, 2026-12-09): "12 planted · 488 to go". An older server gives no
 // planted count: "12 of 500 words", as before.
 function bandCount(t: ReturnType<typeof useT>, plan: BandPlan) {
   const growth = planGrowth(plan);
-  return growth ? t('decks.band.growth', { planted: grouped(growth.planted), toGo: grouped(growth.toGo) }) : t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) });
+  return growth ? growthLine(t, growth, 'decks.band.growth') : t('decks.band.count', { learned: grouped(plan.learnedWords), goal: grouped(plan.goalWords) });
 }
 
-// "12 planted · 8 to go", "20 words · all new", "12 words · your own words" (an older server: "20 words · 12 learning").
+// "12 planted · 8 to go", "13 planted · done", "20 words · all new", "12 words · your own words" (an older server:
+// "20 words · 12 learning").
 export function useDeckLine() {
   const t = useT();
   return (deck: PlanDeck) => {
     const words = t('common.words', { count: deck.wordCount });
     if (deck.kind === 'random') return t('decks.row.own', { words });
     const growth = deckGrowth(deck);
-    if (growth) return growth.planted > 0 ? t('decks.row.growth', { planted: growth.planted, toGo: growth.toGo }) : t('decks.row.allNew', { words });
+    if (growth) return growth.planted > 0 ? growthLine(t, growth, 'decks.row.growth') : t('decks.row.allNew', { words });
     const learning = deck.stages.filter((stage) => stage > 0).length;
     return learning > 0 ? t('decks.row.learning', { words, learning }) : t('decks.row.allNew', { words });
   };
@@ -303,10 +309,10 @@ const styles = StyleSheet.create({
   forest: { color: colors.button },
   onGreen: { color: colors.surface },
   band: { backgroundColor: colors.greenBg, paddingHorizontal: decksLook.bandSide, paddingBottom: space[16] + 4, borderBottomLeftRadius: decksLook.bandRadius, borderBottomRightRadius: decksLook.bandRadius, overflow: 'hidden' },
-  bandTop: { flexDirection: 'row', alignItems: 'flex-start', minHeight: BAND_TOP },
-  bandTexts: { flex: 1, maxWidth: decksLook.goalWidth, gap: space[4] + 2 },
-  bandKai: { marginLeft: 'auto', marginRight: -space[16] },
-  bandProgress: { gap: space[8], marginTop: -space[4] },
+  // The texts keep clear of Kai's figure on the right.
+  bandTexts: { gap: space[4] + 2, paddingRight: BAND_KAI_WIDTH + space[8] },
+  bandKai: { position: 'absolute', right: decksLook.bandSide - kaiSidePad(BAND_KAI) },
+  bandProgress: { gap: space[8], marginTop: space[12] },
   bandBar: { width: decksLook.rowBarWidth + 2 },
   bar: { height: decksLook.bar, borderRadius: decksLook.bar / 2, backgroundColor: colors.chip, overflow: 'hidden' },
   barFill: { height: decksLook.bar, borderRadius: decksLook.bar / 2, backgroundColor: colors.button },

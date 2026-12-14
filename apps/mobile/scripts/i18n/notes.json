@@ -258,6 +258,7 @@
     "decks.addDeck": "Green button with a plus icon above the list of decks, also its screen reader label. Starts creating a deck with the learner's own words, not one made by Kai.",
     "decks.row.learning": "Small line under a deck's name in the list. {words} is a ready phrase like '20 words'; {learning} is the number of those words the learner has already started learning.",
     "decks.row.growth": "Small line under a deck's name in the list, garden wording: {planted} is the number of words in this deck already started, {toGo} the number of words still left in it.",
+    "decks.row.done": "Small line under a deck's name in the list, and under the plan's progress bar, when every word is planted and none is left: it takes the place of '{planted} planted · 0 to go'. {planted} is the number of words (use the same word for 'planted' as in decks.row.growth). 'done' means this deck is finished: one short, plain word, no exclamation mark.",
     "decks.row.allNew": "Small line under a deck's name in the list, for a deck not started yet: every word in it is still new to the learner. {words} is a ready phrase like '20 words'.",
     "decks.row.own": "Small line under a deck's name in the list, for a deck the learner made themselves from words they chose. {words} is a ready phrase like '20 words'.",
     "decks.strip.editHint": "Hint in the thin gray strip above the list of decks while editing: hold and drag a deck to change the order, swipe it left to remove it from the plan. Capitals in English; keep short.",

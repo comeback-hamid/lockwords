@@ -33,6 +33,7 @@
   "decks.addDeck": "Thêm bộ thẻ của riêng bạn",
   "decks.row.learning": "{words} · {learning} đang học",
   "decks.row.growth": "Đã gieo {planted} · Còn {toGo}",
+  "decks.row.done_other": "{planted} đã gieo · xong",
   "decks.row.allNew": "{words} · toàn từ mới",
   "decks.row.own": "{words} · từ của riêng bạn",
   "decks.strip.editHint": "KÉO ĐỂ SẮP XẾP · VUỐT TRÁI ĐỂ XÓA",

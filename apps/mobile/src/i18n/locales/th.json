@@ -33,6 +33,7 @@
   "decks.addDeck": "เพิ่มชุดคำของคุณเอง",
   "decks.row.learning": "{words} · กำลังเรียน {learning} คำ",
   "decks.row.growth": "ปลูกแล้ว {planted} · เหลืออีก {toGo}",
+  "decks.row.done_other": "ปลูกแล้ว {planted} · ครบแล้ว",
   "decks.row.allNew": "{words} · ใหม่ทั้งหมด",
   "decks.row.own": "{words} · คำของคุณเอง",
   "decks.strip.editHint": "ลากเพื่อจัดลำดับ · ปัดซ้ายเพื่อเอาออก",
