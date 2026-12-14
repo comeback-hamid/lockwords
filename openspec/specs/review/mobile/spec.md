@@ -358,3 +358,34 @@ The first practice after onboarding SHALL be a timed session like every other, f
 #### Scenario: The app is closed during the first session
 - **WHEN** the learner closes the app at 2:00 of the first session and opens it again
 - **THEN** the first session opens full screen at 2:00
+
+### Requirement: The word info line on the card back
+The back of a word card SHALL show one line of plain gray text at its bottom, left of the Kai button, made from the card's `info` codes: part of speech, register, the word's level, split by a middle dot. At most 3 parts, one line, not a button. A special fact SHALL take the place of the register; "rude" stays. The words are app texts in the app's language; the level code is shown as it is. The card opened from a deck page SHALL show the same line.
+
+#### Scenario: The usual three
+- **WHEN** a card has `info` noun, everyday, B1
+- **THEN** its back shows "noun · everyday · B1"
+
+#### Scenario: A special fact
+- **WHEN** a card has `info` verb, everyday, the fact irregular, A2
+- **THEN** its back shows "verb · irregular · A2"
+
+#### Scenario: No info
+- **WHEN** a card has no `info` (an older word, an older server)
+- **THEN** its back shows no line and is as before
+
+#### Scenario: A code the app does not know
+- **WHEN** a card's `info` has a code this build has no text for
+- **THEN** that part is left out of the line
+
+### Requirement: The gap sentence's translation for low levels
+A fill-the-gap check that has a `translation` SHALL show it under the sentence, in a smaller font, with its gap. After the answer the gap of both lines SHALL be filled: the sentence with the right option, the translation with `translationAnswer`. A check with no `translation` SHALL look as before. The server sends the translation only to learners at A0 and A1; the app never decides it by level.
+
+#### Scenario: A1 learner
+- **WHEN** a gap check has the translation "Bebo ______ cada mañana." and the answer "agua"
+- **THEN** the translation is under the sentence with its gap, and after the answer it reads "Bebo agua cada mañana."
+
+#### Scenario: No translation
+- **WHEN** a gap check has no translation
+- **THEN** only the sentence shows
+

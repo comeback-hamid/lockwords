@@ -3831,6 +3831,13 @@ export interface components {
             hard?: boolean;
             known?: boolean;
             cardReady?: boolean;
+            info?: components["schemas"]["WordInfo"];
+        };
+        WordInfo: {
+            pos: string;
+            register?: string;
+            note?: string;
+            level?: string;
         };
         NotFound: {
             /** @enum {string} */
@@ -3879,6 +3886,7 @@ export interface components {
             planted?: boolean;
             canUseIt: boolean;
             meaning?: string;
+            info?: components["schemas"]["WordInfo"];
             imageUrl?: string | null;
             voiceUrl?: string | null;
             lookOnly?: boolean;
@@ -3894,6 +3902,8 @@ export interface components {
             answer: number;
             /** @enum {string} */
             optionsIn: "native" | "target";
+            translation?: string;
+            translationAnswer?: string;
         };
         HardWords: {
             words: {
@@ -4389,6 +4399,7 @@ export interface components {
             word: string;
             translation: string;
             meaning?: string;
+            info?: components["schemas"]["WordInfo"];
             example: string;
             exampleTranslation: string;
             pictureUrl?: string;
