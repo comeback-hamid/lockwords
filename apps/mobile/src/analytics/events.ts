@@ -19,7 +19,9 @@ export type Events = {
   onboarding_language_guess: { guess: string; from: 'phone' | 'region_and_time' | 'none' }; // once, at first start
   onboarding_intro_card: { card: number };
   onboarding_app_language_pick: { pick: 'native' | 'target'; suggested: 'native' | 'target' };
-  onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'goal' | 'exam'; value: string };
+  // 2026-12-14: also the app language pick, the word test (its CEFR) and the signed promise (value 'signed', never the name).
+  onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'app_language' | 'word_test' | 'goal' | 'exam' | 'promise'; value: string };
+  promise_shown: undefined; // the 2-minute promise page (O9) opened
   word_test_started: { language: string };
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };
   profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; daily_minutes: number };
@@ -27,6 +29,9 @@ export type Events = {
   onboarding_finished: undefined;
   first_round_started: { items: number };
   first_round_finished: undefined;
+  // The first-round tutorial (PR #393, 2026-12-14): steps 1 to 5; `seconds` from the step showing to it being done.
+  tutorial_step_shown: { step: number };
+  tutorial_step_done: { step: number; seconds: number };
 
   // The plan (Decks tab).
   plan_started: undefined;
@@ -41,7 +46,16 @@ export type Events = {
   round_fetched: { source: 'today' | 'next' | 'more' | 'deck' | 'widget'; items: number; cards: number; checks: number; new_cards: number; can_continue: boolean | null };
   // b20-practice-minutes: the goal was reached (it replaced round_finished); the practice more page's two choices.
   practice_goal_reached: { minutes: number; extra: boolean; planted: number; watered: number; streak_days: number | null };
-  practice_more_tapped: { minutes: number; from: 'more' | 'done' };
+  // `changed`: on the practice more page, the learner tapped another number before the button (false = the kept pick).
+  practice_more_tapped: { minutes: number; from: 'more' | 'done'; changed?: boolean };
+  practice_more_shown: undefined; // the practice more page opened
+  practice_more_minutes_picked: { minutes: number; before: number }; // a tap on 2 · 3 · 4 that changed the pick
+  // The end cards (2026-12-14), each shown and swiped once. `word_count`: the card's planted or watered words (0 on the
+  // celebration); `more_chip`: the "+N more" chip shows.
+  end_card_shown: { card: 'celebrate' | 'planted' | 'watered'; index: number; of: number; word_count: number; more_chip: boolean; day_one: boolean; streak_days: number | null };
+  end_card_swiped: { card: 'celebrate' | 'planted' | 'watered'; index: number; of: number };
+  // The word info line on the card back, once per card per app run (`parts`: how many parts the line has).
+  word_info_seen: { card_id: string; parts: number; level: string | null };
   practice_stopped_today: { minutes: number };
   card_swiped: { card_id: string; direction: Direction; stage: number; stage_before?: number; kind?: 'new' | 'review'; again: boolean; replaced: boolean };
   swipe_undone: { card_id: string };
@@ -77,6 +91,9 @@ export type Events = {
 
   // My plan and the deck page (b20-practice-tab-names): the floating Practice button.
   practice_button_tapped: { from: 'plan' | 'deck' };
+  plan_tab_opened: { decks: number | null }; // each time My plan shows (null: no plan read yet)
+  plan_deck_tapped: { deck_id: string; position: number; kind: 'plan' | 'own' | 'random'; state: 'skeleton' | 'preparing' | 'ready'; started: boolean };
+  plan_add_deck_tapped: undefined; // "Add your own deck" 
 
   // Profile.
   practice_minutes_set: { daily_minutes: number }; // changed on Profile (onboarding sends it in profile_saved) // b20-practice-minutes

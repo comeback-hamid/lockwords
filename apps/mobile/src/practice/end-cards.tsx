@@ -18,21 +18,18 @@ import { useSwipe } from '@/review/use-swipe';
 import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, space, type } from '@/theme/theme';
 
+import { CHIPS_MAX, endCardsOf, type EndCardKind } from './end-card-kinds';
+
+export { CHIPS_MAX, endCardsOf, type EndCardKind } from './end-card-kinds';
+
 const KAI = kaiSizeFor(160);
 const BIG_PLANT = 128; // Figma E1, E2: the big picture on top of the card
 const CHIP_PLANT = 24;
 const CHIP_HEIGHT = 36;
-/** A card lists at most this many words; one more chip says how many are left out ("+18 more"). */
-export const CHIPS_MAX = 12;
 const TAPE_MIDDLE = 11;
 const COUNT_MS = 700; // the streak number waits this long, then counts up by one
 const animate = process.env.NODE_ENV !== 'test'; // Jest sees the end state at once
 
-// The cards of this session, in order: the celebration, then the planted words and the watered words when there are any.
-export type EndCardKind = 'celebrate' | 'planted' | 'watered';
-export function endCardsOf(end: SessionEnd): EndCardKind[] {
-  return ['celebrate', ...(end.planted.length ? (['planted'] as const) : []), ...(end.watered.length ? (['watered'] as const) : [])];
-}
 
 // b20-practice-minutes (specs/review/mobile, "Celebration card", "Planted words card", "Watered words card"): the end
 // cards after the goal, in the place and frame of a word card (washi tape, "Swipe to continue" under it, no Undo). A

@@ -210,9 +210,9 @@ export default function ReviewScreen() {
   // `minutes`: the pick on the practice more page (2, 3 or 4). It is this session's length only; the daily minimum
   // stays as it is. Left out (a start from another place, as the My plan tab's Practice button): the learner's last
   // pick, read from the phone (3 with none).
-  const practiceMore = useCallback((from: 'more' | 'done', minutes?: number) => {
+  const practiceMore = useCallback((from: 'more' | 'done', minutes?: number, changed?: boolean) => {
     const start = (n: number) => {
-      track('practice_more_tapped', { minutes: n, from });
+      track('practice_more_tapped', { minutes: n, from, ...(changed === undefined ? {} : { changed }) });
       moreSession(n);
       newSessionLog();
       setPhase('round', null);
@@ -360,7 +360,7 @@ export default function ReviewScreen() {
   // The learner is in the Kai tab for Kai's message (or just back from it): the practice more page is on its way.
   if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
   else if (inRound && phase === 'more')
-    middle = <MorePage onMore={(minutes) => practiceMore('more', minutes)} onStop={stopToday} />;
+    middle = <MorePage onMore={(minutes, changed) => practiceMore('more', minutes, changed)} onStop={stopToday} />;
   else if (inRound && phase === 'done')
     // "See you tomorrow": calm, the day's numbers over 2.2 plants (never a 0), and a quiet way back.
     middle = <DonePage onMore={(minutes) => practiceMore('done', minutes)} />;
@@ -442,8 +442,10 @@ export default function ReviewScreen() {
 }
 
 // The learner's last pick of extra minutes, read from the phone (3 until it is read, and when there is none).
-function useMoreMinutes(): [number, (minutes: number) => void] {
+// `changed`: the learner tapped another number on this page (analytics: the kept pick or a new one).
+function useMoreMinutes(): [number, (minutes: number) => void, boolean] {
   const [minutes, setMinutes] = useState<number>(MORE_DEFAULT);
+  const [changed, setChanged] = useState(false);
   const picked = useRef(false);
   useEffect(() => {
     let on = true;
@@ -452,12 +454,19 @@ function useMoreMinutes(): [number, (minutes: number) => void] {
       on = false;
     };
   }, []);
-  const pick = useCallback((next: number) => {
-    picked.current = true;
-    setMinutes(next);
-    saveMoreMinutes(next);
-  }, []);
-  return [minutes, pick];
+  const pick = useCallback(
+    (next: number) => {
+      if (next !== minutes) {
+        track('practice_more_minutes_picked', { minutes: next, before: minutes });
+        setChanged(true);
+      }
+      picked.current = true;
+      setMinutes(next);
+      saveMoreMinutes(next);
+    },
+    [minutes],
+  );
+  return [minutes, pick, changed];
 }
 
 // A quiet green link under the page (Figma E3, E4): bigger than `TextLink`.
@@ -473,9 +482,10 @@ function PageLink({ label, onPress }: { label: string; onPress(): void }) {
 // "Great work, <name>!", one big button, "How much time do you have?" with 2 · 3 · 4 minutes, and a quiet link.
 // No counts. A tap on a choice changes the button's number and is kept on the phone for next time; it is extra time
 // for now only (it never changes the daily minimum or the reminders).
-function MorePage({ onMore, onStop }: { onMore(minutes: number): void; onStop(): void }) {
+function MorePage({ onMore, onStop }: { onMore(minutes: number, changed: boolean): void; onStop(): void }) {
   const t = useT();
-  const [minutes, pick] = useMoreMinutes();
+  const [minutes, pick, changed] = useMoreMinutes();
+  useEffect(() => track('practice_more_shown'), []);
   const [name, setName] = useState('');
   useEffect(() => {
     let on = true;
@@ -495,7 +505,7 @@ function MorePage({ onMore, onStop }: { onMore(minutes: number): void; onStop():
       </LangText>
       <Text style={[type.bodyLarge, styles.text2, styles.center]}>{t('review.more.line')}</Text>
       <View style={styles.button}>
-        <ButtonPrimary label={t('review.more.button', { minutes })} onPress={() => onMore(minutes)} />
+        <ButtonPrimary label={t('review.more.button', { minutes })} onPress={() => onMore(minutes, changed)} />
       </View>
       <Text style={[type.callout, styles.text2, styles.center]}>{t('review.more.ask')}</Text>
       <View testID="more-choices" accessibilityRole="radiogroup" accessibilityLabel={t('review.more.ask')} style={styles.choices}>

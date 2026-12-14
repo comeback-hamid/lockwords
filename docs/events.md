@@ -66,7 +66,8 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `onboarding_language_guess` | once, at the first start of a fresh install, when the app guesses the learner's language (b20) | `guess` (text, a language code: `fa`), `from` (`phone`, `region_and_time` or `none` = no clear guess, English) | `i18n/app-language.ts` `loadAppLanguage` |
 | `onboarding_intro_card` | the welcome screen or an intro card is shown | `card` (number: `0` = welcome, `1` to `4` = the cards; since b20 the cards come after the two language pages) | `app/onboarding/intro.tsx` |
 | `onboarding_app_language_pick` | Continue on "Keep going in …?" after the level (b20) | `pick` (`native` = keep the own language, `target` = switch to the learned one), `suggested` (what the level picked at the start) | `app/onboarding/app-language.tsx` |
-| `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `goal`, `exam`), `value` (text: `es`, `beginner`, `travel`, `ielts`; a typed language is `other`) | `analytics/watch.ts` `useOnboardingTracking` |
+| `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `promise`), `value` (text: `es`, `beginner`, `target`, `B1` (the word test's CEFR), `travel`, `ielts`, `signed`; a typed language is `other`; the promise's name is never sent) | `analytics/watch.ts` `useOnboardingTracking` |
+| `promise_shown` | the 2-minute promise page (O9) opens (2026-12-14) | none | `app/onboarding/minutes.tsx` |
 | `word_test_started` | the word test is loaded | `language` (text, `es`) | Client `fetchWordTest` |
 | `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
 | `profile_saved` | the answers are saved (after the minutes question) | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `daily_minutes` (number, `4`) | Client `saveProfile` |
@@ -77,6 +78,8 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `onboarding_finished` | onboarding is marked finished on the phone | none | `analytics/watch.ts` `useOnboardingTracking` |
 | `first_round_started` | the very first round opens | `items` (number, `8`) | `review/first-round.ts` |
 | `first_round_finished` | the very first round is over (said once per install) | none | `review/intro.ts` `markIntroDone` |
+| `tutorial_step_shown` | a step of the first-round tutorial shows (Figma T1 to T5, 2026-12-14) | `step` (number, 1 to 5: tap, swipe left, swipe right, swipe up, Undo) | `analytics/tutorial.ts`, called by `app/review/round.tsx` |
+| `tutorial_step_done` | that step is done (the next one shows, or Undo ends the tutorial after step 5) | `step` (number), `seconds` (number, one decimal: from the step showing to it being done) | `analytics/tutorial.ts` |
 
 ### Review
 | Event | Fired when | Properties (type, example) | Where |
@@ -86,7 +89,12 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `swipe_undone` | Undo is saved | `card_id` (text) | Client `undoSwipe` |
 | `check_answered` | a practice answer is saved | `check_id` (text), `result` (`right`, `wrong`, `skip`), `stage` (number), `typed` (true for Spell it and Make a sentence), `type` (`gap`, `meaning`, `spell`, `sentence`), `card_id` (text) | Client `answerCheck`; `type` and `card_id` from `withRoundFacts` |
 | `practice_goal_reached` | the learner's minutes are reached and the end cards come up (b20; it replaced `round_finished`) | `minutes` (number), `extra` (true for a "more minutes" session), `planted`, `watered` (numbers), `streak_days` (number or null) | `analytics/watch.ts` `watchRound` |
-| `practice_more_tapped` | "Practice for N more minutes" (or "Practice more" on the done page) is tapped (b20) | `minutes` (number), `from` (`more` or `done`) | Review tab |
+| `practice_more_tapped` | "Practice for N more minutes" (or "Practice more" on the done page) is tapped (b20) | `minutes` (number), `from` (`more` or `done`), `changed` (true/false, only from the more page: the learner tapped another number first; false = the kept pick) | Review tab |
+| `practice_more_shown` | the practice more page opens (2026-12-14) | none | Review tab `MorePage` |
+| `practice_more_minutes_picked` | a tap on 2 · 3 · 4 that changes the pick (2026-12-14) | `minutes` (number, the new pick), `before` (number) | Review tab `MorePage` |
+| `end_card_shown` | an end card shows (2026-12-14) | `card` (`celebrate`, `planted`, `watered`), `index`, `of` (numbers: its place and how many cards), `word_count` (the card's words, 0 on the celebration), `more_chip` (true = "+N more" shows), `day_one` (the Day 1 card), `streak_days` (number or null) | `analytics/watch.ts` `watchEndCards` |
+| `end_card_swiped` | an end card is swiped or tapped away (2026-12-14) | `card`, `index`, `of` | `analytics/watch.ts` `watchEndCards` |
+| `word_info_seen` | the word info line shows on a turned card, once per card per app run (2026-12-14) | `card_id` (text), `parts` (number, 1 to 3), `level` (text, `B1`, or null) | `analytics/seen.ts`, called by `review/flashcard.tsx` |
 | `practice_stopped_today` | "I'm done for today" is tapped (b20) | `minutes` (number) | Review tab |
 | `sentence_made` | a Make a sentence answer came back (the Use it page) | `card_id` (text), `good` (true/false), `moved_up` (true/false), `stage` (number) | Client `useIt` |
 | `word_question_asked` | a question about a word was answered | `card_id` (text) | Client `askAboutWord` |
@@ -127,6 +135,13 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `widget_tapped` | a word on the widget opened the app | none | `app/_layout.tsx` |
 | `practice_button_tapped` | the floating Practice button on My plan or a deck page was tapped (b20) | `from` (`plan`, `deck`) | `decks/practice-button.tsx` |
 
+### My plan
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `plan_tab_opened` | My plan shows (each time; 2026-12-14) | `decks` (number of decks read before, or null the first time) | `app/(tabs)/decks.tsx` |
+| `plan_deck_tapped` | a deck row is tapped (2026-12-14) | `deck_id` (text), `position` (number, from 0), `kind` (`plan`, `own`, `random`), `state` (`skeleton`, `preparing`, `ready`), `started` (true/false) | `app/(tabs)/decks.tsx` |
+| `plan_add_deck_tapped` | "Add your own deck" is tapped (2026-12-14) | none | `app/(tabs)/decks.tsx` |
+
 ### Profile
 | Event | Fired when | Properties (type, example) | Where |
 |---|---|---|---|
@@ -151,7 +166,7 @@ Ask in plain words. These are the events and properties behind each question.
 
 | Question | Use |
 |---|---|
-| **Onboarding funnel:** where do people stop? | A funnel, in this order: `app_opened` → `onboarding_step_done` (`step` = `learning`) → `step` = `speaks` → `onboarding_intro_card` (`card` = 4) → `step` = `level` → `onboarding_app_language_pick` (when asked) → `word_test_finished` → `step` = `goal` → `profile_saved` → `plan_made` → `onboarding_finished` → `first_round_started` → `first_round_finished`. Brand-new learners skip the word test: make that step optional, or filter by `level`. |
+| **Onboarding funnel:** where do people stop? | See `docs/analytics.md`, funnel 1. |
 | How long does the plan take? | `plan_made`, average and 90th percentile of `seconds`. Failures: count of `plan_failed`. |
 | **Day-1 retention** | Retention chart: first event `onboarding_finished`, return event `card_swiped` (or `app_opened`), by day. Day 1 = came back the next day. |
 | Day-7 retention by language or level | The same chart, broken down by the person property `learning_language` or `level`. |
