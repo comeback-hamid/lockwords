@@ -139,6 +139,27 @@ export const card = {
   flyMs: 220,
 } as const;
 
+// The first-round tutorial (Figma V3 T1 to T5, Hamid 2026-12-14): one green tip, a big arrow, the card's nudge.
+export const tutorial = {
+  arrow: 88, // the big arrow's circle
+  arrowBob: 8, // how far the arrow bobs toward the swipe
+  bobMs: 1000,
+  tipSize: 28, // Mona Sans SemiBold 28/33
+  tipLine: 33,
+  tipRadius: 18,
+  pointer: 12, // the tip's small triangle: half its width, and its height
+  nudge: 38, // the card moves this far toward the swipe, then springs back
+  nudgeUp: 36,
+  tilt: 4, // degrees, left and right
+  tease: 28, // degrees the card starts to turn on the tap step
+  nudgeEveryMs: 2000,
+  tapRing: 56,
+  wave: 44, // the rings around Undo start this big
+  waveMs: 1500,
+  dot: 6,
+  dotLong: 20,
+} as const;
+
 // Figma V3 card shadow (card · front: 0 14 blur 30, 15 %, and a 0 2 edge, 10 %): only on cards and sheets.
 // Everything else uses a 1px line. React Native has one shadow; its radius is half of Figma's blur.
 export const lift = {
