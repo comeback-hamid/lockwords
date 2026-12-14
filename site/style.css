@@ -46,9 +46,9 @@ h1 svg{position:absolute;width:93%;height:.23em;bottom:-.045em;left:2%;transform
 .intro p{font-size:clamp(18px,1.52vw,21px);line-height:1.52;letter-spacing:-.012em;max-width:23.5em;margin:42px 0 31px;text-wrap:pretty;color:var(--ink2)}
 .stores{gap:14px;--badge:56px}
 .apple,.android{height:var(--badge);flex:none}
-.apple{transition:transform .2s var(--ease)}
-.apple:hover{transform:translateY(-3px)}
-.apple:active{transform:translateY(1px)}
+.apple,.android{transition:transform .2s var(--ease)}
+.apple:hover,.android:hover{transform:translateY(-3px)}
+.apple:active,.android:active{transform:translateY(1px)}
 .apple img{height:100%;width:auto}
 .android{border-radius:calc(var(--badge)*.17);border:1.4px solid #aca898;width:calc(var(--badge)*3.08);justify-content:center;gap:.48em;font:500 calc(var(--badge)*.355)/1.12 var(--sans);color:var(--ink3);letter-spacing:-.04em}
 .android small{display:block;font-size:.555em;letter-spacing:.005em;line-height:1.32}
