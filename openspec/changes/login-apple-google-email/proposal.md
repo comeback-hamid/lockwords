@@ -41,7 +41,13 @@ Supabase works there; Google is blocked. The Google button stays. A tap that can
 ### Figma
 - Log in from Profile, P3: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-15934
 - Log in from welcome, O0-L: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6062-5666
-- Not drawn yet: the email code step (type email, then the code), the "Use my saved progress?" question, the Log out row, the daily pop-up. They reuse existing parts (input field, primary button, the Delete account question). Q2 asks whether Hamid wants them drawn first.
+- New, drawn 2026-12-14 in V3 (page "5 · Profile and widgets", row "Log in · new screens"), waiting for Hamid's OK:
+  - P3e email: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6174-1699
+  - P3f type the code: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6174-1730
+  - P3g use your saved progress?: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6174-1767
+  - LA daily pop-up: https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6174-1851
+  - P1b Profile logged in (Saved · Apple, Log out): https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6174-2042
+  - Pictures: `~/research/lockscreen-words/login-2026-12-14/`
 
 ### Easy mode and other languages
 - Easy mode: nothing.
@@ -63,7 +69,7 @@ None.
 
 ## Questions for Hamid (my recommended answer first)
 1. ~~Kai's gentle ask~~ **Decided by Hamid (2026-12-14):** a kind pop-up once a day from the 2nd practice day, until the learner logs in (see What Changes).
-2. **Look:** the log in page keeps Figma P3 / O0-L text and look. The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **I draw them in Figma V3 first, you OK the pictures, then I build.**
+2. **Look:** the log in page keeps Figma P3 / O0-L text and look. The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **Drawn now (links above): OK the pictures, then I build.**
 3. **Second phone with its own plan:** no merge; ask once, then the phone's plan is removed and the saved account comes back. → **Yes.**
 4. **The email:** English only for now ("Your Lockwords code: 123456"). → **Yes**; other languages later.
 5. **Apple on Android and web:** show it there too (needs your 2 Apple clicks). → **Yes**, so an iPhone learner can log in on any device.
