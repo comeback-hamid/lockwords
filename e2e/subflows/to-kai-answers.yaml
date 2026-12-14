@@ -1,6 +1,6 @@
 # A fresh install up to the last answer in Kai's chat (the plan is then being made): welcome → learns English, speaks Spanish →
 # the intro cards → Intermediate → "Keep going in Spanish?" (b20: switch to English, the suggested pick) → word test (about
-# 2,100 words, A2) → goal Work → just 2 minutes a day (Hamid, 2026-12-13) → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
+# 2,100 words, A2) → goal Work → the 2-minute promise, signed "Maya" (Hamid, 2026-12-14) → Kai's chat (no name question: job, the goal question, what first) → "Making your plan" →
 # "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
 # (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
 appId: com.dailydoses.lockwords
@@ -34,18 +34,22 @@ appId: com.dailydoses.lockwords
 - assertVisible: "Why are you learning?"
 - tapOn: "Work"
 - tapOn: "Continue"
-# O9 the daily minimum (Hamid, 2026-12-13): yes to just 2 minutes, the only button
+# O9 the 2-minute promise (Hamid, 2026-12-14): the button is off until the name is signed
 - extendedWaitUntil:
-    visible: "Just 2 minutes a day\\?"
+    visible: "Show up 2 minutes a day"
     timeout: 10000
-- tapOn: "Yes, I can do 2 minutes"
-# O10 Kai: the name (typed), then the stand-in's three questions
-- extendedWaitUntil:
-    visible: ".*What.s your name.*"
-    timeout: 30000
-- tapOn: "Message.*"
+- assertVisible: "I will practice English for at least 2 minutes every day."
+- assertVisible: "Type your name to sign"
+- tapOn:
+    id: "promise-name"
 - inputText: "Maya"
-- tapOn: "Send"
+- assertVisible: "Signed today"
+- tapOn: "I promise"
+# O10 Kai greets by name and never asks for it: the stand-in's three questions come at once
+- extendedWaitUntil:
+    visible: ".*Nice to meet you, Maya.*"
+    timeout: 30000
+- assertNotVisible: ".*What.s your name.*"
 - extendedWaitUntil:
     visible: ".*What do you .*do.*"
     timeout: 30000

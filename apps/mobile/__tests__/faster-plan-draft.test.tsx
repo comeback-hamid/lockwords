@@ -10,13 +10,17 @@ import { resetAnswers, setAnswers } from '@/onboarding/store';
 // while the learner still answers Kai. The app only asks for it: it never waits for it and never shows its error.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
-jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), draftPlan: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), saveChat: jest.fn(async (c) => c), draftPlan: jest.fn() } }));
 jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/notifications/sync', () => ({ setReminderMinutes: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
-const yes = () => fireEvent.press(screen.getByRole('button', { name: 'Yes, I can do 2 minutes' }));
+// The minutes page is the 2-minute promise since 2026-12-14: the learner signs with a name, then taps "I promise".
+const yes = async () => {
+  await fireEvent.changeText(screen.getByLabelText('Your name'), 'Maya');
+  await fireEvent.press(screen.getByRole('button', { name: 'I promise' }));
+};
 
 beforeEach(() => {
   jest.clearAllMocks();

@@ -713,6 +713,9 @@
           },
           "cardReady": {
             "type": "boolean"
+          },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
           }
         },
         "required": [
@@ -723,6 +726,26 @@
           "id",
           "position",
           "stage"
+        ]
+      },
+      "WordInfo": {
+        "type": "object",
+        "properties": {
+          "pos": {
+            "type": "string"
+          },
+          "register": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pos"
         ]
       },
       "NotFound": {
@@ -899,6 +922,9 @@
           "meaning": {
             "type": "string"
           },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
+          },
           "imageUrl": {
             "type": [
               "string",
@@ -966,6 +992,12 @@
               "native",
               "target"
             ]
+          },
+          "translation": {
+            "type": "string"
+          },
+          "translationAnswer": {
+            "type": "string"
           }
         },
         "required": [
@@ -1938,6 +1970,31 @@
         },
         "required": [
           "nativeLanguage",
+          "lines"
+        ]
+      },
+      "KaiTabScript": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "translation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
           "lines"
         ]
       },
@@ -2979,6 +3036,9 @@
           },
           "meaning": {
             "type": "string"
+          },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
           },
           "example": {
             "type": "string"
@@ -5685,6 +5745,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UseItScript"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/tab-script": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Kai tab's own fixed lines in the learned language, each with its translation in the learner's own language. {word} is a place holder",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiTabScript"
                 }
               }
             }

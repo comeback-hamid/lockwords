@@ -78,10 +78,12 @@ describe('Profile (Figma P1)', () => {
     await waitFor(() => expect(screen.getByText('Maya')).toBeOnTheScreen());
   });
 
-  test('the goal box says what the learner told Kai', async () => {
+  // Hamid, 2026-12-14: the line written from the Kai chat is not shown any more; the box says the goal they picked.
+  test('the goal box says the goal the learner picked, not the line written from the Kai chat', async () => {
     await shown();
     expect(screen.getByText('YOUR GOAL')).toBeOnTheScreen();
-    expect(screen.getByTestId('profile-goal')).toHaveTextContent('Be ready for my job interview on 20 January.');
+    expect(screen.getByTestId('profile-goal')).toHaveTextContent('Work');
+    expect(screen.queryByText(/job interview on 20 January/)).toBeNull();
   });
 
   test('Change on the goal box opens the Kai chat, where the plan and the goal are changed', async () => {
@@ -248,13 +250,13 @@ describe('Profile (Figma P1)', () => {
 });
 
 describe('Profile texts', () => {
-  test('the goal: what they told Kai, else their own reason, else the goal they picked', () => {
-    expect(goalLine({ goal: 'work', goalOther: null, targetNote: ' Talk in meetings ' }, t)).toBe('Talk in meetings');
-    expect(goalLine({ goal: 'other', goalOther: 'For my wife', targetNote: null }, t)).toBe('For my wife');
-    expect(goalLine({ goal: 'work', goalOther: null, targetNote: 'ready for a job interview' }, t)).toBe('Ready for a job interview');
-    expect(goalLine({ goal: 'travel', goalOther: null, targetNote: '' }, t)).toBe('Travel');
-    expect(goalLine({ goal: 'exam', goalOther: null, targetNote: null }, t)).toBe('Pass an exam');
-    expect(goalLine({ goal: 'something new', goalOther: null, targetNote: null }, t)).toBe('Learn more words');
+  test('the goal: their own reason when they typed one, else the goal they picked; never the line from the Kai chat', () => {
+    const told = { targetNote: 'ready for a job interview' };
+    expect(goalLine({ goal: 'work', goalOther: null, ...told }, t)).toBe('Work');
+    expect(goalLine({ goal: 'other', goalOther: 'for my wife', ...told }, t)).toBe('For my wife');
+    expect(goalLine({ goal: 'travel', goalOther: null }, t)).toBe('Travel');
+    expect(goalLine({ goal: 'exam', goalOther: null }, t)).toBe('Pass an exam');
+    expect(goalLine({ goal: 'something new', goalOther: null }, t)).toBe('Learn more words');
   });
   test('the level: the word test’s level, else the one they picked', () => {
     expect(levelName({ cefr: 'B1', level: 'intermediate' }, t)).toBe('B1');

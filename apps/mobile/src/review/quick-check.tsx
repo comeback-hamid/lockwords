@@ -28,6 +28,7 @@ const HEAD_GAP = space[8];
 // Round 3, part F: each text's size and its two smaller theme steps. A text that does not fit takes the next step, at
 // most two, then more lines (src/review/fit-text.tsx). Never `numberOfLines`: a quick check is never cut.
 const SENTENCE: Steps = [type.title, type.headline, type.body];
+const TRANSLATION: Steps = [type.callout, type.caption, type.caption]; // always smaller than the sentence
 const WORD: Steps = [type.wordXL, type.title, type.headline];
 const PROMPT: Steps = [type.callout, type.caption, type.caption];
 const OPTION: Steps = [type.bodyStrong, type.calloutMedium, type.captionStrong];
@@ -126,6 +127,12 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   const sentence = answered ? check.prompt.replace(BLANK, right) : check.prompt;
   // Figma PR1, PR1b: the blank is green, and so are the right words that fill it.
   const blank = answered ? right : (BLANK.exec(check.prompt)?.[0] ?? '');
+  // A0 and A1 (Hamid, 2026-12-14): the server sends the sentence in the learner's own language, with the gap too.
+  // After the answer its gap fills with `translationAnswer`. An older server or check sends none: no line.
+  const gapLine = check.type === 'gap' ? check.translation : undefined;
+  const filled = answered && check.translationAnswer ? check.translationAnswer : null;
+  const translation = gapLine && filled ? gapLine.replace(BLANK, filled) : gapLine;
+  const translationBlank = filled ?? (gapLine ? (BLANK.exec(gapLine)?.[0] ?? '') : '');
   // Sizes for part F: the card's height, the tags' height, and the content's height (it scrolls only when even the
   // smallest steps need more room than the card has).
   const [cardHeight, setCardHeight] = useState(0);
@@ -177,7 +184,10 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                   )}
                 </>
               ) : (
-                <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence), styles.centered]} mark={{ text: blank, style: styles.blank, testID: 'check-blank' }} />
+                <>
+                  <FitText key={questionRoom ? 'room' : 'none'} testID="check-sentence" text={sentence} steps={SENTENCE} maxLines={MANY} maxHeight={questionRoom} style={[styles.ink, directionStyle(sentence), styles.centered]} mark={{ text: blank, style: styles.blank, testID: 'check-blank' }} />
+                  {translation ? <FitText testID="check-translation" text={translation} steps={TRANSLATION} maxLines={MANY} style={[styles.text2, directionStyle(translation), styles.centered]} mark={{ text: translationBlank, style: styles.blank }} /> : null}
+                </>
               )}
               </View>
             </View>

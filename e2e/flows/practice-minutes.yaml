@@ -1,8 +1,10 @@
 # b20-practice-minutes (2B; openspec/changes/b20-practice-minutes, specs/review/mobile): the practice screen has a clock
 # and no rounds. After the first session (the Day 1 card at its goal), a session on the Practice tab: the clock at 0:00,
 # cards with no round card, the goal's end cards ("You made it!", the planted words, the watered words), the practice
-# more page, "Practice for 4 more minutes" (the clock at 0:00 again, "You did 4 more minutes!" at its goal), then
-# "I'm done for today" ("See you tomorrow", kept after a restart) and "Practice more".
+# more page ("How much time do you have?" 2 · 3 · 4 min, starting on 3; the flow picks 2, 2026-12-14), "Practice for 2
+# more minutes" (the clock at 0:00 again, "You did 2 more minutes!" at its goal; the page then starts on 2, the
+# remembered pick), then "I'm done for today" ("See you tomorrow!", kept after a restart) and "Practice more".
+# The watered card's picture loops: on Android set EXPO_PUBLIC_KAI_STILL=1 (it holds this picture still too).
 # Needs the local stack with the stand-in AI, a dev build, and EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS=30 in
 # apps/mobile/.env.local (a minute of 30 s, so 2 minutes take 1:00). Records e2e/videos/b20-practice-minutes.mp4.
 appId: com.dailydoses.lockwords
@@ -24,12 +26,16 @@ tags:
         id: "widget-card"
     commands:
       - tapOn: "Close"
-# The practice more page: one big button and a quiet link
+# The practice more page: one big button, the three choices (it starts on 3) and a quiet link
 - extendedWaitUntil:
-    visible: "Practice for 4 more minutes"
+    visible: "Practice for 3 more minutes"
     timeout: 15000
+- assertVisible: "How much time do you have\\?"
 - assertVisible: "I.m done for today"
-- tapOn: "Practice for 4 more minutes"
+# A tap on a choice changes the button's number
+- tapOn: "2 minutes"
+- assertVisible: "Practice for 2 more minutes"
+- tapOn: "Practice for 2 more minutes"
 # A new session: the clock from 0:00, no progress bar, no "words left"
 - extendedWaitUntil:
     visible:
@@ -40,22 +46,24 @@ tags:
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
-- assertVisible: "You did 4 more minutes!.*"
+- assertVisible: "You did 2 more minutes!.*"
 - runFlow: ../subflows/end-cards.yaml
+# The page starts on the remembered pick
 - extendedWaitUntil:
-    visible: "Practice for 4 more minutes"
+    visible: "Practice for 2 more minutes"
     timeout: 15000
 # I'm done for today: See you tomorrow, the day's numbers, a quiet "Practice more"
 - tapOn: "I.m done for today"
 - extendedWaitUntil:
-    visible: "See you tomorrow"
+    visible: "See you tomorrow!"
     timeout: 10000
+- assertVisible: ".*words? (planted|watered).*"
 - assertVisible: "Practice more"
 # A restart keeps the done page for the rest of the review day
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "See you tomorrow"
+    visible: "See you tomorrow!"
     timeout: 20000
 - tapOn: "Practice more"
 - extendedWaitUntil:

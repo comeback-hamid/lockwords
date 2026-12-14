@@ -9,6 +9,7 @@ import { health } from './routes/health.js';
 import type { KaiChat } from './llm/kai-chat.js';
 import type { Monitoring } from './monitoring.js';
 import type { DeckMaker, NewCard } from './llm/make-deck.js';
+import type { WordInfo } from './llm/word-info.js';
 import type { KaiReplier } from './llm/kai-reply.js';
 import type { LanguageChecker } from './llm/check-language.js';
 import type { UseItJudge } from './llm/use-it.js';
@@ -20,6 +21,7 @@ import type { ReviewDay } from './review/day.js';
 import type { CardState, Today } from './review/srs.js';
 import { reviewPlanRoutes } from './review/routes.js';
 import type { SpareJobs } from './review/spare.js';
+import type { WordInfoHeal } from './review/word-info.js';
 import type { ReviewStore } from './review/store.js';
 import type { TodayEvent } from './review/summary.js';
 import { deckRoutes, type Deck } from './routes/decks.js';
@@ -92,7 +94,7 @@ export type PicturesStore = {
   finish(deckId: string, status: 'ready' | 'failed'): Promise<void>; // ready = every card has its picture
   read(id: string): Promise<Buffer | null>;
 };
-export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; plantedAt?: Date | null; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses. plantedAt (item 107): null = unseen
+export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTitleTranslation?: string; word: string; translation: string; example: string; exampleTranslation: string; stage: number; plantedAt?: Date | null; meaning?: string; info?: WordInfo; imageUrl?: string | null; voiceUrl?: string | null }; // imageUrl, voiceUrl: the stored paths, the route makes them full addresses. plantedAt (item 107): null = unseen
 // The widget's kept plan and looks: one row per learner (src/widget/plan.ts).
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 // b20-practice-minutes: a review day's practice time and goal, as the summary and the practice-time answer show them.
@@ -142,7 +144,7 @@ export type CardsStore = {
   addExamples?(cardId: string, examples: string[]): Promise<void>;
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; profileView?: ProfileViewStore; account?: AccountStore; deckPictures?: PictureLibrary; kaiTab?: KaiTab } & OnboardingKaiDeps;
+export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; wordInfo?: WordInfoHeal; profileView?: ProfileViewStore; account?: AccountStore; deckPictures?: PictureLibrary; kaiTab?: KaiTab } & OnboardingKaiDeps;
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {

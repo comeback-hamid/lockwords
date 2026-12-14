@@ -108,6 +108,10 @@ export const cards = pgTable('cards', {
   kind: text('kind'), // 'word' | 'phrase' | 'phrasal_verb' | 'collocation' | 'idiom'
   band: text('band'), // 'easy' | 'at_level' | 'stretch'
   prepareTriedAt: timestamp('prepare_tried_at', { withTimezone: true }), // V2 spare word: when its card was last tried again (src/review/spare.ts). Spaces the tries out.
+  // The word info line (src/llm/word-info.ts): codes for "noun · everyday · B1". null = none (a word made before
+  // 2026-12-14, or a writer that gave none): the app shows no line. infoTriedAt: when the fill of a card with none was last tried.
+  info: jsonb('info').$type<{ pos: string; register?: string; note?: string; level?: string }>(),
+  infoTriedAt: timestamp('info_tried_at', { withTimezone: true }),
   replacesCardId: uuid('replaces_card_id'), // V2: this card is a spare word that took the place of that "Too easy" card (src/review/store.ts)
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('cards_deck_position').on(t.deckId, t.position), index('cards_replaces').on(t.replacesCardId).where(sql`replaces_card_id is not null`)]);
@@ -326,7 +330,10 @@ export const quickChecks = pgTable(
       .references(() => cards.id),
     type: text('type').notNull(), // 'gap' | 'meaning' | 'spell' | 'sentence' (V3 batch 3: no options, the prompt is the word)
     prompt: text('prompt').notNull(), // gap: the sentence with ______; meaning: the word
-    options: text('options').array().notNull(), // gap: 2, meaning: 3
+    options: text('options').array().notNull(), // gap: 3 (2 before 2026-12-14), meaning: 3
+    // gap, made only for a learner at A0 or A1: the sentence in the learner's own language with ______, and the words that fill it.
+    translation: text('translation'),
+    translationAnswer: text('translation_answer'),
     answer: integer('answer').notNull(), // index of the right option
     optionsIn: text('options_in').notNull(), // 'native' | 'target'
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

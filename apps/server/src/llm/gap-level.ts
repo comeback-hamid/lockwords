@@ -2,7 +2,7 @@ import type { Learner } from '../plan/learner.js';
 import { askJson, JUDGE_MODEL, list, obj, str, type Fetch } from '../plan/model.js';
 import { levelCode } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
-import { GAP, type QuickCheckMaker, type RawCheck } from './quick-checks.js';
+import { GAP, wantsGapTranslation, type QuickCheckMaker, type RawCheck } from './quick-checks.js';
 
 // The level check of the gap sentences (walkthrough 2026-12-08: an A1 Spanish sentence was "No quiero pescado;
 // prefiero ______ con su piel y sus alas.", and "piel" and "alas" are not A1). Every other word of a gap sentence must
@@ -11,7 +11,8 @@ import { GAP, type QuickCheckMaker, type RawCheck } from './quick-checks.js';
 // sentence again; a new sentence is read again, at most twice. A sentence still too hard after that, or a new
 // sentence that is not whole (not exactly one gap, too long), leaves the gap check out: the word keeps its pick the
 // meaning. A judge that fails or is slow keeps the sentences as written.
-export type GapVerdict = { word: string; hardWords: string[]; sentence: string };
+// `translation`: for a learner at A0 or A1, the new sentence in their own language, the item's words in *asterisks*.
+export type GapVerdict = { word: string; hardWords: string[]; sentence: string; translation?: string };
 export type GapJudge = { check(learner: Learner, items: { word: string; sentence: string }[]): Promise<GapVerdict[]> };
 
 const MAX_SENTENCE = 240;
@@ -39,7 +40,8 @@ export async function checkGapLevel(judge: GapJudge, learner: Learner, raw: RawC
       const verdict = r ? byWord.get(key(r.word)) : undefined;
       if (!verdict) return r;
       const sentence = verdict.sentence.trim().replace(/_{2,}/g, GAP);
-      return { ...r, gap_sentence: !last && whole(sentence) ? sentence : null };
+      // A new sentence never keeps the translation of the old one: the judge's own, or none.
+      return { ...r, gap_sentence: !last && whole(sentence) ? sentence : null, gap_translation: verdict.translation?.trim() || null };
     });
     todo = out.flatMap((r) => (r && byWord.has(key(r.word)) && r.gap_sentence ? [{ word: String(r.word), sentence: r.gap_sentence }] : []));
   }
@@ -60,10 +62,10 @@ export function gapLevelPrompt(l: Learner, items: { word: string; sentence: stri
 ${items.map((x, i) => `${i + 1}. item: ${x.word} | sentence: ${x.sentence}`).join('\n')}
 
 Every word of a sentence other than the item must be at or below level ${level}: a word a ${level} learner of ${language} already knows. Names of people and places are fine.
-For each sentence, give "word" (the item exactly as above), "hard_words" (each word of the sentence above level ${level}; an empty list when there is none) and "sentence": when hard_words is not empty, the sentence written again with only words at or below level ${level}, at most 12 words, natural ${language}, with ${GAP} exactly once where the item goes, so the item is the only good answer; else an empty string.`;
+For each sentence, give "word" (the item exactly as above), "hard_words" (each word of the sentence above level ${level}; an empty list when there is none) and "sentence": when hard_words is not empty, the sentence written again with only words at or below level ${level}, at most 12 words, natural ${language}, with ${GAP} exactly once where the item goes, so the item is the only good answer; else an empty string.${wantsGapTranslation(l) ? ` With a new sentence also give "translation": that whole sentence (with the item in it) in ${promptLanguage(l.nativeLanguage)}, the words that translate the item wrapped in single asterisks, exactly once; else an empty string.` : ''}`;
 }
 
-const SCHEMA = obj({ sentences: list(obj({ word: str, hard_words: list(str), sentence: str })) });
+const SCHEMA = obj({ sentences: list(obj({ word: str, hard_words: list(str), sentence: str, translation: str }, ['word', 'hard_words', 'sentence'])) });
 
 export function claudeGapJudge(apiKey: string, fetchFn: Fetch = fetch, timeoutMs = 45_000): GapJudge {
   return {
@@ -74,7 +76,7 @@ export function claudeGapJudge(apiKey: string, fetchFn: Fetch = fetch, timeoutMs
         const v = x as Record<string, unknown>;
         if (typeof v.word !== 'string' || !v.word.trim()) return [];
         const hardWords = Array.isArray(v.hard_words) ? v.hard_words.filter((w): w is string => typeof w === 'string' && w.trim() !== '') : [];
-        return [{ word: v.word, hardWords, sentence: typeof v.sentence === 'string' ? v.sentence : '' }];
+        return [{ word: v.word, hardWords, sentence: typeof v.sentence === 'string' ? v.sentence : '', ...(typeof v.translation === 'string' && v.translation.trim() ? { translation: v.translation } : {}) }];
       });
     },
   };

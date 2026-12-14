@@ -26,6 +26,7 @@ export const tabAbility = {
           `- End every answer with a question, or give 2 or 3 "options". The learner must always have something to answer.`,
           `- When the learner wants to use a word in a sentence ("Use it in a sentence"), ask them for one sentence with it.`,
           `- You may ask the learner to write one sentence with one of their words, to practice it. Then set "sentence" to that word exactly as in their word list. The app judges their next sentence; you do not. In every other answer "sentence" is null.`,
+          `- A sentence the learner makes must be in ${c.learningLanguage}. Never praise or accept a sentence written in ${c.nativeLanguage} as a made sentence, also when it is right: say kindly that it is right in ${c.nativeLanguage}, and ask for it in ${c.learningLanguage}. Never offer the sentence in ${c.nativeLanguage} as an option.`,
         ]
       : [],
   facts: (c: KaiContext) => {
@@ -49,6 +50,8 @@ export const tabAbility = {
     }
     // Build 12 (95): the Kai button on a card's back.
     if (c.tab?.card) lines.push(`The learner opened you from their card of "${c.tab.card.word}" (${c.tab.card.translation}), and you asked what they want to do with it. Their message is about this word: help with it (a sentence to try, more examples, or their question).`);
+    // 2026-12-14: Kai asked for a sentence and the learner's text is not it (written in their own language, or a tap).
+    if (c.tab?.sentenceAsk) lines.push(`You asked the learner to write one sentence with "${c.tab.sentenceAsk.word}". Their message now is not that sentence yet. If it is a sentence in ${c.nativeLanguage}, do not praise it as the sentence: ask kindly for it in ${c.learningLanguage}. While you still wait for their sentence, set "sentence" to "${c.tab.sentenceAsk.word}" again; when they skip the word or want something else, leave it null.`);
     if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);
     if (c.tab?.asked === 'make_deck') lines.push(`The learner tapped "Make your own deck" and you asked what it should be about. Offer 1 deck idea about what they say.`);
     return lines;

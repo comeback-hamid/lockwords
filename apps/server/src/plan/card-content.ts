@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { bandForProfile, bandText } from '../decks/band.js';
 import { DECK_SYSTEM_PROMPT, goodMeaning, promptLanguage, wantsMeaning } from '../llm/make-deck.js';
 import { learnerLines } from '../llm/tailor-plan.js';
+import { FIXTURE_INFO, INFO_FIELDS, INFO_SCHEMA, readInfo, type WordInfo } from '../llm/word-info.js';
 import type { Learner } from './learner.js';
 import { scriptRule } from './content-rules.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from './model.js';
@@ -12,8 +13,8 @@ import { journey, levelCode } from './template.js';
 // for the top band and what to draw. Today each learner gets their own copy; a shared copy per word (after launch)
 // only has to put a lookup in front of `content` (docs/v2/README.md, "Per-learner content").
 export type PlanWord = { text: string; kind?: string | null };
-export type CardContent = { translation: string; example: string; exampleTranslation: string; meaning?: string; pictureHint?: string };
-export type RawContent = { word?: string | null; translation?: string | null; example?: string | null; example_translation?: string | null; exampleTranslation?: string | null; meaning?: string | null; picture?: string | null };
+export type CardContent = { translation: string; example: string; exampleTranslation: string; meaning?: string; pictureHint?: string; info?: WordInfo }; // info: the word info line's codes (src/llm/word-info.ts); none = the card shows no line
+export type RawContent = { word?: string | null; translation?: string | null; example?: string | null; example_translation?: string | null; exampleTranslation?: string | null; meaning?: string | null; picture?: string | null; pos?: unknown; register?: unknown; level?: unknown; note?: unknown };
 export type CardContentMaker = { content(learner: Learner, deck: { title: string; situation: string | null }, words: PlanWord[]): Promise<RawContent[]> };
 
 const key = (s: string) => s.trim().toLocaleLowerCase();
@@ -29,7 +30,8 @@ export function checkContent(words: PlanWord[], raw: RawContent[], withMeaning: 
     if (!translation || !example) throw new Error(`no card for "${w.text}"`);
     const meaning = withMeaning ? goodMeaning(r?.meaning, w.text) : null;
     const pictureHint = plain(r?.picture).slice(0, 160);
-    return { translation, example, exampleTranslation: plain(r?.example_translation ?? r?.exampleTranslation).slice(0, 240) || translation, ...(meaning ? { meaning } : {}), ...(pictureHint ? { pictureHint } : {}) };
+    const info = readInfo(r, w.text); // extra: a card with no good info is still a card
+    return { translation, example, exampleTranslation: plain(r?.example_translation ?? r?.exampleTranslation).slice(0, 240) || translation, ...(meaning ? { meaning } : {}), ...(pictureHint ? { pictureHint } : {}), ...(info ? { info } : {}) };
   });
 }
 
@@ -51,11 +53,12 @@ Write one flashcard for each item, in the same order:
 - example: one short sentence in ${language} (at most 12 words), a bit below the learner's level: every other word in it is easier than the item. About the learner ("I", "my") and their life, job or goal where it fits. Wrap the form of the item used in the sentence in single asterisks, like *deadline*.
 - example_translation: that sentence in ${native}, without asterisks.${meaningFor(l) ? `\n- meaning: a short definition of the item in ${language} (not a translation), in simple words, at most 14 words, without using the item itself.` : ''}
 - picture: what to draw for this item, in English, at most 12 words: one simple, concrete object, place, animal or symbol that shows the meaning. A person only when the word is about people (two people talking, a job, a feeling on a face). No background, no text or letters in the picture.
+${INFO_FIELDS}
 ${scriptRule(l.learningLanguage) ? `${scriptRule(l.learningLanguage)}\n` : ''}Before you answer, check every card: does the example use exactly this item (not a synonym)? Is the translation right for this situation? Is the sentence natural? Fix anything wrong.`;
 }
 
 const SPLIT_OVER = 15;
-const CONTENT_SCHEMA = (withMeaning: boolean) => obj({ cards: list(obj({ word: str, translation: str, example: str, example_translation: str, picture: str, ...(withMeaning ? { meaning: str } : {}) })) });
+const CONTENT_SCHEMA = (withMeaning: boolean) => obj({ cards: list(obj({ word: str, translation: str, example: str, example_translation: str, picture: str, ...INFO_SCHEMA, ...(withMeaning ? { meaning: str } : {}) })) });
 const Answer = z.object({ cards: z.array(z.record(z.string(), z.unknown())) });
 
 export function claudeContentMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): CardContentMaker {
@@ -82,6 +85,7 @@ export const fixtureContentMaker: CardContentMaker = {
       example: `I use *${w.text}* every day.`,
       example_translation: `≈ I use ${w.text} every day.`,
       picture: `a simple picture for ${w.text}`,
+      ...FIXTURE_INFO,
       ...(meaningFor(learner) ? { meaning: 'Something people often say or use.' } : {}),
     })),
 };

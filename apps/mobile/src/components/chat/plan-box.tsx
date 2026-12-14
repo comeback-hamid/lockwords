@@ -14,10 +14,10 @@ const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))
 // The first deck the learner will practice: the first deck of the plan itself (single-word decks come before it in the list).
 export const firstDeck = (plan: Pick<Plan, 'decks'>): PlanDeck | null => plan.decks.find((d) => d.kind === 'plan') ?? plan.decks[0] ?? null;
 
-// Figma O10f "Your plan is ready": the plan box in the chat. The numbers, the sentence the server wrote for this
-// learner, the first deck, and "Show the plan". Every text is one line (round 2): with the chat's
-// translation switch on the deck's name is the one in the learner's language, with it off the one in the learned
-// language. The labels follow the language around the box (`TextLanguage` in the chat).
+// Figma O10f "Your plan is ready": the plan box in the chat. The numbers, the first deck, and "Show the plan". The
+// sentence the server wrote for this learner is not shown any more (Hamid, 2026-12-14). Every text is one line
+// (round 2): with the chat's translation switch on the deck's name is the one in the learner's language, with it off
+// the one in the learned language. The labels follow the language around the box (`TextLanguage` in the chat).
 // dailyMinutes (b20-practice-minutes): the learner's daily minimum, shown where the words a day were.
 export function PlanBox({ plan, dailyMinutes = 4, showTranslation = false, onShowPlan }: { plan: Plan; dailyMinutes?: number; showTranslation?: boolean; onShowPlan(): void }) {
   const t = useT();
@@ -33,7 +33,6 @@ export function PlanBox({ plan, dailyMinutes = 4, showTranslation = false, onSho
         <Text accessibilityRole="header" style={[type.heading, styles.ink]}>
           {t('onboarding.plan.title', { goal: count(plan.goalWords) })}
         </Text>
-        {plan.sentence ? <LangText style={[type.small, styles.goal]}>{plan.sentence}</LangText> : null}
       </View>
       <View style={styles.body}>
         {/* Figma: one mono line, "40 DECKS · 1,000 WORDS · AT LEAST 4 MIN A DAY". */}
@@ -66,14 +65,13 @@ export function PlanBox({ plan, dailyMinutes = 4, showTranslation = false, onSho
 }
 
 const styles = StyleSheet.create({
-  // Figma O10f plan card: a mint band (title, the goal line), then the numbers, the first deck and "Show the plan".
+  // Figma O10f plan card: a mint band (the title), then the numbers, the first deck and "Show the plan".
   box: { alignSelf: 'stretch', borderRadius: radius.sheet, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: 'hidden' },
   band: { backgroundColor: colors.greenBg, paddingHorizontal: space[16], paddingVertical: 14, gap: space[4] },
   body: { paddingHorizontal: space[16], paddingTop: 14, paddingBottom: space[16], gap: space[12] },
   ink: { color: colors.text },
   muted: { color: colors.muted },
   green: { color: colors.button },
-  goal: { color: colors.text2 },
   deck: { gap: 2, paddingHorizontal: space[12], paddingVertical: 10, borderRadius: 14, backgroundColor: colors.chip },
   // Figma Button/Secondary.
   show: { height: SHOW, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: colors.surface, ...sheetShadow },

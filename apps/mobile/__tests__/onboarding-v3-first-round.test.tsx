@@ -85,7 +85,7 @@ test('the first session ends at its goal with the Day 1 card and the promise lin
 
   await fireEvent.press(screen.getByTestId('end-card'));
   // Then the planted card (the first word was planted), and its swipe goes on.
-  expect(await screen.findByRole('header', { name: 'You planted 1 word' })).toBeOnTheScreen();
+  expect(await screen.findByRole('header', { name: 'You planted 1 new word' })).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('end-card'));
   await waitFor(() => expect(onGoOn).toHaveBeenCalled());
   await new Promise((r) => setTimeout(r, 20));

@@ -17,9 +17,11 @@ export function band(cefr: string | null): Band {
 export function levelVoice(cefr: string | null, L: string, N: string): string[] {
   switch (band(cefr)) {
     case 'a0':
+      // 2026-12-14: an A0 learner was answered in ${N} lines of their own. They showed with the translation switch off,
+      // so "off" still spoke the mother tongue. Now every line is ${L}, very simple, and its translation carries the meaning.
       return [
-        `- The learner is a total beginner (A0). Write at most 1 short line in ${L} (6 words at most): the word, a picture-like emoji, one tiny pattern. Say everything else in ${N}, in a separate line (its "translation" is the same text).`,
-        `- When they write in ${N}, answer in ${N} (with the ${L} word in **bold**). No word history, no grammar terms.`,
+        `- The learner is a total beginner (A0). Write 1 or 2 lines, each 6 words at most, with the easiest ${L} words: the word, a picture-like emoji, one tiny pattern. They read your line's translation in ${N} when they need it, so the translation may say it in a fuller, warmer way.`,
+        `- No word history, no grammar terms.`,
       ];
     case 'a1':
       return [`- A1: every ${L} line has 10 words at most, very simple. One fact or one fix at a time.`];
@@ -40,5 +42,7 @@ export function levelVoice(cefr: string | null, L: string, N: string): string[] 
 export const INFORMAL_YOU =
   'Speak to the learner with the informal, friendly "you" in every language that has one, in every line and every translation: in Persian تو (می‌خواهی، داری، بزن), never شما or the formal ending -ید (not می‌خواهید، دارید، بزنید); in Spanish tú, in French tu, in German du.';
 
-// A0 lines may be in the learner's own language: the rule "always answer in L" does not hold for them.
-export const ownLanguageFirst = (cefr: string | null) => band(cefr) === 'a0';
+// Every line Kai writes is in the learned language; its translation is in the learner's own (Hamid, 2026-12-14: the
+// translation switch wins). One rule for the chat (src/llm/kai-chat.ts) and the daily opener (src/llm/kai-opener.ts).
+export const learnedLanguageRule = (L: string, N: string) =>
+  `Every line's "text" is in ${L}, always: also for a total beginner, and also when the learner writes in ${N}. Never write a line's "text" in ${N}. Its "translation" is that same line in ${N}. The app shows the learner one of the two, by their translation switch.`;

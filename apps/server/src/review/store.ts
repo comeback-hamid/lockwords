@@ -5,7 +5,8 @@ import type { createDb } from '../db/client.js';
 import { plantedSql, unseenSql } from '../db/growth.js';
 import { picturePath } from '../db/pictures.js';
 import { cards, decks, profiles, quickChecks, reviewDays, reviewEvents, users, type ReviewEventState } from '../db/schema.js';
-import { sameLook } from '../llm/quick-checks.js';
+import { lowLevel, sameLook } from '../llm/quick-checks.js';
+import { infoOut } from '../llm/word-info.js';
 import { listed, randomTitles, type PlanRow } from '../plan/order.js';
 import { isEnglish } from '../plan/level.js';
 import { levelCode } from '../plan/template.js';
@@ -112,6 +113,7 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
   example: r.card.example,
   exampleTranslation: r.card.exampleTranslation,
   ...(r.card.meaning ? { meaning: r.card.meaning } : {}),
+  ...(infoOut(r.card.info) ? { info: infoOut(r.card.info) } : {}),
   stage: r.card.stage,
   ...(r.card.pictureId ? { imageUrl: picturePath(r.card.pictureId) } : {}),
   ...(r.card.voiceId ? { voiceUrl: voicePath(r.card.voiceId) } : {}),
@@ -131,7 +133,8 @@ const toState = (c: CardState): ReviewEventState => {
 // Was the word unseen before this history row (item 107)? In SQL: src/db/growth.ts.
 const wasUnseen = (before: ReviewEventState) => !isPlanted(before);
 // Checks saved before 2026-12-08 can have a right "meaning" option that looks unlike the others: made alike here too.
-const toCheck = (q: typeof quickChecks.$inferSelect): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.type === 'meaning' || q.type === 'gap' ? sameLook(q.options, q.answer) : q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'] });
+// `low`: the learner is at A0 or A1 now. Only then the app gets a gap sentence's translation (Hamid, 2026-12-14).
+export const toCheck = (q: typeof quickChecks.$inferSelect, low = false): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.type === 'meaning' || q.type === 'gap' ? sameLook(q.options, q.answer) : q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'], ...(low && q.type === 'gap' && q.translation && q.translationAnswer ? { translation: q.translation, translationAnswer: q.translationAnswer } : {}) });
 export const WIDGET_CARD_BACK_MS = 2 * 86_400_000; // a widget card closed once comes back this long after (product.md 7.2)
 // The widget card rule. closes 0 with closedAt set = a row from before the count: one close.
 export function widgetCardOpenRule(row: { closedAt: Date | null; closes: number; addedAt: Date | null }, now: Date): boolean {
@@ -175,12 +178,12 @@ export function createReviewStore(db: Db): ReviewStore {
     // Spell it and Make a sentence gets the level's ladder.
     const level = profile ? levelCode({ level: profile.level as Profile['level'], cefr: profile.cefr }) : null;
     const from: From = level ? (profile!.v3 ? practiceLadder(level) : gapFrom(level)) : GAP_FROM;
-    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, gapFrom: from, extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced, filled: row?.filled ?? false };
+    return { wordsPerDay: profile?.wordsPerDay ?? WORDS_PER_DAY, gapFrom: from, low: lowLevel(level), extraNew: row?.extraNew ?? 0, checked: row?.checked ?? [], next: (row?.next ?? null) as NextRound | null, practiced: (row?.practiced ?? {}) as Practiced, filled: row?.filled ?? false };
   }
   // The quick checks of these words, only of the types of the learner's ladder (an older app never sees a V3 type).
   // V3 batch 3: Spell it and Make a sentence need no model: their check is the word itself. A word that has none yet
   // gets one here, the first time a round needs it.
-  const checksOf = async (cardIds: string[], from: From = GAP_FROM) => {
+  const checksOf = async (cardIds: string[], from: From = GAP_FROM, low = false) => {
     const map = new Map<string, Check[]>();
     if (cardIds.length === 0) return map;
     const types = ladderOf(from).map((t) => t.type);
@@ -198,7 +201,7 @@ export function createReviewStore(db: Db): ReviewStore {
       }
     }
     // A Spell it row made before the 1-or-2-words rule is not used for a longer item.
-    for (const q of rows) if (q.type !== 'spell' || spellable(q.prompt)) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q)]);
+    for (const q of rows) if (q.type !== 'spell' || spellable(q.prompt)) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q, low)]);
     return map;
   };
   const reviewedBefore = async (userId: string, day: string) => {
@@ -328,7 +331,7 @@ export function createReviewStore(db: Db): ReviewStore {
       more: picked.more,
       ...(from ? { fromDeckTitle: randomTitles(rows).get(from.id) ?? from.title } : {}),
       ...(from?.titleTranslation ? { fromDeckTitleTranslation: from.titleTranslation } : {}),
-      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...seen, ...waitingCards, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))], kept_.gapFrom),
+      checks: await checksOf([...new Set([...due, ...(first ?? []), ...fresh, ...reviewed, ...seen, ...waitingCards, ...pool.filter((c) => nextIds.has(c.card.id)).map((c) => c.card)].map((c) => c.id))], kept_.gapFrom, kept_.low),
       checked: kept_.checked,
       first,
       next: kept_.next,
@@ -385,7 +388,7 @@ export function createReviewStore(db: Db): ReviewStore {
         // card's swipe. When the day's newest answer is newer than the newest row, Undo takes back only that answer, and
         // the check can be asked again. The next Undo takes back the swipe before it.
         const [days] = await tx.select().from(reviewDays).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
-        const { gapFrom: from } = await dayRow(userId, day, tx); // the check type by the learner's level
+        const { gapFrom: from, low } = await dayRow(userId, day, tx); // the check type by the learner's level
         // (A second answer to a check whose first answer has its row changes nothing: Undo takes back that row, below.)
         const answeredRow = last && !last.undoneAt && CHECK_KINDS.includes(last.kind) && last.cardId === days?.lastCheckCardId;
         if (days?.lastCheckCardId && days.lastCheckAt && !answeredRow && (!last || days.lastCheckAt > last.createdAt)) {
@@ -397,7 +400,7 @@ export function createReviewStore(db: Db): ReviewStore {
             await tx.update(reviewDays).set({ practiced: dropPracticed(checkedId, 'card'), lastCheckCardId: null, lastCheckAt: null, lastCheckId: null }).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
             return toCard(row);
           }
-          const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, checkedId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
+          const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, checkedId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map((q) => toCheck(q, low));
           const check = checks.find((c) => c.id === days.lastCheckId) ?? checks.find((c) => c.type === typeFor(row.card.stage, from)) ?? checks[0];
           await tx.update(reviewDays).set(unchecked(days, checkedId, check)).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
           return { ...toCard(row), ...(check ? { check } : {}) };
@@ -434,7 +437,7 @@ export function createReviewStore(db: Db): ReviewStore {
         }
         const answer = CHECK_KINDS.includes(last.kind);
         const [row] = await cardRows(tx).where(and(kept(userId), eq(cards.id, last.cardId)));
-        const checks = answer ? (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, last.cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck) : [];
+        const checks = answer ? (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, last.cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map((q) => toCheck(q, low)) : [];
         const check = (days?.lastCheckCardId === last.cardId ? checks.find((c) => c.id === days.lastCheckId) : undefined) ?? checks.find((c) => c.type === typeFor(b.stage, from)) ?? checks[0];
         // The answered check can be asked again today.
         if (answer && days) await tx.update(reviewDays).set(unchecked(days, last.cardId, check)).where(and(eq(reviewDays.userId, userId), eq(reviewDays.reviewDay, day)));
@@ -584,7 +587,7 @@ export function createReviewStore(db: Db): ReviewStore {
         const [found] = await cardRows(tx).where(and(kept(userId), eq(cards.id, cardId), eq(cards.known, false)));
         if (!found) return null;
         const card = toCard(found);
-        const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map(toCheck);
+        const checks = (await tx.select().from(quickChecks).where(eq(quickChecks.cardId, cardId)).orderBy(asc(quickChecks.createdAt), asc(quickChecks.id))).map((q) => toCheck(q, row.low));
         // Build 12 (102): the checks that wait in the round take turns between the types.
         const check = practiceCheck(card, checks, row.practiced[cardId], row.gapFrom, crowded(row.practiced));
         if (!check) return null;
