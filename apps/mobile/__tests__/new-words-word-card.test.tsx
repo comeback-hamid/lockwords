@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { createAudioPlayer } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
-import * as Speech from 'expo-speech';
 import { AppState, StyleSheet } from 'react-native';
 
 import { createApi, type KaiChat, type KaiMessage, type KaiTurn, type KaiWord } from '@/api/client';
@@ -10,7 +10,7 @@ import { api } from '@/auth/boot';
 import { SECURE_KEYS } from '@/auth/session-storage';
 import { WordCard } from '@/components/chat/word-card';
 import { clearReviewDot, loadReviewDot, showReviewDot } from '@/review/dot';
-import { saveSpeechLanguage } from '@/review/speech-language';
+import { resetVoices, setVoiceAsker } from '@/review/speak';
 import { colors } from '@/theme/theme';
 
 const mockStore = new Map<string, string>();
@@ -19,7 +19,6 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockStore.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockStore.delete(k)),
 }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
 let mockPath = '/';
 jest.mock('expo-router', () => ({
@@ -109,11 +108,38 @@ describe('Word card', () => {
     expect(screen.getByLabelText('Voy al mercado.')).toBeOnTheScreen();
   });
 
-  test('the speaker says the word in the learning language', async () => {
-    await saveSpeechLanguage('es');
+  // Hamid, 2026-12-14: never the phone's voice. A word Kai gave has no sound of its own: the card asks the server for
+  // it when it shows, the speaker spins meanwhile, and the server's sound plays. No sound = a faded speaker.
+  test('the speaker plays the server sound of the word, asked for when the card shows', async () => {
+    resetVoices();
+    let answer!: (u: string) => void;
+    const ask = jest.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+    setVoiceAsker(ask);
     await render(<WordCard word={word()} onAdd={jest.fn()} />);
+    expect(ask).toHaveBeenCalledWith('para llevar', undefined);
     await fireEvent.press(screen.getByRole('button', { name: 'Say the word' }));
-    expect(Speech.speak).toHaveBeenLastCalledWith('para llevar', expect.objectContaining({ language: 'es', useApplicationAudioSession: false }));
+    expect(screen.getByTestId('speaker-loading')).toBeOnTheScreen();
+    const player = { isLoaded: false, playing: false, play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(async () => {}), remove: jest.fn() };
+    jest.mocked(createAudioPlayer).mockReturnValueOnce(player as never);
+    await act(async () => answer('https://api.test/voices/para-llevar'));
+    expect(createAudioPlayer).toHaveBeenCalledWith('https://api.test/voices/para-llevar', { downloadFirst: true });
+    player.isLoaded = true; // the file is on the phone: the tapped word plays
+    await waitFor(() => expect(player.play).toHaveBeenCalled());
+    expect(screen.queryByTestId('speaker-loading')).toBeNull();
+    expect(ask).toHaveBeenCalledTimes(1);
+    setVoiceAsker(null);
+  });
+
+  test('no sound could be made: the speaker is faded and a new tap asks again', async () => {
+    resetVoices();
+    const ask = jest.fn(async () => Promise.reject(new Error('503')));
+    setVoiceAsker(ask);
+    await render(<WordCard word={word()} onAdd={jest.fn()} />);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Say the word' })));
+    expect(screen.getByTestId('speaker-none')).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Say the word' })));
+    expect(ask.mock.calls.length).toBeGreaterThanOrEqual(2);
+    setVoiceAsker(null);
   });
 
   test('Add: busy while it runs, then "Added" with a check and no more taps', async () => {

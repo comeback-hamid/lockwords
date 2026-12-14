@@ -2,6 +2,7 @@ import { identify, setPerson } from '@/analytics';
 import { withRoundFacts } from '@/analytics/watch';
 import { createApi } from '@/api/client';
 import { backend } from '@/config/backend';
+import { setVoiceAsker } from '@/review/voice-asker';
 
 import { ensureGuest } from './guest';
 import { setMe } from './me-store';
@@ -14,6 +15,8 @@ export const api = createApi({
   getToken: async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
   analytics: { track: withRoundFacts, person: setPerson }, // the events of every server call (docs/events.md)
 });
+// A speaker whose word has no sound yet asks the server for it (src/review/speak.ts).
+setVoiceAsker((word, cardId) => api.wordVoice(word, cardId));
 
 // Called once from the root layout. Never blocks the screen and never throws.
 // On a fresh install the old session is removed again once the login client is done with it (`getSession` waits for

@@ -23,7 +23,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/auth/boot', () => ({ api: { fetchKaiNotice: jest.fn(), fetchPlan: jest.fn(), startPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchDeck: jest.fn(), removeCard: jest.fn() } }));
 jest.mock('@/platform/key-store', () => ({ getItemAsync: jest.fn(async () => null), setItemAsync: jest.fn(async () => {}), deleteItemAsync: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn(() => () => {}), warmUpSpeech: jest.fn() }));
+jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn(() => () => {}) }));
 
 const mockApi = jest.mocked(api);
 const planDeck = (over: Partial<PlanDeck> = {}): PlanDeck => ({ id: 'a', position: 0, title: 'Your job interview', titleTranslation: null, kind: 'plan', wordCount: 20, state: 'ready', stages: Array(20).fill(0), started: false, ...over });

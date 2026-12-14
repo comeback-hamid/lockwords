@@ -6,7 +6,8 @@ import { Text } from '@/components/app-text';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
-import { sayWord, warmUpSpeech } from '@/review/speak';
+import { loadVoice, sayWord } from '@/review/speak';
+import { SpeakerIcon } from '@/review/speaker-icon';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 
 import { directionStyle, isRtl } from './direction';
@@ -30,8 +31,9 @@ export function WordCard({ word, onAdd }: Props) {
   const t = useT();
   const [state, setState] = useState<State>(word.added ? 'added' : word.already ? 'already' : 'idle');
   const [failed, setFailed] = useState(false);
-  // The voice is loaded when the card shows, so the first tap on the speaker does not start late.
-  useEffect(warmUpSpeech, []);
+  // The word's sound (made on the server, never the phone's voice) is asked for when the card shows, so the first tap
+  // on the speaker plays it with no wait. Kai's word cards have no sound of their own (2026-12-14).
+  useEffect(() => loadVoice(null, word.word), [word.word]);
   const example = markedExample(word.example, word.word);
   // The server's other texts never show stars either.
   const [shownWord, meaning, exampleMeaning] = [word.word, word.translation, word.exampleTranslation].map(plainText) as [string, string, string];
@@ -54,7 +56,7 @@ export function WordCard({ word, onAdd }: Props) {
       <View testID="word-row" style={[styles.wordRow, isRtl(word.word) && styles.wordRowRtl]}>
         <LangText style={[type.headline, styles.word, directionStyle(shownWord)]}>{shownWord}</LangText>
         <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={() => sayWord(word.word)} hitSlop={space[4]} style={({ pressed }) => [styles.speaker, pressed && styles.speakerPressed]}>
-          <Icon name="speaker" color={colors.text2} />
+          <SpeakerIcon word={word.word} color={colors.text2} />
         </Pressable>
       </View>
       <LangText style={[type.callout, styles.muted, directionStyle(meaning)]}>{meaning}</LangText>

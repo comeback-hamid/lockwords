@@ -6,10 +6,10 @@ import { Text } from '@/components/app-text';
 import { Composer } from '@/components/chat/composer';
 import { directionStyle } from '@/components/chat/direction';
 import { KaiText } from '@/components/chat/kai-text';
-import { Icon } from '@/components/icon';
 import { play, tap } from '@/feel';
 import { useT } from '@/i18n';
 import { sayWord } from '@/review/speak';
+import { SpeakerIcon } from '@/review/speaker-icon';
 import { evenRows, isSpelled, longestTile, spellGroups, spellRows, spellTiles } from '@/review/spell';
 import type { SentenceFeedback } from '@/review/types';
 import { colors, layout, radius, space, type } from '@/theme/theme';
@@ -85,7 +85,7 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
   return (
     <View style={styles.spell}>
       <Pressable testID="spell-play" accessibilityRole="button" accessibilityLabel={t('review.check.hearAgain')} onPress={say} style={({ pressed }) => [styles.play, pressed && styles.playPressed]}>
-        <Icon name="speaker" color={colors.white} />
+        <SpeakerIcon word={word} color={colors.white} />
       </Pressable>
       <Text style={[type.caption, styles.text2]}>{t('review.check.hearAgain')}</Text>
       <View testID="spell-slots" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.rows} accessibilityLabel={done ? undefined : t('review.check.spellSlots', { count: slots.filter((l) => l !== ' ').length })}>
