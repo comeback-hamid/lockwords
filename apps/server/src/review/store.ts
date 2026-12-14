@@ -133,6 +133,8 @@ const toState = (c: CardState): ReviewEventState => {
 const wasUnseen = (before: ReviewEventState) => !isPlanted(before);
 // Checks saved before 2026-12-08 can have a right "meaning" option that looks unlike the others: made alike here too.
 // `low`: the learner is at A0 or A1 now. Only then the app gets a gap sentence's translation (Hamid, 2026-12-14).
+// Always 3 answers (Hamid, 2026-12-14): a pick-the-meaning or fill-the-gap check with fewer options (an old row) is not shown.
+export const shownCheck = (q: { type: string; options: string[] }) => (q.type !== 'meaning' && q.type !== 'gap') || q.options.length >= 3;
 export const toCheck = (q: typeof quickChecks.$inferSelect, low = false): Check => ({ id: q.id, cardId: q.cardId, type: q.type as Check['type'], prompt: q.prompt, options: q.type === 'meaning' || q.type === 'gap' ? sameLook(q.options, q.answer) : q.options, answer: q.answer, optionsIn: q.optionsIn as Check['optionsIn'], ...(low && q.type === 'gap' && q.translation && q.translationAnswer ? { translation: q.translation, translationAnswer: q.translationAnswer } : {}) });
 export const WIDGET_CARD_BACK_MS = 2 * 86_400_000; // a widget card closed once comes back this long after (product.md 7.2)
 // The widget card rule. closes 0 with closedAt set = a row from before the count: one close.
@@ -200,7 +202,7 @@ export function createReviewStore(db: Db): ReviewStore {
       }
     }
     // A Spell it row made before the 1-or-2-words rule is not used for a longer item.
-    for (const q of rows) if (q.type !== 'spell' || spellable(q.prompt)) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q, low)]);
+    for (const q of rows) if ((q.type !== 'spell' || spellable(q.prompt)) && shownCheck(q)) map.set(q.cardId, [...(map.get(q.cardId) ?? []), toCheck(q, low)]);
     return map;
   };
   const reviewedBefore = async (userId: string, day: string) => {
