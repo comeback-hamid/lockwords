@@ -45,9 +45,10 @@ async function rowsOf(userId: string) {
     kaiEvents: await n('kai_events'),
     widgetPlans: await n('widget_plans'),
     wordTests: await n('word_test_results'),
+    learnerAccess: await n('learner_access'),
   };
 }
-const NOTHING = { users: 0, profiles: 0, plans: 0, planChanges: 0, deckPlans: 0, decks: 0, cards: 0, quickChecks: 0, reviewEvents: 0, reviewDays: 0, kaiMessages: 0, kaiNotes: 0, kaiNotices: 0, kaiOpeners: 0, kaiEvents: 0, widgetPlans: 0, wordTests: 0 };
+const NOTHING = { users: 0, profiles: 0, plans: 0, planChanges: 0, deckPlans: 0, decks: 0, cards: 0, quickChecks: 0, reviewEvents: 0, reviewDays: 0, kaiMessages: 0, kaiNotes: 0, kaiNotices: 0, kaiOpeners: 0, kaiEvents: 0, widgetPlans: 0, wordTests: 0, learnerAccess: 0 };
 
 // A learner with a row in every table. `sharedPicture` is on one of their cards next to a picture of their own.
 async function learner(sharedPicture: string) {
@@ -74,6 +75,7 @@ async function learner(sharedPicture: string) {
   await db.execute(sql`insert into kai_events (user_id, name) values (${userId}, 'tab_opened')`);
   await db.execute(sql`insert into widget_plans (user_id, slots, looks, counted_until) values (${userId}, '[]', '{}', now())`);
   await db.execute(sql`insert into word_test_results (user_id, language, version, words, raw, lo, hi, r50, g, real_known, fakes, fn, pages, reliable, ticks) values (${userId}, 'en', 4, 1, 1, 1, 1, 1, 0, 1, 0, 0, 'A', true, 'A:1')`);
+  await db.execute(sql`insert into learner_access (user_id, test_plan, source) values (${userId}, 'free', 'test')`);
   return { userId, ownPicture };
 }
 const pictureThere = async (id: string) => (await one(sql`select count(*) as n from card_pictures where id = ${id}`)) === 1;

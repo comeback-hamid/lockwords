@@ -43,6 +43,12 @@ const schema = z.object({
     .string()
     .default('true')
     .transform((v) => v.trim().toLowerCase() !== 'false'),
+  // free-limits (src/access/rule.ts, docs/product.md 9): off (default) = nobody is limited; test = only learners flagged
+  // free with `npm run access:set`; on = every free learner. Read by `accessSettings`, which falls back to safe defaults.
+  FREE_LIMITS: z.string().optional(),
+  FREE_PRACTICE_MINUTES: z.string().optional(), // default 4
+  FREE_LIMITS_PLATFORMS: z.string().optional(), // comma list, default "ios"
+  FREE_WIDGET_LIMIT: z.string().optional(), // "on" = the widget is Pro only (off: the widget is free for now, Hamid 2026-12-14)
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.

@@ -1165,6 +1165,9 @@
           "goalReached": {
             "type": "boolean"
           },
+          "sessionMinutes": {
+            "type": "integer"
+          },
           "today": {
             "type": "object",
             "properties": {
@@ -3891,6 +3894,127 @@
         },
         "required": [
           "word"
+        ]
+      },
+      "Access": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "trial",
+              "pro"
+            ]
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "practiceMinutesPerDay": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "widget": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "practiceMinutesPerDay",
+              "widget"
+            ]
+          },
+          "usedMinutesToday": {
+            "type": "integer"
+          },
+          "trialAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "limited",
+          "limits",
+          "usedMinutesToday",
+          "trialAvailable"
+        ]
+      },
+      "PracticeSessionAnswer": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "usedMinutes": {
+            "type": "integer"
+          },
+          "leftMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "allowed",
+          "usedMinutes",
+          "leftMinutes"
+        ]
+      },
+      "AccessBadRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PracticeSessionStart": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "platform": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "minutes",
+          "first"
         ]
       }
     },
@@ -7355,6 +7479,141 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WordVoiceUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/access": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's plan and limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Access"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/access/refresh": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The same, read again (after a purchase or a restore)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Access"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/review/practice-session": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeSessionStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the session may start, and the minutes used and left today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSessionAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not 2, 3 or 4 minutes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessBadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
                 }
               }
             }

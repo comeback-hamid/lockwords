@@ -3,6 +3,7 @@ import type { WordInfoHeal } from '../review/word-info.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
+import type { AccessStore } from '../access/store.js';
 import type { AuthUser } from '../auth.js';
 import { createCardTalk } from '../kai/card-talk.js';
 import type { KaiStore } from '../kai/chat.js';
@@ -98,6 +99,7 @@ const SummarySchema = z
     goalMinutes: z.number().int().optional(),
     practiceSeconds: z.number().int().optional(),
     goalReached: z.boolean().optional(),
+    sessionMinutes: z.number().int().optional(), // free-limits: the minutes of the practice sessions started today (with the access store)
     today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional(), grew: z.number().int().optional() }), // optional: an older server has none. planted: words first met today · watered: planted words reviewed today (build 12) · grew: words whose stage went up today (item 107)
   })
   .openapi('ReviewSummary');
@@ -165,7 +167,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date } & CardTalkDeps;
+type Deps = { wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date; access?: Pick<AccessStore, 'usedMinutes'> } & CardTalkDeps;
 // Build 12 (95), Kai is one chat: a talk about a card joins the Kai thread (src/kai/card-talk.ts).
 type CardTalkDeps = { kai?: Pick<KaiStore, 'addTalk'> } & Parameters<typeof scriptReader>[0];
 
@@ -284,7 +286,8 @@ export function reviewRoutes(deps: Deps) {
       const { day } = reviewDay(clock(), c.req.header('X-Time-Zone'));
       const h = store.history ? await store.history(c.get('user').id, day) : { name: null, days: [], events: [] };
       const practice = h.practice ? { goalMinutes: h.practice.goalMinutes, practiceSeconds: h.practice.seconds, goalReached: h.practice.goalReached } : {};
-      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), ...practice, today: todayNumbers(h.events, h.early) }, 200);
+      const sessions = deps.access ? { sessionMinutes: await deps.access.usedMinutes(c.get('user').id, day) } : {};
+      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), ...practice, ...sessions, today: todayNumbers(h.events, h.early) }, 200);
     })
     .openapi(postPracticeTime, async (c) => {
       const store = need('cards');
