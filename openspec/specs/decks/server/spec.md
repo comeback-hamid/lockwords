@@ -105,7 +105,7 @@ For bands 1–4 the prompt SHALL also hold the difficulty mix: about 10 % easy, 
 - **THEN** the prompt holds the band 0 text and no mix and no measured size
 
 ### Requirement: The difficulty mix of a deck
-From A1 up, every prompt that writes the words of a deck (a plan's decks, the deck made for the learner, a deck added by a plan change, a deck made in the Kai chat) SHALL ask for about 10 % easy items, 40 % items at the learner's level and 50 % items a bit above it (Hamid, 2026-12-14). "A bit above" SHALL be defined for the level as the top of that level and the first step into the next one: common, short, everyday items. The prompt SHALL say that such an item is never a rare, long, bookish or expert word and never a word of a job or a field. A brand-new learner (A0) SHALL get no shares and no item above the level. The learner's level, the core syllabus and the mix of kinds SHALL NOT change with this mix. Spares SHALL be one small step above the deck's hardest items, and at the same level for A0.
+From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 % easy items, 40 % items at the learner's level and 50 % items a bit above it (Hamid, 2026-12-14). A brand-new learner (A0) SHALL get no shares and no item above the level. The learner's level, the core syllabus and the mix of kinds SHALL NOT change with this mix.
 
 #### Scenario: A deck of 20 for an A2 learner
 - **WHEN** the words of a 20-item deck are written for an A2 learner
@@ -115,6 +115,13 @@ From A1 up, every prompt that writes the words of a deck (a plan's decks, the de
 #### Scenario: Brand new
 - **WHEN** the words of a deck are written for an A0 learner
 - **THEN** the prompt has no difficulty shares and allows no item above the level
+
+### Requirement: What "a bit above" means
+"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level).
+
+#### Scenario: The ceiling
+- **WHEN** the words of a deck are written for an A1 learner
+- **THEN** the prompt says a bit above is "A1 plus", not A2, and that nothing in the deck is a B1 item or higher
 
 #### Scenario: The judges know the mix
 - **WHEN** the level judge checks an A1, A2, B1 or B2 deck, or the deck-fit check runs for a learner from A1 up
