@@ -5,7 +5,7 @@ import type { Learner } from '../plan/learner.js';
 import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
 import { BANDS, ITEM_KINDS, ModelDeckSchema, type LevelCode, type SkeletonDeck, type Template } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
-import { bandRule, CONTENT_RULES, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
+import { bandRule, CONTENT_RULES, difficultyText, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 import { placeCore, syllabusOf, syllabusRule } from '../plan/syllabus.js';
 import { LEVEL_CODES } from '../plan/template.js';
 
@@ -99,7 +99,10 @@ export function coreLines(l: Learner, from: LevelCode, to: LevelCode): string {
 const deckRules = (from: LevelCode, language: string) => {
   const size = deckSize(from);
   const script = scriptRule(language);
-  return `${script ? `${script} ` : ''}A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, Math.round((size.min + size.max) / 2))} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
+  const aim = Math.round((size.min + size.max) / 2);
+  // The mix of kinds, then how hard the items are (Hamid, 2026-12-14: 10 % easy, 40 % at the level, 50 % a bit above; none for A0).
+  const hard = difficultyText(from, aim);
+  return `${script ? `${script} ` : ''}A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, aim)}${hard ? ` ${hard}` : ''} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
 };
 
 export const TAILOR_SYSTEM =
@@ -169,7 +172,7 @@ export function outlinePrompt({ learner, from, to }: SkeletonInput): string {
 }
 
 // The words of a few decks of the outline. A core deck's words never see the learner's job or goal (coreLines).
-function wordsPrompt(input: SkeletonInput, outline: OutlineDeck[], group: OutlineDeck[]): string {
+export function wordsPrompt(input: SkeletonInput, outline: OutlineDeck[], group: OutlineDeck[]): string {
   const { learner, from, to } = input;
   const language = promptLanguage(learner.learningLanguage);
   const core = !!syllabusOf(from) && group.every((d) => !d.theme && (d.core ?? 0) > 0);

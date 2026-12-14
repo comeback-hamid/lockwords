@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CONTENT_RULES } from '../plan/content-rules.js';
+import { aboveText, CONTENT_RULES } from '../plan/content-rules.js';
 import type { Learner } from '../plan/learner.js';
 import { rankOf } from '../plan/level.js';
 import { askJson, JUDGE_MODEL, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model.js';
@@ -66,6 +66,15 @@ const wordLine = (english: boolean) => (i: ChangeDeck['items'][number]) => {
   return `${i.text} · ${i.kind} · ${i.band}${rank ? ` · rank ${rank}` : ''}`;
 };
 
+// How a deck is mixed, as the judge must know it (Hamid, 2026-12-14: 10 % easy, 40 % at the level, 50 % a bit above;
+// A0 has no "stretch" items). Without it a learner who finds the bit-above half hard looks like a learner in a plan
+// that is too hard, and one who knows the one easy item looks like one above the plan.
+function made(from: LevelCode): string {
+  const count = `What counts most is how the learner swiped "at_level" items, and whether a deck's own "at_level" items are below or above this learner. When most of the "at_level" items they swiped were too easy, they are likely above this plan's level: then a deck whose "at_level" items are as common as (or more common than) the ones they knew is "harder". When most "at_level" items were hard, a deck whose "at_level" items are as rare as (or rarer than) those is "easier".`;
+  if (from === 'a0') return `How the decks are made: every deck mixes on purpose a few "easy" items (warm-up words the learner may know) and mostly "at_level" items, and no "stretch" items, easiest first. So "too easy" swipes on "easy" items are expected and say little. ${count}`;
+  return `How the decks are made: every deck is mixed on purpose, easiest first: about 1 in 10 are "easy" items (warm-up words the learner may know), about 4 in 10 are "at_level" items, and about half are "stretch" items, a bit above the level. ${aboveText(from)} So "too easy" swipes on "easy" items are expected and say little, and "hard" swipes on "stretch" items are expected too: a "stretch" item should feel new and a little hard. ${count} A deck is also "easier" when its "stretch" items are more than a bit above (rare, long or expert items), and "harder" when its "stretch" items are no harder than its "at_level" ones.`;
+}
+
 export function fitPrompt({ learner, from, to, signal, decks, fixed }: FitInput): string {
   const english = learnsEnglish(learner.learningLanguage);
   const felt = signal.sign === 'easy' ? 'easy' : 'hard';
@@ -80,7 +89,7 @@ ${learnerLines(learner, from, to)}
 How they swiped ${when} (word · band · swipe; "too easy" = they already know it, "got it" = they learned it, "hard" = it was hard). These words felt ${felt}:
 ${signal.swipes.map((s) => `- ${s.word}${s.band ? ` · ${s.band}` : ''} · ${SWIPE[s.swipe] ?? s.swipe}`).join('\n')}
 
-How the decks are made: every deck mixes on purpose a few "easy" items (warm-up words the learner may know), mostly "at_level" items, and${from === 'a0' || from === 'a1' || from === 'a2' ? ' no' : ' at most 2'} "stretch" items, easiest first. So "too easy" swipes on "easy" items are expected and say little. What counts is how the learner swiped "at_level" and "stretch" items, and whether a deck's own "at_level" items are below or above this learner. When most of the "at_level" items they swiped were too easy, they are likely above this plan's level: then a deck whose "at_level" items are as common as (or more common than) the ones they knew is "harder". When most "at_level" items were hard, a deck whose "at_level" items are as rare as (or rarer than) those is "easier".
+${made(from)}
 
 Decks that are started or that the learner made (these do not change): ${fixed.length ? fixed.join('; ') : 'none'}.
 

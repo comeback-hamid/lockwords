@@ -19,7 +19,8 @@ const MAX_CHARS = 60; // a card's word is at most 60 characters (src/plan/templa
 // A0 also follows vocab-engine band 0: single words and tiny fixed phrases only.
 const BANNED: Partial<Record<Level, Kind[]>> = { a0: ['idiom', 'phrasal_verb', 'collocation'], a1: ['idiom'] };
 const A0_PHRASE_SHARE = 0.3;
-// The engine's mix is 25 % easy, 50 % at level, 25 % stretch. A deck may lean a little, not more.
+// A ready plan's mix is 25 % easy, 50 % at level, 25 % stretch (the mix they were made with; live plans use 10 / 40 / 50
+// since 2026-12-14, see prompts.ts). A deck may lean a little, not more.
 const MIN_SHARE = { easy: 0.15, at_level: 0.35, stretch: 0.15 } as const;
 const WORD_SHARE_FROM_B1 = 0.5; // vocab-engine bands 3 and 4: less than half single words
 const HIGH: Level[] = ['b1', 'b2', 'c1', 'c2'];

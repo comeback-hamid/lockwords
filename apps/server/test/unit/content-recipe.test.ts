@@ -44,7 +44,7 @@ test('the rules name the bad A1 item and the bad C2 word, and ask for daily-life
 
 const learner: Learner = { learningLanguage: 'es', nativeLanguage: 'fa', level: 'beginner', knownWords: 300, cefr: 'A1', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 10, name: 'Hamid', occupation: null, targetDate: null, targetNote: null, firstWords: 'shopping' };
 
-test('plan decks: the mix counts, the rules, no stretch items for beginners, no "harder" spares', () => {
+test('plan decks: the mix counts, the rules, no old quarter-stretch mix (since 2026-12-14 beginners from A1 have bit-above items; test/unit/word-mix.test.ts)', () => {
   const p = tailorPrompt({ learner, from: 'a1', to: 'a2', template: makeTemplate('es-a1-a2', 3, 12) });
   expect(p).not.toContain('a quarter stretch');
   expect(p).toContain('no idioms');
