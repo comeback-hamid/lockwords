@@ -350,7 +350,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // Round 5 (contract 13a): the day's opener, each time the Kai tab opens.
     async fetchKaiOpener(): Promise<KaiOpener> {
       const day = unwrap(await client.POST('/v1/kai/opener'));
-      track('kai_opener_loaded', { kind: day.opener?.kind ?? null, answered: day.opener?.answered ?? null });
+      track('kai_opener_loaded', { kind: day.opener?.kind ?? null, answered: day.opener?.answered ?? null, ...(day.opener?.noteKind ? { note_kind: day.opener.noteKind } : {}) });
       return day;
     },
     // Round 5 (contract 13d): whether the Kai tab has a dot. No model call.
