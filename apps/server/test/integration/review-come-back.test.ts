@@ -158,7 +158,8 @@ test('a word card shown again is practice: Hard is a Hard, Got it and Too easy c
   // their meaning check inside round 2: now gap). w1, w2, w3, w5 ended right: they do not come back. w6 was Too easy.
   // Build 12 (102): mixed in between the word cards.
   expect(shape(third).filter((w) => w.startsWith('p'))).toEqual(['p:word 1-4', 'p?word 1-7:gap', 'p?word 1-8:gap', 'p?word 1-9:gap', 'p?word 1-10:gap']);
-  expect(shape(third).filter((w) => !w.startsWith('p'))).toEqual(['spare 1-1', 'word 1-11', 'word 1-12', 'word 1-13', 'word 1-14']);
+  // Hamid, 2026-12-14: the spare word of w6 waits at the end of its deck (it came first before).
+  expect(shape(third).filter((w) => !w.startsWith('p'))).toEqual(['word 1-11', 'word 1-12', 'word 1-13', 'word 1-14', 'word 1-15']);
   expect(shape(third)[0]).toBe('p:word 1-4');
   expect(third.items.every((i, at) => at === 0 || i.kind !== 'check' || third.items[at - 1]!.kind !== 'check')).toBe(true);
   expect(third.items.length).toBeLessThanOrEqual(15);

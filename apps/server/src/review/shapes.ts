@@ -7,7 +7,7 @@ import { voiceUrl } from '../voice/routes.js';
 import { WordInfoSchema } from '../llm/word-info.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
-import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, lateWords, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
+import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, lateWords, leftOf, MIN_ITEMS, mixed, NEXT_NEW, newInOrder, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
 import { canUseIt, isPlanted } from './srs.js';
 
 // The shapes of a review round (docs/v2/contract.md 5) and how a round is put together for the app.
@@ -143,7 +143,7 @@ export function homeOut(d: DayRound) {
 }
 
 // "Continue": the next round. The kept one while it is not finished, else a new one: practice of the round before
-// (Hard first) mixed with 5 new words (a spare word first). Before today's own round is done: that round, as it is.
+// (Hard first) mixed with 5 new words in plan order (a spare word waits at the end of its deck). Before today's own round is done: that round, as it is.
 // V3 batch 3: an app that shows Spell it and Make a sentence says so on every round it asks for (`X-Practice: 3`).
 // From then on the learner's checks follow their level's ladder (round.ts practiceLadder). Kept for good.
 export const PRACTICE_HEADER = 'X-Practice';
@@ -169,8 +169,7 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
     // A new next round.
     // Round 4: at most what is left of the daily cap. With the cap reached the round is practice only, Hard first.
     const capLeft = Math.max(0, (d.cap ?? Infinity) - (d.newToday ?? 0));
-    const spares = new Set(d.spareIds);
-    const fresh = sparesFirst(d.pool, spares, Math.min(NEXT_NEW, capLeft));
+    const fresh = newInOrder(d.pool, Math.min(NEXT_NEW, capLeft));
     // Round 5 (part D): the words of the round before come back first (Hard first), then the new words, then (round
     // 3) the fill of practice of words seen before up to 10, at most 15 in all.
     const back = backItems(comingBack(d.reviewed, d.next, d.practiced), d.checks, d.practiced, d.gapFrom);
@@ -190,7 +189,7 @@ export async function nextOut(c: Context, store: CardsStore, userId: string, now
     const size = made.length + waiting.length;
     if (size < MIN_ITEMS) {
       const inRound = new Set([...made, ...waiting].map((i) => i.card.id));
-      const more = sparesFirst(d.pool.filter((card) => !inRound.has(card.id)), spares, EXTRA_ITEMS);
+      const more = newInOrder(d.pool.filter((card) => !inRound.has(card.id)), EXTRA_ITEMS);
       const early = earlyOf((d.early ?? []).filter((card) => !inRound.has(card.id)), new Set(d.reviewed.map((card) => card.id)), d.practiced, more.length > 0);
       const added: Items = extraRound(early.words, more, MIN_ITEMS - size);
       made = made.length === 0 ? added : mixed([...made, ...added]);
