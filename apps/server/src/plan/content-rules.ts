@@ -118,7 +118,7 @@ export const ABOVE: Record<Exclude<LevelCode, 'a0'>, string> = {
   a1: 'the top of A1 and the first step into A2: common, short, everyday words and phrases that a beginner has probably not met yet (in English: "borrow", "cheap", "crowded", "on time", "Can I try it on?")',
   a2: 'the top of A2 and the first step into B1: common everyday words and phrases that an elementary learner has probably not met yet (in English: "appointment", "to complain", "exhausted", "get along with", "It depends.")',
   b1: 'the top of B1 and the first step into B2: common words, collocations and phrases of everyday talk, work and news that an intermediate learner has probably not met yet (in English: "reluctant", "to postpone", "run out of", "take something for granted")',
-  b2: 'the top of B2 and the first step into C1: common items of educated everyday talk and of the news (in English: "to undermine", "a setback", "come across as", "in hindsight")',
+  b2: 'the top of B2 and the first step into C1: the most common C1 items of educated everyday talk, work and the news, ones a B2 learner has heard but does not use yet (in English: "a trade-off", "in hindsight", "put down roots", "read the fine print", "come across as")',
   c1: 'the top of C1 and the first step into C2: precise, natural items that are still common in speech and in good writing (in English: "nuanced", "to be at odds with", "play it by ear", "a foregone conclusion")',
   c2: 'the top of C2: the finest natural items, still common in educated everyday speech (in English: "a moot point", "to hedge your bets", "to split hairs")',
 };
@@ -132,8 +132,12 @@ const LEVELS: readonly LevelCode[] = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 const IDIOMS: readonly LevelCode[] = ['a1', 'a2', 'b1'];
 const IDIOM = 'An idiom or a saying is almost never a bit above: only one that is very common and whose meaning is easy to guess.';
 export const farLevel = (level: Exclude<LevelCode, 'a0'>) => UP(level, 2);
+// B2 (Hamid, 2026-12-14, "a little bit, not that much"): "B2 plus, not C1" kept every item at B2 in the blind grade
+// (about 25 % above, the same as before the mix), so for B2 the step is named: the most common C1 items, never C2.
+const B2_PLUS = 'Think of it as "B2 plus": the most common C1 items, the first ones a C1 course teaches, one small step and never more. Such an item is one a teacher would label C1, not B2, in the own C1 lists of the language (for Spanish the Instituto Cervantes, for German the Goethe lists, and so on): before you answer, check every "stretch" item, and when a B2 course already teaches it, mark it "at_level" and write a common C1 item in its place, so the shares stay. Nothing in the deck is a C2 item.';
 export function plusText(level: Exclude<LevelCode, 'a0'>): string {
   const L = level.toUpperCase(), next = UP(level, 1), far = UP(level, 2);
+  if (level === 'b2') return B2_PLUS;
   if (!next) return `Think of it as the top of ${L}: one small step, never a show-off word.`;
   return `Think of it as "${L} plus", not ${next}: the easiest, most common part of what comes next, one small step and never more.${far ? ` Nothing in the deck is a ${far} item or higher.` : ''}`;
 }
