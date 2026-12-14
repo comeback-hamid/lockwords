@@ -22,7 +22,7 @@ export type SentenceInput = {
 };
 export type PlanSentenceWriter = { write(input: SentenceInput): Promise<unknown> }; // checked by checkSentence
 
-const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'talking with family and friends', brain: 'keeping the brain sharp', school: 'school', exam: 'passing an exam', other: 'their own reason' };
+const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'talking with family and friends', brain: 'keeping the brain sharp', school: 'education (school or university)', exam: 'passing an exam', just_learn: 'learning a new language for its own sake', other: 'their own reason' };
 const EXAM: Record<string, string> = { ielts: 'IELTS', toefl: 'TOEFL', gre: 'GRE', cambridge: 'a Cambridge exam' };
 const realDay = (s: string | null | undefined) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(new Date(`${s}T00:00:00Z`).getTime()) ? s : null);
 const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
