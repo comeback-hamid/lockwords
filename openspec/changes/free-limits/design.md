@@ -2,10 +2,11 @@
 
 ## Decided (Hamid, 2026-12-14)
 - Trial and Pro: everything, no limit.
-- Free: 4 practice minutes a day in total. After 2 minutes: only "2 more minutes". After 3 or 4: no next session.
-- Free: no lock screen or home screen widget.
-- Encourage the learner to subscribe.
-- Everything else (Kai chat, own decks, My plan) stays as today. More limits for Kai or own decks are a later option, not part of this change.
+- Free: 4 practice minutes a day in total. After 2 minutes: only "2 more minutes". After 3 or 4: no next session. Only practice counts, not Kai chat or My plan.
+- **The widget stays free for everyone for now** (his answer to the plan). F4 to F7 are parked. A widget limit can come later as a server setting.
+- Encourage the learner to subscribe. Kai does not promote Pro in the chat.
+- Limits go live together with the paywall; until then only learners flagged `free`. iOS only for now.
+- Everything else (Kai chat, own decks, My plan) stays as today.
 
 ## 1. Who is Pro
 
@@ -31,7 +32,7 @@ Server settings, changed with a redeploy, never with an app update:
 {
   "plan": "free",
   "limited": true,
-  "limits": { "practiceMinutesPerDay": 4, "widget": false },
+  "limits": { "practiceMinutesPerDay": 4, "widget": true },
   "usedMinutesToday": 2,
   "trialAvailable": true
 }
@@ -44,7 +45,7 @@ Server settings, changed with a redeploy, never with an app update:
 `learner_access`: `user_id` (key), `test_plan` (`free` · `pro` · null), `pro_until` (time or null), `trial` (yes/no), `source` (`revenuecat` · `test`), `updated_at`. Delete account removes the row.
 
 ### Right after a purchase
-The paywall answers `purchased` or `restored`. The app then treats the learner as Pro at once (RevenueCat's own answer on the phone), calls `POST /v1/access/refresh`, and loads the widget plan again so the words come back.
+The paywall answers `purchased` or `restored`. The app then treats the learner as Pro at once (RevenueCat's own answer on the phone) and calls `POST /v1/access/refresh`.
 
 ## 2. The clock and the 4 minutes
 
@@ -75,23 +76,12 @@ It cannot cut a card. A session ends at its own goal, and the card on screen is 
 Minutes used in the trial count too. Trial ended after 6 minutes: the next "more" shows F2. A session that is running when the trial ends is finished.
 
 ## 3. The widget
-
-### Free learner, inside the app
-- **Widget card after the end cards** (W1): the locked card F4. The same "comes back" rule as today (one close hides it 2 days, two closes = gone, a widget on the phone = gone). It never shows on a day the learner already saw F2 (one automatic ask a day).
-- **Widget guide** (Profile row, the card): F5. The videos stay. Both buttons say "Unlock with Pro · 7 days free" and open the paywall. After a purchase it is W2a again.
-
-### A widget already on the phone
-iOS lets anyone add our widget from the widget list; we cannot hide it. So the widget itself goes locked:
-- The new app asks for the plan with `?locked=ok`. For a limited learner the server answers `{ slots: [], endsAt, locked: true }` and keeps no looks.
-- **First version, no native build:** the app turns `locked` into a timeline of one entry in today's layout: word "Your words wait", meaning "Unlock with Pro", no picture, id `locked`. A tap opens `lockwords://review?first=locked`; the app sees `locked` and opens the paywall (`from: locked_widget`). This ships with an over-the-air update.
-- **Next native build:** the drawn lock look of F6 and F7.
-- After a purchase the app loads the plan again and the words come back.
-- Old apps do not send `?locked=ok`, so they keep getting words.
+Free for everyone for now (Hamid, 2026-12-14). `/v1/access` still answers `limits.widget`, from the server setting `FREE_WIDGET_LIMIT` (default `off`, so always `true`). Nothing in the app reads it yet. A later change can use it with the parked Figma frames F4 to F7.
 
 ## 4. Encouraging to subscribe
-- **Where the paywall opens:** F2 button (out of minutes) · F1 and F3 quiet links · F4 widget card · F5 widget guide · a tap on a locked widget. Nowhere else.
+- **Where the paywall opens:** F2 button (out of minutes) · F1 and F3 quiet links. Nowhere else.
 - **Tone:** Kai celebrates first; the limit line is one plain sentence; no red, no countdown, no "Only today", no price on the limit pages (the paywall shows it).
-- **One automatic ask a day:** F2 and F4 are the only pages that come by themselves; at most one of them a day. Links and taps are always allowed.
+- **F2 is the only page that comes by itself**, once per session end. Links are always there, never pushed.
 - **Kai's chat never sells.** It keeps the trust rule in `docs/product.md` 4.
 
 ## 5. What the two changes need from each other
@@ -113,27 +103,14 @@ The paywall change (chat "🏗 Lockwords · Main (fork)") owns the paywall scree
 
 **Order:** whichever merges first creates `learner_access`; the other builds on it. `FREE_LIMITS=on` only after both are live and a real purchase worked on TestFlight.
 
-## 6. Open questions, with my recommendation
-
-**Q1. Do minutes in Kai chat or My plan use up the free 4 minutes?**
-I recommend **no**. The 4 minutes are counted by the practice sessions the learner starts (2 + 2, or 3, or 4), not by the clock that runs on every screen. Otherwise a learner who chats with Kai for 3 minutes could not practice at all, and "2 more minutes" after a 2-minute session would rarely fit.
-
-**Q2. When do the limits reach real users?**
-I recommend **only when the paywall can really sell**. Until then the server switch stays `off` for everyone, and `test` limits only the learners you flag on TestFlight. If limits went live before purchases worked, a learner would hit "Try Pro" and have no way to pay.
-
-**Q3. Android and the web app?**
-I recommend **no limits there for now**. Android has no Google Play purchase yet, and the web payment provider is still open (product.md 9). The server setting `FREE_LIMITS_PLATFORMS=ios` turns them on later with no app update.
-
-**Q4. Should Kai mention Pro in the chat?**
-I recommend **no**. Kai is the learner's friend; selling in the chat breaks the trust rule (product.md 4) that the reviews showed matters most. Kai only appears happy on the F2 page; the words about Pro are the page's, not Kai's.
-
-**Q5. Your own TestFlight testers (you, Fatima, family) when limits go on?**
-I recommend **flagging them `pro` on the server** with the script, so their apps stay as today. Anyone you want to test as free gets the `free` flag. Nothing changes for others while the switch is `test`.
-
-**Q6. A free learner never sees the lock screen widget, which product.md calls the thing that "brings people in".**
-I recommend **keeping your decision and measuring it**: free learners still see the widget in the onboarding paywall and the locked card, and the trial gives them the full widget for 7 days. The server switch lets us give free learners the widget later with no app update if trial starts are low.
+## 6. Questions Hamid answered (2026-12-14)
+1. Only practice counts for the 4 minutes, not Kai chat or My plan. (As recommended.)
+2. Limits go live together with the paywall; he sets up the paywall and tests it. Until then `FREE_LIMITS=test`. (As recommended.)
+3. iOS only for now; Android and the web later. (As recommended.)
+4. Kai does not promote Pro in the chat. (As recommended.)
+5. He sends a list of emails to mark as Pro, after login exists. The per-learner flag stays; the script takes a user id (an email option comes with login).
+6. **Changed:** the widget stays free for everyone for now.
 
 ## Risks
 - RevenueCat is not wired yet. Mitigation: the switch stays `off`; the stand-in paywall only in `test`.
-- The widget can only change at its next timeline update. After a purchase the app reloads it at once; after the trial ends the server's next plan (up to 12 hours) locks it.
 - Two phones of one learner: the server count is shared; the larger count wins.

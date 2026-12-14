@@ -9,7 +9,7 @@ The app SHALL read `GET /v1/access` at start, when it comes back to the front an
 
 #### Scenario: Just bought
 - **WHEN** the paywall answers `purchased`
-- **THEN** the limits are gone at once and the widget plan is loaded again
+- **THEN** the limits are gone at once
 
 ### Requirement: The practice more page offers only what fits
 For a limited learner the practice more page SHALL offer only the minute choices that fit in the free minutes left. With 2 left it shows one button "Practice for 2 more minutes", no chips, and the quiet link "Want more time? Try Pro free for 7 days". Trial and Pro see the page as today (2 · 3 · 4).
@@ -62,31 +62,6 @@ A session SHALL end at its own goal, after the card on screen is finished, as to
 - **WHEN** a limited learner's last free session reaches its goal in the middle of a card
 - **THEN** the card is finished first, then the end cards show
 
-### Requirement: The widget card for a limited learner
-For a limited learner the widget card after the end cards SHALL be locked: a lock on the picture, "Your hard words, on your lock screen", "The widget is part of Lockwords Pro. Try it free for 7 days.", "Try Pro free for 7 days" (it opens the paywall) and "Close it to keep practicing.". It follows today's comes-back rule and never shows on a day the out-of-minutes page showed.
-
-#### Scenario: Locked card
-- **WHEN** a limited learner's widget card is due
-- **THEN** the locked card shows and its button opens the paywall
-
-#### Scenario: One ask a day
-- **WHEN** the out-of-minutes page showed earlier today
-- **THEN** the widget card does not show today
-
-### Requirement: The widget guide for a limited learner
-For a limited learner the widget guide SHALL show "Part of Lockwords Pro. Try it free for 7 days." under the title, keep its videos, and both buttons SHALL say "Unlock with Pro · 7 days free" and open the paywall.
-
-#### Scenario: Guide
-- **WHEN** a limited learner opens the widget guide from Profile
-- **THEN** both buttons say "Unlock with Pro · 7 days free"
-
-### Requirement: A locked widget on the phone
-When the widget plan says `locked`, the app SHALL give the widget one entry: "Your words wait", "Unlock with Pro", no picture, id `locked`. A tap on it SHALL open the paywall. After a purchase the app SHALL load the plan again.
-
-#### Scenario: Tap a locked widget
-- **WHEN** a limited learner taps the locked widget
-- **THEN** the app opens on the paywall with `from: locked_widget`
-
 ### Requirement: Every Try Pro button opens the one paywall
 Every "Try Pro" button and link SHALL call the paywall change's `openPaywall({ from })`. Until that change lands, a stand-in sheet "Lockwords Pro is coming soon" with Close answers `closed`.
 
@@ -95,7 +70,7 @@ Every "Try Pro" button and link SHALL call the paywall change's `openPaywall({ f
 - **THEN** the stand-in sheet shows and Close goes back
 
 ### Requirement: Free limits events
-The app SHALL send `free_limit_reached` (`minutes_used`, `from`), `upgrade_tapped` (`from`), `widget_locked_seen` (`where`), `left` on `practice_more_shown`, and the person property `plan`.
+The app SHALL send `free_limit_reached` (`minutes_used`, `from`), `upgrade_tapped` (`from`), `left` on `practice_more_shown`, and the person property `plan`.
 
 #### Scenario: Out of minutes
 - **WHEN** the out-of-minutes page shows after the end cards

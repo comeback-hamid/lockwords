@@ -5,7 +5,7 @@
 
 #### Scenario: A free learner in test mode
 - **WHEN** `FREE_LIMITS` is `test`, the learner's test flag is `free`, and the app says it is iOS
-- **THEN** the answer is `plan: free`, `limited: true`, `practiceMinutesPerDay: 4`, `widget: false`
+- **THEN** the answer is `plan: free`, `limited: true`, `practiceMinutesPerDay: 4`, `widget: true` (the widget is free for now)
 
 #### Scenario: Pro
 - **WHEN** the learner's test flag is `pro`, or RevenueCat's `pro` entitlement is active
@@ -16,7 +16,7 @@
 - **THEN** `plan` is `trial` and `limited` is false
 
 ### Requirement: The limits switch
-The server SHALL limit nobody when `FREE_LIMITS` is `off` (the default), only learners flagged `free` when it is `test`, and every learner who is not trial or Pro when it is `on`. It SHALL limit only the platforms in `FREE_LIMITS_PLATFORMS` (default `ios`). The free minutes come from `FREE_PRACTICE_MINUTES` (default 4).
+The server SHALL limit nobody when `FREE_LIMITS` is `off` (the default), only learners flagged `free` when it is `test`, and every learner who is not trial or Pro when it is `on`. It SHALL limit only the platforms in `FREE_LIMITS_PLATFORMS` (default `ios`). The free minutes come from `FREE_PRACTICE_MINUTES` (default 4). `limits.widget` is false only when `FREE_WIDGET_LIMIT` is `on` (default `off`).
 
 #### Scenario: Off
 - **WHEN** `FREE_LIMITS` is `off`
@@ -66,18 +66,3 @@ A script SHALL set a learner's test flag to `free`, `pro` or nothing. Delete acc
 #### Scenario: After a reinstall
 - **WHEN** a learner used 4 session minutes today and reinstalls the app
 - **THEN** the summary says `sessionMinutes: 4`
-
-### Requirement: The widget plan for a limited learner
-When the app asks with `?locked=ok` and the learner is limited, `GET /v1/widget/plan` SHALL answer `{ slots: [], endsAt, locked: true }` and count no looks. Without `?locked=ok` the answer is as today, so old apps keep their words.
-
-#### Scenario: New app, free learner
-- **WHEN** a limited learner's new app asks for the plan with `?locked=ok`
-- **THEN** `locked` is true and `slots` is empty
-
-#### Scenario: Old app
-- **WHEN** an old app asks for the plan with no `?locked=ok`
-- **THEN** the plan has the learner's hard words as today
-
-#### Scenario: Pro
-- **WHEN** a Pro learner asks with `?locked=ok`
-- **THEN** the plan has the hard words and no `locked`
