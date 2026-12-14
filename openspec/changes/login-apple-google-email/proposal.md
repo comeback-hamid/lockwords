@@ -67,7 +67,7 @@ None.
 - **Accounts:** Supabase auth settings (done 2026-12-14), Apple, Google Cloud, Resend DNS (see design.md).
 - Docs: `docs/product.md` 8, `docs/events.md`, `docs/roadmap.md`, `docs/tech-debt.md`.
 
-## Questions for Hamid (my recommended answer first)
+## Questions for Hamid: all answered yes (Hamid, 2026-12-14: "Yes, build it all", plan and the 5 new screens)
 1. ~~Kai's gentle ask~~ **Decided by Hamid (2026-12-14):** a kind pop-up once a day from the 2nd practice day, until the learner logs in (see What Changes).
 2. **Look:** the log in page keeps Figma P3 / O0-L text and look (**Hamid: yes, 2026-12-14**). The 4 new small screens (email + code, "Use my saved progress?", Log out row, the daily pop-up) → **Drawn now (links above): OK the pictures, then I build.**
 3. **Second phone with its own plan:** no merge; ask once, then the phone's plan is removed and the saved account comes back. → **Yes.**
