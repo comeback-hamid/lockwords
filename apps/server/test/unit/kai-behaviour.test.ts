@@ -11,14 +11,16 @@ const ctx = (over: Partial<KaiContext> = {}): KaiContext => ({
   words: { total: 0, reviewedLastDay: 0, dueNow: 0, sample: [] }, opening: false, firstVisit: false, userText: 'سلام', ...over,
 });
 
-test('6: each level has its own voice; A0 may be answered in the own language', () => {
+// 2026-12-14 (Hamid: the translation switch wins): A0 is no longer answered in lines of the learner's own language, and
+// no level switches language. Every line is in the learned language; the translation carries the meaning.
+test('6: each level has its own voice; every level writes its lines in the learned language', () => {
   expect(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', null].map(band)).toEqual(['a0', 'a1', 'a2b1', 'a2b1', 'b2', 'c', 'c', 'a1']);
   const a0 = buildKaiPrompt(ctx()).system;
   expect(a0).toContain('total beginner (A0)');
-  expect(a0).toContain('When they write in Persian, answer in Persian');
-  expect(a0).not.toContain('Answer in Spanish even when the learner writes in Persian');
+  expect(a0).not.toContain('When they write in Persian, answer in Persian');
+  expect(a0).toContain('Every line\'s "text" is in Spanish, always');
   const b1 = buildKaiPrompt(ctx({ cefr: 'B1' })).system;
-  expect(b1).toContain('Answer in Spanish even when the learner writes in Persian');
+  expect(b1).toContain('Every line\'s "text" is in Spanish, always');
   expect(b1).toContain('B1: lines of 15 words at most');
   expect(levelVoice('C2', 'German', 'English').join(' ')).toContain('No childish praise');
 });

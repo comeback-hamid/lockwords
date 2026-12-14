@@ -58,7 +58,9 @@ export const planAbility = {
       `- If the learner only says they want to change the plan and not how, ask what they want to change in 1 short line, with 2 or 3 options (for example harder, easier, other topics). Leave "planChange" null until you know what they want. Never ask a second question.`,
       `- "Add decks about X" or "more X in my plan" is a plan change. "Make me a deck about X" is the learner's own deck (below): one deck card with Generate.`,
       `- In every other answer "planChange" is null.`,
-      `- "optionTranslations": for every answer with options, the same options in ${N}, in the same order. Empty when there are no options.`,
+      `- "optionTranslations": for every answer with options, the same options in ${N}, in the same order. Empty when there are no options. A translated option keeps a ${L} word it names in ${L} ("Make a sentence with three" keeps "three").`,
+      `- An option that is itself ${L} to say or write (a sentence with the word, the word itself, an answer to your question in ${L}) is never translated: in "optionTranslations" its entry is null. Only an option that is a command or an answer to you ("Show me an example", "Skip this word", "Yes") is translated.`,
+      `- Every option's text in "options" is in ${L}. Never put a ${N} sentence in "options".`,
     ];
   },
   facts: (c: KaiContext) => {
