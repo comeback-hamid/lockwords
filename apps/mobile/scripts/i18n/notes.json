@@ -14,7 +14,8 @@
     "fa": {
       "onboarding.appLanguage.title": "میخوای به {language} ادامه بدیم؟",
       "onboarding.appLanguage.keep": "به {language} ادامه بدیم",
-      "onboarding.appLanguage.switch": "سوییچ کنیم به {language}"
+      "onboarding.appLanguage.switch": "سوییچ کنیم به {language}",
+      "onboarding.promise.title": "هر روز 2 دقیقه بیا تمرین"
     }
   },
   "screens": {
@@ -493,7 +494,7 @@
     "onboarding.minutes.three.line": "Encouraging sentence under the heading on the 3-minute page. Reassures the learner that this shorter daily practice is still worthwhile, even though it is less than first suggested.",
     "onboarding.minutes.three.yes": "Main button on the 3-minute page. The learner's reply accepting the 3-minute daily goal; here it means that amount suits them. Tapping saves the goal. Keep it short.",
     "onboarding.minutes.three.no": "Smaller link under the main button on the 3-minute page. The learner's reply saying even 3 minutes a day is more than they can do. Tapping shows the 2-minute offer.",
-    "onboarding.promise.title": "Heading of the promise page in setup, under Kai's picture. An invitation, not an order: come and practice for two minutes each day. The number is fixed in the text. Short, warm.",
+    "onboarding.promise.title": "Heading of the promise page in setup, under Kai's picture. An invitation, not an order: come and practice for two minutes each day. A promise, a statement, never a question, in every language (Hamid, 2026-12-14: \"Everything should be consistent in all languages.\"). The number is fixed in the text. Short, warm.",
     "onboarding.promise.line": "Sentence under the heading on the promise page. Three short thoughts: a small daily habit works better than a big plan; the minimum is 2 minutes; practicing longer is always fine. Friendly, not a lecture.",
     "onboarding.promise.label": "Small label on top of the promise card, shown in capital letters where the script has them. It names the card: this is the learner's own promise (first person, 'my'). Two words at most.",
     "onboarding.promise.text": "The promise itself, drawn as handwriting on the card. The learner speaks in first person and promises to practice the language they are learning for at least 2 minutes every day. {language} is the name of that language, already in the app's language (for example English, Spanish); place it where the grammar needs it.",
