@@ -281,6 +281,13 @@
       "when": 1797236880981,
       "tag": "0039_word_info",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797249455570,
+      "tag": "0040_kai_note",
+      "breakpoints": true
     }
   ]
 }

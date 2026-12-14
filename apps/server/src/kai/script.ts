@@ -112,6 +112,11 @@ const LINES = {
   tabWordSentence: 'Make a sentence with “{word}”',
   tabWordExamples: 'More examples of “{word}”',
   tabWordQuestion: 'I have a question about “{word}”',
+  // Kai chat step 1 (the daily note, src/kai/note.ts). noteExample and noteGap are options under a note; noteFallback
+  // is the line of the safe note, which the server makes with no model, before the card's own example sentence.
+  noteExample: 'Show me an example',
+  noteGap: 'Fill the gap',
+  noteFallback: 'You know **{word}**. Here it is in a sentence:',
 } as const;
 
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };

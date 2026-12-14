@@ -12,11 +12,16 @@ import type { Choice } from './abilities/plan.js';
 // The Kai tab's database part (docs/v2/round-5.md A, docs/v2/contract.md 13): the daily opener, its words, the counting.
 
 type Db = ReturnType<typeof createDb>['db'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const OLD_AGE = 999; // a word planted before planted days were kept: old enough for anything
 // teach_word, teach_deck (build 12, 94): a teaching moment in place of the day's kind (src/kai/teach.ts).
-export const ALL_OPENER_KINDS = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word', 'about_day', 'which_right', 'culture', 'fill_gap', 'yesterday', 'streak', 'teach_word', 'teach_deck'] as const;
+export const ALL_OPENER_KINDS = ['fun_fact', 'quiz', 'praise', 'sentence', 'new_word', 'about_day', 'which_right', 'culture', 'fill_gap', 'yesterday', 'streak', 'teach_word', 'teach_deck', 'note'] as const; // note: Kai chat step 1 (src/kai/note.ts)
 export type OpenerKind = (typeof ALL_OPENER_KINDS)[number];
-export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean };
-export type TabWord = { cardId: string; word: string; translation: string; example: string; exampleTranslation: string; hard: boolean; due: boolean; reviewedToday: boolean };
+export type NoteExtras = NonNullable<typeof kaiOpeners.$inferSelect['note']>;
+export type NoteCheck = NonNullable<typeof kaiOpeners.$inferSelect['check']>;
+// read: the Kai tab was opened while it was there, or it was answered. noteKind, asks, extras: a word note only.
+export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean; read: boolean; noteKind: string | null; asks: boolean; extras: NoteExtras | null; replaced: string[] };
+export type TabWord = { cardId: string; word: string; translation: string; example: string; exampleTranslation: string; hard: boolean; due: boolean; reviewedToday: boolean; age: number }; // age: days since it was planted
 // One line of an opener to save. The last line carries the buttons, the word card and the sentence ask.
 export type OpenerToSave = {
   day: string;
@@ -27,16 +32,22 @@ export type OpenerToSave = {
   choices: Choice[];
   card: boolean; // the word card goes on the last line
   sentence: boolean; // the last line asks for a sentence with the word
+  // Kai chat step 1 (the daily note). keepRead: a message the learner read stays in the chat; only one never read
+  // (and never answered) is replaced. Left out = the rule from before: an unanswered one is replaced.
+  keepRead?: boolean;
+  learned?: number; // the learned-word count now
+  note?: { kind: string; asks: boolean; check: NoteCheck; secondWord: string | null; extras: NoteExtras };
 };
+export const READ_WINDOW_MS = 60_000; // the tab was opened this long before the message was saved: it is saved as read
 export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; choices?: Choice[] | null; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
 // What an opener may be about (the Kai chat review, 2026-12-07: openers were the same every day, personal 1.9 of 5).
 export type AboutLearner = { occupation: string | null; notes: string[]; lastTalk: { from: 'kai' | 'user'; text: string }[] };
-export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught'; // taught: a teaching moment (details.what)
+export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught' | 'note_read' | 'note_checked'; // taught: a teaching moment (details.what)
 
 export type KaiTabStore = ReturnType<typeof createKaiTabStore>;
 
 export function createKaiTabStore(db: Db) {
-  const toRow = (r: typeof kaiOpeners.$inferSelect): OpenerRow => ({ id: r.id, day: r.day, kind: r.kind as OpenerKind, cardId: r.cardId, word: r.word, answer: r.answer, messageIds: r.messageIds, answered: r.answeredAt !== null });
+  const toRow = (r: typeof kaiOpeners.$inferSelect): OpenerRow => ({ id: r.id, day: r.day, kind: r.kind as OpenerKind, cardId: r.cardId, word: r.word, answer: r.answer, messageIds: r.messageIds, answered: r.answeredAt !== null, read: r.readAt !== null || r.answeredAt !== null, noteKind: r.noteKind, asks: r.asks, extras: r.note ?? null, replaced: r.replaced });
   // The learner's word as a word card says it: "in My words", with the deck that has it.
   async function ownedIn(q: Pick<Db, 'select'>, userId: string, word: string): Promise<AddWordResult | null> {
     const [have] = await q
@@ -67,12 +78,27 @@ export function createKaiTabStore(db: Db) {
       const [r] = await db.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), sql`${kaiOpeners.day} < ${day}`, kinds ? inArray(kaiOpeners.kind, [...kinds]) : undefined)).orderBy(desc(kaiOpeners.day)).limit(1);
       return r ? toRow(r) : null;
     },
+    // Kai chat step 1: the learner's daily messages before this day, newest first (src/kai/note.ts `PastMessage`).
+    async past(userId: string, day: string, limit = 400) {
+      const rows = await db.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), sql`${kaiOpeners.day} < ${day}`)).orderBy(desc(kaiOpeners.day)).limit(limit);
+      return rows.map((r) => ({ day: r.day, kind: r.kind, noteKind: r.noteKind, cardId: r.cardId, word: r.word, asks: r.asks, read: r.readAt !== null || r.answeredAt !== null, learned: r.learned }));
+    },
+    // Did the learner write or tap in the chat in this time?
+    async typed(userId: string, from: Date, to: Date): Promise<boolean> {
+      const [r] = await db.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), eq(kaiMessages.role, 'user'), gte(kaiMessages.createdAt, from), sql`${kaiMessages.createdAt} < ${to}`)).limit(1);
+      return r !== undefined;
+    },
+    // The Kai tab was opened: this day's message is read (once). Null = there is none, or it was read already.
+    async markRead(userId: string, day: string, now: Date): Promise<{ kind: OpenerKind; noteKind: string | null } | null> {
+      const [r] = await db.update(kaiOpeners).set({ readAt: now }).where(and(eq(kaiOpeners.userId, userId), eq(kaiOpeners.day, day), isNull(kaiOpeners.readAt))).returning({ kind: kaiOpeners.kind, noteKind: kaiOpeners.noteKind });
+      return r ? { kind: r.kind as OpenerKind, noteKind: r.noteKind } : null;
+    },
     // Build 12 (94): what the teaching rules need: did the learner ever add a word or make a deck, and what was taught when.
     teaching: (userId: string): Promise<TeachState> => readTeach(db, userId),
     // The words an opener can be about, best first: Hard words, then words due today, then words of today's round, then the rest.
     async words(userId: string, dayEnd: Date, day: string): Promise<TabWord[]> {
       const rows = await db
-        .select({ cardId: cards.id, word: cards.word, translation: cards.translation, example: cards.example, exampleTranslation: cards.exampleTranslation, hard: cards.hard, dueAt: cards.dueAt, stage: cards.stage })
+        .select({ cardId: cards.id, word: cards.word, translation: cards.translation, example: cards.example, exampleTranslation: cards.exampleTranslation, hard: cards.hard, dueAt: cards.dueAt, stage: cards.stage, plantedAt: cards.plantedAt })
         .from(cards)
         .innerJoin(decks, eq(cards.deckId, decks.id))
         .where(and(learned(userId), ne(cards.translation, '')))
@@ -81,7 +107,7 @@ export function createKaiTabStore(db: Db) {
       const todays = new Set(
         (await db.select({ cardId: reviewEvents.cardId }).from(reviewEvents).where(and(eq(reviewEvents.userId, userId), eq(reviewEvents.reviewDay, day), isNull(reviewEvents.undoneAt)))).map((r) => r.cardId),
       );
-      const words = rows.map((r) => ({ cardId: r.cardId, word: r.word, translation: r.translation, example: r.example, exampleTranslation: r.exampleTranslation, hard: r.hard, due: r.dueAt !== null && r.dueAt <= dayEnd, reviewedToday: todays.has(r.cardId) }));
+      const words = rows.map((r) => ({ cardId: r.cardId, word: r.word, translation: r.translation, example: r.example, exampleTranslation: r.exampleTranslation, hard: r.hard, due: r.dueAt !== null && r.dueAt <= dayEnd, reviewedToday: todays.has(r.cardId), age: r.plantedAt ? Math.max(0, Math.floor((dayEnd.getTime() - r.plantedAt.getTime()) / DAY_MS)) : OLD_AGE }));
       const rank = (w: TabWord) => (w.hard ? 0 : w.due ? 1 : w.reviewedToday ? 2 : 3);
       return words.map((w, i) => ({ w, i })).sort((a, b) => rank(a.w) - rank(b.w) || a.i - b.i).map((x) => x.w);
     },
@@ -117,19 +143,26 @@ export function createKaiTabStore(db: Db) {
     },
     // Today's opener, saved once. An unanswered opener of an earlier day loses its lines (`removed`). Another request
     // that saved today's first wins: its opener comes back and nothing is saved.
-    async save(userId: string, o: OpenerToSave, now: Date): Promise<{ opener: OpenerRow; removed: string[]; made: boolean }> {
+    async save(userId: string, o: OpenerToSave, now: Date): Promise<{ opener: OpenerRow; removed: string[]; made: boolean; read: boolean }> {
       return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
         const [have] = await tx.select().from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), eq(kaiOpeners.day, o.day)));
-        if (have) return { opener: toRow(have), removed: [], made: false };
-        const stale = await tx.select({ id: kaiOpeners.id, ids: kaiOpeners.messageIds }).from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), isNull(kaiOpeners.answeredAt), sql`cardinality(${kaiOpeners.messageIds}) > 0`));
+        if (have) return { opener: toRow(have), removed: [], made: false, read: false };
+        const stale = await tx.select({ id: kaiOpeners.id, ids: kaiOpeners.messageIds }).from(kaiOpeners).where(and(eq(kaiOpeners.userId, userId), isNull(kaiOpeners.answeredAt), o.keepRead ? isNull(kaiOpeners.readAt) : undefined, sql`cardinality(${kaiOpeners.messageIds}) > 0`));
         const removed = stale.flatMap((s) => s.ids);
         if (removed.length) {
           const gone = await tx.delete(kaiMessages).where(and(eq(kaiMessages.userId, userId), inArray(kaiMessages.id, removed))).returning({ id: kaiMessages.id });
           await tx.update(kaiOpeners).set({ messageIds: [] }).where(inArray(kaiOpeners.id, stale.map((s) => s.id)));
           removed.splice(0, removed.length, ...gone.map((g) => g.id));
         }
-        const [row] = await tx.insert(kaiOpeners).values({ userId, day: o.day, kind: o.kind, cardId: o.word?.cardId ?? null, word: o.word?.word ?? null, answer: o.answer, createdAt: now }).returning();
+        // The learner is looking at the tab while the message is made: it is saved as read.
+        const [open] = o.keepRead ? await tx.select({ id: kaiEvents.id }).from(kaiEvents).where(and(eq(kaiEvents.userId, userId), eq(kaiEvents.name, 'tab_opened'), gte(kaiEvents.createdAt, new Date(now.getTime() - READ_WINDOW_MS)))).limit(1) : [];
+        const read = open !== undefined;
+        const n = o.note;
+        const [row] = await tx
+          .insert(kaiOpeners)
+          .values({ userId, day: o.day, kind: o.kind, cardId: o.word?.cardId ?? null, word: o.word?.word ?? null, answer: o.answer, createdAt: now, learned: o.learned ?? null, readAt: read ? now : null, ...(n ? { noteKind: n.kind, asks: n.asks, check: n.check, secondWord: n.secondWord, note: n.extras } : {}) })
+          .returning();
         const result = o.card && o.word ? await ownedIn(tx, userId, o.word.word) : null;
         const card: (KaiWord & { result?: AddWordResult }) | null =
           o.card && o.word ? { word: o.word.word, translation: o.word.translation, example: o.word.example, exampleTranslation: o.word.exampleTranslation, ...(result ? { result } : {}) } : null;
@@ -151,8 +184,8 @@ export function createKaiTabStore(db: Db) {
           };
         });
         const saved = (await tx.insert(kaiMessages).values(values).returning({ id: kaiMessages.id, seq: kaiMessages.seq })).sort((a, b) => a.seq - b.seq);
-        const [done] = await tx.update(kaiOpeners).set({ messageIds: saved.map((s) => s.id) }).where(eq(kaiOpeners.id, row!.id)).returning();
-        return { opener: toRow(done!), removed, made: true };
+        const [done] = await tx.update(kaiOpeners).set({ messageIds: saved.map((s) => s.id), replaced: removed }).where(eq(kaiOpeners.id, row!.id)).returning();
+        return { opener: toRow(done!), removed, made: true, read };
       });
     },
     // The opener is answered (once). false = it already was.

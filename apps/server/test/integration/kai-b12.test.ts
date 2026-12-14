@@ -194,9 +194,10 @@ test('the day\'s opener teaches: adding a word on day 1, making a deck two days 
   expect(buildKaiPrompt(seen.at(-1)!).user).toContain('You told them they can add their own words');
   expect(t.messages.at(-1)!.word).toMatchObject({ word: 'para llevar' });
   expect((await opener(l.me)).opener!.answered).toBe(true);
-  // The next day is the kinds' turn (its start: a fun fact), not a second lesson.
+  // The next day is not a second lesson. Kai chat step 1 (2026-12-14): the learner wrote the day before, so Kai
+  // picks that talk up; on other days the message is a word note. The kinds no longer take turns.
   nextDay();
-  expect((await opener(l.me)).opener!.kind).toBe('fun_fact');
+  expect((await opener(l.me)).opener!.kind).toBe('yesterday');
   nextDay();
   const deck = await opener(l.me);
   expect(deck.opener!.kind).toBe('teach_deck');
@@ -276,9 +277,9 @@ test('Kai may bring a lesson up in a talk: it is in its plan, it is counted, and
   expect((await events(l.sub)).filter((e) => e.name === 'taught')).toHaveLength(1);
   // Day 1's opener still teaches (the 2 days do not count on day 1), but not the same lesson again: the other one.
   expect((await opener(l.me)).opener!.kind).toBe('teach_deck');
-  // After day 1 the 2 days count: the next day's opener is a kind.
+  // After day 1 the 2 days count: the next day's message is no lesson (Kai chat step 1: the pick-up of the talk).
   nextDay();
-  expect((await opener(l.me)).opener!.kind).toBe('fun_fact');
+  expect((await opener(l.me)).opener!.kind).toBe('yesterday');
   // A lesson the model names when none is allowed is not counted.
   kaiChat = { answer: async () => ({ lines: [{ text: 'You can add words!', translation: 'x' }], taught: 'add_word' }) };
   await turn(l.me, { text: 'ok', tab: true, asked: 'add_word' });
@@ -374,13 +375,15 @@ test('Kai\'s memory: what it asked before, how the learner behaves, and what the
   await turn(l.me, { text: 'I work in a hospital', tab: true, asked: 'add_word' });
   const m = seen.at(-1)!.memory!;
   expect(m.asked.map((x) => [x.day, x.kind, x.answered])).toEqual([['2026-12-03', b.opener!.kind, false], ['2026-12-02', 'teach_word', true]]);
+  expect(m.asked.map((x) => x.read)).toEqual([false, true]); // Kai chat step 1: read or not (the tab was never opened on day 2)
   expect(a.opener!.kind).toBe('teach_word');
   expect(b.opener!.kind).not.toMatch(/^teach_/);
   expect(m.behaviour).toMatchObject({ activeDays: 1, swipes: { gotIt: 5, hard: 0, tooEasy: 0 }, openers: { shown: 2, answered: 1 }, wordsAdded: 0, decksMade: 0 });
   expect(m.teach).toMatchObject({ addedWord: false, madeDeck: false });
   expect(m.teach.taught).toHaveLength(1);
   const prompt = buildKaiPrompt(seen.at(-1)!).user;
-  expect(prompt).toContain('What you asked them before');
+  expect(prompt).toContain('Your daily messages to them before (newest first): 2026-12-03');
+  expect(prompt).toContain('(not read)');
   expect(prompt).toContain('they practiced on 1 of the last 7 days');
   expect(prompt).toContain('they answered 1 of your last 2 openers');
   // Kai's own notes are still its notes (one memory, not two).

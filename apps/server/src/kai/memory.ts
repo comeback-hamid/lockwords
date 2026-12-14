@@ -9,14 +9,18 @@ export type KaiMemory = {
   now: string; // the time of the turn (ISO)
   // The answers of the onboarding chat (the profile).
   onboarding: { job: string | null; goal: string | null; targetDate: string | null; targetNote: string | null; firstWords: string | null };
-  // What Kai asked before: its daily openers, newest first.
-  asked: { day: string; kind: string; word: string | null; answered: boolean }[];
+  // Kai's daily messages, newest first (Kai chat step 1: the last 10, mostly word notes). read: the learner opened
+  // the Kai tab while it was there. note: the kind of a word note.
+  asked: { day: string; kind: string; word: string | null; answered: boolean; read?: boolean; note?: string | null }[];
+  // The lines of an older note about a word the learner names now, however old.
+  notesAbout?: { day: string; word: string; lines: string[] }[];
   // How the learner behaves. activeDays: review days with a swipe in the last 7. swipes: the last 7 days.
   // openers: the last 14 days (tapped / typed = how they answered). wordsAdded, decksMade: ever, of their own.
   behaviour: { activeDays: number; swipes: { gotIt: number; hard: number; tooEasy: number }; openers: { shown: number; answered: number; tapped: number; typed: number }; wordsAdded: number; decksMade: number };
   teach: TeachState; // what was taught and what the learner did (src/kai/teach.ts)
 };
-export const MAX_ASKED = 5;
+export const MAX_ASKED = 10;
+export const MAX_NOTES_ABOUT = 2;
 
 const KIND_NAMES: Record<string, string> = { teach_word: 'you can add your own words', teach_deck: 'you can make a deck on any topic' };
 const kindName = (kind: string) => KIND_NAMES[kind] ?? kind.replace('_', ' ');
@@ -32,7 +36,10 @@ export function memoryLines(m: KaiMemory): string[] {
     o.firstWords ? `what they wanted to learn first: ${o.firstWords}` : null,
   ].filter((l): l is string => l !== null);
   if (first.length) out.push(`From your first chat with them (onboarding): ${first.join('; ')}.`);
-  if (m.asked.length) out.push(`What you asked them before (your daily openers, newest first): ${m.asked.map((a) => `${a.day} ${kindName(a.kind)}${a.word ? ` about "${a.word}"` : ''} (${a.answered ? 'answered' : 'not answered'})`).join('; ')}. Do not ask the same thing again soon.`);
+  const seen = (a: KaiMemory['asked'][number]) => (a.answered ? 'answered' : a.read === undefined ? 'not answered' : a.read ? 'read, not answered' : 'not read');
+  const what = (a: KaiMemory['asked'][number]) => (a.kind === 'note' ? `a note${a.note ? ` (${a.note.replace('_', ' ')})` : ''}` : kindName(a.kind));
+  if (m.asked.length) out.push(`Your daily messages to them before (newest first): ${m.asked.map((a) => `${a.day} ${what(a)}${a.word ? ` about "${a.word}"` : ''} (${seen(a)})`).join('; ')}. Do not teach or ask the same thing again soon.`);
+  for (const n of m.notesAbout ?? []) out.push(`On ${n.day} you gave them this note about "${n.word}": ${n.lines.map((l) => `"${l}"`).join(' ')} They may mean it now.`);
   const b = m.behaviour;
   const swipes = b.swipes.gotIt + b.swipes.hard + b.swipes.tooEasy;
   const how: string[] = [`they practiced on ${b.activeDays} of the last 7 days`];

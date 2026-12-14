@@ -1,6 +1,8 @@
 import { logAiFailure } from '../log.js';
 import type { CardsStore, ProfilesStore } from '../app.js';
+type Profile = NonNullable<Awaited<ReturnType<ProfilesStore['get']>>>;
 import { asksForExample } from '../llm/examples.js';
+import { fixtureNoteChecker, fixtureNoteWriter, type NoteChecker, type NoteWriter } from '../llm/kai-note.js';
 import { GAP, OpenerSchema, type AboutLearner, type OpenerInput, type OpenerWriter } from '../llm/kai-opener.js';
 import { UseItSchema, type UseItJudge } from '../llm/use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
@@ -9,6 +11,9 @@ import { applySwipe, canSwipe, stateOf } from '../review/srs.js';
 import { streakDays } from '../review/summary.js';
 import type { Choice } from './abilities/plan.js';
 import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
+import { noteBand, pickNote, pickWordNote, type NotePick } from './note.js';
+import { inlineNoteJobs, type NoteJobs } from './note-jobs.js';
+import { makeNote, NOTE_JOB_MS, safeNote, type MadeNote } from './note-make.js';
 import type { KaiNotices } from './notice.js';
 import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
 import { learnedLines } from './one-language.js';
@@ -32,8 +37,14 @@ export const PRAISE_MIN_WORDS = 5;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type OpenerOut = { opener: { id: string; kind: OpenerKind; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: KaiMessage[]; removed: string[] };
-export type DotOut = { dot: boolean; opener: 'new' | 'waiting' | null; notice: boolean };
+export const OPEN_WAIT_MS = 25_000; // POST /v1/kai/opener waits this long for the job, then gives the safe note
+const POLL_MS = 400;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+export type OpenerOut = { opener: { id: string; kind: OpenerKind; day: string; answered: boolean; word?: string; cardId?: string; noteKind?: string; asks?: boolean } | null; messages: KaiMessage[]; removed: string[] };
+// note (Kai chat step 1): making = today's message is being made · ready = made and not read · read. Null: no profile,
+// or the daily note is switched off (KAI_NOTE=false).
+export type DotOut = { dot: boolean; opener: 'new' | 'waiting' | null; notice: boolean; note: 'making' | 'ready' | 'read' | null };
 type ChatDeps = Parameters<typeof kaiTurn>[0];
 export type KaiTab = ReturnType<typeof createKaiTab>;
 
@@ -43,6 +54,13 @@ export type KaiTabDeps = {
   script: ScriptReader;
   cards: Pick<CardsStore, 'get' | 'today' | 'saveSwipe' | 'languages' | 'history'>;
   useItJudge: UseItJudge;
+  // Kai chat step 1, the daily note. note: false = the kinds from before take turns (KAI_NOTE=false). The writer and
+  // the checker are the stand-ins when left out (tests). noteJobs: the queue; left out = jobs run in this process.
+  note?: boolean;
+  noteWriter?: NoteWriter;
+  noteChecker?: NoteChecker;
+  noteJobs?: NoteJobs;
+  waitMs?: number; // how long `open` waits for the job (tests)
   teach?: boolean; // build 12 (94): false = the day's opener never teaches (tests of the kinds' turn). Left out = it does
 };
 
@@ -74,7 +92,7 @@ export function createKaiTab(deps: KaiTabDeps) {
   const scripts = async (learning: string, native: string) => {
     const [l, n] = await Promise.all([deps.script(learning), deps.script(native)]);
     const line = (key: string, values: Record<string, string | number> = {}) => ({ text: fill(l[key] ?? '', values), translation: plain(fill(n[key] ?? '', values)) });
-    const choice = (key: string): Choice => ({ text: plain(l[key] ?? ''), translation: plain(n[key] ?? ''), action: null });
+    const choice = (key: string, values: Record<string, string | number> = {}): Choice => ({ text: plain(fill(l[key] ?? '', values)), translation: plain(fill(n[key] ?? '', values)), action: null });
     return { line, choice };
   };
   type Scripts = Awaited<ReturnType<typeof scripts>>;
@@ -88,6 +106,9 @@ export function createKaiTab(deps: KaiTabDeps) {
     for (const c of fill) if (out.length < 2 && !out.some((o) => same(o.text, c.text))) out.push(c);
     return out;
   };
+  const noteOn = deps.note !== false;
+  const ownJobs = inlineNoteJobs((job, error) => logAiFailure('kai-note-job', job.userId, error));
+  const jobs: NoteJobs = deps.noteJobs ?? ownJobs;
   const count = (userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date) => store.event(userId, name, details, now).catch(() => {});
 
   // The opener of one kind, or null when it cannot be made for this learner (then the next kind is tried).
@@ -116,7 +137,7 @@ export function createKaiTab(deps: KaiTabDeps) {
   async function make(kind: OpenerKind, c: MakeCtx): Promise<OpenerToSave | null> {
     const base = { day: c.day, kind, answer: null as string | null, card: false, sentence: false };
     if (kind === 'new_word') return newWord(c);
-    if (kind === 'teach_word' || kind === 'teach_deck') return null; // made by `teach`, never by the writer
+    if (kind === 'teach_word' || kind === 'teach_deck' || kind === 'note') return null; // made by `teach` and by the note chain, never by this writer
     // A word not used by the last opener, when there is another.
     const fresh = c.words.filter((w) => !c.last?.cardId || w.cardId !== c.last.cardId);
     const pool = fresh.length ? fresh : c.words;
@@ -184,38 +205,146 @@ export function createKaiTab(deps: KaiTabDeps) {
     return { ...base, word: word ?? null, answer, lines, choices: choices.slice(0, 3), card: kind === 'fun_fact' || kind === 'sentence' || kind === 'culture' || kind === 'about_day', sentence: kind === 'sentence' };
   }
 
+  // ---- Kai chat step 1, part A: the daily note (openspec/changes/kai-daily-note) ----
+  type Gathered = Awaited<ReturnType<typeof gather>>;
+  // What today's message is (src/kai/note.ts `pickNote`), from the database only.
+  async function pickToday(g: Gathered, userId: string, now: Date) {
+    const dayStart = new Date(g.end.getTime() - DAY_MS);
+    const [past, progress, typed] = await Promise.all([store.past(userId, g.day), store.progress(userId), store.typed(userId, new Date(dayStart.getTime() - DAY_MS), dayStart).catch(() => false)]);
+    const firstDay = past.length === 0;
+    const lesson = deps.teach !== false ? dueTeach(g.taught, now, { firstDay }) : null;
+    const input = { day: g.day, cefr: g.c.input.cefr, streak: g.c.streak, lesson, firstDay, learned: progress.learned, typedDayBefore: typed, past, words: g.c.words };
+    return { pick: pickNote(input), input, learned: progress.learned };
+  }
+  // The options under a note. One that asks for a sentence: an example, or skip. Else: an example (the safe note
+  // shows one already), make a sentence (from A2), a quiz. Part B replaces these by typed options.
+  const noteChoices = (s: Scripts, cefr: string | null, n: MadeNote): Choice[] => {
+    if (n.asks) return [s.choice('replyExample'), s.choice('replySkip')];
+    const low = noteBand(cefr) === 'low';
+    const out = [...(n.kind !== 'safe' && n.example ? [s.choice('noteExample')] : []), ...(low ? [] : [s.choice('tabWordSentence', { word: n.word.word })]), s.choice('tabQuiz')];
+    return out.length >= 2 ? out : [s.choice('tabMore'), ...out];
+  };
+  const afterExample = (s: Scripts, cefr: string | null, word: string): Choice[] => (noteBand(cefr) === 'low' || !word ? [s.choice('tabMore'), s.choice('tabQuiz')] : [s.choice('tabWordSentence', { word }), s.choice('tabQuiz')]);
+  const noteToSave = (g: Gathered, n: MadeNote): OpenerToSave => ({
+    day: g.day, kind: 'note', answer: null, card: false, sentence: n.asks,
+    word: g.c.words.find((w) => w.cardId === n.word.cardId) ?? null,
+    lines: n.lines,
+    choices: noteChoices(g.c.s, g.c.input.cefr, n),
+    note: { kind: n.kind, asks: n.asks, check: n.check, secondWord: n.second?.word ?? null, extras: { example: n.example, second: n.second, about: n.about } },
+  });
+  // Today's message for a pick. quick: no model call at all (the job was too slow): a word note is the safe note,
+  // and a streak, praise or pick-up day gets a word note.
+  async function build(g: Gathered, userId: string, picked: Awaited<ReturnType<typeof pickToday>>, deadline: number, quick = false): Promise<OpenerToSave> {
+    const c = g.c;
+    let p: NotePick = picked.pick;
+    let down = quick;
+    if (p.what === 'lesson') return teach(p.lesson, c);
+    if (p.what === 'streak' || p.what === 'praise' || p.what === 'yesterday') {
+      let made: OpenerToSave | null = null;
+      if (!quick) {
+        try {
+          made = await make(p.what, c);
+        } catch (error) {
+          logAiFailure('kai-opener', userId, error);
+          down = true; // the model failed: no second model for the same message
+        }
+      }
+      if (made) return made;
+      p = pickWordNote(picked.input);
+    }
+    if (p.what !== 'note') return newWord(c);
+    const safeLine = (word: string) => c.s.line('noteFallback', { word });
+    if (down) return noteToSave(g, safeNote(p.candidates[0]!, safeLine, 0, quick ? 'too slow' : 'the model failed'));
+    const given = picked.input.past.filter((m) => m.kind === 'note' && m.word).slice(0, 30).map((m) => ({ word: m.word!, kind: m.noteKind ?? 'note' }));
+    const made = await makeNote(
+      { writer: deps.noteWriter ?? fixtureNoteWriter, checker: deps.noteChecker ?? fixtureNoteChecker, onFail: (what, error) => logAiFailure(`kai-note-${what}`, userId, error) },
+      { kind: p.kind, next: p.next, asks: p.asks, candidates: p.candidates, cefr: c.input.cefr, learningLanguage: c.input.learningLanguage, nativeLanguage: c.input.nativeLanguage, languages: c.languages, name: c.input.name, about: c.about, given, safeLine, deadline },
+    );
+    return noteToSave(g, made);
+  }
+  // Saves today's message (the first save wins) and counts it.
+  async function keep(userId: string, made: OpenerToSave, learned: number, at: Date) {
+    const saved = await store.save(userId, { ...made, keepRead: true, learned }, at);
+    if (!saved.made) return saved.opener;
+    const row = saved.opener;
+    await count(userId, 'opener_shown', { kind: row.kind, ...(row.noteKind ? { noteKind: row.noteKind } : {}) }, at);
+    if (made.note) await count(userId, 'note_checked', { kind: made.note.kind, verdict: made.note.check.verdict, tries: made.note.check.tries }, at);
+    if (saved.read) await count(userId, 'note_read', { kind: row.noteKind ?? row.kind }, at);
+    const taughtNow = teachOf(row.kind);
+    if (taughtNow) await count(userId, 'taught', { what: taughtNow, by: 'opener' }, at);
+    return row;
+  }
+  // The job: today's message, made once. `savedAt`: the real queue saves at the time the note is ready.
+  async function makeToday(profiles: ProfilesStore, userId: string, now: Date, zone?: string, savedAt: () => Date = () => now): Promise<void> {
+    const profile = await profiles.get(userId);
+    if (!profile || (await store.opener(userId, reviewDay(now, zone).day))) return;
+    const g = await gather(profile, userId, now, zone);
+    const picked = await pickToday(g, userId, now);
+    const made = await build(g, userId, picked, Date.now() + NOTE_JOB_MS);
+    await keep(userId, made, picked.learned, savedAt());
+  }
+  const startJob = (profiles: ProfilesStore, userId: string, now: Date, zone?: string) => jobs.start({ userId, day: reviewDay(now, zone).day, ...(zone ? { zone } : {}) }, () => makeToday(profiles, userId, now, zone));
+  // POST /v1/kai/opener with the daily note: starts the job and waits for it, 25 s at most; then the safe note.
+  async function openNote(profiles: ProfilesStore, kai: KaiStore, profile: Profile, userId: string, now: Date, zone?: string): Promise<OpenerOut> {
+    const { day } = reviewDay(now, zone);
+    let row = await store.opener(userId, day);
+    if (!row) {
+      const wait = deps.waitMs ?? OPEN_WAIT_MS;
+      const until = Date.now() + wait;
+      const started = await startJob(profiles, userId, now, zone).catch((error): { done?: Promise<void> } => (logAiFailure('kai-note-job', userId, error), {}));
+      if (started.done) await Promise.race([started.done, sleep(wait)]);
+      else while (Date.now() < until && !(await store.opener(userId, day))) await sleep(POLL_MS);
+      row = await store.opener(userId, day);
+      if (!row) {
+        const g = await gather(profile, userId, now, zone);
+        const picked = await pickToday(g, userId, now);
+        row = await keep(userId, await build(g, userId, picked, 0, true), picked.learned, deps.noteJobs ? new Date() : now);
+      }
+    }
+    const messages = (await kai.byIds?.(userId, row.messageIds)) ?? [];
+    return { opener: { id: row.id, kind: row.kind, day: row.day, answered: row.answered, ...(row.word ? { word: row.word } : {}), ...(row.cardId ? { cardId: row.cardId } : {}), ...(row.noteKind ? { noteKind: row.noteKind, asks: row.asks } : {}) }, messages, removed: row.replaced };
+  }
+
+  // Everything a day's message is made from: the learner's words, what Kai knows about them, the messages before.
+  async function gather(profile: Profile, userId: string, now: Date, zone?: string) {
+    const { day, end } = reviewDay(now, zone);
+    const dayStart = new Date(end.getTime() - DAY_MS);
+    const [s, words, last, name, known, history, newest, taught] = await Promise.all([
+      scripts(profile.learningLanguage, profile.nativeLanguage), store.words(userId, end, day), store.lastBefore(userId, day, TURN_KINDS), store.name(userId),
+      store.about(userId, dayStart).catch(() => ({ occupation: null, notes: [], lastTalk: [] })),
+      deps.cards.history ? deps.cards.history(userId, day).catch(() => null) : null,
+      store.lastBefore(userId, day),
+      store.teaching(userId).catch(() => NOTHING_TAUGHT),
+    ]);
+    const streak = history ? streakDays(history.days, day) : 0;
+    const about: AboutLearner = {
+      goal: profile.goalOther || profile.goal,
+      ...(known.occupation ? { job: known.occupation } : {}),
+      ...(profile.interests.length ? { interests: profile.interests } : {}),
+      ...(known.notes.length ? { notes: known.notes } : {}),
+      ...(known.lastTalk.length ? { lastTalk: known.lastTalk } : {}),
+    };
+    // The name every other day only: openers all started "Hola, NAME" (the Kai chat review).
+    const withName = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS) % 2 === 0;
+    const c = {
+      languages: { learning: profile.learningLanguage, own: profile.nativeLanguage }, userId, s, words, last, day, now, about, job: known.occupation,
+      streak: STREAK_DAYS.includes(streak) ? streak : 0,
+      input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: planCefr(profile), name: withName ? name : null },
+    };
+    return { c, last, newest, taught, day, end };
+  }
+
   return {
     // POST /v1/kai/opener: today's opener, made once (the first time the tab is opened that day).
     async open(profiles: ProfilesStore, kai: KaiStore, userId: string, now: Date, zone?: string): Promise<OpenerOut> {
       const profile = await profiles.get(userId);
       if (!profile) return { opener: null, messages: [], removed: [] };
-      const { day, end } = reviewDay(now, zone);
+      if (noteOn) return openNote(profiles, kai, profile, userId, now, zone);
+      const { day } = reviewDay(now, zone);
       let row = await store.opener(userId, day);
       let removed: string[] = [];
       if (!row) {
-        const dayStart = new Date(end.getTime() - DAY_MS);
-        const [s, words, last, name, known, history, newest, taught] = await Promise.all([
-          scripts(profile.learningLanguage, profile.nativeLanguage), store.words(userId, end, day), store.lastBefore(userId, day, TURN_KINDS), store.name(userId),
-          store.about(userId, dayStart).catch(() => ({ occupation: null, notes: [], lastTalk: [] })),
-          deps.cards.history ? deps.cards.history(userId, day).catch(() => null) : null,
-          store.lastBefore(userId, day),
-          store.teaching(userId).catch(() => NOTHING_TAUGHT),
-        ]);
-        const streak = history ? streakDays(history.days, day) : 0;
-        const about: AboutLearner = {
-          goal: profile.goalOther || profile.goal,
-          ...(known.occupation ? { job: known.occupation } : {}),
-          ...(profile.interests.length ? { interests: profile.interests } : {}),
-          ...(known.notes.length ? { notes: known.notes } : {}),
-          ...(known.lastTalk.length ? { lastTalk: known.lastTalk } : {}),
-        };
-        // The name every other day only: openers all started "Hola, NAME" (the Kai chat review).
-        const withName = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS) % 2 === 0;
-        const c = {
-          languages: { learning: profile.learningLanguage, own: profile.nativeLanguage }, userId, s, words, last, day, now, about, job: known.occupation,
-          streak: STREAK_DAYS.includes(streak) ? streak : 0,
-          input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: planCefr(profile), name: withName ? name : null },
-        };
+        const { c, last, newest, taught } = await gather(profile, userId, now, zone);
         // A streak day (7, 30, 100…) comes first. Else the kinds take turns after the last one; a kind that cannot be
         // made is skipped. The model failing gives a quiz the server makes (or, with no quiz, the new-word opener).
         const from = last ? OPENER_KINDS.indexOf(last.kind) + 1 : 0;
@@ -248,13 +377,29 @@ export function createKaiTab(deps: KaiTabDeps) {
 
     // GET /v1/kai/dot: the tab's dot. 'new' = today's opener is not made yet; 'waiting' = it is not answered.
     async dot(profiles: ProfilesStore, notices: Pick<KaiNotices, 'current'> | undefined, userId: string, now: Date, zone?: string): Promise<DotOut> {
-      if (!(await profiles.get(userId))) return { dot: false, opener: null, notice: false };
+      if (!(await profiles.get(userId))) return { dot: false, opener: null, notice: false, note: null };
       const row = await store.opener(userId, reviewDay(now, zone).day);
       const opener = !row ? 'new' : row.answered ? null : 'waiting';
       const notice = notices ? (await notices.current(userId).catch(() => null)) !== null : false;
-      return { dot: opener !== null || notice, opener, notice };
+      if (!noteOn) return { dot: opener !== null || notice, opener, notice, note: null };
+      // The dot is on when a message waits that the learner has not seen, or a level message waits. It never waits
+      // for the job: it starts it and says `making`.
+      if (!row) void startJob(profiles, userId, now, zone).catch(() => {});
+      const note = !row ? 'making' : row.read ? 'read' : 'ready';
+      return { dot: note === 'ready' || notice, opener, notice, note };
     },
 
+    // The job's body (src/kai/note-jobs.ts): makes and saves today's message when there is none.
+    makeToday,
+    // Every job this process started has ended (tests; nothing to wait for with the real queue).
+    idle: () => ownJobs.idle(),
+    // The Kai tab was opened: counted, and today's message is read.
+    async tabOpened(userId: string, now: Date, zone?: string) {
+      await count(userId, 'tab_opened', {}, now);
+      if (!noteOn) return;
+      const read = await store.markRead(userId, reviewDay(now, zone).day, now).catch(() => null);
+      if (read) await count(userId, 'note_read', { kind: read.noteKind ?? read.kind }, now);
+    },
     event: (userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date) => count(userId, name, details, now),
     // A word card added from the chat: counted, and whether it came from an opener.
     async wordAdded(userId: string, messageId: string, now: Date) {
@@ -280,6 +425,8 @@ export function createKaiTab(deps: KaiTabDeps) {
       const said = offered?.text ?? text;
       const opener = kaiLine?.openerId ? await store.openerById(userId, kaiLine.openerId) : null;
       const answering = opener && !opener.answered && !opts.asked && !opts.cardId ? opener : null;
+      // A note's own options stay its options after the first answer, as long as its line is the newest.
+      const note = opener?.kind === 'note' && !opts.asked && !opts.cardId ? opener : null;
       const about = opts.cardId && !opts.asked ? await deps.cards.get(userId, opts.cardId).catch(() => null) : null;
       const many = opts.manyWords ? { manyWords: true } : {};
       // A sentence ask ends with the day: the next day's "hi" is a new talk, not an answer to it.
@@ -291,6 +438,8 @@ export function createKaiTab(deps: KaiTabDeps) {
       let result: TurnResult | null = null;
       const own = !opts.asked && !about; // not an answer to a question the app showed itself
       if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, said, now);
+      // "Show me an example" under a note: the sentence the fact check already read, with no model call.
+      else if (own && note?.extras?.example && tapped && says('noteExample')) result = await fixedTurn(chat, userId, text, now, [note.extras.example], afterExample(s, planCefr(profile), note.word ?? ''), null);
       else if (own && says('tabQuiz', 'tabQuizAgain')) result = await chatQuiz(chat, s, userId, text, now, opts.zone);
       else if (own && (says('tabPracticeNow') || same(text, 'Practice in Review'))) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
       if (result) {
@@ -303,7 +452,7 @@ export function createKaiTab(deps: KaiTabDeps) {
         result = await kaiTurn(chat, userId, text, now, {
           zone: opts.zone,
           tab: {
-            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}) },
+            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.noteKind ? { note: answering.noteKind } : {}), ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}) },
             ...(asked ? { asked } : {}),
             ending: ending(s),
             owned: (word) => store.owned(userId, word),

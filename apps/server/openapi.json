@@ -2271,7 +2271,8 @@
                   "yesterday",
                   "streak",
                   "teach_word",
-                  "teach_deck"
+                  "teach_deck",
+                  "note"
                 ]
               }
             },
@@ -3702,7 +3703,8 @@
                   "yesterday",
                   "streak",
                   "teach_word",
-                  "teach_deck"
+                  "teach_deck",
+                  "note"
                 ]
               },
               "day": {
@@ -3716,6 +3718,12 @@
               },
               "cardId": {
                 "type": "string"
+              },
+              "noteKind": {
+                "type": "string"
+              },
+              "asks": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -3763,6 +3771,18 @@
           },
           "notice": {
             "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "making",
+              "ready",
+              "read",
+              null
+            ]
           }
         },
         "required": [

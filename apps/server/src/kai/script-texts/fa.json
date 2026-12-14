@@ -91,5 +91,8 @@
   "tabAboutWord": "بریم سراغ **{word}**. می‌خوای باهاش چی کار کنیم؟",
   "tabWordSentence": "با «{word}» یه جمله بساز",
   "tabWordExamples": "با «{word}» چند تا مثال دیگه بزن",
-  "tabWordQuestion": "درباره‌ی «{word}» یه سؤال دارم"
+  "tabWordQuestion": "درباره‌ی «{word}» یه سؤال دارم",
+  "noteExample": "یه مثال بزن",
+  "noteGap": "جای خالی رو پر کنم",
+  "noteFallback": "**{word}** رو بلدی. اینم یه جمله باهاش:"
 }
