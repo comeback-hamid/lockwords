@@ -55,18 +55,26 @@ class SaidElse extends Error {
   }
 }
 
-// ElevenLabs (Hamid, 2026-12-07: "Arabic pronunciation is poor"). Off until ELEVENLABS_API_KEY is set; then the word
-// sounds of the languages in ELEVENLABS_LANGUAGES (Arabic by default) come from it. Its multilingual model reads the
-// language from the text, so no language code is sent (not every model takes one).
-export const ELEVENLABS_MODEL = 'eleven_multilingual_v2';
-export const ELEVENLABS_VOICE = 'JBFqnCBsd6RMkjVDRZzb'; // "George", a premade voice every account has (ELEVENLABS_VOICE_ID picks another)
+// ElevenLabs (Hamid, 2026-12-07: "Arabic pronunciation is poor"; 2026-12-14: "after I provide ElevenLabs, it's better
+// to use ElevenLabs"). Off until ELEVENLABS_API_KEY is set; then the word sounds of every language (ELEVENLABS_LANGUAGES,
+// `all` by default) come from it. `eleven_v4` is its newest model, "the highest fidelity … and broadest language support"
+// (90+ languages, Persian too; models page, read 2026-12-14). It takes the language as `language_code`.
+export const ELEVENLABS_MODEL = 'eleven_v4';
+// "George", a premade voice. ElevenLabs retires its default voices on 2026-12-31 (voices page, read 2026-12-14): pick a
+// multilingual "Infinity" voice in the Voice Library and set ELEVENLABS_VOICE_ID (docs/elevenlabs.md).
+export const ELEVENLABS_VOICE = 'JBFqnCBsd6RMkjVDRZzb';
+
+// The language code ElevenLabs takes: the main part of a code ("zh-Hant" → "zh"). A typed-in language name has none,
+// and the model reads the language from the text.
+const languageCode = (language: string) => /^[a-z]{2,3}(?:[-_][a-z0-9]+)*$/i.exec(language.trim())?.[0].split(/[-_]/)[0]!.toLowerCase();
 
 export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch, opts: { voiceId?: string; model?: string } = {}): SpeechMaker => ({
-  async say(text) {
+  async say(text, language) {
+    const code = languageCode(language);
     const res = await fetchFn(`https://api.elevenlabs.io/v1/text-to-speech/${opts.voiceId ?? ELEVENLABS_VOICE}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: opts.model ?? ELEVENLABS_MODEL }),
+      body: JSON.stringify({ text, model_id: opts.model ?? ELEVENLABS_MODEL, ...(code ? { language_code: code } : {}) }),
       signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`speech failed: ${res.status}`);
@@ -77,14 +85,17 @@ export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fe
   },
 });
 
-// Which voice says a word: ElevenLabs for its languages, OpenAI for the rest. undefined = no voice at all (no keys).
+// Which voice says a word: ElevenLabs for its languages (`all` = every one), OpenAI for the rest, and OpenAI again when
+// ElevenLabs fails (a full quota, an outage), so a word still gets a sound. undefined = no voice at all (no keys).
+export const ALL_LANGUAGES = 'all';
 export function speechFor(m: { openai?: SpeechMaker; elevenlabs?: SpeechMaker; elevenLanguages: string[] }): SpeechMaker | undefined {
   if (!m.elevenlabs) return m.openai;
   const eleven = m.elevenlabs, openai = m.openai;
   const chosen = new Set(m.elevenLanguages.map((l) => l.trim().toLowerCase()));
+  const toEleven = (language: string) => chosen.has(ALL_LANGUAGES) || chosen.has(language.trim().toLowerCase());
   return {
     say(text, language) {
-      if (chosen.has(language.trim().toLowerCase())) return eleven.say(text, language);
+      if (toEleven(language)) return openai ? eleven.say(text, language).catch(() => openai.say(text, language)) : eleven.say(text, language);
       if (openai) return openai.say(text, language);
       return Promise.reject(new Error(`no voice for ${language}`));
     },

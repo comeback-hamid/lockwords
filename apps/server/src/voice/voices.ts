@@ -19,25 +19,45 @@ const languageKey = (language: string) => language.trim().toLowerCase();
 // How many words are said at the same time for one deck.
 const AT_ONCE = 4;
 
+// The id of a word's kept sound in a language: found, or made now (one more try after a failure) and kept.
+// Throws when it could not be made. Used by the card run below and by `POST /v1/voices/word` (2026-12-14: a speaker
+// with no sound yet asks for it, because the phone's own voice is never used).
+export async function wordVoice({ voices, speech }: VoiceDeps, language: string, word: string): Promise<string> {
+  const text = voiceKey(word), key = languageKey(language);
+  if (!text) throw new Error('no word to say');
+  const kept = await voices.find(key, text);
+  if (kept) return kept;
+  const data = await speech.say(text, language).catch(() => speech.say(text, language));
+  return voices.save(key, text, data);
+}
+
 // Makes sure the card has its sound. Never throws. false = the sound could not be made (the card stays as it is; the
-// app uses the phone's own voice). Safe to run twice: a card with its sound, and a word that has one, make no new call.
-// Nobody waits for this, so a failed call is always tried once more.
-export async function ensureVoice({ voices, speech }: VoiceDeps, cardId: string): Promise<boolean> {
+// app asks for it when its speaker is tapped). Safe to run twice: a card with its sound, and a word that has one, make
+// no new call. Nobody waits for this, so a failed call is always tried once more.
+export async function ensureVoice(deps: VoiceDeps, cardId: string): Promise<boolean> {
   try {
-    const card = await voices.card(cardId);
-    if (!card) return true;
-    const text = voiceKey(card.word), language = languageKey(card.language);
-    if (!text) return true;
-    let id = await voices.find(language, text);
-    if (!id) {
-      const data = await speech.say(text, card.language).catch(() => speech.say(text, card.language));
-      id = await voices.save(language, text, data);
-    }
-    await voices.link(cardId, id);
+    const card = await deps.voices.card(cardId);
+    if (!card || !voiceKey(card.word)) return true;
+    await deps.voices.link(cardId, await wordVoice(deps, card.language, card.word));
     return true;
   } catch {
     return false;
   }
+}
+
+// The sounds of a list of words, kept before any card points at them (a deck being prepared: its words are said while
+// their content is written, so the deck's own sound job only links them). Never throws. false = one is missing.
+export async function ensureWords(deps: VoiceDeps, language: string, words: string[]): Promise<boolean> {
+  const todo = [...new Set(words.map(voiceKey).filter(Boolean))];
+  let next = 0, all = true;
+  const worker = async () => {
+    while (next < todo.length) {
+      const word = todo[next++]!;
+      all = (await wordVoice(deps, language, word).then(() => true, () => false)) && all;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, todo.length) }, worker));
+  return all;
 }
 
 // Every card of the deck that has no sound yet, a few at a time. Never throws. false = at least one is missing.
