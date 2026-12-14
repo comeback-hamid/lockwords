@@ -134,7 +134,7 @@ test('the screen is built again while the tapped word loads, and the load fails:
   const view = await render(<ReviewScreen key="first" />);
   await waitFor(() => expect(mockApi.fetchRound).toHaveBeenCalledWith(undefined, 'c9'));
   await view.rerender(<ReviewScreen key="again" />);
-  expect(screen.getByText('Loading your cards…')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Loading your cards…')).toBeOnTheScreen();
   await act(async () => fail(new Error('down')));
   await settle();
   await waitFor(() => expect(screen.getByText('Could not load your cards.')).toBeOnTheScreen());

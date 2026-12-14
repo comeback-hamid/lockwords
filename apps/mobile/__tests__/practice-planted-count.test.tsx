@@ -107,13 +107,17 @@ describe('the session’s log lives through a new start of the app', () => {
     expect(sessionWords(getRound().log, 's').planted).toHaveLength(3);
   });
 
-  test('the first read of the server fails, the second works: the log is still there', async () => {
+  // Tab loading fix (2026-12-14; Tests replaced: "the first read of the server fails, the second works"): the kept
+  // stack shows at once and stays when the server cannot be read; the session's log stays with it.
+  test('the read of the server fails: the kept stack stays, and so does the log', async () => {
     stored = JSON.stringify(keptRound());
     mockApi.nextRound.mockRejectedValue(new Error('offline'));
     mockApi.fetchRoundItems.mockResolvedValue(roundOf([asCard(4), asCard(20)]) as never);
     startKeeping();
     await render(<ReviewScreen />);
-    await waitFor(() => expect(getRound().items.length).toBe(2));
+    await waitFor(() => expect(getRound().items.length).toBe(4));
+    await act(async () => {});
+    expect(getRound().index).toBe(3);
     expect(getRound().log.map((d) => d.cardId)).toEqual(['c1', 'c2', 'c3']);
   });
 

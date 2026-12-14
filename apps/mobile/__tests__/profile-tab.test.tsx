@@ -62,7 +62,7 @@ describe('Profile (Figma P1)', () => {
     let answer!: (p: ProfileView) => void;
     mockApi.fetchProfile.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<ProfileScreen />);
-    expect(screen.getByText('Loading your profile…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading your profile…')).toBeOnTheScreen();
     await act(async () => answer(maya));
     expect(screen.getByText('Maya')).toBeOnTheScreen();
     expect(screen.getByText('M')).toBeOnTheScreen();
