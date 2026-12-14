@@ -384,9 +384,9 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **You:** name, "Learning English · speaks Spanish", level, "AT LEAST 4 MIN A DAY" (b20; was words a day).
 - **Your goal:** its own box, one or two lines, with Change. **Since 2026-12-14 (Hamid, build 25)** it says the goal the learner picked ("Work", "Travel", "Pass an exam") or the reason they typed themselves under "Other"; the line written from the Kai chat ("Ready for a job interview") is not shown any more, like the goal sentence on My plan.
 - **Settings:** Languages · Practice time ("At least 4 min"; 2, 3 or 4; b20, it replaced Words a day) · App language · Lock screen widget (how to set it up) · Translations in chat · **Daily word reminder** (a switch, build 18, 7.4a; not in the web app) · Sounds and vibration. No voice choice in this version.
-- **Account:** Save your progress (log in; hidden for now, see section 8) · Delete account (section 8). No subscription row.
+- **Account:** Save your progress (a guest: "Sign in" opens the log in page; logged in: "Saved · Apple", "Saved · Google" or the email) · **Log out** (logged in only; one question, then the phone starts again as a new guest; the account stays saved) · Delete account (section 8). No subscription row. Figma P1b.
 - **Your memory:** a diagram of spaced repetition: five stops with longer and longer gaps (1 day, 3 days, 1 week, 2 weeks, then mastered), a green square per stop that gets darker, the **number of words at each stop**, and three totals: **New · Learning · Mastered**. "Mastered = in your long-term memory."
-- **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons.
+- **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons. Email opens two small pages: the email, then the 6-digit code (Figma P3e, P3f). No password.
 - Gone with Progress: the meadow, the words map, the Today / In 3 months switch, "My words". Words are seen inside their decks.
 
 ### 7.3 Kai chat rules (every chat screen)
@@ -611,16 +611,23 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 
 ## 8. Accounts
 - Everyone starts as a **guest**.
-- **Subscribers:** right after they buy, we ask them to sign in (Apple, Google or email code). If they skip, we ask again **every time they open the app** until they sign in, so they never lose what they paid for.
-- **Free users:** stay guests. Signing in is optional (where: (open)).
-- Progress syncs across iOS and the web app after sign-in.
+- **Log in** (Hamid, 2026-12-14; openspec `login-apple-google-email`): three ways, **Apple**, **Google** and a **6-digit email code** (no password), on iPhone, Android and the web.
+  - iPhone: Apple's and Google's own sheets. Android: Google's sheet; Apple through a web page, and only once its setup is made (until then the button is off and a line says it is coming). Web: both through a web page.
+  - **Logging in keeps the guest's progress:** the login is added to the same account, nothing moves.
+  - **The login already has an account** (a second phone, or a new install): the learner gets that account back. If this phone's guest has a plan, a question asks first: "Use your saved progress?" (Figma P3g). Yes: the phone's guest is removed. No merge.
+  - **Google blocked** (Iran without a VPN): after 10 seconds the page says "Google can't be reached right now. Try Apple or email."
+  - A wrong or old email code has one message: "That code is not right, or it is too old."
+- **Asks to log in** (a guest only; stop once they log in):
+  - **After a purchase:** the log in page opens at once, and again **every time they open the app** until they log in, so they never lose what they paid for. (The paywall calls `askToSaveAfterPurchase`.)
+  - **Everyone else:** from the **2nd practice day** on, Kai asks kindly **once a day** in a pop-up: "Save your progress", "Log in", "Not now" (Figma LA). Never during onboarding.
+- Progress syncs across iOS, Android and the web app after logging in.
+- **Log out** (Profile, logged in only): one question; the phone forgets the account and starts again as a new guest at the welcome screen. The account stays saved.
 - **Delete account** (Profile → Account; it works for a guest too; Hamid, 2026-12-02). A tap asks once: "This removes your plan, your words and your progress from this phone and from our server. It cannot be undone.", with **Delete** in the error color and **Cancel**. On Delete:
   - The server removes everything of that learner in one step: the profile, the plan, the decks and their words, the pictures that only this learner has, the review history, the chat with Kai and Kai's notes, the word test results and the widget's plan. Word sounds stay: they are shared by all learners.
-  - The login goes too: Supabase deletes it, and for an Apple login the server revokes Apple's token (Apple's rule). A failure there is logged; the rows are gone already.
+  - The login goes too: Supabase deletes it, and for an Apple login the server revokes Apple's token (Apple's rule; on iPhone Apple asks once more to give the code). A failure there is logged; the rows are gone already.
   - The phone clears its saved login, its saved settings and the widget's words.
   - The app goes back to the first intro card, as a new guest.
   - If the server cannot be reached, nothing is removed and the app says so.
-- **For now the app is guest only** (Hamid, 2026-12-02): the "Save your progress" row is hidden until log in works, so no button does nothing.
 
 ## 9. Free vs Pro
 **V2 (2026-12-02, Hamid): everything is free for now.** No paywall, no trial screens, no weekly limits. What becomes Pro (for example plan changes through Kai) is decided after launch. The V1 limits and prices below are kept only as history.

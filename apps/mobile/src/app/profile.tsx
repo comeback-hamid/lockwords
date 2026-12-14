@@ -21,7 +21,9 @@ import { setReminderMinutes } from '@/notifications/sync';
 import { useReminderSwitch } from '@/notifications/use-reminder';
 import { startRoute } from '@/onboarding/flow';
 import { confirmAction } from '@/platform/dialog';
-import { deleteAccount } from '@/profile/delete-account';
+import { deleteAccount, logOut } from '@/profile/delete-account';
+import { loginKind, type LoginKind } from '@/auth/login-kind';
+import { appleCodeForDelete } from '@/auth/ways/native';
 import { appLanguageOf, goalLine, levelName } from '@/profile/texts';
 import { colors, layout, ochre, radius, sheetShadow, space, terra, type } from '@/theme/theme';
 import { widgetSetupShown, widgetTexts } from '@/widgets/how-to';
@@ -48,6 +50,8 @@ export default function ProfileScreen() {
   const [open, setOpen] = useState<Open>(null);
   const [problem, setProblem] = useState(false);
   const [deleting, setDeleting] = useState<'no' | 'running' | 'failed'>('no');
+  const [kind, setKind] = useState<LoginKind>(null); // how this learner logged in (null: a guest)
+  useEffect(() => void loginKind().then(setKind), [me]);
   const loads = useRef(0);
 
   const load = useCallback(() => {
@@ -109,11 +113,17 @@ export default function ProfileScreen() {
   async function remove() {
     setDeleting('running');
     try {
-      await deleteAccount();
+      // An Apple login: Apple asks once more, so the server can revoke Apple's token (Apple's rule).
+      await deleteAccount(kind?.way === 'apple' ? ((await appleCodeForDelete()) ?? undefined) : undefined);
       router.replace(startRoute(false));
     } catch {
       setDeleting('failed');
     }
+  }
+
+  // Log out: one question; the account stays saved, this phone starts again as a new guest at the welcome screen.
+  function askLogOut() {
+    confirmAction(t('profile.account.logOutTitle'), t('profile.account.logOutMessage'), t('profile.account.logOut'), () => void logOut().then(() => router.replace(startRoute(false))));
   }
 
   // Back to the Kai tab. A page opened by a link has nothing behind it.
@@ -213,8 +223,15 @@ export default function ProfileScreen() {
 
       <Text style={[type.label, styles.muted]}>{t('profile.account.title')}</Text>
       <View testID="profile-account" style={styles.box}>
-        {/* The log in row is behind a flag (src/config/features.ts): while it is off the app is guest only. */}
-        {!features.logIn ? null : me && !me.isGuest ? <Row strong label={t('profile.account.save')} value={t('profile.account.signedIn')} /> : <Row strong label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />}
+        {/* Log in (docs/product.md 8; behind src/config/features.ts). Logged in: how (Figma P1b), and Log out. */}
+        {!features.logIn ? null : me && !me.isGuest ? (
+          <>
+            <Row strong label={t('profile.account.save')} value={!kind ? t('profile.account.saved') : t('profile.account.savedWith', { way: kind.way === 'email' ? (kind.email ?? '') : t(kind.way === 'apple' ? 'profile.account.apple' : 'profile.account.google') })} />
+            <Row label={t('profile.account.logOut')} onPress={askLogOut} />
+          </>
+        ) : (
+          <Row strong label={t('profile.account.save')} value={t('profile.account.signIn')} onPress={() => router.push('/login')} />
+        )}
         <Row label={t('profile.account.delete')} value={deleting === 'running' ? t('profile.account.deleting') : undefined} danger last onPress={deleting === 'running' ? undefined : askDelete} />
       </View>
       {deleting === 'failed' ? (
