@@ -61,6 +61,20 @@ jest.mock('expo-store-review', () => ({
   storeUrl: jest.fn(() => null),
 }));
 
+// Log in (src/auth/ways/native.ts): Apple's and Google's sheets are native. In Jest the learner closes them; a test
+// that needs a token mocks them itself.
+jest.mock('expo-apple-authentication', () => ({
+  signInAsync: jest.fn(async () => Promise.reject(Object.assign(new Error('closed'), { code: 'ERR_REQUEST_CANCELED' }))),
+  isAvailableAsync: jest.fn(async () => true),
+  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+}));
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: jest.fn(async () => ({ type: 'cancelled', data: null })), signOut: jest.fn(async () => null) },
+  isCancelledResponse: (r: { type: string }) => r.type === 'cancelled',
+  isErrorWithCode: (e: unknown) => typeof (e as { code?: unknown })?.code === 'string',
+  statusCodes: { SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED', IN_PROGRESS: 'IN_PROGRESS', PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE', SIGN_IN_REQUIRED: 'SIGN_IN_REQUIRED' },
+}));
+
 // The widget package is native (WidgetKit). Tests get a stand-in: a widget whose timeline calls do nothing.
 jest.mock('expo-widgets', () => ({
   createWidget: () => ({ updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn() }),

@@ -156,6 +156,18 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `app_language_set` | the app language is changed on Profile | `choice` (`native`, `target`) | Client `saveAppLanguage` |
 | `sounds_set` | the "Sounds and vibration" switch is changed | `on` (true/false) | `feel/setting.ts` `setFeelOn` |
 | `account_deleted` | the account is deleted | none | Client `deleteMe` |
+| `logged_out` | the learner logs out on Profile | none | `profile/delete-account.ts` `logOut` |
+
+### Log in (2026-12-14, openspec `login-apple-google-email`)
+No email, no name and no token is ever sent.
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `login_page_shown` | the log in page opens | `from` (`welcome`, `profile`, `after_purchase`, `daily_ask`) | `app/login.tsx` |
+| `login_started` | a way is tapped (email: when the first code is asked for) | `method` (`apple`, `google`, `email`) | `app/login.tsx`, `app/login-email.tsx` |
+| `login_done` | the learner is logged in | `method`; `result` (`linked`: the guest kept its progress; `switched`: a saved account came back) | `auth/login-deps.ts` `trackResult` |
+| `login_failed` | a try ends without a login | `method`; `reason` (`cancelled`, `network`, `code_wrong`, `too_many`, `email_bad`, `not_ready`, `other`) | `auth/login-deps.ts` `trackResult` |
+| `login_ask_shown` | the app asks a guest to log in | `from` (`after_purchase`, `daily_ask`) | `auth/save-ask-popup.tsx` |
+| `login_ask_answered` | the learner answers Kai's daily pop-up | `from` (`daily_ask`); `answer` (`log_in`, `not_now`) | `auth/save-ask-popup.tsx` |
 
 ### Notifications and the rating prompt
 Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` is `word` (the daily word reminder); `in_hours` is not sent yet.

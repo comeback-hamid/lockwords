@@ -40,8 +40,9 @@ beforeEach(async () => {
 });
 afterAll(() => setLanguage('en'));
 
-test('the log in row is off for now', () => {
-  expect(features.logIn).toBe(false);
+// Log in works since 2026-12-14 (Hamid: "Yes, build it all"): the row is on.
+test('the log in row is on', () => {
+  expect(features.logIn).toBe(true);
 });
 
 test('delete: the server, then the session, the settings and the widget are cleared, and a new guest starts', async () => {

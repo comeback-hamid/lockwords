@@ -24,6 +24,7 @@
         "tinted": "./assets/images/icon-tinted.png"
       },
       "bundleIdentifier": "com.dailydoses.lockwords",
+      "usesAppleSignIn": true,
       "appleTeamId": "977V8PWS54",
       "supportsTablet": false,
       "buildNumber": "1",
@@ -106,7 +107,9 @@
           "enableRemoteNotifications": false
         }
       ],
-      "./plugins/with-update-channel"
+      "./plugins/with-update-channel",
+      "expo-apple-authentication",
+      ["@react-native-google-signin/google-signin", { "iosUrlScheme": "com.googleusercontent.apps.86814685767-ar3uemc68v0ee41ffnkghn98hlgdbujo" }]
     ],
     "experiments": {
       "typedRoutes": true,
