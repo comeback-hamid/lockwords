@@ -102,6 +102,35 @@ test('A1 tailoring: a theme first deck (core 0) is NOT deck 1, it goes after the
   expect(t.decks.slice(0, 3).map((d) => d.title)).toEqual(['Core 1', 'Core 2', 'Core 3']);
 });
 
+// Hamid, 2026-12-14 (TestFlight build 25): "deck pictures look shifted by one deck". The pictures were right: the deck
+// NAMES in his language were shifted. The model listed "titleTranslations" in the plan's final order (core decks first,
+// the theme deck after them, as its prompt says the plan goes), and the code read the first name as the first deck's.
+// So "Hello and Goodbye" was called "About me", "About Me" was called "From one to twenty", and so on.
+test('A1 tailoring with a theme first deck: names listed by position are not trusted, no deck gets another deck\'s name', () => {
+  const finalOrder = ['Kern 1', 'Kern 2', 'Kern 3', 'Alltag 1', 'Alltag 2', 'Grundlagen der Energietechnik'];
+  const t = applyTailoring(draft('a1'), { firstDeck: firstDeck(0), order: [1, 2, 3, 4, 5], titleTranslations: finalOrder });
+  expect(t.decks.map((d) => [d.title, d.titleTranslation ?? null])).toEqual([
+    ['Core 1', null],
+    ['Core 2', null],
+    ['Core 3', null],
+    ['Everyday 1', null],
+    ['Everyday 2', null],
+    ['Power engineering basics', null],
+  ]); // src/plan/texts.ts names them right after, each name asked for by its title
+  // The same list with the first deck first is no safer: the two cannot be told apart.
+  const firstFirst = applyTailoring(draft('a1'), { firstDeck: firstDeck(0), order: [1, 2, 3, 4, 5], titleTranslations: [finalOrder[5]!, ...finalOrder.slice(0, 5)] });
+  expect(firstFirst.decks.every((d) => !d.titleTranslation)).toBe(true);
+});
+
+test('tailoring keeps the names where the order is clear: no first deck (A1), a core first deck (A1), any first deck (B2)', () => {
+  const none = applyTailoring(draft('a1'), { firstDeck: null, order: [1, 2, 3, 4, 5], titleTranslations: ['Kern 1', 'Kern 2', 'Kern 3', 'Alltag 1', 'Alltag 2'] });
+  expect(none.decks.map((d) => d.titleTranslation)).toEqual(['Kern 1', 'Kern 2', 'Kern 3', 'Alltag 1', 'Alltag 2']);
+  const coreFirst = applyTailoring(draft('a1'), { firstDeck: { ...deck('Ordering coffee', fill(12, 'cafe')), core: 2 }, order: [1, 3, 4, 5], titleTranslations: ['Kaffee bestellen', 'Kern 1', 'Kern 3', 'Alltag 1', 'Alltag 2'] });
+  expect(coreFirst.decks.map((d) => [d.title, d.titleTranslation])).toEqual([['Ordering coffee', 'Kaffee bestellen'], ['Core 1', 'Kern 1'], ['Core 3', 'Kern 3'], ['Everyday 1', 'Alltag 1'], ['Everyday 2', 'Alltag 2']]);
+  const b2 = applyTailoring({ ...draft('b2'), from: 'b2' }, { firstDeck: firstDeck(0), order: [1, 2, 3, 4, 5], titleTranslations: ['Energietechnik', 'Kern 1', 'Kern 2', 'Kern 3', 'Alltag 1', 'Alltag 2'] });
+  expect(b2.decks.map((d) => d.titleTranslation)).toEqual(['Energietechnik', 'Kern 1', 'Kern 2', 'Kern 3', 'Alltag 1', 'Alltag 2']);
+});
+
 test('A1 tailoring: a wish that is a core topic may lead, and the plan\'s own deck of that topic is left out', () => {
   const t = applyTailoring(draft('a1'), { firstDeck: { ...deck('Ordering coffee', fill(12, 'cafe')), core: 2 }, order: [1, 2, 3, 4, 5], titleTranslations: [] });
   expect(t.decks.map((d) => d.title)).toEqual(['Ordering coffee', 'Core 1', 'Core 3', 'Everyday 1', 'Everyday 2']);
