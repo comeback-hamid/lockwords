@@ -32,7 +32,7 @@ export const openaiSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch,
       body: JSON.stringify({ model, modalities: ['text', 'audio'], audio: { voice: VOICE, format: 'mp3' }, store: false, messages: [{ role: 'system', content: speechPrompt(language) }, { role: 'user', content: sent }] }),
       signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`speech failed: ${res.status}`);
+    if (!res.ok) throw new Error(`speech answered ${res.status}`);
     const body = (await res.json()) as { choices?: { message?: { audio?: { data?: unknown; transcript?: unknown } } }[] };
     const audio = body.choices?.[0]?.message?.audio;
     if (typeof audio?.data !== 'string' || !audio.data) throw new Error('speech has no audio');
@@ -60,30 +60,85 @@ class SaidElse extends Error {
 // `all` by default) come from it. `eleven_v4` is its newest model, "the highest fidelity … and broadest language support"
 // (90+ languages, Persian too; models page, read 2026-12-14). It takes the language as `language_code`.
 export const ELEVENLABS_MODEL = 'eleven_v4';
-// "George", a premade voice. ElevenLabs retires its default voices on 2026-12-31 (voices page, read 2026-12-14): pick a
-// multilingual "Infinity" voice in the Voice Library and set ELEVENLABS_VOICE_ID (docs/elevenlabs.md).
-export const ELEVENLABS_VOICE = 'JBFqnCBsd6RMkjVDRZzb';
+// "Theo Teacher – Clear & Trustworthy", a Voice Library voice (Hamid, 2026-12-14, after listening to samples in six
+// languages: slow, clear and articulated). George, the voice before, is retired by ElevenLabs on 2026-12-31.
+// ELEVENLABS_VOICE_ID still picks another one.
+export const ELEVENLABS_VOICE = 'TIKjTeWOFujJEvXK1qIU';
+// How many calls may be open at once. ElevenLabs answers 429 above its plan's limit (Starter 3, Creator 5). A deck says 4 words
+// at a time and the queue runs 2 decks, so without this a busy minute failed many words at once (2026-12-14 19:56 UTC:
+// 29 failures, logged only as "Error").
+export const ELEVENLABS_AT_ONCE = 3;
+// A busy answer (429, or 5xx) is tried again after these waits; any other failure is not.
+const RETRY_WAITS_MS = [1_000, 3_000];
 
 // The language code ElevenLabs takes: the main part of a code ("zh-Hant" → "zh"). A typed-in language name has none,
 // and the model reads the language from the text.
 const languageCode = (language: string) => /^[a-z]{2,3}(?:[-_][a-z0-9]+)*$/i.exec(language.trim())?.[0].split(/[-_]/)[0]!.toLowerCase();
 
-export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch, opts: { voiceId?: string; model?: string } = {}): SpeechMaker => ({
-  async say(text, language) {
-    const code = languageCode(language);
-    const res = await fetchFn(`https://api.elevenlabs.io/v1/text-to-speech/${opts.voiceId ?? ELEVENLABS_VOICE}?output_format=mp3_44100_64`, {
-      method: 'POST',
-      headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: opts.model ?? ELEVENLABS_MODEL, ...(code ? { language_code: code } : {}) }),
-      signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
+// A tiny gate: at most `size` callers inside at once, the rest wait in turn.
+function gate(size: number) {
+  let open = 0;
+  const waiting: (() => void)[] = [];
+  return async <T>(work: () => Promise<T>): Promise<T> => {
+    if (open >= size) await new Promise<void>((r) => waiting.push(r));
+    else open++;
+    try {
+      return await work();
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else open--;
+    }
+  };
+}
+
+// ElevenLabs' answer to a failed call: `{ detail: { status: "quota_exceeded", message: "…" } }` (or a plain string).
+async function failureOf(res: Response): Promise<{ code?: string; message: string }> {
+  const body = (await res.json().catch(() => undefined)) as { detail?: unknown } | undefined;
+  const d = body?.detail;
+  if (typeof d === 'string') return { message: d };
+  const o = (d ?? {}) as { status?: unknown; message?: unknown };
+  const code = typeof o.status === 'string' && /^[a-z_]{1,60}$/.test(o.status) ? o.status : undefined;
+  return { ...(code ? { code } : {}), message: typeof o.message === 'string' ? o.message : '' };
+}
+
+type ElevenOpts = { voiceId?: string; model?: string; atOnce?: number; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> };
+export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch, opts: ElevenOpts = {}): SpeechMaker => {
+  const inside = gate(opts.atOnce ?? ELEVENLABS_AT_ONCE);
+  const log = opts.log ?? ((l: string) => console.error(l));
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const voice = opts.voiceId ?? ELEVENLABS_VOICE, model = opts.model ?? ELEVENLABS_MODEL;
+  type Answer = { ok: true; sound: Buffer } | { ok: false; status: number; code?: string; message: string };
+  const once = (text: string, code: string | undefined) =>
+    inside(async (): Promise<Answer> => {
+      const res = await fetchFn(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+        method: 'POST',
+        headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+        body: JSON.stringify({ text, model_id: model, ...(code ? { language_code: code } : {}) }),
+        signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
+      });
+      if (res.ok) return { ok: true, sound: Buffer.from(await res.arrayBuffer()) };
+      return { ok: false, status: res.status, ...(await failureOf(res)) };
     });
-    if (!res.ok) throw new Error(`speech failed: ${res.status}`);
-    const sound = Buffer.from(await res.arrayBuffer());
-    if (!sound.length) throw new Error('speech has no audio');
-    if (sound.length > MAX_SOUND_BYTES) throw new Error('speech is too big');
-    return sound;
-  },
-});
+  return {
+    async say(text, language) {
+      const code = languageCode(language);
+      for (let attempt = 0; ; attempt++) {
+        const r = await once(text, code);
+        if (r.ok) {
+          if (!r.sound.length) throw new Error('speech has no audio');
+          if (r.sound.length > MAX_SOUND_BYTES) throw new Error('speech is too big');
+          return r.sound;
+        }
+        // The real reason, so a failure can be explained next time: never the key, never the word.
+        log(`elevenlabs ${new Date().toISOString()} ${model} ${voice} answered ${r.status}${r.code ? ` ${r.code}` : ''}${r.message ? `: ${r.message.replaceAll(apiKey, '…').slice(0, 200)}` : ''} (try ${attempt + 1})`);
+        const busy = r.status === 429 || r.status >= 500;
+        if (!busy || attempt >= RETRY_WAITS_MS.length) throw new Error(`speech answered ${r.status}${r.code ? ` ${r.code}` : ''}`);
+        await sleep(RETRY_WAITS_MS[attempt]! + Math.floor(Math.random() * 250));
+      }
+    },
+  };
+};
 
 // Which voice says a word: ElevenLabs for its languages (`all` = every one), OpenAI for the rest, and OpenAI again when
 // ElevenLabs fails (a full quota, an outage), so a word still gets a sound. undefined = no voice at all (no keys).
