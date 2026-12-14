@@ -116,6 +116,12 @@ export function newSessionLog() {
   log = [];
   set(make(round.items, round.index, round.added));
 }
+// The app started again in the middle of a session: the log kept on the phone is the session's log again, whatever
+// stack opens next (the kept one, a fresh one, or a word tapped on the widget). Without it the end cards counted only
+// the words after the new start (Hamid, build 25: "1 word planted").
+export function restoreLog(kept: Done[]) {
+  log = kept;
+}
 // What the learner did in this session, for the end cards (src/practice/end-words.ts).
 export function record(done: Done) {
   log = [...log, done];

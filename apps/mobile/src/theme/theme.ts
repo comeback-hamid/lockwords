@@ -177,6 +177,7 @@ export const type = {
   badge: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16 },
   score: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 36, lineHeight: 44 },
   bigNumber: { fontFamily: 'MonaSans_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: -1 }, // Paper/Big number
+  number: { fontFamily: 'MonaSans_600SemiBold', fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }, // the day's two numbers on "See you tomorrow" (Figma E4)
   // Paper/Hand: Kai's handwritten notes.
   hand: { fontFamily: 'Caveat_700Bold', fontSize: 24, lineHeight: 28 },
   handSmall: { fontFamily: 'Caveat_400Regular', fontSize: 19, lineHeight: 22 },

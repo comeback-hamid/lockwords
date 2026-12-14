@@ -15,9 +15,9 @@ import { GARDEN_STILLS, restMatrix, stillLayers, type GardenClip, type GardenLay
 // (plant, water, grow, back; `gardenEvent` in event.ts) that fits the saved stage it plays that clip once on one linear
 // clock, then holds the saved stage. An event id plays once per app run, so a recycled row never replays it.
 // Reduce Motion: the still at once. No sound and no tap of its own: those stay with the round.
-const GARDEN = SPEC as unknown as GardenSpec;
+export const GARDEN = SPEC as unknown as GardenSpec;
 const web = Platform.OS === 'web';
-const AnimatedG = Animated.createAnimatedComponent(G);
+export const AnimatedG = Animated.createAnimatedComponent(G);
 type Matrix = [number, number, number, number, number, number];
 
 /** The still of a stage number the server sends: below 0 a seed, above 5 a full bloom. */
@@ -88,7 +88,10 @@ function Artwork({ name }: { name: string }) {
 
 const moves = (l: GardenLayer) => l.start != null || l.end != null || l.position.length > 1 || l.scale.length > 1 || l.angle.length > 1;
 
-function Moving({ layer, clock, children }: { layer: GardenLayer; clock: SharedValue<number>; children: ReactNode }) {
+/** A clock in frames: a shared value, or one derived from another clock (garden-play.tsx). */
+export type FrameClock = Pick<SharedValue<number>, 'get'>;
+
+function Moving({ layer, clock, children }: { layer: GardenLayer; clock: FrameClock; children: ReactNode }) {
   const first = transformAt(layer, 0);
   const props = useAnimatedProps<{ opacity: number; transform?: string; matrix?: number[] }>(() => {
     const { matrix, opacity } = transformAt(layer, clock.get());
@@ -101,7 +104,7 @@ function Moving({ layer, clock, children }: { layer: GardenLayer; clock: SharedV
   );
 }
 
-function Layers({ layers, clock }: { layers: GardenLayer[]; clock?: SharedValue<number> }) {
+export function Layers({ layers, clock }: { layers: GardenLayer[]; clock?: FrameClock }) {
   return (
     <>
       {layers.map((l, i) => {
