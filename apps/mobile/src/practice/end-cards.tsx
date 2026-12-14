@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { useSwipe } from '@/review/use-swipe';
 import { TAPE, WashiTape } from '@/review/washi-tape';
 import { card as cardTokens, colors, lift, radius, space, type } from '@/theme/theme';
 
+import { type ChipBox, fitChips } from './chip-fit';
 import { CHIPS_MAX, endCardsOf, type EndCardKind } from './end-card-kinds';
 
 export { CHIPS_MAX, endCardsOf, type EndCardKind } from './end-card-kinds';
@@ -80,16 +81,7 @@ function SwipeCard({ kind, end, onNext }: { kind: EndCardKind; end: SessionEnd; 
                 <Text testID="end-line" style={[type.body, styles.text2, styles.center, styles.line]}>
                   {kind === 'planted' ? t('review.end.plantedLine', { count: words.length }) : t('review.end.wateredLine', { count: words.length })}
                 </Text>
-                <ScrollView style={styles.list} contentContainerStyle={styles.chips}>
-                  {words.slice(0, CHIPS_MAX).map((w) => (
-                    <Chip key={w.id} word={w} />
-                  ))}
-                  {words.length > CHIPS_MAX ? (
-                    <View testID="end-more" style={[styles.chip, styles.moreChip]}>
-                      <Text style={[type.calloutMedium, styles.text2]}>{t('review.end.more', { count: words.length - CHIPS_MAX })}</Text>
-                    </View>
-                  ) : null}
-                </ScrollView>
+                <Chips words={words} />
               </View>
             )}
           </Pressable>
@@ -98,6 +90,66 @@ function SwipeCard({ kind, end, onNext }: { kind: EndCardKind; end: SessionEnd; 
       </GestureDetector>
       <Text style={[type.small, styles.swipe]}>{t('review.roundCard.swipe')}</Text>
     </>
+  );
+}
+
+// The word chips (Hamid, 2026-12-14: "Never let the words overflow"): at most CHIPS_MAX, and only as many as fit in
+// the room under the line, then one chip "+N more". A hidden copy of the chips (no plant films, not read by screen
+// readers) is measured; until it is, the first CHIPS_MAX show, cut by the list's edge, never pushed off the card.
+function Chips({ words }: { words: readonly EndWord[] }) {
+  const t = useT();
+  const [area, setArea] = useState<{ width: number; height: number } | null>(null);
+  const [sizes, setSizes] = useState<Record<string, ChipBox>>({});
+  const probe = words.slice(0, CHIPS_MAX);
+  const keep = (key: string) => (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setSizes((was) => (was[key]?.width === width && was[key]?.height === height ? was : { ...was, [key]: { width, height } }));
+  };
+  const chips = probe.map((w) => sizes[w.id]);
+  const moreBox = sizes.more;
+  const measured = area && moreBox && chips.every(Boolean);
+  const shown = measured ? fitChips({ chips: chips as ChipBox[], more: () => moreBox, area, gap: space[8], max: CHIPS_MAX }) : Math.min(words.length, CHIPS_MAX);
+  // Measured with the most words that can be left out: the widest label ("+19 more" for 20 words).
+  const sample = Math.max(1, words.length - 1);
+  return (
+    <View
+      testID="end-list"
+      style={styles.list}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        setArea((was) => (was?.width === width && was?.height === height ? was : { width, height }));
+      }}
+    >
+      <View style={styles.chips}>
+        {words.slice(0, shown).map((w) => (
+          <Chip key={w.id} word={w} />
+        ))}
+        {words.length > shown ? <MoreChip testID="end-more" label={t('review.end.more', { count: words.length - shown })} /> : null}
+      </View>
+      {words.length > 1 ? (
+        <View style={styles.probe} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {probe.map((w) => (
+            <View key={w.id} testID={`end-measure-${w.id}`} style={styles.probeItem} onLayout={keep(w.id)}>
+              <View style={styles.chip}>
+                <View style={styles.probePlant} />
+                <LangText style={[type.calloutMedium, styles.ink, styles.chipWord]}>{w.word}</LangText>
+              </View>
+            </View>
+          ))}
+          <View testID="end-measure-more" style={styles.probeItem} onLayout={keep('more')}>
+            <MoreChip label={t('review.end.more', { count: sample })} />
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function MoreChip({ label, testID }: { label: string; testID?: string }) {
+  return (
+    <View testID={testID} style={[styles.chip, styles.moreChip]}>
+      <Text style={[type.calloutMedium, styles.text2]}>{label}</Text>
+    </View>
   );
 }
 
@@ -153,7 +205,11 @@ const styles = StyleSheet.create({
   ink: { color: colors.text },
   streak: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   streakText: { color: colors.streak },
-  list: { alignSelf: 'stretch', flexGrow: 0, marginTop: space[8] },
+  // The room left under the line. Nothing in it scrolls or spills: what does not fit is never drawn (Chips).
+  list: { alignSelf: 'stretch', flex: 1, marginTop: space[8], overflow: 'hidden' },
+  probe: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0, alignItems: 'flex-start' },
+  probeItem: { maxWidth: '100%' },
+  probePlant: { width: CHIP_PLANT, height: CHIP_PLANT },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
   chip: { flexDirection: 'row', alignItems: 'center', gap: space[8], minHeight: CHIP_HEIGHT, maxWidth: '100%', paddingLeft: space[8] - 2, paddingRight: space[12] + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
   moreChip: { paddingLeft: space[12] + 2 },

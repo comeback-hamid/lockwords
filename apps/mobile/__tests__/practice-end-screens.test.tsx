@@ -84,18 +84,19 @@ describe('the planted card (Figma E1)', () => {
     expect(chips[0]).toContainElement(screen.getByText('word1'));
     expect(screen.queryByTestId('end-more')).toBeNull();
   });
-  test('30 words: 12 chips, then one chip "+18 more"; the title still says 30', async () => {
+  // Hamid, 2026-12-14: "show just about 8 words, and for the rest say '+10 words'" (was 12 words, PR #386).
+  test('30 words: 8 chips, then one chip "+22 more"; the title still says 30', async () => {
     await render(<EndCard end={end({ planted: words(30) })} onNext={() => {}} />);
     expect(screen.getByRole('header', { name: 'You planted 30 new words' })).toBeOnTheScreen();
     expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(CHIPS_MAX);
-    expect(CHIPS_MAX).toBe(12);
-    expect(screen.getByText('word12')).toBeOnTheScreen();
-    expect(screen.queryByText('word13')).toBeNull();
-    expect(screen.getByTestId('end-more')).toHaveTextContent('+18 more');
+    expect(CHIPS_MAX).toBe(8);
+    expect(screen.getByText('word8')).toBeOnTheScreen();
+    expect(screen.queryByText('word9')).toBeNull();
+    expect(screen.getByTestId('end-more')).toHaveTextContent('+22 more');
   });
-  test('exactly 12 words: all 12, no "+N more"', async () => {
-    await render(<EndCard end={end({ planted: words(12) })} onNext={() => {}} />);
-    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(12);
+  test('exactly 8 words: all 8, no "+N more"', async () => {
+    await render(<EndCard end={end({ planted: words(8) })} onNext={() => {}} />);
+    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(8);
     expect(screen.queryByTestId('end-more')).toBeNull();
   });
   test('the big picture is the planting film; it rests on the seed in Jest and with Reduce Motion, and plays otherwise', async () => {
@@ -133,10 +134,10 @@ describe('the watered card (Figma E2)', () => {
     expect(screen.getByRole('header', { name: 'You watered 1 word' })).toBeOnTheScreen();
     expect(screen.getByText('You reviewed it at the right time, before you forgot it.')).toBeOnTheScreen();
   });
-  test('30 words: 12 chips and "+18 more"', async () => {
+  test('30 words: 8 chips and "+22 more"', async () => {
     await render(<EndCard end={end({ watered: words(30, 2) })} onNext={() => {}} />);
-    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(12);
-    expect(screen.getByTestId('end-more')).toHaveTextContent('+18 more');
+    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(8);
+    expect(screen.getByTestId('end-more')).toHaveTextContent('+22 more');
   });
   test('the big picture is the watering film: the flower, still, in Jest and with Reduce Motion; no watering can', async () => {
     const first = await render(<EndCard end={end({ watered: mixed })} onNext={() => {}} />);
@@ -147,6 +148,54 @@ describe('the watered card (Figma E2)', () => {
     reduceMotion(true);
     await render(<EndCard end={end({ watered: mixed })} onNext={() => {}} />);
     await waitFor(() => expect(screen.getByTestId('end-big-watered-still-flower', hidden)).toBeTruthy());
+  });
+});
+
+// Hamid, 2026-12-14: "Never let the words overflow." The card measures the room under its line and each chip
+// (a hidden copy, `end-measure-*`), then shows only the words that fit with the "+N more" chip: about 8 on a big
+// phone, fewer on a small one (iPhone SE). Chips here are 100 wide and 36 tall, the "+N more" chip 80.
+describe('the words fit the card (measured)', () => {
+  const layout = (width: number, height: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+  const measure = async (area: { width: number; height: number }) => {
+    await act(async () => {
+      fireEvent(screen.getByTestId('end-list', hidden), 'layout', layout(area.width, area.height));
+      for (const m of screen.getAllByTestId(/^end-measure-c/, hidden)) fireEvent(m, 'layout', layout(100, 36));
+      const more = screen.queryByTestId('end-measure-more', hidden);
+      if (more) fireEvent(more, 'layout', layout(80, 36));
+    });
+  };
+  const big = { width: 340, height: 220 }; // 5 rows of 3 chips
+  const small = { width: 280, height: 80 }; // iPhone SE: 2 rows of 2 chips
+  test.each([
+    [3, big, 3, null],
+    [8, big, 8, null],
+    [9, big, 8, '+1 more'],
+    [20, big, 8, '+12 more'],
+    [3, small, 3, null],
+    [8, small, 3, '+5 more'],
+    [9, small, 3, '+6 more'],
+    [20, small, 3, '+17 more'],
+  ] as const)('%i words, %o: %i chips and %s', async (n, area, shown, more) => {
+    await render(<EndCard end={end({ planted: words(n) })} onNext={() => {}} />);
+    await measure(area);
+    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(shown);
+    if (more) expect(screen.getByTestId('end-more')).toHaveTextContent(more);
+    else expect(screen.queryByTestId('end-more')).toBeNull();
+  });
+  test('the watered card fits the same way', async () => {
+    await render(<EndCard end={end({ watered: words(20, 2) })} onNext={() => {}} />);
+    await measure(small);
+    expect(screen.getAllByTestId(/^end-word-/)).toHaveLength(3);
+    expect(screen.getByTestId('end-more')).toHaveTextContent('+17 more');
+  });
+  test('the list never scrolls and cuts what is outside it (no overflow)', async () => {
+    await render(<EndCard end={end({ planted: words(20) })} onNext={() => {}} />);
+    expect(StyleSheet.flatten(screen.getByTestId('end-list', hidden).props.style)).toMatchObject({ overflow: 'hidden' });
+  });
+  test('the hidden copy is not read by screen readers', async () => {
+    await render(<EndCard end={end({ planted: words(20) })} onNext={() => {}} />);
+    expect(screen.queryAllByTestId(/^end-measure-/)).toHaveLength(0);
+    expect(screen.getAllByTestId(/^end-measure-/, hidden).length).toBeGreaterThan(0);
   });
 });
 
