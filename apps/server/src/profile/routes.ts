@@ -4,6 +4,7 @@ import type { AuthUser } from '../auth.js';
 import { languageName } from '../llm/make-deck.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import type { AccountStore } from './account.js';
+import type { LoginRemover } from './login-remover.js';
 import { LEVELS, type Profile } from '../onboarding/profile.js';
 import { planCefr } from '../plan/template.js';
 import { memoryOf } from './memory.js';
@@ -58,9 +59,12 @@ const putDailyMinutes = createRoute({ method: 'put', path: '/profile/daily-minut
 const putAppLanguage = createRoute({ method: 'put', path: '/profile/app-language', security, request: body(AppLanguageSchema), responses: changed });
 
 // Delete account: everything of the caller goes (account.ts). 204 also when there was nothing to remove.
-const deleteMe = createRoute({ method: 'delete', path: '/me', security, responses: { 204: { description: 'Everything of this learner is removed' }, ...unauthorized } });
+// The body is optional (old apps send none). `appleCode`: a fresh authorization code from Sign in with Apple, so the
+// server can revoke Apple's token (login-remover.ts).
+const DeleteMeSchema = z.object({ appleCode: z.string().min(1).max(2000).optional() }).openapi('DeleteMe');
+const deleteMe = createRoute({ method: 'delete', path: '/me', security, request: { body: { required: false, content: { 'application/json': { schema: DeleteMeSchema } } } }, responses: { 204: { description: 'Everything of this learner is removed, and the login too' }, 400: json(BadRequest, 'Not one of the allowed values'), ...unauthorized } });
 
-type Deps = { profileView?: ProfileViewStore; account?: AccountStore };
+type Deps = { profileView?: ProfileViewStore; account?: AccountStore; loginRemover?: LoginRemover };
 
 export function profileRoutes(deps: Deps) {
   const store = () => {
@@ -99,7 +103,10 @@ export function profileRoutes(deps: Deps) {
     })
     .openapi(deleteMe, async (c) => {
       if (!deps.account) throw new Error('account is not set');
-      await deps.account.remove(c.get('user').id);
+      const { id } = c.get('user');
+      const appleCode = c.req.header('content-type')?.includes('application/json') ? c.req.valid('json')?.appleCode : undefined;
+      await deps.account.remove(id); // first: if this fails, the login stays and the learner can try again
+      await deps.loginRemover?.remove(id, appleCode);
       return c.body(null, 204);
     });
 }

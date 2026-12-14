@@ -616,6 +616,7 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 - Progress syncs across iOS and the web app after sign-in.
 - **Delete account** (Profile → Account; it works for a guest too; Hamid, 2026-12-02). A tap asks once: "This removes your plan, your words and your progress from this phone and from our server. It cannot be undone.", with **Delete** in the error color and **Cancel**. On Delete:
   - The server removes everything of that learner in one step: the profile, the plan, the decks and their words, the pictures that only this learner has, the review history, the chat with Kai and Kai's notes, the word test results and the widget's plan. Word sounds stay: they are shared by all learners.
+  - The login goes too: Supabase deletes it, and for an Apple login the server revokes Apple's token (Apple's rule). A failure there is logged; the rows are gone already.
   - The phone clears its saved login, its saved settings and the widget's words.
   - The app goes back to the first intro card, as a new guest.
   - If the server cannot be reached, nothing is removed and the app says so.

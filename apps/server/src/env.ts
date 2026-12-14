@@ -47,6 +47,14 @@ const schema = z.object({
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.
   SENTRY_DSN: z.string().optional().transform((dsn) => dsn || undefined),
+  // Optional (login, 2026-12-14): Supabase's secret key, so Delete account also removes the login. Without it only our rows go.
+  SUPABASE_SECRET_KEY: z.string().optional().transform((v) => v || undefined),
+  // Optional: a "Sign in with Apple" key, so Delete account revokes Apple's token (src/profile/login-remover.ts).
+  // APPLE_SIGNIN_KEY is the .p8 text (new lines may be written as \n). All four are needed, or Apple is skipped.
+  APPLE_TEAM_ID: z.string().optional().transform((v) => v || undefined),
+  APPLE_SIGNIN_KEY_ID: z.string().optional().transform((v) => v || undefined),
+  APPLE_SIGNIN_KEY: z.string().optional().transform((v) => v || undefined),
+  APPLE_CLIENT_ID: z.string().default('com.dailydoses.lockwords'),
   SUPABASE_JWT_ISSUER: z.string().url().default('http://127.0.0.1:54321/auth/v1'),
   // The web app's addresses that may call this API from a browser, comma separated ("https://app.example.com"). Localhost is always allowed.
   WEB_ORIGINS: z

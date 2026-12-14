@@ -3321,6 +3321,16 @@
           "appLanguage"
         ]
       },
+      "DeleteMe": {
+        "type": "object",
+        "properties": {
+          "appleCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
       "KaiOnboardingReply": {
         "type": "object",
         "properties": {
@@ -3933,9 +3943,29 @@
             "bearer": []
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteMe"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
-            "description": "Everything of this learner is removed"
+            "description": "Everything of this learner is removed, and the login too"
+          },
+          "400": {
+            "description": "Not one of the allowed values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
           },
           "401": {
             "description": "No valid login token",

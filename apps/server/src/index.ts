@@ -39,6 +39,7 @@ import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
 import { createAccountStore } from './profile/account.js';
+import { createLoginRemover } from './profile/login-remover.js';
 import { createProfileViewStore } from './profile/store.js';
 import { claudeQuickCheckMaker, fixtureQuickCheckMaker } from './llm/quick-checks.js';
 import { claudeGapJudge, levelCheckedCheckMaker } from './llm/gap-level.js';
@@ -191,6 +192,11 @@ const app = createApp({
   planChanges,
   profileView: createProfileViewStore(db),
   account: createAccountStore(db),
+  loginRemover: createLoginRemover({
+    supabaseUrl: env.SUPABASE_URL,
+    secretKey: env.SUPABASE_SECRET_KEY,
+    apple: env.APPLE_TEAM_ID && env.APPLE_SIGNIN_KEY_ID && env.APPLE_SIGNIN_KEY ? { teamId: env.APPLE_TEAM_ID, keyId: env.APPLE_SIGNIN_KEY_ID, key: env.APPLE_SIGNIN_KEY, clientId: env.APPLE_CLIENT_ID } : undefined,
+  }),
   planJobs,
   spareJobs,
   wordInfo,
