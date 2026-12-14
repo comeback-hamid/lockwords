@@ -1,0 +1,43 @@
+# Kai chat step 1 (Hamid, 2026-12-14; docs/product.md 7.3a): the dot on the Kai tab is back for Kai's daily message.
+# The server makes the day's message ahead; while it is ready and not read the Kai tab has the dot ("Kai, Kai has
+# something to say"). Opening the Kai tab reads it: the message and its options show, and the dot is gone, also back on
+# another tab. Day 1's message is the lesson "you can add your own words" (a word note needs a second day, and the
+# local test clock, POST /dev/clock, moves the review day but not Kai's day yet).
+# Needs the local stack with the stand-in AI. Dev build.
+appId: com.dailydoses.lockwords
+tags:
+  - kai
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- startRecording: kai-daily-note
+- runFlow: ../subflows/finish-onboarding.yaml
+- runFlow: ../subflows/leave-day-one.yaml  # no tab bar under the Day 1 card (V3, #304)
+# The dot is on: the message is made ahead (the app asks once more after 10 s when it was still being made)
+- extendedWaitUntil:
+    visible:
+      text: "Kai, Kai has something to say"
+      childOf:
+        text: "Tab Bar"
+    timeout: 30000
+# The Kai tab opens: the day's message and its options
+- runFlow: ../subflows/kai-tab.yaml
+- extendedWaitUntil:
+    visible: "Maybe later"
+    timeout: 30000
+- assertVisible: "Did you know you can add your own words.*"
+- assertVisible: "Surprise me"
+# Read: back on another tab the dot is gone
+- tapOn:
+    text: "Practice"
+    childOf:
+      text: "Tab Bar"
+- extendedWaitUntil:
+    visible:
+      text: "Kai"
+      childOf:
+        text: "Tab Bar"
+    timeout: 10000
+- assertNotVisible: "Kai, Kai has something to say"
+- stopRecording
