@@ -8,7 +8,13 @@ cd "$(dirname "$0")/../apps/mobile"
 # Empty values win over apps/mobile/.env.local, so the built-in cloud addresses are used.
 export EXPO_PUBLIC_API_URL= EXPO_PUBLIC_SUPABASE_URL= EXPO_PUBLIC_SUPABASE_ANON_KEY=
 export NODE_ENV=production LANG=${LANG:-en_US.UTF-8}
+# The update channel (docs/ota-updates.md): production for the Play Store. LOCKWORDS_UPDATE_CHANNEL=preview for a test APK.
+export LOCKWORDS_UPDATE_CHANNEL=${LOCKWORDS_UPDATE_CHANNEL:-production}
+case "$LOCKWORDS_UPDATE_CHANNEL" in preview|production) ;; *) echo "LOCKWORDS_UPDATE_CHANNEL must be preview or production." >&2; exit 1 ;; esac
 npx expo prebuild -p android --clean --no-install
+grep -q "expo-channel-name&quot;:&quot;$LOCKWORDS_UPDATE_CHANNEL&quot;" android/app/src/main/AndroidManifest.xml \
+  || { echo "AndroidManifest.xml does not have update channel '$LOCKWORDS_UPDATE_CHANNEL': stopped." >&2; exit 1; }
+echo "Over-the-air update channel: $LOCKWORDS_UPDATE_CHANNEL"
 (cd android && ./gradlew app:assembleRelease app:bundleRelease -x lint -x test)
 out=build/android
 version=$(node -p "require('./app.json').expo.version")

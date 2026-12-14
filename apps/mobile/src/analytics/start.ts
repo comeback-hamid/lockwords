@@ -4,6 +4,7 @@ import { PostHog } from 'posthog-react-native';
 import { Platform } from 'react-native';
 
 import { POSTHOG } from '@/config/analytics';
+import { reportUpdates } from '@/updates/ota';
 import { backend } from '@/config/backend';
 
 import { analyticsOn, setClient, setPerson, track } from './index';
@@ -37,6 +38,7 @@ export function startAnalytics() {
     });
     setPerson({ platform: Platform.OS, app_version: Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? null, app_build: Application.nativeBuildVersion ?? null });
     track('app_opened');
+    reportUpdates(); // which over-the-air update runs, and when a new one is ready (docs/ota-updates.md)
     watchAppState();
     watchRound();
     watchEndCards();

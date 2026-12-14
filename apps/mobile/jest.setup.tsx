@@ -74,6 +74,18 @@ jest.mock('posthog-react-native', () => ({
   PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
 }));
 
+// Over-the-air updates (src/updates/ota.ts) are native. Tests get a stand-in that is off, like a dev build:
+// no update id, no channel, nothing downloads. `__tests__/ota-updates.test.ts` passes its own fake.
+jest.mock('expo-updates', () => ({
+  isEnabled: false,
+  updateId: null,
+  channel: null,
+  isEmbeddedLaunch: false,
+  latestContext: { isUpdatePending: false },
+  addUpdatesStateChangeListener: jest.fn(() => ({ remove: jest.fn() })),
+  reloadAsync: jest.fn(async () => {}),
+}));
+
 // Notifications are native. Tests get a stand-in: nothing was asked yet, nothing waits, nobody tapped one.
 // `__tests__/notifications-device.test.ts` checks what the app hands to it.
 jest.mock('expo-notifications', () => ({

@@ -9,7 +9,7 @@ Tables and endpoints. Filled in by each change; the server's OpenAPI document is
 | Database | DigitalOcean Managed Postgres 17, Frankfurt (FRA1). Cluster `lockwords-db`, database `lockwords`. Only the app can reach it (trusted sources). pg-boss jobs in the same database. |
 | Files | DigitalOcean Spaces + CDN. Not made yet: nothing stores files today. |
 | Login | Supabase Auth only, cloud project `Lockwords` in Frankfurt (`https://sskhsgygvdpnnokvuuyd.supabase.co`). Guest login is on. Apple, Google and email code come when those accounts exist. Server checks the token. |
-| Builds, updates | Expo EAS (release builds on GitHub Actions only) |
+| Builds, updates | Builds are made on Hamid's Mac (`npm run ios:testflight`, `npm run android:release`). Over-the-air updates: EAS Update, project `@dailydoses/lockwords` (`72fb5274-759f-4ebb-ae5d-24e05365493f`), channels `preview` and `production`, runtime version = fingerprint (`docs/ota-updates.md`). |
 
 ## Deploy
 - **How:** a merge to `main` that touches `apps/server/`, `.do/` or `package-lock.json` runs `.github/workflows/deploy.yml`. It can also be run by hand (Actions → Deploy server → Run workflow).

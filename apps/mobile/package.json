@@ -31,6 +31,7 @@
     "expo-store-review": "~58.0.3",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.23",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.0.8",
     "expo-widgets": "~58.0.29",
@@ -80,7 +81,9 @@
     "i18n:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs",
     "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/translate.mjs --check",
     "i18n:csv": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n/csv.mjs",
-    "grow:gen": "node --experimental-strip-types scripts/gen-grow.mjs"
+    "grow:gen": "node --experimental-strip-types scripts/gen-grow.mjs",
+    "update:preview": "bash ../../scripts/ota-update.sh preview",
+    "update:production": "bash ../../scripts/ota-update.sh production"
   },
   "private": true,
   "jest": {

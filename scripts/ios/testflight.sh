@@ -9,6 +9,7 @@ set -a; . ~/.config/lockwords/secrets.env; set +a
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"
 ASC="node $ROOT/scripts/ios/asc.mjs"
 # LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.
+# LOCKWORDS_UPDATE_CHANNEL=production: a build for the App Store (default preview; docs/ota-updates.md).
 NO_UPLOAD=${LOCKWORDS_NO_UPLOAD:-}
 # Each upload needs a build number higher than every earlier one: the last one in App Store Connect + 1.
 if [ -n "${LOCKWORDS_BUILD:-}" ]; then BUILD=$LOCKWORDS_BUILD; else
@@ -29,7 +30,14 @@ for f in "$MOBILE"/.env "$MOBILE"/.env.local "$MOBILE"/.env.production "$MOBILE"
     echo "$f points the app at another server (EXPO_PUBLIC_*). Build from a folder without it, or move it aside." >&2; exit 1
   fi
 done
+# The update channel this build listens on (docs/ota-updates.md): preview for TestFlight, production for a build that
+# goes to the App Store. Apple sends the same build to both, so pick production only for a build meant for the store.
+export LOCKWORDS_UPDATE_CHANNEL=${LOCKWORDS_UPDATE_CHANNEL:-preview}
+case "$LOCKWORDS_UPDATE_CHANNEL" in preview|production) ;; *) echo "LOCKWORDS_UPDATE_CHANNEL must be preview or production." >&2; exit 1 ;; esac
 cd "$MOBILE" && npx expo prebuild -p ios --no-install && (cd ios && pod install)
+got=$(/usr/libexec/PlistBuddy -c "Print :EXUpdatesRequestHeaders:expo-channel-name" ios/Lockwords/Supporting/Expo.plist 2>/dev/null || true)
+[ "$got" = "$LOCKWORDS_UPDATE_CHANNEL" ] || { echo "Expo.plist has update channel '$got', not '$LOCKWORDS_UPDATE_CHANNEL': stopped." >&2; exit 1; }
+echo "Over-the-air update channel: $LOCKWORDS_UPDATE_CHANNEL"
 (cd ios && ruby "$ROOT/scripts/ios/manual-signing.rb")
 # The app and the widget must carry the same build number. Xcode makes the widget's Info file from the build setting
 # CURRENT_PROJECT_VERSION (GENERATE_INFOPLIST_FILE), so the archive below sets it too; the Info files alone were not
