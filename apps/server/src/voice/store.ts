@@ -76,6 +76,24 @@ export async function forgetVoices(db: ReturnType<typeof createDb>['db'], langua
   });
 }
 
+// What making every kept sound again would cost (2026-12-14: the voice became Theo, said slower; read by
+// scripts/voices-remake.ts). `used` = the sounds a live card points at: only these are made again, one ElevenLabs call
+// each, which counts `characters` (the letters of each word, once per sound). `cards` = the live cards that point at them.
+export async function remakeCost(db: ReturnType<typeof createDb>['db']): Promise<{ sounds: number; used: number; characters: number; cards: number }> {
+  const [kept] = await db.select({ n: sql<number>`count(*)::int` }).from(wordVoices);
+  const [live] = (
+    await db.execute(sql`
+      with live as (
+        select c.voice_id from cards c join decks d on d.id = c.deck_id
+        where c.voice_id is not null and c.removed_at is null and d.removed_at is null
+      )
+      select (select count(distinct voice_id) from live)::int as used,
+             (select count(*) from live)::int as cards,
+             (select coalesce(sum(char_length(v.text)), 0) from word_voices v where v.id in (select voice_id from live))::int as characters`)
+  ).rows as { used: number; cards: number; characters: number }[];
+  return { sounds: kept?.n ?? 0, used: live!.used, characters: live!.characters, cards: live!.cards };
+}
+
 // How many sounds are kept per language, most first. Read by scripts/voice-backfill.ts --languages.
 export async function voicesByLanguage(db: ReturnType<typeof createDb>['db']): Promise<{ language: string; sounds: number }[]> {
   return db
