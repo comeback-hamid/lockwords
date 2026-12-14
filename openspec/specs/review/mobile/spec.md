@@ -211,7 +211,7 @@ The first end card SHALL show Kai in the 2.2 `celebrate` state, the title "You m
 - **THEN** the card shows the streak the phone knows plus one on the day's first goal, or no streak line when it knows none
 
 ### Requirement: Planted words card
-When words were planted in this session, the next end card SHALL say "You planted N new words" (plural forms) and, under it, "You learned N new words today.". The big picture on top SHALL play the garden's `plant` clip (the empty pot gets its seed) and rest on the seed. The words SHALL be chips side by side that wrap: each chip holds the word's small `WordPlant`, then the word. The card SHALL list at most 12 words; with more, one last chip says "+N more". The content SHALL start at the top of the card whatever the number of words. Words swiped Too easy are not planted. With none planted, this card is left out.
+When words were planted in this session, the next end card SHALL say "You planted N new words" and, under it, "You learned N new words today." (plural forms). The big picture on top SHALL play the garden's `plant` clip and rest on the seed. The content SHALL start at the top of the card. Words swiped Too easy are not planted. With none planted, this card is left out.
 
 #### Scenario: Three new words
 - **WHEN** the session planted "harvest", "mild" and "rent"
@@ -221,16 +221,23 @@ When words were planted in this session, the next end card SHALL say "You plante
 - **WHEN** the session planted one word
 - **THEN** the card says "You planted 1 new word" and its one chip sits under the line, near the top of the card
 
-#### Scenario: Thirty words
-- **WHEN** the session planted 30 words
-- **THEN** the title says 30, 12 chips show, and a 13th chip says "+18 more"
-
 #### Scenario: Only reviews
 - **WHEN** the session planted no word
 - **THEN** no planted card shows
 
+### Requirement: Word chips on the end cards
+The planted and the watered card SHALL list their words as chips side by side that wrap: each chip holds the word's small `WordPlant`, then the word. A card SHALL list at most 12 words; with more, one last chip says "+N more". The title still counts every word.
+
+#### Scenario: Eight words
+- **WHEN** the session planted 8 words
+- **THEN** 8 chips show, each with a small plant and its word
+
+#### Scenario: Thirty words
+- **WHEN** the session planted 30 words
+- **THEN** the title says 30, 12 chips show, and a 13th chip says "+18 more"
+
 ### Requirement: Watered words card
-When planted words were practiced in this session, the next end card SHALL say "You watered N words" and, under it, "You reviewed them at the right time, before you forgot them." (singular: "it"). The words SHALL be the same chips, at most 12 then "+N more"; each chip's `WordPlant` shows that word's own stage and plays its one event once (`water`, `grow` or `back`, as `gardenEvent` picks it). The big picture on top SHALL play the watering animation (garden spec, "The watering animation"). With none watered, this card is left out.
+When planted words were practiced in this session, the next end card SHALL say "You watered N words" and, under it, "You reviewed them at the right time, before you forgot them." (singular: "it"). Each chip's `WordPlant` SHALL show that word's own stage and play its one event once, as `gardenEvent` picks it. The big picture on top SHALL play the watering animation of the garden spec. With none watered, this card is left out.
 
 #### Scenario: One grew, one stepped back
 - **WHEN** "bold" went from sprout to young plant and "cozy" was swiped Hard from bud
@@ -241,14 +248,18 @@ When planted words were practiced in this session, the next end card SHALL say "
 - **THEN** it is in the list with a water event at its stage
 
 ### Requirement: The end cards count the whole session
-The planted and watered words SHALL come from the session's log, and the log SHALL live as long as the session. It is kept on the phone with the stack. After a new start of the app in the middle of a session the kept log SHALL be the session's log again whatever stack opens: the kept stack, a fresh stack (the server has none of the kept cards any more, or the first read failed), or a word tapped on the widget or the reminder. "Practice more" and a new review day SHALL start an empty log. A new word that a save planted SHALL stay planted when a later answer of the same word (a quick check) carries an older state of it or no saved state.
+The planted and watered words SHALL come from the session's log, and the log SHALL live as long as the session. After a new start of the app in the middle of a session the log kept on the phone SHALL be the session's log again, whatever stack opens. "Practice more" and a new review day SHALL start an empty log. A new word that a save planted SHALL stay planted whatever a later answer of the same word carries.
 
 #### Scenario: The app was closed in the middle of a session
 - **WHEN** the learner planted 7 words, the app was closed and opened again the same review day, the server sent other cards, and one more word was planted before the goal
 - **THEN** the planted card says "You planted 8 new words"
 
+#### Scenario: The first read fails
+- **WHEN** the app starts again in the middle of a session and the first read of the server fails, then the next one works
+- **THEN** the words planted before the new start still count
+
 #### Scenario: Opened by a widget tap
-- **WHEN** the app is opened in the middle of a session by a tap on a widget word
+- **WHEN** the app is opened in the middle of a session by a tap on a widget word or the reminder
 - **THEN** the tapped word is the first card and the words planted before it still count
 
 #### Scenario: A new word and its quick check
@@ -256,11 +267,22 @@ The planted and watered words SHALL come from the session's log, and the log SHA
 - **THEN** the word is on the planted card
 
 ### Requirement: Practice more page
-After the end cards the practice screen SHALL show a page (not a card) with Kai (the 2.2 `cheer` state, then idle), "Great work, <name>!" ("Great work!" with no name), "Want to keep going?", one big button "Practice for N more minutes", under it "How much time do you have?" with three choices, 2 · 3 · 4 minutes, and a quiet link "I'm done for today". The page shows no counts. The choice SHALL start on 3. A tap on a choice SHALL change the button's number and be kept on the phone (`lockwords.moreMinutes`, in `SECURE_KEYS`: forgotten on a fresh install and with Delete account); the page SHALL start on the kept pick next time. The button starts a new session of N minutes: the clock starts at 0:00 again, and the items that waited come first. The pick SHALL NOT change the daily minimum, the promise line or the reminder texts.
+After the end cards the practice screen SHALL show a page (not a card) with Kai (the 2.2 `cheer` state, then idle), "Great work, <name>!", "Want to keep going?", one big button "Practice for N more minutes" and a quiet link "I'm done for today". The page shows no counts. The button starts a new session of N minutes: the clock starts at 0:00 again, and the items that waited come first.
 
 #### Scenario: More
 - **WHEN** the learner taps "Practice for 3 more minutes"
 - **THEN** a card shows and the clock shows 0:00 of 3:00
+
+#### Scenario: No name
+- **WHEN** the learner's name is not known
+- **THEN** the title is "Great work!"
+
+#### Scenario: Coming back later the same day
+- **WHEN** the learner opens the practice tab again after the goal, without choosing
+- **THEN** the practice more page shows
+
+### Requirement: The learner picks the extra minutes
+Under the button the practice more page SHALL ask "How much time do you have?" with three choices: 2 · 3 · 4 minutes, starting on 3. A tap SHALL change the button's number and be kept on the phone (`lockwords.moreMinutes`, in `SECURE_KEYS`); the page SHALL start on the kept pick next time. The pick is this session's length only: it SHALL NOT change the daily minimum, the promise line or the reminder texts.
 
 #### Scenario: A longer pick
 - **WHEN** a learner with a daily minimum of 2 minutes taps "4 min" and then the button
@@ -270,24 +292,35 @@ After the end cards the practice screen SHALL show a page (not a card) with Kai 
 - **WHEN** the learner picked 4 minutes yesterday and reaches the practice more page today
 - **THEN** the button says "Practice for 4 more minutes" and "4 min" is the chosen one
 
-#### Scenario: Coming back later the same day
-- **WHEN** the learner opens the practice tab again after the goal, without choosing
-- **THEN** the practice more page shows
+#### Scenario: Delete account
+- **WHEN** the learner deletes the account and a new learner reaches the page
+- **THEN** it starts on 3
+
+#### Scenario: A start from another place
+- **WHEN** a session is started with no pick (the done page's "Practice more", the My plan tab's Practice button)
+- **THEN** it is as long as the learner's last pick, or 3 minutes with none
 
 ### Requirement: Done for today
-"I'm done for today" SHALL show a calm page: Kai awake and happy (the 2.2 `hello` wave, then idle; never the sleeping pose), "See you tomorrow!", the day's planted and watered numbers at about 32 pt (never a 0) with "words planted" and "words watered" under them, each under a small garden picture that plays once and then rests (planted: the `plant` clip, resting on the seed, never the empty pot; watered: the watering animation once, resting on the flower), with no other pictures, and a quiet "Practice more" link that starts a session of the learner's last pick (3 minutes with none). The practice tab shows this page for the rest of the review day. The next review day starts a new session at 0:00.
+"I'm done for today" SHALL show a calm page: Kai awake and happy (never the sleeping pose), "See you tomorrow!", the day's numbers (the next requirement) and a quiet "Practice more" link that starts a session. The practice tab shows this page for the rest of the review day. The next review day starts a new session at 0:00.
 
 #### Scenario: Stop
 - **WHEN** the learner taps "I'm done for today"
 - **THEN** "See you tomorrow!" shows with Kai awake and today's numbers
 
-#### Scenario: Planted shows a seed
-- **WHEN** the done page shows 12 words planted
-- **THEN** the picture over the 12 ends on a seed in the pot
-
 #### Scenario: The next day
 - **WHEN** the learner opens the practice tab after 04:00 the next day
 - **THEN** a card shows and the clock shows 0:00
+
+### Requirement: The day's numbers on the done page
+The done page SHALL show the day's planted and watered numbers at about 32 pt, with "words planted" and "words watered" under them, never a 0. Each stands under a small garden picture that plays once and then rests: planted plays the `plant` clip and rests on the seed; watered plays the watering animation once and rests on the flower.
+
+#### Scenario: Planted shows a seed
+- **WHEN** the done page shows 12 words planted
+- **THEN** the picture over the 12 ends on a seed in the pot, never the empty pot
+
+#### Scenario: Nothing planted
+- **WHEN** the learner watered 5 words and planted none today
+- **THEN** only "5" and "words watered" show
 
 ### Requirement: Only the 2.2 garden and Kai move here
 The end cards, the practice more page and the done page SHALL use only the 2.2 garden (`WordPlant` and its clips) and the 2.2 Kai states for pictures and motion. They SHALL NOT use the seed, drop or watering-can moves of PR #358. A picture that 2.2 does not have shows a 2.2 still in its place until Hamid adds it.
