@@ -133,13 +133,15 @@ describe('124: a card with no picture shows the plant of its word', () => {
   afterEach(() => jest.useRealTimers());
 
   // b20: the empty pot in place of the ground mound (replaces "the ground mound, big"; the plant's own box is its size).
-  test('no picture, an unseen word: the empty pot, big, on both sides of the card', async () => {
+  // Hamid, 2026-12-14 (Tests changed: "… the empty pot, big …"): in a session a word the learner meets is planted, so
+  // the round's card shows the seed, never the empty pot. The empty pot stays outside a session (the deck page).
+  test('no picture, a word not planted yet: the seed, big, on both sides of the card', async () => {
     setRound([card('take the guesswork out of', { planted: false })]);
     await render(<RoundScreen />);
     for (const side of [screen.getByTestId('card-front'), screen.getByTestId('card-back', hidden)]) {
       const place = within(side).getByTestId('card-picture-placeholder', hidden);
       expect(flat(place)).toMatchObject({ alignItems: 'center', justifyContent: 'center' });
-      expect(within(place).getByTestId('card-picture-plant-still-empty', hidden)).toBeTruthy();
+      expect(within(place).getByTestId('card-picture-plant-still-seed', hidden)).toBeTruthy();
       expect(flat(within(place).getByTestId('card-picture-plant', hidden)).width).toBeGreaterThanOrEqual(100);
     }
   });
@@ -159,7 +161,7 @@ describe('124: a card with no picture shows the plant of its word', () => {
     for (const side of [screen.getByTestId('card-front'), screen.getByTestId('card-back', hidden)]) {
       await act(async () => within(side).getByTestId('card-image', hidden).props.onError({ nativeEvent: { error: 'gone' } }));
       expect(within(side).queryByTestId('card-image', hidden)).toBeNull();
-      expect(within(side).getByTestId('card-picture-plant-still-empty', hidden)).toBeTruthy(); // b20: the empty pot, not the mound
+      expect(within(side).getByTestId('card-picture-plant-still-seed', hidden)).toBeTruthy(); // 2026-12-14: the seed in a session
     }
   });
 

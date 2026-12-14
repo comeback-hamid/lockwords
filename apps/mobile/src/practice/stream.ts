@@ -2,24 +2,26 @@ import { api } from '@/auth/boot';
 import { preloadPictures } from '@/review/flashcard';
 import { appendItems, getRound } from '@/review/round-store';
 import { savesDone } from '@/review/saver';
-import { itemId, type Round } from '@/review/types';
+import type { Round } from '@/review/types';
 
 // b20-practice-minutes (specs/review/mobile, "Cards with no rounds"): the practice screen shows the server's items one
 // after another. The server still answers in rounds (`POST /v1/review/next`); the learner never sees them. The next
-// answer is asked ahead when 3 items are left, so the next card shows with no wait. Items that were still to come when
-// it was asked were not saved yet, so the server may send them again: those are left out of that answer.
+// answer is asked ahead when 3 items are left, so the next card shows with no wait. Swipes may still be saving when it
+// is asked, so the server may send cards of this round again: `appendItems` leaves out every item already in the
+// round (Hamid, 2026-12-14: a word card shows once in a round). Only when the server has truly nothing new after the
+// saves may a word of this round come again.
 export const AHEAD_AT = 3;
 const PRELOAD_FIRST = 3; // the pictures of the next answer's first cards are loaded while the last ones show
-type Ahead = { next: Promise<Round | null>; upcoming: Set<string> };
+type Ahead = { next: Promise<Round | null> };
 let ahead: Ahead | null = null;
 
 export function askAhead() {
-  const { items, index, info } = getRound();
+  const { info } = getRound();
   if (ahead || info.canContinue === false) return;
   ahead = { next: Promise.resolve()
       .then(() => api.nextRound())
       .then((r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r))
-      .catch(() => null), upcoming: new Set(items.slice(index).map(itemId)) };
+      .catch(() => null) };
 }
 export const dropAhead = () => void (ahead = null);
 
@@ -30,16 +32,10 @@ export async function takeNext(): Promise<'more' | 'soon' | 'allDone' | 'failed'
   ahead = null;
   try {
     const asked = early ? await early.next : null;
-    const fresh = asked ? { ...asked, items: asked.items.filter((i) => !early!.upcoming.has(itemId(i))) } : null;
-    let next = fresh;
-    if (!next?.items.length) {
-      await savesDone(); // the last answers are on the server, so it sends what comes after them
-      next = await api.nextRound();
-    }
-    if (next.items.length) {
-      appendItems(next);
-      return 'more';
-    }
+    if (asked && appendItems(asked)) return 'more';
+    await savesDone(); // the last answers are on the server, so it sends what comes after them
+    const next = await api.nextRound();
+    if (appendItems(next) || appendItems(next, true)) return 'more'; // nothing new: a word of this round may come again
     return next.wordsMaking ? 'soon' : 'allDone';
   } catch {
     return 'failed';
