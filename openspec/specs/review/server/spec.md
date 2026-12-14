@@ -324,7 +324,7 @@ A card made before the word info line, or by a writer that gives no info, SHALL 
 - **THEN** the model is not asked again that day
 
 ### Requirement: Fill the gap has three options
-A fill-the-gap check SHALL have 3 options, the right one and two wrong ones, when the writer gave two good wrong options. A wrong option that is the answer, the word itself, a double or too long SHALL NOT be used. With one good wrong option the check has 2 options; with none there is no gap check. A check saved before this rule keeps its 2 options until `scripts/gap-checks-backfill.ts` is run.
+A fill-the-gap check SHALL have exactly 3 options, the right one and two wrong ones (Hamid, 2026-12-14: "Always we have three answers."). A wrong option that is the answer, the word itself, a double or too long SHALL NOT be used. With fewer than two good wrong options there SHALL be no gap check. A pick-the-meaning or fill-the-gap check saved with fewer than 3 options SHALL NOT be sent in a round.
 
 #### Scenario: Two good wrong options
 - **WHEN** the writer gives the answer "tip" and the wrong options "door" and "rain"
@@ -332,7 +332,11 @@ A fill-the-gap check SHALL have 3 options, the right one and two wrong ones, whe
 
 #### Scenario: One good wrong option
 - **WHEN** one of the two wrong options is the answer again
-- **THEN** the check has 2 options
+- **THEN** there is no gap check for that word
+
+#### Scenario: An old check with 2 options
+- **WHEN** a saved gap or meaning check has only 2 options
+- **THEN** it is not sent in the round
 
 ### Requirement: A gap sentence's translation for A0 and A1
 For a learner at A0 or A1 each fill-the-gap check SHALL keep its sentence in the learner's own language, with the gap in place of the words that say the item, and those words apart. The server SHALL send both (`translation`, `translationAnswer`) only to a learner who is at A0 or A1 when the round is read. A translation that is not whole SHALL be left out. A sentence the level judge wrote again SHALL take the judge's translation or none.
