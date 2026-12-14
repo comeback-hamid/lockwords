@@ -4327,6 +4327,7 @@ export interface components {
             translation: string | null;
             /** @enum {string|null} */
             action: "show_plan" | null;
+            kind?: string;
         };
         KaiNotFound: {
             /** @enum {string} */
