@@ -64,7 +64,7 @@ export const ELEVENLABS_MODEL = 'eleven_v4';
 // languages: slow, clear and articulated). George, the voice before, is retired by ElevenLabs on 2026-12-31.
 // ELEVENLABS_VOICE_ID still picks another one.
 export const ELEVENLABS_VOICE = 'TIKjTeWOFujJEvXK1qIU';
-// How many calls may be open at once. ElevenLabs answers 429 above its plan's limit (Starter: 3). A deck says 4 words
+// How many calls may be open at once. ElevenLabs answers 429 above its plan's limit (Starter 3, Creator 5). A deck says 4 words
 // at a time and the queue runs 2 decks, so without this a busy minute failed many words at once (2026-12-14 19:56 UTC:
 // 29 failures, logged only as "Error").
 export const ELEVENLABS_AT_ONCE = 3;
