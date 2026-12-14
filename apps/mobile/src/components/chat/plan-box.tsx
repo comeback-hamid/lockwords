@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Plan, PlanDeck } from '@/api/client';
 import { Text } from '@/components/app-text';
+import { roundedGoal } from '@/components/garden';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
 import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
@@ -31,7 +32,7 @@ export function PlanBox({ plan, dailyMinutes = 4, showTranslation = false, onSho
     <View testID="plan-box" style={styles.box}>
       <View style={styles.band}>
         <Text accessibilityRole="header" style={[type.heading, styles.ink]}>
-          {t('onboarding.plan.title', { goal: count(plan.goalWords) })}
+          {t('onboarding.plan.title', { goal: roundedGoal(plan.goalWords) })}
         </Text>
       </View>
       <View style={styles.body}>
