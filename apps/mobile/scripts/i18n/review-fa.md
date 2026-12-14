@@ -1,5 +1,16 @@
 # Review of the Persian texts
 
+## Run of 2026-12-14
+
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 20 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 0
+- Fixes refused (they broke a rule, the writer's line stays): 0
+- The checker was unsure (the writer's line stays): 0
+
+| key | English | before | after | why |
+| --- | --- | --- | --- | --- |
+
 ## Run of 2026-12-12: the new texts of intro card 4 (#372)
 
 Written by `gpt-6.2-astra`, checked by `claude-fable-5-2`. 8 app texts (`onboarding.intro.grow.*`, `onboarding.intro.time.new`, `onboarding.intro.plantsSpoken`) after #372 changed their English. The checker fixed none; about $0.36.

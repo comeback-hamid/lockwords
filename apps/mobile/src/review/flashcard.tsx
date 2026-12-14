@@ -12,6 +12,7 @@ import { Text } from '@/components/app-text';
 import { directionStyle, isRtl } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
+import { infoParts, WordInfoLine, type WordInfo } from '@/review/word-info';
 import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
@@ -156,7 +157,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
 });
 
 // What the back side shows. A review card has all of it; so has a word of a prepared deck (`GET /v1/decks/{id}`).
-export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { planted?: boolean; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null };
+export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | 'exampleTranslation' | 'stage'> & { planted?: boolean; meaning?: string; imageUrl?: string | null; voiceUrl?: string | null; info?: WordInfo | null };
 
 // The back side of the word card (Figma R2): picture, word with its plant, sound, meaning, example, and the round Kai
 // button when `onKai` is given (V3: it replaces "Make a sentence"; Kai offers it in the Kai tab). Left-aligned. One
@@ -188,13 +189,19 @@ function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = fal
           <LangText style={[type.callout, styles.muted, directionStyle(card.exampleTranslation)]}>{card.exampleTranslation}</LangText>
         </View>
         <View style={styles.grow} />
-        {/* The round Kai button (Figma "Kai button"): the Kai tab opens about this card. Kept clear of the text above. */}
-        {onKai ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, kaiHint && styles.kaiHint, pressed && styles.kaiPressed]}>
-            <View style={styles.kaiFace}>
-              <Image source={KAI_FACE} style={styles.kaiGlyph} contentFit="contain" accessibilityElementsHidden />
-            </View>
-          </Pressable>
+        {/* The foot of the card (Figma 6154:3822): the word info line on the left, the round Kai button on the right
+            (the Kai tab opens about this card). Kept clear of the text above. No info and no button = no row. */}
+        {onKai || infoParts(card.info, t).length > 0 ? (
+          <View style={styles.foot}>
+            <WordInfoLine info={card.info} />
+            {onKai ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('review.card.askKai')} onPress={onKai} hitSlop={8} style={({ pressed }) => [styles.kai, kaiHint && styles.kaiHint, pressed && styles.kaiPressed]}>
+                <View style={styles.kaiFace}>
+                  <Image source={KAI_FACE} style={styles.kaiGlyph} contentFit="contain" accessibilityElementsHidden />
+                </View>
+              </Pressable>
+            ) : null}
+          </View>
         ) : null}
         {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
         <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (firstLineHeight(wordLineHeight(card.word, fit.size)) - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
@@ -376,7 +383,8 @@ const styles = StyleSheet.create({
   green: { color: colors.greenText },
   white: { color: colors.white },
   rule: { height: 1, backgroundColor: colors.divider },
-  kai: { alignSelf: 'flex-end', width: tokens.kaiButton, height: tokens.kaiButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: green.forest, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  foot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: space[12] },
+  kai: { width: tokens.kaiButton, height: tokens.kaiButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: green.forest, backgroundColor: colors.surface, ...lift, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   kaiHint: { borderWidth: 3, borderColor: colors.button }, // the coach's ring, as around Undo in the swipe lesson
   kaiPressed: { backgroundColor: colors.chip },
   kaiFace: { width: tokens.kaiFace, height: tokens.kaiFace, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: green.mint },
