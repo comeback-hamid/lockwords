@@ -97,7 +97,7 @@ export function checkTurn(input: OnboardingInput, raw: unknown): OnboardingReply
 
 // --- the prompt ---
 
-const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain active', school: 'school', exam: 'passing an exam', other: 'another reason' };
+const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain active', school: 'education (school or university)', exam: 'passing an exam', just_learn: 'learning a new language for its own sake', other: 'another reason' };
 const EXAM: Record<string, string> = { ielts: 'IELTS', toefl: 'TOEFL', gre: 'GRE', cambridge: 'a Cambridge exam (FCE, CAE)', other: 'an exam' };
 
 export const ONBOARDING_SYSTEM = `You are Kai, the small friendly tutor of Lockwords, a vocabulary app. You speak as yourself (I, me). A new learner just told you their name. You now ask them ${MIN_QUESTIONS} to ${MAX_QUESTIONS} short questions, one per turn, so the app can make a personal plan for their next 1,000 words. You decide how many: stop as soon as you know enough.
