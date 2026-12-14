@@ -16,6 +16,10 @@ Every place that shows a word's stage SHALL draw the 2.2 garden still for that s
 - **WHEN** a deck page lists a word whose `planted` is false
 - **THEN** its row shows the empty pot, and a screen reader hears the existing "not planted yet" name
 
+#### Scenario: A new word in a practice session
+- **WHEN** a word whose `planted` is false shows in a practice session (its card, its picture's stand-in, or the copy of a first Hard)
+- **THEN** it shows the seed at least, never the empty pot (Hamid, 2026-12-14)
+
 #### Scenario: A "Too easy" word
 - **WHEN** a word is known (swiped Too easy)
 - **THEN** it shows the full bloom still, as before

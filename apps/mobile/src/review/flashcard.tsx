@@ -126,10 +126,10 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
           <Pressable testID={top ? 'review-card' : undefined} accessible={false} onPress={tap(onFlip)} style={styles.fill}>
             <View style={styles.fill}>
               <Face testID="card-front" style={frontStyle} shown={!flipped}>
-                <Picture url={imageUrl} share={tokens.pictureFront} stage={card.stage} unseen={isUnseen(card)} />
+                <Picture url={imageUrl} share={tokens.pictureFront} stage={card.stage} />
                 <View style={styles.frontBody}>
                   <View testID="card-word-box" style={[styles.frontWord, { minHeight: frontWordHeight(card.word) }]}>
-                    <Word card={card} />
+                    <Word card={card} met />
                   </View>
                   <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerFront, pressed && styles.speakerPressed]}>
                     <Icon name="speaker" color={colors.text2} />
@@ -140,7 +140,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
               </Face>
 
               <Face testID="card-back" style={backStyle} shown={flipped}>
-                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} kaiHint={kaiHint} />
+                <CardBack card={card} imageUrl={imageUrl} onSay={say} onKai={onKai ? tap(onKai) : undefined} kaiHint={kaiHint} met />
               </Face>
             </View>
           </Pressable>
@@ -166,17 +166,19 @@ export type BackOfCard = Pick<ReviewCard, 'word' | 'translation' | 'example' | '
 // button when `onKai` is given (V3: it replaces "Make a sentence"; Kai offers it in the Kai tab). Left-aligned. One
 // part for the review card and for the card on the deck page (round 2, part 4), so both have the same sizes and the
 // same picture crop.
-function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; kaiHint?: boolean; heading?: boolean }) {
+// `met`: the card is in a practice session, so the learner met the word: it shows the seed at least, never the empty
+// pot (Hamid, 2026-12-14). The deck page's card leaves it out.
+function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = false, met = false }: { card: BackOfCard; imageUrl: string | null; onSay(): void; onKai?: () => void; kaiHint?: boolean; heading?: boolean; met?: boolean }) {
   const t = useT();
   const fit = wordLayout(card.word);
   const bare = exampleMark(card.word, card.example); // the part of the example to color
   const parts = card.example.split(bare);
   return (
     <>
-      <Picture url={imageUrl} share={tokens.pictureBack} gives stage={card.stage} unseen={isUnseen(card)} />
+      <Picture url={imageUrl} share={tokens.pictureBack} gives stage={card.stage} unseen={!met && isUnseen(card)} />
       <View style={styles.backBody}>
         <View style={styles.head}>
-          <Word card={card} heading={heading} start />
+          <Word card={card} heading={heading} start met={met} />
           {/* Higher levels read the meaning in the language they learn (Figma O12c); others the translation. */}
           <LangText style={[type.heading, styles.text2]}>{card.meaning ?? card.translation}</LangText>
         </View>
@@ -253,7 +255,7 @@ function Face({ testID, style, shown, children }: { testID: string; style: Style
 // Build 17, item 124 (photo 7: the top half of a card was empty). That card had a picture address, and the picture
 // neither came nor failed, so the box stayed plain paper for good. Now the plain paper lasts `PICTURE_WAIT_MS` at
 // most: then the word's plant shows under the picture, and the picture still takes its place when it comes. A word
-// not planted yet (`unseen`) shows the mound of ground, as next to the word.
+// not planted yet (`unseen`, outside a session only) shows the empty pot, as next to the word.
 const NO_PICTURE_PLANT = 104;
 export const PICTURE_WAIT_MS = 3000;
 export function Picture({ url, share, gives = false, stage = 0, unseen = false }: { url: string | null; share: `${number}%`; gives?: boolean; stage?: number; unseen?: boolean }) {
@@ -314,7 +316,7 @@ function frontWordHeight(word: string): number {
 // centered in the card as one. A word on two lines begins both lines beside the plant (as on the back): with centered
 // lines a short first line stood far from the plant and the pair looked off-center. A right-to-left word on two lines
 // keeps centered lines (the plant is on its left; layouts are not mirrored in this version).
-function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard, 'word' | 'stage'> & { planted?: boolean }; heading?: boolean; start?: boolean }) {
+function Word({ card, heading = false, start = false, met = false }: { card: Pick<ReviewCard, 'word' | 'stage'> & { planted?: boolean }; heading?: boolean; start?: boolean; met?: boolean }) {
   const { size, lines } = wordLayout(card.word);
   const lineHeight = wordLineHeight(card.word, size); // taller for Persian and Arabic, so marks above are not cut
   const first = firstLineHeight(lineHeight);
@@ -322,7 +324,7 @@ function Word({ card, heading = false, start = false }: { card: Pick<ReviewCard,
   return (
     <View testID="card-word-row" style={[styles.wordRow, start && styles.wordRowStart]}>
       <View testID="card-word-plant" style={{ marginTop: (first - tokens.plant) / 2 }}>
-        <PlantStage stage={card.stage} unseen={isUnseen(card)} size={tokens.plant} testID="card-plant" />
+        <PlantStage stage={card.stage} unseen={!met && isUnseen(card)} size={tokens.plant} testID="card-plant" />
       </View>
       <Text accessibilityRole={heading ? 'header' : undefined} accessibilityLabel={card.word} numberOfLines={lines.length} adjustsFontSizeToFit minimumFontScale={0.5} style={[type.wordXL, styles.word, fromStart && styles.wordStart, { fontSize: size, lineHeight, marginTop: (first - lineHeight) / 2 }, fontFor(card.word, type.wordXL)]}>
         {lines.join('\n')}

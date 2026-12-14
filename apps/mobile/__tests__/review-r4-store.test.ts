@@ -40,11 +40,13 @@ describe('one stream of cards (b20)', () => {
     addToRound([asCard(3), asCard(50)]);
     expect(ids(getRound().items).slice(-2)).toEqual(['c12', 'c50']);
   });
-  test('the next answer joins after the items there; an item still to come is not added twice, a done one may come again', () => {
+  // Hamid, 2026-12-14 (Tests changed: "… a done one may come again"): a word card shows once in a round, so a done one
+  // is left out too (its save may still be running). Only `takeNext` with nothing new lets one come again.
+  test('the next answer joins after the items there; an item already in the round, done or still to come, is not added twice', () => {
     startRounds({ items: cards(1, 3) });
     swiped();
     appendItems({ items: [asCard(1), asCard(3), asCard(4)], canContinue: false });
-    expect(ids(getRound().items)).toEqual(['c1', 'c2', 'c3', 'c1', 'c4']);
+    expect(ids(getRound().items)).toEqual(['c1', 'c2', 'c3', 'c4']);
     expect(getRound().index).toBe(1);
     expect(getRound().info.canContinue).toBe(false);
   });
