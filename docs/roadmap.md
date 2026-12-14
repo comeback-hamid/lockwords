@@ -331,6 +331,7 @@ Decided by Hamid on 2026-12-02. How we build it, who owns what: `docs/v2/README.
 | `feature/b20-level-fit-server-b` | 2026-12-12 | b20 level that fits, server B: Kai's first-round message (`kai_notices.about`, kind `fit`, flow 3), the deck-fit check (`src/plan/fit.ts`, `src/llm/deck-fit.ts`, `plan_changes.source`), the 20-swipe notice on the check, next-cards removed, migration 0036 |
 | `feature/b20-level-fit-app` | 2026-12-12 | b20 level that fits, app: the estimate line, the plan level in Profile, flow 3 (Kai's first-round message, "Change my plan"), the card's easier row and "already fit" line, the event's kind and first_round; OpenSpec change archived |
 | `feature/b20-grow-intro` | 2026-12-12 | Intro card 4 plays Hamid's "How a word grows" (his Lottie file, our own player in `src/onboarding/grow/`); caption and labels are app texts in 24 languages |
+| `feature/posthog-new-events` | 2026-12-14 | Analytics for every new feature: promise page, all onboarding steps, tutorial steps with time, end cards, practice more pick, My plan, word info line; `docs/analytics.md` with the 3 funnels |
 
 ## Later (not v1)
 **Speak tab** (voice talks with Kai: `speak-topics`, `speak-talk`, `speak-summary`; Figma page "Speak" in the old file) · answering on the widget · offline review · Easy mode · photo / link / YouTube in the chat box · sharing + web deck maker · the product agent (spec site → Figma check → Q&A box).
