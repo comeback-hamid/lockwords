@@ -239,9 +239,10 @@ export function nextItems<C extends RoundCard, N>(practice: { card: C; check: Ch
   return items;
 }
 
-// The new words of a next round: a spare word that took the place of a Too easy word first, then plan order.
-export function sparesFirst<T extends { id: string }>(pool: T[], spares: Set<string>, count: number): T[] {
-  return [...pool.filter((c) => spares.has(c.id)), ...pool.filter((c) => !spares.has(c.id))].slice(0, count);
+// The new words of a next round: plan order. A spare word that took the place of a Too easy word is saved at the end
+// of its deck (`takeSpare`), so it comes after the deck's other new words (Hamid, 2026-12-14; it came first before).
+export function newInOrder<T>(pool: T[], count: number): T[] {
+  return pool.slice(0, count);
 }
 
 // What is still to do of a kept next round: a practice check that has no answer (or skip) yet, and a new word that

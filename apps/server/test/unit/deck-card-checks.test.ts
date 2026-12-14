@@ -15,7 +15,7 @@ import { prepareWords } from '../../src/plan/prepare.js';
 const learner: Learner = { learningLanguage: 'en', nativeLanguage: 'es', level: 'intermediate', knownWords: 2500, cefr: 'B1', goal: 'work', goalOther: null, exam: null, wordsPerDay: 10, name: 'Elif', occupation: 'nurse', targetDate: null, targetNote: null, firstWords: null };
 
 function fakeStore() {
-  const saved: { content: { cardId: string; word?: string; kind?: string; translation: string; example: string }[]; spares?: { text: string; kind: string }[] }[] = [];
+  const saved: { content: { cardId: string; word?: string; kind?: string; position?: number; translation: string; example: string }[]; spares?: { text: string; kind: string }[] }[] = [];
   const plan = {
     learner: async () => learner,
     status: async () => ({ templateId: null }),
@@ -40,11 +40,12 @@ const contentMaker = {
 const checkMaker = { checks: async () => [] };
 const tooEasyHello: LevelJudge = { judge: async () => [{ text: 'hello', replacement: null }] };
 
-test('a deck is level-checked when it is prepared: a too-easy word takes the deck’s first spare, and its card is made for the new word', async () => {
+// Hamid, 2026-12-14: the card of the new word moves to the end of the deck (it kept the old word's place before).
+test('a deck is level-checked when it is prepared: a too-easy word takes the deck’s first spare at the end of the deck, and its card is made for the new word', async () => {
   const { plan, saved } = fakeStore();
   expect(await prepareWords({ plan, contentMaker, checkMaker, level: tooEasyHello }, 'u1', 'd1')).toBe(true);
-  expect(saved[0]!.content.map((c) => c.word ?? null)).toEqual(['bedside manner', null]);
-  expect(saved[0]!.content[0]!.translation).toBe('es bedside manner');
+  expect(saved[0]!.content.map((c) => [c.cardId, c.word ?? null, c.position])).toEqual([['c2', null, 0], ['c1', 'bedside manner', 1]]);
+  expect(saved[0]!.content[1]!.translation).toBe('es bedside manner');
   expect(saved[0]!.spares).toEqual([{ text: 'discharge summary', kind: 'collocation' }]);
 });
 
@@ -56,6 +57,7 @@ test('a deck already checked when the plan was made, or a deck of a template pla
   await prepareWords({ plan: { ...plan, status: async () => ({ templateId: 'en-b1-b2' }) } as unknown as LearnerPlanStore, contentMaker, checkMaker, level }, 'u1', 'd1');
   expect(asked).toBe(0);
   expect(saved[0]!.content.map((c) => c.word ?? null)).toEqual([null, null]);
+  expect(saved[0]!.content.map((c) => c.position)).toEqual([undefined, undefined]); // no swap: the order is not touched
   await prepareWords({ plan, contentMaker, checkMaker, level }, 'u1', 'd1');
   expect(asked).toBe(1);
 });

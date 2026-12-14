@@ -13,6 +13,8 @@ import { colors, layout } from '@/theme/theme';
 // Next update, My plan (Hamid, 2026-12-14, TestFlight build 25; Figma V3 D1d 6151:2947):
 // - the personal goal sentence goes from the top of My plan, the onboarding plan box and pop-up, and Profile;
 //   in its place "Your next N words" with the plan's real size;
+// - the title's number is rounded to the nearest hundred, never under 100 (Hamid, 2026-12-14: "I said rounded to
+//   500"); the counts under it stay exact;
 // - a deck with nothing to go says it is done, not "0 to go";
 // - the floating Practice button is solid down to the bottom, so no deck row reads through or under it.
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn() }) }));
@@ -29,10 +31,10 @@ afterEach(async () => {
 });
 
 describe('the top of My plan (Figma D1d)', () => {
-  test('"YOUR PLAN", then "Your next N words" with the plan\'s real size in the hand font; the goal sentence is gone', async () => {
+  test('"YOUR PLAN", then "Your next N words" with the plan\'s size rounded in the hand font; the goal sentence is gone', async () => {
     await render(<PlanBand plan={plan()} />);
     expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
-    const title = screen.getByText('Your next 511 words'); // the plan's own size, exact: the same number the line under it adds up to
+    const title = screen.getByText('Your next 500 words'); // 511 rounded to the nearest hundred (Hamid, 2026-12-14)
     expect(flat(title.props.style).fontFamily).toBe('Caveat_700Bold');
     expect(title.props.accessibilityRole).toBe('header');
     expect(screen.getByText('12 planted · 499 to go')).toBeOnTheScreen();
@@ -41,8 +43,18 @@ describe('the top of My plan (Figma D1d)', () => {
   });
 
   test('a big plan groups its number: "Your next 1,000 words"', async () => {
-    await render(<PlanBand plan={plan({ goalWords: 1000 })} />);
+    await render(<PlanBand plan={plan({ goalWords: 1040 })} />);
     expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen();
+  });
+
+  test('the title rounds to the nearest hundred, never under 100; the counts under it stay exact', async () => {
+    const view = await render(<PlanBand plan={plan({ goalWords: 260, learnedWords: 12, plantedWords: 12 })} />);
+    expect(screen.getByText('Your next 300 words')).toBeOnTheScreen();
+    expect(screen.getByText('12 planted · 248 to go')).toBeOnTheScreen();
+    await view.rerender(<PlanBand plan={plan({ goalWords: 1550 })} />);
+    expect(screen.getByText('Your next 1,600 words')).toBeOnTheScreen();
+    await view.rerender(<PlanBand plan={plan({ goalWords: 40, learnedWords: 0, plantedWords: 0 })} />);
+    expect(screen.getByText('Your next 100 words')).toBeOnTheScreen();
   });
 
   test('the title is never cut with "…": no line limit, in English and in a long right-to-left language', async () => {
@@ -51,7 +63,7 @@ describe('the top of My plan (Figma D1d)', () => {
     await act(async () => applyAppLanguage({ nativeLanguage: 'fa', learningLanguage: 'en', level: 'beginner', appLanguage: null }));
     await view.rerender(<PlanBand plan={plan()} />);
     const title = screen.getByTestId('plan-title');
-    expect(title).toHaveTextContent(/511/);
+    expect(title).toHaveTextContent(/500/);
     expect(title).not.toHaveTextContent('Your next');
     expect(title.props.numberOfLines).toBeUndefined();
     expect(screen.queryByText('آماده برای مصاحبه‌ات در ۲۰ ژانویه.')).toBeNull();
@@ -69,13 +81,13 @@ describe('the top of My plan (Figma D1d)', () => {
 describe('the goal sentence is gone everywhere else', () => {
   test('the plan box in the onboarding chat', async () => {
     await render(<PlanBox plan={plan()} onShowPlan={() => {}} />);
-    expect(screen.getByText('Your next 511 words')).toBeOnTheScreen();
+    expect(screen.getByText('Your next 500 words')).toBeOnTheScreen();
     expect(screen.queryByText(SENTENCE)).toBeNull();
   });
 
   test('the plan pop-up of onboarding', async () => {
     await render(<PlanSheet plan={plan()} visible onClose={() => {}} onPractice={() => {}} />);
-    expect(screen.getByText('Your next 511 words')).toBeOnTheScreen();
+    expect(screen.getByText('Your next 500 words')).toBeOnTheScreen();
     expect(screen.queryByText(SENTENCE)).toBeNull();
   });
 

@@ -37,7 +37,6 @@ export type DayRound = {
   practiced: Practiced; // the check types each word had today
   reviewed: RoundCard[]; // today's words that can be practiced: swiped Got it or Hard, or answered; in the order they came
   pool: RoundCard[]; // every prepared new word, in plan order (today's own ones too)
-  spareIds: string[]; // the words of `pool` that took the place of a Too easy word
   room: number; // new words that may still start today
   // Round 3 (docs/v2/round-3.md C and G):
   seen: RoundCard[]; // words the learner has seen that are not due today, to fill a short round: Hard first, then the lowest stage, then the longest unseen
@@ -338,7 +337,6 @@ export function createReviewStore(db: Db): ReviewStore {
       practiced: kept_.practiced,
       reviewed,
       pool: pool.map((r) => toCard(r)),
-      spareIds: pool.filter((r) => r.card.replacesCardId).map((r) => r.card.id),
       room,
       seen,
       waiting: waitingCards,
