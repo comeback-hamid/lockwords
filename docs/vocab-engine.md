@@ -316,7 +316,7 @@ export function deckBand(level, est) {
 > | A1 | the top of A1 and the first step into A2 ("borrow", "cheap", "crowded", "on time") | the 1,000th to the 2,000th most common (at the level: 300th to 1,000th) |
 > | A2 | the top of A2 and the first step into B1 ("appointment", "to complain", "exhausted", "get along with") | the 2,500th to the 4,000th (at the level: 1,000th to 2,500th) |
 > | B1 | the top of B1 and the first step into B2 ("reluctant", "to postpone", "run out of") | the 5,000th to the 7,000th (at the level: 2,500th to 5,000th) |
-> | B2 | the top of B2 and the first step into C1 ("to undermine", "a setback", "in hindsight") | no numbers |
+> | B2 | the top of B2 and the first step into C1: the most common C1 items, ones a teacher labels C1, never C2 ("a trade-off", "in hindsight", "put down roots", "read the fine print"; since 2026-12-14, see `docs/v2/word-mix-2026-12-14.md` "B2 a little harder") | no numbers |
 > | C1 | the top of C1 and the first step into C2 ("nuanced", "to be at odds with") | no numbers |
 > | C2 | the top of C2 ("a moot point", "to hedge your bets") | no numbers |
 >

@@ -103,15 +103,17 @@ test('notes: a new note is added, a saved one is skipped, only the newest 50 are
   expect(nextNotes(full, [])).toEqual({ add: [], drop: 0 });
 });
 
-// V2 (docs/product.md 7.6): the switch starts on for A0 and A1.
-test('translation default: on for A0 and A1, off for A2 and above; a saved choice wins', () => {
-  expect(['A0', 'A1', 'A2', 'A2+', 'B1', 'B2', 'C1', 'C2'].map((cefr) => defaultTranslationOn(null, cefr, 'intermediate'))).toEqual([true, true, false, false, false, false, false, false]);
+// V2 (docs/product.md 7.6): the switch starts on for A0, A1 and A2 (A2: Hamid, 2026-12-14).
+test('translation default: on for A0 to A2, off from B1; a saved choice wins', () => {
+  expect(['A0', 'A1', 'A2', 'A2+', 'B1', 'B2', 'C1', 'C2'].map((cefr) => defaultTranslationOn(null, cefr, 'intermediate'))).toEqual([true, true, true, true, false, false, false, false]);
   expect(defaultTranslationOn(false, 'A1', 'beginner')).toBe(false);
   expect(defaultTranslationOn(true, 'C1', 'advanced')).toBe(true);
   // No CEFR yet: follow the level picked in onboarding.
   expect(defaultTranslationOn(null, null, 'brand_new')).toBe(true);
   expect(defaultTranslationOn(null, null, 'beginner')).toBe(true);
-  expect(defaultTranslationOn(null, null, 'some_basics')).toBe(false);
+  expect(defaultTranslationOn(null, null, 'some_basics')).toBe(true);
+  expect(defaultTranslationOn(false, 'A2', 'some_basics')).toBe(false);
+  expect(defaultTranslationOn(null, null, 'intermediate')).toBe(false);
   expect(defaultTranslationOn(null, 'B1', 'brand_new')).toBe(true);
   expect(defaultTranslationOn(null, null, 'advanced')).toBe(false);
 });
@@ -185,7 +187,7 @@ type Chat = { messages: { id: string; from: string; text: string; translation: s
 type Turn = { userMessage: { from: string; text: string } | null; messages: { from: string; text: string; translation: string | null }[]; options: string[]; action: string | null };
 
 test('read: an empty chat has no messages and no options; the default follows the level', async () => {
-  expect(await json<Chat>(alice('/v1/kai/chat'))).toEqual({ messages: [], options: [], choices: [], menu: ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'].map((text) => ({ text, translation: null, action: null })), translationOn: false, nativeLanguage: 'English' }); // alice is A2: off since V2 (on for A0 and A1)
+  expect(await json<Chat>(alice('/v1/kai/chat'))).toEqual({ messages: [], options: [], choices: [], menu: ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'].map((text) => ({ text, translation: null, action: null })), translationOn: true, nativeLanguage: 'English' }); // alice is A2: on (Hamid, 2026-12-14; it was off from A2)
   expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(false);
   profilesByUser[ids.b] = { ...profile, cefr: 'A1' };
   expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(true);

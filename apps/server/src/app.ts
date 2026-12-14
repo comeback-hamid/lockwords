@@ -54,6 +54,7 @@ import type { PlanChanges } from './kai/plan-change.js';
 import { planRoutes } from './plan/routes.js';
 import { profileRoutes } from './profile/routes.js';
 import type { AccountStore } from './profile/account.js';
+import type { LoginRemover } from './profile/login-remover.js';
 import type { ProfileViewStore } from './profile/store.js';
 import { kaiOnboardingRoutes, type OnboardingKaiDeps } from './kai/onboarding-routes.js';
 import type { KaiNotices } from './kai/notice.js';
@@ -148,7 +149,7 @@ export type CardsStore = {
   addExamples?(cardId: string, examples: string[]): Promise<void>;
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; wordVoices?: VoiceDeps; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; wordInfo?: WordInfoHeal; profileView?: ProfileViewStore; account?: AccountStore; deckPictures?: PictureLibrary; kaiTab?: KaiTab; access?: AccessStore; accessSettings?: AccessSettings } & OnboardingKaiDeps;
+export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; wordVoices?: VoiceDeps; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; wordInfo?: WordInfoHeal; profileView?: ProfileViewStore; account?: AccountStore; loginRemover?: LoginRemover; deckPictures?: PictureLibrary; kaiTab?: KaiTab; access?: AccessStore; accessSettings?: AccessSettings } & OnboardingKaiDeps;
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {

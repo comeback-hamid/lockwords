@@ -4,6 +4,7 @@ import type { AuthUser } from '../auth.js';
 import { languageName } from '../llm/make-deck.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import type { AccountStore } from './account.js';
+import type { LoginRemover } from './login-remover.js';
 import { LEVELS, type Profile } from '../onboarding/profile.js';
 import { planCefr } from '../plan/template.js';
 import { memoryOf } from './memory.js';
@@ -58,9 +59,12 @@ const putDailyMinutes = createRoute({ method: 'put', path: '/profile/daily-minut
 const putAppLanguage = createRoute({ method: 'put', path: '/profile/app-language', security, request: body(AppLanguageSchema), responses: changed });
 
 // Delete account: everything of the caller goes (account.ts). 204 also when there was nothing to remove.
-const deleteMe = createRoute({ method: 'delete', path: '/me', security, responses: { 204: { description: 'Everything of this learner is removed' }, ...unauthorized } });
+// The body is optional (old apps send none). `appleCode`: a fresh authorization code from Sign in with Apple, so the
+// server can revoke Apple's token (login-remover.ts).
+const DeleteMeSchema = z.object({ appleCode: z.string().min(1).max(2000).optional() }).openapi('DeleteMe');
+const deleteMe = createRoute({ method: 'delete', path: '/me', security, request: { body: { required: false, content: { 'application/json': { schema: DeleteMeSchema } } } }, responses: { 204: { description: 'Everything of this learner is removed, and the login too' }, 400: json(BadRequest, 'Not one of the allowed values'), ...unauthorized } });
 
-type Deps = { profileView?: ProfileViewStore; account?: AccountStore };
+type Deps = { profileView?: ProfileViewStore; account?: AccountStore; loginRemover?: LoginRemover };
 
 export function profileRoutes(deps: Deps) {
   const store = () => {
@@ -79,7 +83,7 @@ export function profileRoutes(deps: Deps) {
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
-  return app
+  const routes = app
     .openapi(getMemory, async (c) => c.json(memoryOf(await store().words(c.get('user').id)), 200))
     .openapi(getProfile, async (c) => {
       const profile = await store().view(c.get('user').id);
@@ -97,9 +101,17 @@ export function profileRoutes(deps: Deps) {
       const profile = await store().change(c.get('user').id, c.req.valid('json'));
       return profile ? c.json(out(profile), 200) : c.json({ error: 'no_profile' as const }, 404);
     })
-    .openapi(deleteMe, async (c) => {
+    // Delete account is never refused for its body: old apps send none, some clients send a JSON content type with
+    // an empty body, and a code that is not right only means Apple is not asked. So the body is read here, not by the
+    // validator; the route stays in the OpenAPI document.
+    .delete('/me', async (c) => {
       if (!deps.account) throw new Error('account is not set');
-      await deps.account.remove(c.get('user').id);
+      const { id } = c.get('user');
+      const appleCode = DeleteMeSchema.safeParse(await c.req.json().catch(() => ({}))).data?.appleCode;
+      await deps.account.remove(id); // first: if this fails, the login stays and the learner can try again
+      await deps.loginRemover?.remove(id, appleCode);
       return c.body(null, 204);
     });
+  app.openAPIRegistry.registerPath(deleteMe);
+  return routes;
 }

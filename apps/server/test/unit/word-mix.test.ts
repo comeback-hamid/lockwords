@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { mixText as oldMixText } from '../../src/decks/band.js';
 import { newDecksPrompt } from '../../src/llm/change-plan.js';
@@ -193,4 +193,43 @@ test('"A1 plus, not A2": one small step with a ceiling, for the writer and for t
   for (const level of ['b2', 'c1', 'c2'] as const) expect(aboveText(level)).not.toMatch(/An idiom or a saying/);
   expect(judgePrompt({ language: 'English', from: 'b1', knownWords: null, deck })).toMatch(/at C1 or higher is never a bit above: list it as too hard/);
   expect(judgePrompt({ language: 'English', from: 'a1', knownWords: null, deck })).toMatch(/at B1 or higher is never a bit above/);
+});
+
+// B2 a little harder (Hamid, 2026-12-14: "Fix it a little bit, not that much. I don't want people to face very hard
+// words for their level."). The blind grade of PR #391 kept B2 at about 20 / 55 / 25 % (under / at / above): the writer
+// was told "B2 plus, not C1", so it kept its "a bit above" items at B2, and the judge called every clear C1 item too
+// hard. Now "a bit above" for B2 is the most common early-C1 items, with C2 as the ceiling.
+describe('B2: a bit above is the most common C1 items, never C2', () => {
+  test('the writer is told so, with C1 examples, and never "not C1"', async () => {
+    const { aboveText, plusText } = await import('../../src/plan/content-rules.js');
+    expect(plusText('b2')).not.toContain('not C1');
+    expect(plusText('b2')).toContain('"B2 plus"');
+    expect(plusText('b2')).toMatch(/most common C1 items/);
+    expect(plusText('b2')).toContain('Nothing in the deck is a C2 item.');
+    expect(ABOVE.b2).toContain('a trade-off');
+    expect(aboveText('b2')).toMatch(/never a rare, long, bookish or expert word/);
+  });
+
+  test('the judge keeps a common C1 item; formal, office, slang, rare and C2 items are still too hard', async () => {
+    const { judgePrompt } = await import('../../src/plan/level.js');
+    const p = judgePrompt({ language: 'English', from: 'b2', knownWords: 4200, deck: { title: 'At work', situation: null, items: [{ text: 'remit', kind: 'word', band: 'stretch' }], spares: [] } });
+    expect(p).not.toContain('clear C1 or C2 items');
+    expect(p).toMatch(/common C1 item[^.]*is a bit above/);
+    expect(p).toContain('"remit"');
+    expect(p).toContain('"be in someone\'s wheelhouse"');
+    expect(p).toMatch(/C2/);
+  });
+
+  // The other levels are not touched: their prompts are the same text as before this change (sha-256, first 16).
+  test('A0 to B1, C1 and C2: the same prompts as before', async () => {
+    const { createHash } = await import('node:crypto');
+    const { bandRule, difficultyPlain, difficultyText, sparesRule } = await import('../../src/plan/content-rules.js');
+    const { judgePrompt } = await import('../../src/plan/level.js');
+    const deck = { title: 'At work', situation: null, items: [{ text: 'deadline', kind: 'word' as const, band: 'at_level' as const }], spares: [] };
+    const before = { a0: '82102ca5a550a8cf', a1: '58cf435b97bd32a5', a2: 'cf57a72be37e6835', b1: 'ed463b84688439d7', c1: '45d03889d1b7ffe7', c2: '296164626a962604' };
+    for (const [l, hash] of Object.entries(before) as [keyof typeof before, string][]) {
+      const text = [difficultyText(l, 20), difficultyPlain(l, 20), sparesRule(l), bandRule(l), judgePrompt({ language: 'English', from: l, knownWords: 2000, deck })].join('\n');
+      expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe(hash);
+    }
+  });
 });
