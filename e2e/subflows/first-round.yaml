@@ -6,30 +6,30 @@ appId: com.dailydoses.lockwords
 - tapOn: "Let.s practice your first deck"
 # Tutorial: 1 tap · 2 Hard (left) · 3 Got it (right) · 4 Too easy (up) · 5 Undo
 - extendedWaitUntil:
-    visible: "Tap the card"
+    visible: "Tap the card to flip"
     timeout: 30000
 - tapOn:
     id: "card-front"
 - extendedWaitUntil:
-    visible: "Swipe left: more review"
+    visible: "Swipe left if it.s hard"
     timeout: 10000
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
 - extendedWaitUntil:
-    visible: "Swipe right: less review"
+    visible: "Swipe right if it.s easy"
     timeout: 10000
 - swipe:
     start: "50%, 40%"
     end: "95%, 40%"
 - extendedWaitUntil:
-    visible: "Swipe up: Too easy"
+    visible: "Swipe up if it.s too easy"
     timeout: 10000
 - swipe:
     start: "50%, 50%"
     end: "50%, 10%"
 - extendedWaitUntil:
-    visible: "Tap Undo"
+    visible: "Tap to go back"
     timeout: 10000
 - tapOn: "Undo"
 # The round

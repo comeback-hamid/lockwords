@@ -52,7 +52,7 @@ async function tutorialRound() {
   expect(await startFirstRound()).toBe(true);
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByTestId('review-card')); // the tutorial's step 2: the Hard swipe and its stamp
-  expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
+  expect(screen.getByTestId('tutorial-tip')).toHaveTextContent('Swipe left\nif it’s hard');
 }
 
 describe.each(['android', 'web'] as const)('%s', (os) => {
