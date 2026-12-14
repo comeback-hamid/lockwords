@@ -67,7 +67,10 @@ export type Events = {
 
   // Kai.
   kai_tab_opened: undefined;
-  kai_opener_loaded: { kind: string | null; answered: boolean | null };
+  kai_opener_loaded: { kind: string | null; answered: boolean | null; note_kind?: string | null };
+  // Kai chat step 1 (2026-12-14): the Kai tab showed today's note (once per note); the dot was put on the Kai tab.
+  kai_note_shown: { note_kind: string | null; asks: boolean };
+  kai_dot_shown: { why: 'note' | 'notice' };
   kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string };
   kai_notice_shown: { notice_id: string; kind?: 'easy' | 'hard' | 'fit'; first_round?: boolean }; // b20: kind and first_round of the message read
   kai_notice_answered: { notice_id: string; answer: 'ok' | 'yes' | 'no' };

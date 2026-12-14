@@ -7,6 +7,7 @@ import { api } from '@/auth/boot';
 import { useTabTap } from '@/feel/tab-tap';
 import { useT } from '@/i18n';
 import { preloadPlan } from '@/decks/plan-cache';
+import { dotShown, loadKaiDot, useKaiNoteReady } from '@/kai-tab/dot';
 import { preloadKai } from '@/kai-tab/preload';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
@@ -30,10 +31,12 @@ export default function TabsLayout() {
   useEffect(() => {
     if (onReview && dot) void clearReviewDot();
   }, [onReview, dot]);
-  // The dot on the Kai tab (walkthrough 2026-12-08, #12): only for a real unread message, Kai's message after a round
-  // that the learner has not opened yet. Today's opener gives no dot: it is made ahead every day, so a dot for it was
-  // on all the time. The message is read again when the tab changes and when the app comes to the front.
+  // The dot on the Kai tab (Kai chat step 1, Hamid 2026-12-14; it replaces the rule of 2026-12-08): today's note is
+  // ready and not read (the server says so, `src/kai-tab/dot.ts`), or Kai's message after a round was not opened yet.
+  // Never while the Kai tab is on screen. Both are asked for again when the tab changes and when the app comes to
+  // the front.
   const unread = useKaiNoticeUnread();
+  const noteReady = useKaiNoteReady();
   useEffect(() => void loadKaiNoticeRead(), []);
   useEffect(() => {
     // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
@@ -43,15 +46,21 @@ export default function TabsLayout() {
       if (path !== '/decks') void preloadPlan(api);
     };
     void loadKaiNotice();
+    if (path !== '/kai') void loadKaiDot();
     ahead();
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       void loadKaiNotice();
+      if (path !== '/kai') void loadKaiDot();
       ahead();
     });
     return () => sub.remove();
   }, [path]);
-  const kaiDot = unread && path !== '/kai';
+  const kaiDot = (unread || noteReady) && path !== '/kai';
+  const why = noteReady ? 'note' : 'notice';
+  useEffect(() => {
+    if (kaiDot) dotShown(why);
+  }, [kaiDot, why]);
   // Figma V3 O14: the Day 1 card (the end of the very first round) fills the screen with no tab bar under it.
   const round = useRound();
   const dayOne = onReview && round.phase === 'end' && !!round.end?.dayOne;
