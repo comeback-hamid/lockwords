@@ -96,6 +96,7 @@
               "brain",
               "school",
               "exam",
+              "just_learn",
               "other"
             ]
           },
@@ -3817,6 +3818,74 @@
         "required": [
           "name"
         ]
+      },
+      "WordVoice": {
+        "type": "object",
+        "properties": {
+          "voiceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "voiceUrl"
+        ]
+      },
+      "WordVoiceBadRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "WordVoiceNoProfile": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "no_profile"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "WordVoiceUnavailable": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "voice_unavailable"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "WordVoiceRequest": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "cardId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "word"
+        ]
       }
     },
     "parameters": {}
@@ -7209,6 +7278,77 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voices/word": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordVoiceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The address of the word’s sound (MP3), ready to play",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordVoice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No word, or too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordVoiceBadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile yet, so no language to say it in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordVoiceNoProfile"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The sound could not be made now; the app may ask again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordVoiceUnavailable"
                 }
               }
             }

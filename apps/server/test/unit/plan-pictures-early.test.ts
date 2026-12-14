@@ -58,3 +58,13 @@ test('drawItems draws the sheets at the same time, saves them, and never throws'
   expect(savedPictures).toEqual([]);
   expect(calls).toBe(2); // one more try after a fast failure, as every sheet
 });
+
+// Hamid, 2026-12-14: never the phone's voice, so a card should rarely be without its sound. The words' sounds start as
+// soon as the deck's words are known, while the content is written; after the save the deck's job links them.
+test('the word sounds start before the content is written, and the deck links them after the save', async () => {
+  const { plan, saved } = store();
+  const started: unknown[] = [];
+  const voices = { start: async (target: unknown) => void started.push({ target, saved: saved.length }) };
+  expect(await prepareWords({ plan, contentMaker, checkMaker, voices }, 'u1', 'd1', { levelDone: true })).toBe(true);
+  expect(started).toEqual([{ target: { language: 'es', words: ['pollo', 'agua'] }, saved: 0 }, { target: { deckId: 'd1' }, saved: 1 }]);
+});

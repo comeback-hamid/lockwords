@@ -144,7 +144,7 @@ Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` 
 | `notification_permission_answered` | the learner answered | `granted` (true/false) |
 | `notification_scheduled` | a notification is planned | `kind` (text), `in_hours` (number) |
 | `notification_opened` | a notification opened the app | `kind` (text) |
-| `review_prompt_shown` | the App Store rating prompt was asked for | `after` (text: the moment, like `practice_goal_reached`) |
+| `review_prompt_shown` | the App Store rating prompt was asked for (never shown in TestFlight) | `reason` (text: `first_round` after the Day 1 card, `day_one_again` after the next goal that day, `regular` the 60-day rule) |
 
 ## How to query (for Hamid, with the PostHog MCP)
 Ask in plain words. These are the events and properties behind each question.

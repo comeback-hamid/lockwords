@@ -3685,6 +3685,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/voices/word": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WordVoiceRequest"];
+                };
+            };
+            responses: {
+                /** @description The address of the word’s sound (MP3), ready to play */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WordVoice"];
+                    };
+                };
+                /** @description No word, or too long */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WordVoiceBadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+                /** @description No profile yet, so no language to say it in */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WordVoiceNoProfile"];
+                    };
+                };
+                /** @description The sound could not be made now; the app may ask again */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WordVoiceUnavailable"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4565,6 +4640,25 @@ export interface components {
         KaiEvent: {
             /** @enum {string} */
             name: "tab_opened";
+        };
+        WordVoice: {
+            voiceUrl: string;
+        };
+        WordVoiceBadRequest: {
+            /** @enum {string} */
+            error: "bad_request";
+        };
+        WordVoiceNoProfile: {
+            /** @enum {string} */
+            error: "no_profile";
+        };
+        WordVoiceUnavailable: {
+            /** @enum {string} */
+            error: "voice_unavailable";
+        };
+        WordVoiceRequest: {
+            word: string;
+            cardId?: string;
         };
     };
     responses: never;

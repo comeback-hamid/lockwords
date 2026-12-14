@@ -14,16 +14,17 @@ const schema = z.object({
   OPENAI_IMAGE_MODEL: z.string().min(1).optional(),
   // Optional: another audio model for word sounds (default in src/voice/speech.ts). The key is OPENAI_API_KEY.
   OPENAI_SPEECH_MODEL: z.string().min(1).optional(),
-  // Optional (2026-12-07): word sounds of some languages from ElevenLabs (src/voice/speech.ts). Off without the key.
+  // Optional (2026-12-07, all languages since 2026-12-14): word sounds from ElevenLabs (src/voice/speech.ts). Off without the key.
   ELEVENLABS_API_KEY: z.string().min(1).optional(),
   ELEVENLABS_VOICE_ID: z.string().min(1).optional(),
   ELEVENLABS_MODEL: z.string().min(1).optional(),
-  // The learned languages ElevenLabs says, comma separated, as the profile keeps them ("ar,fa"). Default: Arabic.
+  // The learned languages ElevenLabs says, comma separated, as the profile keeps them ("ar,fa"). Default: `all`
+  // (Hamid, 2026-12-14: with the key, ElevenLabs says every language; OpenAI only when it fails).
   ELEVENLABS_LANGUAGES: z
     .string()
-    .default('ar')
+    .default('all')
     .transform((list) => list.split(',').map((l) => l.trim().toLowerCase()).filter(Boolean))
-    .transform((list) => (list.length ? list : ['ar'])), // empty = the default
+    .transform((list) => (list.length ? list : ['all'])), // empty = the default
   // b20-level-fit, the rollback switch (on by default): "false" = no first-round message from Kai and no new 20-swipe
   // notice, so the deck-fit check never runs (src/kai/notice.ts). The level rule stays.
   DECK_FIT: z

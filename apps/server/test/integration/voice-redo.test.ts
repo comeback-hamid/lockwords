@@ -3,7 +3,7 @@ import { afterAll, expect, test } from 'vitest';
 
 import { createDb } from '../../src/db/client.js';
 import { loadEnv } from '../../src/env.js';
-import { forgetVoices, missingVoices } from '../../src/voice/store.js';
+import { forgetVoices, missingVoices, voicesByLanguage } from '../../src/voice/store.js';
 
 // 2026-12-07: when a language moves to another voice (ElevenLabs for Arabic), its kept sounds are made again. The
 // redo forgets the kept sounds of that one language: their cards lose the link, so the backfill makes them again.
@@ -32,4 +32,19 @@ test('only the chosen language forgets its sounds; the backfill then finds those
   expect((await missingVoices(db)).some((d) => d.deckId === e.deck)).toBe(false);
   const left = (await db.execute(sql`select count(*)::int as n from word_voices where language in (${ar}, ${es})`)).rows[0] as { n: number };
   expect(left.n).toBe(1);
+});
+
+// 2026-12-14: ElevenLabs for every language once its key is set. `all` counts every kept sound; the list per language
+// says what a redo would remake. Only dry runs here: the test database is shared.
+test('all: a dry run counts the sounds of every language, and the list per language shows each one', async () => {
+  const fr = `fr-${tag}`, de = `de-${tag}`;
+  await learnerWithCard(fr, 'bonjour');
+  await learnerWithCard(de, 'hallo');
+  const all = await forgetVoices(db, 'all', { dryRun: true });
+  expect(all.sounds).toBeGreaterThanOrEqual(2);
+  expect(all.cards).toBeGreaterThanOrEqual(2);
+  const list = await voicesByLanguage(db);
+  expect(list.find((l) => l.language === fr)).toEqual({ language: fr, sounds: 1 });
+  expect(list.find((l) => l.language === de)).toEqual({ language: de, sounds: 1 });
+  expect(await forgetVoices(db, fr, { dryRun: true })).toEqual({ sounds: 1, cards: 1 }); // nothing was forgotten
 });

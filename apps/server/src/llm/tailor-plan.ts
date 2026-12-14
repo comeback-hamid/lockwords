@@ -71,7 +71,7 @@ export function applyTailoring(template: Template, raw: unknown): { decks: Skele
   return { decks, ...text, personal: at === 0, personalAt: at >= 0 ? at : null };
 }
 
-const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', exam: 'passing an exam', other: 'other' };
+const GOAL: Record<string, string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'education (school or university)', exam: 'passing an exam', just_learn: 'learning a new language for its own sake', other: 'other' };
 export function learnerLines(l: Learner, from: LevelCode, to: LevelCode): string {
   const goal = l.goal === 'other' && l.goalOther ? `other (in their words: "${l.goalOther}")` : l.goal === 'exam' ? `passing an exam (${l.exam ?? 'not named'})` : (GOAL[l.goal] ?? l.goal);
   return [
