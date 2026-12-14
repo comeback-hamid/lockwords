@@ -45,18 +45,20 @@ export const roundEnded = (kept: Kept, today: string): Kept => ({ ...kept, first
 export const mayAsk = (kept: Kept, today: string): boolean =>
   !kept.asked && !kept.on && kept.doneDay === today && kept.firstDay !== null && (kept.rounds >= 2 || today > kept.firstDay);
 
-// b20-practice-minutes: five reminder texts that take turns, a day each. Days since 2026-01-01, modulo 5, pick them in
-// order, so two days in a row never get the same one. A day with one word swaps the two texts that list words
-// ("know", "remember") for the two that name one word ("just", "one"); two days in a row still differ.
-export const REMINDER_TEMPLATES = ['waiting', 'know', 'remember', 'just', 'one'] as const;
+// The onboarding promise (src/app/onboarding/minutes.tsx): 2 minutes a day. The texts use it when no minutes are kept.
+export const PROMISE_MINUTES = 2;
+
+// Hamid, 2026-12-14 (before: five texts, b20): seven reminder texts take turns, a day each, so a week has no repeat.
+// Days since 2026-01-01, modulo 7, pick them in order. Every text works with one word or with many: "know" lists the
+// day's words and says "this word" when there is one.
+export const REMINDER_TEMPLATES = ['promise', 'meaning', 'waiting', 'know', 'garden', 'just', 'one'] as const;
 export type ReminderTemplate = (typeof REMINDER_TEMPLATES)[number];
 const START_DAY = Date.UTC(2026, 0, 1);
-export function reminderTemplate(day: string, wordCount: number): ReminderTemplate {
+export function reminderTemplate(day: string, _wordCount?: number): ReminderTemplate {
   const [y, m, d] = day.split('-').map(Number);
   const n = Math.round((Date.UTC(y!, m! - 1, d!) - START_DAY) / 86_400_000);
-  const picked = REMINDER_TEMPLATES[((n % 5) + 5) % 5]!;
-  if (wordCount > 1) return picked;
-  return picked === 'know' ? 'just' : picked === 'remember' ? 'one' : picked;
+  const k = REMINDER_TEMPLATES.length;
+  return REMINDER_TEMPLATES[((n % k) + k) % k]!;
 }
 
 // The title and body in the app's language. The words are never translated. minutes = the learner's daily minimum.
@@ -64,12 +66,16 @@ export function reminderText(template: ReminderTemplate, minutes: number, day: {
   const words = [day.word, ...(day.more ?? []).map((x) => x.word)];
   const word = words[0] ?? '';
   switch (template) {
+    case 'promise':
+      return { title: t('notifications.reminder.promise.title', { minutes }), body: t('notifications.reminder.promise.body', { minutes }) };
+    case 'meaning':
+      return { title: t('notifications.reminder.meaning.title', { word }), body: t('notifications.reminder.meaning.body') };
     case 'waiting':
       return { title: t('notifications.reminder.waiting.title', { minutes }), body: t('notifications.reminder.waiting.body', { word }) };
     case 'know':
-      return { title: t('notifications.reminder.know.title'), body: words.join(' · ') };
-    case 'remember':
-      return { title: t('notifications.reminder.remember.title'), body: words.join(' · ') };
+      return { title: t('notifications.reminder.know.title', { count: words.length }), body: words.join(' · ') };
+    case 'garden':
+      return { title: t('notifications.reminder.garden.title'), body: t('notifications.reminder.garden.body', { minutes }) };
     case 'just':
       return { title: t('notifications.reminder.just.title', { minutes }), body: t('notifications.reminder.just.body', { word }) };
     case 'one':

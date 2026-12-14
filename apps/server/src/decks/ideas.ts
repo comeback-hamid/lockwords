@@ -10,6 +10,7 @@ const IDEAS: Record<Profile['goal'], [string, string, string, string]> = {
   brain: ['Everyday objects', 'Describing people', 'Nature and weather', 'Useful verbs'],
   school: ['In the classroom', 'Homework and exams', 'Talking to teachers', 'School subjects'],
   exam: ['Homework and exams', 'In the classroom', 'Talking to teachers', 'School subjects'], // V2 goal; the same topics as school, so Kai's kept scripts need no new line
+  just_learn: ['Everyday basics', 'Everyday objects', 'Describing people', 'Useful verbs'], // no special reason: everyday topics, no trip or job
   other: ['Everyday basics', 'Ordering food', 'Meeting new people', 'Getting around the city'],
 };
 

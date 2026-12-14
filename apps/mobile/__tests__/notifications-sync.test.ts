@@ -59,21 +59,28 @@ test('reminders off (the start): nothing is read from the server and nothing wai
   expect(mockDevice.cancelAll).toHaveBeenCalledTimes(1);
 });
 
-// b20-practice-minutes: the one title "Do you remember this word?" became five texts that take turns a day each
-// (days since 2026-01-01 modulo 5; a day with one word swaps the word lists for the one-word texts), with the minutes.
+// b20-practice-minutes: the one title "Do you remember this word?" became texts that take turns a day each, with the
+// minutes. Hamid, 2026-12-14: 7 texts (days since 2026-01-01 modulo 7), and no kept minutes = the 2-minute promise
+// (it said 4 to someone who promised 2).
 test('reminders on: the server’s words replace what waited, one a day at 19:00, the day’s text in the app’s language', async () => {
   keep({ on: true, asked: true });
   await syncReminders(() => NOW);
   expect(mockDevice.replaceAll).toHaveBeenCalledTimes(1);
   expect(mockDevice.replaceAll.mock.calls[0]![0]).toEqual([
-    { title: 'Do you remember “w1”?', body: 'Give it at least 4 minutes today.', at: new Date(2026, 11, 9, 19), cardId: 'c1' },
-    { title: 'Just 4 minutes today?', body: '“w2” is waiting for you.', at: new Date(2026, 11, 10, 19), cardId: 'c2' },
-    { title: 'Do you remember “w3”?', body: 'Give it at least 4 minutes today.', at: new Date(2026, 11, 11, 19), cardId: 'c3' },
+    { title: 'Do you remember “w1”?', body: 'Give it at least 2 minutes today.', at: new Date(2026, 11, 9, 19), cardId: 'c1' },
+    { title: 'Your 2-minute promise', body: 'You promised 2 minutes a day. Keep it today?', at: new Date(2026, 11, 10, 19), cardId: 'c2' },
+    { title: 'Do you know what “w3” means?', body: 'Tap to find out.', at: new Date(2026, 11, 11, 19), cardId: 'c3' },
   ]);
   setLanguage('es');
   await syncReminders(() => NOW);
   expect(mockDevice.replaceAll.mock.calls[1]![0][0]!.title).not.toBe('Do you remember “w1”?');
   expect(mockDevice.replaceAll.mock.calls[1]![0][0]!.title).toContain('w1'); // the word itself is never translated
+});
+
+test('the learner’s own saved minutes are used', async () => {
+  keep({ on: true, asked: true, minutes: 3 });
+  await syncReminders(() => NOW);
+  expect(mockDevice.replaceAll.mock.calls[0]![0][1]!.body).toBe('You promised 3 minutes a day. Keep it today?');
 });
 
 test('a round finished today: today’s reminder is not scheduled', async () => {
