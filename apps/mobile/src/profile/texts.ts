@@ -10,6 +10,7 @@ const GOALS: Record<string, TextKey> = {
   family_friends: 'onboarding.goal.familyFriends',
   brain: 'onboarding.goal.brain',
   school: 'onboarding.goal.school',
+  just_learn: 'onboarding.goal.justLearn',
   exam: 'profile.goal.exam',
 };
 const LEVELS: Record<string, TextKey> = {
