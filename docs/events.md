@@ -171,3 +171,19 @@ The project id is `POSTHOG_PROJECT_ID` in `~/.config/lockwords/secrets.env`. The
 - **Server events.** The server sends nothing to PostHog. Good ones for later: plan made or failed (with the model and the seconds), deck pictures failed, a model call failed, a Kai turn refused. Until then the app's `plan_failed`, `deck_failed`, `deck_pictures_done` and `server_error` show the same from the phone's side.
 - Notifications and the review prompt (names above).
 - The paywall (no paywall events yet; add them with RevenueCat).
+
+## Counted on the server: the Kai tab (table `kai_events`, not PostHog)
+The server counts these itself (`docs/v2/contract.md` 13e). No line of Kai or the learner is in an event. Read them with `npx tsx scripts/kai-events.ts [--days 7]`.
+
+| Event | When | Details |
+|---|---|---|
+| `tab_opened` | the app says the Kai tab opened | none |
+| `opener_shown` | the day's message is saved | `kind`, and `noteKind` for a note |
+| `opener_answered` | the learner taps or types after it | `kind`, `how` = `tapped` / `typed` |
+| `note_checked` | once per daily note (Kai chat step 1, 2026-12-14) | `kind`, `verdict` = `pass` / `rewritten` / `fallback`, `tries` |
+| `note_read` | the first time a note is read (the Kai tab opens) | `kind` |
+| `word_added`, `deck_made`, `taught` | as before | see the contract |
+
+Two more scripts read the database for the Kai chat (reads only):
+- `npx tsx scripts/kai-compare.ts [--from 2026-12-01 --to 2026-12-14]`: the five numbers per day (learners who opened the Kai tab, daily messages made and answered, learner lines per learner, sentences that counted, own questions), the same way before and after a deploy.
+- `npx tsx scripts/kai-notes-report.ts [--days 7 --read 20 --native fa]`: per level and kind, how many notes passed the fact check, were written again or fell back to the safe note, and notes to read.
