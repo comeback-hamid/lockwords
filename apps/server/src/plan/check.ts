@@ -1,7 +1,7 @@
 import { looksLikeSentence } from './content-rules.js';
 import { tooCommon, tooRare } from './level.js';
 import { placeCore } from './syllabus.js';
-import type { LevelCode, SkeletonDeck } from './template.js';
+import type { LevelCode, SkeletonDeck, SkeletonItem } from './template.js';
 
 // The code check of a plan skeleton, after the model and before anything is saved: shape, duplicates, level rules.
 // It repairs what it can (drops a repeated word, cuts a long deck) and throws on what it cannot.
@@ -39,12 +39,18 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
   const fits = (text: string, deck: SkeletonDeck) => !(english && (tooCommon(text, from) || (deck.theme && tooRare(text, from)))) && !looksLikeSentence(text, from);
   decks = decks.map((deck) => {
     const spares = (deck.spares ?? []).filter((s) => fits(s.text, deck));
+    // A word too common for the level: its spare goes to the end of the deck (Hamid, 2026-12-14), so the learner
+    // meets it after the deck's other words. A sentence or a rare theme word: the spare keeps its place.
+    const atEnd: SkeletonItem[] = [];
     const items = deck.items.flatMap((item) => {
       if (fits(item.text, deck)) return [item];
       const spare = spares.shift();
-      return spare ? [{ text: spare.text, kind: spare.kind, band: item.band }] : [];
+      if (!spare) return [];
+      const next = { text: spare.text, kind: spare.kind, band: item.band };
+      if (english && tooCommon(item.text, from)) return (atEnd.push(next), []);
+      return [next];
     });
-    return { ...deck, items, spares };
+    return { ...deck, items: [...items, ...atEnd], spares };
   });
   const seen = new Set<string>(taken.map(key));
   // Words first, for the whole plan: a word is learned once, in the first deck that has it.
