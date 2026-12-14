@@ -98,13 +98,13 @@ export function nextNotes(existing: readonly string[], incoming: readonly string
   return { add, drop: Math.max(0, existing.length + add.length - MAX_NOTES) };
 }
 
-// The learner's own choice wins. With none: on for A0 and A1, off from A2 (V2, docs/product.md 7.6).
-// No CEFR yet: on for Brand new and Beginner.
+// The learner's own choice wins. With none: on for A0, A1 and A2, off from B1 (V2, docs/product.md 7.6; A2: Hamid, 2026-12-14).
+// No CEFR yet: on for Brand new, Beginner and Some basics.
 export function defaultTranslationOn(saved: boolean | null, cefr: string | null, level: Profile['level']): boolean {
   if (saved !== null) return saved;
   if (level === 'brand_new') return true;
-  if (cefr) return /^A[01]/.test(cefr);
-  return level === 'beginner';
+  if (cefr) return /^A[012]/.test(cefr); // A0 to A2 (A2: Hamid, 2026-12-14)
+  return level === 'beginner' || level === 'some_basics';
 }
 
 // The profile keeps a code ("es") for a listed language and the typed name for any other. Kai is told the name
