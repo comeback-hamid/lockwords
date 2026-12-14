@@ -381,37 +381,19 @@ After the goal (and the exam page), onboarding SHALL ask for a daily minimum in 
 - **WHEN** the profile cannot be saved after a yes
 - **THEN** the page stays, says it could not save, and yes can be tapped again
 
-### Requirement: Page 1, at least 4 minutes
-The first page SHALL say "Can you practice at least 4 minutes a day?", the line "Just 4 minutes a day is how new words stay with you.", the main button "Yes, I can do 4 minutes" and the quiet link "Not every day". Yes saves `dailyMinutes: 4` and the profile, then the Kai chat starts.
-
-#### Scenario: Yes
-- **WHEN** the learner taps "Yes, I can do 4 minutes"
-- **THEN** the profile is saved with `dailyMinutes: 4` and the Kai chat opens
-
-#### Scenario: The main answer stands out
-- **WHEN** the page shows
-- **THEN** yes is the full-width main button and "Not every day" is a small text link under it
-
-### Requirement: Page 2, at least 3 minutes
-"Not every day" SHALL open the same page for 3 minutes: "How about at least 3 minutes a day?", the line "Just 3 minutes still makes a big difference.", the main button "Yes, 3 minutes works" and the quiet link "Still too much". Yes saves `dailyMinutes: 3`. Back goes to page 1.
-
-#### Scenario: Three minutes
-- **WHEN** the learner taps "Not every day", then "Yes, 3 minutes works"
-- **THEN** the profile is saved with `dailyMinutes: 3` and the Kai chat opens
-
-### Requirement: Page 3, just 2 minutes, yes only
-"Still too much" SHALL open the same page for 2 minutes: "Just 2 minutes a day?", the line "Everybody can do 2 minutes.", and only the main button "Yes, I can do 2 minutes". There is no no. Back goes to page 2. There is no 1-minute goal.
+### Requirement: One page, just 2 minutes, yes only
+The minutes page (Hamid, 2026-12-13; it asked 4, then 3, then 2 minutes) SHALL say "Just 2 minutes a day?", the line "Everybody can do 2 minutes.", and only the main button "Yes, I can do 2 minutes". There is no no and no 1-minute goal. Yes saves `dailyMinutes: 2` and the profile, then the Kai chat starts. The learner can change it in Profile (2, 3 or 4).
 
 #### Scenario: Two minutes
-- **WHEN** the learner reaches page 3 and taps yes
+- **WHEN** the learner taps "Yes, I can do 2 minutes"
 - **THEN** the profile is saved with `dailyMinutes: 2` and the Kai chat opens
 
 #### Scenario: No way to say no
-- **WHEN** page 3 shows
+- **WHEN** the page shows
 - **THEN** it has no text link and no other answer than yes
 
 ### Requirement: The plan box shows minutes
-The plan box in the onboarding chat ("Your plan is ready") SHALL show the daily minimum ("At least 4 min a day") where it showed the words a day.
+The plan box in the onboarding chat ("Your plan is ready") SHALL show the daily minimum ("At least 2 min a day" after onboarding) where it showed the words a day.
 
 #### Scenario: A learner who picked 2 minutes
 - **WHEN** the plan box shows for a learner with 2 minutes a day

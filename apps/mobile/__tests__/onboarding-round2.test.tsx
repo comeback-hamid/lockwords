@@ -107,13 +107,13 @@ describe('part 1: one line, never two', () => {
     ready({ state: 'ready', steps: steps(5) });
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
     const box = () => within(screen.getByTestId('plan-box'));
-    for (const text of ['Your next 1,000 words', 'Grow your English to C2.', 'DECKS', 'WORDS', 'AT LEAST 4 MIN A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of ['Your next 1,000 words', 'Grow your English to C2.', 'DECKS', 'WORDS', 'AT LEAST 2 MIN A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
     expect(box().queryByText('ارائه به سرمایه‌گذاران')).toBeNull();
     expect(button('Show the plan')).toBeOnTheScreen();
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    for (const text of [fa('onboarding.plan.title', { goal: '1,000' }), 'انگلیسی‌ات را به C2 برسان.', fa('onboarding.plan.decks'), fa('onboarding.plan.words'), fa('onboarding.plan.minutes', { minutes: '4' }), fa('onboarding.plan.firstDeck'), 'ارائه به سرمایه‌گذاران', fa('onboarding.plan.firstDeckLine', { words: fa('common.words_other', { count: '20' }) })]) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of [fa('onboarding.plan.title', { goal: '1,000' }), 'انگلیسی‌ات را به C2 برسان.', fa('onboarding.plan.decks'), fa('onboarding.plan.words'), fa('onboarding.plan.minutes', { minutes: '2' }), fa('onboarding.plan.firstDeck'), 'ارائه به سرمایه‌گذاران', fa('onboarding.plan.firstDeckLine', { words: fa('common.words_other', { count: '20' }) })]) expect(box().getByText(text)).toBeOnTheScreen();
     for (const text of ['Pitch to investors', 'Grow your English to C2.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull();
     expect(button(fa('onboarding.plan.show'))).toBeOnTheScreen();
     expect(button(fa('onboarding.plan.practice'))).toBeOnTheScreen();

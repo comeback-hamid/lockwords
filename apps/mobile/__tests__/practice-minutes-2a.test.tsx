@@ -49,67 +49,35 @@ describe('the flow', () => {
   });
 });
 
-describe('the minutes pages', () => {
-  test('page 1: at least 4 minutes; yes is the main button, "Not every day" a quiet link', async () => {
+describe('the minutes page', () => {
+  // Hamid, 2026-12-13: onboarding asks for 2 minutes, one page, only yes (it asked 4, then 3, then 2).
+  test('one page: just 2 minutes, only yes', async () => {
     answers();
-    await render(<MinutesScreen />);
-    expect(screen.getByRole('header', { name: 'Can you practice at least 4 minutes a day?' })).toBeOnTheScreen();
-    expect(screen.getByText('Just 4 minutes a day is how new words stay with you.')).toBeOnTheScreen();
-    expect(screen.getByText('9/10')).toBeOnTheScreen();
-    expect(button('Yes, I can do 4 minutes')).toBeOnTheScreen();
-    expect(button('Not every day')).toBeOnTheScreen();
-    expect(screen.queryByText(/words a day/i)).toBeNull();
-  });
-
-  test('yes on page 1 saves 4 minutes and the profile, then the Kai chat opens', async () => {
-    answers();
-    await render(<MinutesScreen />);
-    await fireEvent.press(button('Yes, I can do 4 minutes'));
-    expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ dailyMinutes: 4, goal: 'work', interests: [] }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
-  });
-
-  test('"Not every day" opens the same page for 3 minutes', async () => {
-    answers();
-    await render(<MinutesScreen />);
-    await fireEvent.press(button('Not every day'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/onboarding/minutes', params: { n: '3' } });
-  });
-
-  test('page 2: at least 3 minutes; yes saves 3; "Still too much" opens page 3', async () => {
-    answers();
-    mockParams = { n: '3' };
-    await render(<MinutesScreen />);
-    expect(screen.getByRole('header', { name: 'How about at least 3 minutes a day?' })).toBeOnTheScreen();
-    expect(screen.getByText('Just 3 minutes still makes a big difference.')).toBeOnTheScreen();
-    expect(screen.getByText('9/10')).toBeOnTheScreen();
-    await fireEvent.press(button('Still too much'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/onboarding/minutes', params: { n: '2' } });
-    await fireEvent.press(button('Yes, 3 minutes works'));
-    expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ dailyMinutes: 3 }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
-  });
-
-  test('page 3: just 2 minutes, only yes', async () => {
-    answers();
-    mockParams = { n: '2' };
     await render(<MinutesScreen />);
     expect(screen.getByRole('header', { name: 'Just 2 minutes a day?' })).toBeOnTheScreen();
     expect(screen.getByText('Everybody can do 2 minutes.')).toBeOnTheScreen();
+    expect(screen.getByText('9/10')).toBeOnTheScreen();
     // Back and yes: nothing else to tap.
     expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '')).toEqual(['Back', 'Yes, I can do 2 minutes']);
+    expect(screen.queryByText(/4 minutes|3 minutes|words a day/i)).toBeNull();
+  });
+
+  test('yes saves 2 minutes and the profile, then the Kai chat opens', async () => {
+    answers();
+    await render(<MinutesScreen />);
     await fireEvent.press(button('Yes, I can do 2 minutes'));
-    expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ dailyMinutes: 2 }));
+    expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ dailyMinutes: 2, goal: 'work', interests: [] }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
   });
 
   test('a save that fails stays on the page, says so, and yes can be tapped again', async () => {
     answers();
     mockApi.saveProfile.mockRejectedValueOnce(new Error('down'));
     await render(<MinutesScreen />);
-    await fireEvent.press(button('Yes, I can do 4 minutes'));
+    await fireEvent.press(button('Yes, I can do 2 minutes'));
     expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen();
     expect(mockRouter.push).not.toHaveBeenCalled();
-    await fireEvent.press(button('Yes, I can do 4 minutes'));
+    await fireEvent.press(button('Yes, I can do 2 minutes'));
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
   });
 });
@@ -207,6 +175,6 @@ describe('the reminder texts', () => {
 test('the profile save in onboarding sets the reminder minutes', async () => {
   answers();
   await render(<MinutesScreen />);
-  await act(async () => fireEvent.press(button('Yes, I can do 4 minutes')));
-  expect(setReminderMinutes).toHaveBeenCalledWith(4);
+  await act(async () => fireEvent.press(button('Yes, I can do 2 minutes')));
+  expect(setReminderMinutes).toHaveBeenCalledWith(2);
 });

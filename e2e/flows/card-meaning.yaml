@@ -13,7 +13,7 @@ tags:
 - runFlow: ../subflows/advanced-to-goal.yaml
 - tapOn: "Travel|Viajar"
 - tapOn: "Continue|Continuar"
-# The minutes question (b20, was words a day): yes to at least 4 minutes, the main button
+# The minutes question (b20, was words a day): yes to just 2 minutes, the only button
 - extendedWaitUntil:
     visible:
       id: "minutes-picture"

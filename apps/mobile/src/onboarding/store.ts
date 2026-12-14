@@ -23,7 +23,7 @@ export type Answers = {
 };
 
 const empty = (): Answers => ({
-  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, dailyMinutes: 4, appLanguage: null,
+  learning: null, speaks: null, level: null, wordTest: null, known: { A: [], B: [] }, estimate: null, retried: false, goal: null, goalOther: '', exam: null, dailyMinutes: 2, appLanguage: null,
 });
 
 // Onboarding answers live in memory until the minutes page (O9) saves them. A restart starts onboarding again.

@@ -16,7 +16,7 @@ jest.mock('@/notifications/sync', () => ({ setReminderMinutes: jest.fn(async () 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
-const yes = () => fireEvent.press(screen.getByRole('button', { name: 'Yes, I can do 4 minutes' }));
+const yes = () => fireEvent.press(screen.getByRole('button', { name: 'Yes, I can do 2 minutes' }));
 
 beforeEach(() => {
   jest.clearAllMocks();

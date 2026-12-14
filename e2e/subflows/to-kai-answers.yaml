@@ -1,6 +1,6 @@
 # A fresh install up to the last answer in Kai's chat (the plan is then being made): welcome → learns English, speaks Spanish →
 # the intro cards → Intermediate → "Keep going in Spanish?" (b20: switch to English, the suggested pick) → word test (about
-# 2,100 words, A2) → goal Work → at least 4 minutes a day (b20) → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
+# 2,100 words, A2) → goal Work → just 2 minutes a day (Hamid, 2026-12-13) → Kai's chat (name, job, the goal question, what first) → "Making your plan" →
 # "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
 # (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
 appId: com.dailydoses.lockwords
@@ -34,11 +34,11 @@ appId: com.dailydoses.lockwords
 - assertVisible: "Why are you learning?"
 - tapOn: "Work"
 - tapOn: "Continue"
-# O9 the daily minimum (b20, was words a day): yes to at least 4 minutes
+# O9 the daily minimum (Hamid, 2026-12-13): yes to just 2 minutes, the only button
 - extendedWaitUntil:
-    visible: "Can you practice at least 4 minutes a day\\?"
+    visible: "Just 2 minutes a day\\?"
     timeout: 10000
-- tapOn: "Yes, I can do 4 minutes"
+- tapOn: "Yes, I can do 2 minutes"
 # O10 Kai: the name (typed), then the stand-in's three questions
 - extendedWaitUntil:
     visible: ".*What.s your name.*"
