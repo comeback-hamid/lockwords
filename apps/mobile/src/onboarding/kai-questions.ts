@@ -47,6 +47,11 @@ export function withBuiltInAnswer(answers: Answers, question: BuiltIn, text: str
   return isSkip(text) ? answers : { ...answers, [FIELD[question]]: text.trim().slice(0, 300) };
 }
 
+// The learner's name as it is kept: no spaces around it, 40 letters at most (typed in the chat, or signed under the
+// 2-minute promise).
+export const NAME_MAX = 40;
+export const cleanName = (text: string) => text.trim().slice(0, NAME_MAX);
+
 // What goes to PUT /v1/profile/chat: only what the learner really said. No date = the field is left out.
 export function chatBody(name: string, a: Answers) {
   return { ...(name ? { name } : {}), ...(a.occupation ? { occupation: a.occupation } : {}), ...(a.goal ? { goal: a.goal } : {}), ...(a.targetDate ? { targetDate: a.targetDate } : {}), ...(a.targetNote ? { targetNote: a.targetNote } : {}), ...(a.firstWords ? { firstWords: a.firstWords } : {}) };

@@ -20,7 +20,7 @@ import { useTranslation } from '@/components/chat/use-translation';
 import { TextLanguage, translatorFor } from '@/i18n';
 import { markOnboardingFinished } from '@/onboarding/finished';
 import { translationStartsOn } from '@/onboarding/flow';
-import { chatBody, chatTextLanguage, nextBuiltIn, optionLabel, planInOneLanguage, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
+import { chatBody, chatTextLanguage, cleanName, nextBuiltIn, optionLabel, planInOneLanguage, PLAN_MISSES, PLAN_POLL_MS, PLAN_WAIT_MS, withBuiltInAnswer, type Answers, type BuiltIn, type Option } from '@/onboarding/kai-questions';
 import { askNameVars, isEnglish, kaiStateFor, makeScript, QUIET_MS, SCRIPT_WAIT_MS, type ScriptLine, type ScriptMaps, type Step } from '@/onboarding/kai-script';
 import { PlanSheet } from '@/onboarding/plan-sheet';
 import { getAnswers } from '@/onboarding/store';
@@ -84,7 +84,10 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   // "Making your plan": the name and the answers are already on the server.
   const params = useLocalSearchParams<{ resume?: string; name?: string }>();
   const resumed = useRef(params.resume === '1').current;
-  const [step, setStep] = useState<Step>(resumed ? 'making' : 'name');
+  // The name signed under the 2-minute promise (O9): Kai greets by name and goes straight to its first question.
+  // No signed name (an old install in the middle of onboarding): Kai asks for it, as before.
+  const signed = useRef(resumed ? '' : cleanName(getAnswers().name)).current;
+  const [step, setStep] = useState<Step>(resumed ? 'making' : signed ? 'questions' : 'name');
   const [script] = useState(() => makeScript(loaded));
   // The switch starts on when the learner kept their own language after the level (b20); with no choice, by the level.
   const translation = useTranslation(speaks ? (speaks.code ?? speaks.name) : null, translationStartsOn({ level, appLanguage }));
@@ -93,7 +96,9 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const textLanguage = chatTextLanguage(translation.on, speaks, learning);
   const t = translatorFor(textLanguage);
   // Kai types every bubble (dots first, one after another); options wait for the last one.
-  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () => (resumed ? [] : kai(script.line('hi'), script.line('askName', ...askNameVars(learning, speaks, loaded !== null)))));
+  const { messages, typing, busy, say } = useKaiTyping<Message>(typedText, () =>
+    resumed ? [] : signed ? kai(script.line('hi'), script.line('niceToMeet', { name: signed })) : kai(script.line('hi'), script.line('askName', ...askNameVars(learning, speaks, loaded !== null))),
+  );
   const [options, setOptions] = useState<Option[]>([]);
   const [waiting, setWaiting] = useState(false); // waiting for the server
   const [composerText, setComposerText] = useState(false);
@@ -104,7 +109,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [sheet, setSheet] = useState(false);
   const [starting, setStarting] = useState(false);
-  const name = useRef(resumed ? (params.name ?? '').slice(0, 40) : '');
+  const name = useRef(resumed ? (params.name ?? '').slice(0, 40) : signed);
   const turns = useRef<KaiOnboardingTurn[]>([]);
   const answers = useRef<Answers>({}); // what Kai has read so far
   const builtIn = useRef<BuiltIn[]>([]); // Kai's own questions, asked when the server could not
@@ -120,6 +125,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   }, []);
   useEffect(() => {
     if (resumed) void makePlan();
+    else if (signed) void ask(); // the promise page saved the name already
     // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -264,7 +270,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
   }
 
   function gotName(value: string) {
-    name.current = value.trim().slice(0, 40);
+    name.current = cleanName(value);
     setStep('questions');
     say(...kai(script.line('niceToMeet', { name: name.current })));
     // Kai's questions use the name, so it is saved first. The chat goes on even if this fails.
