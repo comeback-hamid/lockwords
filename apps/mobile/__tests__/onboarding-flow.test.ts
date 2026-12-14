@@ -61,7 +61,7 @@ test('profile body: listed languages send the code, typed ones send the text', (
 
 test('profile body: no estimate and a listed goal send nulls', () => {
   setAnswers({ learning: { code: 'es', name: 'Spanish' }, speaks: { code: 'fa', name: 'Persian' }, level: 'brand_new', goal: 'travel', goalOther: 'left over text', exam: 'ielts' });
-  expect(profileBody(getAnswers())).toMatchObject({ knownWords: null, cefr: null, goal: 'travel', goalOther: null, exam: null, dailyMinutes: 4 });
+  expect(profileBody(getAnswers())).toMatchObject({ knownWords: null, cefr: null, goal: 'travel', goalOther: null, exam: null, dailyMinutes: 2 });
 });
 
 test('V2: Pass an exam asks which exam, every other goal goes to the minutes question (b20); the exam is sent only with that goal', () => {

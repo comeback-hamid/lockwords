@@ -81,7 +81,7 @@ test('the first session ends at its goal with the Day 1 card and the promise lin
   // No long text, no counts of the round (the V2 round card's rows).
   expect(screen.queryByText(/planted your first words/)).toBeNull();
   expect(screen.queryByText(/new words?$/)).toBeNull();
-  expect(screen.getByText('At least 4 minutes, done. Promise kept.')).toBeOnTheScreen();
+  expect(screen.getByText('At least 2 minutes, done. Promise kept.')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId('end-card'));
   // Then the planted card (the first word was planted), and its swipe goes on.

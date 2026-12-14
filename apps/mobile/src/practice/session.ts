@@ -29,7 +29,7 @@ const devMinute = Number(process.env.EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS);
 export const MINUTE_S = __DEV__ && devMinute > 0 ? devMinute : 60;
 const SEND_EVERY_S = 30;
 const KEEP_EVERY_MS = 5_000;
-export const DEFAULT_MINUTES = 4;
+export const DEFAULT_MINUTES = 2; // Hamid, 2026-12-13: onboarding asks for 2 minutes
 
 const today = () => reviewDayOf(appNow());
 const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes });
@@ -81,8 +81,11 @@ function checkDay() {
 }
 
 export const practiceState = () => state;
-export const goalSeconds = () => state.minutes * MINUTE_S;
-export const sessionSeconds = () => Math.max(0, Math.floor((state.dayMs - state.startMs) / 1000));
+// From a given state, so a hook can read them from the state it subscribes to (see `useSessionClock`).
+export const goalSecondsOf = (p: Practice) => p.minutes * MINUTE_S;
+export const sessionSecondsOf = (p: Practice) => Math.max(0, Math.floor((p.dayMs - p.startMs) / 1000));
+export const goalSeconds = () => goalSecondsOf(state);
+export const sessionSeconds = () => sessionSecondsOf(state);
 export const goalHit = () => state.stage === 'play' && sessionSeconds() >= goalSeconds();
 
 function tick() {
@@ -186,10 +189,13 @@ const read = () => state;
 export function usePractice(): Practice {
   return useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), read, read);
 }
-// The clock of the session on screen, for the top row: m:ss and the circle.
+// The clock of the session on screen, for the top row: m:ss and the circle. It reads the seconds from the state it
+// subscribes to, never from `sessionSeconds()`: the React Compiler kept a plain call's first value for good, and the
+// clock on screen stood still (build 24; `__tests__/practice-clock-compiler.test.ts`).
 export function useSessionClock(): { seconds: number; goal: number } {
-  usePractice();
-  return { seconds: Math.min(sessionSeconds(), goalSeconds()), goal: goalSeconds() };
+  const p = usePractice();
+  const goal = goalSecondsOf(p);
+  return { seconds: Math.min(sessionSecondsOf(p), goal), goal };
 }
 // The clock runs while some part of the app asks for it (`on`) and the app is in front. Each part that asks is an
 // owner; the clock stops when the last owner goes, never when one of two goes (that left it stuck at 0:00).

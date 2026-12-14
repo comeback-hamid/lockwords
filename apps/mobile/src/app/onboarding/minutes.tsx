@@ -1,11 +1,11 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { QuestionScreen } from '@/components/question-screen';
-import { useT, type TextKey } from '@/i18n';
+import { useT } from '@/i18n';
 import { Kai } from '@/kai/kai';
 import { setReminderMinutes } from '@/notifications/sync';
 import { profileBody, stepFor } from '@/onboarding/flow';
@@ -13,15 +13,9 @@ import { getAnswers, setAnswers } from '@/onboarding/store';
 import { saveSpeechLanguage } from '@/review/speech-language';
 import { colors, space, type } from '@/theme/theme';
 
-type Minutes = 2 | 3 | 4;
-// b20-practice-minutes (Hamid, 2026-12-12): a daily MINIMUM, asked down from 4. Every page looks the same; page 3
-// (2 minutes) has no way to say no, and there is no 1-minute goal.
-const PAGES: Record<Minutes, { heading: TextKey; line: TextKey; yes: TextKey; no?: TextKey }> = {
-  4: { heading: 'onboarding.minutes.four.title', line: 'onboarding.minutes.four.line', yes: 'onboarding.minutes.four.yes', no: 'onboarding.minutes.four.no' },
-  3: { heading: 'onboarding.minutes.three.title', line: 'onboarding.minutes.three.line', yes: 'onboarding.minutes.three.yes', no: 'onboarding.minutes.three.no' },
-  2: { heading: 'onboarding.minutes.two.title', line: 'onboarding.minutes.two.line', yes: 'onboarding.minutes.two.yes' },
-};
-const minutesOf = (n: string | undefined): Minutes => (n === '3' ? 3 : n === '2' ? 2 : 4);
+// b20-practice-minutes; Hamid, 2026-12-13: onboarding asks for 2 minutes a day, one page, only yes (it asked 4, then
+// 3, then 2). The learner can raise it in Profile (2, 3 or 4).
+const MINUTES = 2;
 const KAI = 152;
 
 // faster-plan part 2 (Hamid, 2026-12-12): the server starts the plan's skeleton from the saved profile while the
@@ -34,13 +28,11 @@ function askForDraft() {
   }
 }
 
-// O9 (b20): "Can you practice at least 4 minutes a day?" (`?n=3`, `?n=2` for the next pages). Yes saves the whole
-// profile with the minutes, then the Kai chat starts.
+// O9 (b20): "Just 2 minutes a day?" Yes saves the whole profile with the minutes, then the Kai chat starts.
 export default function MinutesScreen() {
   const t = useT();
   const router = useRouter();
-  const minutes = minutesOf(useLocalSearchParams<{ n?: string }>().n);
-  const page = PAGES[minutes];
+  const minutes = MINUTES;
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -60,23 +52,21 @@ export default function MinutesScreen() {
       setSaving(false);
     }
   };
-  const no = page.no;
 
   return (
     <QuestionScreen
       step={stepFor('minutes')}
       message={failed ? t('onboarding.minutes.saveFailed') : undefined}
-      button={{ label: t(page.yes), disabled: saving, onPress: () => void save() }}
-      link={no ? { label: t(no), onPress: () => router.push({ pathname: '/onboarding/minutes', params: { n: String(minutes - 1) } }) } : undefined}>
+      button={{ label: t('onboarding.minutes.two.yes'), disabled: saving, onPress: () => void save() }}>
       <View style={styles.content}>
         {/* "Missing from 2.2" item 4: Hamid's picture comes later; Kai saying hello stands in. */}
         <View testID="minutes-picture" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.picture}>
           <Kai state="greeting" size={KAI} />
         </View>
         <Text accessibilityRole="header" style={[type.title, styles.title]}>
-          {t(page.heading)}
+          {t('onboarding.minutes.two.title')}
         </Text>
-        <Text style={[type.body, styles.line]}>{t(page.line)}</Text>
+        <Text style={[type.body, styles.line]}>{t('onboarding.minutes.two.line')}</Text>
       </View>
     </QuestionScreen>
   );

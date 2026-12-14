@@ -31,7 +31,7 @@ import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
 import { EndCard, endCardsOf } from '@/practice/end-cards';
 import { makeSessionEnd } from '@/practice/session-end';
-import { endSession, goalSeconds, practiceState, practiceTouch, sessionSeconds, usePractice } from '@/practice/session';
+import { endSession, goalSecondsOf, practiceState, practiceTouch, sessionSecondsOf, usePractice } from '@/practice/session';
 import { AHEAD_AT, askAhead, takeNext } from '@/practice/stream';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, recordAfter, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
@@ -214,7 +214,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
   const prac = usePractice();
   const playing = prac.stage === 'play' && phase === 'round';
   // The goal: the card on screen is finished first (`goalAt` = its place); the end cards come after its swipe or answer.
-  const hit = playing && sessionSeconds() >= goalSeconds();
+  const hit = playing && sessionSecondsOf(prac) >= goalSecondsOf(prac);
   const [goalAt, setGoalAt] = useState<number | null>(null);
   if (!hit && goalAt !== null) setGoalAt(null);
   else if (hit && goalAt === null) setGoalAt(item ? index : -1);

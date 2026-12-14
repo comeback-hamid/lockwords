@@ -4,7 +4,7 @@
 # more page, "Practice for 4 more minutes" (the clock at 0:00 again, "You did 4 more minutes!" at its goal), then
 # "I'm done for today" ("See you tomorrow", kept after a restart) and "Practice more".
 # Needs the local stack with the stand-in AI, a dev build, and EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS=30 in
-# apps/mobile/.env.local (a minute of 30 s, so 4 minutes take 2:00). Records e2e/videos/b20-practice-minutes.mp4.
+# apps/mobile/.env.local (a minute of 30 s, so 2 minutes take 1:00). Records e2e/videos/b20-practice-minutes.mp4.
 appId: com.dailydoses.lockwords
 tags:
   - review
@@ -35,7 +35,7 @@ tags:
     visible:
       id: "practice-clock"
     timeout: 15000
-- assertVisible: "0 of 4 minutes"
+- assertVisible: "0 of 2 minutes"
 - assertNotVisible: ".* words? left"
 - runFlow:
     file: ../subflows/play-round.yaml
