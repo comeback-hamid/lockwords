@@ -8,13 +8,16 @@ export type Transcript = { text: string; heard: string[] };
 export type Transcriber = { transcribe(audio: Uint8Array, format: AudioFormat, languages: readonly string[]): Promise<Transcript> };
 
 const TRANSCRIBE_TIMEOUT_MS = 30_000;
+// The file's type goes with its name, so OpenAI does not have to guess it. OpenAI does not take `3gp` (old Android
+// apps before 2026-12-14 recorded it); it stays in the list so those apps get the same "could not write" answer.
+export const AUDIO_MIME: Record<AudioFormat, string> = { m4a: 'audio/mp4', mp4: 'audio/mp4', webm: 'audio/webm', wav: 'audio/wav', '3gp': 'audio/3gpp', ogg: 'audio/ogg' };
 const MODEL = 'gpt-transcribe';
 
 // OpenAI's transcription API (model `gpt-transcribe`: it takes the list of expected languages and says what it heard).
 export const openaiTranscriber = (apiKey: string, fetchFn: typeof fetch = fetch, model = MODEL): Transcriber => ({
   async transcribe(audio, format, languages) {
     const form = new FormData();
-    form.append('file', new Blob([audio as BlobPart]), `voice.${format}`);
+    form.append('file', new Blob([audio as BlobPart], { type: AUDIO_MIME[format] }), `voice.${format}`);
     form.append('model', model);
     form.append('response_format', 'json');
     for (const code of languages) form.append('languages[]', code);
