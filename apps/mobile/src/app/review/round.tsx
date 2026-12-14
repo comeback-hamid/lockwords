@@ -40,7 +40,8 @@ import { GROW_NOTE_MS, GrowNote } from '@/review/grow-note';
 import { grewTo, isNewWord } from '@/review/growth';
 import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { kaiHintDue, markKaiHintShown } from '@/review/kai-hint';
-import { KaiButtonCoach, STEP_MOVE, TutorialHint, TutorialPanel, type TutorialStep } from '@/review/tutorial';
+import { nudgeOf } from '@/review/nudge';
+import { KaiButtonCoach, STEP_MOVE, TutorialDots, TutorialLayer, UndoWaves, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { labelFontFor } from '@/theme/script-font';
 import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
@@ -567,10 +568,14 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
         }
         undo={
           showUndo ? (
-            // In the tutorial's last step a green ring is around it (Figma O12e).
-            <View testID={step === 5 ? 'undo-ring' : undefined} style={[styles.undoRing, step === 5 && styles.undoRingOn]}>
+            // In the tutorial's last step waves ripple out from it (Figma T5).
+            step === 5 ? (
+              <UndoWaves>
+                <UndoButton label={t('review.round.undo')} onPress={() => void undo()} />
+              </UndoWaves>
+            ) : (
               <UndoButton label={t('review.round.undo')} onPress={() => void undo()} />
-            </View>
+            )
           ) : null
         }
         // A check carries its word's card: its deck link shows too (Figma PR1 to PR4).
@@ -598,6 +603,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
               onFlip={() => flip((s.item as RoundItem & { kind: 'card' }).card.id)}
               canSwipe={!s.item.card.lookOnly && step !== 1}
               only={step ? STEP_MOVE[step] : null}
+              nudge={step ? nudgeOf(step) : null}
               onSwipe={(direction) => commit(direction, false)}
               kaiHint={coachOn && s.role === 'top'}
               // V3: the round Kai button opens the Kai tab; Kai knows this card. The round stays where it is. Only inside
@@ -630,7 +636,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
             />
           ),
         )}
-        {step && step < 5 ? <TutorialHint step={step} onMove={(direction) => commit(direction, true)} /> : null}
+        {step ? <TutorialLayer step={step} onMove={(direction) => commit(direction, true)} /> : null}
         {coachOn ? <KaiButtonCoach /> : null}
         {waiting ? (
           <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
@@ -644,9 +650,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
 
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* Under the card: the three answers of a word card, or the one line of a quick check. Nothing while the
-          round card shows, and nothing in the tutorial (its panel is there). */}
+          round card shows. The tutorial keeps the three answers (Figma T1 to T5): in a step they take only its move. */}
       <View style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
-        {atEnd || step || !item ? null : check ? (
+        {atEnd || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
             <Pressable accessibilityRole="button" accessibilityLabel={t('review.check.skip')} onPress={() => skip(item as CheckItem, true)} style={styles.checkLine}>
@@ -680,7 +686,12 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       </View>
       {/* A wide browser window: the keys are named under the card. Nothing on the phone. */}
       {step || !card ? null : <KeyHints />}
-      {step ? <TutorialPanel step={step} bottomInset={insets.bottom} /> : null}
+      {/* The tutorial's five step dots, under the answers. Drawn over the bottom room, so the card does not move when they go. */}
+      {step ? (
+        <View style={[styles.dots, { bottom: Math.max(insets.bottom, space[16]) / 2 }]} pointerEvents="none">
+          <TutorialDots step={step} />
+        </View>
+      ) : null}
       {party ? <RoundConfetti key={party.n} kind={party.kind} /> : null}
       {burst ? <Confetti key={burst} /> : null}
     </GestureHandlerRootView>
@@ -708,10 +719,8 @@ function PulledText({ text, color, pull, answer }: { text: string; color: string
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.sideMargin },
   close: { width: space[32], height: space[32], alignItems: 'center', justifyContent: 'center', marginLeft: -space[8] },
-  // The tutorial's ring around Undo: it takes no room, so Undo stays where it always is.
-  undoRing: { margin: -6, padding: 3, borderRadius: radius.pill, borderWidth: 3, borderColor: 'transparent' },
-  undoRingOn: { borderColor: colors.button },
   actionsCheck: { justifyContent: 'center' },
+  dots: { position: 'absolute', left: 0, right: 0 },
   checkLine: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[16] },
   deck: { flex: 1, marginTop: roundFrame.cardTop, marginBottom: roundFrame.cardBottom },
   waiting: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card, backgroundColor: colors.surface },

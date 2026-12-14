@@ -8,7 +8,9 @@ import { startFirstRound, takeTutorial } from '@/review/first-round';
 import { resetSaves } from '@/review/saver';
 
 // Round 3, part E: on Android the Hard swipe says "home screen" (Android has no lock screen widgets).
-// The tutorial's Hard step says the same as the stamp (found on the round-3 Android APK, 2026-12-05).
+// The tutorial's Hard step said the same as the stamp (found on the round-3 Android APK, 2026-12-05). Since the new
+// tutorial (Figma T2, Hamid 2026-12-14) its tip names no place at all: "Swipe left if it's hard". It still never says
+// lock screen on Android.
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => mockRouter, useLocalSearchParams: () => ({ tutorial: '1' }) }));
 jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), answerCheck: jest.fn(), fetchReviewRules: jest.fn(), fetchRoundItems: jest.fn() } }));
@@ -30,11 +32,10 @@ beforeEach(async () => {
   expect(await startFirstRound()).toBe(true);
 });
 
-test('Android: the Hard step says the word goes to the home screen', async () => {
+test('Android: the Hard step names no lock screen', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByTestId('review-card'));
-  expect(screen.getByText('STEP 2 OF 5')).toBeOnTheScreen();
-  expect(screen.getByText('You see it more often. It goes to your home screen.')).toBeOnTheScreen();
-  expect(screen.queryByText('You see it more often. It goes to your lock screen.')).toBeNull();
+  expect(screen.getByTestId('tutorial-tip')).toHaveTextContent('Swipe left\nif it’s hard');
+  expect(screen.queryByText(/lock screen/i, { includeHiddenElements: true })).toBeNull();
 });
