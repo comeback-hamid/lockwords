@@ -57,13 +57,15 @@ export async function missingVoices(db: ReturnType<typeof createDb>['db']): Prom
     .orderBy(asc(decks.createdAt), asc(decks.id));
 }
 
-// A language moved to another voice (ElevenLabs for Arabic, 2026-12-07): forget its kept sounds, so the backfill makes
-// them again with the new voice. Only that language. The cards lose the link (the app uses the phone's voice until the
-// new sound is made); the sound rows are deleted. Read by scripts/voice-backfill.ts --redo <language>.
+// A language moved to another voice (ElevenLabs for Arabic, 2026-12-07; for every language once its key is set,
+// 2026-12-14): forget its kept sounds, so the backfill makes them again with the new voice. `all` = every language.
+// The cards lose the link (the app asks for the sound when the speaker is tapped, `POST /v1/voices/word`); the sound
+// rows are deleted. A new sound gets a new id, so a phone never plays the old file it kept. Read by
+// scripts/voice-backfill.ts --redo <language|all>.
 export async function forgetVoices(db: ReturnType<typeof createDb>['db'], language: string, { dryRun = false } = {}): Promise<{ sounds: number; cards: number }> {
   const key = language.trim().toLowerCase();
   return db.transaction(async (tx) => {
-    const ids = (await tx.select({ id: wordVoices.id }).from(wordVoices).where(eq(wordVoices.language, key))).map((r) => r.id);
+    const ids = (await tx.select({ id: wordVoices.id }).from(wordVoices).where(key === 'all' ? undefined : eq(wordVoices.language, key))).map((r) => r.id);
     if (!ids.length) return { sounds: 0, cards: 0 };
     const linked = await tx.select({ id: cards.id }).from(cards).where(inArray(cards.voiceId, ids));
     if (!dryRun) {
@@ -72,4 +74,13 @@ export async function forgetVoices(db: ReturnType<typeof createDb>['db'], langua
     }
     return { sounds: ids.length, cards: linked.length };
   });
+}
+
+// How many sounds are kept per language, most first. Read by scripts/voice-backfill.ts --languages.
+export async function voicesByLanguage(db: ReturnType<typeof createDb>['db']): Promise<{ language: string; sounds: number }[]> {
+  return db
+    .select({ language: wordVoices.language, sounds: sql<number>`count(*)::int` })
+    .from(wordVoices)
+    .groupBy(wordVoices.language)
+    .orderBy(sql`count(*) desc`, asc(wordVoices.language));
 }
