@@ -134,8 +134,8 @@ test('make the plan: the template for the level, a personal first deck, the firs
   expect(ready).toMatchObject({ state: 'ready', status: 'ready' });
   expect(ready.cards).toHaveLength(20);
   expect(ready.cards.every((c) => c.cardReady && c.translation && c.imageUrl)).toBe(true);
-  expect(await json(me(`/v1/cards/${ready.cards[0]!.id}`))).toEqual({ id: ready.cards[0]!.id, word: 'word 1-1', translation: '≈ word 1-1', example: 'I use word 1-1 every day.', exampleTranslation: '≈ I use word 1-1 every day.', pictureUrl: expect.stringContaining('/pictures/'), stage: 0, planted: false });
-  expect((await db.execute(sql`select type, options_in, cardinality(options) as n from quick_checks where card_id = ${ready.cards[0]!.id} order by type`)).rows).toEqual([{ type: 'gap', options_in: 'target', n: 2 }, { type: 'meaning', options_in: 'native', n: 3 }]);
+  expect(await json(me(`/v1/cards/${ready.cards[0]!.id}`))).toEqual({ id: ready.cards[0]!.id, word: 'word 1-1', translation: '≈ word 1-1', example: 'I use word 1-1 every day.', exampleTranslation: '≈ I use word 1-1 every day.', pictureUrl: expect.stringContaining('/pictures/'), stage: 0, planted: false, info: { pos: 'phrase', register: 'everyday', level: 'B1' } }); // info (2026-12-14): the word info line's codes
+  expect((await db.execute(sql`select type, options_in, cardinality(options) as n from quick_checks where card_id = ${ready.cards[0]!.id} order by type`)).rows).toEqual([{ type: 'gap', options_in: 'target', n: 3 }, { type: 'meaning', options_in: 'native', n: 3 }]);
   expect(Number((await db.execute(sql`select count(*) as n from quick_checks q join cards c on c.id = q.card_id where c.deck_id = ${p.decks[1]!.id}`)).rows[0]!.n)).toBe(40);
 
   // A skeleton deck: the words only. No card opens; a word can still be removed.

@@ -292,3 +292,60 @@ The order of items SHALL stay the server's: due words first, then new words, wit
 #### Scenario: The cap
 - **WHEN** a learner with default words a day started 20 new words today and asks for the next round
 - **THEN** the round has practice only, while there is practice left
+
+### Requirement: The word info line's codes
+Every card the server sends (the round, the deck page, the card pop-up) SHALL carry `info` when the card has it: `pos`, then `register` or `note`, then `level` (A1 to C2). The values SHALL be codes from a fixed set, never words for the learner. `info` SHALL have at most 3 parts: a special fact (`note`) comes in place of `register`, never with it; only the register `rude` stays. A multi-word item SHALL be `phrase`. A card with no good part of speech SHALL have no `info`.
+
+#### Scenario: The usual three
+- **WHEN** a card's writer said noun, everyday, B1
+- **THEN** the card has `info` = `{ pos: "noun", register: "everyday", level: "B1" }`
+
+#### Scenario: A special fact
+- **WHEN** a card is kept with verb, everyday, irregular, A2
+- **THEN** the app gets `{ pos: "verb", note: "irregular", level: "A2" }` and no register
+
+#### Scenario: A phrase
+- **WHEN** the item is "give up" and the model said verb
+- **THEN** `pos` is `phrase`
+
+#### Scenario: A code we do not have
+- **WHEN** the model says "gerund" for the part of speech of a single word
+- **THEN** the card has no `info`
+
+### Requirement: Cards with no info are filled
+A card made before the word info line, or by a writer that gives no info, SHALL get its info when the learner reads a round: at most 40 cards per model call, never waited for. A fill that failed SHALL be tried again a day later, not on every round.
+
+#### Scenario: An older word
+- **WHEN** a card has no info
+- **THEN** it is sent with no `info`, and after the learner reads a round the card has it
+
+#### Scenario: The model is down
+- **WHEN** the fill fails and the learner reads two more rounds the same day
+- **THEN** the model is not asked again that day
+
+### Requirement: Fill the gap has three options
+A fill-the-gap check SHALL have 3 options, the right one and two wrong ones, when the writer gave two good wrong options. A wrong option that is the answer, the word itself, a double or too long SHALL NOT be used. With one good wrong option the check has 2 options; with none there is no gap check. A check saved before this rule keeps its 2 options until `scripts/gap-checks-backfill.ts` is run.
+
+#### Scenario: Two good wrong options
+- **WHEN** the writer gives the answer "tip" and the wrong options "door" and "rain"
+- **THEN** the check has the 3 options tip, door and rain
+
+#### Scenario: One good wrong option
+- **WHEN** one of the two wrong options is the answer again
+- **THEN** the check has 2 options
+
+### Requirement: A gap sentence's translation for A0 and A1
+For a learner at A0 or A1 each fill-the-gap check SHALL keep its sentence in the learner's own language, with the gap in place of the words that say the item, and those words apart. The server SHALL send both (`translation`, `translationAnswer`) only to a learner who is at A0 or A1 when the round is read. A translation that is not whole SHALL be left out. A sentence the level judge wrote again SHALL take the judge's translation or none.
+
+#### Scenario: A beginner
+- **WHEN** an A1 learner's round has a fill-the-gap check
+- **THEN** the check has `translation` with `______` in it and `translationAnswer`
+
+#### Scenario: A stronger learner
+- **WHEN** a B1 learner's round has a fill-the-gap check
+- **THEN** the check has neither field
+
+#### Scenario: An older check
+- **WHEN** a check was saved before this rule
+- **THEN** it is sent as before, with no translation
+

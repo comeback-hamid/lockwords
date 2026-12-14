@@ -713,6 +713,9 @@
           },
           "cardReady": {
             "type": "boolean"
+          },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
           }
         },
         "required": [
@@ -723,6 +726,26 @@
           "id",
           "position",
           "stage"
+        ]
+      },
+      "WordInfo": {
+        "type": "object",
+        "properties": {
+          "pos": {
+            "type": "string"
+          },
+          "register": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pos"
         ]
       },
       "NotFound": {
@@ -899,6 +922,9 @@
           "meaning": {
             "type": "string"
           },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
+          },
           "imageUrl": {
             "type": [
               "string",
@@ -966,6 +992,12 @@
               "native",
               "target"
             ]
+          },
+          "translation": {
+            "type": "string"
+          },
+          "translationAnswer": {
+            "type": "string"
           }
         },
         "required": [
@@ -2979,6 +3011,9 @@
           },
           "meaning": {
             "type": "string"
+          },
+          "info": {
+            "$ref": "#/components/schemas/WordInfo"
           },
           "example": {
             "type": "string"

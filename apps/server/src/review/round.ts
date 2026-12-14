@@ -33,7 +33,7 @@ export function pickNew<T>(decks: { ready: boolean; plan: boolean; cards: T[] }[
 
 // V3 batch 3: 'spell' (hear it, spell it) and 'sentence' (make a sentence) have no options; the learner's text is judged.
 export type CheckType = 'gap' | 'meaning' | 'spell' | 'sentence';
-export type Check = { id: string; cardId: string; type: CheckType; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
+export type Check = { id: string; cardId: string; type: CheckType; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target'; translation?: string; translationAnswer?: string }; // translation (gap, A0–A1): the sentence in the learner's own language with the gap, and the words that fill it
 // practice: a check of a next round ("Continue"); on a card (round 5, part D), a word card shown again: it never moves the word up.
 export type Item<C> = { kind: 'card'; card: C; practice?: true } | { kind: 'check'; card: C; check: Check; practice?: true };
 type RoundCard = { id: string; stage: number; plantedAt?: Date | null; lastKind?: string | null };

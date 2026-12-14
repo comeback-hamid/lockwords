@@ -4,6 +4,7 @@ import type { Context } from 'hono';
 import type { CardsStore, ReviewCard } from '../app.js';
 import { imageUrl, publicOrigin } from '../routes/pictures.js';
 import { voiceUrl } from '../voice/routes.js';
+import { WordInfoSchema } from '../llm/word-info.js';
 import type { ReviewDay } from './day.js';
 import type { DayRound, RoundCard } from './store.js';
 import { backItems, comeBackRound, comingBack, continueHas, earlyOf, EXTRA_ITEMS, extraRound, fillOf, firstRound, lateWords, leftOf, MIN_ITEMS, mixed, NEXT_NEW, sparesFirst, waitingOf, withChecks, type Check, type Item, type NextRound, type Practiced } from './round.js';
@@ -13,7 +14,7 @@ import { canUseIt, isPlanted } from './srs.js';
 export const isUuid = (id: string) => z.uuid().safeParse(id).success;
 
 export const ReviewCardSchema = z
-  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), deckTitleTranslation: z.string().optional(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), planted: z.boolean().optional(), canUseIt: z.boolean(), meaning: z.string().optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none. planted (item 107): false = an unseen word, not a plant yet; true = a plant at `stage` (0 = seed). Optional: an older server sends none
+  .object({ id: z.string(), deckId: z.string(), deckTopic: z.string(), deckTitleTranslation: z.string().optional(), word: z.string(), translation: z.string(), example: z.string(), exampleTranslation: z.string(), stage: z.number().int(), planted: z.boolean().optional(), canUseIt: z.boolean(), meaning: z.string().optional(), info: WordInfoSchema.optional(), imageUrl: z.string().nullable().optional(), voiceUrl: z.string().nullable().optional(), lookOnly: z.boolean().optional() }) // lookOnly: the card asked for with `first` is not due today: it can be looked at, not swiped. imageUrl: the card's picture (a WebP address); left out when the card has none. planted (item 107): false = an unseen word, not a plant yet; true = a plant at `stage` (0 = seed). Optional: an older server sends none
   .openapi('ReviewCard');
 export const QuickCheckSchema = z
   .object({
@@ -24,9 +25,13 @@ export const QuickCheckSchema = z
     type: z.enum(['gap', 'meaning', 'spell', 'sentence']),
     prompt: z.string(), // gap: the sentence with ______; meaning, spell, sentence: the word (spell: heard, never shown)
     word: z.string().optional(), // meaning only. A gap check never shows the word.
-    options: z.array(z.string()), // gap: 2, meaning: 3, spell and sentence: none
+    options: z.array(z.string()), // gap: 3 (2 for a check made before 2026-12-14), meaning: 3, spell and sentence: none
     answer: z.number().int(), // the place of the right option
     optionsIn: z.enum(['native', 'target']),
+    // gap, only for a learner at A0 or A1 (Hamid, 2026-12-14): the sentence in the learner's own language, with the
+    // gap there too, and the words that fill that gap after the answer. Left out for everyone else and for older checks.
+    translation: z.string().optional(),
+    translationAnswer: z.string().optional(),
   })
   .openapi('QuickCheck');
 // A check item also carries its word's card: after a skip the app shows that card.
@@ -55,7 +60,7 @@ export function cardOut(c: Context, card: ReviewCard) {
   const { imageUrl: path, voiceUrl: voice, ...rest } = card;
   return ReviewCardSchema.parse({ ...rest, planted: isPlanted(card), canUseIt: canUseIt(), ...(path ? { imageUrl: imageUrl(publicOrigin(c), path) } : {}), ...(voice ? { voiceUrl: voiceUrl(publicOrigin(c), voice) } : {}) });
 }
-export const checkOut = (check: Check, card: { word: string }) => ({ id: check.id, cardId: check.cardId, type: check.type, prompt: check.prompt, ...(check.type === 'meaning' ? { word: card.word } : {}), options: check.options, answer: check.answer, optionsIn: check.optionsIn });
+export const checkOut = (check: Check, card: { word: string }) => ({ id: check.id, cardId: check.cardId, type: check.type, prompt: check.prompt, ...(check.type === 'meaning' ? { word: card.word } : {}), options: check.options, answer: check.answer, optionsIn: check.optionsIn, ...(check.translation && check.translationAnswer ? { translation: check.translation, translationAnswer: check.translationAnswer } : {}) }); // translation: the store gives it only for a learner at A0 or A1 (`toCheck`)
 
 // Today's round as the app gets it. `first`: the word tapped on the widget is the first card. Due today = a normal
 // card, moved to the front. Not due today (a hard word swiped today comes back tomorrow) = a look card: a swipe on

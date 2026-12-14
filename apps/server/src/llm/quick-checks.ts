@@ -7,14 +7,16 @@ import { levelCode, planCefr } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
-// - gap: a sentence with a blank and 2 options (the word and one wrong word). No picture, the word is not shown.
+// - gap: a sentence with a blank and 3 options (the word and two wrong words; 2 when the writer gave only one good
+//   wrong word. Hamid, 2026-12-14: it had 2 options, "goodbye, please"). No picture, the word is not shown. For a
+//   learner at A0 or A1 the writer also gives the sentence in the learner's own language, with the gap there too.
 // - meaning: the word and 3 options. In the learner's language up to B1, in the learned language from B2.
 // The model writes the gap sentence and the wrong options; the right option of "meaning" is the card's own translation
 // (or meaning), so a check never disagrees with its card. The round and the answers are stream B2 (src/review/).
-export type RawCheck = { word?: string | null; gap_sentence?: string | null; gap_answer?: string | null; gap_wrong?: string | null; meaning_wrong?: (string | null)[] | null };
-export type NewCheck = { type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target' };
+export type RawCheck = { word?: string | null; gap_sentence?: string | null; gap_answer?: string | null; gap_wrong?: string | null; gap_wrongs?: (string | null)[] | null; gap_translation?: string | null; meaning_wrong?: (string | null)[] | null };
+export type NewCheck = { type: 'gap' | 'meaning'; prompt: string; options: string[]; answer: number; optionsIn: 'native' | 'target'; translation?: string; translationAnswer?: string };
 // `short` (build 18, item 112): the meanings that are too long for an option, each said again in a few words.
-export type QuickCheckMaker = { checks(learner: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): Promise<RawCheck[]>; short?(learner: Learner, items: { word: string; meaning: string }[], language: 'native' | 'target'): Promise<(string | null)[]> };
+export type QuickCheckMaker = { checks(learner: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): Promise<RawCheck[]>; short?(learner: Learner, items: { word: string; meaning: string }[], language: 'native' | 'target'): Promise<(string | null)[]>; gapMore?(learner: Learner, items: GapItem[]): Promise<RawMore[]> };
 
 export const GAP = '______';
 // What the model sent, as text: anything that is not text is empty (code review I2: a wrong type used to throw).
@@ -46,6 +48,24 @@ function firstOfList(translation: string): string | null {
     out += mark + part;
   }
   return out;
+}
+
+// Fill the gap for A0 and A1 (Hamid, 2026-12-14; docs/product.md 7.2): the sentence in the learner's own language,
+// shown small under the sentence, with the gap there too. The writer marks the words that say the item with
+// *asterisks*; they become the gap, and are kept apart to fill it after the answer. A translation that is not whole
+// (no mark, two marks, too long) is left out: the check then shows as before.
+export const GAP_WRONGS = 2;
+const LOW = ['a0', 'a1'];
+export const wantsGapTranslation = (l: Parameters<typeof levelCode>[0]) => LOW.includes(levelCode(l));
+export const lowLevel = (level: string | null | undefined) => !!level && LOW.includes(level);
+const MARKED = /\*([^*]+)\*/g;
+export function gapTranslation(raw: unknown): { translation?: string; translationAnswer?: string } {
+  const whole = text(raw);
+  const marks = [...whole.matchAll(MARKED)];
+  if (marks.length !== 1 || whole.length > 240 || whole.includes(GAP)) return {};
+  const translationAnswer = marks[0]![1]!.trim(), translation = whole.replace(MARKED, GAP);
+  if (!translationAnswer || translation.includes('*') || translationAnswer.length > MAX_OPTION) return {};
+  return { translation, translationAnswer };
 }
 
 // The right option goes to a random place; `answer` says where.
@@ -92,9 +112,15 @@ export function sameLook(options: string[], answer: number): string[] {
 export function buildChecks(card: { word: string; translation: string; meaning?: string | null; short?: string | null }, raw: RawCheck | undefined, optionsIn: 'native' | 'target', others: string[], rng: () => number = Math.random): NewCheck[] {
   const out: NewCheck[] = [];
   const sentence = text(raw?.gap_sentence).replace(/_{2,}/g, GAP);
-  const inGap = text(raw?.gap_answer) || card.word, wrong = text(raw?.gap_wrong);
-  if (sentence.split(GAP).length === 2 && wrong && wrong.length <= MAX_OPTION && inGap.length <= MAX_OPTION && !same(wrong, inGap) && !same(wrong, card.word))
-    out.push({ type: 'gap', prompt: sentence.slice(0, 240), ...shuffled(inGap, [wrong], rng), optionsIn: 'target' });
+  const inGap = text(raw?.gap_answer) || card.word;
+  // Two wrong options when the writer gave two good ones (`gap_wrongs`; `gap_wrong` is the older shape of the answer).
+  const gapWrongs: string[] = [];
+  for (const w of [raw?.gap_wrong, ...(Array.isArray(raw?.gap_wrongs) ? raw.gap_wrongs : [])]) {
+    const option = text(w);
+    if (option && option.length <= MAX_OPTION && !same(option, inGap) && !same(option, card.word) && !gapWrongs.some((x) => same(x, option))) gapWrongs.push(option);
+  }
+  if (sentence.split(GAP).length === 2 && gapWrongs.length >= 1 && inGap.length <= MAX_OPTION)
+    out.push({ type: 'gap', prompt: sentence.slice(0, 240), ...shuffled(inGap, gapWrongs.slice(0, GAP_WRONGS), rng), optionsIn: 'target', ...gapTranslation(raw?.gap_translation) });
 
   // From B2 the options are meanings in the learned language. A card with no meaning keeps the learner's own language.
   const inTarget = optionsIn === 'target' && !!card.meaning;
@@ -113,6 +139,36 @@ export function buildChecks(card: { word: string; translation: string; meaning?:
   return out;
 }
 
+// Fill-the-gap checks made before 2026-12-14 have 2 options and no translation. `gapMore` writes what is missing for
+// a check that stays as it is: one more wrong option, and for a learner at A0 or A1 the sentence in their own language
+// (scripts/gap-checks-backfill.ts). `moreGap` is the code check: null = nothing good came, the check stays.
+export type GapItem = { word: string; sentence: string; answer: string; wrong: string[] };
+export type RawMore = { word?: unknown; gap_wrong?: unknown; gap_translation?: unknown };
+export type GapRow = { options: string[]; answer: number; translation?: string | null; translationAnswer?: string | null };
+export function moreGap(check: GapRow, raw: RawMore | undefined, withTranslation: boolean, rng: () => number = Math.random): Required<GapRow> | null {
+  const right = check.options[check.answer];
+  if (right === undefined) return null;
+  const wrongs = check.options.filter((_, i) => i !== check.answer);
+  const added = text(raw?.gap_wrong);
+  const fresh = wrongs.length < GAP_WRONGS && added && added.length <= MAX_OPTION && ![right, ...wrongs].some((o) => same(o, added));
+  const made = withTranslation && !check.translation ? gapTranslation(raw?.gap_translation) : {};
+  if (!fresh && !made.translation) return null;
+  // The options a learner may have seen keep their order; the new one goes to a random place.
+  const at = fresh ? Math.min(check.options.length, Math.floor(rng() * (check.options.length + 1))) : -1;
+  const options = fresh ? [...check.options.slice(0, at), added, ...check.options.slice(at)] : check.options;
+  return { options, answer: fresh && at <= check.answer ? check.answer + 1 : check.answer, translation: made.translation ?? check.translation ?? null, translationAnswer: made.translationAnswer ?? check.translationAnswer ?? null };
+}
+export function gapMorePrompt(l: Learner, items: GapItem[]): string {
+  const language = promptLanguage(l.learningLanguage), native = promptLanguage(l.nativeLanguage);
+  return `A learner who speaks ${native} learns ${language} (level ${planCefr(l)}). These ${items.length} fill-the-gap questions are already written. ${GAP} is the gap.
+${items.map((x, i) => `${i + 1}. item: ${x.word} | sentence: ${x.sentence} | answer: ${x.answer} | wrong option: ${x.wrong.join(', ')}`).join('\n')}
+
+For each question, in the same order:
+- word: the item exactly as given.
+- gap_wrong: one more wrong option in ${language}, different from the answer and from the wrong option given: the same kind of word and the same form as the answer, a real and common word at or below the learner's level. It does not fit the sentence, and it is not silly. Not a synonym of the item.${wantsGapTranslation(l) ? `\n- gap_translation: the whole sentence with the answer in the gap, in ${native}, natural and simple. Wrap the words that translate the answer in single asterisks, exactly once, like "Deja una *propina* aquí."` : ''}${scriptRule(l.learningLanguage) ? `\n${scriptRule(l.learningLanguage)}` : ''}`;
+}
+const MORE_SCHEMA = obj({ checks: list(obj({ word: str, gap_wrong: str, gap_translation: str }, ['word', 'gap_wrong'])) });
+
 export const CHECKS_SYSTEM = 'You write short test questions for a vocabulary app. Every sentence is natural and correct. A wrong option is clearly wrong for a careful learner, but not silly.';
 
 export function checksPrompt(l: Learner, words: { word: string }[], optionsIn: 'native' | 'target'): string {
@@ -124,7 +180,8 @@ For each item, in the same order:
 - word: the item exactly as given.
 - gap_sentence: one short, natural sentence in ${language} (at most 14 words, a bit below their level: every other word is easier than the item and at or below level ${levelCode(l).toUpperCase()}${levelCode(l) <= 'a2' ? ', only very common everyday words' : ''}) where the item is replaced by ${GAP} (six underscores, exactly once). The sentence must make the item the only good answer.
 - gap_answer: the form of the item that fits the gap (for a verb the right tense; else the item itself).
-- gap_wrong: one wrong option in ${language}, the same kind of word and the same form, that does NOT fit this sentence. Not a synonym of the item.
+- gap_wrongs: exactly 2 wrong options in ${language}, different from each other, each the same kind of word and the same form as the answer, real and common words at or below the learner's level. Neither fits this sentence, and neither is silly. Not synonyms of the item.${wantsGapTranslation(l) ? `
+- gap_translation: the whole sentence (with the item in it) in ${native}, natural and simple. Wrap the words that translate the item in single asterisks, exactly once, like "Deja una *propina* aquí." The learner sees this line with a gap in place of those words.` : ''}
 - meaning_wrong: exactly 2 wrong meanings for a "pick the meaning" question, written as ${optionsIn === 'target' ? `short meanings in ${language} (simple definitions like a dictionary gives, at most 4 words each, no final period, not translations)` : `short translations in ${native} (1 to 4 words), like a dictionary gives`}. Never longer than 4 words: a longer one is thrown away. They are meanings of other words: near enough to make the learner think, never a second correct meaning of the item.${scriptRule(l.learningLanguage) ? `\n${scriptRule(l.learningLanguage)}` : ''}`;
 }
 
@@ -170,7 +227,7 @@ export async function shortRights(maker: QuickCheckMaker, learner: Learner, card
   return out;
 }
 
-const CHECKS_SCHEMA = obj({ checks: list(obj({ word: str, gap_sentence: str, gap_answer: str, gap_wrong: str, meaning_wrong: list(str) })) });
+const CHECKS_SCHEMA = obj({ checks: list(obj({ word: str, gap_sentence: str, gap_answer: str, gap_wrongs: list(str), gap_translation: str, meaning_wrong: list(str) }, ['word', 'gap_sentence', 'gap_answer', 'gap_wrongs', 'meaning_wrong'])) });
 const Answer = z.object({ checks: z.array(z.record(z.string(), z.unknown())) });
 
 export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch, openaiKey?: string): QuickCheckMaker {
@@ -178,6 +235,10 @@ export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch, op
     async checks(learner, words, optionsIn) {
       const raw = await askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: CHECKS_SYSTEM, prompt: checksPrompt(learner, words, optionsIn), schema: CHECKS_SCHEMA, maxTokens: 12000, timeoutMs: 90_000 });
       return Answer.parse(raw).checks as RawCheck[];
+    },
+    async gapMore(learner, items) {
+      const raw = await askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: CHECKS_SYSTEM, prompt: gapMorePrompt(learner, items), schema: MORE_SCHEMA, maxTokens: 6000, timeoutMs: 60_000, effort: 'low' });
+      return Answer.parse(raw).checks as RawMore[];
     },
     async short(learner, items, language) {
       const raw = await askJson({ apiKey, openaiKey, fetchFn, model: STRONG_MODEL, system: CHECKS_SYSTEM, prompt: shortPrompt(learner, items, language), schema: SHORT_SCHEMA, maxTokens: 3000, timeoutMs: 45_000, effort: 'low' });
@@ -188,7 +249,8 @@ export function claudeQuickCheckMaker(apiKey: string, fetchFn: Fetch = fetch, op
 
 // The stand-in for tests and local runs with no key.
 export const fixtureQuickCheckMaker: QuickCheckMaker = {
-  checks: async (_learner, words) => words.map((w) => ({ word: w.word, gap_sentence: `I often say ${GAP} at work.`, gap_answer: w.word, gap_wrong: `not ${w.word}`, meaning_wrong: [`≈ not ${w.word}`, '≈ something else'] })),
+  checks: async (learner, words) => words.map((w) => ({ word: w.word, gap_sentence: `I often say ${GAP} at work.`, gap_answer: w.word, gap_wrongs: [`not ${w.word}`, `never ${w.word}`], ...(wantsGapTranslation(learner) ? { gap_translation: `≈ I often say *≈ ${w.word}* at work.` } : {}), meaning_wrong: [`≈ not ${w.word}`, '≈ something else'] })),
+  gapMore: async (learner, items) => items.map((x) => ({ word: x.word, gap_wrong: `never ${x.word}`, ...(wantsGapTranslation(learner) ? { gap_translation: `≈ ${x.sentence.replace(GAP, `*≈ ${x.answer}*`)}` } : {}) })),
   // The stand-in's short form: the first words of the meaning (a real model says the same meaning in fewer words).
   short: async (_learner, items) => items.map((x) => x.meaning.replace(/[.,;:]+$/, '').split(/\s+/).slice(0, MAX_WORDS - 1).join(' ').replace(/[.,;:]+$/, '')),
 };

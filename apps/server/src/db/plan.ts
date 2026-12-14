@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { NewCheck } from '../llm/quick-checks.js';
+import { infoOut, type WordInfo } from '../llm/word-info.js';
 import type { CardContent } from '../plan/card-content.js';
 import type { Learner } from '../plan/learner.js';
 import { placeAfterInUse, type PlanRow } from '../plan/order.js';
@@ -20,7 +21,7 @@ export const PLAN_STEPS = ['pick', 'tailor', 'check', 'level', 'first_deck', 'pi
 // sends it only to an app that asks for it (`?with=level`), src/plan/routes.ts.
 export type PlanStep = (typeof PLAN_STEPS)[number];
 export type PlanStatus = { state: 'making' | 'ready' | 'failed'; steps: PlanStep[]; sentence: string; sentenceNative: string | null; templateId: string | null };
-export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number; planted?: boolean };
+export type PlanCardBack = { id: string; word: string; translation: string; meaning?: string; info?: WordInfo; example: string; exampleTranslation: string; picturePath?: string; voicePath?: string; stage: number; planted?: boolean };
 
 export type LearnerPlanStore = {
   learner(userId: string): Promise<Learner | null>; // null = no profile yet
@@ -248,7 +249,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       await db.transaction(async (tx) => {
         if (spares) await tx.update(decks).set({ spares }).where(eq(decks.id, deckId));
         for (const { cardId, word, kind, ...c } of content)
-          await tx.update(cards).set({ ...(word ? { word, kind: kind ?? null } : {}), translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
+          await tx.update(cards).set({ ...(word ? { word, kind: kind ?? null } : {}), translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null, info: c.info ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
         const ids = content.map((c) => c.cardId);
         if (ids.length) await tx.delete(quickChecks).where(inArray(quickChecks.cardId, ids));
         if (checks.length) await tx.insert(quickChecks).values(checks);
@@ -361,7 +362,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       const c = row.card;
       if (!c.translation) return 'not_ready';
       const path = picturePath(c.pictureId), voice = voicePath(c.voiceId);
-      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage, planted: c.plantedAt != null || c.stage > 0 };
+      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), ...(infoOut(c.info) ? { info: infoOut(c.info) } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage, planted: c.plantedAt != null || c.stage > 0 };
     },
   };
 }
