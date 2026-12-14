@@ -13,7 +13,8 @@ const valid = (s: unknown): s is RateState => {
     (r.lastDay === null || typeof r.lastDay === 'string') &&
     Array.isArray(r.asked) &&
     r.asked.every((a) => typeof a === 'number') &&
-    (r.version === null || typeof r.version === 'string')
+    (r.version === null || typeof r.version === 'string') &&
+    (r.first === undefined || r.first === null || typeof r.first === 'string')
   );
 };
 

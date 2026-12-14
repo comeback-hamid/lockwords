@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 export const LEVELS = ['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced'] as const;
-export const GOALS = ['travel', 'work', 'move_abroad', 'family_friends', 'brain', 'school', 'exam', 'other'] as const; // 'exam' is V2
+export const GOALS = ['travel', 'work', 'move_abroad', 'family_friends', 'brain', 'school', 'exam', 'just_learn', 'other'] as const; // 'exam' is V2; 'just_learn' since 2026-12-14 (no special reason)
 export const EXAMS = ['ielts', 'toefl', 'gre', 'cambridge', 'other'] as const;
 export const WORDS_PER_DAY = [5, 10, 15, 20] as const; // V3 (Hamid, 2026-12-08): 20 is new
 export const DEFAULT_WORDS_PER_DAY = 10;

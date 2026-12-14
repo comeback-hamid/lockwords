@@ -18,7 +18,8 @@ import { logFailure } from '../log.js';
 // at the same time), then the deck's pictures (one image call). A failed try saves nothing.
 // `texts`: the plan's sentence and deck names in the learner's own language (src/plan/texts.ts).
 // `picturesLater`: plans one more try for pictures that failed (src/plan/pictures.ts).
-// `voices`: the word sounds (stream G, src/voice/jobs.ts). Started when a deck's cards are saved; a deck never waits for them.
+// `voices`: the word sounds (stream G, src/voice/jobs.ts). Started as soon as the deck's words are known, and linked when
+// its cards are saved; a deck never waits for them.
 // `level`: the level judge (src/plan/level.ts). Every deck is judged when it is prepared, unless the plan already judged
 // it (`levelDone`). `cardChecker`: a second model checks and fixes the cards before they are saved (src/plan/card-check.ts).
 // Both were added after the live-plan test (Hamid, 2026-12-08): before, only the first 3 decks were judged and no card was checked.
@@ -41,6 +42,9 @@ export async function prepareWords(deps: PrepareDeps, userId: string, deckId: st
     if (!levelDone && deps.level) levelDone = !!(await deps.plan.status(userId))?.templateId;
     const { deck, swapped, spares } = levelDone || !deps.level ? { deck: found, swapped: new Map<string, SkeletonItem>(), spares: null } : await judgeLevel(deps.level, learner, found);
     const words = deck.cards.map((c) => ({ text: c.word, kind: c.kind }));
+    // The word sounds are made now, while the content is written (2026-12-14: a card should rarely be without one);
+    // the deck's own sound job after the save only links them.
+    void deps.voices?.start({ language: learner.learningLanguage, words: words.map((w) => w.text) }).catch(() => {});
     const lang = optionsIn(levelCode(learner));
     // Build 18 (item 112): a right option longer than 5 words gets a short form, made while the checks are still written.
     const [{ content, shorts }, rawChecks] = await Promise.all([

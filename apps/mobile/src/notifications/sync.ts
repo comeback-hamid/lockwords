@@ -10,7 +10,7 @@ import { getRound, onRoundChange } from '@/review/round-store';
 import { tapped } from '@/widgets/tapped';
 
 import * as device from './device';
-import { localDay, planFor, reminderTemplate, reminderText, roundEnded, START, type Kept } from './rules';
+import { localDay, planFor, PROMISE_MINUTES, reminderTemplate, reminderText, roundEnded, START, type Kept } from './rules';
 
 // The daily word reminder (feedback item 121, docs/product.md 7.4): what the phone keeps, and when the waiting
 // notifications are made again. The rules are in `rules.ts`; the phone's own calls in `device.ts`.
@@ -58,13 +58,13 @@ export function syncReminders(now: () => Date = () => new Date()): Promise<void>
       if (!getMe() || !state.on || (await device.permission()) !== 'granted') return await device.cancelAll();
       const { words } = await api.fetchNotificationWords();
       // The texts are in the app's language (their own for Brand new and Beginner, the learned one above, 7.6); a day
-      // takes its turn of the five texts (b20), with the learner's daily minutes.
-      const minutes = getKept().minutes ?? 4;
+      // takes its turn of the seven texts, with the learner's saved daily minutes, else the 2-minute promise.
+      const minutes = getKept().minutes ?? PROMISE_MINUTES;
       const byCard = new Map(words.map((w) => [w.cardId, w]));
       await device.replaceAll(
         planFor(words, now(), getKept().doneDay).map((p) => {
           const day = byCard.get(p.cardId)!;
-          return { ...reminderText(reminderTemplate(day.day, 1 + (day.more?.length ?? 0)), minutes, day), at: p.at, cardId: p.cardId };
+          return { ...reminderText(reminderTemplate(day.day), minutes, day), at: p.at, cardId: p.cardId };
         }),
       );
       track('notification_scheduled', { kind: 'word' });
