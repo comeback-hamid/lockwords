@@ -13,7 +13,7 @@ It finds the last build number in App Store Connect and adds 1. It makes `ios/` 
 
 **Every change goes to both groups** (Hamid, 2026-11-30): after the quick check, and again after the full tests if the app changed. See `AGENTS.md`, "How every change goes".
 
-A change in app code only (no native change) will later reach phones by Expo update with no new build. That needs `expo-updates` in one build first; it is not in the app yet.
+A change in app code only (no native change) can reach phones by an over-the-air update, with no new build (since 2026-12-14; the first build with `expo-updates` must be on the phone first). See `docs/ota-updates.md`. A TestFlight build listens on the `preview` channel; a build for the App Store needs `LOCKWORDS_UPDATE_CHANNEL=production npm run ios:testflight`.
 
 ## The Apple account
 - Team **Moosepath Solutions Ltd.** (`977V8PWS54`), chosen by Hamid on 2026-11-27. The app entry is "Lockwords - learn vocabulary" (app id `6839986144`).

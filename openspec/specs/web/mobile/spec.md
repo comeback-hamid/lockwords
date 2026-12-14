@@ -17,7 +17,7 @@ The web build SHALL open as one page app and offer the same flows as the phone a
 - **THEN** the app is not a 430 px strip: the tabs are a side bar on the left and the screen is a centered column beside it
 
 ### Requirement: Guest session in the browser
-On the first visit the web app SHALL sign in as a guest and keep the session in the browser's storage, so a reload keeps the same learner. Small app flags (onboarding finished, intro seen, review dot, speech language, streak) are kept the same way.
+On the first visit the web app SHALL sign in as a guest and keep the session in the browser's storage, so a reload keeps the same learner. Small app flags (onboarding finished, intro seen, review dot, streak) are kept the same way.
 
 #### Scenario: Reload
 - **WHEN** a learner who finished onboarding reloads the page

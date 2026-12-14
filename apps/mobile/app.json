@@ -2,7 +2,17 @@
   "expo": {
     "name": "Lockwords",
     "slug": "lockwords",
+    "owner": "dailydoses",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/72fb5274-759f-4ebb-ae5d-24e05365493f",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lockwords",
@@ -95,11 +105,17 @@
           "color": "#356d31",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "./plugins/with-update-channel"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "72fb5274-759f-4ebb-ae5d-24e05365493f"
+      }
     }
   }
 }

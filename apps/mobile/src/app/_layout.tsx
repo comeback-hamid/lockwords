@@ -18,7 +18,6 @@ import { installPageStyle } from '@/platform/page-style';
 import { PracticeActivity } from '@/practice/activity';
 import { loadAppLanguage, syncAppLanguage, useOnboardingLanguage } from '@/i18n/app-language';
 import { WebFrame } from '@/platform/web-frame';
-import { loadSpeechLanguage } from '@/review/speech-language';
 import { useFollowPhoneScheme } from '@/theme/follow-phone';
 import { fonts } from '@/theme/fonts';
 import { scheme } from '@/theme/theme';
@@ -56,7 +55,6 @@ export default function RootLayout() {
       .catch(() => {})
       .then(loadAppLanguage) // the language the app was in last time, before the first screen is drawn
       .then(loadOnboardingFinished)
-      .then(loadSpeechLanguage)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
       // Closed while the plan was being made: back to "Making your plan", not the start of onboarding (code review A6).
       .then(() => resumeOnStart(isOnboardingFinished(), api, (name) => router.replace({ pathname: '/onboarding/kai', params: { resume: '1', name } })).catch(() => {}))

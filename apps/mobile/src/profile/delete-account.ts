@@ -17,7 +17,6 @@ import { clearReviewDot } from '@/review/dot';
 import { forgetKaiHint } from '@/review/kai-hint';
 import { forgetKaiNoticeRead } from '@/review/kai-notice';
 import { setRound } from '@/review/round-store';
-import { saveSpeechLanguage } from '@/review/speech-language';
 import { clearWidget } from '@/widgets/sync';
 
 // "Delete account" (docs/product.md 8). The server removes everything of this learner first: if that fails this throws
@@ -42,7 +41,6 @@ export async function deleteAccount(): Promise<void> {
   forgetKaiHint();
   forgetPreloadedKai();
   rememberTranslation(null);
-  await saveSpeechLanguage(null);
   // Last, so nothing above writes a key again.
   for (const key of SECURE_KEYS) await quiet(sessionStorage.removeItem(key));
   forgetOnboardingFinished();

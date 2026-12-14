@@ -12,7 +12,6 @@ import { setPhase, setRound, type SessionEnd } from '@/review/round-store';
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }), useLocalSearchParams: () => ({}) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(async () => ({})), saveChat: jest.fn(async () => ({})), draftPlan: jest.fn(async () => {}) } }));
 jest.mock('@/notifications/sync', () => ({ setReminderMinutes: jest.fn(async () => {}) }));
-jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/platform/key-store', () => {
   const kept = new Map<string, string>();
   return { getItemAsync: async (k: string) => kept.get(k) ?? null, setItemAsync: async (k: string, v: string) => void kept.set(k, v), deleteItemAsync: async (k: string) => void kept.delete(k) };

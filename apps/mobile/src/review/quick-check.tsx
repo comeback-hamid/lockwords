@@ -11,7 +11,7 @@ import { useT } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
 import { Picture, Stamp, type CardRole } from '@/review/flashcard';
 import { SentenceBody, SpellBody, type SentenceState } from '@/review/practice-cards';
-import { loadVoice, warmUpSpeech } from '@/review/speak';
+import { loadVoice } from '@/review/speak';
 import type { QuickCheck } from '@/review/types';
 import { NO_PULL, type Pull } from '@/review/swipe-tint';
 import { useSwipe } from '@/review/use-swipe';
@@ -117,10 +117,8 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
   // The word's sound file is loaded when the check is drawn, so the first tap has no delay (as on the word card).
   const voiceUrl = card?.voiceUrl;
   const spellPicture = check.type === 'spell' ? ((card as (typeof card & { imageUrl?: string | null }) | undefined)?.imageUrl ?? null) : null;
-  useEffect(() => loadVoice(voiceUrl), [voiceUrl]);
-  useEffect(() => {
-    if (top) warmUpSpeech();
-  }, [top]);
+  const soundWord = card?.word;
+  useEffect(() => loadVoice(voiceUrl, soundWord), [voiceUrl, soundWord]); // no file yet: asked for now (2026-12-14)
 
   // Once there is an answer, the blank shows the right words.
   const right = check.options[check.answer] ?? '';

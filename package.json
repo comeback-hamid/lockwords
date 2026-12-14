@@ -20,7 +20,9 @@
     "dev:up": "bash scripts/dev-up.sh",
     "build:web": "cd apps/mobile && npx expo export -p web --output-dir dist",
     "android:release": "bash scripts/android-release.sh",
-    "ios:testflight": "bash scripts/ios/testflight.sh"
+    "ios:testflight": "bash scripts/ios/testflight.sh",
+    "update:preview": "bash scripts/ota-update.sh preview",
+    "update:production": "bash scripts/ota-update.sh production"
   },
   "engines": {
     "node": ">=22"
