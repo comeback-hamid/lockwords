@@ -185,6 +185,7 @@ const app = createApp({
   pictures,
   voices,
   voiceJobs,
+  ...(speech ? { wordVoices: { voices, speech } } : {}), // POST /v1/voices/word: the sound now, for a speaker that has none yet
   cards,
   languageChecker: env.ANTHROPIC_API_KEY ? watch('check_language', SONNET, claudeLanguageChecker(env.ANTHROPIC_API_KEY)) : fixtureLanguageChecker,
   useItJudge: env.ANTHROPIC_API_KEY ? watch('use_it_feedback', SONNET, claudeUseItJudge(env.ANTHROPIC_API_KEY)) : fixtureUseItJudge,

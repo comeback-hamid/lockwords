@@ -1,14 +1,15 @@
 import type { PgBoss } from 'pg-boss';
 
-import { ensureDeckVoices, ensureVoice, type VoiceDeps } from './voices.js';
+import { ensureDeckVoices, ensureVoice, ensureWords, type VoiceDeps } from './voices.js';
 
 // The sounds are made in the background: `start` only hands the work over and never waits for a sound.
-// One card (a word kept from the chat) or a whole deck (its words were just made).
+// One card (a word kept from the chat), a whole deck (its words were just made), or a list of words in a language (a
+// deck being prepared: the sounds are made while the cards' content is written, 2026-12-14).
 // `idle` (the inline runner only): resolves when the work started so far is done. Tests wait on it.
-export type VoiceTarget = { cardId: string } | { deckId: string };
+export type VoiceTarget = { cardId: string } | { deckId: string } | { language: string; words: string[] };
 export type VoiceJobs = { start(target: VoiceTarget): Promise<void>; idle?(): Promise<void> };
 
-const run = (deps: VoiceDeps, target: VoiceTarget) => ('cardId' in target ? ensureVoice(deps, target.cardId) : ensureDeckVoices(deps, target.deckId));
+const run = (deps: VoiceDeps, target: VoiceTarget) => ('cardId' in target ? ensureVoice(deps, target.cardId) : 'deckId' in target ? ensureDeckVoices(deps, target.deckId) : ensureWords(deps, target.language, target.words));
 
 // No queue (tests, and any setup without one): the sound is made in this process, after `start` returns.
 export function inlineVoiceJobs(deps: VoiceDeps): VoiceJobs {

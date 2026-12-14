@@ -78,7 +78,7 @@ export const DECK_SYSTEM_PROMPT =
   'You make small personal vocabulary decks for a language-learning app. You are careful: every word is real, common in that language and correctly spelled, and every translation is correct. You write short, simple, natural sentences.';
 
 const LEVEL_NAME: Record<Profile['level'], string> = { brand_new: 'Starting from zero', beginner: 'Beginner', some_basics: 'Some basics', intermediate: 'Intermediate', advanced: 'Advanced' };
-const GOAL_NAME: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'school', exam: 'passing an exam', other: 'other' };
+const GOAL_NAME: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'education (school or university)', exam: 'passing an exam', just_learn: 'learning a new language for its own sake', other: 'other' };
 
 // A profile may hold a code ("es") or a name ("Spanish"): the prompt wants a name in English.
 export function languageName(code: string): string {

@@ -48,12 +48,17 @@ services:
         type: SECRET
         value: ${OPENAI_API_KEY}
       # openai-end
-      # elevenlabs-start (Arabic word sounds; the deploy workflow removes these lines when the GitHub secret is not set)
+      # elevenlabs-start (word sounds of every language, docs/elevenlabs.md; the deploy workflow removes these lines when the GitHub secret is not set)
       - key: ELEVENLABS_API_KEY
         scope: RUN_TIME
         type: SECRET
         value: ${ELEVENLABS_API_KEY}
       # elevenlabs-end
+      # elevenlabs-voice-start (the ElevenLabs voice, GitHub variable ELEVENLABS_VOICE_ID; removed when it or the key is not set)
+      - key: ELEVENLABS_VOICE_ID
+        scope: RUN_TIME
+        value: ${ELEVENLABS_VOICE_ID}
+      # elevenlabs-voice-end
       # sentry-start (error reports; the deploy workflow removes these lines while the GitHub secret SENTRY_DSN is not set)
       - key: SENTRY_DSN
         scope: RUN_TIME
