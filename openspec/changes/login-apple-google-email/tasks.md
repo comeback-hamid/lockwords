@@ -1,8 +1,9 @@
 Two PRs into `v2`: the server first, then the app.
 
 ## 1. Server
-- [ ] 1.1 Tests first: `DELETE /v1/me` deletes the Supabase login; with `appleCode` it swaps and revokes; Apple down still `204`; no body as before. Run them, see them fail.
-- [ ] 1.2 `src/profile/login-remover.ts` (Supabase admin delete, Apple swap + revoke), new optional env `SUPABASE_SECRET_KEY`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY`, `APPLE_SERVICES_ID`; `npm run openapi`, `npm run api:gen`. Server tests, typecheck, lint.
+- [x] 1.1 Tests first: `DELETE /v1/me` deletes the Supabase login; with `appleCode` it swaps and revokes; Apple down still `204`; no body as before. Run them, see them fail.
+- [x] 1.2 `src/profile/login-remover.ts` (Supabase admin delete, Apple swap + revoke), new optional env `SUPABASE_SECRET_KEY`, `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY` (`APPLE_CLIENT_ID` defaults to the bundle id); `npm run openapi`, `npm run api:gen`. Server tests, typecheck, lint. Checked live on Supabase cloud: a test guest was made and the remover deleted it (admin read 200 before, 404 after).
+- [ ] 1.3 Not done: Apple revoke against the real Apple, the Sign in with Apple key is not made yet (Hamid).
 
 ## 2. Mobile
 - [ ] 2.1 Tests first: `__tests__/login.test.ts` (link, already-used login → switch, ask when the guest has a plan, cancel, Google not reachable in 10 s, wrong code, log out, the after-purchase flag, the daily pop-up rule: day 1 no, day 2 yes, twice the same day no, logged in no). Run them, see them fail.

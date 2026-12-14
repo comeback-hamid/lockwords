@@ -49,14 +49,27 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DeleteMe"];
+                };
+            };
             responses: {
-                /** @description Everything of this learner is removed */
+                /** @description Everything of this learner is removed, and the login too */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Not one of the allowed values */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
                 };
                 /** @description No valid login token */
                 401: {
@@ -4527,6 +4540,9 @@ export interface components {
         AppLanguage: {
             /** @enum {string} */
             appLanguage: "native" | "target";
+        };
+        DeleteMe: {
+            appleCode?: string;
         };
         KaiOnboardingReply: {
             done: boolean;
