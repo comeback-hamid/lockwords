@@ -14,7 +14,7 @@ Two PRs into `v2`: the server first (old apps keep working), then the app. Nothi
 - [x] 2.1 Tests first (Jest + RNTL): access read and kept offline, the more page with 2 left (one button, no chips, link), out-of-minutes page (3 first, 2 + 2), the Practice button and done page, buy → chips back, close → page stays, offline session counting, the events. Run them, see them fail.
 - [x] 2.2 `src/access/` (`useAccess`, `refreshAccess`, kept under `lockwords.access` in `SECURE_KEYS`) and `src/paywall/open.ts` stand-in (replaced by the paywall change).
 - [x] 2.3 Practice: `usedMinutes` in the practice state, the session call, the more page (F1, F2), the done page (F3), the Practice buttons.
-- [ ] 2.4 (events and notes done; Not done: the translations, `npm run i18n:translate` stops: the Anthropic API key has no credit left, 2026-12-14; blocked on Hamid) Texts through `t()`, `npm run i18n:translate`, notes in `scripts/i18n/notes.json`, `docs/app-texts.csv`. Events in `events.ts`, `docs/events.md` and a Jest test.
+- [x] 2.4 Texts through `t()`, `npm run i18n:translate`, notes in `scripts/i18n/notes.json`, `docs/app-texts.csv`. Events in `events.ts`, `docs/events.md` and a Jest test.
 - [ ] 2.5 (Not done: no simulator is mine to use in this session; the Jest tests cover the flow) Maestro flow `e2e/flows/free-limits.yaml` (area tag `free-limits`, a learner flagged `free`, a short minute) that records `e2e/videos/free-limits.mp4`.
 
 ## 3. Docs
