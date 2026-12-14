@@ -17,6 +17,7 @@ import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
 import type { Pull } from '@/review/swipe-tint';
+import type { Nudge } from '@/review/nudge';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
 import { fontFor } from '@/theme/script-font';
@@ -56,14 +57,16 @@ type Props = {
   kaiHint?: boolean;
   // The first-round tutorial: the one swipe that counts now. Every other swipe goes back to its place.
   only?: Direction | null;
+  // The first-round tutorial: the card invites the step's move (src/review/nudge.ts). Top card only.
+  nudge?: Nudge | null;
 };
 
 // The word card (Figma: Flashcard, Flashcard · back, Flashcard · rules). Picture on top, the word under it,
 // the same on both sides. A tap flips it; a drag moves it, with the label of that direction growing on it.
-export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, onFlip, onSwipe, onKai, kaiHint = false }: Props) {
+export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff = null, lead, pull, canSwipe = true, only = null, nudge = null, onFlip, onSwipe, onKai, kaiHint = false }: Props) {
   const t = useT();
   const top = role === 'top';
-  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only, pull });
+  const { pan, cardStyle, labelStyles, flyFromButton, wasDrag } = useSwipe({ enabled: top, allowed: canSwipe, lead, onSwipe, only, pull, nudge: top ? nudge : null });
   // A tap, unless the finger dragged the card on its way.
   const tap = (action: () => void) => () => {
     if (!wasDrag()) action();

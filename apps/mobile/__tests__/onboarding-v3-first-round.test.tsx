@@ -48,14 +48,15 @@ beforeEach(async () => {
   mockApi.fetchRoundItems.mockResolvedValue({ items: two.map((c) => ({ kind: 'card' as const, card: c })), canLearnMore: false, cards: two });
 });
 
-test('the swipe lesson: "Swipe left: more review", "Swipe right: less review", on a green coach', async () => {
+// Figma T1 to T5 (Hamid, 2026-12-14): one green tip with big text replaces the coach sheet.
+test('the swipe lesson: "Swipe left if it’s hard", "Swipe right if it’s easy", on a green tip', async () => {
   expect(await startFirstRound()).toBe(true);
   await render(<RoundScreen />);
-  expect(StyleSheet.flatten(screen.getByTestId('tutorial-panel').props.style).backgroundColor).toBe(green.forest);
+  expect(StyleSheet.flatten(screen.getByTestId('tutorial-tip').props.style).backgroundColor).toBe(green.forest);
   await fireEvent.press(screen.getByTestId('review-card'));
-  expect(screen.getByText('Swipe left: more review')).toBeOnTheScreen();
+  expect(screen.getByText('Swipe left\nif it’s hard')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Swipe left' }));
-  expect(screen.getByText('Swipe right: less review')).toBeOnTheScreen();
+  expect(screen.getByText('Swipe right\nif it’s easy')).toBeOnTheScreen();
 });
 
 // b20 (2B; Tests replaced): the first session ends at its goal, not at the end of a round. The goal is reached while
