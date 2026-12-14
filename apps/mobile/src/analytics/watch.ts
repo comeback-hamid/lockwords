@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 import { useLanguage } from '@/i18n';
 import { useOnboardingFinished } from '@/onboarding/finished';
-import { CHIPS_MAX, endCardsOf } from '@/practice/end-cards';
+import { CHIPS_MAX, endCardsOf } from '@/practice/end-card-kinds';
 import { useAnswers } from '@/onboarding/store';
 import { getRound, onRoundChange, type SessionEnd } from '@/review/round-store';
 

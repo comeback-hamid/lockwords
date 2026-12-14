@@ -78,6 +78,8 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `onboarding_finished` | onboarding is marked finished on the phone | none | `analytics/watch.ts` `useOnboardingTracking` |
 | `first_round_started` | the very first round opens | `items` (number, `8`) | `review/first-round.ts` |
 | `first_round_finished` | the very first round is over (said once per install) | none | `review/intro.ts` `markIntroDone` |
+| `tutorial_step_shown` | a step of the first-round tutorial shows (Figma T1 to T5, 2026-12-14) | `step` (number, 1 to 5: tap, swipe left, swipe right, swipe up, Undo) | `analytics/tutorial.ts`, called by `app/review/round.tsx` |
+| `tutorial_step_done` | that step is done (the next one shows, or Undo ends the tutorial after step 5) | `step` (number), `seconds` (number, one decimal: from the step showing to it being done) | `analytics/tutorial.ts` |
 
 ### Review
 | Event | Fired when | Properties (type, example) | Where |

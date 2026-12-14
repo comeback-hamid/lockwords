@@ -12,7 +12,7 @@ Last updated 2026-12-14.
 | Onboarding questions | `onboarding_intro_card`, `onboarding_step_done` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `promise`), `onboarding_app_language_pick`, `word_test_started`, `word_test_finished`, `profile_saved` |
 | The 2-minute promise page | `promise_shown`, `onboarding_step_done` with `step` = `promise` (the name is never sent) |
 | Onboarding chat and plan | `onboarding_kai_turn`, `plan_started`, `plan_made`, `plan_failed`, `onboarding_finished` |
-| First round | `first_round_started`, `first_round_finished` |
+| First round and its tutorial | `first_round_started`, `tutorial_step_shown`, `tutorial_step_done` (with `seconds`), `first_round_finished` |
 | Practice | `round_fetched`, `card_swiped`, `swipe_undone`, `check_answered`, `practice_goal_reached` |
 | End cards | `end_card_shown`, `end_card_swiped` (card, place, word count, "+N more" chip) |
 | Practice more page | `practice_more_shown`, `practice_more_minutes_picked`, `practice_more_tapped` (`changed`), `practice_stopped_today` |
@@ -23,8 +23,8 @@ Last updated 2026-12-14.
 | Widget, reminder, rating | `widget_added`, `widget_tapped`, `widget_card_closed`, `notification_*`, `review_prompt_shown` |
 | Profile | `practice_minutes_set`, `app_language_set`, `sounds_set`, `account_deleted` |
 
-Not measured yet: the new tutorial's steps (PR #393; added after it merges), Kai chat step 1 (the daily note; added
-when it merges), surveys (their own change).
+Not measured yet: Kai chat step 1 (the daily note; not on `v2` yet, its events come with it), surveys (their own
+change).
 
 **Person properties** (filter or break down any chart by them): `goal` (the reason), `level`, `cefr`,
 `learning_language`, `native_language`, `daily_minutes`, `app_language`, `app_language_choice`, `platform`,
@@ -48,7 +48,9 @@ A funnel for one person, in this order (conversion window 3 days):
 8. `onboarding_step_done` with `step` = `promise`
 9. `plan_made`
 10. `first_round_started`
-11. `first_round_finished`
+11. `tutorial_step_done` with `step` = 5 (the tutorial finished; a funnel of `tutorial_step_done` steps 1 to 5 shows
+    which step loses people, and the average `seconds` per step shows which one is hard)
+12. `first_round_finished`
 
 For day 2, a Retention chart: first event `first_round_finished`, return event `card_swiped`, by day.
 Brand-new learners skip the word test, so it is not a step here; a second funnel filtered to `level` ≠ `brand_new` with

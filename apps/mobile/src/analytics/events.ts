@@ -29,6 +29,9 @@ export type Events = {
   onboarding_finished: undefined;
   first_round_started: { items: number };
   first_round_finished: undefined;
+  // The first-round tutorial (PR #393, 2026-12-14): steps 1 to 5; `seconds` from the step showing to it being done.
+  tutorial_step_shown: { step: number };
+  tutorial_step_done: { step: number; seconds: number };
 
   // The plan (Decks tab).
   plan_started: undefined;
