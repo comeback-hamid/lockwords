@@ -103,6 +103,22 @@ test('DELETE /v1/me with no body (old apps): rows and login go, 204', async () =
   expect(loginCalls).toEqual([[sub, undefined]]);
 });
 
+test('DELETE /v1/me with a JSON content type and no body (some clients send it): still 204', async () => {
+  removed = [];
+  loginCalls = [];
+  const res = await send({ headers: { 'Content-Type': 'application/json' } });
+  expect(res.status).toBe(204);
+  expect(removed).toEqual([sub]);
+  expect(loginCalls).toEqual([[sub, undefined]]);
+});
+
+test('DELETE /v1/me with a body that is not right: the account still goes, with no Apple code', async () => {
+  loginCalls = [];
+  const res = await send({ body: '{"appleCode": 5}', headers: { 'Content-Type': 'application/json' } });
+  expect(res.status).toBe(204);
+  expect(loginCalls).toEqual([[sub, undefined]]);
+});
+
 test('DELETE /v1/me with { appleCode }: the code reaches the remover', async () => {
   loginCalls = [];
   const res = await send({ body: JSON.stringify({ appleCode: 'c1' }), headers: { 'Content-Type': 'application/json' } });
