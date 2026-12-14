@@ -21,6 +21,7 @@ import { play, prepareSounds, tap } from '@/feel';
 import { inFront } from '@/feel/in-front';
 import { getLanguage, useT } from '@/i18n';
 import { hasPendingAsk, takePendingAsk } from '@/new-words/pending';
+import { kaiLine, loadKaiLines } from '@/kai-tab/own-lines';
 import { asChoices, CHANGE_MISSES, CHANGE_POLL_MS, CHANGE_WAIT_MS, optionLabel, pendingChange } from '@/new-words/plan-change';
 import { PlanChangeCard } from '@/new-words/plan-change-card';
 import { useDeckPictures } from '@/new-words/pictures';
@@ -57,6 +58,7 @@ function kaiLineFelt() {
 }
 const KEEP_PLACE = { minIndexForVisible: 0 };
 let localId = 0;
+const OWN_LINES_WAIT_MS = 1500;
 const LOCAL = 'local-'; // a line the app made itself; the server does not know its id
 const local = (from: Line['from'], text: string, tapped = false, translation: string | null = null): Line => ({ id: `${LOCAL}${localId++}`, from, text, translation, tapped });
 
@@ -271,7 +273,9 @@ export default function KaiChatScreen() {
     setMenuOn(false);
     setGreeting(false);
     // Asked again before the answer: the question shows once.
-    const question = local('kai', t('kai.tab.askDeck'));
+    // In the learned language with its translation, so it follows the switch (2026-12-14).
+    const ask = kaiLine('tabAskDeck', t('kai.tab.askDeck'));
+    const question = local('kai', ask.text, false, ask.translation);
     const before = askLine.current;
     askLine.current = question.id;
     if (before !== null) setLines((all) => (all.at(-1)?.id === before ? all.slice(0, -1) : all));
@@ -291,12 +295,15 @@ export default function KaiChatScreen() {
       asked.current = null;
       setMenuOn(false);
       setGreeting(true);
-      const line = local('kai', t('kai.tab.aboutWord', { word }));
+      // 2026-12-14: Kai's line and its three options are Kai's own lines, in the learned language with a translation,
+      // so they follow the translation switch like every Kai line. (They were app texts: Persian with the switch off.)
+      const about = kaiLine('tabAboutWord', t('kai.tab.aboutWord', { word }), { word });
+      const line = local('kai', about.text, false, about.translation);
       setChips((c) => ({ ...c, [line.id]: { word, ...info } }));
-      const offer = (key: 'kai.tab.wordSentence' | 'kai.tab.wordExamples' | 'kai.tab.wordQuestion'): KaiChoice => ({ text: t(key, { word }), translation: null, action: null });
+      const offer = (key: 'tabWordSentence' | 'tabWordExamples' | 'tabWordQuestion', text: 'kai.tab.wordSentence' | 'kai.tab.wordExamples' | 'kai.tab.wordQuestion'): KaiChoice => ({ ...kaiLine(key, t(text, { word }), { word }), action: null });
       // Build 18 (item 116): Kai types it (the dots), then the line, then the three options.
       setOptions([]);
-      setComing({ lines: [line], options: [offer('kai.tab.wordSentence'), offer('kai.tab.wordExamples'), offer('kai.tab.wordQuestion')], action: null });
+      setComing({ lines: [line], options: [offer('tabWordSentence', 'kai.tab.wordSentence'), offer('tabWordExamples', 'kai.tab.wordExamples'), offer('tabWordQuestion', 'kai.tab.wordQuestion')], action: null });
     },
     [t, touch, unpin, leaveNotice],
   );
@@ -378,7 +385,9 @@ export default function KaiChatScreen() {
     firstLoad.current = false;
     void (async () => {
       try {
-        const chat = kept ?? (await api.fetchKaiChat());
+        // Kai's own lines come with the chat (a short wait at most: the app's own text stands in until they are here).
+        // A chat read ahead brought them already (`preloadKai`): it shows at once, as before.
+        const [chat] = kept ? [kept] : await Promise.all([api.fetchKaiChat(), Promise.race([loadKaiLines(), new Promise<void>((done) => setTimeout(done, OWN_LINES_WAIT_MS))])]);
         if (!live) return;
         setLines(chat.messages);
         setHasMore(chat.hasMore === true);

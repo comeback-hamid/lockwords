@@ -247,3 +247,22 @@ The `kai_notice_shown` event SHALL carry `kind` (easy, hard or fit) and `first_r
 #### Scenario: First-round message shown
 - **WHEN** the easy first-round message is said
 - **THEN** `kai_notice_shown` is sent with `kind: "easy"` and `first_round: true`
+
+### Requirement: Kai's own lines follow the translation switch
+The lines the Kai tab says itself (Kai's line when it is opened from a card and the three things it offers there, the question of "Add your own deck") SHALL be shown like every Kai line: in the learned language with the translation switch off, in the learner's own language with it on. The app reads them once from `GET /v1/kai/tab-script`. Until they are here, or with a server that does not have them, the app's own text is shown.
+
+#### Scenario: Switch off
+- **WHEN** a Persian speaker learning English opens Kai from the card of "three" with the switch off
+- **THEN** Kai's line and the three options are in English
+
+#### Scenario: Switch on
+- **WHEN** the same learner has the switch on
+- **THEN** Kai's line and the three options are in Persian, with "three" kept
+
+### Requirement: An option to say has one label
+A tap option with no translation (a sentence or word to say in the learned language) SHALL show and be sent in the learned language with the switch on and off.
+
+#### Scenario: The example sentence
+- **WHEN** Kai offers "I have three bags." with no translation and "Skip this word" with one, and the switch is on
+- **THEN** the first shows in English and the second in the learner's language
+

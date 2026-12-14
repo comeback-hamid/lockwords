@@ -1,6 +1,8 @@
 import type { KaiChat, KaiOpener } from '@/api/client';
 import { api } from '@/auth/boot';
 
+import { forgetKaiLines, loadKaiLines } from './own-lines';
+
 // Batch 0 (Hamid, 2026-12-08, G27): the Kai tab opens with no typing dots. The tabs read the chat and today's opener
 // ahead (when the tabs show, when another tab opens, when the app comes to the front), so Kai already knows what to say
 // when the learner opens the tab. The server makes the day's opener once; reading it again is cheap.
@@ -21,7 +23,8 @@ export function preloadKai(now = () => Date.now()): Promise<void> {
   if (running) return running;
   const mine = generation;
   running = Promise.resolve()
-    .then(() => Promise.allSettled([api.fetchKaiChat(), api.fetchKaiOpener()]))
+    // Kai's own lines too (2026-12-14): read once, so they are here before the tab says one.
+    .then(() => Promise.allSettled([api.fetchKaiChat(), api.fetchKaiOpener(), loadKaiLines()]))
     .then(([c, o]) => {
       if (mine !== generation) return;
       if (c.status === 'fulfilled') chat = { value: c.value, at: now() };
@@ -52,6 +55,7 @@ export async function takePreloadedOpener(now = () => Date.now()) {
 // Delete account, the end of onboarding (a read before it had no profile: no own language, the default switch) and tests.
 export function forgetPreloadedKai() {
   generation += 1;
+  forgetKaiLines();
   chat = null;
   opener = null;
   running = null;
