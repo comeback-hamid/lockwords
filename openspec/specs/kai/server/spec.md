@@ -229,3 +229,57 @@ A server test SHALL fail when a language file misses a key of the English script
 #### Scenario: Broken file
 - **WHEN** the Persian file lacks `{name}` in `planReady`
 - **THEN** the test fails and names the key
+
+### Requirement: Kai's lines are in the learned language
+Every line Kai writes in the chat and in the daily opener SHALL be in the learned language, for every level, and its translation SHALL be in the learner's own language. The prompt SHALL NOT tell Kai to write a line in the learner's own language.
+
+#### Scenario: The learner asks for their language
+- **WHEN** the learner asks Kai to speak Persian
+- **THEN** Kai is told to keep writing in English with easier words and to point at the translation button
+
+### Requirement: A line in the learner's own language is not shown
+When the two languages use different letters, the server SHALL check Kai's lines: a line with its two sides the wrong way round is turned back, and a line written only in the learner's own language is left out. An answer with no line in the learned language SHALL be asked for once more, and kept if it comes back the same.
+
+#### Scenario: A total beginner
+- **WHEN** an A0 Persian speaker learning English gets an answer with one English line and one Persian line
+- **THEN** only the English line is saved and sent, with its Persian translation
+
+### Requirement: Options to say stay in the learned language
+An option that is itself a sentence or word to say or write in the learned language SHALL have no translation. Options that are commands or answers to Kai keep their translation, unless it lost a taught word.
+
+#### Scenario: The example sentence as an option
+- **WHEN** Kai says "I have **three** bags." and offers the options "I have three bags." (translated to Persian) and "Skip this word"
+- **THEN** the first option has no translation and the second keeps its Persian
+
+#### Scenario: Kai marks it
+- **WHEN** an option's translation entry is null or the option itself
+- **THEN** the option has no translation
+
+### Requirement: Options are written in the learned language
+A tap option's text SHALL be in the learned language. An option written in the learner's own language SHALL be turned back when its other side is in the learned language, and left out otherwise.
+
+#### Scenario: A Persian sentence as an option
+- **WHEN** Kai puts «من سه چمدان دارم.» in its options for a learner of English
+- **THEN** that option is not offered
+
+### Requirement: A sentence in the learner's own language is not the sentence
+When Kai asked for a sentence with a word and the learner's next text is not a try (written in their own language, or a tapped option), Kai SHALL be told that it still waits for the sentence and that it must not praise or accept a sentence in the learner's own language. Nothing is judged or counted.
+
+#### Scenario: A Persian sentence
+- **WHEN** Kai asked for a sentence with "three" and the learner sends «من سه چمدان دارم.»
+- **THEN** the turn has no review, Kai is told about the open ask, and the ask stays on Kai's last line
+
+### Requirement: A tap on a translated option is that option
+A text that equals the translation of an option of Kai's newest line SHALL count as a tap on that option, so the server's own answers ("Quiz me", "Practice now", a quiz answer) work with the translation switch on.
+
+#### Scenario: Quiz me in Persian
+- **WHEN** the app sends the Persian label of "Quiz me"
+- **THEN** the server answers with its own quiz and no model call
+
+### Requirement: The Kai tab's own lines come in both languages
+The script SHALL have the three things the app offers when Kai is opened from a card (`tabWordSentence`, `tabWordExamples`, `tabWordQuestion`). `GET /v1/kai/tab-script` SHALL give the lines the Kai tab says itself (Kai's line about a card's word, its three offers, and the questions of "Add a word" and "Make your own deck") in the learned language, each with its translation in the learner's own language (left out when it is the same).
+
+#### Scenario: A Persian speaker learning English
+- **WHEN** the app asks for the tab script
+- **THEN** every line's text is English and its translation is Persian, with `{word}` kept
+
