@@ -5,7 +5,7 @@ import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type Nat
 
 import type { Plan, PlanDeck } from '@/api/client';
 import { Text } from '@/components/app-text';
-import { Garden, gardenCounts, grouped } from '@/components/garden';
+import { Garden, gardenCounts, grouped, roundedGoal } from '@/components/garden';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { useT } from '@/i18n';
@@ -37,9 +37,10 @@ function PlanBar({ plan, testID = 'plan-bar', style }: { plan: BandPlan; testID?
   );
 }
 
-// The plan band on top of My plan (Figma D1d "plan band", Hamid 2026-12-14): "YOUR PLAN", the title "Your next 511
-// words" in the hand font (the plan's real size, `goalWords`: the same number the count under it adds up to), a small
-// Kai, the bar, "12 planted · 499 to go", and the garden: how many words of the plan sit at each plant stage.
+// The plan band on top of My plan (Figma D1d "plan band", Hamid 2026-12-14): "YOUR PLAN", the title "Your next 500
+// words" in the hand font (the plan's size, `goalWords`, rounded to the nearest hundred, never under 100: Hamid,
+// 2026-12-14, "I said rounded to 500"; `roundedGoal`), a small Kai, the bar, "12 planted · 499 to go" (exact), and
+// the garden: how many words of the plan sit at each plant stage.
 // The personal goal sentence the server writes (`plan.sentence`) is not shown any more: it was cut with "…", formal,
 // and wrong for low levels. The title has no line limit: in a long language it takes a second line, it is never cut.
 // `topInset` = the status bar, when the band is the top of a screen.
@@ -50,7 +51,7 @@ export function PlanBand({ plan, topInset = 0 }: { plan: BandPlan; topInset?: nu
       <View testID="plan-band-top" style={styles.bandTexts}>
         <Text style={[type.label, styles.forest]}>{t('decks.band.plan').toUpperCase()}</Text>
         <Text testID="plan-title" accessibilityRole="header" style={[goalType, styles.ink]}>
-          {t('onboarding.plan.title', { goal: grouped(plan.goalWords) })}
+          {t('onboarding.plan.title', { goal: roundedGoal(plan.goalWords) })}
         </Text>
       </View>
       <View style={styles.bandProgress}>

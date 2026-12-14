@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 // Item 107 follow-up (2026-12-09): every practice type starts one stage earlier, so the stages in this file are one lower than before.
-import { continueHas, leftOf, nextItems, practiceOf, sparesFirst, withChecks, type Check, type Practiced } from '../../src/review/round.js';
+import { continueHas, leftOf, nextItems, practiceOf, newInOrder, withChecks, type Check, type Practiced } from '../../src/review/round.js';
 
 // Round 2 of V2 (docs/v2/round-2.md 6): "Continue" and practice on the same day. The pure parts.
 const card = (id: string, over: Partial<{ stage: number; lastKind: string | null }> = {}) => ({ id, stage: 1, lastKind: 'got_it' as string | null, ...over });
@@ -51,10 +51,12 @@ test('a next round is mixed: about 2 practice checks, then a new word', () => {
   expect(nextItems(practice, fresh).filter((i) => i.kind === 'check').every((i) => i.practice === true)).toBe(true);
 });
 
-test('the 5 new words of a next round: a spare word that took the place of a Too easy word comes first, then plan order', () => {
-  const pool = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 's1', 'x1', 's2'].map((id) => ({ id }));
-  expect(sparesFirst(pool, new Set(['s1', 's2']), 5).map((c) => c.id)).toEqual(['s1', 's2', 'w1', 'w2', 'w3']);
-  expect(sparesFirst(pool.slice(0, 3), new Set(), 5).map((c) => c.id)).toEqual(['w1', 'w2', 'w3']);
+// Hamid, 2026-12-14: a spare word is no longer first. It is saved at the end of its deck and comes in plan order.
+test('the 5 new words of a next round: plan order; a spare word that took the place of a Too easy word waits at the end of its deck', () => {
+  const pool = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 's1', 'x1', 's2'].map((id) => ({ id })); // s1 ends its deck, x1 starts the next
+  expect(newInOrder(pool, 5).map((c) => c.id)).toEqual(['w1', 'w2', 'w3', 'w4', 'w5']);
+  expect(newInOrder(pool.slice(5), 5).map((c) => c.id)).toEqual(['w6', 's1', 'x1', 's2']);
+  expect(newInOrder(pool.slice(0, 3), 5).map((c) => c.id)).toEqual(['w1', 'w2', 'w3']);
 });
 
 test('what is left of a next round: a practice check that was not done yet, a new word that was not swiped yet', () => {

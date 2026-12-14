@@ -56,7 +56,7 @@ The first round of the day does not change: the words due today, then today's ne
 - "All cards done" has one main button: **Continue**. It starts the next round. The learner can do this again and again.
 - **A next round holds:**
   1. **Practice of the round before:** one quick check for every word of that round that was swiped Got it or Hard, or answered. Hard words first.
-  2. **5 new words**, in plan order. A spare word that took the place of a Too easy word comes first.
+  2. **5 new words**, in plan order. A spare word that took the place of a Too easy word waits at the end of its deck (Hamid, 2026-12-14; it came first before).
   The items are mixed: about 2 practice checks, then a new word, and so on. **(lead)**
 - **Practice per word and day:** a word has two quick checks (pick the meaning, fill the gap). On one day a word can be practiced with each of them once. The type it did not have today comes first. A word that had both today is not practiced again that day.
 - **Practice never moves a word up.** A right answer changes nothing (a word still moves once a day). A wrong answer is the same as Hard: stage 1, back tomorrow, on the lock screen. A skip changes nothing. **(lead)**
