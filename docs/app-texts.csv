@@ -709,24 +709,115 @@ review.stamp.skip,Stamp when a quick-check card is swiped away without an answer
 review.stamp.skipNote,Small line under the stamp 'Skip': skipping changes nothing for this word.,NOTHING CHANGES,چیزی عوض نمی‌شه,لا شيء يتغيّر,HİÇBİR ŞEY DEĞİŞMEZ,NO CAMBIA NADA,NADA MUDA,RIEN NE CHANGE,NICHTS ÄNDERT SICH,NON CAMBIA NULLA,НИЧЕГО НЕ МЕНЯЕТСЯ,НІЧОГО НЕ ЗМІНИТЬСЯ,NIC SIĘ NIE ZMIENIA,कुछ नहीं बदलेगा,کچھ نہیں بدلتا,কিছুই বদলাবে না,TIDAK ADA YANG BERUBAH,KHÔNG CÓ GÌ THAY ĐỔI,ไม่มีอะไรเปลี่ยน,没有任何变化,何も変わりません,바뀌는 건 없어요,ER VERANDERT NIETS,שום דבר לא משתנה,TIADA YANG BERUBAH,什麼都不變
 review.stamp.tooEasy,Stamp printed across the flashcard while it is swiped up: 'I know this word too well to see it again'. Same wording as review.action.tooEasy. Capitals in English.,TOO EASY,خیلی آسونه,سهلة جدًا,ÇOK KOLAY,DEMASIADO FÁCIL,FÁCIL DEMAIS,TROP FACILE,ZU LEICHT,TROPPO FACILE,СЛИШКОМ ЛЕГКО,НАДТО ЛЕГКО,ZA ŁATWE,बहुत आसान,بہت آسان,খুব সহজ,TERLALU MUDAH,QUÁ DỄ,ง่ายเกินไป,太简单,かんたんすぎ,너무 쉬워요,TE MAKKELIJK,קל מדי,TERLALU MUDAH,太簡單
 review.stamp.tooEasyNote,Small line under the stamp 'Too easy': a harder word will take this word's place.,A HARDER WORD COMES,یه کلمه‌ی سخت‌تر میاد,ستأتي كلمة أصعب,DAHA ZOR BİR KELİME GELİR,VIENE UNA PALABRA MÁS DIFÍCIL,VEM UMA PALAVRA MAIS DIFÍCIL,UN MOT PLUS DIFFICILE ARRIVE,EIN SCHWERERES WORT KOMMT,ARRIVA UNA PAROLA PIÙ DIFFICILE,ПРИДЁТ СЛОВО ПОТРУДНЕЕ,ПРИЙДЕ ВАЖЧЕ СЛОВО,PRZYJDZIE TRUDNIEJSZE SŁOWO,ज़्यादा मुश्किल शब्द आएगा,اب زیادہ مشکل لفظ آئے گا,আরও কঠিন শব্দ আসছে,KATA LEBIH SULIT AKAN MUNCUL,SẼ CÓ TỪ KHÓ HƠN,คำที่ยากขึ้นจะมาแทน,换个更难的单词,次はもっとむずかしい単語,더 어려운 단어가 와요,ER KOMT EEN MOEILIJKER WOORD,מילה קשה יותר בדרך,PERKATAAN LEBIH SUSAH AKAN DATANG,換個更難的單字
-review.tutorial.flip.line,"Line under the step 1 title. Says why to touch the card: the back shows the meaning of the word. ""It"" is the word on the card.",See what it means.,ببین این کلمه یعنی چی.,لترى معناها.,Ne anlama geldiğini gör.,Mira qué significa.,Veja o que significa.,Regarde ce que ça veut dire.,"Schau, was das Wort bedeutet.",Guarda cosa significa.,"Посмотри, что значит слово.","Подивися, що це означає.","Zobacz, co znaczy.",देखो इसका मतलब क्या है।,دیکھیں اس کا مطلب کیا ہے۔,এর মানে দেখো।,Lihat artinya.,Xem nghĩa của từ.,ดูว่าคำนี้แปลว่าอะไร,看看它的意思。,意味を見てみよう。,뜻을 확인해요.,Kijk wat het betekent.,כדי לראות מה זה אומר.,Lihat maksudnya.,看看它的意思。
-review.tutorial.flip.title,"Large title of step 1 in the tutorial panel. An instruction to touch the flashcard once with a finger, which turns it over. The card shows one word.",Tap the card,روی کارت بزن,اضغط على البطاقة,Karta dokun,Toca la tarjeta,Toque no cartão,Touche la carte,Tippe auf die Karte,Tocca la carta,Нажми на карточку,Торкнися картки,Stuknij kartę,कार्ड पर टैप करो,کارڈ پر ٹیپ کریں,কার্ডে ট্যাপ করো,Ketuk kartunya,Chạm vào thẻ,แตะการ์ด,轻点卡片,カードをタップ,카드를 탭하세요,Tik op de kaart,הקש על הכרטיס,Ketik kad,點一下字卡
-review.tutorial.gotIt.do,Short gesture hint shown next to a right arrow icon during the tutorial. A command: slide the card to the right with a finger. Match the wording of the step 3 title.,Swipe right,به راست بکش,اسحب لليمين,Sağa kaydır,A la derecha,Deslize à direita,Vers la droite,Wische nach rechts,Scorri a destra,Смахни вправо,Проведи вправо,Przesuń w prawo,दाएँ स्वाइप करो,دائیں سوائپ کریں,ডানে সোয়াইপ করো,Geser ke kanan,Vuốt phải,ปัดขวา,向右滑,右にスワイプ,오른쪽으로 밀기,Veeg naar rechts,החלק ימינה,Leret ke kanan,向右滑
-review.tutorial.gotIt.line,"Line under the step 3 title. The learner knows this word, so it comes back less often in practice. ""It"" is the word on the card.",You see it less often.,این کلمه رو کمتر می‌بینی.,ستراها مرات أقل.,Daha az görürsün.,La verás menos a menudo.,Você vê a palavra menos vezes.,Tu le vois moins souvent.,Du siehst es seltener.,La vedi meno spesso.,Ты будешь видеть слово реже.,Бачитимеш його рідше.,Zobaczysz je rzadziej.,यह तुम्हें कम बार दिखेगा।,یہ آپ کو کم نظر آئے گا۔,এটা কম বার দেখবে।,Kamu akan lebih jarang melihatnya.,Bạn sẽ gặp từ này ít hơn.,คุณจะเห็นคำนี้น้อยลง,它会出现得少一些。,出てくる回数が減ります。,덜 자주 보게 돼요.,Je ziet het minder vaak.,המילה תופיע פחות.,Anda akan melihatnya kurang kerap.,你會比較少看到它。
-review.tutorial.gotIt.title,"Large title of step 3. A command to slide the card to the right, then, after the colon (shown bold), the result: this word will be practised less. Keep the colon.",Swipe right: less review,به راست بکش: مرور کمتر,اسحب لليمين: مراجعة أقل,Sağa kaydır: daha az tekrar,Desliza a la derecha: menos repaso,Deslize para a direita: menos revisão,Balaie à droite : moins de révision,Nach rechts wischen: seltener wiederholen,Scorri a destra: meno ripasso,Смахни вправо: меньше повторений,Проведи вправо: менше повторень,Przesuń w prawo: mniej powtórek,दाएँ स्वाइप करो: कम दोहराना,دائیں سوائپ کریں: کم دہرائی,ডানে সোয়াইপ: কম রিভিউ,Geser ke kanan: lebih jarang diulang,Vuốt phải: ôn ít hơn,ปัดขวา: ทบทวนน้อยลง,右滑：少复习,右にスワイプ：復習は少なめ,오른쪽으로 밀기: 복습이 줄어요,Veeg naar rechts: minder herhalen,החלק ימינה: פחות חזרות,Leret ke kanan: kurang ulang kaji,向右滑：少複習
-review.tutorial.hard.do,Short gesture hint shown next to a left arrow icon during the tutorial. A command: slide the card to the left with a finger. Match the wording of the step 2 title.,Swipe left,به چپ بکش,اسحب لليسار,Sola kaydır,A la izquierda,Deslize à esquerda,Vers la gauche,Wische nach links,Scorri a sinistra,Смахни влево,Проведи вліво,Przesuń w lewo,बाएँ स्वाइप करो,بائیں سوائپ کریں,বাঁয়ে সোয়াইপ করো,Geser ke kiri,Vuốt trái,ปัดซ้าย,向左滑,左にスワイプ,왼쪽으로 밀기,Veeg naar links,החלק שמאלה,Leret ke kiri,向左滑
-review.tutorial.hard.line,"First-round tutorial, the Hard step: the word comes back more often and goes to the lock screen widget. iPhone only. Name the iPhone's Lock Screen and Home Screen with Apple's own words in this language (as in Apple's iPhone User Guide for that language).",You see it more often. It goes to your lock screen.,این کلمه رو بیشتر می‌بینی. می‌ره روی صفحه‌ی قفل گوشیت.,تراها مرات أكثر. وتذهب إلى شاشة القفل.,Onu daha sık görürsün. Kilitli Ekran'ına gider.,La ves más a menudo. Va a tu pantalla de bloqueo.,Você vê a palavra mais vezes. Ela vai para a Tela Bloqueada.,Tu le vois plus souvent. Il va sur ton écran verrouillé.,Du siehst es öfter. Es kommt auf deinen Sperrbildschirm.,La vedi più spesso. Va sulla schermata di blocco.,Ты видишь его чаще. Оно попадает на экран блокировки.,Бачитимеш його частіше. Воно потрапить на замкнений екран.,Zobaczysz je częściej. Trafi na ekran blokady.,यह तुम्हें ज़्यादा बार दिखेगा। यह तुम्हारी लॉक स्क्रीन पर जाएगा।,یہ لفظ آپ کو زیادہ بار نظر آئے گا۔ یہ آپ کی لاک اسکرین پر جائے گا۔,এটা তুমি আরও বেশি বার দেখবে। এটা তোমার লক স্ক্রিনে যাবে।,Kamu akan lebih sering melihatnya. Kata ini masuk ke Layar Terkunci.,Bạn sẽ gặp lại từ này nhiều hơn. Từ này sẽ lên màn hình khóa.,คุณจะเห็นคำนี้บ่อยขึ้น คำนี้จะไปอยู่บนหน้าจอล็อค,你会更常看到它。它会放到你的锁定屏幕上。,もっとよく出てきます。ロック画面にも表示されます。,더 자주 보게 돼요. 잠금 화면에 나와요.,Je ziet het vaker. Het gaat naar je toegangsscherm.,היא תופיע יותר פעמים. היא עוברת למסך הנעילה.,Anda melihatnya lebih kerap. Ia masuk ke Skrin Kunci anda.,你會更常看到它。它會放到你的鎖定畫面。
-review.tutorial.hard.lineHome,"First-round tutorial, the Hard step: the word comes back more often and goes to the home screen widget. Android phones only. Name the home screen with Google's own Android word in this language (as in Android Help for that language). Android phones have no lock screen widget: never mention a lock screen.",You see it more often. It goes to your home screen.,این کلمه رو بیشتر می‌بینی. می‌ره روی صفحه‌ی اصلی گوشیت.,تراها مرات أكثر. وتذهب إلى الشاشة الرئيسية.,Onu daha sık görürsün. Ana ekranına gider.,La ves más a menudo. Va a tu pantalla de inicio.,Você vê a palavra mais vezes. Ela vai para a tela inicial.,Tu le vois plus souvent. Il va sur ton écran d’accueil.,Du siehst es öfter. Es kommt auf deinen Startbildschirm.,La vedi più spesso. Va sulla schermata Home.,Ты видишь его чаще. Оно попадает на главный экран.,Бачитимеш його частіше. Воно потрапить на головний екран.,Zobaczysz je częściej. Trafi na ekran główny.,यह तुम्हें ज़्यादा बार दिखेगा। यह तुम्हारी होम स्क्रीन पर जाएगा।,یہ لفظ آپ کو زیادہ بار نظر آئے گا۔ یہ آپ کی ہوم اسکرین پر جائے گا۔,এটা তুমি আরও বেশি বার দেখবে। এটা তোমার হোম স্ক্রিনে যাবে।,Kamu akan lebih sering melihatnya. Kata ini masuk ke layar utama.,Bạn sẽ gặp lại từ này nhiều hơn. Từ này sẽ lên màn hình chính.,คุณจะเห็นคำนี้บ่อยขึ้น คำนี้จะไปอยู่บนหน้าจอหลัก,你会更常看到它。它会放到你的主屏幕上。,もっとよく出てきます。ホーム画面にも表示されます。,더 자주 보게 돼요. 홈 화면에 나와요.,Je ziet het vaker. Het gaat naar je beginscherm.,היא תופיע יותר פעמים. היא עוברת למסך הבית.,Anda melihatnya lebih kerap. Ia masuk ke skrin utama anda.,你會更常看到它。它會放到你的主畫面。
-review.tutorial.hard.lineWeb,"First-round tutorial, the Hard step: the word comes back more often. In a web browser, where there is no widget: never mention a lock screen, a home screen or a widget.",You see it more often.,این کلمه رو بیشتر می‌بینی.,تراها مرات أكثر.,Onu daha sık görürsün.,La ves más a menudo.,Você vê a palavra mais vezes.,Tu le vois plus souvent.,Du siehst es öfter.,La vedi più spesso.,Ты видишь его чаще.,Бачитимеш його частіше.,Zobaczysz je częściej.,यह तुम्हें ज़्यादा बार दिखेगा।,یہ لفظ آپ کو زیادہ بار نظر آئے گا۔,এটা তুমি আরও বেশি বার দেখবে।,Kamu akan lebih sering melihatnya.,Bạn sẽ gặp lại từ này nhiều hơn.,คุณจะเห็นคำนี้บ่อยขึ้น,你会更常看到它。,もっとよく出てきます。,더 자주 보게 돼요.,Je ziet het vaker.,היא תופיע יותר פעמים.,Anda melihatnya lebih kerap.,你會更常看到它。
-review.tutorial.hard.title,"Large title of step 2. A command to slide the card to the left, then, after the colon (shown bold), the result: this word will be practised more. Keep the colon.",Swipe left: more review,به چپ بکش: مرور بیشتر,اسحب لليسار: مراجعة أكثر,Sola kaydır: daha çok tekrar,Desliza a la izquierda: más repaso,Deslize para a esquerda: mais revisão,Balaie à gauche : plus de révision,Nach links wischen: öfter wiederholen,Scorri a sinistra: più ripasso,Смахни влево: больше повторений,Проведи вліво: більше повторень,Przesuń w lewo: więcej powtórek,बाएँ स्वाइप करो: ज़्यादा दोहराना,بائیں سوائپ کریں: زیادہ دہرائی,বাঁয়ে সোয়াইপ: বেশি রিভিউ,Geser ke kiri: lebih sering diulang,Vuốt trái: ôn nhiều hơn,ปัดซ้าย: ทบทวนมากขึ้น,左滑：多复习,左にスワイプ：復習は多め,왼쪽으로 밀기: 복습이 늘어요,Veeg naar links: meer herhalen,החלק שמאלה: יותר חזרות,Leret ke kiri: lebih ulang kaji,向左滑：多複習
+review.tutorial.gotIt.do,Short gesture hint shown next to a right arrow icon during the tutorial. A command: slide the card to the right with a finger. The screen reader name of the big right arrow button in the tutorial.,Swipe right,به راست بکش,اسحب لليمين,Sağa kaydır,A la derecha,Deslize à direita,Vers la droite,Wische nach rechts,Scorri a destra,Смахни вправо,Проведи вправо,Przesuń w prawo,दाएँ स्वाइप करो,دائیں سوائپ کریں,ডানে সোয়াইপ করো,Geser ke kanan,Vuốt phải,ปัดขวา,向右滑,右にスワイプ,오른쪽으로 밀기,Veeg naar rechts,החלק ימינה,Leret ke kanan,向右滑
+review.tutorial.hard.do,Short gesture hint shown next to a left arrow icon during the tutorial. A command: slide the card to the left with a finger. The screen reader name of the big left arrow button in the tutorial.,Swipe left,به چپ بکش,اسحب لليسار,Sola kaydır,A la izquierda,Deslize à esquerda,Vers la gauche,Wische nach links,Scorri a sinistra,Смахни влево,Проведи вліво,Przesuń w lewo,बाएँ स्वाइप करो,بائیں سوائپ کریں,বাঁয়ে সোয়াইপ করো,Geser ke kiri,Vuốt trái,ปัดซ้าย,向左滑,左にスワイプ,왼쪽으로 밀기,Veeg naar links,החלק שמאלה,Leret ke kiri,向左滑
 review.tutorial.kai,"Short line in a small green coach bubble on the back of a word card, beside the round button with Kai's face. A tap on that button opens the Kai tab to ask about this word. 'Kai' is a name: keep it.",Tap Kai to ask about this word,روی Kai بزن تا درباره‌ی این کلمه ازش بپرسی,اضغط على Kai للسؤال عن هذه الكلمة,Bu kelimeyi sormak için Kai’ye dokun,Toca a Kai para preguntarle por esta palabra,Toque no Kai para perguntar sobre esta palavra,Touche Kai pour lui poser une question sur ce mot,"Tippe auf Kai, um nach diesem Wort zu fragen",Tocca Kai per chiedere di questa parola,"Нажми на Kai, чтобы спросить об этом слове","Торкнись Kai, щоб запитати про це слово","Stuknij Kai, żeby zapytać o to słowo",इस शब्द के बारे में पूछने के लिए Kai पर टैप करो,اس لفظ کے بارے میں پوچھنے کے لیے Kai پر ٹیپ کریں,এই শব্দ নিয়ে জানতে Kai-কে ট্যাপ করো,Ketuk Kai untuk bertanya tentang kata ini,Chạm vào Kai để hỏi về từ này,แตะ Kai เพื่อถามเกี่ยวกับคำนี้,点一下 Kai，问问这个单词,Kaiをタップして、この単語について聞こう,Kai를 눌러 이 단어를 물어보세요,Tik op Kai om iets over dit woord te vragen,הקש על Kai כדי לשאול על המילה הזו,Ketik Kai untuk bertanya tentang perkataan ini,點一下 Kai，問問這個單字
-review.tutorial.step,"Small capital-letter label at the top of the tutorial panel, beside Kai. A progress counter. {n} is the current step number, {total} is the number of steps (5).",STEP {n} OF {total},مرحله‌ی {n} از {total},الخطوة {n} من {total},ADIM {n} / {total},PASO {n} DE {total},PASSO {n} DE {total},ÉTAPE {n} SUR {total},SCHRITT {n} VON {total},PASSO {n} DI {total},ШАГ {n} ИЗ {total},КРОК {n} З {total},KROK {n} Z {total},{total} में से चरण {n},{total} میں سے مرحلہ {n},{total}টির মধ্যে ধাপ {n},LANGKAH {n} DARI {total},BƯỚC {n}/{total},ขั้นที่ {n} จาก {total},第 {n} 步，共 {total} 步,ステップ {n}/{total},{total}단계 중 {n}단계,STAP {n} VAN {total},שלב {n} מתוך {total},LANGKAH {n} DARIPADA {total},第 {n} 步，共 {total} 步
-review.tutorial.tooEasy.do,Short gesture hint shown next to an up arrow icon during the tutorial. A command: slide the card upwards with a finger. Match the wording of the step 4 title.,Swipe up,به بالا بکش,اسحب للأعلى,Yukarı kaydır,Hacia arriba,Deslize para cima,Vers le haut,Wische nach oben,Scorri in alto,Смахни вверх,Проведи вгору,Przesuń w górę,ऊपर स्वाइप करो,اوپر سوائپ کریں,উপরে সোয়াইপ করো,Geser ke atas,Vuốt lên,ปัดขึ้น,向上滑,上にスワイプ,위로 밀기,Veeg omhoog,החלק למעלה,Leret ke atas,向上滑
-review.tutorial.tooEasy.line,Line under the step 4 title. The word is removed from the learner's deck (their set of flashcards) and a more difficult word is added instead.,It leaves your deck. A harder word takes its place.,این کلمه از دسته‌ت حذف می‌شه. یه کلمه‌ی سخت‌تر جاش رو می‌گیره.,ستخرج من مجموعتك. وتأخذ مكانها كلمة أصعب.,Destenden çıkar. Yerine daha zor bir kelime gelir.,Sale de tu mazo. Una palabra más difícil ocupa su lugar.,Ela sai do seu baralho. Uma palavra mais difícil entra no lugar.,Il quitte ton paquet. Un mot plus difficile prend sa place.,Es verschwindet aus deinem Stapel. Dafür kommt ein schwereres Wort.,Esce dal tuo mazzo. Una parola più difficile prende il suo posto.,Слово уйдёт из колоды. Его место займёт слово потруднее.,Воно зникне з колоди. Його місце займе важче слово.,Zniknie z twojej talii. Jego miejsce zajmie trudniejsze słowo.,यह तुम्हारे डेक से हट जाएगा। इसकी जगह एक ज़्यादा मुश्किल शब्द आएगा।,یہ آپ کے ڈیک سے نکل جاتا ہے۔ اس کی جگہ زیادہ مشکل لفظ آتا ہے۔,এটা তোমার ডেক থেকে সরে যাবে। এর জায়গায় আরও কঠিন একটা শব্দ আসবে।,Kata ini keluar dari dekmu. Kata yang lebih sulit menggantikannya.,Từ này rời khỏi bộ thẻ của bạn. Một từ khó hơn sẽ thay vào.,คำนี้จะออกจากชุดคำของคุณ แล้วคำที่ยากขึ้นจะมาแทน,它会离开你的卡组，换上一个更难的单词。,デッキからなくなり、かわりにもっとむずかしい単語が入ります。,덱에서 빠져요. 더 어려운 단어가 그 자리에 들어와요.,Het gaat uit je stapel. Er komt een moeilijker woord voor in de plaats.,המילה יוצאת מהחפיסה שלך. מילה קשה יותר תבוא במקומה.,Ia keluar dari dek anda. Perkataan yang lebih susah akan menggantikannya.,它會離開你的字卡組，換上一個更難的單字。
-review.tutorial.tooEasy.title,"Large title of step 4. A command to slide the card upwards, then, after the colon (shown bold), the name of that answer. Use the same translation as the app's Too easy answer.",Swipe up: Too easy,به بالا بکش: خیلی آسونه,اسحب للأعلى: سهلة جدًا,Yukarı kaydır: Çok kolay,Desliza arriba: Demasiado fácil,Deslize para cima: Fácil demais,Balaie vers le haut : Trop facile,Nach oben wischen: Zu leicht,Scorri in alto: Troppo facile,Смахни вверх: Слишком легко,Проведи вгору: Надто легко,Przesuń w górę: Za łatwe,ऊपर स्वाइप करो: बहुत आसान,اوپر سوائپ کریں: بہت آسان,উপরে সোয়াইপ: খুব সহজ,Geser ke atas: Terlalu mudah,Vuốt lên: Quá dễ,ปัดขึ้น: ง่ายเกินไป,上滑：太简单,上にスワイプ：かんたんすぎ,위로 밀기: 너무 쉬워요,Veeg omhoog: Te makkelijk,החלק למעלה: קל מדי,Leret ke atas: Terlalu mudah,向上滑：太簡單
-review.tutorial.undo.line,Line under the step 5 title. Explains the Undo button: the card just swiped away returns. Then invites the learner to press the button right away.,It brings the last card back. Try it now.,کارت قبلی رو برمی‌گردونه. الان امتحانش کن.,يعيد لك آخر بطاقة. جرّبه الآن.,Son kartı geri getirir. Şimdi dene.,Así vuelve la última tarjeta. Pruébalo ahora.,Isso traz o último cartão de volta. Experimente agora.,Ça fait revenir la dernière carte. Essaie maintenant.,Das holt die letzte Karte zurück. Probier es jetzt aus.,Fa tornare l’ultima carta. Prova adesso.,Так вернётся последняя карточка. Попробуй сейчас.,Це поверне останню картку. Спробуй зараз.,Przywróci ostatnią kartę. Spróbuj teraz.,इससे पिछला कार्ड वापस आ जाता है। अभी आज़माकर देखो।,یہ پچھلا کارڈ واپس لے آتا ہے۔ ابھی آزما کر دیکھیں۔,এটা আগের কার্ডটা ফিরিয়ে আনে। এখনই করে দেখো।,Kartu terakhir akan kembali. Coba sekarang.,Thẻ vừa rồi sẽ quay lại. Thử ngay nhé.,การ์ดใบล่าสุดจะกลับมา ลองเลย,上一张卡片会回来。现在试试吧。,ひとつ前のカードが戻ってきます。さっそくやってみよう。,방금 넘긴 카드가 다시 돌아와요. 지금 해 봐요.,Zo komt de laatste kaart terug. Probeer het nu.,זה מחזיר את הכרטיס האחרון. נסה עכשיו.,Ia membawa kad terakhir kembali. Cuba sekarang.,它會把上一張字卡帶回來。現在試試看。
-review.tutorial.undo.title,"Large title of step 5. A command to touch the Undo button, which reverses the last swipe. Use the same word as the Undo button label in the app.",Tap Undo,روی «برگردون» بزن,اضغط على «تراجع»,Geri al’a dokun,Toca Deshacer,Toque em Desfazer,Touche Annuler,Tippe Rückgängig,Tocca Annulla,Нажми «Отменить»,Тисни «Відмінити»,Stuknij Cofnij,“वापस लो” दबाओ,”واپس لیں“ دبائیں,“ফিরিয়ে নাও” চাপো,Ketuk Urungkan,Chạm Hoàn tác,แตะ “ย้อนกลับ”,轻点“撤销”,「元に戻す」をタップ,되돌리기를 탭하세요,Tik op Herstel,הקש על ״בטל״,Ketik Buat asal,點一下「還原」
-review.tutorial.waits,Small line in the tutorial: Kai waits until the learner does the gesture.,Kai waits until you do it,Kai صبر می‌کنه تا انجامش بدی,Kai ينتظر حتى تفعل ذلك,Sen yapana kadar Kai bekler,Kai espera hasta que lo hagas,O Kai espera até você fazer,Kai attend que tu le fasses,"Kai wartet, bis du es machst",Kai aspetta finché non lo fai,"Kai ждёт, пока ты это сделаешь","Kai чекає, поки ти це зробиш","Kai czeka, aż to zrobisz","जब तक तुम यह न करो, Kai इंतज़ार में है",جب تک آپ یہ نہ کریں، Kai انتظار کرتا ہے,তুমি না করা পর্যন্ত Kai অপেক্ষা করবে,Kai menunggu sampai kamu melakukannya,Kai chờ bạn làm thử,Kai จะรอจนกว่าคุณจะทำ,Kai 会等你做完,できるまでKaiが待っています,해 볼 때까지 Kai가 기다려요,Kai wacht tot je het doet,Kai מחכה לך,Kai tunggu sehingga anda melakukannya,Kai 會等你做完
+review.tutorial.tip.flip,"Tip of step 1, in big text on a green bubble that points down at the flashcard. A command: touch the card once to turn it over. The \n is a line break: keep one line break where it reads best, two short lines.","Tap the card
+to flip","روی کارت بزن
+تا پشتش رو ببینی","اضغط على البطاقة
+لتقلبها","Çevirmek için
+karta dokun","Toca la tarjeta
+para girarla","Toque no cartão
+para virar","Touche la carte
+pour la retourner","Tippe auf die Karte,
+um sie umzudrehen","Tocca la carta
+per girarla","Нажми на карточку,
+чтобы перевернуть","Торкнись картки,
+щоб перевернути","Stuknij kartę,
+żeby ją odwrócić","पलटने के लिए
+कार्ड पर टैप करो","پلٹنے کے لیے
+کارڈ پر ٹیپ کریں","কার্ড উল্টাতে
+ট্যাপ করো","Ketuk kartu
+untuk membaliknya","Chạm vào thẻ
+để lật","แตะการ์ด
+เพื่อพลิก","轻点卡片
+翻面","タップして
+カードをめくる","카드를 탭해서
+뒤집어요","Tik op de kaart
+om hem om te draaien","הקש על הכרטיס
+כדי להפוך","Ketik kad
+untuk terbalikkan","點一下卡片
+翻面"
+review.tutorial.tip.gotIt,"Tip of step 3, beside a big right arrow. A command: slide the card to the right when this word is easy for you. Keep 'right'. The \n is a line break: keep one, two short lines.","Swipe right
+if it’s easy","اگه آسونه،
+به راست بکش","اسحب لليمين
+إذا كانت سهلة","Kolaysa
+sağa kaydır","Desliza a la derecha
+si es fácil","Deslize para a direita
+se for fácil","Glisse à droite
+si c’est facile","Wische nach rechts,
+wenn es leicht ist","Scorri a destra
+se è facile","Смахни вправо,
+если легко","Проведи вправо,
+якщо легко","Przesuń w prawo,
+jeśli jest łatwe","आसान हो तो
+दाएँ स्वाइप करो","آسان ہو تو
+دائیں سوائپ کریں","সহজ লাগলে
+ডান দিকে সোয়াইপ করো","Gesek ke kanan
+kalau mudah","Vuốt sang phải
+nếu thấy dễ","ปัดขวา
+ถ้าง่าย","觉得简单
+就向右滑","かんたんなら
+右にスワイプ","쉬우면
+오른쪽으로 밀어요","Veeg naar rechts
+als het makkelijk is","החלק ימינה
+אם זה קל","Leret ke kanan
+jika mudah","覺得簡單
+就往右滑"
+review.tutorial.tip.hard,"Tip of step 2, beside a big left arrow. A command: slide the card to the left when this word is hard for you. Keep 'left'. The \n is a line break: keep one, two short lines.","Swipe left
+if it’s hard","اگه سخته،
+به چپ بکش","اسحب لليسار
+إذا كانت صعبة","Zorsa
+sola kaydır","Desliza a la izquierda
+si es difícil","Deslize para a esquerda
+se for difícil","Glisse à gauche
+si c’est difficile","Wische nach links,
+wenn es schwer ist","Scorri a sinistra
+se è difficile","Смахни влево,
+если трудно","Проведи вліво,
+якщо важко","Przesuń w lewo,
+jeśli jest trudne","मुश्किल हो तो
+बाएँ स्वाइप करो","مشکل ہو تو
+بائیں سوائپ کریں","কঠিন লাগলে
+বাঁ দিকে সোয়াইপ করো","Gesek ke kiri
+kalau sulit","Vuốt sang trái
+nếu thấy khó","ปัดซ้าย
+ถ้ายาก","觉得难
+就向左滑","むずかしいなら
+左にスワイプ","어려우면
+왼쪽으로 밀어요","Veeg naar links
+als het moeilijk is","החלק שמאלה
+אם זה קשה","Leret ke kiri
+jika susah","覺得很難
+就往左滑"
+review.tutorial.tip.tooEasy,"Tip of step 4, under a big up arrow. A command: slide the card upwards when this word is far too easy (it leaves the deck). Use the same words as the app's 'Too easy' answer. The \n is a line break: keep one, two short lines.","Swipe up
+if it’s too easy","اگه خیلی آسونه،
+به بالا بکش","اسحب للأعلى
+إذا كانت سهلة جدًا","Çok kolaysa
+yukarı kaydır","Desliza hacia arriba
+si es demasiado fácil","Deslize para cima
+se for fácil demais","Glisse vers le haut
+si c’est trop facile","Wische nach oben,
+wenn es zu leicht ist","Scorri in alto
+se è troppo facile","Смахни вверх,
+если слишком легко","Проведи вгору,
+якщо надто легко","Przesuń w górę,
+jeśli jest za łatwe","बहुत आसान हो तो
+ऊपर स्वाइप करो","بہت آسان ہو تو
+اوپر سوائپ کریں","খুব সহজ লাগলে
+উপরে সোয়াইপ করো","Gesek ke atas
+kalau terlalu mudah","Vuốt lên
+nếu quá dễ","ปัดขึ้น
+ถ้าง่ายเกินไป","太简单
+就向上滑","かんたんすぎなら
+上にスワイプ","너무 쉬우면
+위로 밀어요","Veeg omhoog
+als het te makkelijk is","החלק למעלה
+אם זה קל מדי","Leret ke atas
+jika terlalu mudah","覺得太簡單
+就往上滑"
+review.tutorial.tip.undo,"Tip of step 5, a green bubble that points up at the Undo button (a curved back arrow) in the top left corner. A command: touch it to bring the last card back. One short line.",Tap to go back,بزن تا کارت قبلی برگرده,اضغط للتراجع,Geri almak için dokun,Toca para volver atrás,Toque para voltar,Touche pour revenir,"Tippe, um zurückzugehen",Tocca per tornare indietro,"Нажми, чтобы вернуться","Торкнись, щоб повернутися","Stuknij, żeby cofnąć",वापस जाने के लिए टैप करो,واپس جانے کے لیے ٹیپ کریں,ফিরে যেতে ট্যাপ করো,Ketuk untuk kembali,Chạm để quay lại,แตะเพื่อย้อนกลับ,轻点返回上一张,タップして元に戻す,탭해서 되돌려요,Tik om terug te gaan,הקש כדי לחזור אחורה,Ketik untuk kembali,點一下回到上一張
+review.tutorial.tooEasy.do,Short gesture hint shown next to an up arrow icon during the tutorial. A command: slide the card upwards with a finger. The screen reader name of the big up arrow button in the tutorial.,Swipe up,به بالا بکش,اسحب للأعلى,Yukarı kaydır,Hacia arriba,Deslize para cima,Vers le haut,Wische nach oben,Scorri in alto,Смахни вверх,Проведи вгору,Przesuń w górę,ऊपर स्वाइप करो,اوپر سوائپ کریں,উপরে সোয়াইপ করো,Geser ke atas,Vuốt lên,ปัดขึ้น,向上滑,上にスワイプ,위로 밀기,Veeg omhoog,החלק למעלה,Leret ke atas,向上滑
 review.widgetCard.button,"Main button on the widget invitation card, Practice tab. Opens the steps for adding the app's widget to the phone screen.",Set up the widget,اضافه کردن ویجت,إعداد الأداة,Widget’ı kur,Configurar el widget,Configurar o widget,Configurer le widget,Widget einrichten,Configura il widget,Настроить виджет,Налаштувати віджет,Ustaw widżet,विजेट लगाओ,ویجیٹ لگائیں,উইজেট সেট করো,Pasang widget,Cài tiện ích,ตั้งค่าวิดเจ็ต,设置小组件,ウィジェットを設定,위젯 설정하기,Widget instellen,הגדרת הווידג׳ט,Sediakan widget,設定小工具
 review.widgetCard.closeHint,"Quiet caption under the widget invitation card, Practice tab. 'It' is the card, which has an X button; closing it begins the next round of flashcards.",Close it to start the next round.,ببندش تا دور بعدی شروع بشه.,أغلقها لتبدأ الجولة التالية.,Sonraki tura başlamak için kapat.,Ciérrala para empezar la siguiente ronda.,Feche para começar a próxima rodada.,Ferme cette carte pour commencer la série suivante.,"Schließen, um die nächste Runde zu starten.",Chiudila per iniziare il prossimo giro.,"Закрой карточку, чтобы начать следующий раунд.","Закрий, щоб почати наступний раунд.","Zamknij ją, żeby zacząć następną rundę.",अगला राउंड शुरू करने के लिए इसे बंद करो।,اگلا راؤنڈ شروع کرنے کے لیے اسے بند کریں۔,পরের রাউন্ড শুরু করতে এটা বন্ধ করো।,Tutup kartu ini untuk memulai ronde berikutnya.,Đóng lại để bắt đầu lượt tiếp theo.,ปิดการ์ดนี้เพื่อเริ่มรอบถัดไป,关掉它，开始下一轮。,閉じると次のラウンドが始まります。,닫으면 다음 라운드가 시작돼요.,Sluit dit om de volgende ronde te beginnen.,אפשר לסגור אותו כדי להתחיל את הסיבוב הבא.,Tutup untuk mulakan pusingan seterusnya.,關掉它就能開始下一回合。
 review.widgetCard.line,Small line under the heading on the widget how-to page. Tells the learner that adding the widget is quick: about one minute.,It takes 1 minute.,فقط 1 دقیقه طول می‌کشه.,يستغرق دقيقة واحدة.,1 dakika sürer.,Solo lleva 1 minuto.,Leva 1 minuto.,Ça prend 1 minute.,Das dauert 1 Minute.,Ci vuole 1 minuto.,Это займёт 1 минуту.,Це займе 1 хвилину.,To zajmie 1 minutę.,इसमें 1 मिनट लगता है।,اس میں 1 منٹ لگتا ہے۔,1 মিনিট লাগবে।,Hanya butuh 1 menit.,Chỉ mất 1 phút.,ใช้เวลา 1 นาที,只要 1 分钟。,1分でできます。,1분이면 돼요.,Het duurt 1 minuut.,זה לוקח דקה אחת.,Ambil masa 1 minit sahaja.,只要 1 分鐘。

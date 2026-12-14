@@ -42,7 +42,8 @@ tags:
     timeout: 120000
 - tapOn: "Let.s practice your first deck|Vamos a practicar tu primer mazo"
 - extendedWaitUntil:
-    visible: "Tap the card|Toca la tarjeta"
+    visible:
+      id: "tutorial-tip"
     timeout: 30000
 - assertVisible: "palabra 1 1"
 - tapOn:

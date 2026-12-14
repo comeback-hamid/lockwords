@@ -14,9 +14,8 @@ tags:
 - launchApp
 # Round 4: no Review home and no Start: the first round opens by itself, full screen, with its tutorial
 - extendedWaitUntil:
-    visible: "Tap the card"
+    visible:
+      id: "tutorial-tip"
     timeout: 30000
 - assertNotVisible: "Start"
-- assertVisible:
-    id: "tutorial-panel"
 - stopRecording
