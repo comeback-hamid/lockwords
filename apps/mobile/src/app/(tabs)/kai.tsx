@@ -34,6 +34,7 @@ import { NoticeLine } from '@/kai-tab/notice-line';
 import { useNoticeTalk } from '@/kai-tab/notice-talk';
 import { cardChips, type Chip } from '@/kai-tab/card-chips';
 import { MadeDeckCard } from '@/kai-tab/made-deck-card';
+import { kaiNoteRead, noteShown } from '@/kai-tab/dot';
 import { withOpener } from '@/kai-tab/opener';
 import { ReviewLine } from '@/kai-tab/review-line';
 import { takePreloadedChat, takePreloadedOpener } from '@/kai-tab/preload';
@@ -340,6 +341,7 @@ export default function KaiChatScreen() {
       day = null; // no opener today: the opening below
     }
     if (day?.opener) {
+      void noteShown(day.opener); // counted once per note
       const next = withOpener(shown.current, day);
       if (day.removed.length) setLines(next.lines);
       if (!next.fresh.length) {
@@ -427,6 +429,7 @@ export default function KaiChatScreen() {
   useFocusEffect(
     useCallback(() => {
       prepareSounds();
+      kaiNoteRead(); // today's note is read now: the dot on the tab goes
       void Promise.resolve()
         .then(() => api.kaiTabOpened())
         .catch(() => {});
