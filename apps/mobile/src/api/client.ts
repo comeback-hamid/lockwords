@@ -3,6 +3,7 @@ import { Refused } from './refused';
 
 import { withoutIds } from '@/analytics/clean';
 import type { Person, Track } from '@/analytics/events';
+import { takeKaiSend } from '@/kai-tab/sent';
 
 import type { CheckResult, KaiNotice, NoticeLine, ReviewHome, Round } from '@/review/types';
 
@@ -153,7 +154,18 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // A message of the learner (never its text). Kai's own turns (`open`, an event) are not messages.
     if ('text' in body) {
       const where = body.noticeId ? 'notice' : body.cardId ? 'card' : (body.asked ?? 'tab');
-      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}) });
+      // Part B of Kai chat step 1: how it was sent (the tab says so), the tapped option's kind and the turn's number
+      // after the day's note (both only when the server gave them).
+      const sent = takeKaiSend();
+      const turn = result.ok ? result.turn.turn : undefined;
+      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}), ...(sent ? { how: sent.tapped ? 'tap' : 'typed' } : {}), ...(sent?.tapped && sent.kind ? { option_kind: sent.kind } : {}), ...(turn ? { turn } : {}) });
+      if (result.ok) {
+        const { review, choices } = result.turn;
+        if (review) track('kai_sentence_judged', { good: review.good, counted: review.counted });
+        // A closing: Kai's answer has one option, "Keep going".
+        if (choices?.length === 1 && choices[0]!.kind === 'go_on') track('kai_chat_closed', { turns: turn ?? null });
+        if (sent?.tapped && sent.kind === 'go_on') track('kai_chat_went_on');
+      }
     }
     const change = result.ok ? result.turn.messages.find((m) => m.planChange)?.planChange : undefined;
     if (change) track('plan_change_started', { change_id: change.id, source: 'kai' });

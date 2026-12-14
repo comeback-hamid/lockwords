@@ -112,7 +112,10 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `kai_opener_loaded` | Kai's opener of the day is loaded (also when it is read ahead at app start) | `kind` (text or null, `quiz`), `answered` (true/false/null), `note_kind` (only for a note: `close_word`, `idiom`, …, `safe`) | Client `fetchKaiOpener` |
 | `kai_note_shown` | the Kai tab shows today's note (once per note, also over a restart) | `note_kind` (text), `asks` (true when the note asks for a sentence) | `noteShown` in `src/kai-tab/dot.ts` |
 | `kai_dot_shown` | the dot is put on the Kai tab | `why` (`note` = today's message is ready and not read, `notice` = Kai's message after a round) | the tab layout |
-| `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`) | Client `postKaiTurn` |
+| `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`); from the Kai tab also `how` (`tap` = an option, `typed`), `option_kind` (the tapped option's kind, when the server gave one: `example`, `sentence`, `gap`, `quiz`, `add`, `about`, `more`, `try_again`, `better_way`, `another_word`, `skip`, `go_on`, …) and `turn` (number: the turn after the day's note, when the server gave one) | Client `postKaiTurn`; the tab says how in `src/kai-tab/sent.ts` |
+| `kai_sentence_judged` | Kai judged a sentence the learner wrote in the Kai tab (Kai chat step 1, part B, 2026-12-14) | `good` (true/false), `counted` (true when it counted as a review) | Client `postKaiTurn` |
+| `kai_chat_closed` | Kai closed the talk after the note (its answer has the one option "Keep going") | `turns` (number, or null from a server that gave none) | Client `postKaiTurn` |
+| `kai_chat_went_on` | the learner tapped "Keep going" | none | Client `postKaiTurn` |
 | `kai_notice_shown` | Kai's message (too easy, too hard, or b20's first-round message) is opened | `notice_id` (text), `kind` (`easy`, `hard` or `fit`), `first_round` (true or false; b20-level-fit) | Client `seenKaiNotice` |
 | `kai_notice_answered` | the learner answered Kai's message | `notice_id` (text), `answer` (`ok`, `yes`, `no`) | Client `replyKaiNotice`, `answerKaiNotice` |
 | `kai_translation_set` | the translation switch is changed | `on` (true/false) | Client `setKaiTranslation` |
@@ -181,6 +184,7 @@ Ask in plain words. These are the events and properties behind each question.
 | Goals per day | `practice_goal_reached`, count per day and per user; `extra` = more minutes after the goal. Average `planted` and `watered`. |
 | **Does the note pull people in?** | Funnel `kai_dot_shown` (`why` = `note`) → `kai_tab_opened` → `kai_note_shown` → `kai_message_sent`, per day. Break `kai_note_shown` down by `note_kind`. Compare with the days before with `scripts/kai-compare.ts` (database). |
 | **Kai use** | `kai_tab_opened` (unique users per day), `kai_message_sent` (count, by `where`). Share of active users who wrote to Kai: unique users of `kai_message_sent` divided by unique users of `app_opened`. |
+| **Does the talk go on after the note?** | Turns per chat: `kai_message_sent` with `turn`, the highest `turn` per user and day. Taps or typing: break `kai_message_sent` down by `how`, and taps by `option_kind`. Sentences: `kai_sentence_judged` (count, share with `good`). The stop: `kai_chat_went_on` divided by `kai_chat_closed`; if most go on, the closing comes too early. |
 | Does Kai fail? | `kai_message_sent` where `ok` = false, by `error`. |
 | Own decks | `deck_asked` → `deck_ready` funnel; `deck_ready` average `seconds`; `deck_failed` count. |
 | Widget | Unique users of `widget_added` divided by unique users of `onboarding_finished`. Use: `widget_tapped` per day. |

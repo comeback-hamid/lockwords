@@ -29,6 +29,7 @@ import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET
 import { showReviewDot, useReviewDot } from '@/review/dot';
 import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
+import { nextKaiSend } from '@/kai-tab/sent';
 import { dayLabels } from '@/kai-tab/day-label';
 import { NoticeLine } from '@/kai-tab/notice-line';
 import { useNoticeTalk } from '@/kai-tab/notice-talk';
@@ -592,7 +593,8 @@ export default function KaiChatScreen() {
     void loadOlder();
   }
 
-  async function send(text: string, tapped = false) {
+  // kind: the tapped option's kind, when the server gave one (Kai chat step 1, part B; only for the events).
+  async function send(text: string, tapped = false, kind?: string | null) {
     if (!quiet.current) return; // Kai is still answering; the composer keeps the text
     quiet.current = false;
     unpin();
@@ -613,6 +615,7 @@ export default function KaiChatScreen() {
     aboutCard.current = null;
     // While Kai's message after a round is being talked about, the text goes to Kai with it (on a question: the answer).
     const about = answering || card ? null : noticeTalk.id();
+    nextKaiSend({ tapped, ...(tapped && kind ? { kind } : {}) });
     const result = answering ? await api.sendKaiAsked(text, answering) : card ? await api.sendKaiAboutCard(text, card) : about ? await api.sendKaiMessage(text, about) : await api.sendKaiMessage(text);
     setBusy(false);
     if (result.ok) {
@@ -686,7 +689,7 @@ export default function KaiChatScreen() {
     const choice = offered.find((c) => optionLabel(c, translation.on) === label);
     if (choice?.action === 'show_plan') return showPlan();
     if (choice && noticeTalk.pick(choice, label)) return touch();
-    void send(label, true);
+    void send(label, true, choice?.kind);
   }
   const header = (
     <KaiHeader
