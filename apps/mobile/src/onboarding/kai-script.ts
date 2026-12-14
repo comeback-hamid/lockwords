@@ -110,6 +110,9 @@ export const LINES = {
   teachDeckFood: 'Food',
   teachDeckWork: 'My work',
   tabAboutWord: 'Let’s look at **{word}**. What do you want to do with it?',
+  tabWordSentence: 'Make a sentence with “{word}”',
+  tabWordExamples: 'More examples of “{word}”',
+  tabWordQuestion: 'I have a question about “{word}”',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

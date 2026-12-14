@@ -107,6 +107,11 @@ const LINES = {
   teachDeckFood: 'Food',
   teachDeckWork: 'My work',
   tabAboutWord: 'Let’s look at **{word}**. What do you want to do with it?',
+  // 2026-12-14: the three things the app offers under that line. They were app texts, so they showed in the app's
+  // language whatever the translation switch said. As script keys the app has them in both languages.
+  tabWordSentence: 'Make a sentence with “{word}”',
+  tabWordExamples: 'More examples of “{word}”',
+  tabWordQuestion: 'I have a question about “{word}”',
 } as const;
 
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };

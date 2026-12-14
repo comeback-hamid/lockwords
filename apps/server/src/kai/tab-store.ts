@@ -28,7 +28,7 @@ export type OpenerToSave = {
   card: boolean; // the word card goes on the last line
   sentence: boolean; // the last line asks for a sentence with the word
 };
-export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
+export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; choices?: Choice[] | null; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
 // What an opener may be about (the Kai chat review, 2026-12-07: openers were the same every day, personal 1.9 of 5).
 export type AboutLearner = { occupation: string | null; notes: string[]; lastTalk: { from: 'kai' | 'user'; text: string }[] };
 export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught'; // taught: a teaching moment (details.what)
@@ -163,12 +163,12 @@ export function createKaiTabStore(db: Db) {
     // The newest line of the chat.
     async newest(userId: string): Promise<NewestLine | null> {
       const [r] = await db
-        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, quizCardId: kaiMessages.quizCardId, createdAt: kaiMessages.createdAt })
+        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, choices: kaiMessages.choices, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, quizCardId: kaiMessages.quizCardId, createdAt: kaiMessages.createdAt })
         .from(kaiMessages)
         .where(eq(kaiMessages.userId, userId))
         .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.seq))
         .limit(1);
-      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, openerId: r.openerId, sentenceCardId: r.sentenceCardId, quizCardId: r.quizCardId, createdAt: r.createdAt } : null;
+      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, choices: r.choices, openerId: r.openerId, sentenceCardId: r.sentenceCardId, quizCardId: r.quizCardId, createdAt: r.createdAt } : null;
     },
     // The opener of a chat line (a word card added from it), or null.
     async openerOfMessage(userId: string, messageId: string): Promise<string | null> {

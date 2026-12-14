@@ -695,6 +695,9 @@
     "kai.script.teachDeckTravel": "Learner's tap answer (chip). A suggested subject for a new deck: going on trips. It is a noun (a topic name), not a command.",
     "kai.script.teachDeckFood": "Learner's tap answer (chip). A suggested subject for a new deck: things to eat and eating. It is a topic name.",
     "kai.script.teachDeckWork": "Learner's tap answer (chip). A suggested subject for a new deck: the learner's own job. Written as the learner speaking.",
-    "kai.script.tabAboutWord": "Kai bubble. Said when the learner opens the Kai chat from a flashcard. Kai asks what the learner wants to do with that card's word. {word} is the word."
+    "kai.script.tabAboutWord": "Kai bubble. Said when the learner opens the Kai chat from a flashcard. Kai asks what the learner wants to do with that card's word. {word} is the word.",
+    "kai.script.tabWordSentence": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner asks Kai for a sentence with the word. Written as the learner speaking to Kai. {word} is the word, in the language being learned: keep it as it is.",
+    "kai.script.tabWordExamples": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner asks Kai for more example sentences with the word. Written as the learner speaking to Kai. {word} is the word: keep it as it is.",
+    "kai.script.tabWordQuestion": "Learner's tap answer (chip) under Kai's line about a flashcard's word. The learner says they have a question about the word. Written as the learner speaking. {word} is the word: keep it as it is."
   }
 }

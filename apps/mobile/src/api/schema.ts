@@ -2133,6 +2133,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kai/tab-script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The Kai tab's own fixed lines in the learned language, each with its translation in the learner's own language. {word} is a place holder */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KaiTabScript"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kai/reply": {
         parameters: {
             query?: never;
@@ -4084,6 +4128,14 @@ export interface components {
         };
         UseItScript: {
             nativeLanguage: string | null;
+            lines: {
+                [key: string]: {
+                    text: string;
+                    translation?: string;
+                };
+            };
+        };
+        KaiTabScript: {
             lines: {
                 [key: string]: {
                     text: string;
