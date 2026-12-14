@@ -119,7 +119,7 @@ After the last page the app SHALL ask the server for the estimate and show: Kai 
 - **THEN** a short note says some ticked words were made up, so the number was lowered
 
 ### Requirement: O8 Goal
-O8 "Why are you learning?" SHALL list Travel, Work, Move abroad, Family & friends, Keep my brain active, Education (id `school`; it was "School" until 2026-12-14), Pass an exam, "I just want to learn a new language" (id `just_learn`, since 2026-12-14) and Other, each with an icon. One can be selected. Continue is off until one is selected. Other shows a text box labelled "YOUR REASON" under the list (Figma O8b), up to 80 characters, and Continue stays off until it has text. Empty, loading, error and locked states do not apply.
+O8 "Why are you learning?" SHALL list Travel, Work, Move abroad, Family & friends, Keep my brain active, Education (id `school`), Pass an exam, "I just want to learn a new language" (`just_learn`) and Other, each with an icon. One can be selected. Continue is off until one is selected. Other shows a text box labelled "YOUR REASON" under the list (Figma O8b), up to 80 characters, and Continue stays off until it has text. Empty, loading, error and locked states do not apply.
 
 #### Scenario: Pick a goal
 - **WHEN** the user taps Travel

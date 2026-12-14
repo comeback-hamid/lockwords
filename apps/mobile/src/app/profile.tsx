@@ -72,7 +72,7 @@ export default function ProfileScreen() {
   // The app is in the profile's language: at once after a tap on App language, and back again if the save fails.
   useEffect(() => {
     if (profile) applyAppLanguage(profile);
-    if (profile) void setReminderMinutes(profile.dailyMinutes ?? 4); // the waiting reminders say the minutes
+    if (profile?.dailyMinutes) void setReminderMinutes(profile.dailyMinutes); // the reminders say the saved minutes (none saved: the 2-minute promise)
   }, [profile]);
 
   // A setting changes at once; a save that fails puts the old value back.
