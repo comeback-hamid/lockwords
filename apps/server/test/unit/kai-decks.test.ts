@@ -190,14 +190,14 @@ test('deck prompt asks for exactly the deck size and scales the mix of kinds (th
   expect(p20).toContain('exactly 20 different words');
   expect(p20).toContain('The mix for 20 items: 12 words, 4 collocations, 4 phrases, no idioms.');
   expect(p20).not.toContain('stretch');
-  // deckMix (vocab-engine 2.2, the old shares) is no longer in a deck prompt; its own rule is still checked here:
-  // 25 % easy, 50 % at level, 25 % stretch, and the parts add up to the size.
+  // deckMix (vocab-engine 2.2) is not in a deck prompt; its own rule is still checked here. Hamid, 2026-12-14:
+  // 10 % easy, 40 % at level, 50 % a bit above (before: 25 / 50 / 25), and the parts add up to the size.
   for (let size = 10; size <= 30; size++) {
-    const m = /about (\d+) easy items .* about (\d+) items right at their level .* about (\d+) stretch items/.exec(deckMix(2, null, size))!;
-    const [easy, level, stretch] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    expect(easy + level + stretch).toBe(size);
-    expect(level).toBe(Math.round(size / 2));
-    expect(Math.abs(easy - stretch)).toBeLessThanOrEqual(1);
+    const m = /about (\d+) easy items? .* about (\d+) items right at their level .* about (\d+) items a bit above their level/.exec(deckMix(2, null, size))!;
+    const [easy, level, above] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    expect(easy + level + above).toBe(size);
+    expect(above).toBe(Math.round(size / 2));
+    expect(easy).toBe(Math.max(1, Math.floor(size / 10)));
   }
 });
 

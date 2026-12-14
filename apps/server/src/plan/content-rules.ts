@@ -13,7 +13,8 @@ export const CONTENT_RULES = `What good content is:
   idiom = the meaning is not the words ("a piece of cake").
 - An item is a word or a short phrase, never a whole sentence made to show a word: "This is my mother." is not an item;
   "mother" or "my mother" is. No full stop at the end. A question phrase keeps its question mark.
-- A bit easy is better than a bit hard: when two items fit, take the easier one (more common, shorter, more concrete).
+- Harder never means longer, rarer or more bookish: when two items of the same difficulty fit, take the easier one
+  (more common, shorter, more concrete).
 - Beginners (A0–A2) learn mostly short, very common words and survival phrases. No idioms. No long compounds:
   for a Spanish A1 learner "la cesta de la compra" is a bad item; "la compra", "hacer la compra" and "¿Cuánto cuesta?" are good.
 - A0–B1: every item is an everyday word or phrase that most native speakers say every week, and that a learner of this
@@ -79,10 +80,88 @@ export function mixText(level: LevelCode, size: number): string {
   return `The mix for ${size} items: ${named(m.word, 'word', 'words')}, ${named(m.collocation, 'collocation', 'collocations')}, ${named(m.phrase, 'phrase', 'phrases')}, ${named(m.idiom, 'idiom', 'idioms')}. Order the items from easiest to hardest.`;
 }
 
-const beginner = (level: LevelCode) => level === 'a0' || level === 'a1' || level === 'a2';
+// The difficulty mix (Hamid, 2026-12-14; docs/product.md 7.8, docs/vocab-engine.md 2.2): "The level of the words is a
+// little bit easy. I don't want to change it a lot. For example if they are A1, we go for A1 plus, not A2." A deck is
+// 10 % easy, 40 % at the learner's level and 50 % a bit above it, from A1 up. A0 stays as it was: everything is new to
+// a brand-new learner. The level itself, the core syllabus and the mix of kinds above do not move.
+// History: until 2026-12-07 the shares were 25 / 50 / 25 and "stretch" had no clear meaning, so beginners got long,
+// rare items ("la cesta de la compra"); from then beginners had no stretch item and B1+ at most 2. Now "a bit above"
+// has one meaning per level (`ABOVE`), and the old guards stay: the rules above, `tooRare` and the judge (plan/level.ts).
+export const DIFFICULTY = { easy: 10, at_level: 40, stretch: 50 } as const; // percent of a deck
+export type Difficulty = { easy: number; at_level: number; stretch: number };
 
-// How a plan deck marks its items. No stretch items for beginners: they pushed the model to long, rare items.
+// The shares for a deck of any size. null = A0 (no shares). Half the deck is a bit above (rounded up), at least one
+// item is easy, the rest is at the level: 10 → 1 / 4 / 5, 13 → 1 / 5 / 7, 20 → 2 / 8 / 10, 25 → 2 / 10 / 13, 30 → 3 / 12 / 15.
+export function difficultyCounts(level: LevelCode, size: number): Difficulty | null {
+  if (level === 'a0') return null;
+  const stretch = Math.round((size * DIFFICULTY.stretch) / 100);
+  const easy = Math.max(1, Math.floor((size * DIFFICULTY.easy) / 100));
+  return { easy, at_level: size - stretch - easy, stretch };
+}
+
+// Where a level's words sit among the most common words of a language, as the writer is told (about; single words).
+// `easy`: up to here a learner of this level may know the word. `level`: up to here it is right at the level.
+// `above`: up to here it is "a bit above", the first part of the next level's own words, never further.
+// No numbers for A0 (no shares) and from B2 (mostly collocations and phrases, where a rank says little).
+// These are a teacher's bands for the prompt. They are NOT cut-offs for src/plan/data/en-ranks.txt: that list ranks
+// forms heard in films, where "spoon" (5,821) and "umbrella" (5,790) look rare. Code cuts only with `tooCommon`
+// and `tooRare` (src/plan/level.ts).
+export const LEVEL_RANKS: Partial<Record<LevelCode, { easy: number; level: number; above: number }>> = {
+  a1: { easy: 300, level: 1000, above: 2000 },
+  a2: { easy: 1000, level: 2500, above: 4000 },
+  b1: { easy: 2500, level: 5000, above: 7000 },
+};
+
+// What "a bit above the level" means, per level: one text for the writer, the level judge and the deck-fit judge.
+// The examples are English; the sentence before them says what they stand for in any language.
+export const ABOVE: Record<Exclude<LevelCode, 'a0'>, string> = {
+  a1: 'the top of A1 and the first step into A2: common, short, everyday words and phrases that a beginner has probably not met yet (in English: "borrow", "cheap", "crowded", "on time", "Can I try it on?")',
+  a2: 'the top of A2 and the first step into B1: common everyday words and phrases that an elementary learner has probably not met yet (in English: "appointment", "to complain", "exhausted", "get along with", "It depends.")',
+  b1: 'the top of B1 and the first step into B2: common words, collocations and phrases of everyday talk, work and news that an intermediate learner has probably not met yet (in English: "reluctant", "to postpone", "run out of", "take something for granted")',
+  b2: 'the top of B2 and the first step into C1: common items of educated everyday talk and of the news (in English: "to undermine", "a setback", "come across as", "in hindsight")',
+  c1: 'the top of C1 and the first step into C2: precise, natural items that are still common in speech and in good writing (in English: "nuanced", "to be at odds with", "play it by ear", "a foregone conclusion")',
+  c2: 'the top of C2: the finest natural items, still common in educated everyday speech (in English: "a moot point", "to hedge your bets", "to split hairs")',
+};
+const NEVER = 'It is never a rare, long, bookish or expert word, never a word of a job or a field, and never two levels up. It still belongs to the deck\'s own situation.';
+// Hamid's own words for it: "if they are A1, we go for A1 plus, not A2". One small step, with a ceiling the writer and
+// the judge can both check: nothing from two levels up (the blind grade of the first eval run found 8 to 15 % of such
+// items in A2 and B1 decks before this line was there: "a blessing in disguise", "desencadenar").
+const UP = (level: Exclude<LevelCode, 'a0'>, n: number): string | null => LEVELS[LEVELS.indexOf(level) + n]?.toUpperCase() ?? null;
+const LEVELS: readonly LevelCode[] = ['a0', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+// A1 to B1: the first run kept idioms a learner cannot guess as "a bit above" ("get the wrong end of the stick" at B1).
+const IDIOMS: readonly LevelCode[] = ['a1', 'a2', 'b1'];
+const IDIOM = 'An idiom or a saying is almost never a bit above: only one that is very common and whose meaning is easy to guess.';
+export const farLevel = (level: Exclude<LevelCode, 'a0'>) => UP(level, 2);
+export function plusText(level: Exclude<LevelCode, 'a0'>): string {
+  const L = level.toUpperCase(), next = UP(level, 1), far = UP(level, 2);
+  if (!next) return `Think of it as the top of ${L}: one small step, never a show-off word.`;
+  return `Think of it as "${L} plus", not ${next}: the easiest, most common part of what comes next, one small step and never more.${far ? ` Nothing in the deck is a ${far} item or higher.` : ''}`;
+}
+const th = (n: number) => `${n.toLocaleString('en-US')}th`;
+// The whole meaning of "a bit above" for a level, with its frequency band where the level has one.
+export function aboveText(level: Exclude<LevelCode, 'a0'>): string {
+  const r = LEVEL_RANKS[level];
+  const ranks = r ? ` Among single words that is about the ${th(r.level)} to the ${th(r.above)} most common words of the language; "at the level" is about the ${th(r.easy)} to the ${th(r.level)}.` : '';
+  return `A bit above the level means ${ABOVE[level]}. ${plusText(level)}${ranks} ${NEVER}${IDIOMS.includes(level) ? ` ${IDIOM}` : ''}`;
+}
+
+// The shares as the plan writer gets them (items carry a "band"). Empty for A0.
+export function difficultyText(level: LevelCode, size: number): string {
+  const c = difficultyCounts(level, size);
+  if (!c || level === 'a0') return '';
+  return `How hard the ${size} items are: ${c.easy} "easy" (a quick win: the learner may know it), ${c.at_level} "at_level" (right at ${level.toUpperCase()} and most likely new to them) and ${c.stretch} "stretch" (a bit above the level). ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
+}
+
+// The same shares in plain words, for a prompt whose items carry no band (a deck made in the Kai chat). Empty for A0.
+export function difficultyPlain(level: LevelCode, size: number): string {
+  const c = difficultyCounts(level, size);
+  if (!c || level === 'a0') return '';
+  return `Mix the difficulty: about ${c.easy} easy item${c.easy === 1 ? '' : 's'} (a quick win: they may know ${c.easy === 1 ? 'it' : 'them'} already), about ${c.at_level} items right at their level that are most likely new to them, and about ${c.stretch} items a bit above their level. ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
+}
+
+// How a plan deck marks its items. A0: no stretch items (everything is new to them). From A1: all three bands.
 export const bandRule = (level: LevelCode) =>
-  beginner(level) ? '"band": "easy" or "at_level" (no "stretch" at this level), easiest first.' : '"band": "easy" or "at_level"; "stretch" for at most 2 items a little above the level. Easiest first.';
+  level === 'a0' ? '"band": "easy" or "at_level" (no "stretch" at this level), easiest first.' : '"band": "easy", "at_level" or "stretch" (a bit above the level), as hard as the item really is for this learner. Easiest first.';
+// Spares replace a word the learner calls too easy (src/review/harder.ts), so from A1 they are a step above the deck.
 export const sparesRule = (level: LevelCode) =>
-  `exactly 5 "spares": other good items for the same situation, ${beginner(level) ? 'at the same level' : 'at the level or a little above it'}, not among its items.`;
+  `exactly 5 "spares": other good items for the same situation, ${level === 'a0' ? 'at the same level' : "one small step above the deck's hardest items and still common, short and everyday (never rare, bookish or expert words)"}, not among its items.`;

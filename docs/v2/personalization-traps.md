@@ -55,6 +55,13 @@ Each line: what goes wrong → the rule that stops it (P = prompt, C = code chec
     "plaudern", "der Smalltalk") → the core block loses its everyday words. → From A0 to A2 the judge's too-easy list
     is not used; only the frequency floor (English, A2: the 300 most common forms) can call a word too easy (C, J).
 
+15. **"A bit above" turns into "rare"** (the harder mix of 2026-12-14: half of a deck is a bit above the level) → the
+    writer reads "harder" as "longer, rarer, more expert" and the old traps come back ("la cesta de la compra" at A1,
+    "voltage" in a theme deck). → "A bit above" has one meaning per level: the top of the level and the first step into
+    the next, common, short, everyday; never rare, long, bookish or expert, never a word of a job or a field (P:
+    `difficultyText`). A theme deck's rare single words are still cut (C: `tooRare`). The judge knows the mix and lists
+    only what is more than a bit above, now from A1 (J). Measured by `apps/server/scripts/word-mix-eval.ts`.
+
 ## Where the rules live
 - Prompts: `syllabusRule` (`src/plan/syllabus.ts`), used by the outline (`outlinePrompt`) and the tailoring
   (`tailorPrompt`) in `src/llm/tailor-plan.ts`; core decks' words see only `coreLines` (language and level).

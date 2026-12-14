@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 
+import { aboveText, farLevel } from './content-rules.js';
 import { askJson, JUDGE_MODEL, list, obj, str, type Fetch } from './model.js';
 import { ITEM_KINDS, type LevelCode, type SkeletonDeck, type SkeletonItem } from './template.js';
 
@@ -84,18 +85,25 @@ const CEFR_WORDS: Record<LevelCode, string> = {
   c2: 'a near-native learner (C2)',
 };
 export const JUDGE_SYSTEM = 'You check vocabulary decks of a language-learning app against the learner’s level. You are strict about words that are too easy, and for elementary to upper-intermediate learners about words that are too hard, and careful that every new item is real, common enough to be useful, and correctly spelled.';
-// A2, B1 and B2 are also checked for items above the level (A0–A1 decks are not judged at all). B2 since the content
-// test of 2026-12-10: a B2 learner got "remit" and "be in someone's wheelhouse", C1 items the judge let through.
-const checksHard = (from: LevelCode) => from === 'a2' || from === 'b1' || from === 'b2';
+// A1 to B2 are also checked for items above the level. B2 since the content test of 2026-12-10: a B2 learner got
+// "remit" and "be in someone's wheelhouse", C1 items the judge let through. A1 since 2026-12-14 (Hamid's mix: half of a
+// deck is a bit above the level, so the check that stops "more than a bit" runs wherever the mix does). A0 has no
+// stretch items and is judged for theme traps only.
+const checksHard = (from: LevelCode) => from === 'a1' || from === 'a2' || from === 'b1' || from === 'b2';
+// The mix as the judge must know it (Hamid, 2026-12-14): a bit above is right; only more than that is too hard.
+const MIX_FOR_JUDGE = (from: Exclude<LevelCode, 'a0'>) =>
+  `About half of the deck is a bit above the level on purpose (the rest is at the level, with one or two easy items). ${aboveText(from)} Do not list such an item: it is right for this deck.${farLevel(from) ? ` But an item that learners normally meet at ${farLevel(from)} or higher is never a bit above: list it as too hard.` : ''}${from === 'b1' ? ' The deck may hold one idiom, and it is judged like every item: an idiom whose meaning a B1 learner cannot guess from its words ("a blessing in disguise", "get the wrong end of the stick") is too hard; give a very common one that is easy to guess ("for the best", "get it wrong").' : ''}`;
 // A0 to B1 are also checked as a language teacher would (Hamid, 2026-12-13; docs/v2/personalization-traps.md).
 export const checksTeacher = (from: LevelCode) => from === 'a0' || from === 'a1' || from === 'a2' || from === 'b1';
 const TEACHER = (from: LevelCode, language: string) => `Then look at the deck as a language teacher with a ${from.toUpperCase()} student. Set "teacherFit" to true when a good teacher would teach this deck, with these items, to any learner at this level as part of a normal syllabus (everyday life first: greetings, numbers, family, food, home, daily routine, shopping, places, feelings${from === 'b1' ? '; at B1 also experiences, plans, opinions, work and study in plain words' : ''}), and to false when the deck follows the learner's job, study field, hobby or exam further than this level allows.${from === 'b1' ? ' At B1 a deck for the learner\'s job or field is fine after the core topics when its words are plain words a B1 learner meets at that work ("bug", "deadline", "run a test" for a software engineer); only experts\' words are traps.' : ''} "teacherNote": one short line, why.
 List in "themeTrap" the items that are in the deck only because of a job, a field of study, a hobby or an exam, and that a teacher would not teach at this level: a word of experts, of a trade or of an exam (for an A1 student of electrical engineering: "voltage", "circuit breaker", "transformer", "light bulb"; "electricity", "engineer" and "university" are fine). For each, a "replacement": one everyday item in ${language} at this level for the same deck, not in the list above, as a dictionary shows it, with its "kind".`;
 const HARD_FOR = (from: LevelCode, language: string) =>
   from === 'b2'
-    ? `Then list in "tooHard" the items that are too hard for this upper-intermediate learner: C1 or C2 items. That is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2: it belongs in a C1 deck. Useful B2 collocations and phrasal verbs are fine.
+    ? `${MIX_FOR_JUDGE(from)}
+Then list in "tooHard" the items that are more than a bit above, too hard for this upper-intermediate learner: clear C1 or C2 items. That is a formal, legal or office word most B2 learners have not met (like "remit"), an idiom or slang mostly native speakers use (like "be in someone's wheelhouse"), or a rare, literary or technical word. A topic or a job never makes such an item right for B2: it belongs in a C1 deck. Useful B2 collocations and phrasal verbs are fine.
 For each item that is too hard, give a "replacement": one clear B2 item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`
-    : `Then list in "tooHard" the items that are too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word. A topic never makes a hard word right. A bit easy is better than a bit hard.
+    : `${MIX_FOR_JUDGE(from as 'a1' | 'a2' | 'b1')}
+Then list in "tooHard" the items that are more than a bit above, too hard for this learner: not an everyday word or phrase that most native speakers say every week, or one a learner at this level would rarely meet: a long compound, a word of experts, ads or forms, a formal or written-only word, an item two levels up. A topic never makes a hard word right. When you are not sure whether an item is a bit above or too hard, look at its form: a short, common, concrete item stays; a long or rare one goes.
 For each item that is too hard, give a "replacement": one easier, very common item in ${language} for the same situation, not in the list above, as a dictionary shows it, with its "kind".`;
 // A0–A2 (coordinator, 2026-12-13): the judge's too-easy list is not used. It swapped core everyday words ("morgens",
 // "heißen") for rarer ones ("plaudern", "der Smalltalk"). Only the frequency floor (`tooCommon`, docs/vocab-engine.md
@@ -113,7 +121,7 @@ This learner is a beginner, so nothing is too easy: leave "tooEasy" empty. Every
 The deck "${deck.title}"${deck.situation ? ` (${deck.situation})` : ''} has these items:
 ${items}
 
-List only the items that are too easy for this learner: they surely know and use them already, so learning them is a waste of their time. A basic word is too easy even when the topic needs it, unless the item is a fixed phrase they would not know. A common word inside a less common phrase, collocation or idiom is fine. When the learner is a beginner, nothing is too easy.
+List only the items that are too easy for this learner: they surely know and use them already, so learning them is a waste of their time. A basic word is too easy even when the topic needs it, unless the item is a fixed phrase they would not know. A common word inside a less common phrase, collocation or idiom is fine. About one item in ten is an easy warm-up on purpose: an item they may know is fine; list only what they surely know. When the learner is a beginner, nothing is too easy.
 For each item that is too easy, give a "replacement": one harder item in ${language} for the same situation, right for this level, not in the list above, as a dictionary shows it (at most 60 characters), with its "kind" (${ITEM_KINDS.join(', ')}).${
     checksHard(from) ? `\n${HARD_FOR(from, language)}` : ''
   }${checksTeacher(from) ? `\n${TEACHER(from, language)}` : ''}`;
@@ -213,7 +221,9 @@ export async function checkLevel(decks: SkeletonDeck[], o: LevelOptions): Promis
       const next = spare ? { text: spare.text, kind: spare.kind } : fresh ? { text: fresh.text, kind: fresh.kind as SkeletonItem['kind'] } : null;
       if (next) {
         seen.add(key(next.text));
-        items.push({ text: next.text, kind: next.kind, band: item.band });
+        // The band says how hard the new item is, not the old one (Hamid's mix, 2026-12-14): a spare is a step above
+        // the deck's hardest items, so it is a bit above; the judge's own item is written for the level. A0 has no stretch.
+        items.push({ text: next.text, kind: next.kind, band: spare ? (o.from === 'a0' ? item.band : 'stretch') : 'at_level' });
       }
       report.swapped.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
       if (traps.has(key(item.text))) report.traps.push({ deck: deck.title, from: item.text, to: next?.text ?? null });
