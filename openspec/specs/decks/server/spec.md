@@ -117,7 +117,7 @@ From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 
 - **THEN** the prompt has no difficulty shares and allows no item above the level
 
 ### Requirement: What "a bit above" means
-"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level). For B2, "a bit above" SHALL be the most common C1 items (ones a teacher labels C1 in the language's own lists), never C2, and the B2 level judge SHALL keep a common C1 item (Hamid, 2026-12-14).
+"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level).
 
 #### Scenario: The ceiling
 - **WHEN** the words of a deck are written for an A1 learner
@@ -127,6 +127,17 @@ From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 
 - **WHEN** the level judge checks an A1, A2, B1 or B2 deck, or the deck-fit check runs for a learner from A1 up
 - **THEN** the judge is told that about half of the deck is a bit above the level on purpose, and what that means for the level
 - **AND** it lists as too hard only items that are more than a bit above
+
+### Requirement: A bit above for B2
+For B2, "a bit above" SHALL be the most common C1 items, ones a teacher labels C1 in the language's own lists, never C2 (Hamid, 2026-12-14). The B2 level judge SHALL keep a common C1 item and SHALL list C2 items and formal, office, slang or rare C1 items as too hard.
+
+#### Scenario: A common C1 item in a B2 deck
+- **WHEN** a B2 deck has "a trade-off" as a bit above
+- **THEN** the judge keeps it
+
+#### Scenario: An office word in a B2 deck
+- **WHEN** a B2 deck has "remit"
+- **THEN** the judge lists it as too hard
 
 ### Requirement: The AI answer is checked
 Before saving, the server SHALL drop items with no word, translation or example, drop duplicate words (ignoring case), and remove the asterisks around the word in the example. Fewer than 10 items left is a failed try. More than 10 keeps the first 10.
