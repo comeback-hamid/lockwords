@@ -15,7 +15,6 @@ import { setReminderMinutes } from '@/notifications/sync';
 import { profileBody, stepFor } from '@/onboarding/flow';
 import { cleanName, NAME_MAX } from '@/onboarding/kai-questions';
 import { getAnswers, setAnswers } from '@/onboarding/store';
-import { saveSpeechLanguage } from '@/review/speech-language';
 import { fontFor } from '@/theme/script-font';
 import { colors, goalType, radius, space, type } from '@/theme/theme';
 
@@ -64,7 +63,6 @@ export default function MinutesScreen() {
       await api.saveProfile(profileBody(getAnswers()));
       await api.saveChat({ name: signed }); // as the chat saved it: Profile, "Great job, NAME!" and Kai read it from there
       askForDraft();
-      await saveSpeechLanguage(getAnswers().learning?.code ?? null);
       void setReminderMinutes(minutes);
       router.push('/onboarding/kai'); // onboarding is marked finished when the first round opens
     } catch {

@@ -23,7 +23,6 @@ jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () =
 jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.fn(), fetchSummary: jest.fn(async () => ({ streakDays: 1 })), fetchReviewRules: jest.fn(async () => ({ gotItBackInDays: [3, 3, 7, 14, 30, 30], easyBackInDays: [3, 3, 7, 14, 30, 30] })) } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const hidden = { includeHiddenElements: true };

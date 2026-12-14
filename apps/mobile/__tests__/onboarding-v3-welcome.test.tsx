@@ -11,7 +11,6 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
 const mockSaveProfile = jest.fn();
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: (p: unknown) => mockSaveProfile(p) } }));
-jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const button = (name: string) => screen.getByRole('button', { name });

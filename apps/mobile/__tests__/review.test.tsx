@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { itemsLeft } from "../test-utils/round";
-import * as Speech from 'expo-speech';
 
 import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
@@ -11,6 +10,7 @@ import RoundScreen from '@/app/review/round';
 import UseItScreen from '@/app/use-it/[id]';
 import { api } from '@/auth/boot';
 import { isIntroDone, markIntroDone } from '@/review/intro';
+import { setVoiceAsker } from '@/review/speak';
 import { advance, getRound, setRound } from '@/review/round-store';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
@@ -23,7 +23,6 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/auth/boot', () => ({ api: { fetchRound: jest.fn(), fetchRoundItems: jest.fn(), fetchReviewHome: jest.fn(), swipeCard: jest.fn(), fetchHardWords: jest.fn(), useIt: jest.fn(), askAboutWord: jest.fn() } }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const mockApi = jest.mocked(api);
@@ -93,8 +92,11 @@ describe('Card round', () => {
     expect(screen.getByText('la propina')).toBeOnTheScreen();
     expect(screen.getByText('TAP TO FLIP')).toBeOnTheScreen();
     expect(screen.queryByText('the tip')).toBeNull();
+    const ask = jest.fn(async () => 'https://api.test/voices/la-propina');
+    setVoiceAsker(ask); // the card has no sound yet: the speaker asks the server for it (never the phone's voice)
     await fireEvent.press(screen.getByRole('button', { name: 'Say the word' }));
-    expect(Speech.speak).toHaveBeenCalledWith('la propina', expect.anything());
+    expect(ask).toHaveBeenCalledWith('la propina', undefined);
+    setVoiceAsker(null);
     await fireEvent.press(screen.getByTestId('review-card'));
     expect(screen.getByText('the tip')).toBeOnTheScreen();
     expect(screen.getByLabelText('Deja un 10 % de propina.')).toBeOnTheScreen();
