@@ -33,10 +33,12 @@ Tests that change because Hamid's rule changed (list them under "Tests changed:"
 
 ## 2. Mobile (PR B2)
 
-- [ ] 2.1 Tests first: Jest tests for `kai_message_sent` (`how`, `option_kind`, `turn`), `kai_sentence_judged`, `kai_chat_closed`, `kai_chat_went_on`, an older server with no kinds, and a closing with one option. Run them, see them fail.
-- [ ] 2.2 `npm run api:gen`; `src/api/client.ts`, `src/analytics/events.ts`, and the tap in `src/app/(tabs)/kai.tsx` pass the option's kind to the event. Verify: the tests of 2.1 pass.
+- [x] 2.1 Tests first: Jest tests for `kai_message_sent` (`how`, `option_kind`, `turn`), `kai_sentence_judged`, `kai_chat_closed`, `kai_chat_went_on`, an older server with no kinds, and a closing with one option. Run them, see them fail.
+- [x] 2.2 `npm run api:gen`; `src/api/client.ts`, `src/analytics/events.ts`, and the tap in `src/app/(tabs)/kai.tsx` pass the option's kind to the event. Verify: the tests of 2.1 pass.
+- Decided while building (B2): the server now sends `turn` (optional) on a counted turn's answer, so the app can put it on its events. How a message was sent is said by the tab in a small module (`src/kai-tab/sent.ts`) and not as a new argument of the send calls, because many older tests pin those calls.
+- Not done: 2.3, the Maestro flow. With the stand-in server a new learner's first Kai message is the day-1 lesson, not a word note, and the test clock (`/dev/clock`) does not move Kai's day; the closing only counts turns after a note. So a flow cannot reach the note, the example tap or the closing yet. It needs a dev route that makes today's note for a test learner (a later small server PR). The same holds for the video.
 - [ ] 2.3 Maestro flow `e2e/kai-note-talk.yaml` (area tag `kai`): the note, a tap on "Show me an example", a sentence with a mistake and "Try again", the closing with "Keep going". It records `e2e/videos/kai-note-talk.mp4`. Verify: the flow passes alone on the simulator.
-- [ ] 2.4 Docs and checks: `docs/events.md`, `docs/roadmap.md`. Merge `origin/v2`, then all Jest tests, typecheck and lint. Verify: all green.
+- [x] 2.4 Docs and checks: `docs/events.md`, `docs/roadmap.md`. Merge `origin/v2`, then all Jest tests, typecheck and lint. Verify: all green.
 
 ## 3. Rollout
 

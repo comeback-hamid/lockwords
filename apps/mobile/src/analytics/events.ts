@@ -71,7 +71,11 @@ export type Events = {
   // Kai chat step 1 (2026-12-14): the Kai tab showed today's note (once per note); the dot was put on the Kai tab.
   kai_note_shown: { note_kind: string | null; asks: boolean };
   kai_dot_shown: { why: 'note' | 'notice' };
-  kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string };
+  // Part B of Kai chat step 1: how = a tapped option or typed text; option_kind = the tapped option's kind; turn = the turn's number after the day's note.
+  kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string; how?: 'tap' | 'typed'; option_kind?: string; turn?: number };
+  kai_sentence_judged: { good: boolean; counted: boolean }; // Kai judged a sentence the learner wrote in the Kai tab
+  kai_chat_closed: { turns: number | null }; // Kai closed the talk after the note (one option: "Keep going")
+  kai_chat_went_on: undefined; // the learner tapped "Keep going"
   kai_notice_shown: { notice_id: string; kind?: 'easy' | 'hard' | 'fit'; first_round?: boolean }; // b20: kind and first_round of the message read
   kai_notice_answered: { notice_id: string; answer: 'ok' | 'yes' | 'no' };
   kai_translation_set: { on: boolean };
