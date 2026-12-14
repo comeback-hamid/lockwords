@@ -130,10 +130,10 @@ test('not in the first round’s swipe lesson: that round has no Kai button and 
   setOpenInTab(false);
   expect(await startFirstRound()).toBe(true);
   await render(<RoundScreen />);
-  expect(screen.getByTestId('tutorial-panel')).toBeOnTheScreen();
+  expect(screen.getByTestId('tutorial-tip')).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('review-card')); // step 1: the card turns to its back
   await settle();
-  expect(screen.getByText('Swipe left: more review')).toBeOnTheScreen();
+  expect(screen.getByText('Swipe left\nif it’s hard')).toBeOnTheScreen();
   expect(screen.queryByTestId('kai-coach')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Make a sentence with Kai' })).toBeNull();
   expect(kept().get(KAI_HINT_KEY)).toBeUndefined();
