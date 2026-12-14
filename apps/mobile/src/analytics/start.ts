@@ -50,17 +50,17 @@ export function startAnalytics() {
 
 // Screen recording (PostHog "session replay", Hamid 2026-12-11; openspec b19-session-replay). Phone only: the web app
 // has no native plugin (`@posthog/react-native-plugin`). The PostHog project decides how many sessions are kept.
-// Private: every text box is hidden, and every chat bubble too (`MaskView` in ChatBubble), so what the learner
-// types and what Kai says never shows. Pictures and the cards' words show: they are our content, not the learner's.
+// Nothing is hidden (Hamid, 2026-12-14: "don't hide anything"): text boxes, chat bubbles, texts and pictures all show.
+// (Until then the iPhone hid every text, because its text-box setting also caught React Native's plain text.)
 // No console logs and no network calls are recorded.
 export function replayOptions(web: boolean) {
   if (web) return {};
   return {
     enableSessionReplay: true,
     sessionReplayConfig: {
-      maskAllTextInputs: true,
+      maskAllTextInputs: false,
       maskAllImages: false,
-      maskAllSandboxedViews: true,
+      maskAllSandboxedViews: false,
       captureLog: false,
       captureNetworkTelemetry: false,
     },
