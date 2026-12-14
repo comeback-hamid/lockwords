@@ -16,7 +16,7 @@ import { setReminderMinutes } from '@/notifications/sync';
 let mockParams: { n?: string } = {};
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, router: { navigate: jest.fn() }, useLocalSearchParams: () => mockParams, useFocusEffect: (f: () => void) => require('react').useEffect(f, []) }));
-jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveDailyMinutes: jest.fn() } }));
+jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), saveChat: jest.fn(), fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveDailyMinutes: jest.fn() } }));
 jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/notifications/sync', () => ({ ...jest.requireActual('@/notifications/sync'), setReminderMinutes: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -31,6 +31,7 @@ beforeEach(() => {
   setLanguage('en');
   mockParams = {};
   mockApi.saveProfile.mockImplementation(async (p) => p);
+  mockApi.saveChat.mockImplementation(async (c) => c);
 });
 
 describe('the flow', () => {
@@ -50,34 +51,38 @@ describe('the flow', () => {
 });
 
 describe('the minutes page', () => {
-  // Hamid, 2026-12-13: onboarding asks for 2 minutes, one page, only yes (it asked 4, then 3, then 2).
-  test('one page: just 2 minutes, only yes', async () => {
+  // Hamid, 2026-12-14: the page is the 2-minute promise (it was "Just 2 minutes a day?" with only yes). Its own states
+  // are in onboarding-promise.test.tsx; here: still one page, 2 minutes, saved with the profile.
+  const promise = async () => {
+    await fireEvent.changeText(screen.getByLabelText('Your name'), 'Maya');
+    await fireEvent.press(button('I promise'));
+  };
+  test('one page: 2 minutes, only the promise', async () => {
     answers();
     await render(<MinutesScreen />);
-    expect(screen.getByRole('header', { name: 'Just 2 minutes a day?' })).toBeOnTheScreen();
-    expect(screen.getByText('Everybody can do 2 minutes.')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Show up 2 minutes a day' })).toBeOnTheScreen();
     expect(screen.getByText('9/10')).toBeOnTheScreen();
-    // Back and yes: nothing else to tap.
-    expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '')).toEqual(['Back', 'Yes, I can do 2 minutes']);
+    // Back and the promise: nothing else to tap.
+    expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '')).toEqual(['Back', 'I promise']);
     expect(screen.queryByText(/4 minutes|3 minutes|words a day/i)).toBeNull();
   });
 
-  test('yes saves 2 minutes and the profile, then the Kai chat opens', async () => {
+  test('the promise saves 2 minutes and the profile, then the Kai chat opens', async () => {
     answers();
     await render(<MinutesScreen />);
-    await fireEvent.press(button('Yes, I can do 2 minutes'));
+    await promise();
     expect(mockApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ dailyMinutes: 2, goal: 'work', interests: [] }));
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
   });
 
-  test('a save that fails stays on the page, says so, and yes can be tapped again', async () => {
+  test('a save that fails stays on the page, says so, and the promise can be tapped again', async () => {
     answers();
     mockApi.saveProfile.mockRejectedValueOnce(new Error('down'));
     await render(<MinutesScreen />);
-    await fireEvent.press(button('Yes, I can do 2 minutes'));
+    await promise();
     expect(screen.getByText('Could not save. Try again.')).toBeOnTheScreen();
     expect(mockRouter.push).not.toHaveBeenCalled();
-    await fireEvent.press(button('Yes, I can do 2 minutes'));
+    await fireEvent.press(button('I promise'));
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/kai');
   });
 });
@@ -175,6 +180,7 @@ describe('the reminder texts', () => {
 test('the profile save in onboarding sets the reminder minutes', async () => {
   answers();
   await render(<MinutesScreen />);
-  await act(async () => fireEvent.press(button('Yes, I can do 2 minutes')));
+  await fireEvent.changeText(screen.getByLabelText('Your name'), 'Maya');
+  await act(async () => fireEvent.press(button('I promise')));
   expect(setReminderMinutes).toHaveBeenCalledWith(2);
 });

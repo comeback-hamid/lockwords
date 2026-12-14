@@ -1,5 +1,5 @@
 # The exam goal (docs/product.md 7.1 step 5): "Pass an exam" leads to "Which exam?" (IELTS, TOEFL, GRE, Cambridge,
-# Other); then just 2 minutes a day (yes), Kai's chat and the plan. Needs the local stack with the stand-in AI. Dev build.
+# Other); then the 2-minute promise (signed), Kai's chat and the plan. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - onboarding
@@ -39,15 +39,15 @@ tags:
 - tapOn: "IELTS"
 - tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "Just 2 minutes a day\\?"
+    visible: "Show up 2 minutes a day"
     timeout: 10000
-- tapOn: "Yes, I can do 2 minutes"
-- extendedWaitUntil:
-    visible: ".*What.s your name.*"
-    timeout: 30000
-- tapOn: "Message.*"
+- tapOn:
+    id: "promise-name"
 - inputText: "Ali"
-- tapOn: "Send"
+- tapOn: "I promise"
+- extendedWaitUntil:
+    visible: ".*Nice to meet you, Ali.*"
+    timeout: 30000
 - extendedWaitUntil:
     visible: ".*What do you .*do.*"
     timeout: 30000

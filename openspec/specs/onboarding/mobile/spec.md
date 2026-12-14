@@ -381,16 +381,39 @@ After the goal (and the exam page), onboarding SHALL ask for a daily minimum in 
 - **WHEN** the profile cannot be saved after a yes
 - **THEN** the page stays, says it could not save, and yes can be tapped again
 
-### Requirement: One page, just 2 minutes, yes only
-The minutes page (Hamid, 2026-12-13; it asked 4, then 3, then 2 minutes) SHALL say "Just 2 minutes a day?", the line "Everybody can do 2 minutes.", and only the main button "Yes, I can do 2 minutes". There is no no and no 1-minute goal. Yes saves `dailyMinutes: 2` and the profile, then the Kai chat starts. The learner can change it in Profile (2, 3 or 4).
+### Requirement: The 2-minute promise
+The minutes page (Hamid, 2026-12-14; Figma V3 O9c 6148:3644 and O9d 6148:3749; before it "Just 2 minutes a day?" with only yes) SHALL show Kai's picture, the title "Show up 2 minutes a day", the line "A small daily habit beats a big plan. At least 2 minutes. More is always welcome.", and a promise card: the label "MY PROMISE", the sentence "I will practice <language> for at least 2 minutes every day." in the handwriting font (the language being learned, as a value in the text), and a signature line with a text box whose placeholder is "Your name". Under the line it SHALL say "Type your name to sign" while no name is typed and "Signed today" once one is. The typed name SHALL show in the handwriting font in forest green; a name in a right-to-left script SHALL be written right to left in a font that has its letters, in the middle of the line. A name is the typed text with no spaces around it, 40 characters at most. The page SHALL make no number claim. The only button is "I promise"; there is no no and no 1-minute goal. The learner can change the minutes in Profile (2, 3 or 4).
 
-#### Scenario: Two minutes
-- **WHEN** the learner taps "Yes, I can do 2 minutes"
-- **THEN** the profile is saved with `dailyMinutes: 2` and the Kai chat opens
+#### Scenario: Empty
+- **WHEN** the page shows and no name is typed (or only spaces)
+- **THEN** the button "I promise" is off and the line under the signature says "Type your name to sign"
 
-#### Scenario: No way to say no
-- **WHEN** the page shows
-- **THEN** it has no text link and no other answer than yes
+#### Scenario: Signed
+- **WHEN** the learner types "Maya"
+- **THEN** the name shows on the line, the text under it says "Signed today", and "I promise" is on
+
+#### Scenario: I promise
+- **WHEN** the learner taps "I promise" with the name "Maya"
+- **THEN** the profile is saved with `dailyMinutes: 2`, then the name "Maya" is saved as the learner's name, the plan draft is asked for, the reminder minutes are set, and the Kai chat opens
+
+#### Scenario: Saving
+- **WHEN** the save is under way
+- **THEN** the button is off and a second tap saves nothing again
+
+#### Scenario: The save fails
+- **WHEN** the profile or the name cannot be saved
+- **THEN** the page stays with the name still signed, says it could not save, and "I promise" can be tapped again
+
+### Requirement: Kai does not ask a signed name again
+When the learner signed the promise with a name, the onboarding chat SHALL open with Kai saying "Hi! I’m Kai 👋" and "Nice to meet you, **<name>**! 🌱" and SHALL go straight to Kai's first question from the server; it SHALL NOT ask "What’s your name?" and the first typed text is the answer to that question. The answers SHALL be saved with the signed name before the plan is made. With no signed name (an old install in the middle of onboarding) the chat SHALL ask the name as in "O10 Kai asks the name".
+
+#### Scenario: Signed name
+- **WHEN** the chat opens after the promise was signed "Maya"
+- **THEN** Kai greets Maya by name, asks its first question, and never asks for the name
+
+#### Scenario: No signed name
+- **WHEN** the chat opens with no signed name
+- **THEN** Kai asks "What’s your name?" and the typed name is saved, as before
 
 ### Requirement: The plan box shows minutes
 The plan box in the onboarding chat ("Your plan is ready") SHALL show the daily minimum ("At least 2 min a day" after onboarding) where it showed the words a day.
