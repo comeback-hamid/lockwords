@@ -8,7 +8,7 @@ import { asItems, itemId, type Round, type RoundItem } from '@/review/types';
 // Today's round: loaded by the Review tab, walked by the round screen, read by Make a sentence.
 // A round is a list of items: word cards and quick checks (V2). `index` counts items.
 // `cards` is the same list without the checks, for the parts that only read words.
-// `added` = the last swipe put a copy of its card at the end (a first Hard), so an undo knows to take it out.
+// `added` = the last swipe put a copy of its card at the end (a first Hard), so an undo knows to take it out (by id).
 // `source` (round 3, part B): where the round came from, so a round kept on the phone is read again from the same
 // place after a restart: 'today' = `GET /v1/review`, 'next' = "Continue" (`POST /v1/review/next`).
 export type RoundSource = 'today' | 'next';
@@ -102,14 +102,18 @@ const infoOf = (r: Pick<Round, 'canContinue'> & RoundInfo): RoundInfo => ({ canC
 export function startRounds(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo, from: RoundSource = 'today') {
   setRound(asItems(server.items), from, 0, { info: infoOf(server), log });
 }
-// b20: the server's next answer joins the stream, after the items there. An item still to come is not added twice (a
-// word done before may come again: a Hard word the server sends back). The log of the session stays.
-export function appendItems(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo) {
-  const have = new Set(round.items.slice(round.index).map(itemId));
+// b20: the server's next answer joins the stream, after the items there. The log of the session stays.
+// Hamid, 2026-12-14 ("a card came back twice"): an item already in this round, done or still to come, is not added
+// again: a swipe may still be saving, so the server can send its card once more. `repeats` (the server has truly
+// nothing new, `takeNext`): an item already done may come again; one still to come is still not added twice.
+// Answers how many items joined.
+export function appendItems(server: Pick<Round, 'items' | 'canContinue'> & RoundInfo, repeats = false): number {
+  const have = new Set((repeats ? round.items.slice(round.index) : round.items).map(itemId));
   const more = asItems(server.items).filter((i) => !have.has(itemId(i)));
   source = 'next';
   info = infoOf(server);
   set(make([...round.items, ...more], round.index, round.added));
+  return more.length;
 }
 // A new session (the goal was reached before): its log starts empty; the items that waited stay first.
 export function newSessionLog() {
@@ -158,9 +162,11 @@ export function replaceCurrent(item: RoundItem) {
 }
 // The server sends this card back once more today (a first Hard): a copy goes to the end of the round.
 // `added` is set only when the copy belongs to the last swipe, so Undo takes out the right one.
+// The learner met the word, so the copy is planted (Hamid, 2026-12-14: never the empty pot in a session).
 export function cameBack(card: ReviewCard) {
   const last = round.items[round.index - 1];
-  set(make([...round.items, { kind: 'card', card }], round.index, last?.kind === 'card' && last.card.id === card.id));
+  const copy: ReviewCard = card.planted === false ? { ...card, planted: true } : card;
+  set(make([...round.items, { kind: 'card', card: copy }], round.index, last?.kind === 'card' && last.card.id === card.id));
 }
 // A swipe or an answer could not be saved: its item is the next item again. Nothing else in the round moves.
 export function putBack(back: ReviewCard | RoundItem) {
@@ -180,8 +186,14 @@ export function putBack(back: ReviewCard | RoundItem) {
 // a quick check comes back as it was (the server sends no card for it).
 export function undone(card?: ReviewCard | null) {
   if (round.index === 0) return;
-  let items = round.added ? round.items.slice(0, -1) : [...round.items];
+  let items = [...round.items];
   const back = items[round.index - 1];
+  // The copy the swipe put at the end goes, found by its id: items added after it (the next answer, a practice
+  // check, a word made meanwhile) stay.
+  if (round.added && back?.kind === 'card') {
+    const copy = items.map(itemId).lastIndexOf(back.card.id);
+    if (copy >= round.index) items.splice(copy, 1);
+  }
   if (card && back?.kind === 'card') items[round.index - 1] = { kind: 'card', card };
   // The swipe that is taken back was a Got it that put a practice check later: it goes too (if not reached yet).
   const checkId = back?.kind === 'card' ? later[back.card.id] : undefined;

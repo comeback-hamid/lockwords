@@ -184,6 +184,14 @@ The practice screen SHALL show the server's items one after another in the serve
 - **WHEN** the next items cannot be loaded
 - **THEN** the screen says it could not load and has Try again, and the clock stops
 
+#### Scenario: A word card shows once
+- **WHEN** the next answer, asked ahead while swipes still save, holds a card already swiped in this stream
+- **THEN** that card is left out; the only repeat is the copy of a first Hard at the end, and a card of the stream comes again only when the server has nothing new after the saves (Hamid, 2026-12-14)
+
+#### Scenario: Undo of a first Hard
+- **WHEN** the learner undoes a first Hard swipe after more items joined behind its copy
+- **THEN** exactly that copy is taken out, and the items after it stay
+
 ### Requirement: Time is up mid-card
 When the goal is reached while a card or a quick check is on screen, the app SHALL let the learner finish it. The end cards come after that swipe or answer. Items that were not shown wait for the next session the same review day.
 
