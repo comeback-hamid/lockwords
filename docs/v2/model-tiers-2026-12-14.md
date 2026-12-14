@@ -7,25 +7,29 @@ the same. Show which part needs the higher model and which part is almost the sa
 This is an eval only. **No model in the app or the server was changed.** The script is
 `apps/server/scripts/model-tiers-eval.ts`.
 
-## The short answer
+## The short answer (final, both judges)
 
-- **Keep the top model** for **card content** (the biggest content part), the **word info line** and the **deck-fit
-  judge**. Make a sentence feedback stays on Sonnet too: Haiku missed one kind of mistake, and Sonnet costs almost
-  nothing there.
+- **Keep the top model** for **card content** (the biggest content part), **Kai chat**, the **deck-fit judge** and
+  **Make a sentence feedback**.
 - **Switch to the lower model** for the **card check**, **gap level check**, **level check**, **Kai note fact check**,
   **language check**, **make a deck**, **plan texts**, **plan sentence** and the **older deck-ideas planner**. The lower
-  model did as well, and on the language check it did better.
-- **Unclear, needs a bigger test**: **quick checks** (the two judges disagree), **plan skeleton**, **change the plan**,
-  **onboarding Kai**, **Kai chat**, **ask about a word**, **word pack** and **Kai script translation**. The samples were
-  too small, or the results were too close to the noise.
+  model did as well, and on the language check, plan texts and make a deck it did a little better.
+- **Unclear, needs a bigger test**: **quick checks** (the two judges disagree), **plan skeleton** and **change the
+  plan** (both lean towards switching, but the samples are small), **onboarding Kai**, **word info line**, **ask about a
+  word**, **word pack** and **Kai script translation**.
 - **Saving if every "switch" part switches:** about **$0.05 per deck** (14 %) and about **$0.15 per signup** (13 %).
   Most of the money is in card content, and that one should stay on the top model.
 
-**A gap you should know about:** the Anthropic account ran out of credit during the judging (2026-12-14). So the
-**Claude judge (Fable 5.1) only judged card content, quick checks and part of the plan skeleton**. Every other judged
-part has **one judge, GPT-6.3 Astra**. The "Claude judge could change this" column says which verdicts could flip when
-the second judge runs. The seeded checker parts need no judge, so their verdicts are complete.
+**What changed after the second judge ran** (the first report, PR #415, had only the GPT judge on most parts):
 
+| Part | First report (GPT judge only) | Final (both judges) | Why |
+|---|---|---|---|
+| Kai chat | Unclear | **Keep Sonnet** | The Claude judge also preferred Sonnet (+39 %); together the range is now above zero. In the "wrong language" turns Haiku agreed to speak French and gave French options, against the app's one-language rule. |
+| Word info line | Keep Astra | **Unclear** | The Claude judge saw no difference (0 %, 50 items); together the range now crosses zero. Astra still left fewer notes out (9 errors vs 13). |
+| Every other part | | **No change** | The Claude judge agreed: plan texts, plan sentence, make a deck and deck ideas stay "switch"; card content stays "keep". |
+
+The seeded checkers did not change either: the third run of the note check and the language check gave the same
+picture.
 
 ## 1. The design (written before the run)
 
@@ -191,45 +195,50 @@ cost; their samples were kept small (4 learners, 1 request).
 ## 2. Results
 
 Measured on 2026-12-14. Costs are from the token counts of every call, at the list prices of section 1. "Net for top" =
-(items the top model won − items the lower model won) ÷ all items judged; +100 % = the top model won everything. Noise =
-the same number for two runs of the top model against each other. The full tables, made by
+(items the top model won − items the lower model won) ÷ all items judged, both judges together; +100 % = the top model
+won everything. Noise = the same number for two runs of the top model against each other. The full tables, made by
 `npx tsx scripts/model-tiers-eval.ts report`, are in section 3.
 
 ### Writer parts, GPT-6.2 Astra → GPT-6.2 Sol
 
-| Part | Quality: net for top (90 % range) | Noise | Hard errors top / low (judges) | Cost per call top → low | Speed per call | Verdict | Claude judge could change this? |
+| Part | Quality: net for top (90 % range) | By judge: GPT / Claude | Noise | Hard errors top / low (judges) | Cost per call top → low | Speed per call | Verdict |
 |---|---|---|---|---|---|---|---|
-| Card content | **+28 %** (+17 to +38), 240 items | −2 % | 18 / **31** | $0.048 → $0.012 (10 words) | 13.6 → 13.3 s | **Keep the top model** | No: both judges ran and both favour the top (+33 % GPT, +23 % Claude) |
-| Quick checks | +8 % (−8 to +25), 240 items | −9 % | 50 / 43 | $0.038 → $0.010 | 14.3 → 12.5 s | **Unclear: needs a bigger test** | Both ran and they disagree: GPT +28 %, Claude −12 % |
-| Plan skeleton | 0 % (−25 to +25), 40 items | −12 % | 14 / 15; code 10 / 10 | $0.140 → $0.036 (outline + 2 fills) | 13.4 → 12.2 s | **Unclear: needs a bigger test** | Yes: Claude judged only 8 items |
-| Plan texts | −67 % (−100 to 0), 6 items | n/a | 3 / 1 | $0.010 → $0.0024 | 4.6 → 4.5 s | **Lower is about the same: switch** | Yes: a top win by the Claude judge would make it unclear |
-| Plan sentence | 0 % (−42 to +42), 12 items | n/a | 0 / 0 | $0.0041 → $0.0011 | 2.8 → 2.0 s | **Lower is about the same: switch** | Same as above |
-| Make a deck | **+1 %** (−3 to +6), 86 items | +2 % | 2 / 2 | $0.042 → $0.010 | 11.7 → 11.3 s | **Lower is about the same: switch** | Only if the Claude judge saw a clear top win; the GPT judge saw none |
-| Change the plan | −100 % (2 items, 1 request) | n/a | 5 / 3 | $0.226 → $0.038 | 16.9 → 15.4 s | **Unclear: needs a bigger test** | Yes |
-| Word pack | +17 % (−17 to +67), 12 items | −50 % | 9 / 7; code 4 / 4 | $0.015 → $0.0038 | 13.2 → 9.0 s | **Unclear: needs a bigger test** | Yes |
-| Word info line | **+10 %** (+3 to +20), 50 items | 0 % | 6 / 9 | $0.017 → $0.0044 (25 words) | 5.9 → 5.6 s | **Keep the top model** | Yes: the win is small (5 wins, 45 ties, 0 losses) |
+| Card content | **+28 %** (+17 to +38), 240 items | +33 % / +23 % | −2 % | 18 / **31** | $0.048 → $0.012 (10 words) | 13.6 → 13.3 s | **Keep the top model** |
+| Quick checks | +8 % (−8 to +25), 240 items | +28 % / **−12 %** | −9 % | 50 / 43 | $0.038 → $0.010 | 14.3 → 12.5 s | **Unclear: needs a bigger test** |
+| Plan skeleton | 0 % (−25 to +27), 64 items | −3 % / +3 % | −12 % | 21 / 22; code 10 / 10 | $0.140 → $0.036 (outline + 2 fills) | 13.4 → 12.2 s | **Unclear** (leans switch) |
+| Plan texts | −75 % (−100 to −50), 12 items | −67 % / −83 % | | 7 / 2 | $0.010 → $0.0024 | 4.6 → 4.5 s | **Lower is about the same: switch** |
+| Plan sentence | −4 % (−42 to +38), 24 items | 0 % / −8 % | +8 % | 4 / 2 | $0.0041 → $0.0011 | 2.8 → 2.0 s | **Lower is about the same: switch** |
+| Make a deck | −4 % (−14 to 0), 189 items | +1 % / −9 % | −8 % | 13 / 7 | $0.042 → $0.010 | 11.7 → 11.3 s | **Lower is about the same: switch** |
+| Change the plan | −100 %, 4 items (1 request) | −100 % / −100 % | | 12 / 9 | $0.226 → $0.038 | 16.9 → 15.4 s | **Unclear** (leans switch) |
+| Word pack | +17 % (−25 to +58), 24 items | +17 % / +17 % | −42 % | 14 / 12; code 4 / 4 | $0.015 → $0.0038 | 13.2 → 9.0 s | **Unclear: needs a bigger test** |
+| Word info line | +5 % (−1 to +13), 100 items | +10 % / 0 % | 0 % | 9 / 13 | $0.017 → $0.0044 (25 words) | 5.9 → 5.6 s | **Unclear** (was "keep") |
 
 ### Fable parts, Claude Fable 5.2 → Claude Opus 5.5
 
-| Part | Quality | Hard errors / misses | Cost per call top → low | Speed per call | Verdict | Claude judge could change this? |
-|---|---|---|---|---|---|---|
-| Card check (seeded) | caught **66 / 66** both | wrongly flagged 0 / 120 → **3 / 120** | $0.021 → $0.010 | 2.7 → 2.9 s | **Lower is about the same: switch** | No judge needed |
-| Gap level check (seeded) | caught **45 / 45** both | wrongly flagged 0 / 45 both | $0.027 → $0.019 | 4.6 → 7.0 s | **Lower is about the same: switch** | No judge needed |
-| Level check (seeded) | caught **45 / 45** both | wrongly flagged 0 / 165 → 4 / 165 | $0.021 → $0.011 | 1.8 → 2.3 s | **Lower is about the same: switch** | No judge needed |
-| Deck-fit judge (seeded) | caught 27 / 27 → **23 / 27** | wrongly flagged 3 / 45 → 1 / 43; **2 answers cut off** | $0.060 → $0.028 | 4.5 → 6.2 s | **Keep the top model** | No judge needed |
-| Onboarding Kai | +8 % (−33 to +50), 12 items; scores 4.0 / 3.0 | 3 / 6 | $0.027 → $0.014 per turn | 3.3 → 3.7 s | **Unclear: needs a bigger test** (leans keep) | Yes |
-| Deck ideas (older Progress tab) | 0 %: 6 ties of 6 | 1 / 1 | $0.0066 → $0.0034 | 1.3 → 1.5 s | **Lower is about the same: switch** | Only if the Claude judge saw a clear top win |
-| Kai script translation | +33 % (−50 to +100), 12 items | 1 / 1 | $0.122 → $0.060 per 60 lines | 20.1 → 18.9 s | **Unclear: needs a bigger test** | Yes |
+| Part | Quality | Hard errors / misses | Cost per call top → low | Speed per call | Verdict |
+|---|---|---|---|---|---|
+| Card check (seeded) | caught **66 / 66** both | wrongly flagged 0 / 120 → **3 / 120** | $0.021 → $0.010 | 2.7 → 2.9 s | **Lower is about the same: switch** |
+| Gap level check (seeded) | caught **45 / 45** both | wrongly flagged 0 / 45 both | $0.027 → $0.019 | 4.6 → 7.0 s | **Lower is about the same: switch** |
+| Level check (seeded) | caught **45 / 45** both | wrongly flagged 0 / 165 → 4 / 165 | $0.021 → $0.011 | 1.8 → 2.3 s | **Lower is about the same: switch** |
+| Deck-fit judge (seeded) | caught 27 / 27 → **23 / 27** | wrongly flagged 3 / 45 → 1 / 43; **2 answers cut off** | $0.060 → $0.028 | 4.5 → 6.2 s | **Keep the top model** |
+| Onboarding Kai | +21 % (−8 to +54), 24 items; GPT +8 % / Claude +33 %; scores 4.25 / 3.00 | 4 / 11 (most are one judge-view gap, see below) | $0.027 → $0.014 per turn | 3.3 → 3.7 s | **Unclear: needs a bigger test** |
+| Deck ideas (older Progress tab) | 0 %: 12 ties of 12 | 5 / 5 | $0.0066 → $0.0034 | 1.3 → 1.5 s | **Lower is about the same: switch** |
+| Kai script translation | −4 % (−62 to +33), 24 items; GPT **+33 %** / Claude **−42 %** | 2 / 3 | $0.122 → $0.060 per 60 lines | 20.1 → 18.9 s | **Unclear: needs a bigger test** |
 
 ### Sonnet parts, Claude Sonnet 5.5 → Claude Haiku 5.5
 
-| Part | Quality | Hard errors / misses | Cost per call top → low | Speed per call | Verdict | Claude judge could change this? |
-|---|---|---|---|---|---|---|
-| Kai chat | +14 % (−14 to +50), 28 items; scores 3.0 / 2.25 | 24 / 23; **1 broken answer shape** (Haiku) | $0.013 → $0.0006 | 3.0 → 1.9 s | **Unclear: needs a bigger test** (leans keep) | Yes |
-| Ask about a word | −33 % (−83 to +17), 12 items | 9 / 8 | $0.0024 → $0.0005 | 2.2 → 4.9 s | **Unclear: needs a bigger test** | Yes |
-| Make a sentence feedback (seeded) | caught 30 / 30 → **28 / 30** | wrongly flagged 0 / 18 both | $0.0043 → $0.0003 | 2.4 → 2.6 s | **Keep the top model** | No judge needed |
-| Kai note fact check (seeded) | caught **40 / 40** both | wrongly flagged 4 / 40 → 5 / 40 | $0.0031 → $0.0002 | 1.5 → 2.0 s | **Lower is about the same: switch** | No judge needed |
-| Language check (seeded) | caught 10 / 12 → **12 / 12** | wrongly flagged 0 / 28 both | $0.0011 → $0.0001 | 1.3 → 1.2 s | **Lower is about the same: switch** | No judge needed |
+| Part | Quality | Hard errors / misses | Cost per call top → low | Speed per call | Verdict |
+|---|---|---|---|---|---|
+| Kai chat | **+27 % (+2 to +57)**, 56 items; GPT +14 % / Claude +39 %; scores 3.50 / 2.25 | 37 / 40; **1 broken answer shape** (Haiku) | $0.013 → $0.0006 | 3.0 → 1.9 s | **Keep the top model** (was unclear) |
+| Ask about a word | −17 % (−48 to +13), 24 items; GPT −33 % / Claude 0 % | 11 / 10 | $0.0024 → $0.0005 | 2.2 → 4.9 s | **Unclear** (leans switch) |
+| Make a sentence feedback (seeded) | caught 30 / 30 → **28 / 30** | wrongly flagged 0 / 18 both | $0.0043 → $0.0003 | 2.4 → 2.6 s | **Keep the top model** |
+| Kai note fact check (seeded) | caught **60 / 60** both | wrongly flagged 6 / 60 → 7 / 59; 1 Haiku time-out | $0.0031 → $0.0002 | 1.8 → 2.2 s | **Lower is about the same: switch** |
+| Language check (seeded) | caught 15 / 18 → **18 / 18** | wrongly flagged 0 / 42 → 1 / 42 | $0.0010 → $0.0001 | 1.3 → 1.3 s | **Lower is about the same: switch** |
+
+Judge agreement (same verdict on the same item): card content 66 %, quick checks 39 %, plan skeleton 52 %, make a deck
+88 %, word info 96 %, Kai chat 79 %, onboarding 44 %, script translation 39 %, the rest 50–100 % on few items. Low
+agreement means the two models were close and the judges' taste decided; that is why quick checks and script
+translation stay unclear.
 
 ### Each verdict in plain words
 
@@ -240,32 +249,32 @@ note **uk** (the British spelling); Sol wrote **B1** and no note, in both runs.
 
 **Quick checks → unclear.** The two judges split: GPT-6.3 Astra liked the top model (+28 %), Claude Fable 5.1 liked the
 lower one (−12 %), and they agreed on only 39 % of items. Both models made silly wrong options now and then ("wear an
-apple"). Hard errors were about the same (50 vs 43). A bigger test with a third judge, or a seeded test of "is a wrong
-option also right?", would settle it. That saving is worth having: about **$0.07 per deck**.
+apple"). Hard errors were about the same (50 vs 43). A seeded test ("is a wrong option also right?") would settle it,
+and it is worth doing: switching would save about **$0.07 per deck**.
 
-**Plan skeleton → unclear.** On 4 learners the two models were even: 19 wins each, the same 10 code errors (mostly a
-whole sentence used as an item), and the same kinds of judge errors. But 4 learners is too few, and the Claude judge
-saw only 8 items. It matters because a plan with no template costs **$0.92 today and $0.24 with Sol**. It is worth a
-test with 10 learners.
+**Plan skeleton → unclear, leans switch.** Now both judges call it even (−3 % and +3 %), with the same 10 code errors
+(mostly a whole sentence used as an item) and the same number of judge errors. But 4 learners is too few to be sure.
+It matters because a plan with no template costs **$0.92 today and $0.24 with Sol**, so a test with 10 learners is
+worth it.
 
-**Plan texts, plan sentence → switch.** These are short translations and one line. Sol was as good or better: it won 5
-of 6 plan-text comparisons, with fewer errors (1 vs 3; Astra's Persian titles sometimes added an instruction). The cost
-is tiny either way, so the risk is small.
+**Plan texts, plan sentence → switch.** These are short translations and one line. Sol was as good or better, and both
+judges agree: Sol won 10 of 12 plan-text verdicts, with fewer errors (2 vs 7; Astra's Persian titles sometimes added an
+instruction). The cost is tiny either way.
 
-**Make a deck → switch.** Across 86 items the two models were even (41 vs 40 wins), as even as two runs of the same
-model. Hard errors were the same (2 vs 2). This verdict comes from the GPT judge only.
+**Make a deck → switch.** Across 189 verdicts the two models were even (81 vs 89 wins), as even as two runs of the same
+model, and the judges agreed 88 % of the time. Sol had fewer judge errors (7 vs 13).
 
-**Change the plan → unclear.** Only one request, so only 2 verdicts (both for Sol). The judge said both broke a rule: each put
-a new deck before the two decks that must not move. It is the most expensive single call ($0.23 → $0.04), so it is worth a
-proper test with 5 to 10 requests.
+**Change the plan → unclear, leans switch.** Both judges preferred Sol in all 4 verdicts, but there was only one
+request. The judges said both broke a rule: each put a new deck before the two decks that must not move. It is the most
+expensive single call ($0.23 → $0.04), so test it with 5 to 10 requests.
 
-**Word pack → unclear.** Too few items, and the noise was larger than the difference. Both models picked some rare words
-for the frequency bands. It runs only once, for a learner who types a language with no word file, so it barely moves
-the cost.
+**Word pack → unclear.** Both judges gave the top +17 %, but on 24 items and with noise larger than the difference.
+Both models picked some rare words for the frequency bands. It runs only once, for a learner who types a language with
+no word file.
 
-**Word info line → keep Astra.** Small but steady: 45 ties, 5 Astra wins, 0 Sol wins, and fewer errors (6 vs 9).
-*Example:* "el agua" — Astra marked it **uncountable**, Sol left the note out. Its cost is small ($0.017 per 25 words).
-The Claude judge could still show this is a tie.
+**Word info line → unclear (was keep).** With the Claude judge it is 89 ties, 8 Astra wins and 3 Sol wins, so the range
+now crosses zero. Sol still left the "uncountable" note out more often (13 errors vs 9; *e.g.* "el agua", "la gente").
+Keeping Astra costs only about $0.013 more per 25 words.
 
 **Card check, gap level check, level check → switch to Opus 5.5.** Opus caught every planted mistake, the same as Fable:
 the Spanish false friends, the swapped translations and examples, and the subtle Persian mistakes ("borrow" as قرض دادن,
@@ -279,33 +288,36 @@ who was clearly a level above their decks. Twice its answer was **cut off** at t
 none, though it changed one deck in the "lucky" case that needed no change (deck 1 of en-b1-b2, all 3 runs). This call
 runs once per learner after the first round, so the top model costs only about $0.03 more per learner.
 
-**Onboarding Kai → unclear, leans keep.** Fable scored higher (4.0 vs 3.0) and the judge found half as many errors
-(3 vs 6), but the wins were even (6 vs 5) and 12 items is too few to be sure. Its cost is
-small: about $0.11 vs $0.06 per signup.
+**Onboarding Kai → unclear.** Both judges preferred Fable (+8 % and +33 %; scores 4.25 vs 3.00), but the range still
+crosses zero. Most of Opus's 11 "errors" were one thing: it told the A1 learner "you are moving abroad". That is not
+invented: the app gives the model the learner's reason to learn ("moving abroad"), but the judges' view of the input
+did not show it. So the judges were too hard on Opus here. Its cost is small: about $0.11 vs $0.06 per signup.
 
-**Deck ideas (older Progress tab) → switch.** All 6 comparisons were ties. It is cheap and rarely used.
+**Deck ideas (older Progress tab) → switch.** All 12 verdicts were ties. It is cheap and rarely used.
 
-**Kai script translation → unclear.** Fable won 8 of 12 parts of the Turkish and Vietnamese scripts, but the range is
-wide. Each language is translated once and then kept, so the cost does not grow with learners. Keeping Fable here costs
-almost nothing.
+**Kai script translation → unclear.** The judges disagree the most here: GPT preferred Fable (+33 %), Claude preferred
+Opus (−42 %). Both found very few errors. Each language is translated once and then kept, so the cost does not grow
+with learners; either choice is safe.
 
-**Kai chat → unclear, leans keep.** Sonnet scored higher (3.0 vs 2.25) and won more turns (16 vs 12). Haiku sent **one
-answer in a broken shape**, and in the "wrong language" turns it sometimes gave one option instead of 2–3, or promised
-French while writing Persian. The noise was large (two Sonnet runs differed a lot), so 14 moments is not enough. Haiku
-is **20 times cheaper** ($0.0006 vs $0.013 a turn), so a bigger test (50+ moments) is worth it.
+**Kai chat → keep Sonnet (was unclear).** With both judges Sonnet wins clearly (35 vs 20; the range is above zero) and
+scores higher (3.50 vs 2.25). Haiku sent one answer in a broken shape. *Example (B2 Persian speaker who wrote in
+French):* Haiku agreed to switch to French and gave French options, against the app's one-language rule; Sonnet kept to
+the learner's languages. Haiku would be 20 times cheaper, so a better prompt could make it worth a new test later.
 
-**Ask about a word → unclear.** Haiku won more (8 vs 4) but the range crosses zero, and Haiku was **slower** here (4.9
-vs 2.2 s a call). The judge found about as many errors in each (9 vs 8). Cheap either way.
+**Ask about a word → unclear, leans switch.** Haiku won more (13 vs 9) but the range crosses zero, and Haiku was
+**slower** here (4.9 vs 2.2 s a call). The judges found about as many errors in each (11 vs 10). Cheap either way.
 
 **Make a sentence feedback → keep Sonnet.** Sonnet caught every planted problem. Haiku twice (in 3 runs) called a
-non-attempt "good" and made up a fix: *"My dog expensive the window very quickly sleeping."* got **"¡Buen trabajo! 👏"** and
-a made-up fix from Haiku, while Sonnet said it was not a real try. Sonnet costs only $0.004 a sentence, so keeping it is cheap.
+non-attempt "good": *"My dog expensive the window very quickly sleeping."* got **"¡Buen trabajo! 👏"** and a made-up
+fix from Haiku, while Sonnet said it was not a real try. Sonnet costs only $0.004 a sentence, so keeping it is cheap.
 
-**Kai note fact check → switch to Haiku.** Both caught all 20 false notes. Both turned down a few true notes as too
-absolute ("not cheap = expensive", the salary–salt origin): 4 for Sonnet, 5 for Haiku. Haiku costs a fifteenth.
+**Kai note fact check → switch to Haiku.** In 3 runs both caught all 20 false notes every time. Both turned down a few
+true notes as too absolute ("not cheap = expensive", the salary–salt origin): 6 for Sonnet, 7 for Haiku. One Haiku
+call hit the app's time limit once. Haiku costs a fifteenth.
 
-**Language check → switch to Haiku.** Haiku did *better*: it found all 6 names that are not languages. Sonnet read
-**"Canada" as Kannada** in both runs.
+**Language check → switch to Haiku.** Haiku did *better*: it found all 6 names that are not languages, in all 3 runs.
+Sonnet read **"Canada" as Kannada** every time. Haiku's one slip: "Brazilian Portuguese" got the code "por" instead of
+"pt" once.
 
 ### What it saves
 
@@ -321,45 +333,45 @@ the small "short right option" call and the tailor call are left out. So these a
 | … and the plan skeleton (outline + 20 fill calls) | $0.92 | $0.92 (unclear, kept) | $0.24 if a bigger test says switch |
 
 The biggest single cost, **card content, should stay on Astra**. The two next-biggest chances to save, **quick checks**
-and the **plan skeleton**, are both "unclear" and are worth a bigger test. Kai chat on Haiku would cut its cost by 95 %,
-but it also needs a bigger test first.
+and the **plan skeleton**, are both "unclear" and worth a bigger test. Kai chat stays on Sonnet, so its daily cost does
+not change.
 
 ### What this eval does not show
 
-- **One judge for most parts.** The second judge is missing on every judged part except card content, quick checks and
-  part of the plan skeleton (no Anthropic credit). The GPT judge is a newer Astra, so on Astra → Sol parts it might
-  like Astra's style. Where both judges ran, they agreed on 66 % of card-content items and 39 % of quick-check items.
 - **Small samples** on plan skeleton (4 learners), change the plan (1 request), onboarding (6 learners), Kai chat (14
   moments) and word pack (2 languages).
-- **Two seeded checkers ran 2 times, not 3** (note check, language check): the third run hit the credit limit and was
-  not counted.
+- **Judges' family.** GPT-6.3 Astra is a newer Astra and Fable 5.1 an older Fable. Where they split (quick checks,
+  script translation) each leaned to its own family, so those verdicts stay unclear.
+- **The judges' view of onboarding** did not show the learner's reason to learn, so they counted a true statement as an
+  invented fact (see onboarding above).
 - English is the learned language in almost every input; Spanish only once.
 
 ### Eval spend
 
-**$15.33** at list prices (runs about $13.70, judges about $1.60). The estimate was about $50; the calls were shorter
-than planned.
+**$19.67** at list prices: the first pass $15.33 (the Anthropic credit ran out during its judging), then $4.34 for the
+missing Claude judge calls and the third run of the note and language checks. The estimate was about $50; the calls
+were shorter than planned.
 
 ## 3. Raw numbers
 
-Made by `npx tsx scripts/model-tiers-eval.ts report` (the run files are in `apps/server/tmp/model-tiers/`, not in git). "Items" are judge verdicts, counted for both judges. Hard errors: by code; by the judges. "$ per call-set" is one run of the part (one call for most parts). Seeded parts: card, gap, level, deck-fit and Make a sentence ran 3 times per arm; note check and language check 2 times.
+Made by `npx tsx scripts/model-tiers-eval.ts report` (the run files are in `apps/server/tmp/model-tiers/`, not in git). "Items" are judge verdicts, counted for both judges. Hard errors: by code; by the judges. "$ per call-set" is one run of the part (one call for most parts). Seeded parts ran 3 times per arm.
 
 | Part | Today → lower | Quality: top wins / ties / low wins (items) | Net for top, 90 % range | Noise (top vs top) net | Judge scores top / low | Hard errors top / low (code; judges) | Failed or backup top / low | $ per call-set top / low | s per call top / low | Judges agree | Net by judge: GPT-6.3 Astra / Fable 5.1 (items) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | card_content | gpt-6.2-astra → gpt-6.2-sol | 108 / 90 / 42 | 28% (17% to 38%) | -2% (-13% to 8%) | 4.50 / 4.17 | 2 / 2; 18 / 31 | 0 / 0 | $0.048 / $0.012 | 13.6 / 13.3 | 66% of 180 | 33% (120) / 23% (120) |
 | quick_checks | gpt-6.2-astra → gpt-6.2-sol | 91 / 78 / 71 | 8% (-8% to 25%) | -9% (-25% to 7%) | 3.75 / 3.79 | 0 / 0; 50 / 43 | 0 / 0 | $0.038 / $0.010 | 14.3 / 12.5 | 39% of 180 | 28% (120) / -12% (120) |
-| plan_skeleton | gpt-6.2-astra → gpt-6.2-sol | 19 / 2 / 19 | 0% (-25% to 25%) | -12% (-62% to 25%) | 3.50 / 3.40 | 10 / 10; 14 / 15 | 0 / 0 | $0.140 / $0.036 | 13.4 / 12.2 | 50% of 8 | -3% (32) / 13% (8) |
-| plan_texts | gpt-6.2-astra → gpt-6.2-sol | 1 / 0 / 5 | -67% (-100% to 0%) | 100% (100% to 100%) | 3.83 / 4.50 | 0 / 0; 3 / 1 | 0 / 0 | $0.010 / $0.0024 | 4.6 / 4.5 | - of 0 | -67% (6) / none |
-| plan_sentence | gpt-6.2-astra → gpt-6.2-sol | 5 / 2 / 5 | 0% (-42% to 42%) | 33% (0% to 67%) | 4.00 / 4.00 | 0 / 0; 0 / 0 | 0 / 0 | $0.0041 / $0.0011 | 2.8 / 2.0 | - of 0 | 0% (12) / none |
-| make_deck | gpt-6.2-astra → gpt-6.2-sol | 41 / 5 / 40 | 1% (-3% to 6%) | 2% (-4% to 10%) | 4.33 / 4.50 | 0 / 0; 2 / 2 | 0 / 0 | $0.042 / $0.010 | 11.7 / 11.3 | - of 0 | 1% (86) / none |
-| change_plan | gpt-6.2-astra → gpt-6.2-sol | 0 / 0 / 2 | -100% (-100% to -100%) | -100% (-100% to -100%) | 2.50 / 3.50 | 0 / 0; 5 / 3 | 0 / 0 | $0.226 / $0.038 | 16.9 / 15.4 | - of 0 | -100% (2) / none |
-| word_pack | gpt-6.2-astra → gpt-6.2-sol | 6 / 2 / 4 | 17% (-17% to 67%) | -50% (-100% to 0%) | 3.25 / 3.75 | 4 / 4; 9 / 7 | 0 / 0 | $0.015 / $0.0038 | 13.2 / 9.0 | - of 0 | 17% (12) / none |
-| word_info | gpt-6.2-astra → gpt-6.2-sol | 5 / 45 / 0 | 10% (3% to 20%) | 0% (0% to 0%) | 4.25 / 3.75 | 0 / 0; 6 / 9 | 0 / 0 | $0.017 / $0.0044 | 5.9 / 5.6 | - of 0 | 10% (50) / none |
-| onboarding_kai | claude-fable-5-2 → claude-opus-5-5 | 6 / 1 / 5 | 8% (-33% to 50%) | -17% (-67% to 50%) | 4.00 / 3.00 | 0 / 0; 3 / 6 | 0 / 0 | $0.027 / $0.014 | 3.3 / 3.7 | - of 0 | 8% (12) / none |
-| plan_decks | claude-fable-5-2 → claude-opus-5-5 | 0 / 6 / 0 | 0% (0% to 0%) | 0% (0% to 0%) | 3.00 / 3.00 | 0 / 0; 1 / 1 | 0 / 0 | $0.0066 / $0.0034 | 1.3 / 1.5 | - of 0 | 0% (6) / none |
-| script_translation | claude-fable-5-2 → claude-opus-5-5 | 8 / 0 / 4 | 33% (-50% to 100%) | 17% (-67% to 100%) | 4.50 / 4.25 | 0 / 0; 1 / 1 | 0 / 0 | $0.122 / $0.060 | 20.1 / 18.9 | - of 0 | 33% (12) / none |
-| kai_chat | claude-sonnet-5-5 → claude-haiku-5-5 | 16 / 0 / 12 | 14% (-14% to 50%) | -36% (-71% to 7%) | 3.00 / 2.25 | 0 / 1; 24 / 23 | 0 / 0 | $0.013 / $0.0006 | 3.0 / 1.9 | - of 0 | 14% (28) / none |
-| ask_word | claude-sonnet-5-5 → claude-haiku-5-5 | 4 / 0 / 8 | -33% (-83% to 17%) | -17% (-67% to 50%) | 3.00 / 3.50 | 0 / 0; 9 / 8 | 0 / 0 | $0.0024 / $0.0005 | 2.2 / 4.9 | - of 0 | -33% (12) / none |
+| plan_skeleton | gpt-6.2-astra → gpt-6.2-sol | 28 / 8 / 28 | 0% (-25% to 27%) | -12% (-47% to 19%) | 3.69 / 3.63 | 10 / 10; 21 / 22 | 0 / 0 | $0.140 / $0.036 | 13.4 / 12.2 | 52% of 48 | -3% (32) / 3% (32) |
+| plan_texts | gpt-6.2-astra → gpt-6.2-sol | 1 / 1 / 10 | -75% (-100% to -50%) | 67% (50% to 83%) | 3.75 / 4.25 | 0 / 0; 7 / 2 | 0 / 0 | $0.010 / $0.0024 | 4.6 / 4.5 | 56% of 9 | -67% (6) / -83% (6) |
+| plan_sentence | gpt-6.2-astra → gpt-6.2-sol | 9 / 5 / 10 | -4% (-42% to 38%) | 8% (-17% to 42%) | 3.75 / 4.00 | 0 / 0; 4 / 2 | 0 / 0 | $0.0041 / $0.0011 | 2.8 / 2.0 | 78% of 18 | 0% (12) / -8% (12) |
+| make_deck | gpt-6.2-astra → gpt-6.2-sol | 81 / 19 / 89 | -4% (-14% to 0%) | -8% (-15% to 0%) | 4.08 / 4.42 | 0 / 0; 13 / 7 | 0 / 0 | $0.042 / $0.010 | 11.7 / 11.3 | 88% of 128 | 1% (86) / -9% (103) |
+| change_plan | gpt-6.2-astra → gpt-6.2-sol | 0 / 0 / 4 | -100% (-100% to -100%) | -100% (-100% to -100%) | 2.50 / 3.50 | 0 / 0; 12 / 9 | 0 / 0 | $0.226 / $0.038 | 16.9 / 15.4 | 100% of 3 | -100% (2) / -100% (2) |
+| word_pack | gpt-6.2-astra → gpt-6.2-sol | 10 / 8 / 6 | 17% (-25% to 58%) | -42% (-83% to 0%) | 3.50 / 3.63 | 4 / 4; 14 / 12 | 0 / 0 | $0.015 / $0.0038 | 13.2 / 9.0 | 56% of 18 | 17% (12) / 17% (12) |
+| word_info | gpt-6.2-astra → gpt-6.2-sol | 8 / 89 / 3 | 5% (-1% to 13%) | 0% (0% to 0%) | 4.13 / 4.00 | 0 / 0; 9 / 13 | 0 / 0 | $0.017 / $0.0044 | 5.9 / 5.6 | 96% of 75 | 10% (50) / 0% (50) |
+| onboarding_kai | claude-fable-5-2 → claude-opus-5-5 | 12 / 5 / 7 | 21% (-8% to 54%) | 8% (-33% to 58%) | 4.25 / 3.00 | 0 / 0; 4 / 11 | 0 / 0 | $0.027 / $0.014 | 3.3 / 3.7 | 44% of 18 | 8% (12) / 33% (12) |
+| plan_decks | claude-fable-5-2 → claude-opus-5-5 | 0 / 12 / 0 | 0% (0% to 0%) | 0% (0% to 0%) | 2.75 / 2.75 | 0 / 0; 5 / 5 | 0 / 0 | $0.0066 / $0.0034 | 1.3 / 1.5 | 100% of 9 | 0% (6) / 0% (6) |
+| script_translation | claude-fable-5-2 → claude-opus-5-5 | 10 / 3 / 11 | -4% (-62% to 33%) | 0% (-50% to 50%) | 4.38 / 4.38 | 0 / 0; 2 / 3 | 0 / 0 | $0.122 / $0.060 | 20.1 / 18.9 | 39% of 18 | 33% (12) / -42% (12) |
+| kai_chat | claude-sonnet-5-5 → claude-haiku-5-5 | 35 / 1 / 20 | 27% (2% to 57%) | -29% (-61% to 4%) | 3.50 / 2.25 | 0 / 1; 37 / 40 | 0 / 0 | $0.013 / $0.0006 | 3.0 / 1.9 | 79% of 42 | 14% (28) / 39% (28) |
+| ask_word | claude-sonnet-5-5 → claude-haiku-5-5 | 9 / 2 / 13 | -17% (-48% to 13%) | 8% (-42% to 58%) | 3.75 / 4.00 | 0 / 0; 11 / 10 | 0 / 0 | $0.0024 / $0.0005 | 2.2 / 4.9 | 50% of 12 | -33% (12) / 0% (12) |
 
 | Seeded part | Today → lower | Bad items caught top / low | Good items wrongly flagged top / low | Inputs that changed between run 1 and 2 top / low | Failed top / low | $ per call-set top / low | s per call top / low |
 |---|---|---|---|---|---|---|---|
@@ -368,10 +380,10 @@ Made by `npx tsx scripts/model-tiers-eval.ts report` (the run files are in `apps
 | level_check | claude-fable-5-2 → claude-opus-5-5 | 45/45 (100%) / 45/45 (100%) | 0/165 / 4/165 | 0/7 / 1/7 | 0 / 0 | $0.021 / $0.011 | 1.8 / 2.3 |
 | deck_fit | claude-fable-5-2 → claude-opus-5-5 | 27/27 (100%) / 23/27 (85%) | 3/45 / 1/43 | 0/9 / 2/7 | 0 / 2 | $0.060 / $0.033 | 4.5 / 6.2 |
 | use_it | claude-sonnet-5-5 → claude-haiku-5-5 | 30/30 (100%) / 28/30 (93%) | 0/18 / 0/18 | 0/16 / 1/16 | 0 / 0 | $0.0043 / $0.0003 | 2.4 / 2.6 |
-| note_check | claude-sonnet-5-5 → claude-haiku-5-5 | 40/40 (100%) / 40/40 (100%) | 4/40 / 5/40 | 0/40 / 1/40 | 0 / 0 | $0.0031 / $0.0002 | 1.5 / 2.0 |
-| language_check | claude-sonnet-5-5 → claude-haiku-5-5 | 10/12 (83%) / 12/12 (100%) | 0/28 / 0/28 | 0/20 / 0/20 | 0 / 0 | $0.0011 / $0.0001 | 1.3 / 1.2 |
+| note_check | claude-sonnet-5-5 → claude-haiku-5-5 | 60/60 (100%) / 60/60 (100%) | 6/60 / 7/59 | 0/40 / 1/40 | 0 / 1 | $0.0031 / $0.0002 | 1.8 / 2.2 |
+| language_check | claude-sonnet-5-5 → claude-haiku-5-5 | 15/18 (83%) / 18/18 (100%) | 0/42 / 1/42 | 0/20 / 0/20 | 0 / 0 | $0.0010 / $0.0001 | 1.3 / 1.3 |
 
-Eval spend (runs + judges, list prices): $15.33.
+Eval spend (runs + judges, list prices): $19.67.
 
 ## 4. The judge prompt (verbatim)
 
