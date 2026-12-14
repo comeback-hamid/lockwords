@@ -13,19 +13,16 @@ tags:
 - runFlow: ../subflows/advanced-to-goal.yaml
 - tapOn: "Travel|Viajar"
 - tapOn: "Continue|Continuar"
-# The minutes question (b20, was words a day): yes to just 2 minutes, the only button
+# The 2-minute promise (2026-12-14): sign with a name, then the main button. Kai's chat does not ask the name.
 - extendedWaitUntil:
     visible:
       id: "minutes-picture"
     timeout: 10000
 - tapOn:
-    id: "question-continue"
-- extendedWaitUntil:
-    visible: ".*name.*"
-    timeout: 30000
-- tapOn: "Message.*|Mensaje.*"
+    id: "promise-name"
 - inputText: "Lena"
-- tapOn: "Send|Enviar"
+- tapOn:
+    id: "question-continue"
 - extendedWaitUntil:
     visible: ".*What do you .*do.*"
     timeout: 30000
