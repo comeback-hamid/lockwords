@@ -9,9 +9,11 @@ import type { RoundItem } from '@/review/types';
 // What the phone keeps (src/rate/state.ts).
 // `firstDay`: the review day this was first kept (the install day). `days`: on how many different review days a round
 // was finished in the Review tab; `lastDay` is the last of them. `asked`: when we asked in the last 365 days (ms).
-// `version`: the app version we last asked in.
-export type RateState = { firstDay: string; days: number; lastDay: string | null; asked: number[]; version: string | null };
+// `version`: the app version we last asked in (the day-one asks keep none). `first`: the review day of the ask after the
+// Day 1 card (Hamid, 2026-12-14); missing on a phone that never had it (a learner from before, who keeps the old rules).
+export type RateState = { firstDay: string; days: number; lastDay: string | null; asked: number[]; version: string | null; first?: string | null };
 
+export const DAY_ONE_ASKS = 2; // the ask after the Day 1 card, and one more after the next goal of that review day
 export const MIN_REVIEW_DAYS = 3; // rounds finished on this many different review days
 export const ASK_GAP_DAYS = 60; // our own gap between two asks
 export const ASKS_PER_YEAR = 3; // as Apple: at most 3 prompts in 365 days
@@ -48,6 +50,30 @@ export function mayAsk(state: RateState, now: Date, version: string): boolean {
   if (state.version !== null && state.version === version) return false;
   if (state.asked.some((a) => t - a < ASK_GAP_DAYS * DAY_MS)) return false;
   return state.asked.filter((a) => t - a < YEAR_MS).length < ASKS_PER_YEAR;
+}
+
+// Why we ask now, or null (Hamid, 2026-12-14: "show rate and review right after the first review of users, before the
+// paywall. If they didn't rate, ask them more on day one."). We cannot know whether they rated, so:
+// - first_round: the learner went on from the Day 1 card (the very first goal). Once per phone. Not "3 review days",
+//   not "not on the install day", and the round need not have gone well.
+// - day_one_again: the next reached goal on that same review day: once more (2 asks on day one at most).
+// - regular: after that (and for a learner from before this rule) the old rules: a good session, `mayAsk`.
+export type AskReason = 'first_round' | 'day_one_again' | 'regular';
+export function askReason(state: RateState, now: Date, version: string, round: { dayOne: boolean; well: boolean }): AskReason | null {
+  const today = reviewDayOf(now);
+  if (round.dayOne) return state.first ? null : 'first_round';
+  if (state.first && state.first === today) {
+    const onDayOne = state.asked.filter((a) => reviewDayOf(new Date(a)) === today).length;
+    return onDayOne < DAY_ONE_ASKS ? 'day_one_again' : null;
+  }
+  return round.well && mayAsk(state, now, version) ? 'regular' : null;
+}
+
+// We asked for this reason. The day-one asks keep the day and no app version, so they never use up the version rule.
+export function askedFor(state: RateState, now: Date, version: string, reason: AskReason): RateState {
+  if (reason === 'regular') return asked(state, now, version);
+  const next = asked(state, now, version);
+  return { ...next, version: state.version, first: state.first ?? reviewDayOf(now) };
 }
 
 // Did this round go well? At least 60 % good, of at least 5: a word is good when it did not come back in the round

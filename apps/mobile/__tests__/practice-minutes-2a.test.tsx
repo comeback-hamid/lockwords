@@ -140,29 +140,31 @@ describe('Profile: practice time', () => {
 describe('the reminder texts', () => {
   const word = { day: '2026-12-13', cardId: 'c1', word: 'harvest', translation: 'cosecha', kind: 'hard' as const, more: [{ cardId: 'c2', word: 'mild' }, { cardId: 'c3', word: 'rent' }] };
 
-  test('the five templates for 4 minutes', () => {
-    expect(REMINDER_TEMPLATES).toEqual(['waiting', 'know', 'remember', 'just', 'one']);
+  // Hamid, 2026-12-14: seven texts (was five), modulo 7, and no swap for a day with one word ("know" says "this word").
+  test('the seven templates for 4 minutes', () => {
+    expect(REMINDER_TEMPLATES).toEqual(['promise', 'meaning', 'waiting', 'know', 'garden', 'just', 'one']);
     expect(REMINDER_TEMPLATES.map((k) => reminderText(k, 4, word))).toEqual([
+      { title: 'Your 4-minute promise', body: 'You promised 4 minutes a day. Keep it today?' },
+      { title: 'Do you know what “harvest” means?', body: 'Tap to find out.' },
       { title: 'Your 4 minutes are waiting', body: 'Start with “harvest”.' },
       { title: 'Do you know these words?', body: 'harvest · mild · rent' },
-      { title: 'Can you remember these words?', body: 'harvest · mild · rent' },
+      { title: 'Time to water your words 🌱', body: '4 minutes today, and they keep growing.' },
       { title: 'Just 4 minutes today?', body: '“harvest” is waiting for you.' },
       { title: 'Do you remember “harvest”?', body: 'Give it at least 4 minutes today.' },
     ]);
   });
 
-  test('which template a day gets: days since 2026-01-01, modulo 5, in order', () => {
+  test('which template a day gets: days since 2026-01-01, modulo 7, in order', () => {
     const a = reminderTemplate('2026-12-13', 3);
     const b = reminderTemplate('2026-12-14', 3);
-    expect(REMINDER_TEMPLATES.indexOf(b)).toBe((REMINDER_TEMPLATES.indexOf(a) + 1) % 5);
-    expect(reminderTemplate('2026-01-01', 3)).toBe('waiting');
-    expect(reminderTemplate('2026-01-02', 3)).toBe('know');
-    expect(reminderTemplate('2026-01-06', 3)).toBe('waiting');
+    expect(REMINDER_TEMPLATES.indexOf(b)).toBe((REMINDER_TEMPLATES.indexOf(a) + 1) % 7);
+    expect(reminderTemplate('2026-01-01', 3)).toBe('promise');
+    expect(reminderTemplate('2026-01-02', 3)).toBe('meaning');
+    expect(reminderTemplate('2026-01-08', 3)).toBe('promise');
   });
 
-  test('a day with one word swaps know for just and remember for one, so two days in a row still differ', () => {
-    expect(reminderTemplate('2026-01-02', 1)).toBe('just');
-    expect(reminderTemplate('2026-01-03', 1)).toBe('one');
+  test('a day with one word gets the same turn; two days in a row still differ', () => {
+    expect(reminderTemplate('2026-01-04', 1)).toBe('know');
     for (let d = 1; d < 30; d++) {
       const day = (n: number) => `2026-01-${String(n).padStart(2, '0')}`;
       expect(reminderTemplate(day(d), 1)).not.toBe(reminderTemplate(day(d + 1), 1));
