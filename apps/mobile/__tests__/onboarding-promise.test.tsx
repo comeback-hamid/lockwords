@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 
 import type { KaiOnboardingReply } from '@/api/client';
 import KaiScreen from '@/app/onboarding/kai';
@@ -125,6 +125,24 @@ describe('the promise page, signed', () => {
     expect(look.fontFamily).not.toMatch(/^Caveat/);
     await sign('Maya');
     expect(styleOf(nameBox()).writingDirection).toBe('ltr');
+  });
+
+  // The scroll itself is `useScrollToEndOnKeyboard` (tested in chat-translate-keyboard.test.tsx): here, the page uses it.
+  test('the page listens for the keyboard to scroll to its end; the button is in the footer, outside the scrolling part', async () => {
+    const shown: (() => void)[] = [];
+    const listen = jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, fn: () => void) => {
+      if (event === 'keyboardDidShow') shown.push(fn);
+      return { remove: jest.fn() };
+    }) as never);
+    try {
+      await render(<MinutesScreen />);
+      expect(shown.length).toBe(1);
+      await act(async () => shown[0]!()); // it must not throw
+      expect(screen.getByTestId('question-footer')).toContainElement(promise());
+      expect(screen.getByTestId('question-scroll')).toContainElement(nameBox());
+    } finally {
+      listen.mockRestore();
+    }
   });
 
   test('the name is 40 letters at most', async () => {

@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
-import { closeKeyboard } from '@/components/chat/keyboard';
+import { closeKeyboard, useScrollToEndOnKeyboard } from '@/components/chat/keyboard';
 import { directionStyle } from '@/components/chat/direction';
 import { QuestionScreen } from '@/components/question-screen';
 import { useLanguage, useT } from '@/i18n';
@@ -47,6 +47,10 @@ export default function MinutesScreen() {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const signed = cleanName(name);
+  // The card is the page's last part: with the keyboard open the page scrolls to its end, so the name stays in view
+  // above the button on a small phone.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToEndOnKeyboard(scroll);
 
   const save = async () => {
     if (!signed || saving) return;
@@ -71,6 +75,7 @@ export default function MinutesScreen() {
   return (
     <QuestionScreen
       step={stepFor('minutes')}
+      scroll={{ ref: scroll }}
       message={failed ? t('onboarding.minutes.saveFailed') : undefined}
       button={{ label: t('onboarding.promise.button'), disabled: saving || !signed, onPress: () => void save() }}>
       <View style={styles.content}>
