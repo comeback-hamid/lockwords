@@ -2,6 +2,7 @@ import { logAiFailure } from '../log.js';
 import { z } from 'zod';
 
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
+import { learnedChoices, learnedLines, linesInLearned, type Languages } from './one-language.js';
 import { withTaughtWords } from './taught-word.js';
 import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
@@ -140,13 +141,18 @@ const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options
 
 // The model's answer, checked. A wrong shape is asked for once more; a thrown call is not.
 // Both tries share one limit of 20 seconds, so a turn never takes longer than that.
-async function ask(kaiChat: KaiChat, ctx: KaiContext): Promise<KaiAnswer | null> {
+// 2026-12-14: an answer with no line in the learned language is a wrong shape too (it would show the learner's own
+// language with the translation switch off). If the second try is the same, it is kept: an answer is never lost to this.
+async function ask(kaiChat: KaiChat, ctx: KaiContext, languages: Languages): Promise<KaiAnswer | null> {
   const deadline = Date.now() + KAI_LIMIT_MS;
+  let own: KaiAnswer | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const parsed = KaiAnswerSchema.safeParse(await kaiChat.answer(ctx, deadline));
-    if (parsed.success) return parsed.data;
+    if (!parsed.success) continue;
+    if (linesInLearned(parsed.data.lines, languages)) return parsed.data;
+    own = parsed.data;
   }
-  return null;
+  return own;
 }
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
@@ -214,9 +220,10 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     ...(opts.tab && text !== null ? { tab: opts.tab.context } : {}),
   };
 
+  const languages: Languages = { learning: profile.learningLanguage, own: profile.nativeLanguage };
   let answer: KaiAnswer | null;
   try {
-    answer = await ask(deps.kaiChat, ctx);
+    answer = await ask(deps.kaiChat, ctx, languages);
   } catch (error) {
     logAiFailure('kai-chat', userId, error);
     answer = null;
@@ -227,7 +234,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // Deck ideas never come with the hello, and never with "your deck is ready" or "I changed your plan".
   const ideas = opening || quiet ? undefined : withPlanSize(answer.decks, ctx.planDeck);
   // The options: the opening has its four, the end of a change its two, every other line what Kai gave.
-  const choices = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
+  const given = opening ? toChoices(answer.options, answer.optionTranslations, MENU) : changed?.state === 'done' ? afterChangeChoices(answer.options, answer.optionTranslations) : toChoices(answer.options, answer.optionTranslations);
   const tab = opts.tab && text !== null ? opts.tab : null;
   // A change starts only for a learner's own words, with a plan that has a deck to change, one at a time, and at most
   // MAX_PLAN_CHANGES_PER_DAY a day (each one is a strong model call and prepares decks again).
@@ -244,10 +251,14 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // A table with words to add asks "Add them all?".
   const answerLines =
     many && toAdd && tab?.addWordsLine ? [...answer.lines.slice(0, -1), tab.addWordsLine(toAdd)] : tab && word && !owned && !quiet && !request ? [...answer.lines.slice(0, -1), tab.addLine(word.word)] : answer.lines;
-  // Build 23: a line about a word card keeps the word in its translation, else it shows as the line itself.
-  const taughtWords = [word?.word, ...(many ?? []).map((w) => w.word), tab?.context.card?.word].filter((w): w is string => !!w);
-  const lines = withTaughtWords(answerLines, quiet ? [] : taughtWords);
   const asksFor = tab && answer.sentence ? await tab.cardOf(answer.sentence).catch(() => null) : null;
+  // Build 23: a line about a word card keeps the word in its translation, else it shows as the line itself.
+  const taughtWords = [word?.word, ...(many ?? []).map((w) => w.word), tab?.context.card?.word, tab?.context.sentenceAsk?.word, asksFor?.word, tab?.context.opener?.word].filter((w): w is string => !!w);
+  // 2026-12-14, one language per bubble: Kai's lines are in the learned language, and so are the options. An option
+  // that is itself a sentence or word to say has no translation (src/kai/one-language.ts). The opening's four options
+  // and the two after a plan change are fixed texts and stay as they are.
+  const lines = withTaughtWords(learnedLines(answerLines, languages), quiet ? [] : taughtWords);
+  const choices = opening || changed ? given : learnedChoices(given, { ...languages, lines: lines.map((l) => l.text), words: quiet ? [] : taughtWords });
   const moves = !!request || (answer.action === 'review' && !quiet);
   const ended = tab ? tab.ending(choices, lines.at(-1)!.text, moves ? 'moves' : asksFor || tab.keepAsking ? 'sentence' : word && !quiet && !request ? 'word' : 'talk') : choices;
   const asked = tab?.asked ?? saidLine ?? undefined;

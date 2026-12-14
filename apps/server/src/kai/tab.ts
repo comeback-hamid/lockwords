@@ -11,6 +11,7 @@ import type { Choice } from './abilities/plan.js';
 import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
 import type { KaiNotices } from './notice.js';
 import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
+import { learnedLines } from './one-language.js';
 import { isSentenceTry } from './sentence-try.js';
 import { withTaughtWords } from './taught-word.js';
 import { dueTeach, NOTHING_TAUGHT, TEACH_KINDS, teachOf, type TeachWhat } from './teach.js';
@@ -90,7 +91,7 @@ export function createKaiTab(deps: KaiTabDeps) {
   const count = (userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date) => store.event(userId, name, details, now).catch(() => {});
 
   // The opener of one kind, or null when it cannot be made for this learner (then the next kind is tried).
-  type MakeCtx = { userId: string; s: Scripts; input: Omit<OpenerInput, 'kind'>; words: TabWord[]; last: OpenerRow | null; day: string; now: Date; about: AboutLearner; streak: number; job: string | null };
+  type MakeCtx = { languages: { learning: string; own: string }; userId: string; s: Scripts; input: Omit<OpenerInput, 'kind'>; words: TabWord[]; last: OpenerRow | null; day: string; now: Date; about: AboutLearner; streak: number; job: string | null };
   // The fixed new-word opener; a learner with a job also gets "A word for my job".
   const newWord = (c: MakeCtx): OpenerToSave => ({
     day: c.day, kind: 'new_word', answer: null, card: false, sentence: false, word: null,
@@ -154,7 +155,8 @@ export function createKaiTab(deps: KaiTabDeps) {
     if (!wordless && !word) return null;
     const input: OpenerInput = { ...c.input, kind, about: c.about, ...(word ? { word: { word: word.word, translation: word.translation, example: word.example } } : {}), ...(praise ? { praise } : {}), ...(kind === 'streak' ? { streak: c.streak } : {}) };
     const written = OpenerSchema.parse(await deps.writer.write(input)); // a failed call or a wrong shape: the caller falls back
-    let lines = written.lines;
+    // 2026-12-14: a line written in the learner's own language is not shown as its own bubble (src/kai/one-language.ts).
+    let lines = learnedLines(written.lines, { learning: c.languages.learning, own: c.languages.own });
     let choices: Choice[] = written.choices.map((x) => ({ text: x.text, translation: x.translation || null, action: null }));
     // The model's numbers must be the server's: any other number, or no count at all, and the fixed line is used.
     // Numbers the learner gave us ("IELTS 7.5" in the goal) may be named too.
@@ -210,7 +212,7 @@ export function createKaiTab(deps: KaiTabDeps) {
         // The name every other day only: openers all started "Hola, NAME" (the Kai chat review).
         const withName = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS) % 2 === 0;
         const c = {
-          userId, s, words, last, day, now, about, job: known.occupation,
+          languages: { learning: profile.learningLanguage, own: profile.nativeLanguage }, userId, s, words, last, day, now, about, job: known.occupation,
           streak: STREAK_DAYS.includes(streak) ? streak : 0,
           input: { learningLanguage: listedLanguage(profile.learningLanguage)?.name ?? profile.learningLanguage, nativeLanguage: listedLanguage(profile.nativeLanguage)?.name ?? profile.nativeLanguage, cefr: planCefr(profile), name: withName ? name : null },
         };
@@ -271,7 +273,11 @@ export function createKaiTab(deps: KaiTabDeps) {
       if (!profile) return { ok: false, error: 'no_profile' };
       const [s, newest] = await Promise.all([scripts(profile.learningLanguage, profile.nativeLanguage), store.newest(userId)]);
       const kaiLine = newest?.from === 'kai' ? newest : null;
-      const tapped = kaiLine ? kaiLine.options.some((o) => same(o, text)) : false;
+      // 2026-12-14: an app with the translation switch on shows an option in the learner's own language and sends that
+      // label. It is still a tap on that option: `said` is the option as Kai wrote it, for everything the server matches.
+      const offered = kaiLine?.choices?.find((c) => same(c.text, text) || (!!c.translation && same(c.translation, text)));
+      const tapped = kaiLine ? !!offered || kaiLine.options.some((o) => same(o, text)) : false;
+      const said = offered?.text ?? text;
       const opener = kaiLine?.openerId ? await store.openerById(userId, kaiLine.openerId) : null;
       const answering = opener && !opener.answered && !opts.asked && !opts.cardId ? opener : null;
       const about = opts.cardId && !opts.asked ? await deps.cards.get(userId, opts.cardId).catch(() => null) : null;
@@ -281,21 +287,23 @@ export function createKaiTab(deps: KaiTabDeps) {
 
       // "Quiz me" is a quiz in the chat, made and answered by the server with no model call; "Practice in Review"
       // goes to Review (the Kai chat review, proposal 3: "Quiz me" opened Review 17 of 17 times).
-      const says = (...keys: string[]) => keys.some((k) => same(text, s.choice(k).text) || same(text, ENGLISH_SCRIPT[k] ?? ''));
+      const says = (...keys: string[]) => keys.some((k) => [s.choice(k).text, s.choice(k).translation ?? '', ENGLISH_SCRIPT[k] ?? ''].some((t) => same(said, t) || same(text, t)));
       let result: TurnResult | null = null;
       const own = !opts.asked && !about; // not an answer to a question the app showed itself
-      if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, now);
+      if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, said, now);
       else if (own && says('tabQuiz', 'tabQuizAgain')) result = await chatQuiz(chat, s, userId, text, now, opts.zone);
       else if (own && (says('tabPracticeNow') || same(text, 'Practice in Review'))) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
       if (result) {
         /* the server answered */
       } else if (askToday && !tapped && own) result = await judge(chat, s, userId, askToday, text, now, opts.zone, many);
       else {
+        // Kai asked for a sentence today and this text is a tap, not the sentence: Kai knows it still waits for one.
+        const waits = askToday && own ? await deps.cards.get(userId, askToday).catch(() => null) : null;
         const asked = opts.asked ? s.line(opts.asked === 'add_word' ? 'tabAskWord' : 'tabAskDeck') : about ? { ...s.line('tabAboutWord', { word: about.word }), cardId: about.id } : undefined;
         result = await kaiTurn(chat, userId, text, now, {
           zone: opts.zone,
           tab: {
-            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}) },
+            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}) },
             ...(asked ? { asked } : {}),
             ending: ending(s),
             owned: (word) => store.owned(userId, word),
@@ -327,10 +335,10 @@ export function createKaiTab(deps: KaiTabDeps) {
     return fixedTurn(chat, userId, text, now, [s.line('tabQuizAsk', { word: q.word.word })], q.choices, null, q.word.cardId);
   }
   // A tap on a meaning of the chat quiz: right or not, the meaning, then "Another quiz" and "Practice in Review".
-  async function quizAnswer(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, now: Date): Promise<TurnResult | null> {
+  async function quizAnswer(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, said: string, now: Date): Promise<TurnResult | null> {
     const card = await deps.cards.get(userId, cardId);
     if (!card) return null;
-    const line = s.line(same(text, card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
+    const line = s.line(same(said, card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
     return fixedTurn(chat, userId, text, now, [line], [s.choice('tabQuizAgain'), s.choice('tabPracticeNow')], null);
   }
 
@@ -342,7 +350,7 @@ export function createKaiTab(deps: KaiTabDeps) {
     // No such card any more: a normal turn. A typed ask for an example ("another example") is not a try, nor is a
     // greeting, a thanks or a "later" (isSentenceTry): Kai answers it and keeps asking for the sentence.
     const notATry = card ? asksForExample(text, card.word) || !isSentenceTry(text, card.word) : false;
-    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many }, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
+    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many, ...(card && notATry ? { sentenceAsk: { word: card.word } } : {}) }, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
     let verdict;
     try {
       const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);

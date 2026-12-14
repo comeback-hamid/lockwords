@@ -229,3 +229,43 @@ A server test SHALL fail when a language file misses a key of the English script
 #### Scenario: Broken file
 - **WHEN** the Persian file lacks `{name}` in `planReady`
 - **THEN** the test fails and names the key
+
+### Requirement: Kai's lines are in the learned language
+Every line Kai writes in the chat and in the daily opener SHALL be in the learned language, for every level, and its translation SHALL be in the learner's own language. The prompt SHALL NOT tell Kai to write a line in the learner's own language. When the two languages use different letters, the server SHALL check the answer: a line with its two sides the wrong way round is turned back, a line written only in the learner's own language is left out, and an answer with no line in the learned language is asked for once more (if it comes back the same it is kept).
+
+#### Scenario: A total beginner
+- **WHEN** an A0 Persian speaker learning English gets an answer with one English line and one Persian line
+- **THEN** only the English line is saved and sent, with its Persian translation
+
+#### Scenario: The learner asks for their language
+- **WHEN** the learner asks Kai to speak Persian
+- **THEN** Kai is told to keep writing in English with easier words and to point at the translation button
+
+### Requirement: Options to say stay in the learned language
+A tap option's text SHALL be in the learned language. An option that is itself a sentence or word to say or write in the learned language SHALL have no translation: one Kai marked (its translation entry is null or the option itself), a sentence Kai said in the same turn, a taught word, or a whole sentence with a taught word. A translation that lost a taught word SHALL be dropped. An option written in the learner's own language SHALL be turned back when its other side is in the learned language, and left out otherwise. Options that are commands or answers to Kai keep their translation.
+
+#### Scenario: The example sentence as an option
+- **WHEN** Kai says "I have **three** bags." and offers the options "I have three bags." (translated to Persian) and "Skip this word"
+- **THEN** the first option has no translation and the second keeps its Persian
+
+### Requirement: A sentence in the learner's own language is not the sentence
+When Kai asked for a sentence with a word and the learner's next text is not a try (written in their own language, or a tapped option), Kai SHALL be told that it still waits for the sentence and that it must not praise or accept a sentence in the learner's own language. Nothing is judged or counted.
+
+#### Scenario: A Persian sentence
+- **WHEN** Kai asked for a sentence with "three" and the learner sends «من سه چمدان دارم.»
+- **THEN** the turn has no review, Kai is told about the open ask, and the ask stays on Kai's last line
+
+### Requirement: A tap on a translated option is that option
+A text that equals the translation of an option of Kai's newest line SHALL count as a tap on that option, so the server's own answers ("Quiz me", "Practice now", a quiz answer) work with the translation switch on.
+
+#### Scenario: Quiz me in Persian
+- **WHEN** the app sends the Persian label of "Quiz me"
+- **THEN** the server answers with its own quiz and no model call
+
+### Requirement: The card talk's offers are in Kai's script
+The script SHALL have the three things the app offers when Kai is opened from a card (`tabWordSentence`, `tabWordExamples`, `tabWordQuestion`), so the app can show them in both languages.
+
+#### Scenario: Persian
+- **WHEN** the app reads the script for Persian and English
+- **THEN** both have the three lines with `{word}`
+
