@@ -30,6 +30,12 @@ const schema = z.object({
     .string()
     .default('true')
     .transform((v) => v.trim().toLowerCase() !== 'false'),
+  // Kai chat step 1, the rollback switch (on by default): "false" = Kai's daily message is one of the kinds from
+  // before (fun fact, quiz, …) and not a word note; nothing is made ahead (src/kai/tab.ts).
+  KAI_NOTE: z
+    .string()
+    .default('true')
+    .transform((v) => v.trim().toLowerCase() !== 'false'),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.

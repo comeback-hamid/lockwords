@@ -68,6 +68,7 @@ export type KaiStore = {
   lastOpeningAt(userId: string): Promise<Date | null>;
   userTurnsSince(userId: string, since: Date): Promise<number>;
   notes(userId: string): Promise<string[]>; // oldest first
+  notesAbout?(userId: string, text: string): Promise<NonNullable<KaiMemory['notesAbout']>>; // Kai chat step 1: old notes about a word the text names
   facts(userId: string, now: Date, zone?: string): Promise<KaiFacts>; // zone: the learner's time zone (X-Time-Zone), for practice by review day
   setTranslation(userId: string, on: boolean): Promise<boolean>; // false = no profile
   saidReady?(userId: string, deckId: string): Promise<boolean>; // Kai already told the learner this deck is ready
@@ -191,7 +192,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     return { ok: false, error: 'too_many_messages' };
   }
 
-  const [history, notes, facts, plan, planFacts] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now, opts.zone), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null]);
+  const [history, notes, facts, plan, planFacts, notesAbout] = await Promise.all([deps.kai.messages(userId, HISTORY_FOR_KAI), deps.kai.notes(userId), deps.kai.facts(userId, now, opts.zone), text !== null && deps.plans ? deps.plans.get(userId) : null, deps.planChanges?.facts(userId) ?? null, text && deps.kai.notesAbout ? deps.kai.notesAbout(userId, text).catch(() => []) : []]);
   const planDeck = text !== null && plan ? plannedDeck(text, plan.items) : null;
   // Round 4: Kai's round message that the text answers. It joins the thread once, just before the learner's line.
   const saidLine = opts.said && text !== null && !history.some((m) => m.from === 'kai' && m.text === opts.said) ? { text: opts.said, translation: null, source: 'notice' as const } : null;
@@ -209,7 +210,7 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
     words: { ...facts.words, sample: facts.words.sample.slice(0, 10) },
     opening,
     firstVisit: opening && !history.some((m) => m.source !== 'onboarding'), // the first chat (onboarding) is not a visit
-    ...(facts.memory ? { memory: { ...facts.memory, now: now.toISOString() } } : {}),
+    ...(facts.memory ? { memory: { ...facts.memory, now: now.toISOString(), ...(notesAbout.length ? { notesAbout } : {}) } } : {}),
     userText: text,
     today: reviewDay(now).day,
     decks: facts.decks ?? NO_DECK_FACTS,

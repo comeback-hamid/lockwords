@@ -19,14 +19,14 @@ const Kind = z.enum(ALL_OPENER_KINDS);
 const OpenerSchema = z
   .object({
     opener: z
-      .object({ id: z.string(), kind: Kind, day: z.string(), answered: z.boolean(), word: z.string().optional(), cardId: z.string().optional() })
+      .object({ id: z.string(), kind: Kind, day: z.string(), answered: z.boolean(), word: z.string().optional(), cardId: z.string().optional(), noteKind: z.string().optional(), asks: z.boolean().optional() }) // noteKind, asks: a word note (kind `note`)
       .nullable(), // null = the learner has no profile yet
     messages: z.array(MessageSchema), // the opener's lines, in chat order
-    removed: z.array(z.string()), // chat lines that are gone: yesterday's opener that was never answered
+    removed: z.array(z.string()), // chat lines that are gone: an earlier day's message that was never read
   })
   .openapi('KaiOpener');
 const DotSchema = z
-  .object({ dot: z.boolean(), opener: z.enum(['new', 'waiting']).nullable(), notice: z.boolean() }) // opener: new = not made yet today, waiting = not answered
+  .object({ dot: z.boolean(), opener: z.enum(['new', 'waiting']).nullable(), notice: z.boolean(), note: z.enum(['making', 'ready', 'read']).nullable().optional() }) // opener: new = not made yet today, waiting = not answered. note: making = being made, ready = made and not read (the dot), read
   .openapi('KaiDot');
 
 const postOpener = createRoute({ method: 'post', path: '/kai/opener', security, responses: { 200: json(OpenerSchema, "Today's opener, made the first time the tab is opened that day. Safe to repeat"), ...unauthorized } });
@@ -58,7 +58,7 @@ export function kaiTabRoutes(deps: Deps) {
     })
     .openapi(getDot, async (c) => c.json(await need('kaiTab').dot(need('profiles'), deps.kaiNotices, c.get('user').id, now(), c.req.header('X-Time-Zone')), 200))
     .openapi(postEvent, async (c) => {
-      await need('kaiTab').event(c.get('user').id, 'tab_opened', {}, now());
+      await need('kaiTab').tabOpened(c.get('user').id, now(), c.req.header('X-Time-Zone'));
       return c.body(null, 204);
     });
 }

@@ -113,6 +113,10 @@ export const LINES = {
   tabWordSentence: 'Make a sentence with “{word}”',
   tabWordExamples: 'More examples of “{word}”',
   tabWordQuestion: 'I have a question about “{word}”',
+  // Kai chat step 1 (the daily note): the server writes these lines; here so every language has them.
+  noteExample: 'Show me an example',
+  noteGap: 'Fill the gap',
+  noteFallback: 'You know **{word}**. Here it is in a sentence:',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.

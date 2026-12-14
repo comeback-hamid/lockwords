@@ -43,7 +43,7 @@ export type KaiContext = {
   // Build 12. manyWords (93): the app can show several words under one line. card (95): the learner opened Kai from
   // this card (the Kai button on its back) and Kai asked what they want to do with the word.
   // sentenceAsk (2026-12-14): Kai asked for a sentence with this word and the learner's text is not that sentence.
-  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string }; sentenceAsk?: { word: string } };
+  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean; note?: string }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string }; sentenceAsk?: { word: string } };
 };
 
 export const MAX_LINES = 3;

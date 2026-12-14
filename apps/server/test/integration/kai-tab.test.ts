@@ -17,12 +17,13 @@ import { createWidgetStore } from '../../src/db/widget.js';
 import { inlineWordPictureJobs } from '../../src/decks/word-pictures.js';
 import { loadEnv } from '../../src/env.js';
 import { createRandomWordsStore } from '../../src/decks/random-words.js';
-import { createKaiTab } from '../../src/kai/tab.js';
+import { createKaiTab, type KaiTab } from '../../src/kai/tab.js';
 import { createKaiTabStore } from '../../src/kai/tab-store.js';
 import { scriptReader } from '../../src/kai/script.js';
 import { fixtureSheetMaker } from '../../src/llm/deck-pictures.js';
 import { fixtureDeckMaker, fixtureUseItJudge } from '../../src/llm/fixture.js';
 import { fixtureKaiChat, type KaiChat, type KaiContext } from '../../src/llm/kai-chat.js';
+import { fixtureNoteChecker, fixtureNoteWriter, type NoteChecker, type NoteWriter, type NoteWriterInput } from '../../src/llm/kai-note.js';
 import { fixtureOpenerWriter, type OpenerInput, type OpenerWriter } from '../../src/llm/kai-opener.js';
 import { fixtureQuickCheckMaker } from '../../src/llm/quick-checks.js';
 import { fixturePlanTailor } from '../../src/llm/tailor-plan.js';
@@ -61,16 +62,27 @@ let written: OpenerInput[] = [];
 let writer: OpenerWriter = fixtureOpenerWriter;
 let seen: KaiContext[] = [];
 let kaiChat: KaiChat = fixtureKaiChat;
+// Kai chat step 1: the note's writer and checker (stand-ins a test can replace), and what the writer was asked.
+let noted: NoteWriterInput[] = [];
+let noteWriter: NoteWriter = fixtureNoteWriter;
+let noteChecker: NoteChecker = fixtureNoteChecker;
+let kaiTab: KaiTab;
+let signInOld: (sub: string) => Promise<Call>; // a server with KAI_NOTE=false
+const profiles = createProfilesStore(db);
 
 beforeAll(async () => {
   const t = await makeTestKeys();
   // teach: false = the day's opener never teaches here; these tests check the kinds' turn. The teaching moments (build 12) have their own tests in kai-b12.test.ts.
-  const kaiTab = createKaiTab({ store: createKaiTabStore(db), writer: { write: (i) => (written.push(i), writer.write(i)) }, script: scriptReader({}), cards, useItJudge: fixtureUseItJudge, teach: false });
-  const app = createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles: createProfilesStore(db), decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs: inlinePlanJobs(deps), spareJobs, widget: createWidgetStore(db), reviewNow: () => now, kai, kaiChat: { answer: (c) => (seen.push(c), kaiChat.answer(c)) }, kaiNow: () => now, randomWords: createRandomWordsStore(db), kaiTab, deckMaker: fixtureDeckMaker });
-  signIn = async (sub) => {
+  const tabDeps = { store: createKaiTabStore(db), writer: { write: (i: OpenerInput) => (written.push(i), writer.write(i)) }, script: scriptReader({}), cards, useItJudge: fixtureUseItJudge, teach: false };
+  // waitMs: the tests' models answer at once; a test with a slow one sees the safe note after 0.3 s, not 25.
+  kaiTab = createKaiTab({ ...tabDeps, noteWriter: { write: (i) => (noted.push(i), noteWriter.write(i)) }, noteChecker: { check: (i) => noteChecker.check(i) }, waitMs: 300 });
+  const appWith = (tab: KaiTab) => createApp({ keys: t.keys, issuer: ISSUER, users: createUsersStore(db), profiles, decks: createDecksStore(db), cards, pictures, learnerPlan: plan, planJobs: inlinePlanJobs(deps), spareJobs, widget: createWidgetStore(db), reviewNow: () => now, kai, kaiChat: { answer: (c) => (seen.push(c), kaiChat.answer(c)) }, kaiNow: () => now, randomWords: createRandomWordsStore(db), kaiTab: tab, deckMaker: fixtureDeckMaker });
+  const signer = (app: ReturnType<typeof appWith>) => async (sub: string): Promise<Call> => {
     const headers = { Authorization: `Bearer ${await t.token({ sub })}`, 'Content-Type': 'application/json', 'X-Time-Zone': 'UTC' };
     return async (path, method = 'GET', body) => app.request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   };
+  signIn = signer(appWith(kaiTab));
+  signInOld = signer(appWith(createKaiTab({ ...tabDeps, note: false })));
 }, 30_000);
 beforeEach(() => {
   now = START;
@@ -78,6 +90,9 @@ beforeEach(() => {
   seen = [];
   writer = fixtureOpenerWriter;
   kaiChat = fixtureKaiChat;
+  noted = [];
+  noteWriter = fixtureNoteWriter;
+  noteChecker = fixtureNoteChecker;
 });
 afterAll(() => pool.end());
 
@@ -87,7 +102,7 @@ type Round = { items: Item[] };
 type Plan = { decks: { id: string }[] };
 type Choice = { text: string; translation: string | null; action: string | null };
 type Message = { id: string; from: 'kai' | 'user'; text: string; translation: string | null; word?: { word: string; already: boolean; added: boolean }; opener?: { id: string; kind: string }; sentence?: { cardId: string; word: string } };
-type Opener = { opener: { id: string; kind: string; day: string; answered: boolean; word?: string; cardId?: string } | null; messages: Message[]; removed: string[] };
+type Opener = { opener: { id: string; kind: string; day: string; answered: boolean; word?: string; cardId?: string; noteKind?: string; asks?: boolean } | null; messages: Message[]; removed: string[] };
 type Chat = { messages: Message[]; choices: Choice[] };
 type Turn = { userMessage: Message | null; messages: Message[]; options: string[]; choices: Choice[]; action?: string | null; review?: { cardId: string; word: string; good: boolean; counted: boolean; stage: number } };
 const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
@@ -95,9 +110,9 @@ const profile = { learningLanguage: 'en', nativeLanguage: 'es', level: 'some_bas
 const tick = () => (now = new Date(now.getTime() + 1000));
 
 // A learner with a fresh plan who did their first round: 5 new words, all Got it, the 2 checks right.
-async function learner(opts: { profile?: boolean } = {}) {
+async function learner(opts: { profile?: boolean; old?: boolean } = {}) {
   const sub = crypto.randomUUID();
-  const me = await signIn(sub);
+  const me = await (opts.old ? signInOld : signIn)(sub);
   if (opts.profile === false) return { sub, me, words: [] as Card[] };
   expect((await me('/v1/profile', 'PUT', { ...profile, wordsPerDay: 5 })).status).toBe(200);
   expect((await me('/v1/profile/chat', 'PUT', { name: 'Maya' })).status).toBe(200);
@@ -115,96 +130,191 @@ const opener = (me: Call) => (tick(), json<Opener>(me('/v1/kai/opener', 'POST'))
 const turn = (me: Call, body: object) => (tick(), json<Turn>(me('/v1/kai/chat/turns', 'POST', body)));
 const events = async (sub: string) => (await db.execute(sql`select name, details from kai_events where user_id = ${sub} order by created_at, id`)).rows as { name: string; details: Record<string, unknown> }[];
 const nextDay = (days = 1) => (now = new Date(now.getTime() + days * DAY));
+const openTab = async (me: Call) => expect((await me('/v1/kai/events', 'POST', { name: 'tab_opened' })).status).toBe(204);
+const rows = async (sub: string) => (await db.execute(sql`select day, kind, note_kind, word, asks, "check", read_at, learned from kai_openers where user_id = ${sub} order by day`)).rows as { day: string; kind: string; note_kind: string | null; word: string | null; asks: boolean; check: { verdict: string; tries: number; model: string | null; problem?: string } | null; read_at: Date | null; learned: number | null }[];
+// More planted words, so a learner does not run out of words for notes, or passes a praise step.
+const plant = (sub: string, n: number) => db.execute(sql`update cards set stage = 1, planted_at = ${now.toISOString()}, due_at = ${new Date(now.getTime() + DAY).toISOString()} where id in (select c.id from cards c join decks d on d.id = c.deck_id where d.user_id = ${sub} and c.planted_at is null and c.translation <> '' order by d.position, c.position limit ${n})`);
+const MID = ['close_word', 'second_meaning', 'common_mistake', 'family'];
 
-test('one opener a day, made once with the fast model; an unanswered one is replaced the next day; an answered one stays', async () => {
+// Kai chat step 1 (Hamid, 2026-12-14): the daily message is a note about a learned word, made ahead by a job. The
+// dot is on while it is not read. A note never read is replaced the next day; a read one stays, also with no tap.
+test('one note a day, made once and ahead; the dot; a note never read is replaced the next day; a read one stays', async () => {
   const l = await learner();
-  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'new', notice: false });
+  // The app starts: the dot route never waits, it starts the job.
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: 'new', notice: false, note: 'making' });
+  await kaiTab.idle();
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'waiting', notice: false, note: 'ready' });
   const a = await opener(l.me);
-  expect(a.opener).toMatchObject({ kind: 'fun_fact', day: '2026-12-02', answered: false });
+  expect(a.opener).toMatchObject({ kind: 'note', noteKind: 'close_word', asks: false, day: '2026-12-02', answered: false });
   expect(a.opener!.cardId).toBeDefined();
   expect(l.words.map((w) => w.word)).toContain(a.opener!.word);
   expect(a.removed).toEqual([]);
-  expect(a.messages.length).toBeGreaterThanOrEqual(1);
+  // What an old build reads: Kai lines, the last one with the opener and 2 or 3 options.
+  expect(a.messages).toHaveLength(1);
   const last = a.messages.at(-1)!;
-  expect(last).toMatchObject({ from: 'kai', opener: { id: a.opener!.id, kind: 'fun_fact' } });
-  // The word is the learner's own: "In My words", no add button.
-  expect(last.word).toMatchObject({ word: a.opener!.word, already: true });
+  expect(last).toMatchObject({ from: 'kai', text: `**${a.opener!.word}**: a close word 🌱`, opener: { id: a.opener!.id, kind: 'note' } });
+  expect(last.translation).toContain(a.opener!.word); // the taught word stays in the translation
   const chat = await json<Chat>(l.me('/v1/kai/chat'));
   expect(chat.messages.map((m) => m.id)).toEqual(a.messages.map((m) => m.id));
-  expect(chat.choices.length).toBeGreaterThanOrEqual(2);
-  expect(chat.choices.length).toBeLessThanOrEqual(3);
-  expect(written).toHaveLength(1);
-  // Again the same day: the same opener, no model call.
+  expect(chat.choices.map((c) => c.text)).toEqual(['Show me an example', `Make a sentence with “${a.opener!.word}”`, 'Quiz me']);
+  expect(noted).toHaveLength(1);
+  expect(noted[0]!.words.length).toBeLessThanOrEqual(5);
+  expect(written).toHaveLength(0); // the old opener writer is not called for a note
+  // Again the same day: the same note, no model call.
   const again = await opener(l.me);
   expect(again.opener!.id).toBe(a.opener!.id);
   expect(again.messages.map((m) => m.id)).toEqual(a.messages.map((m) => m.id));
-  expect(written).toHaveLength(1);
-  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'waiting', notice: false });
+  expect(noted).toHaveLength(1);
 
-  // The next day: not answered, so it is replaced. Its lines leave the chat for good.
+  // The next day: the Kai tab was never opened, so the note is replaced. Its lines leave the chat for good.
   nextDay();
-  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'new', notice: false });
   const b = await opener(l.me);
-  expect(b.opener).toMatchObject({ kind: 'quiz', day: '2026-12-03', answered: false });
+  expect(b.opener).toMatchObject({ kind: 'note', day: '2026-12-03', answered: false });
+  expect(b.opener!.noteKind).not.toBe('close_word'); // never the same kind two days in a row
   expect(b.removed.sort()).toEqual(a.messages.map((m) => m.id).sort());
+  expect((await opener(l.me)).removed.sort()).toEqual(b.removed.sort()); // asked again: the same answer
   expect((await json<Chat>(l.me('/v1/kai/chat'))).messages.map((m) => m.id)).toEqual(b.messages.map((m) => m.id));
-  // A quiz has 3 meaning buttons; the right one is the word's meaning.
-  const quiz = await json<Chat>(l.me('/v1/kai/chat'));
-  expect(quiz.choices).toHaveLength(3);
-  const right = l.words.find((w) => w.word === b.opener!.word)!;
-  const meaning = (await db.execute(sql`select translation from cards where id = ${right.id}`)).rows[0]!.translation as string;
-  expect(quiz.choices.map((c) => c.text)).toContain(meaning);
 
-  // Answer it with a tap: answered, and Kai is told what it asked.
-  seen = [];
-  const t = await turn(l.me, { text: meaning, tab: true });
-  expect(t.userMessage!.text).toBe(meaning);
-  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'quiz', word: b.opener!.word, answer: meaning } });
-  expect((await opener(l.me)).opener).toMatchObject({ id: b.opener!.id, answered: true });
-  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: null, notice: false });
+  // The learner opens the Kai tab: read, the dot goes off. Nothing is tapped.
+  await openTab(l.me);
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: 'waiting', notice: false, note: 'read' });
+  // Only a level message waits: the dot is on again.
+  expect(await kaiTab.dot(profiles, { current: async () => ({}) as never }, l.sub, now, 'UTC')).toEqual({ dot: true, opener: 'waiting', notice: true, note: 'read' });
 
-  // The next day: the answered quiz stays in the history.
+  // The next day: the read note stays in the chat, and its word gets no second note.
   nextDay();
   const c = await opener(l.me);
   expect(c.removed).toEqual([]);
-  expect(c.opener!.kind).not.toBe('quiz');
+  expect(c.opener!.word).not.toBe(b.opener!.word);
+  expect(c.opener!.noteKind).not.toBe(b.opener!.noteKind);
   const ids = (await json<Chat>(l.me('/v1/kai/chat'))).messages.map((m) => m.id);
   for (const m of b.messages) expect(ids).toContain(m.id);
-  expect(written).toHaveLength(3);
+  expect(noted).toHaveLength(3);
 
-  // Counted: shown (once per opener) and answered.
-  const names = (await events(l.sub)).map((e) => e.name);
-  expect(names.filter((n) => n === 'opener_shown')).toHaveLength(3);
-  expect((await events(l.sub)).find((e) => e.name === 'opener_answered')).toMatchObject({ details: { kind: 'quiz', how: 'tapped' } });
+  // "Show me an example": the sentence the check already read, with no model call. The note is answered.
+  seen = [];
+  const t = await turn(l.me, { text: 'Show me an example', tab: true });
+  expect(seen).toHaveLength(0);
+  expect(t.messages.at(-1)!.text).toBe(`I use ${c.opener!.word} every day.`);
+  expect(t.choices.map((x) => x.text)).toEqual([`Make a sentence with “${c.opener!.word}”`, 'Quiz me']);
+  expect((await opener(l.me)).opener).toMatchObject({ id: c.opener!.id, answered: true });
+
+  // Kept with each note: its kind, the check's result, the learned-word count.
+  expect((await rows(l.sub)).map((r) => [r.kind, r.check?.verdict, r.check?.tries, r.check?.model, r.learned])).toEqual([['note', 'pass', 1, 'claude-sonnet-5-5', 5], ['note', 'pass', 1, 'claude-sonnet-5-5', 5], ['note', 'pass', 1, 'claude-sonnet-5-5', 5]]);
+  // Counted: shown and checked once per note, read once, answered once. No line of Kai or the learner is in an event.
+  const all = await events(l.sub);
+  expect(all.filter((e) => e.name === 'opener_shown').map((e) => e.details.kind)).toEqual(['note', 'note', 'note']);
+  expect(all.filter((e) => e.name === 'note_checked').map((e) => [e.details.verdict, e.details.tries])).toEqual([['pass', 1], ['pass', 1], ['pass', 1]]);
+  expect(all.filter((e) => e.name === 'note_read')).toEqual([{ name: 'note_read', details: { kind: b.opener!.noteKind } }]);
+  expect(all.find((e) => e.name === 'opener_answered')).toMatchObject({ details: { kind: 'note', how: 'tapped' } });
 }, 90_000);
 
-test('praise uses the server numbers; a line with other numbers is not used; the model failing gives a quiz the server makes', async () => {
+test('two requests at once make one note; a slow model gives the safe note; the tab open while it is made = read', async () => {
   const l = await learner();
-  // Kinds turn: fun fact, quiz, praise. Answer each so the next day has a new one.
-  await opener(l.me);
+  // The dot and the message asked for at the same moment: one job, one note.
+  const [, a, b] = await Promise.all([l.me('/v1/kai/dot'), json<Opener>(l.me('/v1/kai/opener', 'POST')), json<Opener>(l.me('/v1/kai/opener', 'POST'))]);
+  await kaiTab.idle();
+  expect(a.opener!.id).toBe(b.opener!.id);
+  expect(noted).toHaveLength(1);
+  expect(await rows(l.sub)).toHaveLength(1);
+
+  // The next day the models are slow: the route waits (here 0.3 s, live 25 s), then gives the safe note. Never a 502.
   nextDay();
-  await opener(l.me);
+  noteWriter = { write: async (i) => (await new Promise((r) => setTimeout(r, 1200)), fixtureNoteWriter.write(i)) };
+  const slow = await l.me('/v1/kai/opener', 'POST');
+  expect(slow.status).toBe(200);
+  const s = (await slow.json()) as Opener;
+  expect(s.opener).toMatchObject({ kind: 'note', noteKind: 'safe', asks: false });
+  expect(s.messages.map((m) => m.text)).toEqual([`You know **${s.opener!.word}**. Here it is in a sentence:`, expect.stringContaining(s.opener!.word!)]);
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual([`Make a sentence with “${s.opener!.word}”`, 'Quiz me']);
+  // The job ends later and saves nothing: the day still has the safe note, checked once.
+  await kaiTab.idle();
+  const day2 = (await rows(l.sub))[1]!;
+  expect([day2.note_kind, day2.check]).toEqual(['safe', { verdict: 'fallback', tries: 0, model: null, problem: 'too slow' }]);
+  expect((await events(l.sub)).filter((e) => e.name === 'note_checked')).toHaveLength(2);
+
+  // The next day the learner is on the Kai tab when the note is made: it is saved as read, so no dot.
   nextDay();
+  noteWriter = fixtureNoteWriter;
+  await openTab(l.me);
+  await opener(l.me);
+  expect(await json(l.me('/v1/kai/dot'))).toMatchObject({ dot: false, note: 'read' });
+  expect((await events(l.sub)).filter((e) => e.name === 'note_read')).toHaveLength(1);
+}, 90_000);
+
+test('KAI_NOTE=false: the kinds from before take turns, and nothing is made ahead', async () => {
+  const l = await learner({ old: true });
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'new', notice: false, note: null });
+  expect(await rows(l.sub)).toHaveLength(0); // the dot started no job
+  const a = await opener(l.me);
+  expect(a.opener).toMatchObject({ kind: 'fun_fact', answered: false });
+  expect(a.opener!.noteKind).toBeUndefined();
+  expect(written).toHaveLength(1);
+  expect(noted).toHaveLength(0);
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: true, opener: 'waiting', notice: false, note: null });
+  nextDay();
+  const b = await opener(l.me);
+  expect(b.opener!.kind).toBe('quiz');
+  expect(b.removed.sort()).toEqual(a.messages.map((m) => m.id).sort()); // not answered: replaced, as before
+}, 90_000);
+
+test('the fact check: a failed note is written again; two fails give the safe note; a word history that is not sure becomes usage', async () => {
+  const l = await learner();
+  // The checker fails the first try and passes the rewrite. The writer is told what was wrong.
+  let checks = 0;
+  noteChecker = { check: async () => (++checks === 1 ? { ok: false, sure: false, levelOk: true, problem: 'The close word is wrong.' } : { ok: true, sure: true, levelOk: true, problem: null }) };
+  const a = await opener(l.me);
+  expect(a.opener).toMatchObject({ kind: 'note', noteKind: 'close_word' });
+  expect(noted.map((n) => n.problem)).toEqual([undefined, 'The close word is wrong.']);
+  expect((await rows(l.sub))[0]!.check).toMatchObject({ verdict: 'rewritten', tries: 2 });
+  // Two fails: the safe note, from the card's own example sentence.
+  nextDay();
+  noteChecker = { check: async () => ({ ok: false, sure: false, levelOk: true, problem: 'Not true.' }) };
+  const b = await opener(l.me);
+  expect(b.opener).toMatchObject({ kind: 'note', noteKind: 'safe' });
+  expect(b.messages[0]!.text).toBe(`You know **${b.opener!.word}**. Here it is in a sentence:`);
+  expect((await rows(l.sub))[1]!.check).toMatchObject({ verdict: 'fallback', tries: 2, model: null });
+  // The model is down: still a message, never a 502.
+  nextDay();
+  noteWriter = { write: async () => Promise.reject(new Error('down')) };
+  const c = await l.me('/v1/kai/opener', 'POST');
+  expect(c.status).toBe(200);
+  expect(((await c.json()) as Opener).opener).toMatchObject({ kind: 'note', noteKind: 'safe' });
+  expect((await events(l.sub)).filter((e) => e.name === 'note_checked').map((e) => e.details.verdict)).toEqual(['rewritten', 'fallback', 'fallback']);
+}, 90_000);
+
+// Kai chat step 1: praise is rare. It comes when the learned-word count passes 10, 25, 50, 100 or another 100.
+test('praise comes when the learned words pass a step, with the server numbers, and not the day after; the model failing gives the safe note', async () => {
+  const l = await learner();
+  expect((await opener(l.me)).opener!.kind).toBe('note'); // 5 words: no step yet
+  nextDay();
+  await plant(l.sub, 5); // 10 learned words now
   writer = { write: async (i) => ({ lines: [{ text: `You learned **${(i.praise?.learned ?? 0) + 1}** words!`, translation: 'x' }], choices: [{ text: 'Thanks!', translation: 'Gracias' }, { text: 'More', translation: 'Más' }] }) };
   const p = await opener(l.me);
   expect(p.opener!.kind).toBe('praise');
-  expect(written.at(-1)!.praise).toMatchObject({ learned: 5 });
+  expect(written.at(-1)!.praise).toMatchObject({ learned: 10 });
   // The model's number was wrong: the fixed line with the server's numbers.
-  expect(p.messages.map((m) => m.text).join(' ')).toContain('**5**');
-  expect(p.messages.map((m) => m.text).join(' ')).not.toContain('**6**');
+  expect(p.messages.map((m) => m.text).join(' ')).toContain('**10**');
+  expect(p.messages.map((m) => m.text).join(' ')).not.toContain('**11**');
   nextDay();
-  // 2026-12-07 (Hamid: apply the Kai chat review, proposal 10): the fixed new-word opener is no longer the fallback.
+  expect((await opener(l.me)).opener!.kind).toBe('note'); // the same step never praises twice
+  // A praise day when the model is down: a word note with no model call (the safe note), never the old quiz.
+  const k = await learner();
+  await opener(k.me);
+  nextDay();
+  await plant(k.sub, 5);
+  noted = [];
   writer = { write: async () => Promise.reject(new Error('down')) };
-  const f = await opener(l.me);
-  expect(f.opener).toMatchObject({ kind: 'quiz' });
-  expect(f.messages.at(-1)!.text).toBe(`Do you know **${f.opener!.word}**? Tap its meaning 🤔`);
-  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices).toHaveLength(3);
+  const f = await opener(k.me);
+  expect(f.opener).toMatchObject({ kind: 'note', noteKind: 'safe' });
+  expect(f.messages[0]!.text).toBe(`You know **${f.opener!.word}**. Here it is in a sentence:`);
+  expect(noted).toHaveLength(0); // no second model for the same message
 }, 90_000);
 
 test('no profile: no opener, no dot; the events route takes tab_opened only', async () => {
   const l = await learner({ profile: false });
   expect(await opener(l.me)).toEqual({ opener: null, messages: [], removed: [] });
-  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: null, notice: false });
+  expect(await json(l.me('/v1/kai/dot'))).toEqual({ dot: false, opener: null, notice: false, note: null });
   const k = await learner();
   expect((await k.me('/v1/kai/events', 'POST', { name: 'tab_opened' })).status).toBe(204);
   expect((await k.me('/v1/kai/events', 'POST', { name: 'opener_shown' })).status).toBe(400);
@@ -388,16 +498,15 @@ test('a word card ends with "Use it in a sentence" and "Quiz me" (a new word\'s 
   expect(t.choices.map((c) => c.text)).toEqual(['Use it in a sentence', 'Quiz me']);
 }, 60_000);
 
-test('praise with Persian digits is kept; a quiz answered with 👍 tells Kai no meaning was tapped', async () => {
+test('praise with Persian digits is kept; a note answered with 👍 tells Kai it was a note and nothing was tapped', async () => {
   const l = await learner();
-  await opener(l.me);
-  nextDay();
   const q = await opener(l.me);
-  expect(q.opener!.kind).toBe('quiz');
+  expect(q.opener!.kind).toBe('note');
   seen = [];
   await turn(l.me, { text: '👍', tab: true });
-  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'quiz', tapped: false } });
-  nextDay();
+  expect(seen[0]!.tab).toMatchObject({ opener: { kind: 'note', note: 'close_word', word: q.opener!.word, tapped: false } });
+  nextDay(5); // 5 days on: the learner did not write the day before, so no pick-up of the last talk
+  await plant(l.sub, 5);
   writer = { write: async (i) => ({ lines: [{ text: `آفرین! **${String(i.praise!.learned).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)}** کلمه 🎉`, translation: 'x' }], choices: [{ text: 'مرسی', translation: 'Gracias' }, { text: 'بیشتر', translation: 'Más' }] }) };
   const p = await opener(l.me);
   expect(p.opener!.kind).toBe('praise');
@@ -430,50 +539,84 @@ test('"Quiz me" is a quiz in the chat, answered by the server; "Practice now" go
   expect(seen).toHaveLength(0);
 }, 60_000);
 
-test('the opener knows the learner: job, last talk, the name every other day; new kinds take turns', async () => {
+test('the daily message knows the learner: job, last talk (picked up at most once a week), the name every other day; note kinds follow the level and never repeat', async () => {
   const l = await learner();
+  await plant(l.sub, 10); // words for 10 days of notes
   await db.execute(sql`update profiles set occupation = 'nurse' where user_id = ${l.sub}`);
   kaiChat = { answer: async () => ({ lines: [{ text: 'Long shift today? 😴', translation: 'x' }] }) };
   await turn(l.me, { text: 'I am so tired after work', tab: true });
   nextDay();
-  writer = fixtureOpenerWriter;
-  const kinds: string[] = [];
+  const days: NonNullable<Opener['opener']>[] = [];
   for (let i = 0; i < 10; i++) {
     const o = await opener(l.me);
-    kinds.push(o.opener!.kind);
-    const input = written.at(-1);
-    if (input) {
-      expect(input.about).toMatchObject({ job: 'nurse', goal: 'travel' });
-      if (i === 0) expect(input.about!.lastTalk!.map((m) => m.text)).toContain('I am so tired after work');
-    }
-    await turn(l.me, { text: 'ok', tab: true }); // answered, so the next day has a new one
+    days.push(o.opener!);
+    await turn(l.me, { text: 'ok', tab: true }); // the learner writes every day
     nextDay();
   }
-  for (const k of ['fun_fact', 'quiz', 'praise', 'about_day', 'which_right', 'culture', 'sentence', 'fill_gap']) expect(kinds).toContain(k);
+  // They wrote the day before: Kai picks the talk up, but only once in 7 days.
+  expect(days.map((d) => d.kind)).toEqual(['yesterday', 'note', 'note', 'note', 'note', 'note', 'note', 'yesterday', 'note', 'note']);
+  expect(written).toHaveLength(2);
+  expect(written[0]!.about).toMatchObject({ job: 'nurse', goal: 'travel' });
+  expect(written[0]!.about!.lastTalk!.map((m) => m.text)).toContain('I am so tired after work');
+  // The notes: the level's kinds (A2), never the same kind two days in a row, never a word twice, no quiz.
+  const notes = days.filter((d) => d.kind === 'note');
+  for (const n of notes) expect(MID).toContain(n.noteKind);
+  notes.forEach((n, i) => i > 0 && expect(n.noteKind).not.toBe(notes[i - 1]!.noteKind));
+  expect(new Set(notes.map((n) => n.word)).size).toBe(notes.length);
+  // About 1 note in 4 asks for a sentence, never two in a row.
+  expect(notes.map((n) => n.asks)).toEqual([false, false, false, true, false, false, false, true]);
+  // The note writer knows the learner too, and which notes were given before.
+  for (const n of noted) expect(n.about).toMatchObject({ job: 'nurse', goal: 'travel' });
+  expect(noted.at(-1)!.given.map((g) => g.word)).toEqual(notes.slice(0, -1).map((n) => n.word).reverse());
   // The name is given on about half the days, not every day.
-  const named = written.filter((w) => w.name).length;
+  const named = noted.filter((w) => w.name).length;
   expect(named).toBeGreaterThan(0);
-  expect(named).toBeLessThan(written.length);
+  expect(named).toBeLessThan(noted.length);
 }, 120_000);
 
-test('a "Which is right?" or gap opener with a wrong shape falls back; a new-word opener offers a word for the job', async () => {
+test('a note that asks for a sentence: the typed sentence is judged, and Kai remembers its notes', async () => {
+  const l = await learner();
+  await db.execute(sql`insert into kai_openers (user_id, day, kind, note_kind, read_at) select ${l.sub}::uuid, d, 'note', k, now() from (values ('2026-11-28', 'close_word'), ('2026-11-29', 'second_meaning'), ('2026-11-30', 'common_mistake')) as v(d, k)`);
+  const a = await opener(l.me);
+  expect(a.opener).toMatchObject({ kind: 'note', noteKind: 'family', asks: true });
+  expect(a.messages).toHaveLength(2);
+  expect(a.messages.at(-1)!.sentence).toMatchObject({ cardId: a.opener!.cardId });
+  expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Show me an example', 'Skip this word']);
+  await openTab(l.me);
+  const t = await turn(l.me, { text: `I really like my ${a.opener!.word} today.`, tab: true });
+  expect(t.review).toMatchObject({ cardId: a.opener!.cardId, good: true });
+  // Kai's memory: its daily messages (10 at most, with read or not), and the old note's lines when its word is named.
+  nextDay(40);
+  seen = [];
+  await turn(l.me, { text: `what did you tell me about ${a.opener!.word}?`, tab: true, asked: 'add_word' });
+  const m = seen.at(-1)!.memory!;
+  expect(m.asked[0]).toMatchObject({ day: '2026-12-02', kind: 'note', note: 'family', word: a.opener!.word, read: true });
+  expect(m.notesAbout).toEqual([{ day: '2026-12-02', word: a.opener!.word, lines: a.messages.map((x) => x.text) }]);
+}, 90_000);
+
+test('a note with a wrong shape (3 lines, or a word the server did not give) is written again; a new-word message offers a word for the job', async () => {
   const l = await learner();
   await db.execute(sql`update profiles set occupation = 'nurse' where user_id = ${l.sub}`);
-  // Day 1 fun_fact … day 5 which_right: the model writes no sentences, so the server quiz comes.
-  for (let i = 0; i < 4; i++) {
-    await opener(l.me);
-    await turn(l.me, { text: 'ok', tab: true });
-    nextDay();
-  }
-  writer = { write: async (i) => (i.kind === 'which_right' ? { lines: [{ text: 'Which is right? 🤔', translation: 'x' }] } : fixtureOpenerWriter.write(i)) };
+  let tries = 0;
+  noteWriter = { write: async (i) => { const good = (await fixtureNoteWriter.write(i)) as { lines: { text: string; translation: string }[] }; return ++tries === 1 ? { ...good, lines: [...good.lines, good.lines[0]!, good.lines[0]!] } : good; } };
   const w = await opener(l.me);
-  expect(written.at(-1)!.kind).toBe('which_right');
-  expect(w.opener!.kind).toBe('quiz');
-  // The new-word opener (no model) with a job has "A word for my job".
+  expect(w.opener).toMatchObject({ kind: 'note', noteKind: 'close_word' });
+  expect(w.messages).toHaveLength(1);
+  expect(noted).toHaveLength(2);
+  expect(noted[1]!.problem).toBeTruthy();
+  expect((await rows(l.sub))[0]!.check).toMatchObject({ verdict: 'rewritten', tries: 2 });
+  nextDay();
+  tries = 0;
+  noteWriter = { write: async (i) => ({ ...((await fixtureNoteWriter.write(i)) as object), pick: ++tries === 1 ? 9 : 0 }) };
+  expect((await opener(l.me)).opener).toMatchObject({ kind: 'note' });
+  expect((await rows(l.sub))[1]!.check).toMatchObject({ verdict: 'rewritten', tries: 2 });
+  // The new-word message (no model) with a job has "A word for my job".
   await db.execute(sql`delete from kai_openers where user_id = ${l.sub}`);
-  writer = { write: async () => Promise.reject(new Error('down')) };
+  noteWriter = { write: async () => Promise.reject(new Error('down')) };
+  noted = [];
   await db.execute(sql`update cards set stage = 0, planted_at = null where deck_id in (select id from decks where user_id = ${l.sub})`); // every word is new again
   const n = await opener(l.me);
   expect(n.opener!.kind).toBe('new_word');
+  expect(noted).toHaveLength(0);
   expect((await json<Chat>(l.me('/v1/kai/chat'))).choices.map((c) => c.text)).toEqual(['Yes, one word', 'A word for my job', 'Not today']);
 }, 120_000);
