@@ -3708,7 +3708,7 @@ export interface components {
             knownWords: number | null;
             cefr: string | null;
             /** @enum {string} */
-            goal: "travel" | "work" | "move_abroad" | "family_friends" | "brain" | "school" | "exam" | "other";
+            goal: "travel" | "work" | "move_abroad" | "family_friends" | "brain" | "school" | "exam" | "just_learn" | "other";
             goalOther: string | null;
             interests: ("food" | "travel" | "work" | "business" | "tech" | "science" | "music" | "movies" | "books" | "sports" | "health" | "nature" | "animals" | "art" | "news" | "family" | "friends_dating" | "shopping" | "money" | "culture")[];
             /** @enum {string|null} */

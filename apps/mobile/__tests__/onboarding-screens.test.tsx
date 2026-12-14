@@ -253,11 +253,11 @@ describe('O3 Level', () => {
 
 // O4–O7 (word test and estimate) are tested in word-test-screens.test.tsx (vocab engine, 2026-11-17).
 
-test('O8 Goal: eight goals with Pass an exam; pick one and continue', async () => {
+test('O8 Goal: nine goals with Pass an exam (School is Education, and the new one before Other, 2026-12-14); pick one and continue', async () => {
   await render(<GoalScreen />);
   expect(screen.getByRole('header', { name: 'Why are you learning?' })).toBeOnTheScreen();
   expect(screen.getByText('8/10')).toBeOnTheScreen();
-  for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'School', 'Pass an exam', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
+  for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'Education', 'Pass an exam', 'I just want to learn a new language', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   expect(isOff(continueButton())).toBe(true);
   await fireEvent.press(screen.getByRole('radio', { name: 'Travel' }));
   await fireEvent.press(continueButton());

@@ -62,7 +62,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
         return (
           <VStack alignment="leading" spacing={4} modifiers={[...background, fill]}>
             {picture(126, long ? 50 : 58)}
-            {long ? wordLine(16, 16, c.text, true, 2) : wordLine(19, 16, c.text, true)}
+            {long ? wordLine(16, 16, c.text, true, 2) : wordLine(20, 16, c.text, true)}
             {meaning(1)}
             <Spacer minLength={0} />
           </VStack>
@@ -73,7 +73,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
         <ZStack alignment="bottomTrailing" modifiers={background}>
           <VStack alignment="leading" spacing={3} modifiers={[fill]}>
             {label}
-            {long ? wordLine(17, 16, c.text, true, 2) : wordLine(isWord ? 20 : 18, 16, c.text, true)}
+            {long ? wordLine(17, 16, c.text, true, 2) : wordLine(isWord ? 21 : 18, 16, c.text, true)}
             {meaning(2)}
             <Spacer minLength={0} />
           </VStack>
@@ -85,7 +85,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     const text = (
       <VStack alignment="leading" spacing={3} modifiers={[fill]}>
         {label}
-        {long ? wordLine(18, 18, c.text, true, 2) : wordLine(24, 18, c.text, true)}
+        {long ? wordLine(18, 18, c.text, true, 2) : wordLine(26, 18, c.text, true)}
         {meaning(1)}
         {isWord && props.example ? (
           <Text markdownEnabled modifiers={[font({ size: 12 }), foregroundStyle(c.text), lineLimit(2), minimumScaleFactor(0.85), ...wide(props.example)]}>
@@ -110,11 +110,13 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
       </HStack>
     );
   }
-  // Lock screen, rectangular (160×72; Figma W1): the word with its plant, the meaning. No Kai.
+  // Lock screen, rectangular (160×72): only the word and its meaning, as big as fits (Hamid, 2026-12-14: "the word and
+  // meaning with the biggest possible font and bright color"). No plant, no Kai, no dimming. iOS picks the color of
+  // lock screen widgets itself, so full strength is the brightest we can ask for. A long word shrinks to fit one line.
   return (
-    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' }), ...onLockScreen]}>
-      {wordLine(17, 14, null, true)}
-      <Text modifiers={[font({ size: 14 }), opacity(0.82), lineLimit(1), minimumScaleFactor(0.75), ...wide(props.meaning)]}>{props.meaning}</Text>
+    <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' }), ...onLockScreen]}>
+      <Text modifiers={[font({ size: 24, weight: 'heavy' }), lineLimit(1), minimumScaleFactor(0.5), ...wide(props.word)]}>{props.word}</Text>
+      <Text modifiers={[font({ size: 18, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.6), ...wide(props.meaning)]}>{props.meaning}</Text>
     </VStack>
   );
 };
