@@ -622,7 +622,16 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 - **For now the app is guest only** (Hamid, 2026-12-02): the "Save your progress" row is hidden until log in works, so no button does nothing.
 
 ## 9. Free vs Pro
-**V2 (2026-12-02, Hamid): everything is free for now.** No paywall, no trial screens, no weekly limits. What becomes Pro (for example plan changes through Kai) is decided after launch. The V1 limits and prices below are kept only as history.
+**Launch (Hamid, 2026-12-14).**
+- **Price:** one plan, **$49.99 a year** (US; other countries from the store), **7-day free trial**, reminder on day 5. Payments through RevenueCat (set up on Hamid's setup day).
+- **Free plan:** the **widget is free for everyone**. Free users get **4 practice minutes a day**. Other free limits: (open).
+- **The paywall** has two steps (OpenSpec change `paywall-v3`; Figma V3 `6165:4405`, `6166:4417`, `6163:4438`, `6188:4429`). Final words, Hamid "Yes, final", 2026-12-14:
+  - **Step 1 (what you get):** an iPhone lock screen with the learner's two hardest words. "Let's make these words stick". Four lines: "Review words from your lock screen, without opening the app" · "A plan designed just for you" · "Learn words you'll really use" · "Review with flashcards, without the flashcard hassle". Testimonials: Mina (Taiwan), Lucas (Brazil), Sofia (Spain), real quotes; each person's written OK is needed before launch. "7 days free, then $49.99 a year". Button "Continue".
+  - **Step 2 (free week):** "We'll remind you before your trial ends". Today: "Everything opens. Practice as much as you like." Day 5: "We'll remind you. No surprises." Day 7: "Your year starts: $49.99. Cancel any time before, in one tap." Switch "Remind me before it ends" (on). "No payment now". Button "Start my free week".
+  - The X on either step keeps the free plan (soft paywall). The paywall comes after the first session and the rating ask.
+  - Persian is pinned (gpt-6.2-astra; Claude Fable's check still to run). All 24 languages go through the normal i18n pipeline.
+
+**V2 (2026-12-02, Hamid): everything was free.** The V1 limits and prices below are kept only as history.
 
 Reviews, swipes, widgets and Progress are **always unlimited**.
 
@@ -663,7 +672,7 @@ Reviews, swipes, widgets and Progress are **always unlimited**.
 ## 12. Open decisions
 1. App name (Lockwords is the working name).
 2. Success metric targets.
-3. Final prices.
+3. ~~Final prices~~ decided 2026-12-14: $49.99 a year, 7-day free trial (section 9).
 4. In v1 or later: daily reminder push, export to CSV, recently deleted, report this card.
 5. Where free users can sign in.
 6. Web app payment provider.
