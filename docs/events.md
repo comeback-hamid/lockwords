@@ -43,6 +43,9 @@ Person properties:
 | `app_build` | text | `18` | app start |
 | `platform` | `ios`, `android`, `web` | `ios` | app start |
 | `has_widget` | true | `true` | a widget was found on the phone |
+| `update_id` | text or null | `0193…` (an EAS Update id) | app start, on a phone build (`updates/ota.ts`; docs/ota-updates.md) |
+| `update_channel` | `preview`, `production` or null | `preview` | app start, on a phone build |
+| `update_embedded` | true or false | `false` (true = the code built into the app, no update yet) | app start, on a phone build |
 
 PostHog also adds its own properties to every event (`$app_version`, `$app_build`, `$os_name`, `$os_version`, `$device_type`, the country from the IP address).
 
@@ -59,6 +62,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `app_error` | a JS error nobody caught | `error_message` (text, 200 letters at most), `stack` (text, top 3 lines), `fatal` (true/false) | `analytics/watch.ts` `watchErrors` |
 | `server_error` | the server answered with an error (4xx, 5xx) | `status` (number, `500`), `route` (text, `/v1/cards/:id/swipe`), `method` (text, `POST`). "No plan yet" (404) is not sent. | Client, `onResponse` |
 | `network_error` | a call never reached the server | `route` (text), `method` (text) | Client, `onError` |
+| `app_update_downloaded` | an over-the-air update finished downloading; the phone uses it at its next start | `update_id` (text) | `updates/ota.ts` `reportUpdates`, called by `analytics/start.ts` |
 
 ### Onboarding
 | Event | Fired when | Properties (type, example) | Where |

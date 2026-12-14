@@ -14,6 +14,7 @@ export type Events = {
   app_error: { error_message: string; stack: string; fatal: boolean };
   server_error: { status: number; route: string; method: string };
   network_error: { route: string; method: string };
+  app_update_downloaded: { update_id: string }; // an over-the-air update is ready; used at the next start (src/updates/ota.ts)
 
   // Onboarding.
   onboarding_language_guess: { guess: string; from: 'phone' | 'region_and_time' | 'none' }; // once, at first start
@@ -129,4 +130,7 @@ export type Person = {
   app_build?: string | null;
   platform?: string;
   has_widget?: boolean;
+  update_id?: string | null; // the over-the-air update running now (src/updates/ota.ts)
+  update_channel?: string | null; // preview or production
+  update_embedded?: boolean; // true = the code built into the app
 };
