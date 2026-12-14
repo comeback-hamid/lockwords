@@ -53,11 +53,13 @@ const deck = (title: string, items: string[], spares: string[] = []): SkeletonDe
   spares: spares.map((text) => ({ text, kind: 'word' })),
 });
 
-test('a too-easy word takes a spare that fits; a spare that is too easy itself is not used', async () => {
+// Hamid, 2026-12-14: the word that comes in for a too-easy word goes to the end of the deck (it took the old word's
+// place before), so the learner meets it after the deck's other words.
+test('a too-easy word takes a spare that fits, at the end of the deck; a spare that is too easy itself is not used', async () => {
   const { decks, report } = await checkLevel([deck('Work talk', ['think', 'meet a deadline', 'conscientious'], ['people', 'scrupulous'])], { language: 'en', from: 'c1' });
-  expect(decks[0]!.items.map((i) => i.text)).toEqual(['scrupulous', 'meet a deadline', 'conscientious']);
+  expect(decks[0]!.items.map((i) => i.text)).toEqual(['meet a deadline', 'conscientious', 'scrupulous']);
   expect(decks[0]!.spares).toEqual([]);
-  expect(report.swapped).toEqual([{ deck: 'Work talk', from: 'think', to: 'scrupulous' }]);
+  expect(report.swapped).toEqual([{ deck: 'Work talk', from: 'think', to: 'scrupulous', atEnd: true }]);
 });
 
 test('the judge marks phrases too easy and offers harder ones; only for the decks asked', async () => {
@@ -70,14 +72,14 @@ test('the judge marks phrases too easy and offers harder ones; only for the deck
   };
   const { decks } = await checkLevel([deck('Mine', ['thank you', 'meet a deadline']), deck('Template', ['thank you', 'touch base'])], { language: 'en', from: 'b2', judge, judged: (_d, at) => at === 0 });
   expect(asked).toEqual(['Mine']);
-  expect(decks[0]!.items.map((i) => i.text)).toEqual(['much obliged', 'meet a deadline']);
+  expect(decks[0]!.items.map((i) => i.text)).toEqual(['meet a deadline', 'much obliged']); // at the end (2026-12-14)
   expect(decks[1]!.items.map((i) => i.text)).toEqual(['thank you', 'touch base']);
 });
 
 test('a judge that fails keeps the frequency step; a beginner is never judged; other languages skip the frequency step', async () => {
   const judge: LevelJudge = { judge: async () => Promise.reject(new Error('slow')) };
   const failed = await checkLevel([deck('D', ['think', 'touch base'], ['leverage'])], { language: 'en', from: 'b2', judge });
-  expect(failed.decks[0]!.items.map((i) => i.text)).toEqual(['leverage', 'touch base']);
+  expect(failed.decks[0]!.items.map((i) => i.text)).toEqual(['touch base', 'leverage']); // at the end (2026-12-14)
   expect(failed.report.judgeFailed).toBe(1);
 
   let called = false;
@@ -98,7 +100,8 @@ test('a replacement already in the plan is not used twice', async () => {
 test('the code check of a skeleton swaps words that are too common for the level (English)', () => {
   const items = Array.from({ length: 19 }, (_, i) => `rare phrase ${i}`);
   const decks = checkSkeleton([deck('D', ['think', ...items], ['people', 'scrupulous', 'tenacious', 'frugal', 'avert', 'gnaw'])], 'c1', { english: true });
-  expect(decks[0]!.items[0]!.text).toBe('scrupulous');
+  expect(decks[0]!.items.at(-1)!.text).toBe('scrupulous'); // at the end of the deck (2026-12-14; it was first)
+  expect(decks[0]!.items[0]!.text).toBe('rare phrase 0');
   expect(decks[0]!.items.some((i) => i.text === 'think')).toBe(false);
   expect(decks[0]!.spares!.map((s) => s.text)).toEqual(['tenacious', 'frugal', 'avert', 'gnaw']);
   // Not English: no frequency step.
@@ -109,7 +112,7 @@ test('a tailored first deck is judged whole before the frequency step: common sp
   const items = Array.from({ length: 20 }, (_, i) => `rare phrase ${i}`);
   const first = deck('Mine', ['think', ...items], ['people', 'good', 'time', 'scrupulous', 'tenacious']);
   const decks = checkSkeleton([first], 'c1', { strictFirst: true, english: true });
-  expect(decks[0]!.items[0]!.text).toBe('scrupulous');
+  expect(decks[0]!.items.at(-1)!.text).toBe('scrupulous'); // at the end of the deck (2026-12-14; it was first)
   expect(decks[0]!.spares!.map((s) => s.text)).toEqual(['tenacious']);
 });
 
