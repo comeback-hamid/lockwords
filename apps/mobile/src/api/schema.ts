@@ -4210,7 +4210,7 @@ export interface components {
             opener?: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck" | "note";
             };
             sentence?: {
                 cardId: string;
@@ -4539,11 +4539,13 @@ export interface components {
             opener: {
                 id: string;
                 /** @enum {string} */
-                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck";
+                kind: "fun_fact" | "quiz" | "praise" | "sentence" | "new_word" | "about_day" | "which_right" | "culture" | "fill_gap" | "yesterday" | "streak" | "teach_word" | "teach_deck" | "note";
                 day: string;
                 answered: boolean;
                 word?: string;
                 cardId?: string;
+                noteKind?: string;
+                asks?: boolean;
             } | null;
             messages: components["schemas"]["KaiMessage"][];
             removed: string[];
@@ -4553,6 +4555,8 @@ export interface components {
             /** @enum {string|null} */
             opener: "new" | "waiting" | null;
             notice: boolean;
+            /** @enum {string|null} */
+            note?: "making" | "ready" | "read" | null;
         };
         KaiEventBadRequest: {
             /** @enum {string} */
