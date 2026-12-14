@@ -35,6 +35,8 @@
   "decks.addDeck": "اپنا ڈیک شامل کریں",
   "decks.row.learning": "{words} · {learning} سیکھ رہے ہیں",
   "decks.row.growth": "{planted} بوئے گئے · {toGo} باقی",
+  "decks.row.done_one": "{planted} بویا · مکمل",
+  "decks.row.done_other": "{planted} بوئے · مکمل",
   "decks.row.allNew": "{words} · سب نئے",
   "decks.row.own": "{words} · آپ کے اپنے الفاظ",
   "decks.strip.editHint": "ترتیب بدلنے کو گھسیٹیں · ہٹانے کو بائیں سوائپ کریں",

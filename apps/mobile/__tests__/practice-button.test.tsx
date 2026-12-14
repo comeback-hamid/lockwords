@@ -67,10 +67,12 @@ describe('My plan', () => {
     await act(async () => {});
   };
 
-  test('a plan: the button floats above the tab bar, and the last row can scroll above it', async () => {
+  // Hamid, 2026-12-14: the button sits on a solid panel that goes down to the bottom of the screen (a deck row showed
+  // around the floating button); the room under the button is the panel's padding now.
+  test('a plan: the button sits above the tab bar, and the last row can scroll above it', async () => {
     await shown();
     expect(button()).toBeOnTheScreen();
-    expect(StyleSheet.flatten(screen.getByTestId('practice-button-wrap').props.style).bottom).toBe(layout.tabBarClearance + space[12]);
+    expect(StyleSheet.flatten(screen.getByTestId('practice-button-wrap').props.style)).toMatchObject({ bottom: 0, paddingBottom: layout.tabBarClearance + space[12] });
     expect(paddingOf('plan-rows')).toBeGreaterThanOrEqual(layout.tabBarClearance + space[12] + layout.buttonHeight);
   });
 
@@ -123,7 +125,7 @@ describe('a deck page', () => {
   test('the button floats above the safe area, and the last word can scroll above it', async () => {
     await loaded();
     expect(button()).toBeOnTheScreen();
-    expect(StyleSheet.flatten(screen.getByTestId('practice-button-wrap').props.style).bottom).toBe(BOTTOM_INSET + space[12]);
+    expect(StyleSheet.flatten(screen.getByTestId('practice-button-wrap').props.style)).toMatchObject({ bottom: 0, paddingBottom: BOTTOM_INSET + space[12] }); // 2026-12-14: a solid panel
     expect(paddingOf('deck-words')).toBeGreaterThanOrEqual(BOTTOM_INSET + space[12] + layout.buttonHeight);
   });
 

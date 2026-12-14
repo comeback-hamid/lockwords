@@ -33,6 +33,7 @@
   "decks.addDeck": "Tambah dek anda sendiri",
   "decks.row.learning": "{words} · {learning} sedang dipelajari",
   "decks.row.growth": "{planted} ditanam · {toGo} lagi",
+  "decks.row.done_other": "{planted} ditanam · selesai",
   "decks.row.allNew": "{words} · semua baharu",
   "decks.row.own": "{words} · perkataan anda sendiri",
   "decks.strip.editHint": "SERET UNTUK SUSUN SEMULA · LERET KE KIRI UNTUK BUANG",

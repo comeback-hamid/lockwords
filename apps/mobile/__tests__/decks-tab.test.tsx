@@ -70,7 +70,8 @@ describe('Decks tab (Figma D1)', () => {
     expect(screen.getByText('Loading your plan…')).toBeOnTheScreen();
     await act(async () => answer(plan()));
     expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
-    expect(screen.getByText('Ready for your interview on 20 January.')).toBeOnTheScreen();
+    expect(screen.getByText('Your next 1,000 words')).toBeOnTheScreen(); // 2026-12-14: the plan's size, in place of the goal sentence
+    expect(screen.queryByText('Ready for your interview on 20 January.')).toBeNull();
     expect(screen.getByText('360 of 1,000 words')).toBeOnTheScreen();
     expect(screen.getByText('5 decks')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();

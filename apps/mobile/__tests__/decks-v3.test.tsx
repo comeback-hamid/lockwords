@@ -43,10 +43,12 @@ beforeEach(() => {
 });
 
 describe('the plan header (Figma D1)', () => {
-  test('"YOUR PLAN", the goal line in the hand font, the bar and "360 of 1,000 words"', async () => {
+  // Hamid, 2026-12-14 (Figma D1d): "Your next 1,000 words" took the goal line's place, in the same hand font.
+  test('"YOUR PLAN", the title in the hand font, the bar and "360 of 1,000 words"', async () => {
     await render(<PlanView plan={plan()} />);
     expect(screen.getByText('YOUR PLAN')).toBeOnTheScreen();
-    const goal = screen.getByText('Ready for your interview on January 20');
+    expect(screen.queryByText('Ready for your interview on January 20')).toBeNull();
+    const goal = screen.getByText('Your next 1,000 words');
     expect(flat(goal.props.style).fontFamily).toBe('Caveat_700Bold');
     expect(screen.getByText('360 of 1,000 words')).toBeOnTheScreen();
     expect(screen.getByTestId('plan-bar').props.accessibilityValue).toEqual({ min: 0, max: 1000, now: 360 });

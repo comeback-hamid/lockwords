@@ -35,6 +35,8 @@
   "decks.addDeck": "Añadir tu propio mazo",
   "decks.row.learning": "{words} · {learning} en curso",
   "decks.row.growth": "{planted} plantadas · faltan {toGo}",
+  "decks.row.done_one": "{planted} plantada · completo",
+  "decks.row.done_other": "{planted} plantadas · completo",
   "decks.row.allNew": "{words} · todas nuevas",
   "decks.row.own": "{words} · tus propias palabras",
   "decks.strip.editHint": "ARRASTRA PARA ORDENAR · DESLIZA A LA IZQUIERDA PARA QUITAR",

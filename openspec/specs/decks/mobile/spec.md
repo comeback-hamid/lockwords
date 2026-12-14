@@ -118,7 +118,7 @@ Every app text that names the Review or Decks tab SHALL use the new name: "Back 
 - **THEN** the option that leads to practice does not contain the word "Review"
 
 ### Requirement: A Practice button floats on My plan
-My plan SHALL show a floating **Practice** button at the bottom while the plan is shown. It SHALL stay visible while the list scrolls. On iOS it SHALL sit above the floating tab bar. The list SHALL keep enough room under its last row that the last row can scroll fully above the button. The button SHALL NOT show while the plan loads, fails to load, does not exist yet, or is in Edit mode.
+My plan SHALL show a **Practice** button at the bottom while the plan is shown, above the iOS tab bar, on a panel in the page's colour that reaches down to the bottom of the screen, so no deck row shows through, beside or under the button. The list SHALL keep room so its last row scrolls fully above the panel. The button SHALL NOT show while the plan loads, fails to load, does not exist yet, or is in Edit mode.
 
 #### Scenario: Plan shown
 - **WHEN** My plan shows a plan
@@ -126,7 +126,11 @@ My plan SHALL show a floating **Practice** button at the bottom while the plan i
 
 #### Scenario: Last row not hidden
 - **WHEN** the learner scrolls My plan to the end
-- **THEN** the last deck row is fully visible above the button
+- **THEN** the last deck row is fully visible above the button's panel
+
+#### Scenario: A row behind the button
+- **WHEN** the list is longer than the screen and a deck row is at the height of the button
+- **THEN** that row ends at the top edge of the panel, and no part of it shows around or under the button
 
 #### Scenario: Edit mode
 - **WHEN** the learner taps Edit
@@ -155,12 +159,24 @@ A deck page SHALL show the same floating **Practice** button at the bottom, abov
 - **WHEN** the learner taps a word and its card opens
 - **THEN** the Practice button is not visible until the card is closed
 
-### Requirement: The Practice button opens the Practice tab
-A tap on the Practice button SHALL open the Practice tab, as a tap on the tab itself does. From a deck page it SHALL close the deck page. It SHALL NOT start a round of only that deck: practice follows the plan's order. Each tap SHALL send `practice_button_tapped` with `from` = `plan` or `deck`.
+### Requirement: The Practice button opens the Practice tab and starts the practice
+A tap on the Practice button SHALL open the Practice tab on a card the learner can flip, with the clock running. From the practice more page or the done page it SHALL start a new session at 0:00 with no further tap. A card already on screen and the end cards of a session SHALL stay. From a deck page it SHALL close that page; it SHALL NOT practice only that deck. Each tap SHALL send `practice_button_tapped` with `from` = `plan` or `deck`.
 
 #### Scenario: From My plan
 - **WHEN** the learner taps Practice on My plan
 - **THEN** the Practice tab opens and is selected in the tab bar
+
+#### Scenario: After the day's minutes
+- **WHEN** the Practice tab stands on the practice more page and the learner taps Practice on My plan
+- **THEN** the Practice tab shows a card of a new session with the clock at 0:00, and no "Practice for N more minutes" button
+
+#### Scenario: After "I'm done for today"
+- **WHEN** the Practice tab stands on "See you tomorrow" and the learner taps Practice on My plan
+- **THEN** the Practice tab shows a card of a new session with the clock at 0:00
+
+#### Scenario: After a restart
+- **WHEN** the app was restarted after the day's minutes and the learner taps Practice on My plan before opening the Practice tab
+- **THEN** the Practice tab loads and shows a card of a new session, not the practice more page
 
 #### Scenario: From a deck page
 - **WHEN** the learner taps Practice on the page of the plan's 6th deck
@@ -168,8 +184,35 @@ A tap on the Practice button SHALL open the Practice tab, as a tap on the tab it
 
 #### Scenario: A round was open
 - **WHEN** the learner left a round in the middle, went to a deck page, and taps Practice
-- **THEN** the Practice tab shows the same round at the same card
+- **THEN** the Practice tab shows the same round at the same card, and its clock goes on from where it was
 
 #### Scenario: Analytics
 - **WHEN** the learner taps Practice on a deck page
 - **THEN** one `practice_button_tapped` event is sent with `from` = `deck`
+
+### Requirement: The top of My plan says the plan's size
+The green band on top of My plan SHALL show "YOUR PLAN", the title "Your next N words" (N = the plan's size, `goalWords`, exact), the bar, the count line and the garden, with a small Kai beside the texts. The title SHALL never be cut with "…": a long title takes a second line. The band, the plan box and the plan pop-up of onboarding SHALL NOT show the plan's personal goal sentence.
+
+#### Scenario: A plan of 511 words
+- **WHEN** My plan shows a plan of 511 words with 12 planted
+- **THEN** the band says "Your next 511 words" and "12 planted · 499 to go", and no sentence about the learner's goal
+
+#### Scenario: A long language, right to left
+- **WHEN** the app is in Persian
+- **THEN** the whole title shows, on one or two lines, with no "…"
+
+#### Scenario: Onboarding
+- **WHEN** the plan box or the plan pop-up of onboarding shows
+- **THEN** it shows "Your next N words" and no goal sentence
+
+### Requirement: A finished deck says it is done
+A deck row whose words are all planted SHALL say "N planted · done" in place of "N planted · 0 to go", with the plural form of the app's language. The plan's count line on the band SHALL do the same when every word of the plan is planted.
+
+#### Scenario: Finished deck
+- **WHEN** a deck has 13 words and all 13 are planted
+- **THEN** its row says "13 planted · done"
+
+#### Scenario: Words left
+- **WHEN** a deck has 13 words and 8 are planted
+- **THEN** its row says "8 planted · 5 to go"
+

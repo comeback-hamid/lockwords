@@ -107,14 +107,14 @@ describe('part 1: one line, never two', () => {
     ready({ state: 'ready', steps: steps(5) });
     await waitFor(() => expect(screen.getByTestId('plan-box')).toBeOnTheScreen());
     const box = () => within(screen.getByTestId('plan-box'));
-    for (const text of ['Your next 1,000 words', 'Grow your English to C2.', 'DECKS', 'WORDS', 'AT LEAST 2 MIN A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of ['Your next 1,000 words', 'DECKS', 'WORDS', 'AT LEAST 2 MIN A DAY', 'FIRST DECK', 'Pitch to investors', '20 words · made for you']) expect(box().getByText(text)).toBeOnTheScreen();
     expect(box().queryByText('ارائه به سرمایه‌گذاران')).toBeNull();
     expect(button('Show the plan')).toBeOnTheScreen();
     expect(button('Let’s practice your first deck')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('switch', { name: 'Translation, off' }));
-    for (const text of [fa('onboarding.plan.title', { goal: '1,000' }), 'انگلیسی‌ات را به C2 برسان.', fa('onboarding.plan.decks'), fa('onboarding.plan.words'), fa('onboarding.plan.minutes', { minutes: '2' }), fa('onboarding.plan.firstDeck'), 'ارائه به سرمایه‌گذاران', fa('onboarding.plan.firstDeckLine', { words: fa('common.words_other', { count: '20' }) })]) expect(box().getByText(text)).toBeOnTheScreen();
-    for (const text of ['Pitch to investors', 'Grow your English to C2.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull();
+    for (const text of [fa('onboarding.plan.title', { goal: '1,000' }), fa('onboarding.plan.decks'), fa('onboarding.plan.words'), fa('onboarding.plan.minutes', { minutes: '2' }), fa('onboarding.plan.firstDeck'), 'ارائه به سرمایه‌گذاران', fa('onboarding.plan.firstDeckLine', { words: fa('common.words_other', { count: '20' }) })]) expect(box().getByText(text)).toBeOnTheScreen();
+    for (const text of ['Pitch to investors', 'Grow your English to C2.', 'انگلیسی‌ات را به C2 برسان.', 'FIRST DECK', 'Your next 1,000 words']) expect(box().queryByText(text)).toBeNull(); // 2026-12-14: no goal sentence, in either language
     expect(button(fa('onboarding.plan.show'))).toBeOnTheScreen();
     expect(button(fa('onboarding.plan.practice'))).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Show the plan' })).toBeNull();
@@ -129,8 +129,8 @@ describe('part 1: one line, never two', () => {
     await fireEvent.press(button(fa('onboarding.plan.show')));
     const sheet = within(screen.getByTestId('plan-sheet'));
     expect(sheet.getByRole('header', { name: fa('onboarding.plan.sheetTitle') })).toBeOnTheScreen();
-    for (const text of ['ارائه به سرمایه‌گذاران', 'غذا و رستوران', 'انگلیسی‌ات را به C2 برسان.']) expect(sheet.getByText(text)).toBeOnTheScreen();
-    for (const text of ['Pitch to investors', 'Food and eating out', 'Your plan', 'Grow your English to C2.']) expect(sheet.queryByText(text)).toBeNull();
+    for (const text of ['ارائه به سرمایه‌گذاران', 'غذا و رستوران', fa('onboarding.plan.title', { goal: '1,000' })]) expect(sheet.getByText(text)).toBeOnTheScreen(); // 2026-12-14: the title, not the goal sentence
+    for (const text of ['Pitch to investors', 'Food and eating out', 'Your plan', 'Grow your English to C2.', 'انگلیسی‌ات را به C2 برسان.']) expect(sheet.queryByText(text)).toBeNull();
     expect(sheet.getByRole('button', { name: fa('onboarding.plan.practice') })).toBeOnTheScreen();
   });
 

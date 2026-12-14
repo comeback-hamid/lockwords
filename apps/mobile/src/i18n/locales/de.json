@@ -35,6 +35,8 @@
   "decks.addDeck": "Eigenen Stapel hinzufügen",
   "decks.row.learning": "{words} · {learning} lernst du",
   "decks.row.growth": "{planted} gepflanzt · noch {toGo}",
+  "decks.row.done_one": "{planted} gepflanzt · fertig",
+  "decks.row.done_other": "{planted} gepflanzt · fertig",
   "decks.row.allNew": "{words} · alle neu",
   "decks.row.own": "{words} · deine eigenen Wörter",
   "decks.strip.editHint": "ZUM SORTIEREN ZIEHEN · ZUM ENTFERNEN NACH LINKS WISCHEN",

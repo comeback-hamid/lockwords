@@ -35,6 +35,8 @@
   "decks.addDeck": "Voeg je eigen stapel toe",
   "decks.row.learning": "{words} · {learning} aan het leren",
   "decks.row.growth": "{planted} geplant · nog {toGo} te gaan",
+  "decks.row.done_one": "{planted} geplant · klaar",
+  "decks.row.done_other": "{planted} geplant · klaar",
   "decks.row.allNew": "{words} · allemaal nieuw",
   "decks.row.own": "{words} · je eigen woorden",
   "decks.strip.editHint": "SLEEP OM TE ORDENEN · VEEG NAAR LINKS OM TE VERWIJDEREN",
