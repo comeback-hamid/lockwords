@@ -3,6 +3,8 @@
 From round 1 of the content eval (`docs/content-eval.md`), run on 2026-12-07.
 **In the app since 2026-12-07 (#199, with Hamid's yes): the rules in `docs/product.md` 7.8, gpt-6.2-astra for all word content (also for Arabic, Hamid's choice).**
 
+> **Changed 2026-12-14 (Hamid): a little harder.** The recipe below sends the mix of kinds "not as easy / at level / stretch". That stays true for the kinds, and the difficulty shares are back in a new form: **10 % easy, 40 % at the level, 50 % a bit above**, from A1 up, with "a bit above" defined per level and "never rare, long, bookish or expert" said with it (`docs/product.md` 7.8, `docs/vocab-engine.md` 2.2). What made the heavy A1 card ("la cesta de la compra") was a "stretch" with no meaning plus "replace any item they surely know"; the second is still gone. The check that the trap did not come back: `docs/v2/word-mix-2026-12-14.md`.
+
 ## The short answer
 1. **Best writer: OpenAI `gpt-6.2-astra`, recipe A** (one call makes the plan and the 20 cards).
    It won 16 of 30 language × level cells, and 21 of 30 with recipe B counted too. It is first in 4 of 5 languages (all but Arabic).

@@ -1,6 +1,20 @@
 // Every prompt of the template agent. The level rules are the vocabulary engine's own texts (docs/vocab-engine.md 2.2,
 // src/decks/band.ts), sized for a template deck. Pure functions: the tests read them.
-import { bandText, mixText } from '../decks/band.js';
+import { bandText } from '../decks/band.js';
+
+// The ready plans keep the mix they were written and judged with (25 % easy, 50 % at level, 25 % stretch; see
+// MIN_SHARE in checks.ts). The real server makes every plan live since 2026-12-08 and uses the mix of 2026-12-14
+// (10 / 40 / 50, src/plan/content-rules.ts); templates serve only the stand-in server (local runs, Maestro).
+// Making templates again would need this text, MIN_SHARE and the band meaning below changed together.
+const TEMPLATE_MIX =
+  'Mix the difficulty: about 3 easy items (they may know them already: a quick win), about 5 items right at their level that are most likely new to them, and about 2 stretch items a bit above their level. So about half the deck is new to them and nothing is far too easy or far too hard. Order the items from easiest to hardest.';
+function mixText(size: number): string {
+  const level = Math.round(size / 2);
+  const stretch = Math.floor((size - level) / 2);
+  return TEMPLATE_MIX.replace('about 3 easy items', `about ${size - level - stretch} easy items`)
+    .replace('about 5 items right at their level', `about ${level} items right at their level`)
+    .replace('about 2 stretch items', `about ${stretch} stretch items`);
+}
 import type { Problem } from './checks.js';
 import { DECKS, itemsPerDeck, SPARES, type Deck, type Journey, type Level, type Template } from './shape.js';
 

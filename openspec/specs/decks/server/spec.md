@@ -94,7 +94,7 @@ The AI task that makes the cards SHALL receive the learning language, native lan
 - **THEN** the prompt holds "for my wife", "food, music" and "Ordering food"
 
 ### Requirement: Mix and measured size
-For bands 1–4 the prompt SHALL also hold the easy / at-level / stretch mix (about 3 / 5 / 2). For bands 3–4 it SHALL also hold the measured size ("about N of the 5,000 most common words", or "nearly all" at 5,000).
+For bands 1–4 the prompt SHALL also hold the difficulty mix: about 10 % easy, 40 % at the level and 50 % a bit above the level (1 / 4 / 5 of 10 items; Hamid, 2026-12-14; before 3 / 5 / 2), with what "a bit above" means for the level. Band 0 has no mix. For bands 3–4 it SHALL also hold the measured size ("about N of the 5,000 most common words", or "nearly all" at 5,000).
 
 #### Scenario: Advanced learner
 - **WHEN** a learner with level `intermediate`, `knownWords` 4700, goal `travel` and interests `food`, `music` asks for "Ordering food"
@@ -103,6 +103,23 @@ For bands 1–4 the prompt SHALL also hold the easy / at-level / stretch mix (ab
 #### Scenario: Starting from zero
 - **WHEN** a `brand_new` learner asks for a deck
 - **THEN** the prompt holds the band 0 text and no mix and no measured size
+
+### Requirement: The difficulty mix of a deck
+From A1 up, every prompt that writes the words of a deck (a plan's decks, the deck made for the learner, a deck added by a plan change, a deck made in the Kai chat) SHALL ask for about 10 % easy items, 40 % items at the learner's level and 50 % items a bit above it (Hamid, 2026-12-14). "A bit above" SHALL be defined for the level as the top of that level and the first step into the next one: common, short, everyday items. The prompt SHALL say that such an item is never a rare, long, bookish or expert word and never a word of a job or a field. A brand-new learner (A0) SHALL get no shares and no item above the level. The learner's level, the core syllabus and the mix of kinds SHALL NOT change with this mix. Spares SHALL be one small step above the deck's hardest items, and at the same level for A0.
+
+#### Scenario: A deck of 20 for an A2 learner
+- **WHEN** the words of a 20-item deck are written for an A2 learner
+- **THEN** the prompt asks for 2 easy items, 8 at the level and 10 a bit above
+- **AND** it says a bit above is the top of A2 and the first step into B1, and never a rare, long, bookish or expert word
+
+#### Scenario: Brand new
+- **WHEN** the words of a deck are written for an A0 learner
+- **THEN** the prompt has no difficulty shares and allows no item above the level
+
+#### Scenario: The judges know the mix
+- **WHEN** the level judge checks an A1, A2, B1 or B2 deck, or the deck-fit check runs for a learner from A1 up
+- **THEN** the judge is told that about half of the deck is a bit above the level on purpose, and what that means for the level
+- **AND** it lists as too hard only items that are more than a bit above
 
 ### Requirement: The AI answer is checked
 Before saving, the server SHALL drop items with no word, translation or example, drop duplicate words (ignoring case), and remove the asterisks around the word in the example. Fewer than 10 items left is a failed try. More than 10 keeps the first 10.
@@ -274,7 +291,7 @@ The check SHALL make one judge call with Claude Fable (the level-check model) th
 #### Scenario: What the model sees
 - **WHEN** the check runs
 - **THEN** the model sees the learner (languages, pick, word test number and level, plan level and journey, goal)
-- **AND** each word of the swipes that gave the sign, with its kind, band (easy, at level, stretch), English frequency rank when known, its deck's level, the swipe (Too easy, Got it, Hard) and its quick-check answer (right, wrong, none)
+- **AND** each word of the swipes that gave the sign, with its kind, band (easy, at level, stretch = a bit above the level), English frequency rank when known, its deck's level, the swipe (Too easy, Got it, Hard) and its quick-check answer (right, wrong, none)
 - **AND** each next deck with its title, situation and level, and each word's kind, band and rank
 
 #### Scenario: Words of more than one deck

@@ -2,7 +2,7 @@ import { isTraditionalChinese } from '../onboarding/languages.js';
 import { z } from 'zod';
 
 import { bandForProfile, bandText, measuredSize } from '../decks/band.js';
-import { CONTENT_RULES, mixText, scriptRule } from '../plan/content-rules.js';
+import { CONTENT_RULES, difficultyPlain, mixText, scriptRule } from '../plan/content-rules.js';
 import type { LevelCode } from '../plan/template.js';
 import type { Profile } from '../onboarding/profile.js';
 
@@ -105,12 +105,17 @@ export const wantsMeaning = (i: Pick<DeckInput, 'level' | 'knownWords'>) => band
 
 // The deck bands as levels, for the mix table of the content recipe (docs/content-recipe.md, Hamid 2026-12-07).
 const BAND_LEVEL: LevelCode[] = ['a0', 'a1', 'a2', 'b1', 'b2'];
-// The level in a few words, the mix of kinds as counts (no easy / at-level / stretch shares any more: they led to
-// long, rare items for beginners, like "la cesta de la compra"), and the measured size from B1 up.
+// The level in a few words, the mix of kinds as counts, how hard the items are, and the measured size from B1 up.
+// 2026-12-07: the old easy / at-level / stretch shares (25 / 50 / 25, with no meaning for "stretch") were taken out:
+// they led to long, rare items for beginners, like "la cesta de la compra". 2026-12-14 (Hamid): the shares are back as
+// 10 / 40 / 50 from A1 up, with "a bit above" defined per level and "never rare, long or expert" said with it
+// (`difficultyPlain`, src/plan/content-rules.ts). A brand-new learner's deck (band 0) has none.
 function levelLine(band: number, est: number | null, size: number): string {
   const name = `${bandText(band).split('.')[0]}.`;
   const measured = band >= 3 && est != null ? ` ${measuredSize(est)}` : '';
-  return `${name} ${mixText(BAND_LEVEL[band] ?? 'a2', size)}${measured}`;
+  const level = BAND_LEVEL[band] ?? 'a2';
+  const hard = difficultyPlain(level, size);
+  return `${name} ${mixText(level, size)}${hard ? ` ${hard}` : ''}${measured}`;
 }
 
 // The user prompt from vocab-engine 2.3, with only the fields our cards store today.
