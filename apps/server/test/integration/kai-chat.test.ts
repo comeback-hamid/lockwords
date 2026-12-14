@@ -54,7 +54,7 @@ test('open → message → restart: the history is saved in order, with options,
   await me('/v1/profile', 'PUT', profileOf('A2'));
   await me('/v1/profile/chat', 'PUT', { name: 'Maya', chatLanguage: 'target' });
 
-  expect(await json<Chat>(me('/v1/kai/chat'))).toEqual({ messages: [], options: [], choices: [], menu: ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'].map((text) => ({ text, translation: null, action: null })), translationOn: false, nativeLanguage: 'English' }); // V2: the four options; an A2 learner starts with translations off
+  expect(await json<Chat>(me('/v1/kai/chat'))).toEqual({ messages: [], options: [], choices: [], menu: ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'].map((text) => ({ text, translation: null, action: null })), translationOn: true, nativeLanguage: 'English' }); // V2: the four options; an A2 learner starts with translations on (Hamid, 2026-12-14; it was off)
   seen = [];
   const opening = await json<Turn>(me('/v1/kai/chat/turns', 'POST', { open: true }));
   expect(opening.messages[0]!.text).toContain('Maya');
@@ -153,7 +153,7 @@ test('translation: default by level, then the saved choice', async () => {
   const a2 = await call(crypto.randomUUID());
   const b1 = await call(crypto.randomUUID());
   await a2('/v1/profile', 'PUT', profileOf('A1')); // V2: on for A0 and A1 (was A1 and A2); the name of the variable is kept
-  await b1('/v1/profile', 'PUT', profileOf('A2'));
+  await b1('/v1/profile', 'PUT', profileOf('B1')); // A2 starts on too since 2026-12-14 (Hamid), so the off case is B1
   expect((await json<Chat>(a2('/v1/kai/chat'))).translationOn).toBe(true);
   expect((await json<Chat>(b1('/v1/kai/chat'))).translationOn).toBe(false);
   expect((await a2('/v1/kai/chat/translation', 'PUT', { on: false })).status).toBe(200);
