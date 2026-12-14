@@ -25,7 +25,8 @@ export type PlanEvent = { event: 'plan_changed'; changeId: string };
 export type PlanChangedCard = { state: 'done' | 'failed'; added: string[]; harder: number; changed: number; removed: string[] };
 export const toCard = (state: 'done' | 'failed', s: ChangeSummary | null): PlanChangedCard => ({ state, added: s?.added ?? [], harder: s?.harder.length ?? 0, changed: s?.changed.length ?? 0, removed: s?.removed ?? [] });
 // A tap option: its text in the learned language, in the learner's own language, and what a tap does besides sending it.
-export type Choice = { text: string; translation: string | null; action: 'show_plan' | null };
+// kind (Kai chat step 1, part B): what a tap on the option is, for the server (src/kai/options.ts). Old lines have none.
+export type Choice = { text: string; translation: string | null; action: 'show_plan' | null; kind?: string };
 
 // The four things the chat offers when it opens (Figma K1), in this order.
 export const MENU = ['Change my plan', 'Make my own deck', 'Add a word', 'Ask a question'] as const;

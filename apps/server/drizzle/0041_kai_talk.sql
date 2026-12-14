@@ -1,0 +1,1 @@
+ALTER TABLE "kai_openers" ADD COLUMN "turns" integer DEFAULT 0;

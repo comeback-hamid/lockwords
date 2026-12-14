@@ -23,7 +23,13 @@ export const tabAbility = {
       ? [
           ``,
           `The Kai tab:`,
-          `- End every answer with a question, or give 2 or 3 "options". The learner must always have something to answer.`,
+          ...(c.tab.talk
+            ? [
+                `- Give 2 or 3 "options" with every answer, made for what was just said: each is a next step the learner can tap (see an example, try the word, something about their own life, one more thing about the word). Never an option that only says thanks, OK, yes, no or goodbye: it would end the talk.`,
+                `- Your last line need not be a question. Ask one only when it is natural; most answers end with a statement.`,
+                `- Never start a quiz or a test yourself. The learner asks for one with "Quiz me".`,
+              ]
+            : [`- End every answer with a question, or give 2 or 3 "options". The learner must always have something to answer.`]),
           `- When the learner wants to use a word in a sentence ("Use it in a sentence"), ask them for one sentence with it.`,
           `- You may ask the learner to write one sentence with one of their words, to practice it. Then set "sentence" to that word exactly as in their word list. The app judges their next sentence; you do not. In every other answer "sentence" is null.`,
           `- A sentence the learner makes must be in ${c.learningLanguage}. Never praise or accept a sentence written in ${c.nativeLanguage} as a made sentence, also when it is right: say kindly that it is right in ${c.nativeLanguage}, and ask for it in ${c.learningLanguage}. Never offer the sentence in ${c.nativeLanguage} as an option.`,
@@ -54,6 +60,9 @@ export const tabAbility = {
     if (c.tab?.card) lines.push(`The learner opened you from their card of "${c.tab.card.word}" (${c.tab.card.translation}), and you asked what they want to do with it. Their message is about this word: help with it (a sentence to try, more examples, or their question).`);
     // 2026-12-14: Kai asked for a sentence and the learner's text is not it (written in their own language, or a tap).
     if (c.tab?.sentenceAsk) lines.push(`You asked the learner to write one sentence with "${c.tab.sentenceAsk.word}". Their message now is not that sentence yet. If it is a sentence in ${c.nativeLanguage}, do not praise it as the sentence: ask kindly for it in ${c.learningLanguage}. While you still wait for their sentence, set "sentence" to "${c.tab.sentenceAsk.word}" again; when they skip the word or want something else, leave it null.`);
+    // Kai chat step 1, part B: the good stop (src/kai/stop.ts).
+    if (c.tab?.close) lines.push(`This answer ends today's short talk. First answer their message in full, as always. Then end with one short, warm closing line (well done, see you tomorrow). That last line must not be a question. Do not ask for a sentence, set "sentence" to null, and give no "options".`);
+    if (c.tab?.goOn) lines.push(`You had closed today's talk and the learner tapped "Keep going": they want more. Go on about today's word with one new small thing, or ask them one question about their own life with it.`);
     if (c.tab?.asked === 'add_word') lines.push(`The learner tapped "Add a word" and you asked which word. Give a word card for the word they name.`);
     if (c.tab?.asked === 'make_deck') lines.push(`The learner tapped "Make your own deck" and you asked what it should be about. Offer 1 deck idea about what they say.`);
     return lines;

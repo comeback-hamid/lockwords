@@ -37,6 +37,12 @@ const schema = z.object({
     .string()
     .default('true')
     .transform((v) => v.trim().toLowerCase() !== 'false'),
+  // Kai chat step 1, part B, the rollback switch (on by default): "false" = a Kai tab answer ends as before (a
+  // question, or fixed options), with no typed options and no closing (src/kai/tab.ts).
+  KAI_TALK: z
+    .string()
+    .default('true')
+    .transform((v) => v.trim().toLowerCase() !== 'false'),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.

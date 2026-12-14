@@ -175,6 +175,7 @@ const kaiTab = createKaiTab({
   cards,
   // Kai chat step 1: the daily note. The fast model writes it, a stronger one checks its facts, a job makes it ahead.
   note: env.KAI_NOTE,
+  talk: env.KAI_TALK,
   noteWriter: env.ANTHROPIC_API_KEY ? watch('kai_note', NOTE_WRITER, claudeNoteWriter(env.ANTHROPIC_API_KEY)) : fixtureNoteWriter,
   noteChecker: env.ANTHROPIC_API_KEY ? watch('kai_note_check', NOTE_CHECKER, claudeNoteChecker(env.ANTHROPIC_API_KEY)) : fixtureNoteChecker,
   noteJobs,

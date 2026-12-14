@@ -11,7 +11,9 @@ import { applySwipe, canSwipe, stateOf } from '../review/srs.js';
 import { streakDays } from '../review/summary.js';
 import type { Choice } from './abilities/plan.js';
 import { kaiTurn, MAX_TURNS_PER_DAY, type EndingMode, type KaiMessage, type KaiStore, type TurnResult } from './chat.js';
-import { noteBand, pickNote, pickWordNote, type NotePick } from './note.js';
+import { noteBand, pickNote, pickWordNote, type NoteBand, type NotePick } from './note.js';
+import { endOptions, fillFor, GO_ON, noteOptions, type EndContext, type Opt, type ScriptOpt } from './options.js';
+import { closes, GO_ON_TURNS, nextTurns } from './stop.js';
 import { inlineNoteJobs, type NoteJobs } from './note-jobs.js';
 import { makeNote, NOTE_JOB_MS, safeNote, type MadeNote } from './note-make.js';
 import type { KaiNotices } from './notice.js';
@@ -61,6 +63,9 @@ export type KaiTabDeps = {
   noteChecker?: NoteChecker;
   noteJobs?: NoteJobs;
   waitMs?: number; // how long `open` waits for the job (tests)
+  // Kai chat step 1, part B (the talk after the note): typed options, never a dead end, the good stop. false = the
+  // endings from before (KAI_TALK=false). Left out = on.
+  talk?: boolean;
   teach?: boolean; // build 12 (94): false = the day's opener never teaches (tests of the kinds' turn). Left out = it does
 };
 
@@ -99,7 +104,18 @@ export function createKaiTab(deps: KaiTabDeps) {
   // Every Kai tab answer ends with a question, or 2 or more options: fixed ones fill up. After a sentence ask they are
   // "Show me an example" and "Skip this word"; else "Tell me more" and "Quiz me". `moves`: the app leaves the chat (Review)
   // or a plan change starts, so nothing is added.
-  const ending = (s: Scripts) => (choices: Choice[], last: string, mode: EndingMode = 'talk') => {
+  const talkOn = deps.talk !== false;
+  const toChoice = (s: Scripts, o: Opt): Choice => ('key' in o ? { ...s.choice(o.key, o.values ?? {}), kind: o.kind } : { text: o.text, translation: o.translation, action: null, kind: o.kind });
+  const textOf = (s: Scripts) => (o: ScriptOpt) => s.choice(o.key, o.values ?? {}).text;
+  // Part B (design D11): every Kai tab answer has 2 or 3 options, also when its last line asks; an option that is only
+  // a thanks or an OK is dropped; the fill fits what just happened (src/kai/options.ts). `moves`: nothing.
+  // With `talk: false` the rule from before: a question, or 2 or more options, filled with fixed ones.
+  const ending = (s: Scripts, band: NoteBand = 'mid') => (choices: Choice[], last: string, mode: EndingMode = 'talk') => {
+    if (talkOn) {
+      const context: EndContext = mode === 'sentence' ? 'ask' : mode;
+      // An option the model wrote keeps its shape (no kind: the model answers its tap, as before).
+      return endOptions(choices, context, band, textOf(s)).map((o) => (o.kind === 'model' ? (choices.find((c) => same(c.text, o.text)) ?? { text: o.text, translation: o.translation, action: null }) : toChoice(s, o)));
+    }
     if (mode === 'moves' || asks(last) || choices.length >= 2) return choices;
     const out = [...choices];
     const fill = mode === 'sentence' ? [s.choice('replyExample'), s.choice('replySkip')] : mode === 'word' ? [s.choice('tabUseIt'), s.choice('tabQuiz')] : [s.choice('tabMore'), s.choice('tabQuiz')];
@@ -218,18 +234,28 @@ export function createKaiTab(deps: KaiTabDeps) {
   }
   // The options under a note. One that asks for a sentence: an example, or skip. Else: an example (the safe note
   // shows one already), make a sentence (from A2), a quiz. Part B replaces these by typed options.
-  const noteChoices = (s: Scripts, cefr: string | null, n: MadeNote): Choice[] => {
+  // The options under a note. Part B (design D10): the one-tap example, then "try it", then one more (noteOptions).
+  const noteChoices = (s: Scripts, cefr: string | null, n: MadeNote, day: string, words: TabWord[]): Choice[] => {
+    if (talkOn) {
+      const second = n.second && !words.some((w) => same(w.word, n.second!.word)) ? n.second.word : null;
+      return noteOptions({ band: noteBand(cefr), asks: n.asks, example: n.kind !== 'safe' && !!n.example, word: n.word.word, second, about: n.about, day }).map((o) => toChoice(s, o));
+    }
     if (n.asks) return [s.choice('replyExample'), s.choice('replySkip')];
     const low = noteBand(cefr) === 'low';
     const out = [...(n.kind !== 'safe' && n.example ? [s.choice('noteExample')] : []), ...(low ? [] : [s.choice('tabWordSentence', { word: n.word.word })]), s.choice('tabQuiz')];
     return out.length >= 2 ? out : [s.choice('tabMore'), ...out];
   };
-  const afterExample = (s: Scripts, cefr: string | null, word: string): Choice[] => (noteBand(cefr) === 'low' || !word ? [s.choice('tabMore'), s.choice('tabQuiz')] : [s.choice('tabWordSentence', { word }), s.choice('tabQuiz')]);
+  // After the note's example: "try it" with the word (a sentence from A2, the gap below), and one more.
+  const afterExample = (s: Scripts, cefr: string | null, word: string): Choice[] => {
+    const low = noteBand(cefr) === 'low';
+    if (talkOn) return (low || !word ? fillFor('example', noteBand(cefr)) : [{ kind: 'sentence', key: 'tabWordSentence', values: { word } } as const, ...fillFor('example', 'mid').slice(1)]).map((o) => toChoice(s, o));
+    return low || !word ? [s.choice('tabMore'), s.choice('tabQuiz')] : [s.choice('tabWordSentence', { word }), s.choice('tabQuiz')];
+  };
   const noteToSave = (g: Gathered, n: MadeNote): OpenerToSave => ({
     day: g.day, kind: 'note', answer: null, card: false, sentence: n.asks,
     word: g.c.words.find((w) => w.cardId === n.word.cardId) ?? null,
     lines: n.lines,
-    choices: noteChoices(g.c.s, g.c.input.cefr, n),
+    choices: noteChoices(g.c.s, g.c.input.cefr, n, g.day, g.c.words),
     note: { kind: n.kind, asks: n.asks, check: n.check, secondWord: n.second?.word ?? null, extras: { example: n.example, second: n.second, about: n.about } },
   });
   // Today's message for a pick. quick: no model call at all (the job was too slow): a word note is the safe note,
@@ -432,35 +458,82 @@ export function createKaiTab(deps: KaiTabDeps) {
       // A sentence ask ends with the day: the next day's "hi" is a new talk, not an answer to it.
       const askToday = kaiLine?.sentenceCardId && reviewDay(kaiLine.createdAt, opts.zone).day === reviewDay(now, opts.zone).day ? kaiLine.sentenceCardId : null;
 
+      // Part B: the kind of the tapped option (src/kai/options.ts), and the good stop (src/kai/stop.ts). The learner's
+      // turns after today's note are counted on its row; a talk that left the note (a card's Kai button, Add a word,
+      // Make a deck, a level message) is not counted any more that day.
+      const band = noteBand(planCefr(profile));
+      const kind = talkOn && tapped ? (offered?.kind ?? null) : null;
+      const { day, end } = reviewDay(now, opts.zone);
+      const todays = talkOn ? await store.opener(userId, day).catch(() => null) : null;
+      const noteDay = todays?.kind === 'note' && todays.turns !== null && todays.messageIds.length > 0 ? todays : null;
+      const left = !!opts.asked || !!opts.cardId || kaiLine?.source === 'card' || kaiLine?.source === 'notice';
+      if (noteDay && left) await store.setTurns(userId, noteDay.id, null).catch(() => {});
+      const counted = noteDay && !left ? noteDay : null;
+      const turns = counted ? nextTurns(counted.turns ?? 0, kind === 'go_on') : 0;
+      const closeOn = (context: EndContext) => !!counted && kind !== 'go_on' && closes(turns, context);
+      const closing = () => ({ line: s.line(`tabClose${1 + (Number(day.replaceAll('-', '')) % 3)}`), choice: toChoice(s, GO_ON) });
+      const stop: Stop = { band, closeOn, closing };
+      // What the talk is about: the note whose line is the newest, else today's note while its talk goes on.
+      const topic = note ?? counted;
+      const ask = (word: { cardId: string; word: string }) => fixedTurn(chat, userId, text, now, [s.line('tabSentenceAsk', { word: word.word })], fillFor('ask', band).map((o) => toChoice(s, o)), null, { sentenceCardId: word.cardId });
+      // A server answer that may be the closing: its lines, then the closing line and "Keep going" alone.
+      const say = (lines: { text: string; translation: string }[], choices: Choice[], context: EndContext, extra: FixedExtra = {}) =>
+        closeOn(context) ? fixedTurn(chat, userId, text, now, [...lines, closing().line], [closing().choice], null, extra.word ? { word: extra.word } : {}) : fixedTurn(chat, userId, text, now, lines, choices, null, extra);
+
       // "Quiz me" is a quiz in the chat, made and answered by the server with no model call; "Practice in Review"
       // goes to Review (the Kai chat review, proposal 3: "Quiz me" opened Review 17 of 17 times).
       const says = (...keys: string[]) => keys.some((k) => [s.choice(k).text, s.choice(k).translation ?? '', ENGLISH_SCRIPT[k] ?? ''].some((t) => same(said, t) || same(text, t)));
       let result: TurnResult | null = null;
       const own = !opts.asked && !about; // not an answer to a question the app showed itself
-      if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, said, now);
+      // The note's checked example, also for "Show me an example" under a sentence ask with the note's word.
+      const example = topic?.extras?.example && (!askToday || askToday === topic.cardId) ? topic.extras.example : null;
+      if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, said, now, offered?.kind === 'gap_word', stop);
       // "Show me an example" under a note: the sentence the fact check already read, with no model call.
-      else if (own && note?.extras?.example && tapped && says('noteExample')) result = await fixedTurn(chat, userId, text, now, [note.extras.example], afterExample(s, planCefr(profile), note.word ?? ''), null);
-      else if (own && says('tabQuiz', 'tabQuizAgain')) result = await chatQuiz(chat, s, userId, text, now, opts.zone);
+      else if (own && example && tapped && (kind === 'example' || says('noteExample'))) result = await say([example], afterExample(s, planCefr(profile), topic?.word ?? ''), 'example', askToday ? { sentenceCardId: askToday } : {});
+      else if (own && kind === 'gap') result = (await gapTurn(chat, s, userId, text, now, topic?.cardId ?? null, end, day)) ?? (await chatQuiz(chat, s, userId, text, now, opts.zone));
+      else if (own && (kind === 'quiz' || says('tabQuiz', 'tabQuizAgain'))) result = await chatQuiz(chat, s, userId, text, now, opts.zone, topic?.word && same(said, s.choice('noteQuiz', { word: topic.word }).text) ? topic.cardId : null);
       else if (own && (says('tabPracticeNow') || same(text, 'Practice in Review'))) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
+      // "+ Add {word}": the card of the new word the note taught, with the add button.
+      else if (own && kind === 'add' && topic?.extras?.second) result = await say([s.line('tabAddWord', { word: topic.extras.second.word })], fillFor('talk', band).map((o) => toChoice(s, o)), 'talk', { word: topic.extras.second });
+      // "Another word": a sentence ask with another of their words (one that can count first), a fixed line.
+      else if (own && kind === 'another_word') {
+        const words = (await store.words(userId, end, day)).filter((w) => w.cardId !== askToday && w.cardId !== topic?.cardId);
+        const next = words.find((w) => w.due && !w.reviewedToday) ?? words[0];
+        if (next) result = await ask(next);
+      }
+      // "Try again", and "Make a sentence with {word}" under a note: the sentence ask is set by the server.
+      else if (own && kind === 'try_again' && askToday) {
+        const card = await deps.cards.get(userId, askToday).catch(() => null);
+        if (card) result = await ask({ cardId: card.id, word: card.word });
+      } else if (own && kind === 'sentence' && topic?.cardId && topic.word && same(said, s.choice('tabWordSentence', { word: topic.word }).text)) result = await ask({ cardId: topic.cardId, word: topic.word });
       if (result) {
         /* the server answered */
-      } else if (askToday && !tapped && own) result = await judge(chat, s, userId, askToday, text, now, opts.zone, many);
+      } else if (askToday && !tapped && own) result = await judge(chat, s, userId, askToday, text, now, opts.zone, many, stop);
       else {
         // Kai asked for a sentence today and this text is a tap, not the sentence: Kai knows it still waits for one.
-        const waits = askToday && own ? await deps.cards.get(userId, askToday).catch(() => null) : null;
+        const waits = askToday && own && kind !== 'another_word' && kind !== 'skip' ? await deps.cards.get(userId, askToday).catch(() => null) : null;
         const asked = opts.asked ? s.line(opts.asked === 'add_word' ? 'tabAskWord' : 'tabAskDeck') : about ? { ...s.line('tabAboutWord', { word: about.word }), cardId: about.id } : undefined;
+        const ends = closeOn('talk');
         result = await kaiTurn(chat, userId, text, now, {
           zone: opts.zone,
           tab: {
-            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.noteKind ? { note: answering.noteKind } : {}), ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}) },
+            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.noteKind ? { note: answering.noteKind } : {}), ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}), ...(kind === 'go_on' ? { goOn: true } : {}) },
             ...(asked ? { asked } : {}),
-            ending: ending(s),
+            ending: ending(s, band),
             owned: (word) => store.owned(userId, word),
             addLine: (word) => s.line('tabAddWord', { word }),
             addWordsLine: (n) => s.line('tabAddWords', { count: n }),
             cardOf: (word) => store.cardOf(userId, word),
+            ...(ends ? { close: closing() } : {}),
           },
         });
+      }
+      // Counted (no learner text, no Kai line): the tap, and the closing.
+      if (result.ok && talkOn && tapped) await count(userId, 'option_tapped', { kind: kind ?? (offered ? 'model' : 'old') }, now);
+      if (result.ok && counted) {
+        const closed = result.choices?.length === 1 && result.choices[0]!.kind === 'go_on';
+        await store.setTurns(userId, counted.id, closed ? GO_ON_TURNS : turns).catch(() => {});
+        if (closed) await count(userId, 'chat_closed', { turns }, now);
       }
       if (result.ok && answering && (await store.answered(userId, answering.id, now).catch(() => false))) await count(userId, 'opener_answered', { kind: answering.kind, how: tapped ? 'tapped' : 'typed' }, now);
       return result;
@@ -468,38 +541,64 @@ export function createKaiTab(deps: KaiTabDeps) {
   };
 
   // A turn the server writes itself (no model): saved like any turn.
-  async function fixedTurn(chat: ChatDeps, userId: string, text: string, now: Date, lines: { text: string; translation: string }[], choices: Choice[], action: 'review' | null, quizCardId?: string): Promise<TurnResult> {
+  type FixedExtra = { quizCardId?: string; sentenceCardId?: string; word?: { word: string; translation: string; example: string; exampleTranslation: string } };
+  type Stop = { band: NoteBand; closeOn(context: EndContext): boolean; closing(): { line: { text: string; translation: string }; choice: Choice } };
+  async function fixedTurn(chat: ChatDeps, userId: string, text: string, now: Date, lines: { text: string; translation: string }[], choices: Choice[], action: 'review' | null, extra: FixedExtra = {}): Promise<TurnResult> {
     if ((await chat.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) return { ok: false, error: 'too_many_messages' };
     const options = choices.map((c) => c.text);
-    const saved = await chat.kai.addTurn(userId, { user: text, kai: lines, options, choices, opening: false, notes: { add: [], drop: 0 }, word: null, ...(quizCardId ? { quizCardId } : {}) }, now);
+    const saved = await chat.kai.addTurn(userId, { user: text, kai: lines, options, choices, opening: false, notes: { add: [], drop: 0 }, word: extra.word ?? null, ...(extra.quizCardId ? { quizCardId: extra.quizCardId } : {}), ...(extra.sentenceCardId ? { sentenceCardId: extra.sentenceCardId } : {}) }, now);
     return { ok: true, ...saved, options, choices, action };
   }
   // "Quiz me": 3 meanings of one of the learner's words (due first), a different word each time. Null: too few words.
-  async function chatQuiz(chat: ChatDeps, s: Scripts, userId: string, text: string, now: Date, zone?: string): Promise<TurnResult | null> {
+  // prefer: the word of today's note ("Quiz me on {word}").
+  async function chatQuiz(chat: ChatDeps, s: Scripts, userId: string, text: string, now: Date, zone?: string, prefer?: string | null): Promise<TurnResult | null> {
     const { day, end } = reviewDay(now, zone);
     const words = await store.words(userId, end, day);
     const due = [...words.filter((w) => w.due), ...words.filter((w) => !w.due)];
-    const q = quizOf(words, turnBy(due.slice(0, 8), now.toISOString()), now.toISOString());
+    const wanted = prefer ? words.filter((w) => w.cardId === prefer) : [];
+    const q = quizOf(words, wanted.length ? wanted : turnBy(due.slice(0, 8), now.toISOString()), now.toISOString());
     if (!q) return null;
-    return fixedTurn(chat, userId, text, now, [s.line('tabQuizAsk', { word: q.word.word })], q.choices, null, q.word.cardId);
+    return fixedTurn(chat, userId, text, now, [s.line('tabQuizAsk', { word: q.word.word })], q.choices.map((c) => (talkOn ? { ...c, kind: 'answer' } : c)), null, { quizCardId: q.word.cardId });
   }
-  // A tap on a meaning of the chat quiz: right or not, the meaning, then "Another quiz" and "Practice in Review".
-  async function quizAnswer(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, said: string, now: Date): Promise<TurnResult | null> {
+  // "Fill the gap" (A0, A1): the card's own example with a gap and 3 of the learner's words to tap. It is not a
+  // review: nothing about the card changes. Null: the example does not have the word, or the learner has too few words.
+  async function gapTurn(chat: ChatDeps, s: Scripts, userId: string, text: string, now: Date, cardId: string | null, end: Date, day: string): Promise<TurnResult | null> {
+    const words = await store.words(userId, end, day);
+    const pool = [...words.filter((w) => w.cardId === cardId), ...words.filter((w) => w.due && w.cardId !== cardId), ...words.filter((w) => !w.due && w.cardId !== cardId)];
+    for (const w of pool.slice(0, 6)) {
+      const sentence = plain(w.example);
+      const at = sentence.toLowerCase().indexOf(w.word.toLowerCase());
+      const others = [...new Set(words.filter((o) => o.cardId !== w.cardId && !same(o.word, w.word) && !sentence.toLowerCase().includes(o.word.toLowerCase())).map((o) => o.word))];
+      if (at < 0 || others.length < 2) continue;
+      const gap = `${sentence.slice(0, at)}${GAP}${sentence.slice(at + w.word.length)}`;
+      const picks = turnBy(others, `${day}${w.cardId}`).slice(0, 2);
+      const choices: Choice[] = turnBy([w.word, ...picks], `${now.toISOString()}${w.cardId}`).map((t) => ({ text: t, translation: null, action: null, kind: 'gap_word' }));
+      return fixedTurn(chat, userId, text, now, [s.line('tabGapAsk'), { text: gap, translation: gap }], choices, null, { quizCardId: w.cardId });
+    }
+    return null;
+  }
+  // A tap on a meaning of the chat quiz (or on a word of the gap): right or not, the meaning, then "Another quiz"
+  // and "Practice in Review", or the closing.
+  async function quizAnswer(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, said: string, now: Date, gap = false, stop?: Stop): Promise<TurnResult | null> {
     const card = await deps.cards.get(userId, cardId);
     if (!card) return null;
-    const line = s.line(same(said, card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
-    return fixedTurn(chat, userId, text, now, [line], [s.choice('tabQuizAgain'), s.choice('tabPracticeNow')], null);
+    const line = s.line(same(said, gap ? card.word : card.translation) ? 'tabQuizRight' : 'tabQuizWrong', { word: card.word, meaning: card.translation });
+    if (stop?.closeOn('talk')) return fixedTurn(chat, userId, text, now, [line, stop.closing().line], [stop.closing().choice], null);
+    // After a gap: another gap, or a quiz. After a quiz: another quiz, or Practice.
+    const next: Choice[] = talkOn && gap ? [{ ...s.choice('noteGap'), kind: 'gap' }, { ...s.choice('tabQuizAgain'), kind: 'quiz' }] : talkOn ? [{ ...s.choice('tabQuizAgain'), kind: 'quiz' }, { ...s.choice('tabPracticeNow'), kind: 'practice' }] : [s.choice('tabQuizAgain'), s.choice('tabPracticeNow')];
+    return fixedTurn(chat, userId, text, now, [line], next, null);
   }
 
   // The learner's sentence with the word Kai asked for. A good one counts like a Got it: once a day, only for a word
   // of today's round (the same rule as Use it in Review). A bad one keeps asking.
-  async function judge(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, now: Date, zone?: string, many: { manyWords?: boolean } = {}): Promise<TurnResult> {
+  async function judge(chat: ChatDeps, s: Scripts, userId: string, cardId: string, text: string, now: Date, zone?: string, many: { manyWords?: boolean } = {}, stop?: Stop): Promise<TurnResult> {
     if ((await chat.kai.userTurnsSince(userId, new Date(now.getTime() - DAY_MS))) >= MAX_TURNS_PER_DAY) return { ok: false, error: 'too_many_messages' };
     const card = await deps.cards.get(userId, cardId);
     // No such card any more: a normal turn. A typed ask for an example ("another example") is not a try, nor is a
     // greeting, a thanks or a "later" (isSentenceTry): Kai answers it and keeps asking for the sentence.
     const notATry = card ? asksForExample(text, card.word) || !isSentenceTry(text, card.word) : false;
-    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many, ...(card && notATry ? { sentenceAsk: { word: card.word } } : {}) }, ending: ending(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
+    const ends = !!stop?.closeOn('talk');
+    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many, ...(card && notATry ? { sentenceAsk: { word: card.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}) }, ...(ends && stop ? { close: stop.closing() } : {}), ending: ending(s, stop?.band), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
     let verdict;
     try {
       const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);
@@ -523,8 +622,19 @@ export function createKaiTab(deps: KaiTabDeps) {
       if (counted) stage = next.stage;
     }
     const follow: Choice[] = verdict.good && verdict.followUp ? [{ text: verdict.followUp, translation: null, action: null }] : [];
-    const choices = verdict.good ? ending(s)(follow, lines.at(-1)!.text) : [s.choice('replyExample'), s.choice('replySkip')];
-    const saved = await chat.kai.addTurn(userId, { user: text, kai: lines, options: choices.map((c) => c.text), choices, opening: false, notes: { add: [], drop: 0 }, word: null, ...(verdict.good ? {} : { sentenceCardId: card.id }) }, now);
+    // Part B (design D13): after a fix "Try again", "Show me a better way to say it", "Another word", and the ask
+    // stays; after a good one the judge's question, "Show me a better way" and "Another word". Or the closing.
+    const closed = !!stop?.closeOn(verdict.good ? 'good' : 'fix');
+    const said = closed ? [...lines, stop!.closing().line] : lines;
+    const choices = closed
+      ? [stop!.closing().choice]
+      : talkOn
+        ? endOptions(follow, verdict.good ? 'good' : 'fix', stop?.band ?? 'mid', textOf(s)).map((o) => (o.kind === 'model' ? follow[0]! : toChoice(s, o)))
+        : verdict.good
+          ? ending(s)(follow, lines.at(-1)!.text)
+          : [s.choice('replyExample'), s.choice('replySkip')];
+    const saved = await chat.kai.addTurn(userId, { user: text, kai: said, options: choices.map((c) => c.text), choices, opening: false, notes: { add: [], drop: 0 }, word: null, ...(verdict.good || closed ? {} : { sentenceCardId: card.id }) }, now);
+    if (talkOn) await count(userId, 'sentence_judged', { good: verdict.good, counted }, now);
     return { ok: true, ...saved, options: choices.map((c) => c.text), choices, action: null, review: { cardId: card.id, word: card.word, good: verdict.good, counted, stage } };
   }
 }

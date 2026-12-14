@@ -117,6 +117,20 @@ const LINES = {
   noteExample: 'Show me an example',
   noteGap: 'Fill the gap',
   noteFallback: 'You know **{word}**. Here it is in a sentence:',
+  // Kai chat step 1, part B (the talk after the note; src/kai/options.ts, src/kai/stop.ts). Options: tabTryAgain,
+  // tabBetterWay, tabAnotherWord (after a sentence), tabGoOn (the one option of a closing), noteAdd, noteQuiz (under a
+  // note). Kai's own lines: tabClose1 to 3 (the closing, picked by the day), tabSentenceAsk, tabGapAsk.
+  tabTryAgain: 'Try again',
+  tabBetterWay: 'Show me a better way to say it',
+  tabAnotherWord: 'Another word',
+  tabGoOn: 'Keep going',
+  tabClose1: 'Nice work today 🌱 See you tomorrow!',
+  tabClose2: 'That’s enough for today. Well done! 👏',
+  tabClose3: 'Good talk today 😊 Come back tomorrow for a new note.',
+  tabSentenceAsk: 'Your turn ✍️ Write one sentence with **{word}**.',
+  tabGapAsk: 'Which word fits in the gap? 🤔',
+  noteAdd: '+ Add “{word}”',
+  noteQuiz: 'Quiz me on “{word}”',
 } as const;
 
 export const ENGLISH_SCRIPT: Record<string, string> = { ...LINES };

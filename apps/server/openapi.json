@@ -2448,6 +2448,9 @@
               "show_plan",
               null
             ]
+          },
+          "kind": {
+            "type": "string"
           }
         },
         "required": [

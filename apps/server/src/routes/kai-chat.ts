@@ -37,7 +37,9 @@ const ChatDeckSchema = z
   .object({ id: z.string(), title: z.string(), titleTranslation: z.string().nullable(), reason: z.string(), cefr: z.string(), wordCount: z.number().int(), status: z.enum(['proposed', 'generating', 'ready']), current: z.boolean() })
   .openapi('KaiChatDeck');
 // A tap option: its text in the learned language, in the learner's own language (null = none), and what a tap does besides sending it.
-const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable() }).openapi('KaiChoice');
+// kind: what the option is (example, sentence, gap, quiz, add, about, more, try_again, better_way, another_word, skip,
+// go_on, model). Optional: lines saved before Kai chat step 1 part B have none. The app sends only the tapped text.
+const ChoiceSchema = z.object({ text: z.string(), translation: z.string().nullable(), action: z.enum(['show_plan']).nullable(), kind: z.string().optional() }).openapi('KaiChoice');
 const ChangeState = z.enum(['working', 'done', 'failed']);
 export const MessageSchema = z
   .object({

@@ -20,7 +20,7 @@ export type OpenerKind = (typeof ALL_OPENER_KINDS)[number];
 export type NoteExtras = NonNullable<typeof kaiOpeners.$inferSelect['note']>;
 export type NoteCheck = NonNullable<typeof kaiOpeners.$inferSelect['check']>;
 // read: the Kai tab was opened while it was there, or it was answered. noteKind, asks, extras: a word note only.
-export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean; read: boolean; noteKind: string | null; asks: boolean; extras: NoteExtras | null; replaced: string[] };
+export type OpenerRow = { id: string; day: string; kind: OpenerKind; cardId: string | null; word: string | null; answer: string | null; messageIds: string[]; answered: boolean; read: boolean; noteKind: string | null; asks: boolean; extras: NoteExtras | null; replaced: string[]; turns: number | null }; // turns: the learner's turns after it (part B, src/kai/stop.ts); null = not counted
 export type TabWord = { cardId: string; word: string; translation: string; example: string; exampleTranslation: string; hard: boolean; due: boolean; reviewedToday: boolean; age: number }; // age: days since it was planted
 // One line of an opener to save. The last line carries the buttons, the word card and the sentence ask.
 export type OpenerToSave = {
@@ -39,15 +39,15 @@ export type OpenerToSave = {
   note?: { kind: string; asks: boolean; check: NoteCheck; secondWord: string | null; extras: NoteExtras };
 };
 export const READ_WINDOW_MS = 60_000; // the tab was opened this long before the message was saved: it is saved as read
-export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; choices?: Choice[] | null; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date };
+export type NewestLine = { id: string; from: 'kai' | 'user'; options: string[]; choices?: Choice[] | null; openerId: string | null; sentenceCardId: string | null; quizCardId: string | null; createdAt: Date; source?: string | null }; // source: 'card' | 'notice' | 'onboarding' = not a line of the Kai chat itself
 // What an opener may be about (the Kai chat review, 2026-12-07: openers were the same every day, personal 1.9 of 5).
 export type AboutLearner = { occupation: string | null; notes: string[]; lastTalk: { from: 'kai' | 'user'; text: string }[] };
-export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught' | 'note_read' | 'note_checked'; // taught: a teaching moment (details.what)
+export type EventName = 'tab_opened' | 'opener_shown' | 'opener_answered' | 'word_added' | 'deck_made' | 'taught' | 'note_read' | 'note_checked' | 'option_tapped' | 'sentence_judged' | 'chat_closed'; // taught: a teaching moment (details.what)
 
 export type KaiTabStore = ReturnType<typeof createKaiTabStore>;
 
 export function createKaiTabStore(db: Db) {
-  const toRow = (r: typeof kaiOpeners.$inferSelect): OpenerRow => ({ id: r.id, day: r.day, kind: r.kind as OpenerKind, cardId: r.cardId, word: r.word, answer: r.answer, messageIds: r.messageIds, answered: r.answeredAt !== null, read: r.readAt !== null || r.answeredAt !== null, noteKind: r.noteKind, asks: r.asks, extras: r.note ?? null, replaced: r.replaced });
+  const toRow = (r: typeof kaiOpeners.$inferSelect): OpenerRow => ({ id: r.id, day: r.day, kind: r.kind as OpenerKind, cardId: r.cardId, word: r.word, answer: r.answer, messageIds: r.messageIds, answered: r.answeredAt !== null, read: r.readAt !== null || r.answeredAt !== null, noteKind: r.noteKind, asks: r.asks, extras: r.note ?? null, replaced: r.replaced, turns: r.turns });
   // The learner's word as a word card says it: "in My words", with the deck that has it.
   async function ownedIn(q: Pick<Db, 'select'>, userId: string, word: string): Promise<AddWordResult | null> {
     const [have] = await q
@@ -196,12 +196,12 @@ export function createKaiTabStore(db: Db) {
     // The newest line of the chat.
     async newest(userId: string): Promise<NewestLine | null> {
       const [r] = await db
-        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, choices: kaiMessages.choices, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, quizCardId: kaiMessages.quizCardId, createdAt: kaiMessages.createdAt })
+        .select({ id: kaiMessages.id, role: kaiMessages.role, options: kaiMessages.options, choices: kaiMessages.choices, openerId: kaiMessages.openerId, sentenceCardId: kaiMessages.sentenceCardId, quizCardId: kaiMessages.quizCardId, createdAt: kaiMessages.createdAt, source: kaiMessages.source })
         .from(kaiMessages)
         .where(eq(kaiMessages.userId, userId))
         .orderBy(desc(kaiMessages.createdAt), desc(kaiMessages.seq))
         .limit(1);
-      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, choices: r.choices, openerId: r.openerId, sentenceCardId: r.sentenceCardId, quizCardId: r.quizCardId, createdAt: r.createdAt } : null;
+      return r ? { id: r.id, from: r.role === 'user' ? 'user' : 'kai', options: r.options, choices: r.choices, openerId: r.openerId, sentenceCardId: r.sentenceCardId, quizCardId: r.quizCardId, createdAt: r.createdAt, source: r.source } : null;
     },
     // The opener of a chat line (a word card added from it), or null.
     async openerOfMessage(userId: string, messageId: string): Promise<string | null> {
@@ -212,6 +212,10 @@ export function createKaiTabStore(db: Db) {
     async offeredDeck(userId: string, deckId: string): Promise<boolean> {
       const [r] = await db.select({ id: kaiMessages.id }).from(kaiMessages).where(and(eq(kaiMessages.userId, userId), sql`${deckId}::uuid = any(${kaiMessages.deckIds})`)).limit(1);
       return r !== undefined;
+    },
+    // Part B, the good stop: the learner's turns after the day's message. null = not counted any more.
+    async setTurns(userId: string, id: string, turns: number | null): Promise<void> {
+      await db.update(kaiOpeners).set({ turns }).where(and(eq(kaiOpeners.userId, userId), eq(kaiOpeners.id, id)));
     },
     async event(userId: string, name: EventName, details: Record<string, string | number | boolean>, now: Date): Promise<void> {
       await db.insert(kaiEvents).values({ userId, name, details, createdAt: now });

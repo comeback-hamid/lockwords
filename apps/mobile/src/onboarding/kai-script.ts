@@ -117,6 +117,18 @@ export const LINES = {
   noteExample: 'Show me an example',
   noteGap: 'Fill the gap',
   noteFallback: 'You know **{word}**. Here it is in a sentence:',
+  // Kai chat step 1, part B (the talk after the note): the server writes these too.
+  tabTryAgain: 'Try again',
+  tabBetterWay: 'Show me a better way to say it',
+  tabAnotherWord: 'Another word',
+  tabGoOn: 'Keep going',
+  tabClose1: 'Nice work today 🌱 See you tomorrow!',
+  tabClose2: 'That’s enough for today. Well done! 👏',
+  tabClose3: 'Good talk today 😊 Come back tomorrow for a new note.',
+  tabSentenceAsk: 'Your turn ✍️ Write one sentence with **{word}**.',
+  tabGapAsk: 'Which word fits in the gap? 🤔',
+  noteAdd: '+ Add “{word}”',
+  noteQuiz: 'Quiz me on “{word}”',
 } as const;
 
 // Kai's state follows the chat (kai-chat-live). One place decides it, in this order.
