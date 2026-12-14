@@ -207,13 +207,18 @@ export default function ReviewScreen() {
   // "Practice for N more minutes" (and "Practice more" on the done page): a new session at 0:00; the items that waited
   // come first (the stream asks the server when none waits).
   // `minutes`: the pick on the practice more page (2, 3 or 4). It is this session's length only; the daily minimum
-  // stays as it is.
-  const practiceMore = useCallback((from: 'more' | 'done', minutes: number) => {
-    track('practice_more_tapped', { minutes, from });
-    moreSession(minutes);
-    newSessionLog();
-    setPhase('round', null);
-    setOpenInTab(true);
+  // stays as it is. Left out (a start from another place, as the My plan tab's Practice button): the learner's last
+  // pick, read from the phone (3 with none).
+  const practiceMore = useCallback((from: 'more' | 'done', minutes?: number) => {
+    const start = (n: number) => {
+      track('practice_more_tapped', { minutes: n, from });
+      moreSession(n);
+      newSessionLog();
+      setPhase('round', null);
+      setOpenInTab(true);
+    };
+    if (minutes !== undefined) return start(minutes);
+    void loadMoreMinutes().then(start);
   }, []);
   const stopToday = useCallback(() => {
     track('practice_stopped_today', { minutes: practiceState().minutes });
