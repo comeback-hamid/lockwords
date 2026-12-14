@@ -5,7 +5,7 @@ Step 1 SHALL show the learner's two hardest words on an iPhone lock screen, the 
 
 #### Scenario: The words on step 1
 - **WHEN** step 1 shows
-- **THEN** it shows "Let's make these words stick", "Review words from your lock screen, without opening the app", "A plan designed just for you", "Learn words you'll really use", "Review with flashcards, without the flashcard hassle", "7 days free, then <yearly price> a year" and "Continue"
+- **THEN** it shows "Let's make these words stick", "Review words on your lock screen", "A plan designed just for you", "Learn words you'll really use", "Review right before you forget", "7 days free, then <yearly price> a year" and "Continue"
 
 #### Scenario: The learner's own words
 - **WHEN** step 1 shows after a first round with at least two hard words
