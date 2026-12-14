@@ -117,7 +117,7 @@ From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 
 - **THEN** the prompt has no difficulty shares and allows no item above the level
 
 ### Requirement: What "a bit above" means
-"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level).
+"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level). For B2, "a bit above" SHALL be the most common C1 items (ones a teacher labels C1 in the language's own lists), never C2, and the B2 level judge SHALL keep a common C1 item (Hamid, 2026-12-14).
 
 #### Scenario: The ceiling
 - **WHEN** the words of a deck are written for an A1 learner
