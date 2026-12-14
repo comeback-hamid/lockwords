@@ -24,6 +24,24 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 - A phone without a cable: send the file, open it on the phone, allow "install unknown apps" for the app that opened it.
 - A debug build of Lockwords on the same device has another signature: remove it first (`adb uninstall com.dailydoses.lockwords`).
 
+## Publish the APK on lockwords.io
+Since 2026-12-14 anyone can install Lockwords on Android from https://lockwords.io: the "Download for Android" button links to
+`https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`, the APK of the newest GitHub Release (the repo is public).
+
+To send out a new APK:
+1. Raise `android.versionCode` in `apps/mobile/app.json` by one (a phone installs over an older APK only with a higher number). Merge that into `v2`.
+2. On that commit (pushed, nothing uncommitted in `apps/` or `scripts/`), run `npm run android:publish`. It:
+   - builds the APK on the `preview` update channel, so it takes our over-the-air updates (`docs/ota-updates.md`);
+   - stops unless the APK is signed with the upload key ("CN=Lockwords") and has the versionCode from `app.json`;
+   - keeps a copy as `~/apps/lockwords-builds/android/Lockwords-<version>-<versionCode>.apk`;
+   - makes the GitHub Release `android-<version>-<versionCode>`, marked **Latest**, with the file named `Lockwords.apk`;
+   - checks that the download link gives the new file.
+3. It stops if the release for this versionCode already exists: raise the number first.
+
+- **Only Android releases on this repo may be marked Latest.** A release for something else, marked Latest, would break the button: make it with `--latest=false`.
+- A JavaScript fix needs no new APK: an over-the-air update on `preview` reaches it. A new native package or an Expo upgrade needs a new APK.
+- On the phone: open the file and allow installs from the browser when asked. Android may warn that the app is not from Google Play.
+
 ## Before the Play Store (waits for Hamid)
 1. A Google Play developer account (25 US dollars, once) and the app's listing.
 2. Turn on Play App Signing and upload the first AAB signed with the upload key above.
