@@ -46,11 +46,17 @@ export function applyTailoring(template: Template, raw: unknown): { decks: Skele
   const asked = [...new Set((answer.order ?? []).map((n) => n - 1))].filter((i) => Number.isInteger(i) && i >= 0 && i < all.length);
   const order = asked.length >= all.length * MIN_KEPT ? asked : all;
   const ordered = order.map((i) => template.decks[i]!);
-  const translations = answer.titleTranslations?.length === ordered.length + (answer.firstDeck ? 1 : 0) ? answer.titleTranslations : null;
+  const from = (LEVEL_CODES as readonly string[]).includes(template.from) ? (template.from as LevelCode) : null;
+  // The names come as a plain list, read by position. That is only safe when the first deck is deck 1. From A0 to B1 a
+  // theme first deck (core 0) goes after the core block, and the model then lists the names in that final order as
+  // often as "first deck first": every deck before the theme deck got the name of the deck after it (Hamid,
+  // 2026-12-14: "Hello and Goodbye" was called "About me"). The two lists cannot be told apart, so none of them is
+  // used: src/plan/texts.ts names the decks right after, and a deck with no name yet shows its title.
+  const moved = !!from && !!syllabusOf(from) && answer.firstDeck?.core === 0;
+  const translations = !moved && answer.titleTranslations?.length === ordered.length + (answer.firstDeck ? 1 : 0) ? answer.titleTranslations : null;
   const named = (d: SkeletonDeck, i: number) => ({ ...d, titleTranslation: translations?.[i]?.trim() || d.titleTranslation || null });
   const first = answer.firstDeck ? named(answer.firstDeck, 0) : null;
   const rest = ordered.map((d, i) => named(d, i + (first ? 1 : 0)));
-  const from = (LEVEL_CODES as readonly string[]).includes(template.from) ? (template.from as LevelCode) : null;
   const text = { sentence: answer.sentence ?? null, sentenceNative: (answer.sentence && answer.sentenceTranslation) || null };
   if (!from || !syllabusOf(from)) return { decks: first ? [first, ...rest] : rest, ...text, personal: !!first, personalAt: first ? 0 : null };
   if (!first) return { decks: placeCore(rest, from), ...text, personal: false, personalAt: null };
