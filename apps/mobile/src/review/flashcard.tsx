@@ -13,6 +13,7 @@ import { directionStyle, isRtl } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { infoParts, WordInfoLine, type WordInfo } from '@/review/word-info';
+import { noteWordInfoSeen } from '@/analytics/seen';
 import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
 import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
@@ -92,6 +93,11 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
   const riseStyle = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(Math.max(risen.get(), follows.get() * lead.get()), [0, 1], [UNDER_SCALE, 1]) }] }));
 
   // The flip: the whole card turns around its vertical middle; the sides swap at the half turn.
+  // Analytics: the word info line was seen (once per card per app run; src/analytics/seen.ts).
+  useEffect(() => {
+    if (top && flipped) noteWordInfoSeen(card.id, card.info);
+  }, [top, flipped, card.id, card.info]);
+
   const turn = useSharedValue(flipped ? 1 : 0);
   useEffect(() => {
     turn.set(withTiming(flipped ? 1 : 0, { duration: tokens.flipMs, easing: Easing.inOut(Easing.cubic) }));
