@@ -108,7 +108,8 @@ test('the tailored first deck goes to the judge; the step "level" is sent only t
   expect(made.steps.every((s) => s.done)).toBe(true);
   expect(judged).toEqual(['For you: chess']);
   const first = await words(sub, 0);
-  expect(first[1]).toBe('chess spare 1'); // a spare first, the judge's own word when the spares run out
+  expect(first.at(-1)).toBe('chess spare 1'); // a spare first, the judge's own word when the spares run out; at the end of the deck (2026-12-14; it took the old word's place)
+  expect(first[1]).toBe('chess phrase 3');
   expect(first).not.toContain('chess phrase 2');
   // Older app builds do not know the step.
   expect((await json<Status>(me('/v1/plan/status'))).steps.map((s) => s.key)).toEqual(['pick', 'tailor', 'check', 'first_deck', 'pictures']);

@@ -52,7 +52,7 @@ export type LearnerPlanStore = {
   // `word`/`kind` on a card: the level check gave it another word (src/plan/prepare.ts). `spares`: the deck's spares left after that.
   // The first deck's gap checks, added after their sentences are checked (src/plan/prepare.ts gapChecksLater).
   addGapChecks?(checks: (NewCheck & { cardId: string })[]): Promise<void>;
-  saveWords(deckId: string, content: (CardContent & { cardId: string; word?: string; kind?: string })[], checks: (NewCheck & { cardId: string })[], pictures: boolean, spares?: { text: string; kind: string }[]): Promise<void>;
+  saveWords(deckId: string, content: (CardContent & { cardId: string; word?: string; kind?: string; position?: number })[], checks: (NewCheck & { cardId: string })[], pictures: boolean, spares?: { text: string; kind: string }[]): Promise<void>;
   finish(deckId: string): Promise<void>; // preparing → ready
   // Pictures that failed (src/plan/pictures.ts). `failedPictures`: the learner's decks to look at (failed, or "making"
   // for too long). `claimPictures`: failed → making, true only for the one caller that moved it and only when the
@@ -248,8 +248,9 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       // A deck's cards and quick checks land together or not at all. A second run replaces the checks, never doubles them.
       await db.transaction(async (tx) => {
         if (spares) await tx.update(decks).set({ spares }).where(eq(decks.id, deckId));
-        for (const { cardId, word, kind, ...c } of content)
-          await tx.update(cards).set({ ...(word ? { word, kind: kind ?? null } : {}), translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null, info: c.info ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
+        // `position`: a word swapped for a harder one moved to the end of the deck (prepare.ts, 2026-12-14).
+        for (const { cardId, word, kind, position, ...c } of content)
+          await tx.update(cards).set({ ...(word ? { word, kind: kind ?? null } : {}), ...(position !== undefined ? { position } : {}), translation: c.translation, example: c.example, exampleTranslation: c.exampleTranslation, meaning: c.meaning ?? null, pictureHint: c.pictureHint ?? null, info: c.info ?? null }).where(and(eq(cards.id, cardId), eq(cards.deckId, deckId)));
         const ids = content.map((c) => c.cardId);
         if (ids.length) await tx.delete(quickChecks).where(inArray(quickChecks.cardId, ids));
         if (checks.length) await tx.insert(quickChecks).values(checks);

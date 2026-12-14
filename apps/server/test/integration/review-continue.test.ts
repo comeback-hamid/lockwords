@@ -166,7 +166,7 @@ test('Undo takes a practice answer back: the check comes again, and a wrong answ
   expect(shape(await next(l))).toEqual(shape(second).filter((w) => w !== 'p?word 1-4:meaning'));
 }, 60_000);
 
-test('round after round: each check type once a day per word, a skipped word is left out, a spare word comes first, each Continue adds 5 new words', async () => {
+test('round after round: each check type once a day per word, a skipped word is left out, a spare word waits at the end of its deck, each Continue adds 5 new words', async () => {
   const l = await learner(5);
   await firstRoundDone(l);
   const second = await next(l);
@@ -186,12 +186,15 @@ test('round after round: each check type once a day per word, a skipped word is 
   for (const i of rest.items) await l.answer(i.check!.id, i.check!.answer);
   const third = await next(l);
   // Round 5: the new words of round 2 come back first. They had their meaning check inside round 2 (round 3, part G),
-  // so now they get the gap check. Then the spare word and 4 new words, then one fill check to make 10: w1 (w2 and w4
+  // so now they get the gap check. Then 5 new words in plan order, then one fill check to make 10: w1 (w2 and w4
   // had both checks today, w5 was skipped, w6 left its deck). Build 12 (102): mixed in between the word cards.
-  expect(shape(third)).toEqual(['spare 1-1', 'p?word 1-7:gap', 'word 1-11', 'p?word 1-8:gap', 'word 1-12', 'p?word 1-9:gap', 'word 1-13', 'p?word 1-10:gap', 'word 1-14', 'p?word 1-1:gap']);
+  // Hamid, 2026-12-14: the spare word that took w6's place is not first any more. It waits at the end of its deck,
+  // after the deck's other new words (it was: 'spare 1-1' first, then words 1-11 to 1-14).
+  expect(shape(third)).toEqual(['word 1-11', 'p?word 1-7:gap', 'word 1-12', 'p?word 1-8:gap', 'word 1-13', 'p?word 1-9:gap', 'word 1-14', 'p?word 1-10:gap', 'word 1-15', 'p?word 1-1:gap']);
+  expect((await l.deckCards(0)).map((c) => c.word).slice(-2)).toEqual(['word 1-20', 'spare 1-1']);
   for (const i of third.items.filter((x) => x.kind === 'card')) expect((await l.swipe(i.card.id, 'got_it')).status).toBe(200);
   // A new word beyond the round is still refused.
-  const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-15')!;
+  const beyond = (await l.deckCards(0)).find((c) => c.word === 'word 1-16')!;
   expect((await l.swipe(beyond.id, 'got_it')).status).toBe(409);
   // The old button still works for the app builds that are out.
   const more = await l.me('/v1/review/more', 'POST', { count: 5 });

@@ -176,7 +176,8 @@ test('a word that comes in through the level check gets its own band: a spare is
   const b1 = { title: 'Travel', situation: null, items: [{ text: 'the', kind: 'word' as const, band: 'easy' as const }, { text: 'gobbledygook', kind: 'word' as const, band: 'stretch' as const }], spares: [{ text: 'itinerary', kind: 'word' as const }] };
   const judge = { judge: async () => [{ text: 'gobbledygook', replacement: { text: 'journey plan', kind: 'collocation' }, way: 'hard' as const }] };
   const { decks } = await checkLevel([b1], { language: 'English', from: 'b1', judge });
-  expect(decks[0]!.items).toEqual([{ text: 'itinerary', kind: 'word', band: 'stretch' }, { text: 'journey plan', kind: 'collocation', band: 'at_level' }]);
+  // Since 2026-12-14 the spare that came in for the too-easy "the" is at the end of the deck (it took its place before).
+  expect(decks[0]!.items).toEqual([{ text: 'journey plan', kind: 'collocation', band: 'at_level' }, { text: 'itinerary', kind: 'word', band: 'stretch' }]);
 });
 
 // The first eval run (docs/v2/word-mix-2026-12-14.md): without a ceiling 8 to 15 % of A2 and B1 items were two levels up.
