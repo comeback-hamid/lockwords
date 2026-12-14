@@ -6,7 +6,6 @@ import { infoParts } from '@/review/word-info';
 
 // The word info line (Hamid, 2026-12-14; docs/product.md 7.2; Figma 6154:3822 and 6154:3949): one quiet line at the
 // bottom of the card back, "noun · everyday · B1". The server sends codes; the words are the app's own texts.
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 
 const t = translatorFor('en');
 const card = (info?: BackOfCard['info']): BackOfCard => ({ word: 'tip', translation: 'la propina', example: 'Leave a 10% tip for good service.', exampleTranslation: 'Deja un 10 % de propina por el buen servicio.', stage: 2, planted: true, info });

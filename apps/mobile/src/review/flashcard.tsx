@@ -10,12 +10,12 @@ import { scheduleOnUI } from 'react-native-worklets';
 import type { Direction, ReviewCard } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { directionStyle, isRtl } from '@/components/chat/direction';
-import { Icon } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { infoParts, WordInfoLine, type WordInfo } from '@/review/word-info';
 import { PlantStage } from '@/components/plant-stage';
 import { useT } from '@/i18n';
-import { loadVoice, sayWord, warmUpSpeech } from '@/review/speak';
+import { loadVoice, sayWord } from '@/review/speak';
+import { SpeakerIcon } from '@/review/speaker-icon';
 import type { Pull } from '@/review/swipe-tint';
 import { useSwipe } from '@/review/use-swipe';
 import { wordLayout, wordLineHeight } from '@/review/word-size';
@@ -109,12 +109,9 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
   });
   const imageUrl = (card as ReviewCard & { imageUrl?: string | null }).imageUrl ?? null; // the picture field of the card API
   const say = tap(() => sayWord(card.word, card.voiceUrl));
-  // The word's sound file (when the card has one) is loaded as soon as the card is drawn, also under the top card.
-  useEffect(() => loadVoice(card.voiceUrl), [card.voiceUrl]);
-  // The voice is loaded when the first card shows, so the first tap on the speaker does not start late.
-  useEffect(() => {
-    if (top) warmUpSpeech();
-  }, [top]);
+  // The word's sound file is loaded as soon as the card is drawn, also under the top card. A card with no file yet
+  // asks the server for it now (never the phone's voice, 2026-12-14).
+  useEffect(() => loadVoice(card.voiceUrl, card.word, card.id), [card.voiceUrl, card.word, card.id]);
 
   return (
     <GestureDetector gesture={pan}>
@@ -129,7 +126,7 @@ export const Flashcard = memo(function Flashcard({ card, role, flipped, sentOff 
                     <Word card={card} met />
                   </View>
                   <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={say} style={({ pressed }) => [styles.speaker, styles.speakerFront, pressed && styles.speakerPressed]}>
-                    <Icon name="speaker" color={colors.text2} />
+                    <SpeakerIcon word={card.word} color={colors.text2} />
                   </Pressable>
                   <View style={styles.frontRest} />
                   <Text style={[type.label, styles.muted]}>{t('review.card.tapToFlip')}</Text>
@@ -207,7 +204,7 @@ function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = fal
         ) : null}
         {/* A fixed place beside the first line, outside the word row: a long word can never push it off the card. */}
         <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={onSay} style={({ pressed }) => [styles.speaker, styles.speakerBack, { top: BACK_BODY_TOP + WORD_ROW_TOP + (firstLineHeight(wordLineHeight(card.word, fit.size)) - tokens.speakerBack) / 2 }, pressed && styles.speakerPressed]}>
-          <Icon name="speaker" color={colors.text2} />
+          <SpeakerIcon word={card.word} color={colors.text2} />
         </Pressable>
       </View>
     </>
@@ -218,10 +215,8 @@ function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = fal
 // card's back, so the same ratio and picture crop when it gets the same box. No flip, no swipe, no "Make a sentence".
 export function CardBackAlone({ card }: { card: BackOfCard }) {
   const voiceUrl = card.voiceUrl;
-  useEffect(() => {
-    warmUpSpeech(); // so the first tap on the speaker does not start late
-    return loadVoice(voiceUrl);
-  }, [voiceUrl]);
+  const id = (card as { id?: string }).id;
+  useEffect(() => loadVoice(voiceUrl, card.word, id), [voiceUrl, card.word, id]);
   return (
     <View testID="card-back" style={styles.face}>
       <View style={styles.clip}>

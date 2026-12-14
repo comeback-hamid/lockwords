@@ -8,7 +8,6 @@ jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () =
 jest.mock('@/auth/boot', () => ({ api: {} }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const card = (over: Partial<ReviewCard> = {}): ReviewCard => ({ id: 'c1', deckId: 'd1', deckTopic: 'Cooking', word: 'la sazón', translation: 'the seasoning', example: 'Mi abuela tiene muy buena sazón.', exampleTranslation: 'My grandmother’s cooking has great flavor.', stage: 0, canUseIt: true, ...over });

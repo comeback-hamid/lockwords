@@ -17,7 +17,6 @@ let mockParams: { n?: string } = {};
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, router: { navigate: jest.fn() }, useLocalSearchParams: () => mockParams, useFocusEffect: (f: () => void) => require('react').useEffect(f, []) }));
 jest.mock('@/auth/boot', () => ({ api: { saveProfile: jest.fn(), saveChat: jest.fn(), fetchProfile: jest.fn(), fetchMemory: jest.fn(), fetchKaiChat: jest.fn(), saveDailyMinutes: jest.fn() } }));
-jest.mock('@/review/speech-language', () => ({ saveSpeechLanguage: jest.fn(async () => {}) }));
 jest.mock('@/notifications/sync', () => ({ ...jest.requireActual('@/notifications/sync'), setReminderMinutes: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 

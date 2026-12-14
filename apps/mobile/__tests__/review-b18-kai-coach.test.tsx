@@ -23,7 +23,7 @@ jest.mock('@/auth/boot', () => ({ api: { swipeCard: jest.fn(), undoSwipe: jest.f
 jest.mock('@/feel', () => ({ tap: jest.fn(), tapRoll: jest.fn(), play: jest.fn(), prepareSounds: jest.fn(), useFeelSetting: () => [true, jest.fn()] }));
 jest.mock('@/review/intro', () => ({ isIntroDone: jest.fn(async () => true), markIntroDone: jest.fn(async () => {}) }));
 jest.mock('@/review/streak', () => ({ streakToShow: jest.fn(async () => null) }));
-jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn(), warmUpSpeech: jest.fn() }));
+jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn() }));
 jest.mock('@/widgets/sync', () => ({ syncWidget: jest.fn(async () => {}), useWidgetUrl: () => null }));
 jest.mock('@/platform/key-store', () => {
   const kept = new Map<string, string>();

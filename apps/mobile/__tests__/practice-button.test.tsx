@@ -22,7 +22,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('@/auth/boot', () => ({ api: { fetchKaiNotice: jest.fn(), fetchPlan: jest.fn(), fetchPlanStatus: jest.fn(), fetchDeck: jest.fn(), removeCard: jest.fn() } }));
-jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn(() => () => {}), warmUpSpeech: jest.fn() }));
+jest.mock('@/review/speak', () => ({ sayWord: jest.fn(), loadVoice: jest.fn(() => () => {}) }));
 const mockStore = new Map<string, string>();
 jest.mock('@/platform/key-store', () => ({
   getItemAsync: jest.fn(async (key: string) => mockStore.get(key) ?? null),

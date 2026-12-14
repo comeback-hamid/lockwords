@@ -29,7 +29,15 @@ A round SHALL show one card at a time: a progress bar, "N words left", the deck 
 
 #### Scenario: Speaker
 - **WHEN** the user taps the speaker button on the front or on the back
-- **THEN** the phone reads the word aloud in the learning language
+- **THEN** the word's sound from the server plays (never the phone's own voice, Hamid 2026-12-14)
+
+#### Scenario: A word with no sound yet
+- **WHEN** the card has no sound file yet and the user taps its speaker
+- **THEN** the speaker shows a small spinner, the app asks the server for the sound, and the word plays when it comes
+
+#### Scenario: No sound can be made
+- **WHEN** the server cannot make the word's sound
+- **THEN** the speaker is faded ("no sound"), nothing else is said, and a new tap asks again
 
 #### Scenario: Leaving a round
 - **WHEN** the user taps another tab during a round and comes back
