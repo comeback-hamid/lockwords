@@ -22,7 +22,7 @@ const schema = z.object({
   ELEVENLABS_AT_ONCE: z.coerce.number().int().min(1).max(20).default(3),
   // Every word sound is stretched to this speed, pitch kept (Hamid, 2026-12-14: slow and clear; src/voice/tempo.ts).
   // 1 = as the voice made it. ffmpeg's atempo takes 0.5 and up.
-  WORD_SOUND_TEMPO: z.coerce.number().min(0.5).max(2).default(0.65),
+  WORD_SOUND_TEMPO: z.coerce.number().min(0.5).max(2).default(0.75),
   // The learned languages ElevenLabs says, comma separated, as the profile keeps them ("ar,fa"). Default: `all`
   // (Hamid, 2026-12-14: with the key, ElevenLabs says every language; OpenAI only when it fails).
   ELEVENLABS_LANGUAGES: z

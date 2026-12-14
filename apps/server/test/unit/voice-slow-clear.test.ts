@@ -8,26 +8,27 @@ import { ELEVENLABS_VOICE, elevenLabsSpeechMaker, type SpeechMaker } from '../..
 import { ffmpegStretch, slowSpeech, WORD_SOUND_TEMPO } from '../../src/voice/tempo.js';
 
 // Hamid, 2026-12-14, after listening to samples: every word is said slow, clear and articulated, in every language.
+// He heard 0.65, 0.7 and 0.75 and picked 0.75 ("25% slower").
 // The voice is Theo ("Theo Teacher – Clear & Trustworthy") on eleven_v4, and every sound (ElevenLabs and the OpenAI
-// backup, so both sound alike) is stretched to 0.65 of its speed with the pitch kept (ffmpeg atempo). No test calls a
+// backup, so both sound alike) is stretched to 0.75 of its speed with the pitch kept (ffmpeg atempo). No test calls a
 // real voice API.
 
 const word: SpeechMaker = { say: async () => Buffer.from('normal-speed') };
 
-test('the default voice is Theo, and the default speed is 0.65', () => {
+test('the default voice is Theo, and the default speed is 0.75', () => {
   expect(ELEVENLABS_VOICE).toBe('TIKjTeWOFujJEvXK1qIU');
-  expect(WORD_SOUND_TEMPO).toBe(0.65);
+  expect(WORD_SOUND_TEMPO).toBe(0.75);
   const base = { DATABASE_URL: 'postgres://localhost/x' };
-  expect(loadEnv(base).WORD_SOUND_TEMPO).toBe(0.65);
+  expect(loadEnv(base).WORD_SOUND_TEMPO).toBe(0.75);
   expect(loadEnv({ ...base, WORD_SOUND_TEMPO: '0.8' }).WORD_SOUND_TEMPO).toBe(0.8);
   expect(() => loadEnv({ ...base, WORD_SOUND_TEMPO: '0.1' })).toThrow(); // atempo takes 0.5 and up
 });
 
-test('every made sound goes through the tempo step with 0.65', async () => {
+test('every made sound goes through the tempo step with 0.75', async () => {
   const calls: { sound: string; tempo: number }[] = [];
   const speech = slowSpeech(word, { tempo: WORD_SOUND_TEMPO, stretch: async (mp3, tempo) => (calls.push({ sound: mp3.toString(), tempo }), Buffer.from('slow')) });
   expect((await speech.say('hola', 'es')).toString()).toBe('slow');
-  expect(calls).toEqual([{ sound: 'normal-speed', tempo: 0.65 }]);
+  expect(calls).toEqual([{ sound: 'normal-speed', tempo: 0.75 }]);
 });
 
 test('tempo 1 changes nothing and never runs ffmpeg', async () => {
@@ -39,7 +40,7 @@ test('no ffmpeg: the normal-speed sound is kept, one log line, and ffmpeg is not
   const lines: string[] = [];
   let tries = 0;
   const missing = Object.assign(new Error('spawn ffmpeg ENOENT'), { code: 'ENOENT' });
-  const speech = slowSpeech(word, { tempo: 0.65, stretch: async () => (tries++, Promise.reject(missing)), log: (l) => lines.push(l) });
+  const speech = slowSpeech(word, { tempo: 0.75, stretch: async () => (tries++, Promise.reject(missing)), log: (l) => lines.push(l) });
   expect((await speech.say('hola', 'es')).toString()).toBe('normal-speed');
   expect((await speech.say('adiós', 'es')).toString()).toBe('normal-speed');
   expect(tries).toBe(1);
@@ -49,7 +50,7 @@ test('no ffmpeg: the normal-speed sound is kept, one log line, and ffmpeg is not
 
 test('the real ffmpeg (missing on this machine = a fallback, never a crash)', async () => {
   const stretch = ffmpegStretch('ffmpeg-that-does-not-exist');
-  await expect(stretch(Buffer.from('x'), 0.65)).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(stretch(Buffer.from('x'), 0.75)).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 const hasFfmpeg = (() => {
@@ -61,16 +62,16 @@ const hasFfmpeg = (() => {
   }
 })();
 
-test.skipIf(!hasFfmpeg)('integration: a tiny real MP3 comes back as an MP3 about 1/0.65 times as long', async () => {
+test.skipIf(!hasFfmpeg)('integration: a tiny real MP3 comes back as an MP3 about 1/0.75 times as long', async () => {
   // One second of a tone, made by ffmpeg itself.
   const mp3 = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-f', 'mp3', 'pipe:1']);
-  const slow = await ffmpegStretch()(mp3, 0.65);
+  const slow = await ffmpegStretch()(mp3, 0.75);
   expect(slow.subarray(0, 3).toString() === 'ID3' || (slow[0] === 0xff && (slow[1]! & 0xe0) === 0xe0)).toBe(true);
   // Decoded to raw 8 kHz mono 16-bit samples: 16,000 bytes a second.
   const seconds = (b: Buffer) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', '8000', 'pipe:1'], { input: b }).length / 16_000;
   expect(seconds(mp3)).toBeGreaterThan(0.95);
-  expect(seconds(slow)).toBeGreaterThan(1.4);
-  expect(seconds(slow)).toBeLessThan(1.7);
+  expect(seconds(slow)).toBeGreaterThan(1.2);
+  expect(seconds(slow)).toBeLessThan(1.45);
 });
 
 // --- the real ElevenLabs error, and the 19:56 failures (29 "word_sound eleven_v4 Error" lines, 2026-12-14) ---

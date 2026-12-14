@@ -3,10 +3,11 @@ import { spawn } from 'node:child_process';
 import { MAX_SOUND_BYTES, type SpeechMaker } from './speech.js';
 
 // Hamid, 2026-12-14, after listening to samples: every word is said slow, clear and articulated, in every language.
+// He heard 0.65, 0.7 and 0.75 and picked 0.75 ("25% slower"). It is used for every sound the server makes.
 // No voice model says one word slowly enough by itself (eleven_v4 ignores `voice_settings.speed`; eleven_multilingual_v2
-// honors it but has no Persian), so every made sound is stretched: 0.65 of its speed, the same pitch (ffmpeg `atempo`).
+// honors it but has no Persian), so every made sound is stretched: 0.75 of its speed, the same pitch (ffmpeg `atempo`).
 // WORD_SOUND_TEMPO changes it (1 = as made).
-export const WORD_SOUND_TEMPO = 0.65;
+export const WORD_SOUND_TEMPO = 0.75;
 const STRETCH_TIMEOUT_MS = 15_000;
 
 export type Stretch = (mp3: Buffer, tempo: number) => Promise<Buffer>;

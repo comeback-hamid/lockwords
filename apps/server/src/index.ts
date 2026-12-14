@@ -106,7 +106,7 @@ await boss.start();
 // Word sounds: made by the audio model in a queue of their own. No key = no sounds (the app uses the phone's voice).
 const voices = createVoiceStore(db);
 // ElevenLabs says the languages in ELEVENLABS_LANGUAGES when its key is set (src/voice/speech.ts, `speechFor`).
-// Every sound is then said slower, pitch kept (WORD_SOUND_TEMPO, 0.65; src/voice/tempo.ts): ElevenLabs and the OpenAI
+// Every sound is then said slower, pitch kept (WORD_SOUND_TEMPO, 0.75; src/voice/tempo.ts): ElevenLabs and the OpenAI
 // backup alike. Without ffmpeg (a Mac) the server logs it once and keeps sounds at normal speed.
 const madeSpeech = speechFor({
   ...(env.OPENAI_API_KEY ? { openai: watch('word_sound', env.OPENAI_SPEECH_MODEL ?? SPEECH_MODEL, openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL)) } : {}),
