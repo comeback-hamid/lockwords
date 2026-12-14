@@ -172,6 +172,9 @@ describe('keep going in your language, or switch', () => {
     expect(translationStartsOn({ level: 'advanced', appLanguage: 'native' })).toBe(true);
     expect(translationStartsOn({ level: 'beginner', appLanguage: null })).toBe(true);
     expect(translationStartsOn({ level: 'advanced', appLanguage: null })).toBe(false);
+    // A2 (Hamid, 2026-12-14): on by default, also with the learned language kept for the app text (A2's suggested pick).
+    expect(translationStartsOn({ level: 'some_basics', appLanguage: 'target' })).toBe(true);
+    expect(translationStartsOn({ level: 'intermediate', appLanguage: 'target' })).toBe(false);
   });
 });
 

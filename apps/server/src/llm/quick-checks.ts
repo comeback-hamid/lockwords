@@ -7,8 +7,9 @@ import { levelCode, planCefr } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
 
 // AI task: quick checks, two per prepared card (docs/v2/contract.md 5).
-// - gap: a sentence with a blank and 3 options (the word and two wrong words; 2 when the writer gave only one good
-//   wrong word. Hamid, 2026-12-14: it had 2 options, "goodbye, please"). No picture, the word is not shown. For a
+// - gap: a sentence with a blank and 3 options (the word and two wrong words; Hamid, 2026-12-14: it had 2 options,
+//   "goodbye, please"). Always 3 (Hamid, 2026-12-14): no gap check when the writer gave only one good wrong word
+//   (before, such a check had 2 options). No picture, the word is not shown. For a
 //   learner at A0 or A1 the writer also gives the sentence in the learner's own language, with the gap there too.
 // - meaning: the word and 3 options. In the learner's language up to B1, in the learned language from B2.
 // The model writes the gap sentence and the wrong options; the right option of "meaning" is the card's own translation
@@ -119,7 +120,8 @@ export function buildChecks(card: { word: string; translation: string; meaning?:
     const option = text(w);
     if (option && option.length <= MAX_OPTION && !same(option, inGap) && !same(option, card.word) && !gapWrongs.some((x) => same(x, option))) gapWrongs.push(option);
   }
-  if (sentence.split(GAP).length === 2 && gapWrongs.length >= 1 && inGap.length <= MAX_OPTION)
+  // Always 3 options (Hamid, 2026-12-14: "Always we have three answers."): with fewer than 2 good wrong ones, no gap check.
+  if (sentence.split(GAP).length === 2 && gapWrongs.length >= GAP_WRONGS && inGap.length <= MAX_OPTION)
     out.push({ type: 'gap', prompt: sentence.slice(0, 240), ...shuffled(inGap, gapWrongs.slice(0, GAP_WRONGS), rng), optionsIn: 'target', ...gapTranslation(raw?.gap_translation) });
 
   // From B2 the options are meanings in the learned language. A card with no meaning keeps the learner's own language.

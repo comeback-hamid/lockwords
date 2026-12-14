@@ -36,9 +36,11 @@ describe('approved languages and pinned texts', () => {
     expect(approvedCodes(languages)).toEqual(['fa']);
   });
 
-  it('Hamid’s three Persian lines are pinned, and a change to one of them is a problem', () => {
+  // 2026-12-14 (Hamid: "Everything should be consistent in all languages."): the promise title is pinned too, as a statement.
+  it('Hamid’s Persian lines are pinned, and a change to one of them is a problem', () => {
     const pinned = notesFile.pinned.fa as Record<string, string>;
-    expect(pinned).toEqual({ 'onboarding.appLanguage.title': 'میخوای به {language} ادامه بدیم؟', 'onboarding.appLanguage.keep': 'به {language} ادامه بدیم', 'onboarding.appLanguage.switch': 'سوییچ کنیم به {language}' });
+    expect(pinned).toEqual({ 'onboarding.appLanguage.title': 'میخوای به {language} ادامه بدیم؟', 'onboarding.appLanguage.keep': 'به {language} ادامه بدیم', 'onboarding.appLanguage.switch': 'سوییچ کنیم به {language}', 'onboarding.promise.title': 'هر روز 2 دقیقه بیا تمرین' });
+    expect(pinned['onboarding.promise.title']).not.toMatch(/[؟?]/); // a promise is a statement, never a question
     expect(pinnedProblems('fa', fa, notesFile.pinned)).toEqual([]);
     expect(pinnedProblems('fa', { ...fa, 'onboarding.appLanguage.keep': 'به {language} ادامه می‌دیم' }, notesFile.pinned)).toEqual([{ key: 'onboarding.appLanguage.keep', problem: 'is one of Hamid’s own lines (pinned in scripts/i18n/notes.json) and was changed' }]);
     expect(pinnedProblems('ar', {}, notesFile.pinned)).toEqual([]);
