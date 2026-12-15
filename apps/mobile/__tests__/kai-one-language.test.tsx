@@ -56,10 +56,11 @@ describe('a Kai bubble shows one language at a time', () => {
     expect(StyleSheet.flatten(screen.getByText('Hola').props.style).fontSize).toBe(type.bodyLarge.fontSize);
   });
 
-  test('the switch starts on for starters (A0, A1) and off from A2, by the one existing rule', () => {
+  test('the switch starts on for A0, A1 and A2 and off from B1, by the one existing rule', () => {
     expect(translationStartsOn({ level: 'brand_new', appLanguage: null })).toBe(true);
     expect(translationStartsOn({ level: 'beginner', appLanguage: null })).toBe(true);
-    expect(translationStartsOn({ level: 'some_basics', appLanguage: null })).toBe(false);
+    expect(translationStartsOn({ level: 'some_basics', appLanguage: null })).toBe(true);
+    expect(translationStartsOn({ level: 'intermediate', appLanguage: null })).toBe(false);
   });
 });
 

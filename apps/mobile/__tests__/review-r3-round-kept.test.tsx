@@ -171,8 +171,18 @@ describe('the Review tab after a restart', () => {
     expect(itemsLeft()).toBe(3);
   });
 
-  test('no connection: Review home says so, as before', async () => {
+  // Tab loading fix (2026-12-14; Tests replaced: "no connection: Review home says so, as before"): the kept stack
+  // shows at once and stays when the server cannot be read; the error shows only with nothing kept.
+  test('no connection: the kept stack stays on screen', async () => {
     keep(3);
+    mockApi.fetchRoundItems.mockRejectedValue(new Error('down'));
+    await render(<ReviewScreen />);
+    await waitFor(() => expect(screen.getByText('w3')).toBeOnTheScreen());
+    await act(async () => {});
+    expect(getRound().index).toBe(3);
+    expect(screen.queryByText('Could not load your cards.')).toBeNull();
+  });
+  test('no connection and nothing kept: Review home says so, as before', async () => {
     mockApi.fetchRoundItems.mockRejectedValue(new Error('down'));
     await render(<ReviewScreen />);
     await waitFor(() => expect(screen.getByText('Could not load your cards.')).toBeOnTheScreen());

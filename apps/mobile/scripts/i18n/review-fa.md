@@ -2,6 +2,43 @@
 
 ## Run of 2026-12-14
 
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 0 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 0
+- Fixes refused (they broke a rule, the writer's line stays): 0
+- The checker was unsure (the writer's line stays): 0
+
+| key | English | before | after | why |
+| --- | --- | --- | --- | --- |
+
+## Run of 2026-12-14
+
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 0 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 0
+- Fixes refused (they broke a rule, the writer's line stays): 0
+- The checker was unsure (the writer's line stays): 0
+
+| key | English | before | after | why |
+| --- | --- | --- | --- | --- |
+
+## Run of 2026-12-14
+
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 30 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 3
+- Fixes refused (they broke a rule, the writer's line stays): 1
+- The checker was unsure (the writer's line stays): 0
+
+| key | English | before | after | why |
+| --- | --- | --- | --- | --- |
+| `login.switch.body` | This login already has its own plan and words. The plan on this phone will be removed. | برنامه و کلمه‌هات از قبل توی این حساب ذخیره شدن. اگه ادامه بدی، برنامه‌ای که روی این گوشی ساختی حذف می‌شه. | این حساب از قبل برنامه و کلمه‌های خودش رو داره. اگه ادامه بدی، برنامه‌ای که روی این گوشی ساختی حذف می‌شه. | It reads as if the plan on this phone was already saved to the account; the English says the account has its own separate plan and words. |
+| `login.switch.title` | Use your saved progress? | با برنامه‌ی ذخیره‌شده‌ت ادامه می‌دی؟ | با پیشرفت ذخیره‌شده‌ت ادامه می‌دی؟ | "Progress" is «پیشرفت» elsewhere in the app, while «برنامه» is the word for "plan", so it mixes up two different things. |
+| `login.switch.yes` | Use my saved progress | ادامه با برنامه‌ی ذخیره‌شده‌م | ادامه با پیشرفت ذخیره‌شده‌م | "Progress" is «پیشرفت» elsewhere in the app, not «برنامه» (plan), and the button should match the title. |
+| **fix refused** `profile.account.logOutTitle` | Log out? | خارج می‌شی؟ | می‌خوای از حسابت خارج بشی؟ | "خارج می‌شی؟" is vague (reads like "are you leaving?") and does not match the app's other confirm titles, which use "می‌خوای … ؟" and name the account. The fix broke a rule: is much longer than the English text (26 letters for 8) |
+
+## Run of 2026-12-14
+
 Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 0 app texts and 11 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
 
 - Fixed by the checker: 0

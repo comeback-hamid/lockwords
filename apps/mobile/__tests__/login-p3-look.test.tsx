@@ -6,7 +6,7 @@ import { colors, radius } from '@/theme/theme';
 
 // Figma V3 P3 Log in (6062:15934): a green back arrow; "Continue with Apple" is the primary button (green, with its
 // 3 pt dark edge), Google and email are secondary buttons (white, the sheet shadow, no line, no marks); the line is
-// tertiary ink; the soft square has 32 pt corners. The footer keeps its meaning: logging in is not ready yet.
+// tertiary ink; the soft square has 32 pt corners. Since log in works (Hamid, 2026-12-14) the "not ready yet" footer is gone.
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 // The icon as a plain view, so its color can be read.
 jest.mock('@/components/icon', () => {
@@ -44,9 +44,10 @@ test('Google and email are secondary buttons: no line, no marks', () => {
   expect(screen.queryByTestId('login-mark-google', all)).toBeNull();
 });
 
-test('the line is tertiary ink, the square has 32 pt corners, and the footer still says logging in is not ready', () => {
+test('the line is tertiary ink, the square has 32 pt corners, and no "not ready" footer on the iPhone', () => {
   expect(flat(screen.getByText('So you never lose your progress.').props.style).color).toBe(colors.muted);
   expect(flat(screen.getByTestId('login-kai', all).props.style).borderRadius).toBe(32);
   expect(radius.card).not.toBe(32);
-  expect(screen.getByText('Logging in is not ready yet. It is coming soon.')).toBeTruthy();
+  expect(screen.queryByText('Logging in is not ready yet. It is coming soon.')).toBeNull();
+  expect(screen.queryByText('Apple log in is coming soon on this device.')).toBeNull();
 });

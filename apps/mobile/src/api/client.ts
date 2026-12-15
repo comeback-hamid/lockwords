@@ -572,8 +572,9 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       return profile;
     },
     // Delete account: the server removes everything of this learner. Throws when it could not.
-    async deleteMe(): Promise<void> {
-      const { response } = await client.DELETE('/v1/me');
+    // `appleCode`: a fresh Sign in with Apple code, so the server can revoke Apple's token (Apple's rule).
+    async deleteMe(appleCode?: string): Promise<void> {
+      const { response } = await client.DELETE('/v1/me', appleCode ? { body: { appleCode } } : {});
       if (response.status !== 204) throw new Error('request failed');
       track('account_deleted');
     },

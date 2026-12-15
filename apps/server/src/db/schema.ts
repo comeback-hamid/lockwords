@@ -132,6 +132,7 @@ export const wordVoices = pgTable(
     id: uuid('id').primaryKey().defaultRandom(), // random, so the address cannot be guessed
     language: text('language').notNull(), // the learned language as the profile has it, lower case ("es", or a typed name)
     text: text('text').notNull(), // the word or phrase that is said
+    voice: text('voice').notNull().default(''), // the ElevenLabs voice its language had when it was made (native-voices.ts); '' = not known
     data: bytea('data').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -369,9 +370,27 @@ export const reviewDays = pgTable(
     activeSeconds: integer('active_seconds'),
     practiceAt: timestamp('practice_at', { withTimezone: true }),
     goalMetAt: timestamp('goal_met_at', { withTimezone: true }),
+    // free-limits: the practice minutes of the sessions started that day (the first session plus each "N more"),
+    // what a free learner's 4 minutes a day count (src/access/). Not the clock: it runs on every screen.
+    sessionMinutes: integer('session_minutes').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.userId, t.reviewDay] })],
 );
+
+// free-limits (src/access/): one learner's plan. testPlan: set by `npm run access:set` for testers (wins over the
+// store). proUntil and trial: the store's `pro` entitlement (RevenueCat, the paywall change). hadTrial: a trial was
+// ever used. No row = free with a trial still to take.
+export const learnerAccess = pgTable('learner_access', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id),
+  testPlan: text('test_plan').$type<'free' | 'pro'>(),
+  proUntil: timestamp('pro_until', { withTimezone: true }),
+  trial: boolean('trial').notNull().default(false),
+  hadTrial: boolean('had_trial').notNull().default(false),
+  source: text('source'), // 'test' | 'revenuecat'
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 // Round 2 (docs/v2/round-2.md 7, src/kai/notice*.ts): Kai notices that the new words are too easy or too hard.
 // One row per thing Kai says: step 1 asks, step 2 tells what changed. A learner has at most one row that is not closed.

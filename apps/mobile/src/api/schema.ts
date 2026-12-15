@@ -49,14 +49,27 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DeleteMe"];
+                };
+            };
             responses: {
-                /** @description Everything of this learner is removed */
+                /** @description Everything of this learner is removed, and the login too */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Not one of the allowed values */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BadRequest"];
+                    };
                 };
                 /** @description No valid login token */
                 401: {
@@ -3760,6 +3773,155 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    platform?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The learner's plan and limits */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Access"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/access/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    platform?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The same, read again (after a purchase or a restore) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Access"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/review/practice-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PracticeSessionStart"];
+                };
+            };
+            responses: {
+                /** @description Whether the session may start, and the minutes used and left today */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PracticeSessionAnswer"];
+                    };
+                };
+                /** @description Not 2, 3 or 4 minutes */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccessBadRequest"];
+                    };
+                };
+                /** @description No valid login token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unauthorized"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4021,6 +4183,7 @@ export interface components {
             goalMinutes?: number;
             practiceSeconds?: number;
             goalReached?: boolean;
+            sessionMinutes?: number;
             today: {
                 words: number;
                 minutes: number;
@@ -4528,6 +4691,9 @@ export interface components {
             /** @enum {string} */
             appLanguage: "native" | "target";
         };
+        DeleteMe: {
+            appleCode?: string;
+        };
         KaiOnboardingReply: {
             done: boolean;
             lines: components["schemas"]["KaiOnboardingLine"][];
@@ -4661,6 +4827,31 @@ export interface components {
         WordVoiceRequest: {
             word: string;
             cardId?: string;
+        };
+        Access: {
+            /** @enum {string} */
+            plan: "free" | "trial" | "pro";
+            limited: boolean;
+            limits: {
+                practiceMinutesPerDay: number | null;
+                widget: boolean;
+            };
+            usedMinutesToday: number;
+            trialAvailable: boolean;
+        };
+        PracticeSessionAnswer: {
+            allowed: boolean;
+            usedMinutes: number;
+            leftMinutes: number | null;
+        };
+        AccessBadRequest: {
+            /** @enum {string} */
+            error: "bad_request";
+        };
+        PracticeSessionStart: {
+            minutes: 2 | 3 | 4;
+            first: boolean;
+            platform?: string;
         };
     };
     responses: never;

@@ -3,6 +3,10 @@
 FROM node:22-slim
 WORKDIR /app
 
+# ffmpeg slows every word sound down (src/voice/tempo.ts, Hamid 2026-12-14: slow and clear). Only the one static
+# binary is copied: far smaller than Debian's ffmpeg package with its libraries.
+COPY --from=mwader/static-ffmpeg:8.0.1 /ffmpeg /usr/local/bin/ffmpeg
+
 # Install only the server's packages (the lock file covers the whole repo).
 COPY package.json package-lock.json ./
 COPY apps/server/package.json apps/server/

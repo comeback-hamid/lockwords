@@ -3,6 +3,7 @@ import type { WordInfoHeal } from '../review/word-info.js';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 import type { CardsStore, WidgetStore } from '../app.js';
+import type { AccessStore } from '../access/store.js';
 import type { AuthUser } from '../auth.js';
 import { createCardTalk } from '../kai/card-talk.js';
 import type { KaiStore } from '../kai/chat.js';
@@ -24,6 +25,7 @@ import { streakDays, todayNumbers } from '../review/summary.js';
 import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
 import { translationsKeeping } from '../kai/taught-word.js';
+import type { VoiceJobs } from '../voice/jobs.js';
 
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const error = <T extends string>(code: T, name: string) => z.object({ error: z.literal(code) }).openapi(name);
@@ -98,6 +100,7 @@ const SummarySchema = z
     goalMinutes: z.number().int().optional(),
     practiceSeconds: z.number().int().optional(),
     goalReached: z.boolean().optional(),
+    sessionMinutes: z.number().int().optional(), // free-limits: the minutes of the practice sessions started today (with the access store)
     today: z.object({ words: z.number().int(), minutes: z.number().int(), gotIt: z.number().int(), hard: z.number().int(), tooEasy: z.number().int(), easy: z.number().int(), known: z.number().int(), stages: z.array(z.number().int()), planted: z.number().int().optional(), watered: z.number().int().optional(), grew: z.number().int().optional() }), // optional: an older server has none. planted: words first met today · watered: planted words reviewed today (build 12) · grew: words whose stage went up today (item 107)
   })
   .openapi('ReviewSummary');
@@ -165,7 +168,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date } & CardTalkDeps;
+type Deps = { voiceJobs?: Pick<VoiceJobs, 'start'>; wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date; access?: Pick<AccessStore, 'usedMinutes'> } & CardTalkDeps;
 // Build 12 (95), Kai is one chat: a talk about a card joins the Kai thread (src/kai/card-talk.ts).
 type CardTalkDeps = { kai?: Pick<KaiStore, 'addTalk'> } & Parameters<typeof scriptReader>[0];
 
@@ -214,6 +217,7 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.openDeck(userId).catch(() => {}); // a round starts: pictures that failed are drawn again (src/plan/pictures.ts)
       void deps.spareJobs?.retry(userId).catch(() => {});
       void deps.wordInfo?.(userId).catch(() => {}); // cards with no word info line get theirs (src/review/word-info.ts)
+      void deps.voiceJobs?.start({ refresh: userId }).catch(() => {}); // sounds by another voice than the language's are said again (src/voice/voices.ts)
       return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
     })
     .openapi(getHardWords, async (c) => c.json({ words: await need('cards').hardWords(c.get('user').id) }, 200))
@@ -284,7 +288,8 @@ export function reviewRoutes(deps: Deps) {
       const { day } = reviewDay(clock(), c.req.header('X-Time-Zone'));
       const h = store.history ? await store.history(c.get('user').id, day) : { name: null, days: [], events: [] };
       const practice = h.practice ? { goalMinutes: h.practice.goalMinutes, practiceSeconds: h.practice.seconds, goalReached: h.practice.goalReached } : {};
-      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), ...practice, today: todayNumbers(h.events, h.early) }, 200);
+      const sessions = deps.access ? { sessionMinutes: await deps.access.usedMinutes(c.get('user').id, day) } : {};
+      return c.json({ day, name: h.name, streakDays: streakDays(h.days, day), ...practice, ...sessions, today: todayNumbers(h.events, h.early) }, 200);
     })
     .openapi(postPracticeTime, async (c) => {
       const store = need('cards');

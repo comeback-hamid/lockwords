@@ -1,4 +1,4 @@
-import { keepPlan, keptPlan } from '@/decks/plan-cache';
+import { keepPlan, keptPlan, loadKeptPlan } from '@/decks/plan-cache';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -9,7 +9,7 @@ import type { Plan, PlanDeck, PlanStatus } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
-import { LoadError, Loading } from '@/components/load-state';
+import { LoadError, Waiting } from '@/components/load-state';
 import { takeEditHint } from '@/decks/edit-hint';
 import { EditList } from '@/decks/edit-list';
 import { canMove, moved, orderIds } from '@/decks/order';
@@ -42,6 +42,14 @@ export default function DecksScreen() {
   useEffect(() => {
     if (plan !== undefined) keepPlan(plan);
   }, [plan]);
+  // Tab loading fix (2026-12-14): a new start of the app with nothing read yet draws the plan kept on the phone.
+  useEffect(() => {
+    if (keptPlan() !== undefined) return;
+    void loadKeptPlan().then(() => {
+      const kept = keptPlan();
+      if (live.current && kept) setPlan((now) => (now === undefined ? kept : now));
+    });
+  }, []);
   const [failed, setFailed] = useState(false);
   const [making, setMaking] = useState<'no' | 'yes' | 'failed'>('no');
   const [editing, setEditing] = useState(false);
@@ -176,7 +184,7 @@ export default function DecksScreen() {
         {failed ? (
           <LoadError withKai message={t('decks.loadFailed')} onRetry={() => (setFailed(false), void load())} />
         ) : plan === undefined ? (
-          <Loading label={t('decks.loading')} />
+          <Waiting label={t('decks.loading')} />
         ) : (
           <View style={styles.empty}>
             <View style={styles.center}>

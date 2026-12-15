@@ -26,7 +26,8 @@ jest.mock('@/config/features', () => ({
   },
 }));
 const mockDeleteAccount = jest.fn();
-jest.mock('@/profile/delete-account', () => ({ deleteAccount: () => mockDeleteAccount() }));
+const mockLogOut = jest.fn(async () => {});
+jest.mock('@/profile/delete-account', () => ({ deleteAccount: () => mockDeleteAccount(), logOut: () => mockLogOut() }));
 // The pop-up's two buttons: a test taps one by calling it.
 let mockAsked: { title: string; message: string; yesLabel: string; yes(): void } | null = null;
 jest.mock('@/platform/dialog', () => ({ confirmAction: (title: string, message: string, yesLabel: string, yes: () => void) => (mockAsked = { title, message, yesLabel, yes }) }));
@@ -61,7 +62,7 @@ describe('Profile (Figma P1)', () => {
     let answer!: (p: ProfileView) => void;
     mockApi.fetchProfile.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<ProfileScreen />);
-    expect(screen.getByText('Loading your profile…')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading your profile…')).toBeOnTheScreen();
     await act(async () => answer(maya));
     expect(screen.getByText('Maya')).toBeOnTheScreen();
     expect(screen.getByText('M')).toBeOnTheScreen();
@@ -209,12 +210,24 @@ describe('Profile (Figma P1)', () => {
     expect(screen.getByText('Delete account')).toBeOnTheScreen();
   });
 
-  test('with the log in flag on: a learner who is logged in sees "Signed in" and no way to the log in page', async () => {
+  // Log in (Hamid, 2026-12-14, Figma P1b): a logged-in learner's row says "Saved" (and how), and Log out is new.
+  test('with the log in flag on: a learner who is logged in sees "Saved", no way to the log in page, and Log out', async () => {
     mockFeatures.logIn = true;
     mockMe = { id: 'u1', isGuest: false, createdAt: '' };
     await shown();
-    expect(row(/^Save your progress, Signed in$/)).toBeOnTheScreen();
+    expect(row(/^Save your progress, Saved$/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Save your progress/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log out' }));
+    expect(mockAsked).toMatchObject({ title: 'Log out?', message: 'Your progress stays saved in your account. Log in again to get it back.', yesLabel: 'Log out' });
+    await act(async () => mockAsked!.yes());
+    expect(mockLogOut).toHaveBeenCalledTimes(1);
+    expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding/intro');
+  });
+
+  test('a guest has no Log out row', async () => {
+    mockFeatures.logIn = true;
+    await shown();
+    expect(screen.queryByRole('button', { name: 'Log out' })).toBeNull();
   });
 
   // V3 batch 4 (Hamid's yes, 2026-12-08): "Your memory" became "Your garden" (Figma P1): the six plant stages with the

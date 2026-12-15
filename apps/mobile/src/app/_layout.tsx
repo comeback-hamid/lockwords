@@ -10,6 +10,7 @@ import { track } from '@/analytics';
 import { startAnalytics } from '@/analytics/start';
 import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
+import { SaveAskPopup } from '@/auth/save-ask-popup';
 import { clearOnFreshInstall } from '@/auth/session-storage';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
@@ -87,6 +88,8 @@ export default function RootLayout() {
             (the Easy swipe on a review card) left the tabs for whatever screen was open before them. */}
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       </Stack>
+      {/* A guest is asked to log in: after a purchase, and once a day from the 2nd practice day (docs/product.md 8). */}
+      {onboarded === true ? <SaveAskPopup /> : null}
     </PracticeActivity>
   );
   // Android draws the app under the status bar and picks its icon color by itself: ask for the one that reads on our page.

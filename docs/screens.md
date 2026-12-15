@@ -91,8 +91,21 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | RA | **Build 18:** Kai asks for the daily word reminder, a sheet over the round card (item 121); the notification is N1, the Profile row is in P1 | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6132-3224) |
 | Garden clips (2.2) | The 17 garden clips and their lengths (plant, water, grow, step back) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6145-167) |
 | Garden stage / Unseen | **Build 20 (2.2):** a word not planted yet is the empty pot (build 18 had a mound of ground) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6118-233) |
-| — | **b20 practice minutes (2B, 2026-12-12): no Figma frame yet** (tasks.md 3.2). The app follows `openspec/changes/b20-practice-minutes` and the V3 round card look: the clock row (circle and `m:ss`) in place of R1's progress bar; the end cards (celebration, Day 1 with the promise line, "You planted N words", "You watered N words") in place of RC1 to RC3 and S1; the practice more page; the "See you tomorrow" page. RC4a / RC4b stay as the empty stack's lines. **The end of a practice has frames since 2026-12-14** (file `r8NCAP58oDg6gIE0vaaFjl`): E1 `6150:3550` the planted card (big planting picture, word chips), E2 `6150:3759` the watered card (the watering animation, word chips), E3 `6150:4026` the practice more page ("How much time do you have?" 2 · 3 · 4 min; the frame is drawn with 3 · 4 · 5, the decided choices are 2 · 3 · 4 starting on 3), E4 `6150:4142` "See you tomorrow!" (Kai awake, two small numbers). RA now shows over the practice more page | — |
+| — | **b20 practice minutes (2B, 2026-12-12): no Figma frame yet** (tasks.md 3.2). The app follows `openspec/changes/b20-practice-minutes` and the V3 round card look: the clock row (circle and `m:ss`) in place of R1's progress bar; the end cards (celebration, Day 1 with the promise line, "You planted N words", "You watered N words") in place of RC1 to RC3 and S1; the practice more page; the "See you tomorrow" page. RC4a / RC4b stay as the empty stack's lines. **The end of a practice has frames since 2026-12-14** (file `r8NCAP58oDg6gIE0vaaFjl`): E1 `6150:3550` the planted card (big planting picture, word chips), E1b `6212:4211` the planted card with 20 words (8 chips, then "+12 more"; Hamid 2026-12-14: at most 8, fewer when they do not fit; the watered card does the same), E2 `6150:3759` the watered card (the watering animation, word chips), E3 `6150:4026` the practice more page ("How much time do you have?" 2 · 3 · 4 min; the frame is drawn with 3 · 4 · 5, the decided choices are 2 · 3 · 4 starting on 3), E4 `6150:4142` "See you tomorrow!" (Kai awake, two small numbers). RA now shows over the practice more page | — |
 | — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
+
+### Free version (approved 2026-12-14; `openspec/changes/free-limits`; F4 to F7 parked: the widget is free for now)
+V3 file, page "7 · Free version (2026-12-14)". Every "Try Pro" button opens the paywall PW1 v2 (`6165:4405`), then PW2 (`6163:4438`), page "1 · Onboarding".
+
+| ID | Screen | Figma |
+|---|---|---|
+| F1 | Practice more, free, 2 minutes left: one button, no chips, quiet Pro link | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16214) |
+| F2 | The 4 free minutes are used: "Try Pro free for 7 days", "See you tomorrow" | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16229) |
+| F3 | See you tomorrow, free, no minutes left | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16244) |
+| F4 | Widget card, locked (PARKED) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16297) |
+| F5 | Widget guide, locked (PARKED) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16713) |
+| F6 | Lock screen widget, locked (PARKED) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16757) |
+| F7 | Home screen widgets, locked (PARKED) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6172-16769) |
 
 ### Profile
 

@@ -1,4 +1,4 @@
-import { RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { colors, radius, space, type } from '@/theme/theme';
 
+import { VOICE_RECORDING } from './recording-options';
 import { clock, level, MAX_RECORDING_MS, pushLevel, WAVE_BARS } from './voice';
 
 const LEVEL_MS = 80;
@@ -18,7 +19,7 @@ const BAR_MAX = 28;
 // It starts recording when it is shown. The mic permission is asked before (Composer).
 export function VoiceRecorder({ onCancel, onStop }: { onCancel(): void; onStop(uri: string | null): void }) {
   const t = useT();
-  const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, numberOfChannels: 1, isMeteringEnabled: true });
+  const recorder = useAudioRecorder(VOICE_RECORDING);
   const [levels, setLevels] = useState<number[]>([]);
   const [durationMillis, setDuration] = useState(0);
   const ended = useRef(false);

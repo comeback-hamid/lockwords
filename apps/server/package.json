@@ -15,7 +15,9 @@
     "openapi": "tsx scripts/write-openapi.ts",
     "test:engine": "tsx scripts/engine-check.mjs",
     "kai:eval": "sh scripts/kai-eval/eval.sh",
-    "kai:script:en": "tsx scripts/kai-script-en.ts"
+    "kai:script:en": "tsx scripts/kai-script-en.ts",
+    "access:set": "tsx scripts/access-set.ts",
+    "voices:remake": "tsx scripts/voices-remake.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.8",
