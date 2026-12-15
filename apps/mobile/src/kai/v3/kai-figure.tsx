@@ -9,6 +9,8 @@ import { KaiProp } from './kai-prop';
 import SPEC from './kai-spec.json';
 import { kaiAfter, kaiLook, kaiPlays, kaiRests, kaiReturnsToPrevious, type KaiMotion } from './moods';
 
+import { LTR } from '@/platform/left-to-right';
+
 export type KaiFigureProps = {
   state: string;
   playKey: number;
@@ -177,7 +179,7 @@ export function KaiFigure({ state, playKey, still, width, tapKey = 0, look, appe
   const propProps = { pose, k, still, speaking: guide === 'speaking', listening: guide === 'listening' };
 
   return (
-    <View testID="kai-figure" style={{ width, height }}>
+    <View testID="kai-figure" style={{ width, height, ...LTR }}>
       <View testID={`kai-mood-${kaiLook(shown).mood}`} style={[styles.fill, { left: (width - figureW) / 2, width: figureW }]}>
         <Group style={whole}>
           {part('shadow', shadow)}

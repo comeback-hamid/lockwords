@@ -5,7 +5,7 @@ import Animated, { useAnimatedReaction, useSharedValue, withSequence, withTiming
 
 import type { Direction, ReviewCard } from '@/api/client';
 import { Text } from '@/components/app-text';
-import { directionStyle } from '@/components/chat/direction';
+import { directionStyle, headingSide } from '@/components/chat/direction';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
@@ -170,13 +170,13 @@ export const QuickCheckCard = memo(function QuickCheckCard({ check, card, role, 
                 <>
                   <View style={styles.wordRow}>
                     <View style={styles.wordText}>
-                      <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, directionStyle(check.word)]} />
+                      <FitText text={check.word} steps={WORD} maxLines={2} style={[styles.ink, headingSide(check.word)]} />
                     </View>
                   </View>
                   {/* Figma PR2: "What does it mean?" under the word. The server sends the word itself as the prompt of
                       this check (never show the word twice): then the app asks in its own words. */}
                   {check.prompt !== check.word ? (
-                    <FitText text={check.prompt} steps={PROMPT} maxLines={3} style={[styles.text2, directionStyle(check.prompt)]} />
+                    <FitText text={check.prompt} steps={PROMPT} maxLines={3} style={[styles.text2, headingSide(check.prompt)]} />
                   ) : (
                     <Text style={[type.callout, styles.text2, styles.questionLine]}>{t('review.check.meaningQuestion')}</Text>
                   )}

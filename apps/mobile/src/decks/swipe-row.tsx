@@ -4,6 +4,7 @@ import { Animated, PanResponder, Pressable, StyleSheet, View, type StyleProp, ty
 import { Text } from '@/components/app-text';
 import { useT } from '@/i18n';
 import { nameWhenShown } from '@/platform/hidden-name';
+import { LTR } from '@/platform/left-to-right';
 import { colors, type } from '@/theme/theme';
 
 export const DELETE_WIDTH = 86; // the red Delete button behind a row (Figma D2, D3)
@@ -73,16 +74,20 @@ export function SwipeRow({ label, deleteLabel, open, onOpen, onClose, onDelete, 
   const all: RowAction[] = [{ name: 'delete', label: t('common.delete'), run: onDelete }, ...actions];
   return (
     <View style={[styles.wrap, divider && styles.divider, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={nameWhenShown(deleteLabel, open)}
-        accessibilityElementsHidden={!open}
-        importantForAccessibility={open ? 'yes' : 'no-hide-descendants'}
-        onPress={onDelete}
-        style={styles.delete}
-      >
-        <Text style={[type.bodyStrong, styles.deleteLabel]}>{t('common.delete')}</Text>
-      </Pressable>
+      {/* The row slides to the left on every phone, so Delete waits at the right, also where the page is mirrored. */}
+      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, LTR]}>
+        <Pressable
+          testID="swipe-row-delete"
+          accessibilityRole="button"
+          accessibilityLabel={nameWhenShown(deleteLabel, open)}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? 'yes' : 'no-hide-descendants'}
+          onPress={onDelete}
+          style={styles.delete}
+        >
+          <Text style={[type.bodyStrong, styles.deleteLabel]}>{t('common.delete')}</Text>
+        </Pressable>
+      </View>
       <Animated.View {...pan.panHandlers} style={[styles.slide, { transform: [{ translateX: x }] }]}>
         <Pressable
           accessible

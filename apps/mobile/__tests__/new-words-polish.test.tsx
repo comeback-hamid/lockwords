@@ -184,8 +184,8 @@ describe('right-to-left text', () => {
     expect([isRtl(EN), isRtl('¡Hola!'), isRtl('こんにちは'), isRtl(''), isRtl('👋 123'), isRtl('The word سلام means hello')]).toEqual([false, false, false, false, false, false]);
     // A name in the other script does not turn a short line around: the first word decides a tie.
     expect([isRtl('Hi سارا! 😊'), isRtl('سلام Maya')]).toEqual([false, true]);
-    expect(directionStyle(FA)).toEqual(RTL);
-    expect(directionStyle(EN)).toEqual(LTR);
+    expect(directionStyle(FA)).toEqual({ ...RTL, direction: 'ltr' }); // `direction`: mirrored-phone.test.tsx
+    expect(directionStyle(EN)).toEqual({ ...LTR, direction: 'ltr' });
   });
   // Build 23 (Hamid, 2026-12-13): a bubble shows one language at a time, each aligned by its own script.
   test('learning Persian: Kai’s line is right-aligned, its English translation left-aligned; and the other way round', async () => {
