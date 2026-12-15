@@ -8,7 +8,7 @@ export type TestPlan = 'free' | 'pro';
 export type LimitsMode = 'off' | 'test' | 'on';
 export type AccessSettings = { mode: LimitsMode; freeMinutes: number; platforms: string[]; widgetLimit: boolean };
 // One learner's row. testPlan: set by a script for TestFlight. proUntil and trial: from RevenueCat (the paywall change).
-export type AccessRow = { testPlan: TestPlan | null; proUntil: Date | null; trial: boolean; hadTrial: boolean };
+export type AccessRow = { testPlan: TestPlan | null; proUntil: Date | null; trial: boolean; hadTrial: boolean; updatedAt?: Date };
 export type Access = { plan: Plan; limited: boolean; limits: { practiceMinutesPerDay: number | null; widget: boolean }; trialAvailable: boolean };
 
 export const FREE_MINUTES = 4;

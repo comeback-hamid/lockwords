@@ -41,6 +41,7 @@ import { slowSpeech } from './voice/tempo.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
+import { createStoreReader } from './access/revenuecat.js';
 import { accessSettings } from './access/rule.js';
 import { createAccessStore } from './access/store.js';
 import { createAccountStore } from './profile/account.js';
@@ -205,6 +206,8 @@ const app = createApp({
   account: createAccountStore(db),
   access: createAccessStore(db), // free-limits
   accessSettings: accessSettings(env),
+  ...(env.REVENUECAT_SECRET_KEY ? { storeReader: createStoreReader(env.REVENUECAT_SECRET_KEY) } : {}), // paywall-v3
+  webhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
   loginRemover: createLoginRemover({
     supabaseUrl: env.SUPABASE_URL,
     secretKey: env.SUPABASE_SECRET_KEY,

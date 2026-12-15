@@ -54,6 +54,11 @@ const schema = z.object({
   FREE_PRACTICE_MINUTES: z.string().optional(), // default 4
   FREE_LIMITS_PLATFORMS: z.string().optional(), // comma list, default "ios"
   FREE_WIDGET_LIMIT: z.string().optional(), // "on" = the widget is Pro only (off: the widget is free for now, Hamid 2026-12-14)
+  // paywall-v3 (src/access/revenuecat.ts), all optional: without them nobody becomes Pro through the store.
+  // REVENUECAT_SECRET_KEY: a RevenueCat key that may read API v1 customers. REVENUECAT_WEBHOOK_SECRET: the exact
+  // Authorization header RevenueCat sends with each webhook (we make it up; at least 24 letters).
+  REVENUECAT_SECRET_KEY: z.string().optional().transform((v) => v?.trim() || undefined),
+  REVENUECAT_WEBHOOK_SECRET: z.string().optional().transform((v) => v?.trim() || undefined).refine((v) => !v || v.length >= 24, 'too short'),
   // Local runs only: how long the stand-in sheet takes, so the wait can be seen (milliseconds).
   FIXTURE_PICTURE_MS: z.coerce.number().default(0),
   // Optional: errors go to Sentry. Empty or missing = nothing is sent.
