@@ -6,3 +6,6 @@ To change the page: edit these files, PR into `v2`. The workflow `.github/workfl
 
 ## The Android button
 "Download for Android" (top and bottom of the page) links to `https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`: the APK of the newest GitHub Release. A new APK goes out with `npm run android:publish` (`docs/android-release.md`); the page itself does not change. When Lockwords is on Google Play, the button and the FAQ answer "Is Lockwords on Android?" change to the Play Store.
+
+## The iPhone button (TestFlight for now)
+Until Lockwords is on the App Store, "Get the app" and both "Download for iPhone" buttons link to the public TestFlight link, https://testflight.apple.com/join/zA1FzKME (Hamid, 2026-12-15). When the App Store page is live, link all three to https://apps.apple.com/app/id6839986144 and put the App Store badge back: `assets/app-store.svg` in an `<a class="apple">` (the styles are still there).
