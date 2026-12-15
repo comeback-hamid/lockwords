@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { expect, test } from 'vitest';
 
+import { NATIVE_VOICES } from '../../src/voice/native-voices.js';
 import { loadEnv } from '../../src/env.js';
 import { reasonOf } from '../../src/monitoring.js';
 import { ELEVENLABS_VOICE, elevenLabsSpeechMaker, type SpeechMaker } from '../../src/voice/speech.js';
@@ -9,14 +10,15 @@ import { ffmpegStretch, slowSpeech, WORD_SOUND_TEMPO } from '../../src/voice/tem
 
 // Hamid, 2026-12-14, after listening to samples: every word is said slow, clear and articulated, in every language.
 // He heard 0.65, 0.7 and 0.75 and picked 0.75 ("25% slower").
-// The voice is Theo ("Theo Teacher – Clear & Trustworthy") on eleven_v4, and every sound (ElevenLabs and the OpenAI
+// Each language has its native voice (native-voices.ts) on eleven_v4, and every sound (ElevenLabs and the OpenAI
 // backup, so both sound alike) is stretched to 0.75 of its speed with the pitch kept (ffmpeg atempo). No test calls a
 // real voice API.
 
 const word: SpeechMaker = { say: async () => Buffer.from('normal-speed') };
 
-test('the default voice is Theo, and the default speed is 0.75', () => {
-  expect(ELEVENLABS_VOICE).toBe('TIKjTeWOFujJEvXK1qIU');
+// Hamid, 2026-12-15: the default voice is English (Theo, a German voice, says German only: voice-native.test.ts).
+test('the default voice is the English one, and the default speed is 0.75', () => {
+  expect(ELEVENLABS_VOICE).toBe(NATIVE_VOICES.en);
   expect(WORD_SOUND_TEMPO).toBe(0.75);
   const base = { DATABASE_URL: 'postgres://localhost/x' };
   expect(loadEnv(base).WORD_SOUND_TEMPO).toBe(0.75);
