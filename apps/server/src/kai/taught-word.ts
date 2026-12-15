@@ -9,7 +9,7 @@
 
 // L = the learned language, in full.
 export const taughtWordRule = (L: string) =>
-  `When a line teaches, names or adds a ${L} word or phrase (a word card, a word the learner asked about or practices, "added X"), its translation keeps that word or phrase in ${L}, exactly as written in the line. For example, a Persian translation of a line that teaches the English word "apple" keeps "apple" inside the Persian text.`;
+  `When a line teaches, names or adds a ${L} word or phrase (a word card, a word the learner asked about or practices, "added X"), its translation keeps that word or phrase in ${L}, exactly as written in the line. For example, a Persian translation of a line that teaches the English word "apple" keeps "apple" inside the Persian text. A whole ${L} sentence given as an example or a model, a sentence with a gap, and the start of a sentence are never translated, not even partly: the translation has them whole in ${L}.`;
 
 const plain = (text: string) => text.replaceAll('**', '');
 const lower = (text: string) => plain(text).toLocaleLowerCase();

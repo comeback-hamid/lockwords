@@ -754,6 +754,8 @@
     "kai.script.noteFallback": "Kai's chat line that comes just before an example sentence with a word the learner already learned. Friendly and short; informal you. {word} is the word, in the language being learned: keep it as it is, in **bold**. Keep the colon at the end.",
     "kai.script.tabTryAgain": "Learner's tap answer (chip) in the Kai chat, after Kai fixed a sentence the learner wrote. The learner wants to write the sentence once more. Short; the learner speaks.",
     "kai.script.tabBetterWay": "Learner's tap answer (chip) in the Kai chat, after the learner wrote a sentence with a word. The learner asks Kai for a more natural way to say the same thing. The learner speaks, informal.",
+    "kai.script.tabAnotherExample": "Learner's tap answer (chip) in the Kai chat, after Kai gave an example sentence. The learner asks Kai for one more example. Short, informal.",
+    "kai.script.tabAnotherWay": "Learner's tap answer (chip) in the Kai chat, after Kai gave a word or a phrase. The learner asks Kai for another word or phrase with the same meaning. Short, informal.",
     "kai.script.tabAnotherWord": "Learner's tap answer (chip) in the Kai chat, after a sentence exercise. The learner asks for the same exercise with a different word of theirs. Short.",
     "kai.script.tabGoOn": "Learner's tap answer (chip) in the Kai chat. Kai has just ended today's short talk; with this the learner says they want to continue talking. Short.",
     "kai.script.tabClose1": "Kai's warm last line that ends today's short chat with the learner. Friendly, informal you. It must NOT be a question. Keep the emoji.",
