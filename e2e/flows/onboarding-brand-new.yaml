@@ -31,6 +31,7 @@ tags:
 - assertNotVisible: "BASIC WORDS"
 - tapOn: "سفر"
 - tapOn: "ادامه"
+- runFlow: ../subflows/two-questions.yaml
 # The 2-minute promise (2026-12-14), in Persian: sign with a name, then the main button
 - extendedWaitUntil:
     visible:

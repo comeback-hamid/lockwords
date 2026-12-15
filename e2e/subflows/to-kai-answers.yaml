@@ -34,6 +34,7 @@ appId: com.dailydoses.lockwords
 - assertVisible: "Why are you learning?"
 - tapOn: "Work"
 - tapOn: "Continue"
+- runFlow: two-questions.yaml
 # O9 the 2-minute promise (Hamid, 2026-12-14): the button is off until the name is signed
 - extendedWaitUntil:
     visible: "Show up 2 minutes a day"
