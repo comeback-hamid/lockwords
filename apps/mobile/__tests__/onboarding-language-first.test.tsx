@@ -47,7 +47,7 @@ describe('the order', () => {
     setAnswers({ learning: english });
     await render(<SpeaksScreen />);
     expect(screen.getByRole('header', { name: 'What is your mother tongue?' })).toBeOnTheScreen();
-    expect(screen.getByText('2/10')).toBeOnTheScreen();
+    expect(screen.getByText('2/12')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'Persian' }));
     await fireEvent.press(button('Continue'));
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/cards');
@@ -73,7 +73,7 @@ describe('the order', () => {
 
   test('"What do you want to learn?" keeps its back arrow to the welcome screen', async () => {
     await render(<LearningScreen />);
-    expect(screen.getByText('1/10')).toBeOnTheScreen();
+    expect(screen.getByText('1/12')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
     await fireEvent.press(button('Continue'));
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/speaks');

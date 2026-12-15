@@ -34,10 +34,10 @@ beforeEach(() => {
 });
 
 describe('the flow', () => {
-  test('every goal goes on to the minutes question, which keeps the old step number (9)', () => {
-    expect(afterGoal('work')).toBe('/onboarding/minutes');
+  test('every goal goes on to the two questions about apps, then the minutes question, step 11 of 12', () => {
+    expect(afterGoal('work')).toBe('/onboarding/language-apps');
     expect(afterGoal('exam')).toBe('/onboarding/exam');
-    expect(stepFor('minutes')).toBe(9);
+    expect(stepFor('minutes')).toBe(11);
   });
 
   test('the profile sends the minutes and no words a day (the server keeps 10)', () => {
@@ -60,7 +60,7 @@ describe('the minutes page', () => {
     answers();
     await render(<MinutesScreen />);
     expect(screen.getByRole('header', { name: 'Show up 2 minutes a day' })).toBeOnTheScreen();
-    expect(screen.getByText('9/10')).toBeOnTheScreen();
+    expect(screen.getByText('11/12')).toBeOnTheScreen();
     // Back and the promise: nothing else to tap.
     expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '')).toEqual(['Back', 'I promise']);
     expect(screen.queryByText(/4 minutes|3 minutes|words a day/i)).toBeNull();

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { replayOptions } from '@/analytics/start';
+import { posthogOptions, recordsScreen, replayOptions } from '@/analytics/start';
 import { ChatBubble } from '@/components/chat/chat-bubble';
 
 // Screen recording (openspec b19-session-replay): on for the phone, never on the web. Nothing is hidden (Hamid, 2026-12-14).
@@ -20,4 +20,19 @@ test.each(['kai', 'user'] as const)('a %s chat bubble is shown in the recording,
   await render(<ChatBubble from={from} text="I want to pass **IELTS**" />);
   expect(screen.queryByTestId('replay-mask')).toBeNull();
   expect(screen.getByLabelText(/I want to pass IELTS/)).toBeTruthy();
+});
+
+// The store version does not record (Hamid, 2026-12-15). Only a build on the `preview` update channel (TestFlight) does.
+test('only the preview channel records the screen; the store version and an unknown build do not', () => {
+  expect(recordsScreen(false, 'preview')).toBe(true);
+  expect(recordsScreen(false, 'production')).toBe(false);
+  expect(recordsScreen(false, null)).toBe(false);
+  expect(recordsScreen(false, undefined)).toBe(false);
+  expect(recordsScreen(true, 'preview')).toBe(false);
+});
+
+test('PostHog starts without recording in the store version, and with recording on TestFlight', () => {
+  expect(posthogOptions(false, 'production')).not.toHaveProperty('enableSessionReplay');
+  expect(posthogOptions(false, null)).not.toHaveProperty('enableSessionReplay');
+  expect(posthogOptions(false, 'preview')).toMatchObject({ enableSessionReplay: true });
 });

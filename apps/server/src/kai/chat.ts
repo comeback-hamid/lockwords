@@ -2,9 +2,12 @@ import { logAiFailure } from '../log.js';
 import { z } from 'zod';
 
 import type { DecksStore, PlanStore, ProfilesStore } from '../app.js';
-import { learnedChoices, learnedLines, linesInLearned, type Languages } from './one-language.js';
+import { addButtonLabel, fixAddButton } from './add-button.js';
+import { keepSentences } from './example-line.js';
+import { EXAMPLE_WORD } from '../llm/examples.js';
+import { labelledChoices, learnedChoices, learnedLines, linesInLearned, type Languages } from './one-language.js';
 import { withTaughtWords } from './taught-word.js';
-import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
+import { KaiAnswerSchema, MAX_LINES, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { inFull } from '../llm/make-deck.js';
 import { reviewDay } from '../review/day.js';
@@ -132,6 +135,7 @@ export type TabTurn = {
   owned(word: string): Promise<AddWordResult | null>;
   cardOf(word: string): Promise<{ cardId: string; word: string } | null>;
   addLine(word: string): { text: string; translation: string }; // the line that goes with a word card on a word the learner does not have yet
+  knownOption?(text: string): string | null; // one of Kai's fixed options, in the learner's own language (else null)
   keepAsking?: string; // this card's sentence ask stays on Kai's last line (the learner asked for an example first)
   // Kai chat step 1, part B (src/kai/stop.ts): this answer closes the talk. Kai was told to end warmly; a last line
   // that still asks is replaced by `line`, the one option is `choice`, and no sentence ask is kept.
@@ -148,17 +152,26 @@ const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options
 // Both tries share one limit of 20 seconds, so a turn never takes longer than that.
 // 2026-12-14: an answer with no line in the learned language is a wrong shape too (it would show the learner's own
 // language with the translation switch off). If the second try is the same, it is kept: an answer is never lost to this.
+// One line too many is cut, not refused: a hello and three ways to start a sentence lost the whole answer (2026-12-15).
+// More than that is a wrong answer, as before.
+const oneTooMany = (a: unknown): unknown => {
+  const lines = (a as { lines?: unknown } | null)?.lines;
+  return Array.isArray(lines) && lines.length === MAX_LINES + 1 ? { ...(a as object), lines: lines.slice(0, MAX_LINES) } : a;
+};
+
 async function ask(kaiChat: KaiChat, ctx: KaiContext, languages: Languages): Promise<KaiAnswer | null> {
   const deadline = Date.now() + KAI_LIMIT_MS;
   let own: KaiAnswer | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const parsed = KaiAnswerSchema.safeParse(await kaiChat.answer(ctx, deadline));
+    const parsed = KaiAnswerSchema.safeParse(oneTooMany(await kaiChat.answer(ctx, deadline)));
     if (!parsed.success) continue;
     if (linesInLearned(parsed.data.lines, languages)) return parsed.data;
     own = parsed.data;
   }
   return own;
 }
+
+const MAX_ASK = 80; // a longer text is not a short ask for an example
 
 // `input` is the learner's text, null for Kai's opening, or an event from the app that Kai speaks about.
 // `said` (round 4): the text answers Kai's message (too easy / too hard); Kai is told what that message said.
@@ -200,7 +213,11 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   const planDeck = text !== null && plan ? plannedDeck(text, plan.items) : null;
   // Round 4: Kai's round message that the text answers. It joins the thread once, just before the learner's line.
   const saidLine = opts.said && text !== null && !history.some((m) => m.from === 'kai' && m.text === opts.said) ? { text: opts.said, translation: null, source: 'notice' as const } : null;
+  // Does a word card in the chat still wait to be added? The newest card decides.
+  const lastCard = history.findLast((m) => m.word || m.words?.length);
+  const addButton = { label: addButtonLabel(profile), canAdd: [...(lastCard?.word ? [lastCard.word] : []), ...(lastCard?.words ?? [])].some((w) => !w.added && !w.already) };
   const ctx: KaiContext = {
+    addButton,
     name: facts.name,
     learningLanguage: languageName(profile.learningLanguage),
     nativeLanguage: languageName(profile.nativeLanguage),
@@ -262,8 +279,13 @@ export async function kaiTurn(deps: Deps, userId: string, input: string | null |
   // 2026-12-14, one language per bubble: Kai's lines are in the learned language, and so are the options. An option
   // that is itself a sentence or word to say has no translation (src/kai/one-language.ts). The opening's four options
   // and the two after a plan change are fixed texts and stay as they are.
-  const spoken = withTaughtWords(learnedLines(answerLines, languages), quiet ? [] : taughtWords);
-  const choices = opening || changed ? given : learnedChoices(given, { ...languages, lines: spoken.map((l) => l.text), words: quiet ? [] : taughtWords });
+  // 2026-12-15: an example sentence, and an option that helps the learner write their own, is never translated
+  // (src/kai/example-line.ts, one-language.ts); the add button is named as on their screen.
+  const named = fixAddButton(learnedLines<KaiAnswer['lines'][number]>(answerLines.map((l) => ({ example: undefined, ...l })), languages), addButton.label, addButton.canAdd);
+  const spoken = withTaughtWords(keepSentences(named, { words: quiet ? [] : [...taughtWords, ...(lastCard?.word ? [lastCard.word.word] : [])], asked: text !== null && text.length <= MAX_ASK && EXAMPLE_WORD.test(text) }), quiet ? [] : taughtWords);
+  const marked = (kind: 'say' | 'tell') => answer.options.filter((_, i) => answer.optionKinds?.[i] === kind);
+  const about = { ...languages, lines: spoken.map((l) => l.text), words: quiet ? [] : taughtWords, say: marked('say'), tell: marked('tell'), asksSentence: !!(asksFor || tab?.keepAsking || tab?.context.sentenceAsk) };
+  const choices = opening || changed ? given : tab?.knownOption ? labelledChoices(given, { ...about, untranslated: !answer.optionTranslations, known: tab.knownOption }) : learnedChoices(given, about);
   const moves = !!request || (answer.action === 'review' && !quiet);
   // A table of words to add is the app's own question (its "Add all" button): no options are added to it.
   const closing = tab?.close && !moves ? tab.close : null;

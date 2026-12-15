@@ -1,7 +1,7 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 
 import { resetAudioMode, setAudioMode } from '@/feel/audio-mode';
-import { clearSoundStates, keyOf, setSoundState as setState } from '@/review/sound-state';
+import { clearSoundStates, keyOf, setSoundState as setState, soundState } from '@/review/sound-state';
 import { voiceAsker } from '@/review/voice-asker';
 
 // A word is said only with its sound file, made once on the server with a good AI voice (V2, Hamid 2026-12-02).
@@ -17,6 +17,9 @@ export { useSoundState, type SoundState } from '@/review/sound-state';
 export { setVoiceAsker, type VoiceAsker } from '@/review/voice-asker';
 const known = new Map<string, string>(); // word → the address the server gave
 const asking = new Map<string, Promise<string | null>>(); // one ask per word at a time
+// How long a tapped word waits for the server's answer. Making a sound takes a few seconds; a request on a weak network
+// can hang for minutes, and the speaker must not spin that long (2026-12-15).
+export const ASK_WAIT_MS = 15_000;
 function askFor(word: string, cardId?: string): Promise<string | null> {
   const key = keyOf(word);
   const kept = known.get(key);
@@ -28,9 +31,32 @@ function askFor(word: string, cardId?: string): Promise<string | null> {
   const ask = asker(word, cardId)
     .then((url) => (known.set(key, url), url))
     .catch(() => null)
-    .finally(() => asking.delete(key)); // a failed ask may be made again by the next tap
+    .finally(() => void (asking.get(key) === ask && asking.delete(key))); // a failed ask may be made again by the next tap
   asking.set(key, ask);
   return ask;
+}
+
+// The same, but null after `ASK_WAIT_MS`: the hanging ask is let go, so the next tap makes a new one. Its answer is
+// still welcome when it comes: the sound is loaded for the next tap.
+function askInTime(word: string, cardId?: string): Promise<string | null> {
+  const key = keyOf(word);
+  const ask = askFor(word, cardId);
+  const running = asking.get(key);
+  return new Promise((resolve) => {
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      if (running && asking.get(key) === running) asking.delete(key);
+      resolve(null);
+    }, ASK_WAIT_MS);
+    void ask.then((url) => {
+      clearTimeout(timer);
+      if (!late) return resolve(url);
+      if (!url) return;
+      loadFile(url);
+      if (soundState(word) === 'none') setState(word, 'ready');
+    });
+  });
 }
 
 // ---- The sound files ----
@@ -125,7 +151,15 @@ function playWhenLoaded(word: string, voiceUrl: string) {
   const started = Date.now();
   const check = () => {
     if (wanted !== keyOf(word)) return setState(word, 'ready'); // another word was tapped since
-    if (player.isLoaded) return setState(word, playFile(voiceUrl) ? 'ready' : 'none');
+    // A player let go meanwhile (`VOICES_KEPT`) throws when it is read: the spinner must end then too.
+    let isLoaded = false;
+    try {
+      isLoaded = player.isLoaded;
+    } catch {
+      dropFile(voiceUrl);
+      return setState(word, 'none');
+    }
+    if (isLoaded) return setState(word, playFile(voiceUrl) ? 'ready' : 'none');
     if (Date.now() - started >= LOAD_WAIT_MS) {
       dropFile(voiceUrl); // the next tap loads it again
       return setState(word, 'none');
@@ -146,7 +180,7 @@ export function sayWord(word: string, voiceUrl?: string | null, cardId?: string)
   stopPlaying();
   if (url) return playWhenLoaded(word, url);
   setState(word, 'loading');
-  void askFor(word, cardId).then((made) => {
+  void askInTime(word, cardId).then((made) => {
     if (!made) return setState(word, 'none');
     playWhenLoaded(word, made);
   });

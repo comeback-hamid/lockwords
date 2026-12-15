@@ -18,8 +18,9 @@ import { inlineNoteJobs, type NoteJobs } from './note-jobs.js';
 import { makeNote, NOTE_JOB_MS, safeNote, type MadeNote } from './note-make.js';
 import type { KaiNotices } from './notice.js';
 import { ENGLISH_SCRIPT, type ScriptReader } from './script.js';
-import { learnedLines } from './one-language.js';
+import { labelledChoices, learnedLines } from './one-language.js';
 import { isSentenceTry } from './sentence-try.js';
+import { keepSentences, translationsWithSentences } from './example-line.js';
 import { withTaughtWords } from './taught-word.js';
 import { dueTeach, NOTHING_TAUGHT, TEACH_KINDS, teachOf, type TeachWhat } from './teach.js';
 import type { EventName, KaiTabStore, OpenerKind, OpenerRow, OpenerToSave, TabWord } from './tab-store.js';
@@ -105,7 +106,7 @@ export function createKaiTab(deps: KaiTabDeps) {
   // "Show me an example" and "Skip this word"; else "Tell me more" and "Quiz me". `moves`: the app leaves the chat (Review)
   // or a plan change starts, so nothing is added.
   const talkOn = deps.talk !== false;
-  const toChoice = (s: Scripts, o: Opt): Choice => ('key' in o ? { ...s.choice(o.key, o.values ?? {}), kind: o.kind } : { text: o.text, translation: o.translation, action: null, kind: o.kind });
+  const toChoice = (s: Scripts, o: Opt): Choice => ('key' in o ? { ...s.choice(o.key, o.values ?? {}), kind: o.kind } : { text: o.text, translation: o.kind === 'about' ? null : o.translation, action: null, kind: o.kind }); // 'about' is the learner's own sentence: never translated (2026-12-15)
   const textOf = (s: Scripts) => (o: ScriptOpt) => s.choice(o.key, o.values ?? {}).text;
   // Part B (design D11): every Kai tab answer has 2 or 3 options, also when its last line asks; an option that is only
   // a thanks or an OK is dropped; the fill fits what just happened (src/kai/options.ts). `moves`: nothing.
@@ -121,6 +122,22 @@ export function createKaiTab(deps: KaiTabDeps) {
     const fill = mode === 'sentence' ? [s.choice('replyExample'), s.choice('replySkip')] : mode === 'word' ? [s.choice('tabUseIt'), s.choice('tabQuiz')] : [s.choice('tabMore'), s.choice('tabQuiz')];
     for (const c of fill) if (out.length < 2 && !out.some((o) => same(o.text, c.text))) out.push(c);
     return out;
+  };
+  // Kai's fixed options as the model may write them, in the learned language or in English, with the learner's own line.
+  const OPTION_KEYS = ['noteExample', 'replyExample', 'tabAnotherExample', 'tabUseIt', 'tabAnotherWay', 'tabBetterWay', 'noteGap', 'tabQuiz', 'tabQuizAgain', 'tabMore', 'tabTryAgain', 'tabAnotherWord', 'tabGoOn', 'tabPracticeNow', 'replySkip', 'openerPraiseTry'];
+  const WORD_OPTION_KEYS = ['tabWordSentence', 'noteQuiz'];
+  const between = (said: string, template: string) => {
+    const [before = '', after = ''] = template.replace(/[.!…]+$/u, '').split('\u0000');
+    const low = said.toLowerCase();
+    return template.includes('\u0000') && said.length > before.length + after.length && low.startsWith(before.toLowerCase()) && low.endsWith(after.toLowerCase()) ? said.slice(before.length, said.length - after.length).trim() : '';
+  };
+  const knownOption = (s: Scripts) => (text: string) => {
+    const said = text.replace(/[.!…]+$/u, '');
+    const key = OPTION_KEYS.find((k) => same(s.choice(k).text, said) || same(ENGLISH_SCRIPT[k] ?? '', said));
+    // The ones that name a word: "Make a sentence with a bug".
+    const [withWord, word] = key ? [] : (WORD_OPTION_KEYS.flatMap((k) => [s.choice(k, { word: '\u0000' }).text, plain(ENGLISH_SCRIPT[k] ?? '').replace('{word}', '\u0000')].map((t) => [k, between(said, t)] as const)).find(([, w]) => w) ?? []);
+    const own = key ? s.choice(key) : withWord && word ? s.choice(withWord, { word }) : null;
+    return own?.translation && !same(own.translation, own.text) ? own.translation : null;
   };
   const noteOn = deps.note !== false;
   const ownJobs = inlineNoteJobs((job, error) => logAiFailure('kai-note-job', job.userId, error));
@@ -193,8 +210,11 @@ export function createKaiTab(deps: KaiTabDeps) {
     const input: OpenerInput = { ...c.input, kind, about: c.about, ...(word ? { word: { word: word.word, translation: word.translation, example: word.example } } : {}), ...(praise ? { praise } : {}), ...(kind === 'streak' ? { streak: c.streak } : {}) };
     const written = OpenerSchema.parse(await deps.writer.write(input)); // a failed call or a wrong shape: the caller falls back
     // 2026-12-14: a line written in the learner's own language is not shown as its own bubble (src/kai/one-language.ts).
-    let lines = learnedLines(written.lines, { learning: c.languages.learning, own: c.languages.own });
-    let choices: Choice[] = written.choices.map((x) => ({ text: x.text, translation: x.translation || null, action: null }));
+    // 2026-12-15: a sentence in it is never translated, and neither is a button that helps the learner write one.
+    const languages = { learning: c.languages.learning, own: c.languages.own };
+    const named = word ? [word.word] : [];
+    let lines: { text: string; translation: string }[] = keepSentences(learnedLines(written.lines.map((l) => ({ ...l, example: undefined })), languages), { words: named });
+    let choices: Choice[] = labelledChoices(written.choices.map((x) => ({ text: x.text, translation: x.translation || null, action: null })), { ...languages, lines: lines.map((l) => l.text), words: named, asksSentence: kind === 'sentence', known: knownOption(c.s) });
     // The model's numbers must be the server's: any other number, or no count at all, and the fixed line is used.
     // Numbers the learner gave us ("IELTS 7.5" in the goal) may be named too.
     const theirs = [c.about.goal, c.about.job, ...(c.about.notes ?? [])].flatMap((t) => (t ? (westernDigits(t).match(/\d+/g) ?? []) : []));
@@ -254,7 +274,8 @@ export function createKaiTab(deps: KaiTabDeps) {
   const noteToSave = (g: Gathered, n: MadeNote): OpenerToSave => ({
     day: g.day, kind: 'note', answer: null, card: false, sentence: n.asks,
     word: g.c.words.find((w) => w.cardId === n.word.cardId) ?? null,
-    lines: n.lines,
+    // The safe note ends with the card's own example: a sentence is never translated.
+    lines: keepSentences(n.lines.map((l) => ({ ...l, example: n.example && l.text === n.example.text ? l.text : undefined })), { words: [n.word.word] }),
     choices: noteChoices(g.c.s, g.c.input.cefr, n, g.day, g.c.words),
     note: { kind: n.kind, asks: n.asks, check: n.check, secondWord: n.second?.word ?? null, extras: { example: n.example, second: n.second, about: n.about } },
   });
@@ -489,7 +510,7 @@ export function createKaiTab(deps: KaiTabDeps) {
       const example = topic?.extras?.example && (!askToday || askToday === topic.cardId) ? topic.extras.example : null;
       if (own && kaiLine?.quizCardId && tapped) result = await quizAnswer(chat, s, userId, kaiLine.quizCardId, text, said, now, offered?.kind === 'gap_word', stop);
       // "Show me an example" under a note: the sentence the fact check already read, with no model call.
-      else if (own && example && tapped && (kind === 'example' || says('noteExample'))) result = await say([example], afterExample(s, planCefr(profile), topic?.word ?? ''), 'example', askToday ? { sentenceCardId: askToday } : {});
+      else if (own && example && tapped && (kind === 'example' || says('noteExample'))) result = await say(keepSentences([{ ...example, example: example.text }], {}), afterExample(s, planCefr(profile), topic?.word ?? ''), 'example', askToday ? { sentenceCardId: askToday } : {});
       else if (own && kind === 'gap') result = (await gapTurn(chat, s, userId, text, now, topic?.cardId ?? null, end, day)) ?? (await chatQuiz(chat, s, userId, text, now, opts.zone));
       else if (own && (kind === 'quiz' || says('tabQuiz', 'tabQuizAgain'))) result = await chatQuiz(chat, s, userId, text, now, opts.zone, topic?.word && same(said, s.choice('noteQuiz', { word: topic.word }).text) ? topic.cardId : null);
       else if (own && (says('tabPracticeNow') || same(text, 'Practice in Review'))) result = await fixedTurn(chat, userId, text, now, [s.line('tabGoPractice')], [], 'review');
@@ -517,9 +538,10 @@ export function createKaiTab(deps: KaiTabDeps) {
         result = await kaiTurn(chat, userId, text, now, {
           zone: opts.zone,
           tab: {
-            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.noteKind ? { note: answering.noteKind } : {}), ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}), ...(kind === 'go_on' ? { goOn: true } : {}) },
+            context: { ...(answering ? { opener: { kind: answering.kind, tapped, ...(answering.noteKind ? { note: answering.noteKind } : {}), ...(answering.word ? { word: answering.word } : {}), ...(answering.answer ? { answer: answering.answer } : {}) } } : {}), ...(opts.asked ? { asked: opts.asked } : {}), ...many, ...(about ? { card: { word: about.word, translation: about.translation } } : {}), ...(waits ? { sentenceAsk: { word: waits.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}), ...(kind === 'go_on' ? { goOn: true } : {}), ...(tapped && !same(said, text) ? { option: said } : {}) },
             ...(asked ? { asked } : {}),
             ending: ending(s, band),
+            knownOption: knownOption(s),
             owned: (word) => store.owned(userId, word),
             addLine: (word) => s.line('tabAddWord', { word }),
             addWordsLine: (n) => s.line('tabAddWords', { count: n }),
@@ -599,10 +621,12 @@ export function createKaiTab(deps: KaiTabDeps) {
     // greeting, a thanks or a "later" (isSentenceTry): Kai answers it and keeps asking for the sentence.
     const notATry = card ? asksForExample(text, card.word) || !isSentenceTry(text, card.word) : false;
     const ends = !!stop?.closeOn('talk');
-    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many, ...(card && notATry ? { sentenceAsk: { word: card.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}) }, ...(ends && stop ? { close: stop.closing() } : {}), ending: ending(s, stop?.band), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
+    if (!card || notATry) return kaiTurn(chat, userId, text, now, { tab: { context: { ...many, ...(card && notATry ? { sentenceAsk: { word: card.word } } : {}), ...(talkOn ? { talk: true } : {}), ...(ends ? { close: true } : {}) }, ...(ends && stop ? { close: stop.closing() } : {}), ending: ending(s, stop?.band), knownOption: knownOption(s), owned: (w) => store.owned(userId, w), addLine: (w) => s.line('tabAddWord', { word: w }), addWordsLine: (n) => s.line('tabAddWords', { count: n }), cardOf: (w) => store.cardOf(userId, w), ...(notATry ? { keepAsking: cardId } : {}) } });
     let verdict;
+    let profileLanguages;
     try {
-      const { learningLanguage, nativeLanguage } = await deps.cards.languages(userId);
+      profileLanguages = await deps.cards.languages(userId);
+      const { learningLanguage, nativeLanguage } = profileLanguages;
       verdict = UseItSchema.parse(await deps.useItJudge.check({ word: card.word, translation: card.translation, sentence: text, learningLanguage, nativeLanguage, chat: 'target' }));
     } catch (error) {
       logAiFailure('kai-sentence', userId, error);
@@ -610,7 +634,8 @@ export function createKaiTab(deps: KaiTabDeps) {
     }
     const translations = verdict.translations && verdict.translations.length === verdict.lines.length ? verdict.translations : null;
     // Build 23: a translation that lost the practiced word shows the line itself.
-    const lines = withTaughtWords(verdict.lines.map((l, i) => ({ text: l, translation: plain(translations?.[i] || l) })), [card.word]);
+    const withSentences = translationsWithSentences(verdict.lines, verdict.lines.map((l, i) => plain(translations?.[i] || l)), verdict.examples ?? [], { words: [card.word] });
+    const lines = withTaughtWords(verdict.lines.map((text, i) => ({ text, translation: withSentences[i]! })), [card.word]);
     let counted = false;
     let stage = card.stage;
     if (verdict.good && deps.cards.today && deps.cards.saveSwipe) {
@@ -622,7 +647,7 @@ export function createKaiTab(deps: KaiTabDeps) {
       counted = may(today) && (await deps.cards.saveSwipe(userId, card.id, { kind: 'use_it', day, at: now, before: stateOf(card), after }, may));
       if (counted) stage = next.stage;
     }
-    const follow: Choice[] = verdict.good && verdict.followUp ? [{ text: verdict.followUp, translation: null, action: null }] : [];
+    const follow: Choice[] = verdict.good && verdict.followUp ? labelledChoices([{ text: verdict.followUp, translation: verdict.followUpTranslation ?? null, action: null }], { learning: profileLanguages.learningLanguage, own: profileLanguages.nativeLanguage, lines: [], words: [], untranslated: verdict.followUpTranslation === undefined, known: knownOption(s) }) : [];
     // Part B (design D13): after a fix "Try again", "Show me a better way to say it", "Another word", and the ask
     // stays; after a good one the judge's question, "Show me a better way" and "Another word". Or the closing.
     const closed = !!stop?.closeOn(verdict.good ? 'good' : 'fix');

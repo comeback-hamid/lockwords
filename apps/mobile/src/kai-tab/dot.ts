@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { track } from '@/analytics';
+import { trackOneCopy } from '@/analytics/seen';
 import type { KaiOpener } from '@/api/client';
 import { api } from '@/auth/boot';
 import * as SecureStore from '@/platform/key-store';
@@ -55,7 +56,7 @@ export function useKaiNoteReady() {
 
 // Counted: the dot was put on the tab, and why.
 export function dotShown(why: 'note' | 'notice') {
-  track('kai_dot_shown', { why });
+  trackOneCopy('kai_dot_shown', { why });
 }
 
 // Counted once per note: the Kai tab showed today's note. The note's id is kept on the phone, so opening the tab

@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   tag: { height: space[24] + 4, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space[4], paddingHorizontal: space[12], borderRadius: radius.pill, backgroundColor: colors.tooEasyTint },
   typed: { flex: 1 },
   typedTag: { paddingTop: HEAD_TOP, paddingHorizontal: HEAD_TOP },
-  tagOnPicture: { position: 'absolute', top: 0, left: 0 },
+  tagOnPicture: { position: 'absolute', top: 0, left: 0, paddingTop: space[12], paddingHorizontal: space[12] }, // Figma PR6: 12 from the corner
   question: { flex: 1, justifyContent: 'center', gap: HEAD_GAP },
   centered: { textAlign: 'center' }, // Figma PR1: the gap sentence and every option are centered
   blank: { color: colors.button },

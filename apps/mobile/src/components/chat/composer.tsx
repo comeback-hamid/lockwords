@@ -2,6 +2,8 @@ import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { track, type Events } from '@/analytics';
+import type { VoicePlace } from '@/analytics/events';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
@@ -14,6 +16,7 @@ import { colors, layout, radius, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
 import { closeKeyboard } from './keyboard';
+import { markSpokenSend } from './spoken-send';
 import { addSpoken, transcribeRecording } from './voice';
 import { VoiceRecorder } from './voice-recorder';
 
@@ -31,51 +34,74 @@ const INPUT_MAX = MAX_LINES * LINE + space[12];
 // the text stays in the box, and send waits. onTextChange: the screen hears typing (Kai listens while there is text).
 // Return on the keyboard sends the text (when it can) and always closes the keyboard.
 // In a browser Enter sends and Shift+Enter is a new line (`sendOnEnter`).
-// The typed text is aligned by its own script (Persian to the right).
+// The typed text is aligned by its own script (Persian to the right); the empty box by the script of its hint.
 // `area` (Figma V3 PR7, Make a sentence on a card): a tall pressed-in box with no line, the text at the top and the
 // round button at the bottom right; no page band around it.
-type Props = { placeholder: string; onSend(text: string): void; maxLength?: number; mic?: boolean; defaultValue?: string; canSend?: boolean; onTextChange?(text: string): void; area?: boolean };
-export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defaultValue = '', canSend = true, onTextChange, area = false }: Props) {
+// `where`: which chat box it is, for the mic's events (docs/events.md, "The mic"). Without it nothing is counted.
+type Props = { where?: VoicePlace; placeholder: string; onSend(text: string): void; maxLength?: number; mic?: boolean; defaultValue?: string; canSend?: boolean; onTextChange?(text: string): void; area?: boolean };
+export function Composer({ where, placeholder, onSend, maxLength = 80, mic = true, defaultValue = '', canSend = true, onTextChange, area = false }: Props) {
   const t = useT();
   const [text, setTextState] = useState(defaultValue);
   const [voice, setVoice] = useState<'off' | 'recording' | 'writing'>('off');
   const [note, setNote] = useState<string | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const [spoken, setSpoken] = useState(false); // the mic wrote some of the text that is in the box now
   const setText = (t: string) => {
+    if (t.trim() === '') setSpoken(false);
     setTextState(t);
     onTextChange?.(t);
   };
   // A browser's text box does not grow by itself: its height follows the text here (nothing on the phone).
   useGrowingTextBox(input, voice === 'off' ? text : '', INPUT_MIN, INPUT_MAX);
   const ready = text.trim() !== '';
+  // The empty box goes by its hint: a Persian hint with "Kai" in it was drawn from left to right, its words in the
+  // wrong order (Hamid, 2026-12-15).
+  const shown = text || placeholder;
   const send = () => {
     if (!ready || !canSend) return;
+    markSpokenSend(spoken);
     onSend(text.trim());
     setText('');
   };
 
+  const failed = (reason: Events['voice_failed']['reason']) => where && track('voice_failed', { where, reason });
   async function startVoice() {
     setNote(null);
     closeKeyboard();
     try {
       const { granted } = await requestRecordingPermissionsAsync();
-      if (granted) setVoice('recording');
-      else setNote(micRefused());
+      if (granted) {
+        if (where) track('voice_started', { where });
+        setVoice('recording');
+      } else {
+        failed('no_permission');
+        setNote(micRefused());
+      }
     } catch {
+      failed('no_mic');
       setNote(t('chat.voice.noMic'));
     }
   }
   async function write(uri: string | null) {
     if (!uri) {
+      failed('not_recorded');
       setVoice('off');
       return setNote(t('chat.voice.notRecorded'));
     }
     setVoice('writing');
+    const since = Date.now();
     try {
-      const spoken = await transcribeRecording(uri);
-      if (spoken) setText(addSpoken(text, spoken).slice(0, maxLength));
-      else setNote(t('chat.voice.heardNothing'));
+      const said = await transcribeRecording(uri);
+      if (said) {
+        if (where) track('voice_written', { where, seconds: Math.round((Date.now() - since) / 100) / 10 });
+        setText(addSpoken(text, said).slice(0, maxLength));
+        setSpoken(true);
+      } else {
+        failed('heard_nothing');
+        setNote(t('chat.voice.heardNothing'));
+      }
     } catch {
+      failed('not_written');
       setNote(t('chat.voice.failed')); // build 12 (item 92): the AI could not write it; the note says what to do
     }
     setVoice('off');
@@ -86,7 +112,10 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
       {note ? <Text style={[type.label, styles.note]}>{note}</Text> : null}
       <View testID="composer-box" style={[styles.box, area && styles.area, ready && voice === 'off' && (area ? styles.areaActive : styles.boxActive)]}>
         {voice === 'recording' ? (
-          <VoiceRecorder onCancel={() => setVoice('off')} onStop={(uri) => void write(uri)} />
+          <VoiceRecorder onCancel={() => {
+              if (where) track('voice_cancelled', { where });
+              setVoice('off');
+            }} onStop={(uri) => void write(uri)} />
         ) : voice === 'writing' ? (
           <View style={styles.writing} accessibilityLabel={t('chat.voice.writingSpoken')}>
             <ActivityIndicator color={colors.button} />
@@ -114,7 +143,7 @@ export function Composer({ placeholder, onSend, maxLength = 80, mic = true, defa
               placeholderTextColor={colors.muted}
               maxLength={maxLength}
               returnKeyType="send"
-              style={[area ? type.body : type.callout, styles.input, area && styles.areaInput, directionStyle(text), fontFor(text, area ? type.body : type.callout)]}
+              style={[area ? type.body : type.callout, styles.input, area && styles.areaInput, directionStyle(shown), fontFor(text, area ? type.body : type.callout)]}
               selectionColor={colors.button}
             />
             {ready ? (

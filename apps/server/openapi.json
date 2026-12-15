@@ -210,6 +210,24 @@
                 ]
               }
             ]
+          },
+          "languageApps": {
+            "type": "string",
+            "enum": [
+              "none",
+              "one",
+              "two_or_three",
+              "four_or_more"
+            ]
+          },
+          "wouldPay": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "maybe",
+              "already_pays",
+              "no"
+            ]
           }
         },
         "required": [
@@ -3199,6 +3217,12 @@
               "target",
               null
             ]
+          },
+          "languageApps": {
+            "type": "string"
+          },
+          "wouldPay": {
+            "type": "string"
           },
           "name": {
             "type": [

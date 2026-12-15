@@ -3,6 +3,9 @@ import { z } from '@hono/zod-openapi';
 export const LEVELS = ['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced'] as const;
 export const GOALS = ['travel', 'work', 'move_abroad', 'family_friends', 'brain', 'school', 'exam', 'just_learn', 'other'] as const; // 'exam' is V2; 'just_learn' since 2026-12-14 (no special reason)
 export const EXAMS = ['ielts', 'toefl', 'gre', 'cambridge', 'other'] as const;
+// The two onboarding questions of 2026-12-14 (Figma O8b, O8c): how many language apps are on the phone, and would they pay.
+export const LANGUAGE_APPS = ['none', 'one', 'two_or_three', 'four_or_more'] as const;
+export const WOULD_PAY = ['yes', 'maybe', 'already_pays', 'no'] as const;
 export const WORDS_PER_DAY = [5, 10, 15, 20] as const; // V3 (Hamid, 2026-12-08): 20 is new
 export const DEFAULT_WORDS_PER_DAY = 10;
 export const INTERESTS = [
@@ -46,6 +49,8 @@ export const ProfileSchema = z
     wordsPerDay: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20)]).optional(), // none = 10
     appLanguage: z.enum(['native', 'target']).nullable().optional(), // null = follow the level
     dailyMinutes: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(), // b20: the daily minimum; none = keep what is saved (4 when nothing is)
+    languageApps: z.enum(LANGUAGE_APPS).optional(), // none = keep what is saved (an older app does not ask)
+    wouldPay: z.enum(WOULD_PAY).optional(), // the same
   })
   .openapi('Profile');
 
