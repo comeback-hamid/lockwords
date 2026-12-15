@@ -44,7 +44,7 @@ import { TOO_EASY_NOTE_MS, TooEasyNote } from '@/review/too-easy-note';
 import { kaiHintDue, markKaiHintShown } from '@/review/kai-hint';
 import { nudgeOf } from '@/review/nudge';
 import { noteTutorialStep } from '@/analytics/tutorial';
-import { KaiButtonCoach, STEP_MOVE, TutorialDots, TutorialLayer, UndoWaves, type TutorialStep } from '@/review/tutorial';
+import { KaiButtonCoach, LTR, STEP_MOVE, TutorialDots, TutorialLayer, UndoWaves, type TutorialStep } from '@/review/tutorial';
 import { itemId, type CheckItem, type RoundItem } from '@/review/types';
 import { labelFontFor } from '@/theme/script-font';
 import { card as cardTokens, colors, green, layout, radius, space, terra, type } from '@/theme/theme';
@@ -679,7 +679,7 @@ export default function RoundScreen({ inTab = false, inFront = true, onDone, onG
       {failed ? <Text style={[type.caption, styles.failed]}>{t('review.round.saveFailed')}</Text> : null}
       {/* Under the card: the three answers of a word card, or the one line of a quick check. Nothing while the
           round card shows. The tutorial keeps the three answers (Figma T1 to T5): in a step they take only its move. */}
-      <View style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
+      <View testID="round-answers" style={[styles.actions, card?.lookOnly && styles.actionsNext, (check || atEnd) && styles.actionsCheck]}>
         {atEnd || !item ? null : check ? (
           picked?.id !== check.id ? (
             // Any swipe skips a quick check. The line is also the button for it (a screen reader cannot swipe a card).
@@ -758,7 +758,8 @@ const styles = StyleSheet.create({
   ink: { color: colors.text },
   muted: { color: colors.muted },
   failed: { color: colors.hard, textAlign: 'center' },
-  actions: { minHeight: roundFrame.actions, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  // Hard is on the left and Got it on the right on every phone, as the swipes are (a Persian phone mirrors a plain row).
+  actions: { minHeight: roundFrame.actions, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...LTR },
   actionsNext: { justifyContent: 'flex-end' },
   action: { height: layout.minTapTarget, justifyContent: 'center', paddingHorizontal: space[8] },
 });
