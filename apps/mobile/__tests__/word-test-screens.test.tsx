@@ -42,7 +42,7 @@ describe('O4–O6 Word test', () => {
     expect(mockApi.fetchWordTest).toHaveBeenCalledWith('es');
     expect(screen.getByText('BASIC WORDS')).toBeOnTheScreen();
     expect(screen.getByText('Tap only the words you really know. Some are made up.')).toBeOnTheScreen(); // Figma V3 O4
-    expect(screen.getByText('4/10')).toBeOnTheScreen();
+    expect(screen.getByText('4/12')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'hola' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'plosca' }));
     expect(screen.getByRole('checkbox', { name: 'hola' }).props.accessibilityState.checked).toBe(true);
@@ -73,7 +73,7 @@ describe('O4–O6 Word test', () => {
     mockParams = { page: 'B' };
     await render(<WordTestScreen />);
     expect(screen.getByText('INTERMEDIATE WORDS')).toBeOnTheScreen();
-    expect(screen.getByText('5/10')).toBeOnTheScreen();
+    expect(screen.getByText('5/12')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'aunque' }));
     await fireEvent.press(continueButton());
     await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/estimate'));
@@ -106,7 +106,7 @@ describe('O4–O6 Word test', () => {
     mockParams = { page: 'D' };
     await render(<WordTestScreen />);
     expect(screen.getByText('EXPERT WORDS')).toBeOnTheScreen();
-    expect(screen.getByText('6/10')).toBeOnTheScreen(); // the rare 4th page keeps step 6
+    expect(screen.getByText('6/12')).toBeOnTheScreen(); // the rare 4th page keeps step 6
     await fireEvent.press(continueButton());
     expect(mockRouter.push).toHaveBeenLastCalledWith('/onboarding/estimate');
   });
@@ -169,7 +169,7 @@ describe('O7 Your estimate', () => {
     mockApi.fetchEstimate.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await render(<EstimateScreen />);
     expect(screen.getByText('Counting…')).toBeOnTheScreen();
-    expect(screen.getByText('7/10')).toBeOnTheScreen();
+    expect(screen.getByText('7/12')).toBeOnTheScreen();
     expect(mockApi.fetchEstimate).toHaveBeenCalledWith('es', { A: ['hola'], B: ['aunque'], C: [] }, 'some_basics'); // b20-level-fit: the pick goes with it
     await act(async () => answer(result()));
     expect(screen.getByText('YOU ALREADY KNOW')).toBeOnTheScreen();

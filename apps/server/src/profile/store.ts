@@ -17,6 +17,8 @@ export type ProfileView = {
   wordsPerDay: number;
   dailyMinutes?: number; // b20: the daily minimum; 4 when none was saved
   appLanguage: string | null;
+  languageApps?: string; // the two onboarding questions of 2026-12-14; left out when never asked
+  wouldPay?: string;
   name: string | null;
   occupation: string | null;
   targetDate: string | null;
@@ -53,4 +55,4 @@ export function createProfileViewStore(db: ReturnType<typeof createDb>['db']): P
   };
 }
 
-const toView = (r: typeof profiles.$inferSelect): ProfileView => ({ learningLanguage: r.learningLanguage, nativeLanguage: r.nativeLanguage, level: r.level, cefr: r.cefr, goal: r.goal, goalOther: r.goalOther, exam: r.exam, wordsPerDay: r.wordsPerDay, dailyMinutes: minutesOf(r.dailyMinutes), appLanguage: r.appLanguage, name: r.name, occupation: r.occupation, targetDate: r.targetDate, targetNote: r.targetNote });
+const toView = (r: typeof profiles.$inferSelect): ProfileView => ({ learningLanguage: r.learningLanguage, nativeLanguage: r.nativeLanguage, level: r.level, cefr: r.cefr, goal: r.goal, goalOther: r.goalOther, exam: r.exam, wordsPerDay: r.wordsPerDay, dailyMinutes: minutesOf(r.dailyMinutes), appLanguage: r.appLanguage, name: r.name, occupation: r.occupation, targetDate: r.targetDate, targetNote: r.targetNote, ...(r.languageApps ? { languageApps: r.languageApps } : {}), ...(r.wouldPay ? { wouldPay: r.wouldPay } : {}) });

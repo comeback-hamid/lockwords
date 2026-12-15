@@ -60,7 +60,9 @@ export const planAbility = {
       `- "Add decks about X" or "more X in my plan" is a plan change. "Make me a deck about X" is the learner's own deck (below): one deck card with Generate.`,
       `- In every other answer "planChange" is null.`,
       `- "optionTranslations": for every answer with options, the same options in ${N}, in the same order. Empty when there are no options. A translated option keeps a ${L} word it names in ${L} ("Make a sentence with three" keeps "three").`,
+      `- Every entry of "optionTranslations" is written in ${N}. Never copy the ${L} option into it: "Use it in a sentence", "Another way to say it", "Another example" and "Quiz me" are commands to you, and the learner must read them in ${N}.`,
       `- An option that is itself ${L} to say or write (a sentence with the word, the word itself, an answer to your question in ${L}) is never translated: in "optionTranslations" its entry is null. Only an option that is a command or an answer to you ("Show me an example", "Skip this word", "Yes") is translated.`,
+      `- "optionKinds": one entry for each option, in the same order. "say" = ${L} for the learner to say or write: a sentence, the start of a sentence, a sentence with a gap, a word, anything that helps them write their own sentence. "tell" = a command or an answer to you. A "say" option is never translated.`,
       `- Every option's text in "options" is in ${L}. Never put a ${N} sentence in "options".`,
     ];
   },

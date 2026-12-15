@@ -36,6 +36,8 @@ Person properties:
 | `level` | text | `beginner` | profile saved or read |
 | `cefr` | text or null | `A2` | profile saved or read |
 | `goal` | text | `travel` | profile saved or read |
+| `language_apps` | text | `none`, `one`, `two_or_three`, `four_or_more` | profile saved or read (onboarding, "How many language apps are on your phone?"; none for learners from before 2026-12-15) |
+| `would_pay` | text | `yes`, `maybe`, `already_pays`, `no` | profile saved or read (onboarding, "Would you pay for an app that grows your vocabulary?"; the same) |
 | `daily_minutes` | number | `4` | profile saved, read, or changed (b20: the daily minimum; replaced `words_per_day`) |
 | `plan` | text | `free` | free-limits: `free`, `trial` or `pro`, each time `GET /v1/access` answers |
 | `app_language` | text | `fa` | app start, and when the app's language changes |
@@ -72,11 +74,11 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `onboarding_language_guess` | once, at the first start of a fresh install, when the app guesses the learner's language (b20) | `guess` (text, a language code: `fa`), `from` (`phone`, `region_and_time` or `none` = no clear guess, English) | `i18n/app-language.ts` `loadAppLanguage` |
 | `onboarding_intro_card` | the welcome screen or an intro card is shown | `card` (number: `0` = welcome, `1` to `4` = the cards; since b20 the cards come after the two language pages) | `app/onboarding/intro.tsx` |
 | `onboarding_app_language_pick` | Continue on "Keep going in …?" after the level (b20) | `pick` (`native` = keep the own language, `target` = switch to the learned one), `suggested` (what the level picked at the start) | `app/onboarding/app-language.tsx` |
-| `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `promise`), `value` (text: `es`, `beginner`, `target`, `B1` (the word test's CEFR), `travel`, `ielts`, `signed`; a typed language is `other`; the promise's name is never sent) | `analytics/watch.ts` `useOnboardingTracking` |
+| `onboarding_step_done` | an onboarding question is answered | `step` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `language_apps`, `would_pay`, `promise`), `value` (text: `es`, `beginner`, `target`, `B1` (the word test's CEFR), `travel`, `ielts`, `signed`; a typed language is `other`; the promise's name is never sent) | `analytics/watch.ts` `useOnboardingTracking` |
 | `promise_shown` | the 2-minute promise page (O9) opens (2026-12-14) | none | `app/onboarding/minutes.tsx` |
 | `word_test_started` | the word test is loaded | `language` (text, `es`) | Client `fetchWordTest` |
 | `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
-| `profile_saved` | the answers are saved (after the minutes question) | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `daily_minutes` (number, `4`) | Client `saveProfile` |
+| `profile_saved` | the answers are saved (after the minutes question) | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `daily_minutes` (number, `4`), `language_apps`, `would_pay` (text) | Client `saveProfile` |
 | `onboarding_kai_turn` | Kai asked his next onboarding question | `turn` (number of lines so far, `2`), `done` (true/false) | Client `kaiOnboarding` |
 | `onboarding_kai_answered` | the learner answered Kai in the onboarding chat (2026-12-15) | `question` (`name` or `question`), `how` (`tap`, `typed`, `voice`) | `app/onboarding/kai.tsx` |
 | `plan_started` | the app asked for the plan | none | Client `startPlan` |

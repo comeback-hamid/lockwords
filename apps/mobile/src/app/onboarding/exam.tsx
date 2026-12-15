@@ -34,7 +34,7 @@ export default function ExamScreen() {
         disabled: !exam,
         onPress: () => {
           setAnswers({ exam });
-          router.push('/onboarding/minutes');
+          router.push('/onboarding/language-apps');
         },
       }}>
       <OptionBox<Exam> value={exam} onChange={setExam} options={EXAMS.map((e) => ({ value: e.value, label: t(e.text), leading: e.value === 'other' ? otherPencil : undefined }))} />

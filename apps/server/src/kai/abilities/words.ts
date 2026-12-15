@@ -44,8 +44,11 @@ export type KaiMessageWord = KaiWord & { addTo: string; addToLabel?: string; add
 export const cardExample = (example: string) => example.replaceAll('**', '');
 
 // One history line as Kai is told it: a line that had a card also says which word, so "another way to say it" has something to go on.
-export const wordInHistory = (text: string, word: KaiWord | undefined, words?: readonly KaiWord[]) =>
-  words?.length ? `${text} [word cards: ${words.map((w) => `${w.word} = ${w.translation}`).join('; ')}]` : word ? `${text} [word card: ${word.word} = ${word.translation}]` : text;
+// A word the learner has added since says so (2026-12-15: Kai told them to add a word they had just added).
+type HistoryWord = KaiWord & { added?: boolean; already?: boolean };
+const inHistory = (w: HistoryWord) => `${w.word} = ${w.translation}${w.added || w.already ? ', already in their words' : ''}`;
+export const wordInHistory = (text: string, word: HistoryWord | undefined, words?: readonly HistoryWord[]) =>
+  words?.length ? `${text} [word cards: ${words.map(inHistory).join('; ')}]` : word ? `${text} [word card: ${inHistory(word)}]` : text;
 
 // L = the learning language, N = the learner's own language.
 // many: the app can show several words under one line (a table with "Add all"). Apps before build 13 cannot.
@@ -69,6 +72,7 @@ export function wordPromptPart(L: string, N: string, many = false): string[] {
           `- One card per answer, for the most useful word. Every other language question (grammar, the difference between two words, culture) gets a short answer with no card: leave "word" null.`,
           `- When the learner asks for several words or phrases at once, give the best one as the card in this same answer, and the option that means "Another way to say it". Never ask first if they want it, and never put several phrases in one line.`,
         ]),
+    `- When the learner asks for an example of a word that is already in this chat, give no word card ("word" null): write one new example sentence with it, as its own line.`,
     `- The four card fields have no emoji. Only "example" has bold marks.`,
     `- After a word card you may give the one option that means "Another way to say it" in ${L}. When the learner says or taps that, answer with a new card: a different ${L} word or phrase with the same meaning as the last card (never the same word again). If there is no other common way, say so in one line with no card.`,
     `- In the chat so far, "[word card: …]" (or "[word cards: …]") after one of your lines is what you gave then. Never write that mark yourself.`,

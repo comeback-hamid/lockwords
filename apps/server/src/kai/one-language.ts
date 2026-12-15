@@ -1,5 +1,7 @@
 import { listedLanguage } from '../onboarding/languages.js';
+import { EXAMPLE_WORD } from '../llm/examples.js';
 import type { Choice } from './abilities/plan.js';
+import { isPart } from './example-line.js';
 
 // One language per bubble, and the switch wins (Hamid, 2026-12-14, the "three" chat on TestFlight build 25).
 // The app shows a Kai line OR its translation, never both: switch off = Kai's line, switch on = its translation.
@@ -84,8 +86,13 @@ const endsLikeSentence = (t: string) => /[.!?…。！？؟]$/u.test(plain(t));
 //   it (its translation is the option itself), or it is a sentence Kai just said, or one of the taught words, or a
 //   whole sentence with a taught word in it.
 // - A translation that lost a taught word is dropped too, so the option shows as Kai wrote it.
-// `lines`: Kai's lines of this turn. `words`: the words this turn teaches or practices.
-export function learnedChoices(choices: readonly Choice[], about: Languages & { lines: readonly string[]; words: readonly string[] }): Choice[] {
+// - An option that helps the learner write is something to say too (Hamid, 2026-12-15): the start or the end of a
+//   sentence, a gap to fill, an option Kai marked so (`say`), and, while Kai waits for the learner's own sentence
+//   (`asksSentence`), every option with the taught word in it that is not a command to Kai.
+// `lines`: Kai's lines of this turn. `words`: the words this turn teaches or practices. `known`: the learner's own
+// line for one of Kai's fixed options (a command), else null.
+export type AboutChoices = Languages & { lines: readonly string[]; words: readonly string[]; say?: readonly string[]; tell?: readonly string[]; asksSentence?: boolean; untranslated?: boolean; known?(text: string): string | null };
+export function learnedChoices(choices: readonly Choice[], about: AboutChoices): Choice[] {
   const said = about.lines.map(bare);
   const taught = about.words.map(bare).filter(Boolean);
   return choices.flatMap((c) => {
@@ -98,6 +105,7 @@ export function learnedChoices(choices: readonly Choice[], about: Languages & { 
     const option = bare(text);
     const named = taught.filter((w) => ` ${option} `.includes(` ${w} `));
     const toSay =
+      helpsToWrite(text, about) ||
       bare(translation) === option ||
       taught.includes(option) ||
       (wordsOf(text).length >= 3 && said.some((line) => ` ${line} `.includes(` ${option} `))) ||
@@ -106,3 +114,42 @@ export function learnedChoices(choices: readonly Choice[], about: Languages & { 
     return [{ ...c, text, translation: toSay || lost ? null : translation }];
   });
 }
+
+// Does this option help the learner write their own sentence? A command to Kai never does.
+function helpsToWrite(text: string, about: AboutChoices): boolean {
+  if (about.known?.(text) || EXAMPLE_WORD.test(text)) return false;
+  const option = bare(text);
+  return isPart(text) || (about.say ?? []).some((s) => bare(s) === option) || (!!about.asksSentence && about.words.map(bare).some((w) => w !== '' && ` ${option} `.includes(` ${w} `)));
+}
+
+// The last check on the options (Hamid, 2026-12-15: with the switch on, "Use it in a sentence" and "Another way to say
+// it" were in English beside a Persian one). Kai's model sometimes copies the option into "optionTranslations", or
+// leaves it empty, and that read as "an option to say in the learned language". So an option with no translation is
+// believed only when it can be one: it is a taught word, a sentence with one, a sentence Kai just said, or an answer to
+// the question Kai just asked. Any other one gets the app's own translation (`known`: Kai's fixed options), and with
+// none it is not offered; the server's fixed options fill its place (src/kai/options.ts `endOptions`).
+// `untranslated`: the answer had no translations of its options at all, so there is no slip to find: they are kept.
+// `given`: the options as the model wrote them (before `learnedChoices`).
+export function labelledChoices(given: readonly Choice[], about: AboutChoices & { known(text: string): string | null }): Choice[] {
+  const told = (about.tell ?? []).map(bare);
+  const asked = /[?？؟]$/u.test(plain(about.lines.at(-1) ?? '').replace(/[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}]+$/u, ''));
+  const copied = (c: Choice) => !!c.translation && bare(c.translation) === bare(c.text);
+  return given.flatMap((g) => {
+    const [c] = learnedChoices([g], about);
+    if (!c || c.translation) return c ? [c] : [];
+    // Is it something to say, also without Kai's word for it? (`learnedChoices` with a translation that is no copy.)
+    const proven = helpsToWrite(c.text, about) || learnedChoices([{ ...c, translation: OTHER }], { ...about, words: [] })[0]!.translation === null || isTaught(c.text, about.words);
+    if (proven) return [c];
+    const translation = about.known(c.text);
+    if (translation) return [{ ...c, translation }];
+    if (asked && !told.includes(bare(c.text)) && !/[?？؟]$/u.test(plain(c.text)) && (!g.translation || (copied(g) && endsLikeSentence(c.text)))) return [c];
+    if (about.untranslated && !g.translation) return [c];
+    // One word can be the same in both languages ("Hotel" in Spanish and English).
+    return copied(g) && wordsOf(c.text).length === 1 && letters(about) === null ? [c] : [];
+  });
+}
+const OTHER = '\u2026'; // a translation that is neither a copy nor a text
+const isTaught = (text: string, words: readonly string[]) => {
+  const option = bare(text);
+  return words.map(bare).some((w) => w !== '' && (option === w || (` ${option} `.includes(` ${w} `) && wordsOf(text).length >= 3 && endsLikeSentence(text))));
+};

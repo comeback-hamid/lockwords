@@ -104,6 +104,8 @@
   "tabClose3": "Good talk today 😊 Come back tomorrow for a new note.",
   "tabSentenceAsk": "Your turn ✍️ Write one sentence with **{word}**.",
   "tabGapAsk": "Which word fits in the gap? 🤔",
+  "tabAnotherExample": "Another example",
+  "tabAnotherWay": "Another way to say it",
   "noteAdd": "+ Add “{word}”",
   "noteQuiz": "Quiz me on “{word}”"
 }
