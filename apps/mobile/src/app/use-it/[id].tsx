@@ -182,7 +182,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
       </ScrollView>
       {cheer ? <ThumbsUp key={cheer} /> : null}
       <View style={{ paddingBottom: Math.max(insets.bottom, space[12]) }}>
-        <Composer placeholder={goodSentence !== null ? t('useIt.ask') : t('chat.composer.placeholder')} onSend={reply} maxLength={300} onTextChange={(text) => setComposerText(text.trim() !== '')} />
+        <Composer where="use_it" placeholder={goodSentence !== null ? t('useIt.ask') : t('chat.composer.placeholder')} onSend={reply} maxLength={300} onTextChange={(text) => setComposerText(text.trim() !== '')} />
       </View>
     </KeyboardAvoidingView>
   );

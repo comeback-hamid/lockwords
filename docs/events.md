@@ -43,6 +43,7 @@ Person properties:
 | `app_build` | text | `18` | app start |
 | `platform` | `ios`, `android`, `web` | `ios` | app start |
 | `has_widget` | true | `true` | a widget was found on the phone |
+| `$internal_or_test_user` | true or false | `true` | a phone of our own team, or a simulator (see "Our own team" below) |
 | `update_id` | text or null | `0193…` (an EAS Update id) | app start, on a phone build (`updates/ota.ts`; docs/ota-updates.md) |
 | `update_channel` | `preview`, `production` or null | `preview` | app start, on a phone build |
 | `update_embedded` | true or false | `false` (true = the code built into the app, no update yet) | app start, on a phone build |
@@ -76,6 +77,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `word_test_finished` | the word test gave its result | `cefr` (text, `A2`), `known_words` (number, `1200`), `out_of` (number, `5000`), `reliable` (true/false), `starting_fresh` (true/false), `fakes_ticked` (number, `1`) | Client `fetchEstimate` |
 | `profile_saved` | the answers are saved (after the minutes question) | `learning_language`, `native_language`, `level`, `cefr`, `goal` (text), `known_words` (number or null), `exam` (text or null), `daily_minutes` (number, `4`) | Client `saveProfile` |
 | `onboarding_kai_turn` | Kai asked his next onboarding question | `turn` (number of lines so far, `2`), `done` (true/false) | Client `kaiOnboarding` |
+| `onboarding_kai_answered` | the learner answered Kai in the onboarding chat (2026-12-15) | `question` (`name` or `question`), `how` (`tap`, `typed`, `voice`) | `app/onboarding/kai.tsx` |
 | `plan_started` | the app asked for the plan | none | Client `startPlan` |
 | `plan_made` | the plan is ready | `seconds` (number, `45`) | Client `fetchPlanStatus` |
 | `plan_failed` | the plan could not be made | `seconds` (number) | Client `fetchPlanStatus` |
@@ -112,7 +114,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `kai_opener_loaded` | Kai's opener of the day is loaded (also when it is read ahead at app start) | `kind` (text or null, `quiz`), `answered` (true/false/null), `note_kind` (only for a note: `close_word`, `idiom`, …, `safe`) | Client `fetchKaiOpener` |
 | `kai_note_shown` | the Kai tab shows today's note (once per note, also over a restart) | `note_kind` (text), `asks` (true when the note asks for a sentence) | `noteShown` in `src/kai-tab/dot.ts` |
 | `kai_dot_shown` | the dot is put on the Kai tab | `why` (`note` = today's message is ready and not read, `notice` = Kai's message after a round) | the tab layout |
-| `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`); from the Kai tab also `how` (`tap` = an option, `typed`), `option_kind` (the tapped option's kind, when the server gave one: `example`, `sentence`, `gap`, `quiz`, `add`, `about`, `more`, `try_again`, `better_way`, `another_word`, `skip`, `go_on`, …) and `turn` (number: the turn after the day's note, when the server gave one) | Client `postKaiTurn`; the tab says how in `src/kai-tab/sent.ts` |
+| `kai_message_sent` | the learner sent Kai a message | `where` (`tab`, `add_word`, `make_deck`, `card`, `notice`), `ok` (true/false), `error` (null, `too_many_messages`, `failed`), `card_id` (text, only for `card`); from the Kai tab also `how` (`tap` = an option, `typed`, `voice` = the mic wrote some of it; `voice` since 2026-12-15), `option_kind` (the tapped option's kind, when the server gave one: `example`, `sentence`, `gap`, `quiz`, `add`, `about`, `more`, `try_again`, `better_way`, `another_word`, `skip`, `go_on`, …) and `turn` (number: the turn after the day's note, when the server gave one) | Client `postKaiTurn`; the tab says how in `src/kai-tab/sent.ts` |
 | `kai_sentence_judged` | Kai judged a sentence the learner wrote in the Kai tab (Kai chat step 1, part B, 2026-12-14) | `good` (true/false), `counted` (true when it counted as a review) | Client `postKaiTurn` |
 | `kai_chat_closed` | Kai closed the talk after the note (its answer has the one option "Keep going") | `turns` (number, or null from a server that gave none) | Client `postKaiTurn` |
 | `kai_chat_went_on` | the learner tapped "Keep going" | none | Client `postKaiTurn` |
@@ -121,6 +123,16 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `kai_translation_set` | the translation switch is changed | `on` (true/false) | Client `setKaiTranslation` |
 | `plan_change_started` | Kai started to change the plan | `change_id` (text), `source` (`kai` = a chat message, `notice` = a yes to Kai's message) | Client `postKaiTurn`, `replyKaiNotice` |
 | `plan_change_finished` | a plan change ended (said once) | `change_id` (text), `state` (`done`, `failed`) | Client `fetchPlanChange` |
+
+### The mic (2026-12-15)
+Counted in every chat box. Never what was said. `where`: `kai` (the Kai tab), `onboarding` (the onboarding chat), `use_it` (the Use it page), `sentence` (Make a sentence on a card).
+
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `voice_started` | the mic was tapped and may be used: recording starts | `where` | `components/chat/composer.tsx` |
+| `voice_written` | the words are in the box | `where`, `seconds` (number, `2.4`: how long the writing took) | the same |
+| `voice_cancelled` | X: the recording is thrown away | `where` | the same |
+| `voice_failed` | no words came | `where`, `reason` (`no_permission` = the mic is not allowed, `no_mic`, `not_recorded`, `heard_nothing`, `not_written` = the server or the connection) | the same |
 
 ### Decks and words
 | Event | Fired when | Properties (type, example) | Where |
@@ -200,15 +212,77 @@ Ask in plain words. These are the events and properties behind each question.
 | Does Kai fail? | `kai_message_sent` where `ok` = false, by `error`. |
 | Own decks | `deck_asked` → `deck_ready` funnel; `deck_ready` average `seconds`; `deck_failed` count. |
 | Widget | Unique users of `widget_added` divided by unique users of `onboarding_finished`. Use: `widget_tapped` per day. |
+| **Voice, typed or tapped in the Kai chat** | `kai_message_sent` by `how`. How often the mic fails: `voice_failed` divided by `voice_started`, by `reason`. |
 | What breaks? | `app_error` by `error_message`; `server_error` by `route` and `status`; `network_error` by `route`. |
 | Which screens are used? | `screen`, broken down by `route`. |
 
 The project id is `POSTHOG_PROJECT_ID` in `~/.config/lockwords/secrets.env`. The data is in the EU cloud (`eu.posthog.com`).
 
+## Our own team (2026-12-15)
+Our phones must not be in the charts. One tap per phone:
+1. On the phone, open this link (send it to yourself in a chat or a note and tap it, or type it in Safari): `lockwords://review?team=on`. The app opens on Practice. That is all; nothing shows. `?team=off` turns it off.
+2. From then on every person on that phone gets `$internal_or_test_user` = true, also after Delete account (and, on an iPhone, after a reinstall). Simulators and emulators get it by themselves. Code: `analytics/team.ts`.
+3. PostHog's own group **"Internal / Test users"** reads that property. In a chart, turn on **"Filter out internal and test users"**. The charts of `scripts/posthog.mjs` have it on.
+
+People from before this (no link tapped): `npm run posthog -- mark-team <person id…>`. PostHog keeps the mark for a person's later events; the group leaves out the whole person.
+**Apple's test phones** are in the same group, by their city (Cupertino): Apple opens every TestFlight build for about 4 minutes and stops in onboarding. They were 14 of the first 42 people (4 of them have no city, so these 4 need `mark-team`).
+
+## The paywall (a list for the paywall build, not sent yet)
+Names for `openspec/changes/paywall-v3`. They replace the draft names in its proposal. Add them to `events.ts` with the build. With these, "who pays, by what they said in onboarding" is one funnel: `onboarding_finished` → `paywall_shown` → `trial_started` → `rc_trial_converted_event`, split by the person property `would_pay` (the dashboard "Lockwords · Paying" is ready for them).
+
+Sent by the app:
+
+| Event | Fired when | Properties |
+|---|---|---|
+| `paywall_shown` | the paywall opens | `from` (`onboarding`, `daily_limit`, `profile`, …: what opened it) |
+| `paywall_step_shown` | a step shows | `step` (1 = what you get, 2 = the free week), `from` |
+| `paywall_continue_tapped` | Continue on step 1 | none |
+| `paywall_reminder_set` | the reminder switch on step 2 is changed | `on` (true/false) |
+| `paywall_trial_tapped` | "Start my free week": the store's sheet opens | `product` (the store's product id) |
+| `trial_started` | the store said yes and a free week began | `product`, `price` (number), `currency` (`USD`), `from` |
+| `purchase_done` | the store said yes with no free week (it was used before) | `product`, `price`, `currency`, `from` |
+| `purchase_cancelled` | the learner closed the store's sheet | `product` |
+| `purchase_failed` | the store or RevenueCat gave an error | `product`, `reason` (a fixed short name, never the store's text) |
+| `purchase_restored` | Restore was tapped | `found` (true/false) |
+| `paywall_closed` | X | `step`, `from` |
+
+Person properties with them: `plan` (`free`, `trial`, `pro`), kept up to date from RevenueCat's customer info.
+
+Sent by RevenueCat (its PostHog integration, switched on in RevenueCat's dashboard). The app cannot see these: they happen while it is closed.
+
+| Event | Meaning |
+|---|---|
+| `rc_trial_started_event` | the free week began (compare with `trial_started`) |
+| `rc_trial_converted_event` | the free week ended and the first payment came: **paid** |
+| `rc_trial_cancelled_event` | cancelled during the free week |
+| `rc_initial_purchase_event` | paid with no free week |
+| `rc_renewal_event` | paid again |
+| `rc_cancellation_event` | turned off the renewal, or got the money back |
+| `rc_expiration_event` | Pro ended |
+
+Must be true in the build, or the two halves are two people:
+- RevenueCat's app user id is the **Supabase user id**, the same id as in `identify` (`auth/boot.ts`). After a log in that switches the account, call RevenueCat's log in too.
+- Set RevenueCat's customer attribute `$posthogUserId` to the same id too (it is what the integration reads first).
+- In the integration choose the **EU** region and give the project's public key. The names above are RevenueCat's defaults (its docs, read 2026-12-15). Money comes in USD.
+- Sandbox purchases (TestFlight) need their own key in the integration. Leave it empty, or test purchases count as paid.
+- RevenueCat keeps `rc_subscription_status` on the person (`trial`, `active`, `cancelled`, …).
+
+## Checked against the real data (2026-12-15)
+42 people, 5 days. What was found:
+- **Arrive with all their properties:** every event not named below. No `server_error` or `network_error` misses the phone's system (`$os_name`). The property is called `route`, not `path`: asking for `properties.path` gives empty rows.
+- **`kai_message_sent` with no `how`:** 22 of 31. All from builds 4 to 27, from before `how` existed. Nothing is missing on newer builds.
+- **Never arrived, and cannot:** `deck_asked`, `deck_removed`, `card_restored`. No screen calls them since V2 (a deck is asked for in the Kai chat: `kai_message_sent` with `where` = `make_deck`, then `deck_ready`).
+- **Never arrived, nobody did it yet:** `app_error`, `app_update_downloaded`, `plan_failed`, `deck_failed`, `plan_order_saved`, `plan_deck_removed`, `card_removed`, `sentence_made`, `word_question_asked`, `practice_minutes_set`, `app_language_set`, `sounds_set`, `logged_out`, `notification_opened` (84 were planned), `kai_sentence_judged`, `kai_chat_closed`, `kai_chat_went_on`. Their code is there and has tests, but they are not proven in the real app.
+- **`kai_note_shown`:** not yet. It counts only a note about a learned word; until now every daily message was another kind (`teach_word`, `fun_fact`, `yesterday`). `kai_dot_shown` with `why` = `note` is for any daily message, so do not divide one by the other.
+- **Four 401s on every fresh install** (`/v1/plan`, `/v1/kai/notice`, `/v1/kai/opener`, `/v1/kai/chat`; 141 of the 168 `server_error` rows were 401): the tabs are the app's start route, and they read ahead before they send a new learner to onboarding, when no guest was signed in yet. Harmless. Fixed: the tabs wait until onboarding is finished, and a 401 for a call with no login is not counted. A 401 **with** a login still is.
+- **Counted two or three times in one moment:** `practice_more_shown`, `kai_dot_shown`. The tabs are mounted twice after onboarding. Fixed for these two (`trackOneCopy`).
+- **No platform and version after Delete account:** they were set once per app start. Fixed (`reset` keeps what belongs to the phone).
+- **Guests and log in:** right. Each person has one anonymous id joined to one user id. A log in that links keeps the same person (seen once, Apple). A log in to a saved account goes on as that account's person (read in the code; not seen in the data yet). Delete account and log out start a new person on purpose, so one phone can be several people.
+- **A person's answers are kept as they were at the event.** At `app_opened` of a new install `level` is still empty. Split charts must start at `onboarding_finished`.
+
 ## Not built yet
 - **Server events.** The server sends nothing to PostHog. Good ones for later: plan made or failed (with the model and the seconds), deck pictures failed, a model call failed, a Kai turn refused. Until then the app's `plan_failed`, `deck_failed`, `deck_pictures_done` and `server_error` show the same from the phone's side.
-- Notifications and the review prompt (names above).
-- The paywall (no paywall events yet; add them with RevenueCat).
+- The paywall: the list is ready, see "The paywall" below.
 
 ## Counted on the server: the Kai tab (table `kai_events`, not PostHog)
 The server counts these itself (`docs/v2/contract.md` 13e). No line of Kai or the learner is in an event. Read them with `npx tsx scripts/kai-events.ts [--days 7]`.
