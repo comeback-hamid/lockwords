@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon } from '@/components/icon';
-import { LateSpinner } from '@/components/load-state';
+import { Waiting } from '@/components/load-state';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
 import { play, prepareSounds, tap, tapRoll } from '@/feel';
@@ -667,8 +667,9 @@ export default function RoundScreen({ inTab = false, inFront = true, onDone, onG
         {step ? <TutorialLayer step={step} onMove={(direction) => commit(direction, true)} /> : null}
         {coachOn ? <KaiButtonCoach /> : null}
         {waiting ? (
-          <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
-            <LateSpinner />
+          // The growing plant, not a small spinner: on a weak connection this card stays for seconds (2026-12-15).
+          <View testID="round-waiting" style={styles.waiting}>
+            <Waiting label={t('review.round.saving')} />
           </View>
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}

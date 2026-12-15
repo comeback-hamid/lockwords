@@ -219,6 +219,7 @@ describe('time is up', () => {
       expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
       expect(screen.getByTestId('round-waiting')).toBeOnTheScreen();
       await spend(1);
+      if (!screen.queryByTestId('end-card')) expect(screen.getByTestId('waiting-plant')).toBeOnTheScreen(); // never an empty white card
     }
     expect(screen.getByTestId('end-card')).toBeOnTheScreen();
     expect(getRound().items[getRound().index]?.card.word).toBe('w2');
