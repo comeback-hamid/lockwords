@@ -93,7 +93,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
 
   const pictures: ReactNode[] = [
     <View key="lock">
-      {logo}
+      {/* No room for the name on a short screen: the line under the title was cut. */}
+      {short ? null : logo}
       <View style={[styles.phoneWrap, overhang(KAI_1)]}>
         <LockPhone word={lock.word} translation={lock.translation} height={PHONE_H} width={PHONE_W} stage={0} whole />
         <CornerKai testID="intro-kai-1" state="reading" at={KAI_1} />

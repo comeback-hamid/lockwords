@@ -40,6 +40,9 @@ test('a short screen (iPhone SE, the iPad window): the hills are lower, so nothi
   size.mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 1 });
   await render(<IntroScreen />);
   expect(hills()).toBeLessThan(tall * 0.7);
+  await screen.unmount();
+  await render(<CardsScreen />);
+  expect(screen.queryByText('Lockwords', all)).toBeNull(); // the first card leaves the name out, so its text is not cut
   size.mockRestore();
 });
 
