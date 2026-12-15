@@ -15,6 +15,7 @@ export function setSoundState(word: string, state: SoundState) {
   else states.set(key, state);
   for (const l of listeners) l();
 }
+export const soundState = (word: string): SoundState => states.get(keyOf(word)) ?? 'ready';
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 // The state of one word's speaker.
 export function useSoundState(word: string): SoundState {
