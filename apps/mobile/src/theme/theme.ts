@@ -75,6 +75,12 @@ export const colors = {
 };
 // Colors that never change with the mode (the Sign in with Apple button, the drawn phone's island).
 export const pure = { white: '#ffffff', black: '#000000' } as const;
+// The "Continue with Apple" and "Continue with Google" buttons: the makers' own colors, never ours (checked 2026-12-15).
+// Apple: only black or white, black on a light page and white on a dark one. Google: its light and its dark button.
+export const signIn = {
+  apple: dark ? { fill: pure.white, line: pure.white, text: pure.black } : { fill: pure.black, line: pure.black, text: pure.white },
+  google: dark ? { fill: '#131314', line: '#8e918f', text: '#e3e3e3' } : { fill: pure.white, line: '#747775', text: '#1f1f1f' },
+};
 
 // Word level square: New + Stage 1..5.
 // Round 5, part C: the bright confetti colors (Figma variables confetti/*), for the quick check's and the round card's
@@ -193,7 +199,9 @@ export const type = {
   calloutMedium: { fontFamily: 'MonaSans_500Medium', fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: 'MonaSans_400Regular', fontSize: 13, lineHeight: 18 },
   captionStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 13, lineHeight: 18 },
-  button: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 22 },
+  // No line height (Figma says 22): each font takes the line it needs, so the words stand in the middle of the button.
+  // Vazirmatn (Persian, Arabic, Urdu) needs 27; in 22 the phone took the rest off the top and the words sat 4 pt too high.
+  button: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17 },
   tab: { fontFamily: 'MonaSans_500Medium', fontSize: 11, lineHeight: 13 },
   tabActive: { fontFamily: 'MonaSans_600SemiBold', fontSize: 11, lineHeight: 13 },
   label: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.48 }, // Paper/Label (4%)
