@@ -322,7 +322,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       if (!current || itemId(current) !== itemId(it)) putBack(it);
       unrecord(itemId(it)); // the round card does not count it
       setPicked(null);
-      setFailed(true);
+      setFailed(now.phase === 'round'); // the end cards have nothing to try again
       setCanUndo(false);
       startOver();
     },

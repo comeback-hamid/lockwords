@@ -4,7 +4,7 @@ import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
 import { api } from '@/auth/boot';
 import { dropAhead } from '@/practice/stream';
-import { resetPractice } from '@/practice/session';
+import { resetPractice, setPracticeMinutes, setSessionSecondsForTests } from '@/practice/session';
 import { clearKaiNotice } from '@/review/kai-notice';
 import { resetKeeper, setKeeperClock, setShelf, type Shelf } from '@/review/round-keeper';
 import { getRound, setOpenInTab, setPhase, setRound, type SessionEnd } from '@/review/round-store';
@@ -183,4 +183,22 @@ describe('past the last card of the stack', () => {
     expect(screen.queryByTestId('round-waiting')).toBeNull();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
   });
+});
+
+test('a save that fails while the end cards show: they stay, and the word waits for the next session', async () => {
+  setPracticeMinutes(2);
+  setRound([asCard(1), asCard(2)], 'today');
+  setOpenInTab(true);
+  await render(<ReviewScreen />);
+  await pass(0);
+  await act(() => setSessionSecondsForTests(120));
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+  await pass(5_000);
+  expect(screen.getByTestId('end-card')).toBeOnTheScreen();
+  await pass(60_000); // five tries of 10 seconds, all hanging: the swipe is given up
+  expect(getRound().phase).toBe('end');
+  expect(screen.getByTestId('end-card')).toBeOnTheScreen();
+  expect(screen.queryByText('Could not save. Try again.')).toBeNull();
+  const { items, index } = getRound();
+  expect(items.slice(index).map((i) => i.card.id)).toEqual(['c1', 'c2']);
 });
