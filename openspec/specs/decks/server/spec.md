@@ -94,7 +94,7 @@ The AI task that makes the cards SHALL receive the learning language, native lan
 - **THEN** the prompt holds "for my wife", "food, music" and "Ordering food"
 
 ### Requirement: Mix and measured size
-For bands 1–4 the prompt SHALL also hold the difficulty mix: about 10 % easy, 40 % at the level and 50 % a bit above the level (1 / 4 / 5 of 10 items; Hamid, 2026-12-14; before 3 / 5 / 2), with what "a bit above" means for the level. Band 0 has no mix. For bands 3–4 it SHALL also hold the measured size ("about N of the 5,000 most common words", or "nearly all" at 5,000).
+For bands 1–4 the prompt SHALL also hold the difficulty mix: about 35 % at the level and 65 % a bit above the level, with no easy items (3 / 7 of 10 items; Hamid, 2026-12-15), with what "a bit above" means for the level. Band 0 has no mix. For bands 3–4 it SHALL also hold the measured size ("about N of the 5,000 most common words", or "nearly all" at 5,000).
 
 #### Scenario: Advanced learner
 - **WHEN** a learner with level `intermediate`, `knownWords` 4700, goal `travel` and interests `food`, `music` asks for "Ordering food"
@@ -105,19 +105,23 @@ For bands 1–4 the prompt SHALL also hold the difficulty mix: about 10 % easy, 
 - **THEN** the prompt holds the band 0 text and no mix and no measured size
 
 ### Requirement: The difficulty mix of a deck
-From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 % easy items, 40 % items at the learner's level and 50 % items a bit above it (Hamid, 2026-12-14). A brand-new learner (A0) SHALL get no shares and no item above the level. The learner's level, the core syllabus and the mix of kinds SHALL NOT change with this mix.
+From A1 up, every prompt that writes the words of a deck SHALL ask for about 35 % items at the learner's level, 65 % items a bit above it and no easy items (Hamid, 2026-12-15). A brand-new learner (A0) SHALL get no shares and no item above the level. The learner's level, the core syllabus and the mix of kinds SHALL NOT change with this mix.
 
 #### Scenario: A deck of 20 for an A2 learner
 - **WHEN** the words of a 20-item deck are written for an A2 learner
-- **THEN** the prompt asks for 2 easy items, 8 at the level and 10 a bit above
+- **THEN** the prompt asks for 7 items at the level and 13 a bit above, and no easy items
 - **AND** it says a bit above is the top of A2 and the first step into B1, and never a rare, long, bookish or expert word
 
 #### Scenario: Brand new
 - **WHEN** the words of a deck are written for an A0 learner
 - **THEN** the prompt has no difficulty shares and allows no item above the level
 
+#### Scenario: Kai changes a deck
+- **WHEN** Kai adds words to a deck of a learner from A1 up, and the deck should not get easier
+- **THEN** the prompt asks for about 65 % of the new items a bit above the level, the rest at the level, none easy
+
 ### Requirement: What "a bit above" means
-"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be one small step above the deck's hardest items (A0: at the same level).
+"A bit above" SHALL be the top of the learner's level and the first step into the next one: common, short, everyday items, never two levels up. The prompt SHALL say it is never a rare, long, bookish or expert word and never a word of a job or a field. Spares SHALL be a bit above the level, as hard as the deck's hardest items (A0: at the same level).
 
 #### Scenario: The ceiling
 - **WHEN** the words of a deck are written for an A1 learner
@@ -125,7 +129,7 @@ From A1 up, every prompt that writes the words of a deck SHALL ask for about 10 
 
 #### Scenario: The judges know the mix
 - **WHEN** the level judge checks an A1, A2, B1 or B2 deck, or the deck-fit check runs for a learner from A1 up
-- **THEN** the judge is told that about half of the deck is a bit above the level on purpose, and what that means for the level
+- **THEN** the judge is told that about 65 % of the deck is a bit above the level on purpose, and what that means for the level
 - **AND** it lists as too hard only items that are more than a bit above
 
 ### Requirement: A bit above for B2

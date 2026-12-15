@@ -82,21 +82,21 @@ export function mixText(level: LevelCode, size: number): string {
 
 // The difficulty mix (Hamid, 2026-12-14; docs/product.md 7.8, docs/vocab-engine.md 2.2): "The level of the words is a
 // little bit easy. I don't want to change it a lot. For example if they are A1, we go for A1 plus, not A2." A deck is
-// 10 % easy, 40 % at the learner's level and 50 % a bit above it, from A1 up. A0 stays as it was: everything is new to
+// 35 % at the learner's level and 65 % a bit above it, with no easy items, from A1 up (Hamid, 2026-12-15; for one day it
+// was 10 / 40 / 50). Only the shares changed, not what "a bit above" means. A0 stays as it was: everything is new to
 // a brand-new learner. The level itself, the core syllabus and the mix of kinds above do not move.
 // History: until 2026-12-07 the shares were 25 / 50 / 25 and "stretch" had no clear meaning, so beginners got long,
 // rare items ("la cesta de la compra"); from then beginners had no stretch item and B1+ at most 2. Now "a bit above"
 // has one meaning per level (`ABOVE`), and the old guards stay: the rules above, `tooRare` and the judge (plan/level.ts).
-export const DIFFICULTY = { easy: 10, at_level: 40, stretch: 50 } as const; // percent of a deck
-export type Difficulty = { easy: number; at_level: number; stretch: number };
+export const DIFFICULTY = { at_level: 35, stretch: 65 } as const; // percent of a deck
+export type Difficulty = { at_level: number; stretch: number };
 
-// The shares for a deck of any size. null = A0 (no shares). Half the deck is a bit above (rounded up), at least one
-// item is easy, the rest is at the level: 10 → 1 / 4 / 5, 13 → 1 / 5 / 7, 20 → 2 / 8 / 10, 25 → 2 / 10 / 13, 30 → 3 / 12 / 15.
+// The shares for a deck of any size. null = A0 (no shares). At the level / a bit above (rounded):
+// 10 → 3 / 7, 13 → 5 / 8, 20 → 7 / 13, 25 → 9 / 16, 30 → 10 / 20.
 export function difficultyCounts(level: LevelCode, size: number): Difficulty | null {
   if (level === 'a0') return null;
   const stretch = Math.round((size * DIFFICULTY.stretch) / 100);
-  const easy = Math.max(1, Math.floor((size * DIFFICULTY.easy) / 100));
-  return { easy, at_level: size - stretch - easy, stretch };
+  return { at_level: size - stretch, stretch };
 }
 
 // Where a level's words sit among the most common words of a language, as the writer is told (about; single words).
@@ -153,19 +153,27 @@ export function aboveText(level: Exclude<LevelCode, 'a0'>): string {
 export function difficultyText(level: LevelCode, size: number): string {
   const c = difficultyCounts(level, size);
   if (!c || level === 'a0') return '';
-  return `How hard the ${size} items are: ${c.easy} "easy" (a quick win: the learner may know it), ${c.at_level} "at_level" (right at ${level.toUpperCase()} and most likely new to them) and ${c.stretch} "stretch" (a bit above the level). ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
+  return `How hard the ${size} items are: ${c.at_level} "at_level" (right at ${level.toUpperCase()} and most likely new to them) and ${c.stretch} "stretch" (a bit above the level). There are no "easy" items (below the level). ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
 }
 
 // The same shares in plain words, for a prompt whose items carry no band (a deck made in the Kai chat). Empty for A0.
 export function difficultyPlain(level: LevelCode, size: number): string {
   const c = difficultyCounts(level, size);
   if (!c || level === 'a0') return '';
-  return `Mix the difficulty: about ${c.easy} easy item${c.easy === 1 ? '' : 's'} (a quick win: they may know ${c.easy === 1 ? 'it' : 'them'} already), about ${c.at_level} items right at their level that are most likely new to them, and about ${c.stretch} items a bit above their level. ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
+  return `Mix the difficulty: about ${c.at_level} items right at their level that are most likely new to them, and about ${c.stretch} items a bit above their level; no easy items (below their level). ${aboveText(level)} The examples only show the level: use one only when it fits the deck.`;
 }
 
-// How a plan deck marks its items. A0: no stretch items (everything is new to them). From A1: all three bands.
+// The shares for new words in a deck that is there already (a plan change, src/llm/change-plan.ts). Empty for A0.
+export function addedText(level: LevelCode): string {
+  if (level === 'a0') return '';
+  return `Except in a deck that should get easier: about ${DIFFICULTY.stretch} % of the new items are "stretch" (a bit above the level), the rest are "at_level" (right at the level), and none is "easy". ${aboveText(level)}`;
+}
+
+// How a plan deck marks its items. A0: no stretch items (everything is new to them). From A1: no easy items. The answer
+// may still hold "easy" (the schema has the three bands): then the item really is easy, and we see it in the numbers.
 export const bandRule = (level: LevelCode) =>
-  level === 'a0' ? '"band": "easy" or "at_level" (no "stretch" at this level), easiest first.' : '"band": "easy", "at_level" or "stretch" (a bit above the level), as hard as the item really is for this learner. Easiest first.';
-// Spares replace a word the learner calls too easy (src/review/harder.ts), so from A1 they are a step above the deck.
+  level === 'a0' ? '"band": "easy" or "at_level" (no "stretch" at this level), easiest first.' : '"band": "at_level" or "stretch" (a bit above the level), as hard as the item really is for this learner. Easiest first.';
+// Spares replace a word the learner calls too easy (src/review/harder.ts), so from A1 they are all a bit above the level.
+// Until 2026-12-15 "one small step above the deck's hardest items": with 65 % a bit above, that would be two steps.
 export const sparesRule = (level: LevelCode) =>
-  `exactly 5 "spares": other good items for the same situation, ${level === 'a0' ? 'at the same level' : "one small step above the deck's hardest items and still common, short and everyday (never rare, bookish or expert words)"}, not among its items.`;
+  `exactly 5 "spares": other good items for the same situation, ${level === 'a0' ? 'at the same level' : "a bit above the level, as hard as the deck's hardest items and still common, short and everyday (never rare, bookish or expert words, never two levels up)"}, not among its items.`;

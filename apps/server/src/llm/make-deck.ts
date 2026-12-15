@@ -107,8 +107,8 @@ export const wantsMeaning = (i: Pick<DeckInput, 'level' | 'knownWords'>) => band
 const BAND_LEVEL: LevelCode[] = ['a0', 'a1', 'a2', 'b1', 'b2'];
 // The level in a few words, the mix of kinds as counts, how hard the items are, and the measured size from B1 up.
 // 2026-12-07: the old easy / at-level / stretch shares (25 / 50 / 25, with no meaning for "stretch") were taken out:
-// they led to long, rare items for beginners, like "la cesta de la compra". 2026-12-14 (Hamid): the shares are back as
-// 10 / 40 / 50 from A1 up, with "a bit above" defined per level and "never rare, long or expert" said with it
+// they led to long, rare items for beginners, like "la cesta de la compra". 2026-12-14 (Hamid): the shares are back
+// from A1 up (since 2026-12-15: 35 % at the level, 65 % a bit above), with "a bit above" defined per level and "never rare, long or expert" said with it
 // (`difficultyPlain`, src/plan/content-rules.ts). A brand-new learner's deck (band 0) has none.
 function levelLine(band: number, est: number | null, size: number): string {
   const name = `${bandText(band).split('.')[0]}.`;

@@ -6,7 +6,7 @@ import { askJson, list, obj, str, STRONG_MODEL, type Fetch } from '../plan/model
 import { BANDS, ITEM_KINDS, modelItems, modelSpares, ModelDeckSchema, SpareSchema, type LevelCode, type SkeletonDeck, type SkeletonItem } from '../plan/template.js';
 import { promptLanguage } from './make-deck.js';
 import { learnerLines } from './tailor-plan.js';
-import { bandRule, CONTENT_RULES, difficultyText, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
+import { addedText, bandRule, CONTENT_RULES, difficultyText, mixText, scriptRule, sparesRule } from '../plan/content-rules.js';
 
 // AI task: change a learner's plan when they ask Kai for it (docs/product.md 7.2, stream H). One strong model call
 // gets the decks that can still change (not started) and the learner's request, and says what to do: decks to remove,
@@ -129,7 +129,7 @@ ${learnerLines(learner, from, to)}
 Decks they already started or made themselves. These cannot change:
 ${fixed.length ? fixed.map((t) => `- ${t}`).join('\n') : '- none'}
 
-The decks that can change, ${decks.length} in plan order (each with its words; [easy] marks the easiest ones and [stretch] the ones a bit above the level, about half of a deck):
+The decks that can change, ${decks.length} in plan order (each with its words; [easy] marks the easiest ones and [stretch] the ones a bit above the level, ${from === 'a0' ? 'about half' : 'half or more'} of a deck):
 ${shown}
 
 The learner asked: "${request}"
@@ -156,10 +156,10 @@ ${group.map((g, i) => `${i + 1}. ${g.deck.title}${g.deck.situation ? ` (${g.deck
 
 Rules:
 - Keep each deck about the same size: add as many items as you drop. Change 5 to 8 items per deck unless the instruction needs more.
-- Harder: drop the [easy] items and add harder, still useful items for the same situation: one step up, never rare or bookish words. Easier: drop the hardest [stretch] items and add easier, very common ones.
-- ${itemRules(from, language)} Mark new items by how hard they are for this learner.
-- "spares": when the deck gets harder or easier, 5 new spare items for the same situation, a little harder than the deck's new items. Else an empty list.
-- Every item stays at the learner’s level (${from.toUpperCase()} now, on the way to ${to.toUpperCase()}).
+- Harder: drop the ${from === 'a0' ? '[easy] items' : '[easy] items first, then the easiest ones with no mark,'} and add harder, still useful items for the same situation: one step up, never rare or bookish words. Easier: drop the hardest [stretch] items and add easier, very common ones.
+- ${itemRules(from, language)} Mark new items by how hard they are for this learner.${addedText(from) ? ` ${addedText(from)}` : ''}
+- "spares": when the deck gets harder or easier, 5 new spare items for the same situation, ${from === 'a0' ? "a little harder than the deck's new items" : "as hard as the deck's hardest new items, never two levels up"}. Else an empty list.
+- Every item stays at the learner’s level${from === 'a0' ? '' : ' or a bit above it'} (${from.toUpperCase()} now, on the way to ${to.toUpperCase()}).
 - Never add a word that is already in one of these decks.`;
 }
 
