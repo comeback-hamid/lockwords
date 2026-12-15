@@ -1,8 +1,8 @@
 // Prints the testimonials' photos as one JSON line for EXPO_PUBLIC_TESTIMONIAL_PHOTOS (docs/paywall.md).
 //   node scripts/testimonial-photos.mjs preview|production
 // The photos are real people and this repository is public: they live in a private folder on the Mac, never in git.
-// Nothing is printed for production until the written OKs are there (TESTIMONIALS_APPROVED), so an App Store build does
-// not even carry them. A missing photo is said on stderr and the app shows the first letter instead.
+// Nothing is printed for production while TESTIMONIALS_APPROVED is false (apps/mobile/src/config/purchases.ts): the App Store build does
+// then not even carry them. A missing photo is said on stderr and the app shows the first letter instead.
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
