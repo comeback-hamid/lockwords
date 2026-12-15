@@ -17,7 +17,7 @@ test('the question frame follows Figma V3', async () => {
       <Text>x</Text>
     </QuestionScreen>,
   );
-  const counter = flat(screen.getByText('1/10').props.style);
+  const counter = flat(screen.getByText('1/12').props.style);
   expect(counter.fontFamily).toBe(type.caption.fontFamily);
   expect(counter.fontSize).toBe(13);
   const track = flat(screen.getByTestId('question-progress').props.style);

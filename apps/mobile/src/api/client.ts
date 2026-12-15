@@ -98,13 +98,16 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   };
   // A listed language is a code ("es", "zh-Hant"). One typed in the Other box is the learner's own text: sent as "other".
   const languageFact = (value: string) => (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(value) ? value : 'other');
-  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; dailyMinutes?: number }) => ({
+  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; dailyMinutes?: number; languageApps?: string; wouldPay?: string }) => ({
     learning_language: languageFact(p.learningLanguage),
     native_language: languageFact(p.nativeLanguage),
     level: p.level,
     cefr: p.cefr,
     goal: p.goal,
     daily_minutes: p.dailyMinutes ?? 4, // b20: the daily minimum (words a day is no longer the learner's choice)
+    // The two onboarding questions of 2026-12-14; a learner from before them has neither.
+    ...(p.languageApps ? { language_apps: p.languageApps } : {}),
+    ...(p.wouldPay ? { would_pay: p.wouldPay } : {}),
   });
   const roundFacts = (round: Round) => {
     const cards = round.items.flatMap((i) => (i.kind === 'card' ? [i.card] : []));

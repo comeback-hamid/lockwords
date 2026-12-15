@@ -13,6 +13,7 @@ tags:
 - runFlow: ../subflows/advanced-to-goal.yaml
 - tapOn: "Travel|Viajar"
 - tapOn: "Continue|Continuar"
+- runFlow: ../subflows/two-questions.yaml
 # The 2-minute promise (2026-12-14): sign with a name, then the main button. Kai's chat does not ask the name.
 - extendedWaitUntil:
     visible:
