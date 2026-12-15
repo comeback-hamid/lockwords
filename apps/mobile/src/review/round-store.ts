@@ -175,11 +175,8 @@ export function putBack(back: ReviewCard | RoundItem) {
   if (at < 0) return;
   const items = round.items.filter((_, i) => i !== at);
   items.splice(round.index - 1, 0, item);
-  // The round card may be up already (it no longer waits for the last save, item 129): the round goes on instead.
-  if (phase === 'end') {
-    phase = 'round';
-    end = null;
-  }
+  // The end cards may be up already (they wait 3 s at most for the last save): they stay, and the item is the first of
+  // the next session (Hamid, 2026-12-15: never jump out of what the learner is looking at).
   set(make(items, round.index - 1));
 }
 // The server took the last step back: that item is current again. A card comes as the server now has it;
