@@ -22,7 +22,7 @@ import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-not
 import { DayCounts, DayTotals, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
-import { watchRounds } from "@/rate/ask";
+import { dayOneAskDone, watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review/round-keeper";
 import type { Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
@@ -31,7 +31,8 @@ import { MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-
 import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, useUsedMinutes } from "@/practice/session";
 import { accessNow, useAccess } from "@/access/access";
 import { fitPick, freeLeft, moreChoices, outOfMinutes } from "@/access/limits";
-import { tryPro } from "@/paywall/try-pro";
+import { firstRoundPaywall, tryPro } from "@/paywall/try-pro";
+import { askToSaveAfterPurchase } from "@/auth/save-ask";
 import { dropAhead } from "@/practice/stream";
 import { clearPracticeStart, practiceStartMove, usePracticeStartAsked } from "@/practice/start-ask";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
@@ -292,13 +293,15 @@ export default function ReviewScreen() {
   // message. One that was read there and not answered waits there (the line on top of the Kai tab).
   const goOn = useCallback(() => {
     void (async () => {
+      // The very first session: the paywall, after the rating ask (docs/product.md 9). Closed or bought, the way goes on.
+      const bought = getRound().end?.dayOne ? await dayOneAskDone().then(firstRoundPaywall) : false;
       const message = await loadKaiNotice();
       if (message && isKaiNoticeUnread(message)) {
         widgetAsk.current = widgetCardDue();
         setPhase('kaiOpen');
-        return toKai();
-      }
-      await afterKai();
+        toKai();
+      } else await afterKai();
+      if (bought) await askToSaveAfterPurchase(); // last, so the log in page opens on top
     })();
   }, [afterKai, toKai]);
   // A server answer was used up: the widget gets its new plan (the hard words go to the lock screen now), and Kai's

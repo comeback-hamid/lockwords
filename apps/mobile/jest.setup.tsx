@@ -126,3 +126,11 @@ beforeEach(() => {
 // The phone's languages, region and time zone (b20 language guess) are read from the machine running the tests unless
 // a test sets them: none here, so every test starts the same. A test mocks this module itself to set them.
 jest.mock('@/platform/phone-signals', () => ({ ...jest.requireActual('@/platform/phone-signals'), phoneSignals: jest.fn(() => ({ preferred: [], region: null, timeZone: null })) }));
+
+// Buying is native (RevenueCat over the App Store). In Jest the app has no key, so no test reaches the real store;
+// `__tests__/paywall-revenuecat.test.ts` checks what we hand to it and how its answers are read.
+jest.mock('react-native-purchases', () => {
+  const errors = jest.requireActual('@revenuecat/purchases-typescript-internal');
+  const calls = ['configure', 'logIn', 'getOfferings', 'purchasePackage', 'restorePurchases', 'syncPurchases', 'getCustomerInfo', 'checkTrialOrIntroductoryPriceEligibility'];
+  return { __esModule: true, default: Object.fromEntries(calls.map((c) => [c, jest.fn()])), PURCHASES_ERROR_CODE: errors.PURCHASES_ERROR_CODE, INTRO_ELIGIBILITY_STATUS: errors.INTRO_ELIGIBILITY_STATUS };
+});

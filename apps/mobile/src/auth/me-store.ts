@@ -20,3 +20,9 @@ export function useMe() {
 }
 
 export const getMe = () => me;
+// Not a screen: told of every change. Returns the stop.
+export function onMe(listener: (me: Me | null) => void): () => void {
+  const l = () => listener(me);
+  listeners.add(l);
+  return () => void listeners.delete(l);
+}

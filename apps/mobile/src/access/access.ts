@@ -50,10 +50,18 @@ export async function refreshAccess(): Promise<void> {
     // Offline: the kept answer stands.
   }
 }
+// After a purchase: the server reads the store again. No answer: the plain read.
+async function refreshFromStore(): Promise<void> {
+  try {
+    keep(await api.refreshAccess(platform()));
+  } catch {
+    await refreshAccess();
+  }
+}
 /** The paywall said `purchased` or `restored`: no limits from now, then the server's answer. */
 export async function markBought(): Promise<void> {
   keep(access ? { ...access, plan: access.plan === 'free' ? 'pro' : access.plan, limited: false, limits: { ...access.limits, practiceMinutesPerDay: null } } : BOUGHT);
-  await refreshAccess().then(() => {
+  await refreshFromStore().then(() => {
     if (access?.limited) keep({ ...access, limited: false, limits: { ...access.limits, practiceMinutesPerDay: null } }); // the store is slow to tell the server
   });
 }

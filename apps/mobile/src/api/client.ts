@@ -444,6 +444,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     async fetchAccess(platform: string): Promise<components['schemas']['Access']> {
       return unwrap(await client.GET('/v1/access', { params: { query: { platform } } }));
     },
+    // paywall-v3: right after a purchase or a restore: the server asks the store first, then answers.
+    async refreshAccess(platform: string): Promise<components['schemas']['Access']> {
+      return unwrap(await client.POST('/v1/access/refresh', { params: { query: { platform } } }));
+    },
     // free-limits: a practice session starts (the day's first, or a "Practice for N more minutes"). The server counts it.
     async startPracticeSession(minutes: number, first: boolean, platform: string): Promise<components['schemas']['PracticeSessionAnswer']> {
       return unwrap(await client.POST('/v1/review/practice-session', { body: { minutes: minutes as 2 | 3 | 4, first, platform } }));

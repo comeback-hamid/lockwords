@@ -4,6 +4,8 @@ import { Platform } from 'react-native';
 
 import { t } from '@/i18n';
 
+import { planTrialReminder, TRIAL_KIND } from './trial';
+
 // The phone's side of the daily word reminder: the permission, the waiting notifications and a tap on one.
 // Local notifications only, scheduled on the phone. No push token is ever asked for: Expo push and Firebase are
 // blocked for many learners (AGENTS.md, "Network note"). The browser has `device.web.ts`, which does nothing.
@@ -42,6 +44,7 @@ export async function askPermission(): Promise<Permission> {
 
 export async function cancelAll(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
+  await planTrialReminder(); // that one is not a word reminder: it stays
 }
 
 // Everything that waited is replaced, so the words are always the newest ones.
@@ -54,11 +57,18 @@ export async function replaceAll(list: Reminder[]): Promise<void> {
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
     });
   }
+  await planTrialReminder();
 }
 
-// A reminder that comes while the app is open is not shown: the learner is practicing right now.
+// A reminder that comes while the app is open is not shown: the learner is practicing right now. The trial reminder is a
+// promise, so it always shows.
 export function quietInApp() {
-  Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false }) });
+  Notifications.setNotificationHandler({ 
+    handleNotification: async (n) => {
+      const show = n?.request?.content?.data?.kind === TRIAL_KIND;
+      return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: false, shouldSetBadge: false };
+    },
+  });
 }
 
 // A tap on a reminder, also the one that opened the app. `open` gets the word's card id.

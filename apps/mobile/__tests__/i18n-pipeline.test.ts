@@ -39,7 +39,21 @@ describe('approved languages and pinned texts', () => {
   // 2026-12-14 (Hamid: "Everything should be consistent in all languages."): the promise title is pinned too, as a statement.
   it('Hamid’s Persian lines are pinned, and a change to one of them is a problem', () => {
     const pinned = notesFile.pinned.fa as Record<string, string>;
-    expect(pinned).toEqual({ 'onboarding.appLanguage.title': 'میخوای به {language} ادامه بدیم؟', 'onboarding.appLanguage.keep': 'به {language} ادامه بدیم', 'onboarding.appLanguage.switch': 'سوییچ کنیم به {language}', 'onboarding.promise.title': 'هر روز 2 دقیقه بیا تمرین' });
+    expect(pinned).toEqual({ 'onboarding.appLanguage.title': 'میخوای به {language} ادامه بدیم؟', 'onboarding.appLanguage.keep': 'به {language} ادامه بدیم', 'onboarding.appLanguage.switch': 'سوییچ کنیم به {language}', 'onboarding.promise.title': 'هر روز 2 دقیقه بیا تمرین',
+      // paywall-v3 (Hamid, 2026-12-14: "Yes, final")
+      'paywall.headline': 'بیا کاری کنیم این کلمه‌ها یادت بمونن',
+      'paywall.line.lockScreen': 'کلمه‌ها رو روی صفحهٔ قفل مرور کن',
+      'paywall.line.plan': 'یه برنامه فقط برای تو',
+      'paywall.line.words': 'کلمه‌هایی یاد بگیر که به کارت میان',
+      'paywall.line.time': 'درست قبل از اینکه یادت بره، مرور کن',
+      'paywall.price': '{days} روز رایگان، بعدش سالی {price}',
+      'paywall.remind.headline': 'قبل از اینکه دوره‌ی رایگانت تموم شه، بهت یادآوری می‌کنیم',
+      'paywall.today.line': 'همه‌چی باز می‌شه. هر چقدر دلت می‌خواد تمرین کن.',
+      'paywall.remindDay.line': 'از قبل بهت یادآوری می‌کنیم که غافلگیر نشی.',
+      'paywall.endDay.line': 'اشتراک یک‌ساله‌ت شروع می‌شه: {price}. قبلش هر وقت خواستی، با یه کلیک لغوش کن.',
+      'paywall.switch': 'قبل از اینکه تموم شه، یادم بنداز',
+      'paywall.startWeek': 'هفته‌ی رایگانم رو شروع کنم',
+    });
     expect(pinned['onboarding.promise.title']).not.toMatch(/[؟?]/); // a promise is a statement, never a question
     expect(pinnedProblems('fa', fa, notesFile.pinned)).toEqual([]);
     expect(pinnedProblems('fa', { ...fa, 'onboarding.appLanguage.keep': 'به {language} ادامه می‌دیم' }, notesFile.pinned)).toEqual([{ key: 'onboarding.appLanguage.keep', problem: 'is one of Hamid’s own lines (pinned in scripts/i18n/notes.json) and was changed' }]);

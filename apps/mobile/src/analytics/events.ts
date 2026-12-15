@@ -3,6 +3,7 @@
 // NEVER put here: what a learner typed, their name, a sentence, a line of Kai, a word's text, a token or an email.
 // Words and decks go as ids only. `clean` (./clean.ts) also drops such fields when an event is sent.
 
+type PaywallSource = 'minutes_used' | 'minutes_link' | 'done_link' | 'first_round';
 type Direction = 'got_it' | 'hard' | 'too_easy';
 
 export type Events = {
@@ -52,6 +53,18 @@ export type Events = {
   practice_more_shown: { left?: number }; // the practice more page opened. free-limits: `left` = free minutes left (only for a limited learner)
   free_limit_reached: { minutes_used: number; from: 'more_page' | 'practice_button' | 'done_page' | 'app_open' }; // free-limits: the out-of-minutes page showed
   upgrade_tapped: { from: 'minutes_used' | 'minutes_link' | 'done_link' }; // free-limits: a Try Pro button or link
+  // paywall-v3. `from`: which button or moment opened it. `trial`: the learner was offered free days.
+  paywall_shown: { from: PaywallSource };
+  paywall_step_viewed: { step: 1 | 2; from: PaywallSource };
+  paywall_continue_tapped: { from: PaywallSource };
+  paywall_reminder_toggled: { on: boolean };
+  paywall_trial_tapped: { from: PaywallSource; trial: boolean }; // the buy button, before the store's sheet
+  trial_started: { from: PaywallSource; product: string };
+  subscription_bought: { from: PaywallSource; product: string }; // bought with no free days
+  purchase_restored: { from: PaywallSource; found: boolean };
+  purchase_cancelled: { from: PaywallSource }; // the store's sheet was closed
+  purchase_failed: { from: PaywallSource; reason: 'offline' | 'not_allowed' | 'store' | 'not_ready' | 'waiting' | 'other' }; // waiting: a parent has to approve
+  paywall_closed: { from: PaywallSource; step: 1 | 2 }; // the X, with nothing bought
   practice_more_minutes_picked: { minutes: number; before: number }; // a tap on 2 · 3 · 4 that changed the pick
   // The end cards (2026-12-14), each shown and swiped once. `word_count`: the card's planted or watered words (0 on the
   // celebration); `more_chip`: the "+N more" chip shows.
