@@ -45,6 +45,10 @@ services:
       # android-report-message: "off" hides the report flag on top of the Android Kai chats (press and hold stays).
       - key: REPORT_FLAG
         value: "on"
+      # "off" hides the app's page "Kai uses AI". Hidden: Hamid, 2026-12-15 (he knows Apple asks
+      # for that yes, rule 5.1.2(i)). "on" shows it again, with no new app.
+      - key: AI_PERMISSION_PAGE
+        value: "off"
       # free-limits (docs/product.md 9): off until the paywall ships; "test" = only learners flagged with `npm run access:set`.
       - key: FREE_LIMITS
         value: "off"

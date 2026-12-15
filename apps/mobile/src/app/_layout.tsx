@@ -14,7 +14,7 @@ import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { SaveAskPopup } from '@/auth/save-ask-popup';
 import { clearOnFreshInstall } from '@/auth/session-storage';
-import { loadAiPermission } from '@/onboarding/ai-permission';
+import { loadAiPage, loadAiPermission, useAiPermission } from '@/onboarding/ai-permission';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
 import { startPurchases } from '@/paywall/start';
@@ -44,7 +44,9 @@ export default function RootLayout() {
   // On a font error we still open the app (system font) instead of a stuck splash screen.
   // Web is server-rendered: waiting here would break hydration, and the browser swaps fonts in by itself.
   const onboarded = useOnboardingFinished();
-  const onboardingKnown = onboarded !== null;
+  // A learner who finished onboarding and never said yes to the AI page: the splash stays until we know if the page shows.
+  const aiAgreed = useAiPermission();
+  const onboardingKnown = onboarded !== null && !(onboarded && aiAgreed === null);
   useFollowPhoneScheme(scheme); // light or dark, as the phone; a change starts the app again in the new colors
   useOnboardingLanguage(); // the app switches to the learner's own language as soon as onboarding knows it (A0, A1)
   useAnalytics(); // one `screen` event per route, and the onboarding steps
@@ -59,6 +61,7 @@ export default function RootLayout() {
     clearOnFreshInstall()
       .catch(() => {})
       .then(loadAppLanguage) // the language the app was in last time, before the first screen is drawn
+      .then(() => void loadAiPage()) // does the server want the page "Kai uses AI"? Not waited for
       .then(loadAiPermission) // before the flag below: the tabs open only when both are known
       .then(loadOnboardingFinished)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
