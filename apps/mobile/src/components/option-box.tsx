@@ -70,8 +70,9 @@ export function LevelMark({ n }: { n: 0 | 1 | 2 | 3 | 4 }) {
 
 const styles = StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface, overflow: 'hidden' },
-  row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], backgroundColor: colors.surface },
-  tall: { height: 64 },
+  // At least 56 (64 with a second line of text). A label of two or three lines makes its row taller, with room around it.
+  row: { minHeight: 56, paddingVertical: space[12], flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], backgroundColor: colors.surface },
+  tall: { minHeight: 64, paddingVertical: space[8] },
   rowSelected: { backgroundColor: colors.greenBg },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   dividerSelected: { borderBottomWidth: 1, borderBottomColor: levelColors[1] },

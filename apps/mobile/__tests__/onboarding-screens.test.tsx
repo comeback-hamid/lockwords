@@ -31,7 +31,7 @@ describe('O1 I’m learning', () => {
   test('pick a listed language, then Continue', async () => {
     await render(<LearningScreen />);
     expect(screen.getByRole('header', { name: 'What do you want to learn?' })).toBeOnTheScreen();
-    expect(screen.getByText('1/10')).toBeOnTheScreen();
+    expect(screen.getByText('1/12')).toBeOnTheScreen();
     expect(isOff(continueButton())).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Spanish' }));
     expect(screen.getByRole('radio', { name: 'Spanish' }).props.accessibilityState.checked).toBe(true);
@@ -213,7 +213,7 @@ describe('O3 Level', () => {
   test('title uses the language; five levels with a second line', async () => {
     await render(<LevelScreen />);
     expect(screen.getByRole('header', { name: 'Your Spanish level' })).toBeOnTheScreen();
-    expect(screen.getByText('3/10')).toBeOnTheScreen();
+    expect(screen.getByText('3/12')).toBeOnTheScreen();
     for (const name of ['Brand new', 'Beginner', 'Some basics', 'Intermediate', 'Advanced']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
     expect(screen.getByText('I can order food')).toBeOnTheScreen();
   });
@@ -256,11 +256,11 @@ describe('O3 Level', () => {
 test('O8 Goal: nine goals with Pass an exam (School is Education, and the new one before Other, 2026-12-14); pick one and continue', async () => {
   await render(<GoalScreen />);
   expect(screen.getByRole('header', { name: 'Why are you learning?' })).toBeOnTheScreen();
-  expect(screen.getByText('8/10')).toBeOnTheScreen();
+  expect(screen.getByText('8/12')).toBeOnTheScreen();
   for (const name of ['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'Education', 'Pass an exam', 'I just want to learn a new language', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   expect(isOff(continueButton())).toBe(true);
   await fireEvent.press(screen.getByRole('radio', { name: 'Travel' }));
   await fireEvent.press(continueButton());
   expect(getAnswers().goal).toBe('travel');
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/language-apps');
 });

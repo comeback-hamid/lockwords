@@ -54,7 +54,7 @@ describe('the promise page, empty', () => {
     expect(screen.getByText('Type your name to sign')).toBeOnTheScreen();
     expect(screen.queryByText('Signed today')).toBeNull();
     expect(promise()).toBeDisabled();
-    expect(screen.getByText('9/10')).toBeOnTheScreen();
+    expect(screen.getByText('11/12')).toBeOnTheScreen();
     // Back and the promise: nothing else to tap.
     expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '')).toEqual(['Back', 'I promise']);
   });
