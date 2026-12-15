@@ -22,6 +22,9 @@ fi
 
 set -a; . ~/.config/lockwords/secrets.env; set +a
 [ -n "${EXPO_TOKEN:-}" ] || { echo "No EXPO_TOKEN in ~/.config/lockwords/secrets.env." >&2; exit 1; }
+# The paywall buys through RevenueCat (docs/paywall.md). Without its public iPhone key the app could not sell: stop.
+export EXPO_PUBLIC_REVENUECAT_IOS_KEY=${REVENUECAT_IOS_PUBLIC_KEY:-}
+case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "No REVENUECAT_IOS_PUBLIC_KEY (appl_...) in ~/.config/lockwords/secrets.env." >&2; exit 1 ;; esac
 # The update must talk to the cloud, like a TestFlight build (docs/testflight.md). Empty values win over .env.local.
 export EXPO_PUBLIC_API_URL= EXPO_PUBLIC_SUPABASE_URL= EXPO_PUBLIC_SUPABASE_ANON_KEY=
 export NODE_ENV=production LANG=${LANG:-en_US.UTF-8} LOCKWORDS_UPDATE_CHANNEL=$CHANNEL

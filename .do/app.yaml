@@ -70,6 +70,17 @@ services:
         type: SECRET
         value: ${SENTRY_DSN}
       # sentry-end
+      # revenuecat-start (who has Pro, docs/paywall.md; the deploy workflow removes these lines while one of the GitHub
+      # secrets REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_SECRET is not set)
+      - key: REVENUECAT_SECRET_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: ${REVENUECAT_SECRET_KEY}
+      - key: REVENUECAT_WEBHOOK_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: ${REVENUECAT_WEBHOOK_SECRET}
+      # revenuecat-end
       # web-origins-start (the web app's addresses that may call the server from a browser, comma separated; from the
       # GitHub Actions variable WEB_ORIGINS; the deploy workflow removes these lines while that variable is empty)
       - key: WEB_ORIGINS

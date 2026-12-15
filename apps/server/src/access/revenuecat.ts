@@ -6,7 +6,7 @@ import type { AccessStore } from './store.js';
 // paywall-v3: RevenueCat tells the server who has Pro; the phone's word is never taken. Two ways in, one reader:
 // - the webhook (`POST /webhooks/revenuecat`) says "something changed for this learner",
 // - the app asks for a fresh look right after a purchase or a restore (`POST /v1/access/refresh`).
-// Both then read the learner from RevenueCat itself (`GET /v1/subscribers/{id}`) and keep the answer in `learner_access`.
+// Both then read the learner from RevenueCat itself (API v2, the customer's subscriptions) and keep the answer in `learner_access`.
 // The app user id at RevenueCat is our user id. The entitlement is `pro`.
 export const ENTITLEMENT = 'pro';
 export const REVENUECAT_URL = 'https://api.revenuecat.com';
@@ -16,40 +16,48 @@ const FOR_EVER = new Date('2100-01-01T00:00:00Z'); // an entitlement with no end
 export type StoreAnswer = { proUntil: Date | null; trial: boolean; hadTrial: boolean };
 export type StoreReader = (userId: string) => Promise<StoreAnswer>;
 
-type Subscription = { period_type?: string | null };
-type CustomerInfo = {
-  subscriber?: {
-    entitlements?: Record<string, { expires_date?: string | null; grace_period_expires_date?: string | null; product_identifier?: string } | undefined>;
-    subscriptions?: Record<string, Subscription | undefined>;
-  };
+// One subscription of API v2 (https://www.revenuecat.com/docs/api-v2/subscription-data-model), the fields we read.
+// Times are milliseconds. `gives_access` is RevenueCat's own yes or no, also in a grace time or after a refund.
+type Subscription = {
+  status?: string;
+  gives_access?: boolean;
+  current_period_ends_at?: number | null;
+  ends_at?: number | null; // later than the period's end when it was renewed early
+  entitlements?: { items?: { lookup_key?: string }[] };
 };
 
-const date = (text: string | null | undefined) => {
-  const at = text ? new Date(text) : null;
-  return at && !Number.isNaN(at.getTime()) ? at : null;
-};
-
-// What one customer answer means. `hadTrial`: any subscription was ever bought. Apple gives one free week per learner
-// and subscription group, so a learner who had any subscription has no free week left.
-export function readCustomer(info: CustomerInfo): StoreAnswer {
-  const pro = info.subscriber?.entitlements?.[ENTITLEMENT];
-  const subscriptions = info.subscriber?.subscriptions ?? {};
-  const hadTrial = Object.keys(subscriptions).length > 0;
-  if (!pro) return { proUntil: null, trial: false, hadTrial };
-  const ends = [date(pro.expires_date), date(pro.grace_period_expires_date)].filter((d): d is Date => d !== null);
-  const proUntil = pro.expires_date === null ? FOR_EVER : ends.length ? new Date(Math.max(...ends.map((d) => d.getTime()))) : null;
-  const trial = subscriptions[pro.product_identifier ?? '']?.period_type === 'trial';
-  return { proUntil, trial, hadTrial };
+// When Pro ends by this subscription. No end = a gift. Past its end and still with access = the grace time of a failed
+// payment, which has no end date in the answer: one more day, and then the server looks again (`mayHaveRenewed`).
+const DAY_MS = 86_400_000;
+function endOf(s: Subscription, now: Date): Date {
+  const ends = [s.current_period_ends_at, s.ends_at].filter((ms): ms is number => typeof ms === 'number');
+  if (!ends.length) return FOR_EVER;
+  const end = Math.max(...ends);
+  return new Date(end > now.getTime() ? end : now.getTime() + DAY_MS);
 }
 
-// The key: a RevenueCat key that may read API v1 customers. It is never logged and never sent to the app.
-export function createStoreReader(key: string, fetcher: typeof fetch = fetch): StoreReader {
+// What a learner's subscriptions mean. `hadTrial`: any subscription was ever bought. Apple gives one free week per
+// learner and subscription group, so a learner who had any subscription has no free week left.
+export function readSubscriptions(all: Subscription[], now: Date): StoreAnswer {
+  const giving = all
+    .filter((s) => s.gives_access === true && s.entitlements?.items?.some((e) => e.lookup_key === ENTITLEMENT))
+    .map((s) => ({ until: endOf(s, now), trial: s.status === 'trialing' }))
+    .sort((a, b) => b.until.getTime() - a.until.getTime());
+  return { proUntil: giving[0]?.until ?? null, trial: giving[0]?.trial ?? false, hadTrial: all.length > 0 };
+}
+
+// The key: a RevenueCat **API v2** secret key that may read customer information. It is never logged and never sent to
+// the app. A 404 "resource_missing" = RevenueCat never saw this learner, so nothing was bought. Every other bad answer
+// is an error, so a wrong key never takes Pro away from a learner who paid.
+export function createStoreReader(key: string, projectId: string, fetcher: typeof fetch = fetch): StoreReader {
   return async (userId) => {
-    const res = await fetcher(`${REVENUECAT_URL}/v1/subscribers/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const url = `${REVENUECAT_URL}/v2/projects/${encodeURIComponent(projectId)}/customers/${encodeURIComponent(userId)}/subscriptions?limit=100`;
+    const res = await fetcher(url, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const body = (await res.json().catch(() => null)) as { items?: Subscription[]; type?: string } | null;
+    if (res.status === 404 && body?.type === 'resource_missing') return readSubscriptions([], new Date());
     if (!res.ok) throw new Error(`revenuecat answered ${res.status}`);
-    const info = (await res.json()) as CustomerInfo;
-    if (!info?.subscriber) throw new Error('revenuecat answered without a customer');
-    return readCustomer(info);
+    if (!Array.isArray(body?.items)) throw new Error('revenuecat answered without a list');
+    return readSubscriptions(body.items, new Date());
   };
 }
 

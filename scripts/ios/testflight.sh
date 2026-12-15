@@ -6,6 +6,9 @@
 set -euo pipefail
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 set -a; . ~/.config/lockwords/secrets.env; set +a
+# The paywall buys through RevenueCat (docs/paywall.md). Without its public iPhone key the app could not sell: stop.
+export EXPO_PUBLIC_REVENUECAT_IOS_KEY=${REVENUECAT_IOS_PUBLIC_KEY:-}
+case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "No REVENUECAT_IOS_PUBLIC_KEY (appl_...) in ~/.config/lockwords/secrets.env." >&2; exit 1 ;; esac
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"
 ASC="node $ROOT/scripts/ios/asc.mjs"
 # LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.

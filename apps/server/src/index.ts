@@ -206,7 +206,7 @@ const app = createApp({
   account: createAccountStore(db),
   access: createAccessStore(db), // free-limits
   accessSettings: accessSettings(env),
-  ...(env.REVENUECAT_SECRET_KEY ? { storeReader: createStoreReader(env.REVENUECAT_SECRET_KEY) } : {}), // paywall-v3
+  ...(env.REVENUECAT_SECRET_KEY ? { storeReader: createStoreReader(env.REVENUECAT_SECRET_KEY, env.REVENUECAT_PROJECT_ID) } : {}), // paywall-v3
   webhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
   loginRemover: createLoginRemover({
     supabaseUrl: env.SUPABASE_URL,

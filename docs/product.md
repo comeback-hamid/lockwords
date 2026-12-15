@@ -631,6 +631,7 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 
 ## 9. Free vs Pro
 **The paywall (Hamid, 2026-12-14).**
+- **Built (2026-12-15, `feature/paywall-v3`):** how buying works, who decides who has Pro, and what to set up: [paywall.md](paywall.md). A learner who used the free week before sees only the yearly price, with no "free".
 - **Price:** one plan, **$49.99 a year** (US; other countries from the store), **7-day free trial**, reminder on day 5. Payments through RevenueCat (set up on Hamid's setup day).
 - **The paywall** has two steps (OpenSpec change `paywall-v3`; Figma V3 `6165:4405`, `6166:4417`, `6163:4438`, `6188:4429`). Final words, Hamid "Yes, final", 2026-12-14:
   - **Step 1 (what you get):** an iPhone lock screen with the learner's two hardest words. "Let's make these words stick". Four lines (shortened by Hamid, 2026-12-14): "Review words on your lock screen" · "A plan designed just for you" · "Learn words you'll really use" · "Review right before you forget". Testimonials: Mina (Taiwan), Lucas (Brazil), Sofia (Spain), real quotes; each person's written OK is needed before launch. "7 days free, then $49.99 a year". Button "Continue".
