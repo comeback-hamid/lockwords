@@ -43,6 +43,8 @@ import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
 import { accessSettings } from './access/rule.js';
 import { createAccessStore } from './access/store.js';
+import { showReportFlag } from './reports/routes.js';
+import { createReportStore } from './reports/store.js';
 import { createAccountStore } from './profile/account.js';
 import { createLoginRemover } from './profile/login-remover.js';
 import { createProfileViewStore } from './profile/store.js';
@@ -204,6 +206,8 @@ const app = createApp({
   profileView: createProfileViewStore(db),
   account: createAccountStore(db),
   access: createAccessStore(db), // free-limits
+  reports: createReportStore(db),
+  showReportFlag: showReportFlag(env.REPORT_FLAG),
   accessSettings: accessSettings(env),
   loginRemover: createLoginRemover({
     supabaseUrl: env.SUPABASE_URL,
