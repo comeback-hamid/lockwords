@@ -65,7 +65,7 @@ describe('step 1', () => {
   });
   test('the three learners', async () => {
     await show();
-    for (const who of ['Mina · Taiwan 🇹🇼 · Learning English', 'Lucas · Brazil 🇧🇷 · Learning English', 'Sofia · Spain 🇪🇸 · Learning German']) expect(screen.getByText(who)).toBeOnTheScreen();
+    for (const who of ['Mina · Taiwan 🇹🇼\nLearning English', 'Lucas · Brazil 🇧🇷\nLearning English', 'Sofia · Spain 🇪🇸\nLearning German']) expect(screen.getByText(who)).toBeOnTheScreen();
   });
   test('fewer than two hard words: the first two of the round', async () => {
     const round = [{ word: 'a', translation: '1' }, { word: 'b', translation: '2' }, { word: 'c', translation: '3' }];

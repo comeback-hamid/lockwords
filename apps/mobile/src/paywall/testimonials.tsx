@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/app-text';
+import { useRowSide } from '@/components/row-side';
 import { useT, type TextKey } from '@/i18n';
 import { green, ink, paper, paywallLook, paywallType, sheetShadow, space, type } from '@/theme/theme';
 
@@ -23,12 +24,13 @@ export function twoLines(who: string): string {
 
 export function Testimonials() {
   const t = useT();
+  const side = useRowSide(); // the circle stays next to its name, also in a right-to-left app
   return (
     <ScrollView testID="paywall-quotes" horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.content} snapToInterval={paywallLook.quoteWidth + paywallLook.rowGap} decelerationRate="fast">
       {PEOPLE.map((p) => (
         <View key={p.id} style={styles.card}>
           <Text style={[paywallType.quote, styles.ink]}>{t(p.quote)}</Text>
-          <View style={styles.who}>
+          <View testID={`paywall-who-${p.id}`} style={[styles.who, side.row]}>
             <View style={styles.face} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={[type.captionStrong, styles.letter]}>{Array.from(t(p.who))[0]}</Text>
             </View>
@@ -46,7 +48,7 @@ const styles = StyleSheet.create({
   card: { width: paywallLook.quoteWidth, justifyContent: 'space-between', gap: 10, paddingHorizontal: space[16], paddingVertical: 14, borderRadius: paywallLook.quoteRadius, backgroundColor: paper.sheet, ...sheetShadow },
   ink: { color: ink.primary },
   soft: { color: ink.secondary },
-  who: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  who: { alignItems: 'center', gap: space[8] },
   face: { width: paywallLook.face, height: paywallLook.face, borderRadius: paywallLook.face / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: green.pale },
   letter: { color: green.deep, textAlign: 'center' },
   name: { flex: 1 },
