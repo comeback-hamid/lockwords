@@ -334,6 +334,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       <KaiHeader
         pose={pose}
         back={canType}
+        report={{ chat: 'onboarding', messages }}
         progress={step === 'making' ? done / steps.length : step === 'ready' ? 1 : undefined}
         right={translation.code ? <TranslationToggle code={translation.code} on={translation.on} onToggle={translation.toggle} /> : undefined}
       />
@@ -357,7 +358,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
               <ChatBubble from="user" text={m.text} />
             </RiseIn>
           ) : (
-            <ChatBubble key={i} from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
+            <ChatBubble key={i} chat="onboarding" from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
           ),
         )}
         {typing ? <TypingBubble /> : null}

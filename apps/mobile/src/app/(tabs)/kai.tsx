@@ -700,6 +700,7 @@ export default function KaiChatScreen() {
       progress={making ? madeWords / making.wordCount : undefined}
       compact
       back={false}
+      report={{ chat: 'kai_tab', messages: lines }}
       left={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}
       right={<ProfileButton onPress={() => router.push('/profile')} />}
     />
@@ -784,7 +785,7 @@ export default function KaiChatScreen() {
                 <ChatBubble from={l.from} text={l.text} />
               </RiseIn>
             ) : (
-              <ChatBubble from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
+              <ChatBubble chat="kai_tab" from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
             )}
             {wordChips[l.id] ? <WordChip {...wordChips[l.id]!} /> : null}
             {l.planChanged?.state === 'done' ? <PlanChangeCard card={l.planChanged} /> : null}

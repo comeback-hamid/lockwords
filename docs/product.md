@@ -404,6 +404,8 @@ Copy the onboarding chat. Check the Onboarding page in Figma before designing a 
 - When the choices are fixed, show **tap answers** (stacked on the right, above the text box) with the hint "Tap an option, or type your own". Free questions (like the name) are typed.
 - Deck flow: deck card + Generate → same card while generating → deck widget (tap to open the words; Kai does not print the word list) → "Shall we practice?".
 
+- **Report a message (Android only; Hamid, 2026-12-15; Google Play asks for it).** One small flag in the top bar of every Kai chat (onboarding, the Kai tab, Make a sentence), next to the translation switch, reports Kai's last 5 messages. Never a flag beside each message (Hamid: too much). Press and hold one message of Kai reports that message. Both open a short sheet in the app: "What is wrong with Kai's messages?" (or "with this message?") with Offensive or harmful · Sexual content · Wrong information · Something else, and **Send report**. Then it says thank you. If it could not be sent, it says so. The report is saved on our server (who, which chat, the text, the reason, the time); we read them with `apps/server/scripts/reports.ts`. **The server can hide the flag** (`REPORT_FLAG` = `off` in `.do/app.yaml`, no new app); press and hold always stays, because Google's rule also holds for the live app. **iPhone and web have neither.** (open) The same on word cards and other things the model writes.
+
 ### 7.3a The Kai tab (round 5, 2026-12-05; server part built by R11)
 Rules in `docs/v2/round-5.md` part A, API in `docs/v2/contract.md` 13.
 - **Kai's daily note** (Kai chat step 1, Hamid 2026-12-14; it replaces the turn of kinds in the next line). Once a day Kai writes **one short note about a word the learner already learned**, and it teaches something the flashcard does not.
@@ -628,7 +630,7 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 - Progress syncs across iOS, Android and the web app after logging in.
 - **Log out** (Profile, logged in only): one question; the phone forgets the account and starts again as a new guest at the welcome screen. The account stays saved.
 - **Delete account** (Profile → Account; it works for a guest too; Hamid, 2026-12-02). A tap asks once: "This removes your plan, your words and your progress from this phone and from our server. It cannot be undone.", with **Delete** in the error color and **Cancel**. On Delete:
-  - The server removes everything of that learner in one step: the profile, the plan, the decks and their words, the pictures that only this learner has, the review history, the chat with Kai and Kai's notes, the word test results and the widget's plan. Word sounds stay: they are shared by all learners.
+  - The server removes everything of that learner in one step: the profile, the plan, the decks and their words, the pictures that only this learner has, the review history, the chat with Kai and Kai's notes, the reports they sent about Kai's messages, the word test results and the widget's plan. Word sounds stay: they are shared by all learners.
   - The login goes too: Supabase deletes it, and for an Apple login the server revokes Apple's token (Apple's rule; on iPhone Apple asks once more to give the code). A failure there is logged; the rows are gone already.
   - The phone clears its saved login, its saved settings and the widget's words.
   - The app goes back to the first intro card, as a new guest.
