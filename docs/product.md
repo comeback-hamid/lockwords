@@ -630,7 +630,15 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
   - If the server cannot be reached, nothing is removed and the app says so.
 
 ## 9. Free vs Pro
-**Decided by Hamid, 2026-12-14** (replaces "V2: everything is free for now"). Plan: `openspec/changes/free-limits`. Figma: V3 file, page "7 · Free version (2026-12-14)", F1 to F3 (F4 to F7, a locked widget, are parked).
+**The paywall (Hamid, 2026-12-14).**
+- **Price:** one plan, **$49.99 a year** (US; other countries from the store), **7-day free trial**, reminder on day 5. Payments through RevenueCat (set up on Hamid's setup day).
+- **The paywall** has two steps (OpenSpec change `paywall-v3`; Figma V3 `6165:4405`, `6166:4417`, `6163:4438`, `6188:4429`). Final words, Hamid "Yes, final", 2026-12-14:
+  - **Step 1 (what you get):** an iPhone lock screen with the learner's two hardest words. "Let's make these words stick". Four lines (shortened by Hamid, 2026-12-14): "Review words on your lock screen" · "A plan designed just for you" · "Learn words you'll really use" · "Review right before you forget". Testimonials: Mina (Taiwan), Lucas (Brazil), Sofia (Spain), real quotes; each person's written OK is needed before launch. "7 days free, then $49.99 a year". Button "Continue".
+  - **Step 2 (free week):** "We'll remind you before your trial ends". Today: "Everything opens. Practice as much as you like." Day 5: "We'll remind you. No surprises." Day 7: "Your year starts: $49.99. Cancel any time before, in one tap." Switch "Remind me before it ends" (on). "No payment now". Button "Start my free week".
+  - The X on either step keeps the free plan (soft paywall). The paywall comes after the first session and the rating ask.
+  - Persian is pinned (written by gpt-6.2-astra, checked by Claude Fable). All 24 languages go through the normal i18n pipeline.
+
+**Free and Pro.** **Decided by Hamid, 2026-12-14** (replaces "V2: everything is free for now"). Plan: `openspec/changes/free-limits`. Figma: V3 file, page "7 · Free version (2026-12-14)", F1 to F3 (F4 to F7, a locked widget, are parked).
 
 - **Trial and Pro: everything, no limit.** The trial is 7 days, then $49.99 a year (the paywall change).
 - **Free: 4 practice minutes a day.** Counted by the sessions the learner starts: the day's first session (their daily minimum, 2, 3 or 4) plus each "Practice for N more minutes". Only practice counts: time in Kai chat or My plan does not (Hamid, 2026-12-14).
@@ -681,7 +689,7 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 ## 12. Open decisions
 1. App name (Lockwords is the working name).
 2. Success metric targets.
-3. Final prices.
+3. ~~Final prices~~ decided 2026-12-14: $49.99 a year, 7-day free trial (section 9).
 4. In v1 or later: daily reminder push, export to CSV, recently deleted, report this card.
 5. Where free users can sign in.
 6. Web app payment provider.
