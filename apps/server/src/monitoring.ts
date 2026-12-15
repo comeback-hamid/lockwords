@@ -12,8 +12,9 @@ export function reasonOf(error: unknown): string {
   if (!(error instanceof Error)) return 'unknown';
   if (error.name === 'TimeoutError' || error.name === 'AbortError') return 'timeout';
   if (error.name === 'ZodError' || error.name === 'SyntaxError') return 'bad_shape';
-  const status = /answered (\d{3})/.exec(error.message)?.[1];
-  return status ? `status ${status}` : error.name;
+  // "… answered 429" or "… answered 429 too_many_concurrent_requests" (the provider's own code, never its text).
+  const m = /answered (\d{3})(?: ([a-z_]{1,60})\b)?/.exec(error.message);
+  return m ? `status ${m[1]}${m[2] ? ` ${m[2]}` : ''}` : error.name;
 }
 
 export function createMonitoring({ dsn, log = (line: string) => console.error(line), send }: { dsn?: string; log?: (line: string) => void; send?: Send }) {

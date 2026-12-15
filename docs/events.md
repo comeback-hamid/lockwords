@@ -8,7 +8,7 @@ This file is the full list. The same list as code: `apps/mobile/src/analytics/ev
 - One module sends everything: `apps/mobile/src/analytics/` (`track`, `identify`, `setPerson`, `reset`). No screen calls PostHog itself.
 - Events are sent from the few places everything passes through: the api client (`src/api/client.ts`), the root layout, and a few stores. Not from every screen.
 - **On** in a release build that talks to the cloud server (iPhone, Android, the web app). **Off** in Jest, in a dev build, and in any build that talks to a local server (Maestro, the browser tests). `EXPO_PUBLIC_ANALYTICS=on` turns it on in a dev build; `=off` turns it off anywhere.
-- **Screen recording** (session replay, 2026-12-11, `openspec/changes/b19-session-replay`): the iPhone and Android app record the screen in the same builds that send events (not the web app). Native plugin `@posthog/react-native-plugin`. Hidden: every text box and every chat bubble (`MaskView` in `ChatBubble`). Not recorded: console logs, network calls. Watch them in PostHog under Session replay, or filter by person. The project keeps all sessions today (no sample rate).
+- **Screen recording** (session replay, 2026-12-11, `openspec/changes/b19-session-replay`): the iPhone and Android app record the screen in the same builds that send events (not the web app). Native plugin `@posthog/react-native-plugin`. Nothing is hidden since 2026-12-14 (Hamid: "don't hide anything"): text boxes, chat bubbles, Kai's lines and every text show. Before it, iPhone recordings showed every text as a black box. Not recorded: console logs, network calls. Watch them in PostHog under Session replay, or filter by person. The project keeps all sessions today (no sample rate).
 - Analytics never blocks the screen and never throws. PostHog keeps a queue on the phone and sends in the background, also after the phone was offline.
 - A change that adds an event adds it to `events.ts`, to this file, and to a Jest test.
 
@@ -159,6 +159,18 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `app_language_set` | the app language is changed on Profile | `choice` (`native`, `target`) | Client `saveAppLanguage` |
 | `sounds_set` | the "Sounds and vibration" switch is changed | `on` (true/false) | `feel/setting.ts` `setFeelOn` |
 | `account_deleted` | the account is deleted | none | Client `deleteMe` |
+| `logged_out` | the learner logs out on Profile | none | `profile/delete-account.ts` `logOut` |
+
+### Log in (2026-12-14, openspec `login-apple-google-email`)
+No email, no name and no token is ever sent.
+| Event | Fired when | Properties (type, example) | Where |
+|---|---|---|---|
+| `login_page_shown` | the log in page opens | `from` (`welcome`, `profile`, `after_purchase`, `daily_ask`) | `app/login.tsx` |
+| `login_started` | a way is tapped (email: when the first code is asked for) | `method` (`apple`, `google`, `email`) | `app/login.tsx`, `app/login-email.tsx` |
+| `login_done` | the learner is logged in | `method`; `result` (`linked`: the guest kept its progress; `switched`: a saved account came back) | `auth/login-deps.ts` `trackResult` |
+| `login_failed` | a try ends without a login | `method`; `reason` (`cancelled`, `network`, `code_wrong`, `too_many`, `email_bad`, `not_ready`, `other`) | `auth/login-deps.ts` `trackResult` |
+| `login_ask_shown` | the app asks a guest to log in | `from` (`after_purchase`, `daily_ask`) | `auth/save-ask-popup.tsx` |
+| `login_ask_answered` | the learner answers Kai's daily pop-up | `from` (`daily_ask`); `answer` (`log_in`, `not_now`) | `auth/save-ask-popup.tsx` |
 
 ### Notifications and the rating prompt
 Fired from `src/notifications/sync.ts` and `src/rate/ask.ts` (build 18). `kind` is `word` (the daily word reminder); `in_hours` is not sent yet.

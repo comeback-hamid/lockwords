@@ -1,0 +1,31 @@
+name: Deploy landing page
+
+# Puts site/ (https://lockwords.io) live: the DigitalOcean App Platform app lockwords-landing
+# builds from a plain git URL, so App Platform does not see pushes by itself. This starts its deploy.
+on:
+  push:
+    branches: [v2]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-landing.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-landing
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Deploy and wait
+        run: |
+          id=$(doctl apps list --format ID,Spec.Name --no-header | awk '$2=="lockwords-landing"{print $1}')
+          test -n "$id" || { echo "No App Platform app named lockwords-landing" >&2; exit 1; }
+          doctl apps create-deployment "$id" --wait
+      - name: Check the page
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 https://lockwords.io/ -o /dev/null

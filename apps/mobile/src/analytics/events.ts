@@ -108,6 +108,15 @@ export type Events = {
   sounds_set: { on: boolean };
   account_deleted: undefined;
 
+  // Log in (openspec login-apple-google-email). No email, no name, no token.
+  login_page_shown: { from: 'welcome' | 'profile' | 'after_purchase' | 'daily_ask' };
+  login_started: { method: 'apple' | 'google' | 'email' };
+  login_done: { method: 'apple' | 'google' | 'email'; result: 'linked' | 'switched' };
+  login_failed: { method: 'apple' | 'google' | 'email'; reason: 'cancelled' | 'network' | 'code_wrong' | 'too_many' | 'email_bad' | 'not_ready' | 'other' };
+  login_ask_shown: { from: 'after_purchase' | 'daily_ask' };
+  login_ask_answered: { from: 'after_purchase' | 'daily_ask'; answer: 'log_in' | 'not_now' };
+  logged_out: undefined;
+
   // Built later by other work (notifications, the App Store review prompt). The names are fixed now, so that work
   // only calls `track`.
   notification_permission_asked: undefined;

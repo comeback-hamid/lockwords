@@ -11,7 +11,7 @@ import { useMe } from "@/auth/me-store";
 import { ButtonPrimary } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { LangText } from "@/components/lang-text";
-import { LoadError, Loading } from "@/components/load-state";
+import { LoadError, Waiting } from "@/components/load-state";
 import { PLANT_MIN, PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
 import * as KeyStore from '@/platform/key-store';
@@ -23,7 +23,8 @@ import { DayCounts, DayTotals, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
 import { watchRounds } from "@/rate/ask";
-import { readKept, reopen, reviewDayOf, startKeeping } from "@/review/round-keeper";
+import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review/round-keeper";
+import type { Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { track } from "@/analytics";
 import { MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-minutes";
@@ -59,7 +60,9 @@ type TabView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'over'; soon: 
 
 // The open stack kept on the phone, put back in the store. false = none (or not before the first session is over:
 // that session is the onboarding practice, with its own full screen).
-async function reopenKept(): Promise<boolean> {
+// Tab loading fix (Hamid, 2026-12-14: testers saw "Loading" on Practice): a stack that was being played shows at once,
+// as it was kept; the server is asked after, and its answer makes the stack true in the background (`checkKept`).
+async function reopenKept(onGone: () => void): Promise<boolean> {
   try {
     const kept = await readKept();
     if (!kept || !(await isIntroDone())) return false;
@@ -72,18 +75,34 @@ async function reopenKept(): Promise<boolean> {
       setRound(kept.items, kept.source, kept.index, { info: kept.info, log: kept.log, phase: back, end: kept.end });
       return true;
     }
-    // The session goes on: its log comes back first, so it stays whatever stack opens (this one made true with the
-    // server, or a fresh one when the server has none of its cards any more, or after a read that failed).
+    if (kept.index >= kept.items.length && !kept.rest?.length) return false;
+    // The session goes on: its log comes back first, so it stays whatever stack opens.
     restoreLog(kept.log ?? []);
-    // "Next" answers are read again with the next answer, today's with today's.
-    const server = kept.source === 'next' ? await api.nextRound() : await api.fetchRoundItems();
-    const open = reopen(kept, server);
-    if (!open) return false;
-    setRound([...open.items, ...open.rest], kept.source, open.index, { info: kept.info, log: kept.log });
+    setRound([...kept.items, ...(kept.rest ?? [])], kept.source, kept.index, { info: kept.info, log: kept.log });
+    void checkKept(kept, onGone);
     return true;
   } catch {
     return false; // no connection: the tab loads as usual and says so
   }
+}
+
+// The kept stack made true with the server: "next" answers are read again with the next answer, today's with
+// today's. Items done stay; items to do that the server no longer has leave; the server's other items join the end.
+// Nothing changes when the stack was replaced meanwhile (a widget tap, a new load) or the read failed. When the server
+// has none of the items any more, `onGone` loads the tab again from the server.
+async function checkKept(kept: Kept, onGone: () => void) {
+  const shown = getRound().items;
+  let server: Round;
+  try {
+    server = kept.source === 'next' ? await api.nextRound() : await api.fetchRoundItems();
+  } catch {
+    return; // the kept stack stays; its swipes are saved as usual
+  }
+  const now = getRound();
+  if (now.items !== shown || now.phase !== 'round') return;
+  const open = reopen({ ...kept, items: now.items, index: now.index, rest: now.rest }, server);
+  if (!open) return onGone();
+  setRound([...open.items, ...open.rest], kept.source, open.index, { info: kept.info, log: getRound().log });
 }
 
 // The log of the session that is going on: the one in memory, or after a new start of the app the one kept on the
@@ -96,15 +115,15 @@ async function sessionLog() {
 }
 
 // The day's practice time and minutes: the phone's kept value and the server's, the larger wins.
+// Tab loading fix (2026-12-14): only the phone's value is waited for; the server's comes when it comes (it never
+// changes the stage), so the round is asked at once instead of after it.
 async function readPractice() {
   await loadPractice();
-  try {
-    fromServer(await api.fetchSummary());
-  } catch {
-    // The phone's own count goes on.
-  }
+  void Promise.resolve()
+    .then(() => api.fetchSummary())
+    .then(fromServer)
+    .catch(() => {}); // the phone's own count goes on
 }
-
 // The widget setup card shows after the goal when the server says the widget is not set up and it was not shown
 // today. Asking marks today.
 export async function widgetCardDue(): Promise<boolean> {
@@ -168,42 +187,46 @@ export default function ReviewScreen() {
       await syncDevClock(); // dev builds on the local stack only: the server's moved review day (dev-clock.ts)
       await readPractice();
       const stage = practiceState().stage;
-      if (await reopenKept()) {
+      // Today's stack from the server (no stack kept on the phone, or the kept one is gone on the server).
+      const fresh = async () => {
+        try {
+          const today = await api.fetchRoundItems();
+          if (!stillMine()) return;
+          if (today.items.length && !(await isIntroDone())) {
+            // The onboarding practice was left before its end: it opens again full screen, with its tutorial.
+            setRound(today.items);
+            setView({ kind: 'loading' });
+            if (tutorialPushed.current) return;
+            tutorialPushed.current = true;
+            askTutorial(today.items);
+            return router.push('/review/round');
+          }
+          startRounds(today, 'today');
+          if (stage === 'more' || stage === 'done' || stage === 'ended') {
+            setPhase(stage === 'done' ? 'done' : 'more');
+            return setOpenInTab(true);
+          }
+          if (today.items.length) return setOpenInTab(true);
+          if (today.canContinue === false) return over(!!today.wordsMaking);
+          const next = await api.nextRound();
+          if (!stillMine()) return;
+          if (!next.items.length) return over(!!next.wordsMaking);
+          startRounds(next, 'next');
+          setOpenInTab(true);
+        } catch {
+          if (stillMine()) {
+            setOpenInTab(false);
+            setView({ kind: 'failed' });
+          }
+        }
+      };
+      if (await reopenKept(() => void (stillMine() && fresh()))) {
         if (!stillMine()) return;
         // The practice more page or the done page wins over a stack kept from before the goal.
         if ((stage === 'more' || stage === 'done') && getRound().phase === 'round') setPhase(stage);
         return setOpenInTab(true);
       }
-      try {
-        const today = await api.fetchRoundItems();
-        if (!stillMine()) return;
-        if (today.items.length && !(await isIntroDone())) {
-          // The onboarding practice was left before its end: it opens again full screen, with its tutorial.
-          setRound(today.items);
-          setView({ kind: 'loading' });
-          if (tutorialPushed.current) return;
-          tutorialPushed.current = true;
-          askTutorial(today.items);
-          return router.push('/review/round');
-        }
-        startRounds(today, 'today');
-        if (stage === 'more' || stage === 'done' || stage === 'ended') {
-          setPhase(stage === 'done' ? 'done' : 'more');
-          return setOpenInTab(true);
-        }
-        if (today.items.length) return setOpenInTab(true);
-        if (today.canContinue === false) return over(!!today.wordsMaking);
-        const next = await api.nextRound();
-        if (!stillMine()) return;
-        if (!next.items.length) return over(!!next.wordsMaking);
-        startRounds(next, 'next');
-        setOpenInTab(true);
-      } catch {
-        if (stillMine()) {
-          setOpenInTab(false);
-          setView({ kind: 'failed' });
-        }
-      }
+      await fresh();
     })();
   }, [router, over]);
 
@@ -251,8 +274,13 @@ export default function ReviewScreen() {
     practiceMore(phase === 'done' ? 'done' : 'more');
   }, [startAsked, inRound, phase, view.kind, practiceMore]);
   // After Kai's message: the widget card when it is due, else the practice more page.
+  // Tab loading fix (2026-12-14): the question is asked when the learner goes to the Kai tab, so the answer is there
+  // when they come back (no wait on the way back).
+  const widgetAsk = useRef<Promise<boolean> | null>(null);
   const afterKai = useCallback(async () => {
-    if (await widgetCardDue()) return setPhase('widget');
+    const due = widgetAsk.current ?? widgetCardDue();
+    widgetAsk.current = null;
+    if (await due) return setPhase('widget');
     toMore();
   }, [toMore]);
   // Kai's message is said in the Kai tab's chat (item 114): the tab starts with it.
@@ -266,6 +294,7 @@ export default function ReviewScreen() {
     void (async () => {
       const message = await loadKaiNotice();
       if (message && isKaiNoticeUnread(message)) {
+        widgetAsk.current = widgetCardDue();
         setPhase('kaiOpen');
         return toKai();
       }
@@ -373,7 +402,7 @@ export default function ReviewScreen() {
 
   let middle: ReactNode;
   // The learner is in the Kai tab for Kai's message (or just back from it): the practice more page is on its way.
-  if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Loading label={t('review.home.loading')} />;
+  if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Waiting label={t('review.home.loading')} />;
   else if (inRound && phase === 'more')
     middle = outOfMinutes(left) ? (
       <OutOfMinutesPage usedMinutes={usedMinutes} onStop={stopToday} />
@@ -448,7 +477,7 @@ export default function ReviewScreen() {
         ) : null}
       </>
     );
-  else middle = <Loading label={t('review.home.loading')} />;
+  else middle = <Waiting label={t('review.home.loading')} />;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + space[8] }]}>

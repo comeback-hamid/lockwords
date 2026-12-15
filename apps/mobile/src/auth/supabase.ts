@@ -15,6 +15,8 @@ export const supabase = createClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // Log in through Supabase's page (web, Apple on Android) comes back with a code: src/auth/redirect.ts.
+      flowType: 'pkce',
     },
   },
 );

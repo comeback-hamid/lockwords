@@ -34,7 +34,10 @@ import { devV1LearnerRoutes } from './routes/dev-v1-learner.js';
 import { devPictureRoutes, pictureDelay } from './routes/dev-pictures.js';
 import { fixtureKaiChat } from './llm/kai-chat.js';
 import { createQueuedVoiceJobs } from './voice/jobs.js';
-import { ELEVENLABS_MODEL, elevenLabsSpeechMaker, openaiSpeechMaker, SPEECH_MODEL, speechFor } from './voice/speech.js';
+import { ALL_LANGUAGES, ELEVENLABS_MODEL, elevenLabsSpeechMaker, openaiSpeechMaker, SPEECH_MODEL, speechFor } from './voice/speech.js';
+import { canReplace, readCredits } from './voice/credits.js';
+import { voiceFor } from './voice/native-voices.js';
+import { slowSpeech } from './voice/tempo.js';
 import { createVoiceStore } from './voice/store.js';
 import { claudeWordPackMaker, fixtureWordPackMaker } from './llm/word-pack.js';
 import { createLearnerPlanStore } from './db/plan.js';
@@ -105,12 +108,18 @@ await boss.start();
 // Word sounds: made by the audio model in a queue of their own. No key = no sounds (the app uses the phone's voice).
 const voices = createVoiceStore(db);
 // ElevenLabs says the languages in ELEVENLABS_LANGUAGES when its key is set (src/voice/speech.ts, `speechFor`).
-const speech = speechFor({
+// Every sound is then said slower, pitch kept (WORD_SOUND_TEMPO, 0.75; src/voice/tempo.ts): ElevenLabs and the OpenAI
+// backup alike. Without ffmpeg (a Mac) the server logs it once and keeps sounds at normal speed.
+const madeSpeech = speechFor({
   ...(env.OPENAI_API_KEY ? { openai: watch('word_sound', env.OPENAI_SPEECH_MODEL ?? SPEECH_MODEL, openaiSpeechMaker(env.OPENAI_API_KEY, fetch, env.OPENAI_SPEECH_MODEL)) } : {}),
-  ...(env.ELEVENLABS_API_KEY ? { elevenlabs: watch('word_sound', env.ELEVENLABS_MODEL ?? ELEVENLABS_MODEL, elevenLabsSpeechMaker(env.ELEVENLABS_API_KEY, fetch, { ...(env.ELEVENLABS_VOICE_ID ? { voiceId: env.ELEVENLABS_VOICE_ID } : {}), ...(env.ELEVENLABS_MODEL ? { model: env.ELEVENLABS_MODEL } : {}) })) } : {}),
+  ...(env.ELEVENLABS_API_KEY ? { elevenlabs: watch('word_sound', env.ELEVENLABS_MODEL ?? ELEVENLABS_MODEL, elevenLabsSpeechMaker(env.ELEVENLABS_API_KEY, fetch, { atOnce: env.ELEVENLABS_AT_ONCE, voiceFor: (language) => voiceFor(language, env.ELEVENLABS_VOICE_ID), ...(env.ELEVENLABS_MODEL ? { model: env.ELEVENLABS_MODEL } : {}) })) } : {}),
   elevenLanguages: env.ELEVENLABS_LANGUAGES,
 });
-const voiceJobs = speech ? await createQueuedVoiceJobs(boss, { voices, speech }) : undefined;
+const speech = madeSpeech && slowSpeech(madeSpeech, { tempo: env.WORD_SOUND_TEMPO });
+// The native voice of a language (native-voices.ts); with no ElevenLabs key, or a list of its languages, any kept sound is good.
+const voiceOf = env.ELEVENLABS_API_KEY && env.ELEVENLABS_LANGUAGES.includes(ALL_LANGUAGES) ? (language: string) => voiceFor(language, env.ELEVENLABS_VOICE_ID) : undefined;
+const wordVoices = speech ? { voices, speech, ...(voiceOf ? { voiceOf, mayReplace: async () => canReplace(await readCredits(env.ELEVENLABS_API_KEY!)) } : {}) } : undefined;
+const voiceJobs = wordVoices ? await createQueuedVoiceJobs(boss, wordVoices) : undefined;
 
 // V2: the learner's plan. Templates are files in apps/server/templates; no key = the stand-ins.
 const learnerPlan = createLearnerPlanStore(db);
@@ -214,7 +223,7 @@ const app = createApp({
   pictures,
   voices,
   voiceJobs,
-  ...(speech ? { wordVoices: { voices, speech } } : {}), // POST /v1/voices/word: the sound now, for a speaker that has none yet
+  ...(wordVoices ? { wordVoices } : {}), // POST /v1/voices/word: the sound now, for a speaker that has none yet
   cards,
   languageChecker: env.ANTHROPIC_API_KEY ? watch('check_language', SONNET, claudeLanguageChecker(env.ANTHROPIC_API_KEY)) : fixtureLanguageChecker,
   useItJudge: env.ANTHROPIC_API_KEY ? watch('use_it_feedback', SONNET, claudeUseItJudge(env.ANTHROPIC_API_KEY)) : fixtureUseItJudge,
