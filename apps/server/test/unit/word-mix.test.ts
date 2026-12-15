@@ -12,23 +12,24 @@ import { LEVEL_CODES, type LevelCode } from '../../src/plan/template.js';
 import { makeTemplate } from '../fixtures/plan.js';
 
 // The harder word mix (Hamid, 2026-12-14): "The level of the words is a little bit easy. I don't want to change it a
-// lot. For example if they are A1, we go for A1 plus, not A2." A deck is 10 % easy, 40 % at the learner's level and
-// 50 % a bit above it, from A1 up. A0 stays as it was. The level, the core syllabus and the mix of kinds do not move.
+// lot. For example if they are A1, we go for A1 plus, not A2." Since 2026-12-15 (Hamid) a deck is 35 % at the learner's
+// level and 65 % a bit above it, with no easy items, from A1 up (for one day: 10 / 40 / 50). What "a bit above" means
+// did not change. A0 stays as it was. The level, the core syllabus and the mix of kinds do not move.
 
 const FROM_A1 = LEVEL_CODES.filter((l) => l !== 'a0');
 
-test('the shares are Hamid’s: 10 % easy, 40 % at the level, 50 % a bit above', () => {
-  expect(DIFFICULTY).toEqual({ easy: 10, at_level: 40, stretch: 50 });
-  expect(difficultyCounts('a1', 10)).toEqual({ easy: 1, at_level: 4, stretch: 5 });
-  expect(difficultyCounts('a2', 20)).toEqual({ easy: 2, at_level: 8, stretch: 10 });
-  expect(difficultyCounts('b2', 30)).toEqual({ easy: 3, at_level: 12, stretch: 15 });
+test('the shares are Hamid’s: 35 % at the level, 65 % a bit above, nothing easy', () => {
+  expect(DIFFICULTY).toEqual({ at_level: 35, stretch: 65 });
+  expect(difficultyCounts('a1', 10)).toEqual({ at_level: 3, stretch: 7 });
+  expect(difficultyCounts('a1', 13)).toEqual({ at_level: 5, stretch: 8 });
+  expect(difficultyCounts('a2', 20)).toEqual({ at_level: 7, stretch: 13 });
+  expect(difficultyCounts('c1', 25)).toEqual({ at_level: 9, stretch: 16 });
+  expect(difficultyCounts('b2', 30)).toEqual({ at_level: 10, stretch: 20 });
   for (const level of FROM_A1)
     for (let size = 10; size <= 30; size++) {
       const m = difficultyCounts(level, size)!;
-      expect(m.easy + m.at_level + m.stretch).toBe(size);
-      expect(m.easy).toBeGreaterThanOrEqual(1);
-      expect(m.easy).toBeLessThanOrEqual(Math.ceil(size * 0.1));
-      expect(Math.abs(m.stretch - size / 2)).toBeLessThanOrEqual(0.5);
+      expect(m.at_level + m.stretch).toBe(size);
+      expect(Math.abs(m.stretch - size * 0.65)).toBeLessThanOrEqual(0.5 + 1e-9);
     }
 });
 
@@ -46,9 +47,10 @@ test('"a bit above" is defined for every level from A1: the top of the level and
     expect(ABOVE[level]).toContain(`the top of ${level.toUpperCase()}`);
     if (next[level]) expect(ABOVE[level]).toContain(`the first step into ${next[level]}`);
     const text = difficultyText(level, 20);
-    expect(text).toContain('2 "easy"');
-    expect(text).toContain('8 "at_level"');
-    expect(text).toContain('10 "stretch"');
+    expect(text).toContain('7 "at_level"');
+    expect(text).toContain('13 "stretch"');
+    expect(text).toMatch(/no "easy" items/);
+    expect(text).not.toMatch(/quick win/);
     expect(text).toContain(ABOVE[level]);
     // The trap of 2026-12-07 ("la cesta de la compra") and of 2026-12-13 ("voltage") stays named as wrong.
     expect(text).toMatch(/never a rare, long, bookish or expert word/);
@@ -88,6 +90,7 @@ test('every plan prompt carries the mix from A1 up: the tailored first deck, the
   expect(bandRule('a1')).toContain('"stretch"');
   expect(bandRule('a1')).not.toMatch(/no "stretch"/);
   expect(bandRule('b1')).not.toMatch(/at most 2/);
+  for (const from of FROM_A1) expect(bandRule(from)).not.toMatch(/"easy",/); // "easy" is not offered as a band
 });
 
 test('an A0 plan prompt has no shares and no "a bit above"', () => {
@@ -97,9 +100,11 @@ test('an A0 plan prompt has no shares and no "a bit above"', () => {
   expect(p).toContain('no "stretch" at this level');
 });
 
-test('spares stay a step above the deck’s hardest items, and are never rare', () => {
+// 2026-12-15: two thirds of a deck are a bit above now, so "a step above the deck's hardest items" would be two steps.
+test('spares are a bit above the level, like the deck’s hardest items, never easier and never rare', () => {
   for (const level of FROM_A1) {
-    expect(sparesRule(level)).toMatch(/one small step above the deck's hardest items/);
+    expect(sparesRule(level)).toMatch(/a bit above the level, as hard as the deck's hardest items/);
+    expect(sparesRule(level)).toMatch(/never two levels up/);
     expect(sparesRule(level)).toMatch(/never rare/);
     expect(sparesRule(level)).toContain('exactly 5 "spares"');
   }
@@ -108,21 +113,23 @@ test('spares stay a step above the deck’s hardest items, and are never rare', 
 test('a deck made in the Kai chat gets the same mix, in plain words; a brand-new learner’s deck does not', () => {
   const input = { topic: 'shopping', learningLanguage: 'es', nativeLanguage: 'fa', cefr: 'A1', level: 'beginner' as const, knownWords: null, goal: 'travel' as const, goalOther: null, interests: [], wordCount: 20 };
   const p = deckPrompt(input);
-  expect(p).toContain('about 2 easy items');
-  expect(p).toContain('about 8 items right at their level');
-  expect(p).toContain('about 10 items a bit above their level');
+  expect(p).not.toMatch(/about \d+ easy items?/);
+  expect(p).toContain('no easy items');
+  expect(p).toContain('about 7 items right at their level');
+  expect(p).toContain('about 13 items a bit above their level');
   expect(p).toContain(ABOVE.a1);
   expect(p).toContain('14 words'); // the mix of kinds does not change
-  expect(deckPrompt({ ...input, level: 'advanced', wordCount: 10 })).toContain('about 5 items a bit above their level');
+  expect(deckPrompt({ ...input, level: 'advanced', wordCount: 10 })).toContain('about 7 items a bit above their level');
   expect(deckPrompt({ ...input, level: 'brand_new' })).not.toMatch(/a bit above/);
 });
 
 test('the engine’s old mix text (decks/band.ts) follows the new shares at every size', () => {
-  expect(oldMixText(10)).toMatch(/about 1 easy item .* about 4 items right at their level .* about 5 items a bit above their level/);
+  expect(oldMixText(10)).toMatch(/about 3 items right at their level .* about 7 items a bit above their level/);
   for (let size = 10; size <= 30; size++) {
-    const m = /about (\d+) easy items? .* about (\d+) items right at their level .* about (\d+) items a bit above/.exec(oldMixText(size))!;
+    const m = /about (\d+) items right at their level .* about (\d+) items a bit above/.exec(oldMixText(size))!;
     const c = difficultyCounts('a2', size)!;
-    expect([Number(m[1]), Number(m[2]), Number(m[3])]).toEqual([c.easy, c.at_level, c.stretch]);
+    expect([Number(m[1]), Number(m[2])]).toEqual([c.at_level, c.stretch]);
+    expect(oldMixText(size)).not.toMatch(/about \d+ easy/);
   }
 });
 
@@ -139,7 +146,8 @@ test('the level judge knows the mix: a bit above is right, more than that is too
   for (const from of ['a1', 'a2', 'b1', 'b2'] as const) {
     const p = judgePrompt({ language: 'English', from, knownWords: null, deck });
     expect(p).toMatch(/"tooHard"/);
-    expect(p).toMatch(/About half of the deck is a bit above the level on purpose/);
+    expect(p).toMatch(/About 65 % of the deck is a bit above the level on purpose/);
+    expect(p).not.toMatch(/About half|one or two easy items/);
     expect(p).toContain(ABOVE[from]);
     expect(p).toMatch(/Do not list such an item/);
   }
@@ -153,16 +161,24 @@ test('the level judge knows the mix: a bit above is right, more than that is too
   expect(a1).toMatch(/"themeTrap"/);
 });
 
-test('from B1 the judge leaves the deck’s easy warm-up items alone', () => {
-  const p = judgePrompt({ language: 'English', from: 'b1', knownWords: null, deck });
-  expect(p).toMatch(/About one item in ten is an easy warm-up on purpose/);
+// 2026-12-15: a deck has no easy warm-up items any more. The judge still lists only what the learner surely knows, so it
+// does not throw away the at-level third.
+test('from B1 the judge knows that no item is easy on purpose, and still lists only what the learner surely knows', () => {
+  for (const from of ['b1', 'b2', 'c1', 'c2'] as const) {
+    const p = judgePrompt({ language: 'English', from, knownWords: null, deck });
+    expect(p).not.toMatch(/warm-up/);
+    expect(p).toMatch(/The deck has no easy items on purpose: about 35 % is right at the level and about 65 % a bit above it/);
+    expect(p).toMatch(/list only what they surely know/);
+  }
 });
 
 test('the deck-fit judge is told the real mix, and that Hard on a bit-above item says little', () => {
   const input = { learner: learner('beginner', 'A1', 'en'), to: 'a2' as const, signal: { source: 'first_round' as const, sign: 'hard' as const, swipes: [{ word: 'receipt', swipe: 'hard', band: 'stretch' }] }, decks: [{ id: 'd1', title: 'Shopping', titleTranslation: null, situation: null, items: deck.items, spares: [] }], fixed: [] };
   const a1 = fitPrompt({ ...input, from: 'a1' });
-  expect(a1).toMatch(/about 1 in 10 are "easy" items/);
-  expect(a1).toMatch(/about half are "stretch" items/);
+  expect(a1).toMatch(/about 35 % are "at_level" items/);
+  expect(a1).toMatch(/about 65 % are "stretch" items/);
+  // Decks made before 2026-12-15 keep their words, so the judge can still see "easy" items.
+  expect(a1).toMatch(/Older decks may also have a few "easy" items/);
   expect(a1).toContain(ABOVE.a1);
   expect(a1).toMatch(/"hard" swipes on "stretch" items are expected too/);
   expect(a1).not.toMatch(/ no "stretch" items/);
@@ -220,16 +236,43 @@ describe('B2: a bit above is the most common C1 items, never C2', () => {
     expect(p).toMatch(/C2/);
   });
 
-  // The other levels are not touched: their prompts are the same text as before this change (sha-256, first 16).
-  test('A0 to B1, C1 and C2: the same prompts as before', async () => {
+  // A0 is not touched by any of the mix changes: its prompts are the same text as before them (sha-256, first 16).
+  // (Until 2026-12-15 this also pinned A1 to B1, C1 and C2; the 65 / 35 mix changed their texts.)
+  test('A0: the same prompts as before', async () => {
     const { createHash } = await import('node:crypto');
     const { bandRule, difficultyPlain, difficultyText, sparesRule } = await import('../../src/plan/content-rules.js');
     const { judgePrompt } = await import('../../src/plan/level.js');
     const deck = { title: 'At work', situation: null, items: [{ text: 'deadline', kind: 'word' as const, band: 'at_level' as const }], spares: [] };
-    const before = { a0: '82102ca5a550a8cf', a1: '58cf435b97bd32a5', a2: 'cf57a72be37e6835', b1: 'ed463b84688439d7', c1: '45d03889d1b7ffe7', c2: '296164626a962604' };
+    const before = { a0: '82102ca5a550a8cf' };
     for (const [l, hash] of Object.entries(before) as [keyof typeof before, string][]) {
       const text = [difficultyText(l, 20), difficultyPlain(l, 20), sparesRule(l), bandRule(l), judgePrompt({ language: 'English', from: l, knownWords: 2000, deck })].join('\n');
       expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe(hash);
     }
   });
+});
+
+// Kai's plan changes (Hamid, 2026-12-15: the mix holds for every way a deck is made). New items in a changed deck follow
+// the mix too, except in a deck that should get easier (the learner asked for it, or the deck-fit check did).
+test('words that Kai adds to a deck follow the mix from A1 up; the A0 text has no mix', async () => {
+  const { changePrompt, editPrompt } = await import('../../src/llm/change-plan.js');
+  const old = { id: 'd1', title: 'Shopping', titleTranslation: null, situation: null, items: deck.items, spares: [] };
+  const input = { learner: A1, request: 'more phrases', decks: [old], fixed: [] };
+  for (const from of FROM_A1) {
+    const p = editPrompt({ ...input, from, to: from }, [{ deck: old, harder: false, instruction: 'Add phrases.' }]);
+    expect(p).toContain('Except in a deck that should get easier: about 65 % of the new items are "stretch"');
+    expect(p).toContain(ABOVE[from]);
+    expect(changePrompt({ ...input, from, to: from })).not.toMatch(/about half of a deck/);
+  }
+  expect(editPrompt({ ...input, from: 'a0', to: 'a1' }, [{ deck: old, harder: false, instruction: 'Add phrases.' }])).not.toMatch(/65 %|A bit above the level means/);
+});
+
+test('a spare that fills a deck that lost words to repeats is marked as what it is: a bit above (A0: at the level)', async () => {
+  const { checkSkeleton } = await import('../../src/plan/check.js');
+  const words = (name: string, n: number) => Array.from({ length: n }, (_, i) => ({ text: `${name}${i}`, kind: 'word' as const, band: 'at_level' as const }));
+  const decks = () => [
+    { title: 'One', situation: null, items: words('uno', 10), spares: [] },
+    { title: 'Two', situation: null, items: [...words('uno', 1), ...words('dos', 9)], spares: [{ text: 'tres', kind: 'word' as const }] },
+  ];
+  expect(checkSkeleton(decks(), 'a1')[1]!.items.at(-1)).toEqual({ text: 'tres', kind: 'word', band: 'stretch' });
+  expect(checkSkeleton(decks(), 'a0')[1]!.items.at(-1)).toEqual({ text: 'tres', kind: 'word', band: 'at_level' });
 });

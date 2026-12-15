@@ -23,14 +23,14 @@ export const BAND_TEXT = [
   'Upper-intermediate to advanced (B2–C1). No basic or intermediate single words: nothing among the 3,000 most frequent (for travel, never words like train, ticket, map, far, airport, suitcase, passport, book or delayed). Mostly natural collocations, phrasal verbs and idiomatic phrases that make them sound like a native speaker, plus precise, less common words: about 3 advanced single words, 4 collocations and 3 idiomatic or very useful phrases. Easy items: upper-intermediate collocations they may half know. At-level items: C1 collocations and expressions. Stretch items: rarer C1–C2 items a native speaker uses.',
 ] as const;
 
-// The difficulty mix in the engine's words (Hamid, 2026-12-14: 10 % easy, 40 % at the level, 50 % a bit above; before
-// 25 / 50 / 25). The shares are `difficultyCounts` in src/plan/content-rules.ts, the one place that knows them. Live
+// The difficulty mix in the engine's words (Hamid, 2026-12-15: 35 % at the level, 65 % a bit above, nothing easy; before
+// 10 / 40 / 50, and 25 / 50 / 25 until 2026-12-14). The shares are `difficultyCounts` in src/plan/content-rules.ts, the one place that knows them. Live
 // prompts use `difficultyText` / `difficultyPlain` there, which also say what "a bit above" is for each level.
 // The rank parts of BAND_TEXT above ("Stretch items: about 1,000–1,500") are the engine's old bands: only the template
 // maker reads them (src/templates/prompts.ts, the stand-in server's ready plans). The live bands are `LEVEL_RANKS`.
-const mixOf = (easy: number, level: number, above: number) =>
-  `Mix the difficulty: about ${easy} easy item${easy === 1 ? '' : 's'} (they may know ${easy === 1 ? 'it' : 'them'} already: a quick win), about ${level} items right at their level that are most likely new to them, and about ${above} items a bit above their level: the top of the level and the first step into the next, common, short and everyday, never rare or bookish. So most of the deck is new to them and nothing is far too easy or far too hard. Order the items from easiest to hardest.`;
-export const MIX_TEXT = mixOf(1, 4, 5);
+const mixOf = (level: number, above: number) =>
+  `Mix the difficulty: about ${level} items right at their level that are most likely new to them, and about ${above} items a bit above their level: the top of the level and the first step into the next, common, short and everyday, never rare or bookish. No easy items. So the whole deck is new to them and nothing is far too hard. Order the items from easiest to hardest.`;
+export const MIX_TEXT = mixOf(3, 7);
 
 export const measuredSize = (est: number) =>
   `A short word test says they know ${est >= 5000 ? 'nearly all' : `about ${est.toLocaleString('en-US')}`} of the 5,000 most common words.`;
@@ -55,10 +55,10 @@ export function bandText(band: number, size = DOC_SIZE): string {
   return text.replace('about 3 advanced single words, 4 collocations and 3 idiomatic', `about ${n(3)} advanced single words, ${size - 2 * n(3)} collocations and ${n(3)} idiomatic`);
 }
 
-// 10 % easy, 40 % at level, 50 % a bit above (2.2). The three parts add up to the size; at 10 it is 1 / 4 / 5.
+// 35 % at level, 65 % a bit above (2.2). The two parts add up to the size; at 10 it is 3 / 7.
 export function mixText(size = DOC_SIZE): string {
   const c = difficultyCounts('a1', size)!; // the shares are the same for every level from A1
-  return mixOf(c.easy, c.at_level, c.stretch);
+  return mixOf(c.at_level, c.stretch);
 }
 
 // The text for "What to put in this deck for this learner's level". `size` = how many items the deck gets.

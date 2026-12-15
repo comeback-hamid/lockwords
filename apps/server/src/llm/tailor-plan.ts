@@ -100,7 +100,7 @@ const deckRules = (from: LevelCode, language: string) => {
   const size = deckSize(from);
   const script = scriptRule(language);
   const aim = Math.round((size.min + size.max) / 2);
-  // The mix of kinds, then how hard the items are (Hamid, 2026-12-14: 10 % easy, 40 % at the level, 50 % a bit above; none for A0).
+  // The mix of kinds, then how hard the items are (Hamid, 2026-12-15: 35 % at the level, 65 % a bit above; none for A0).
   const hard = difficultyText(from, aim);
   return `${script ? `${script} ` : ''}A deck has ${size.min} to ${size.max} items in ${language}. ${mixText(from, aim)}${hard ? ` ${hard}` : ''} Keep the same shares for another size. Each item has "text" (as a dictionary shows it, at most 60 characters), "kind" (${ITEM_KINDS.join(', ')}; a phrasal verb is "phrasal_verb" and counts as a collocation) and ${bandRule(from)} A deck also has ${sparesRule(from)} "title": 2 to 5 words in ${language}. "situation": one line, when the learner needs these words.`;
 };
