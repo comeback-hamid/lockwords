@@ -19,4 +19,4 @@
 - [x] 5.1 Tests first: the switch route; one flag per chat, press and hold, hidden by the server, nothing on iOS and web. See them fail.
 - [x] 5.2 Server: `REPORT_FLAG`, `GET /v1/kai/report-flag`, `openapi.json`, `.do/app.yaml`.
 - [x] 5.3 App: the flag in `KaiHeader`, press and hold in `ChatBubble`; the flag beside each bubble is gone.
-- [ ] 5.4 Texts (`npm run i18n:translate` once), docs, checks, Android pictures.
+- [x] 5.4 Texts (`npm run i18n:translate` once), docs, checks, Android pictures.
