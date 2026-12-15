@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { play } from '@/feel/sounds';
+import { LTR } from '@/platform/left-to-right';
 import { confettiColors, space } from '@/theme/theme';
 
 // Round 5, part C (docs/v2/round-5.md; was round 3, part H): a right quick-check answer gets a burst of confetti over
@@ -46,7 +47,7 @@ export function Confetti({ testID = 'confetti' }: { testID?: string }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.fill, styles.onTop]}
+      style={[styles.fill, styles.onTop, LTR]}
       onLayout={(e) => {
         setWidth(e.nativeEvent.layout.width);
         setHeight(e.nativeEvent.layout.height);
@@ -134,7 +135,7 @@ export function RoundConfetti({ kind = 'round' }: { kind?: PartyKind }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.fill, styles.onTop]}
+      style={[styles.fill, styles.onTop, LTR]}
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
     >
       {size.width ? pieces.map((p, i) => <Drop key={i} piece={p} t={t} width={size.width} height={size.height} />) : null}

@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 
 import { Text } from '@/components/app-text';
 import { Composer } from '@/components/chat/composer';
-import { directionStyle } from '@/components/chat/direction';
+import { directionStyle, headingSide } from '@/components/chat/direction';
 import { KaiText } from '@/components/chat/kai-text';
 import { play, tap } from '@/feel';
 import { useT } from '@/i18n';
@@ -116,7 +116,7 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
         ))}
       </View>
       {done && !right ? (
-        <Text testID="spell-answer" style={[type.calloutMedium, styles.green, directionStyle(word)]}>
+        <Text testID="spell-answer" style={[type.calloutMedium, styles.green, headingSide(word)]}>
           {t('review.check.spellAnswer', { word })}
         </Text>
       ) : null}
@@ -225,7 +225,7 @@ export function SentenceBody({ word, sentence, onSend }: { word: string; sentenc
   const line = feedback ? feedback.verdict.trim() || (feedback.good ? t('review.check.great') : '') : '';
   return (
     <View style={styles.sentence}>
-      <Text testID="sentence-title" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={[type.wordXL, styles.green, directionStyle(word)]}>
+      <Text testID="sentence-title" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={[type.wordXL, styles.green, headingSide(word)]}>
         {word}
       </Text>
       <Text style={[type.callout, styles.text2]}>{t('review.check.sentenceHint')}</Text>

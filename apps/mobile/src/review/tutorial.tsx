@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { I18nManager, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
@@ -10,6 +10,7 @@ import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
 import { roundFrame } from '@/review/frame';
+import { LTR } from '@/platform/left-to-right';
 import { card, green, ink, lift, radius, space, tutorial, type } from '@/theme/theme';
 
 // The first-round tutorial (Figma V3 T1 to T5, Hamid approved 2026-12-14; it replaced the green coach sheet with Kai,
@@ -53,9 +54,6 @@ const UNDO_MIDDLE = 12;
 // card), after the biggest ring and the tip's triangle. It ends before the speaker at the other side.
 const UNDO_TIP_LEFT = UNDO_MIDDLE + (tutorial.wave * tutorial.waveMost) / 2 + P + space[4] / 2;
 const UNDO_TIP_END = space[24] + space[8];
-// Left stays left in a right-to-left app language. The phone's layout takes `direction`; a browser page is never
-// mirrored by us, and react-native-web does not know the style.
-export const LTR = Platform.OS === 'web' ? {} : ({ direction: 'ltr' } as const);
 const typing = process.env.NODE_ENV !== 'test'; // Jest reads the whole text at once
 const moving = typing; // Jest has no frames: the loops stand still
 

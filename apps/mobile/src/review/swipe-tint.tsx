@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { LTR } from '@/platform/left-to-right';
 import { colors } from '@/theme/theme';
 
 // How far the top card is pulled toward each answer (0..1 each), set by the card's drag (`useSwipe`).
@@ -18,7 +19,7 @@ export function SwipeTint({ pull }: { pull: SharedValue<Pull> }) {
   const gotIt = useAnimatedStyle(() => ({ opacity: pull.get().gotIt }));
   const tooEasy = useAnimatedStyle(() => ({ opacity: pull.get().tooEasy }));
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[StyleSheet.absoluteFill, LTR]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Animated.View testID="tint-hard" style={[styles.left, hard]} />
       <Animated.View testID="tint-got-it" style={[styles.right, gotIt]} />
       <Animated.View testID="tint-too-easy" style={[styles.top, tooEasy]} />
