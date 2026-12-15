@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import CardsScreen from '@/app/onboarding/cards';
 import IntroScreen from '@/app/onboarding/intro';
@@ -28,6 +29,18 @@ test('the welcome screen: Kai says hello, with Let’s start and a way in for an
   expect(screen.queryByTestId('intro-dot-on')).toBeNull();
   await fireEvent.press(button('I already have an account'));
   expect(mockRouter.push).toHaveBeenCalledWith('/welcome-back'); // Log in as Figma O0-L
+});
+
+test('a short screen (iPhone SE, the iPad window): the hills are lower, so nothing covers the logo or the greeting', async () => {
+  const hills = () => StyleSheet.flatten(screen.getByTestId('welcome-hills', all).props.style).height as number;
+  const size = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 402, height: 874, scale: 3, fontScale: 1 });
+  await render(<IntroScreen />);
+  const tall = hills();
+  await screen.unmount();
+  size.mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 1 });
+  await render(<IntroScreen />);
+  expect(hills()).toBeLessThan(tall * 0.7);
+  size.mockRestore();
 });
 
 test('the 4 intro cards (b20: their own page); card 4 is Words grow like plants, with every plant stage', async () => {
