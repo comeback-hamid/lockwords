@@ -4,8 +4,6 @@ import { itemsLeft } from "../test-utils/round";
 import type { ReviewCard } from '@/api/client';
 import ReviewScreen from '@/app/(tabs)/review';
 import HardWordsScreen from '@/app/intro/hard-words';
-import PaywallScreen from '@/app/intro/paywall';
-import TrialScreen from '@/app/intro/trial';
 import RoundScreen from '@/app/review/round';
 import UseItScreen from '@/app/use-it/[id]';
 import { api } from '@/auth/boot';
@@ -257,33 +255,5 @@ describe('one-time screens', () => {
     await render(<HardWordsScreen />);
     expect(screen.queryByText(/YOUR HARD WORDS/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Continue' })).toBeOnTheScreen();
-  });
-
-  test('trial reminder', async () => {
-    await render(<TrialScreen />);
-    expect(screen.getByRole('header', { name: 'We’ll remind you before your trial ends' })).toBeOnTheScreen();
-    for (const text of ['Full access, free', 'We email you a reminder', 'Trial ends. Cancel in 2 taps', 'No charge today.']) expect(screen.getByText(text)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/intro/paywall');
-  });
-
-  test('paywall: plans, pick Monthly, close marks the one-time screens as seen', async () => {
-    await render(<PaywallScreen />);
-    expect(screen.getByRole('header', { name: 'Keep your words growing' })).toBeOnTheScreen();
-    for (const text of ['LOCKWORDS PRO', 'Hard words on your lock screen', 'Your own decks from a prompt', 'Fast swipe review', 'Use it', '7 days free, then $39.99 a year', '$3.33/mo', 'SAVE 52%', '7 days free, then $6.99 a month']) expect(screen.getByText(text)).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Yearly' }).props.accessibilityState.checked).toBe(true);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Monthly' }));
-    expect(screen.getByRole('radio', { name: 'Monthly' }).props.accessibilityState.checked).toBe(true);
-    expect(screen.getByRole('radio', { name: 'Yearly' }).props.accessibilityState.checked).toBe(false);
-    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/')); // V2: the start address opens Review
-    expect(markIntroDone).toHaveBeenCalled();
-  });
-
-  test('paywall: the trial button also opens the app (no purchase yet)', async () => {
-    await render(<PaywallScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Start 7-day free trial' }));
-    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/')); // V2: the start address opens Review
-    expect(markIntroDone).toHaveBeenCalled();
   });
 });

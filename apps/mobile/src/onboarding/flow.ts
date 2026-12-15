@@ -5,11 +5,11 @@ import type { Answers, LanguageChoice } from './store';
 
 export const TOTAL_STEPS = 12;
 
-type Screen = 'learning' | 'speaks' | 'level' | 'app-language' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'language-apps' | 'would-pay' | 'minutes';
+type Screen = 'learning' | 'speaks' | 'level' | 'app-language' | 'word-test' | 'estimate' | 'goal' | 'exam' | 'language-apps' | 'would-pay' | 'ai-permission' | 'minutes';
 // V2: every page has its own number. The two language pages are 1 and 2, the Kai chat after the minutes question is the twelfth
 // (it has no bar). "Which exam?" is a side page of the goal and keeps its number; "Keep going in …?" (b20) keeps the
-// level's. The intro cards come between the language pages and the level, with no number.
-const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'app-language': 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'language-apps': 9, 'would-pay': 10, minutes: 11 };
+// level's. The AI permission (2026-12-15) keeps the number of the question before it. The intro cards come between the language pages and the level, with no number.
+const STEP: Record<Screen, number> = { learning: 1, speaks: 2, level: 3, 'app-language': 3, 'word-test': 4, estimate: 7, goal: 8, exam: 8, 'language-apps': 9, 'would-pay': 10, 'ai-permission': 10, minutes: 11 };
 
 // The n in "n/12" (Figma Top bar).
 // Word test pages A, B, C take steps 4–6. The rare EXPERT page (D) keeps step 6, so later steps do not move.

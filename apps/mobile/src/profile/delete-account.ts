@@ -8,6 +8,7 @@ import { startSession } from '@/auth/start-session';
 import { supabase } from '@/auth/supabase';
 import { forgetEditHint } from '@/decks/edit-hint';
 import { applyAppLanguage } from '@/i18n/app-language';
+import { forgetAiPermission } from '@/onboarding/ai-permission';
 import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
@@ -58,6 +59,7 @@ export async function forgetThisPhone({ keep = [], newGuest = true }: { keep?: r
   rememberTranslation(null);
   // Last, so nothing above writes a key again. A switch keeps its new session (SECURE_KEYS[0]).
   for (const key of SECURE_KEYS) if (!keep.includes(key) && (newGuest || key !== SECURE_KEYS[0])) await quiet(sessionStorage.removeItem(key));
+  forgetAiPermission();
   forgetOnboardingFinished();
   if (!newGuest) return;
   // A new guest. With no network the app still opens; the sign-in is tried again at the next start.

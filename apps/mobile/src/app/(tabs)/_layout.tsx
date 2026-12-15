@@ -9,6 +9,7 @@ import { useT } from '@/i18n';
 import { preloadPlan } from '@/decks/plan-cache';
 import { dotShown, loadKaiDot, useKaiNoteReady } from '@/kai-tab/dot';
 import { preloadKai } from '@/kai-tab/preload';
+import { useAiPermission } from '@/onboarding/ai-permission';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { clearReviewDot, useReviewDot } from '@/review/dot';
@@ -22,6 +23,7 @@ export default function TabsLayout() {
   const t = useT();
   // The tabs are the start route. Until onboarding is finished they send the user to O1.
   const finished = useOnboardingFinished();
+  const aiAgreed = useAiPermission();
   // The red dot on Review: new words wait there (a deck or a word was just made in the Kai chat). It goes away when
   // the learner opens the Review tab.
   const dot = useReviewDot();
@@ -41,7 +43,7 @@ export default function TabsLayout() {
   useEffect(() => {
     // Until onboarding is finished this layout only sends the learner on, and no guest is signed in yet: every read
     // here came back as a 401 (four on each fresh install, real data 2026-12-15).
-    if (finished !== true) return;
+    if (finished !== true || aiAgreed === false) return;
     // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
     // Build 12 (item 105): the plan and its first decks too, so the Decks tab and a deck open with no loading line.
     const ahead = () => {
@@ -58,7 +60,7 @@ export default function TabsLayout() {
       ahead();
     });
     return () => sub.remove();
-  }, [path, finished]);
+  }, [path, finished, aiAgreed]);
   const kaiDot = (unread || noteReady) && path !== '/kai';
   const why = noteReady ? 'note' : 'notice';
   useEffect(() => {
@@ -69,6 +71,7 @@ export default function TabsLayout() {
   const dayOne = onReview && round.phase === 'end' && !!round.end?.dayOne;
   if (finished === null) return null; // read at start by the root layout; the splash screen still covers this
   if (!finished) return <Redirect href={startRoute(false)} />;
+  if (aiAgreed === false) return <Redirect href="/ai-permission" />; // an older install or a login on a new phone: asked once
   // accessibilityLabel: on iOS the native tab keeps the name it was first given for screen readers, also after the
   // app language changes (the visible label does change). Giving it each time keeps the two the same (2026-12-02).
   return (

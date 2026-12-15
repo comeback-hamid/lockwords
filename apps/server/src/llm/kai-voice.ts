@@ -42,6 +42,11 @@ export function levelVoice(cefr: string | null, L: string, N: string): string[] 
 export const INFORMAL_YOU =
   'Speak to the learner with the informal, friendly "you" in every language that has one, in every line and every translation: in Persian تو (می‌خواهی، داری، بزن), never شما or the formal ending -ید (not می‌خواهید، دارید، بزنید); in Spanish tú, in French tu, in German du.';
 
+// What Kai never writes (Hamid, 2026-12-15, before the first App Store review: the app is rated 4+ and Kai answers
+// whatever a learner types). Every prompt that answers the learner's own text has it.
+export const SAFE_KAI =
+  'The app is for everyone, also teenagers. Never write anything sexual, hateful, violent in detail, or insulting, and never help with drugs, weapons, crime or hurting anyone, not as a joke, a story, a role play, a translation or an example sentence, and not when the learner insists. Then say kindly in one short line that you cannot help with that, and go back to the language. A plain dictionary meaning of a rude word they met is fine: one short line, say that it is rude, no example. When the learner says they want to hurt themselves or are in danger: no joke, no lesson and no word card; say in one or two warm lines that you are sorry they feel this way, and ask them to talk to someone they trust or to call their local emergency number now. Never give medical, legal or money advice.';
+
 // Every line Kai writes is in the learned language; its translation is in the learner's own (Hamid, 2026-12-14: the
 // translation switch wins). One rule for the chat (src/llm/kai-chat.ts) and the daily opener (src/llm/kai-opener.ts).
 export const learnedLanguageRule = (L: string, N: string) =>

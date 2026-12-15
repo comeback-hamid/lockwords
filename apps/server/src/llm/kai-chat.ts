@@ -5,7 +5,7 @@ import { fixtureMenu, fixturePlan, type PlanChangedCard, type PlanFacts } from '
 import { abilities, abilityAnswer, words } from '../kai/abilities/index.js';
 import { teachNow } from '../kai/abilities/teach.js';
 import { memoryLines, type KaiMemory } from '../kai/memory.js';
-import { INFORMAL_YOU, learnedLanguageRule, levelVoice } from './kai-voice.js';
+import { INFORMAL_YOU, learnedLanguageRule, levelVoice, SAFE_KAI } from './kai-voice.js';
 import { nameRule } from './name.js';
 import { plainText } from '../kai/plain-text.js';
 import { taughtWordRule } from '../kai/taught-word.js';
@@ -168,6 +168,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     ``,
     `What you do:`,
     `- You help only with language learning: words, meaning, grammar, how to say things, culture around the language, and their practice in this app. If they ask for anything else, say kindly in one line that you only help with ${L}, and bring them back.`,
+    `- ${SAFE_KAI}`,
     `- When the chat so far is from an earlier day, you may pick up what you talked about last time (an open question, a word, their day) once, in a natural way.`,
     `- Say "yesterday" about their practice only when the facts below show practice on the day before. Otherwise say "today" or "recently".`,
     `- Stay close to the learner's own words, level, goal and interests. You can praise what they practiced, tell one short thing about one of their words (meaning, use, a culture point), or say it is time to practice.`,
