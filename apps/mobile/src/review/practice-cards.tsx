@@ -9,6 +9,7 @@ import { KaiText } from '@/components/chat/kai-text';
 import { play, tap } from '@/feel';
 import { useT } from '@/i18n';
 import { sayWord } from '@/review/speak';
+import { piecesRow } from '@/review/pieces-row';
 import { SpeakerIcon } from '@/review/speaker-icon';
 import { evenRows, isSpelled, longestTile, spellGroups, spellRows, spellTiles } from '@/review/spell';
 import type { SentenceFeedback } from '@/review/types';
@@ -90,7 +91,7 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
       <Text style={[type.caption, styles.text2]}>{t('review.check.hearAgain')}</Text>
       <View testID="spell-slots" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.rows} accessibilityLabel={done ? undefined : t('review.check.spellSlots', { count: slots.filter((l) => l !== ' ').length })}>
         {slotRows.rows.map((row) => (
-          <View key={row[0]} style={styles.row}>
+          <View key={row[0]} style={[styles.row, piecesRow(word)]}>
             {row.map((i) =>
               slots[i] === ' ' ? (
                 <View key={i} style={styles.gap} />
@@ -121,7 +122,7 @@ export function SpellBody({ word, voiceUrl, top, done, onDone }: { word: string;
       ) : null}
       <View style={[styles.rows, styles.tiles]}>
         {tileRows.map((row) => (
-          <View key={row[0]} style={styles.row}>
+          <View key={row[0]} style={[styles.row, piecesRow(word)]}>
             {row.map((i) => {
               const slot = placed.indexOf(i);
               return <Tile key={i} id={i} label={tiles[i]!} font={font} width={tileWidth} slotWidth={slotWidth} slot={slot < 0 ? null : slot} slotViews={slotViews} done={done} onPress={() => (slot < 0 ? put(i) : takeBack(slot))} />;
