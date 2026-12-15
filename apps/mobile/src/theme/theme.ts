@@ -148,10 +148,12 @@ export const card = {
 // The first-round tutorial (Figma V3 T1 to T5, Hamid 2026-12-14): one green tip, a big arrow, the card's nudge.
 export const tutorial = {
   arrow: 88, // the big arrow's circle
+  shortPhone: 700, // a window lower than this (iPhone SE) starts step 4's arrow above the card
   arrowBob: 8, // how far the arrow bobs toward the swipe
   bobMs: 1000,
   tipSize: 28, // Mona Sans SemiBold 28/33
   tipLine: 33,
+  tipSmaller: [{ fontSize: 22, lineHeight: 26 }, { fontSize: 17, lineHeight: 22 }], // step 5, when one line has no room at 28
   tipRadius: 18,
   pointer: 12, // the tip's small triangle: half its width, and its height
   nudge: 38, // the card moves this far toward the swipe, then springs back
@@ -160,7 +162,8 @@ export const tutorial = {
   tease: 28, // degrees the card starts to turn on the tap step
   nudgeEveryMs: 2000,
   tapRing: 56,
-  wave: 44, // the rings around Undo start this big
+  wave: 44, // the rings around Undo
+  waveMost: 1.4, // how big a ring gets: it stays on the screen and under the practice clock (2026-12-15)
   waveMs: 1500,
   dot: 6,
   dotLong: 20,
