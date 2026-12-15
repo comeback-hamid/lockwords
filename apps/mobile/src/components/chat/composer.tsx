@@ -34,7 +34,7 @@ const INPUT_MAX = MAX_LINES * LINE + space[12];
 // the text stays in the box, and send waits. onTextChange: the screen hears typing (Kai listens while there is text).
 // Return on the keyboard sends the text (when it can) and always closes the keyboard.
 // In a browser Enter sends and Shift+Enter is a new line (`sendOnEnter`).
-// The typed text is aligned by its own script (Persian to the right).
+// The typed text is aligned by its own script (Persian to the right); the empty box by the script of its hint.
 // `area` (Figma V3 PR7, Make a sentence on a card): a tall pressed-in box with no line, the text at the top and the
 // round button at the bottom right; no page band around it.
 // `where`: which chat box it is, for the mic's events (docs/events.md, "The mic"). Without it nothing is counted.
@@ -54,6 +54,9 @@ export function Composer({ where, placeholder, onSend, maxLength = 80, mic = tru
   // A browser's text box does not grow by itself: its height follows the text here (nothing on the phone).
   useGrowingTextBox(input, voice === 'off' ? text : '', INPUT_MIN, INPUT_MAX);
   const ready = text.trim() !== '';
+  // The empty box goes by its hint: a Persian hint with "Kai" in it was drawn from left to right, its words in the
+  // wrong order (Hamid, 2026-12-15).
+  const shown = text || placeholder;
   const send = () => {
     if (!ready || !canSend) return;
     markSpokenSend(spoken);
@@ -140,7 +143,7 @@ export function Composer({ where, placeholder, onSend, maxLength = 80, mic = tru
               placeholderTextColor={colors.muted}
               maxLength={maxLength}
               returnKeyType="send"
-              style={[area ? type.body : type.callout, styles.input, area && styles.areaInput, directionStyle(text), fontFor(text, area ? type.body : type.callout)]}
+              style={[area ? type.body : type.callout, styles.input, area && styles.areaInput, directionStyle(shown), fontFor(text, area ? type.body : type.callout)]}
               selectionColor={colors.button}
             />
             {ready ? (
