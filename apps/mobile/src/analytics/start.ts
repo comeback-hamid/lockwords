@@ -7,6 +7,7 @@ import { POSTHOG } from '@/config/analytics';
 import { reportUpdates } from '@/updates/ota';
 import { backend } from '@/config/backend';
 
+import { loadTeamPhone } from './team';
 import { analyticsOn, setClient, setPerson, track } from './index';
 import { watchAppState, watchEndCards, watchErrors, watchRound } from './watch';
 
@@ -37,6 +38,7 @@ export function startAnalytics() {
       reset: () => void posthog.reset(),
     });
     setPerson({ platform: Platform.OS, app_version: Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? null, app_build: Application.nativeBuildVersion ?? null });
+    void loadTeamPhone(); // a phone of our own team stays out of the charts
     track('app_opened');
     reportUpdates(); // which over-the-air update runs, and when a new one is ready (docs/ota-updates.md)
     watchAppState();
