@@ -44,6 +44,7 @@ import { createLearnerPlanStore } from './db/plan.js';
 import { createStoreReader } from './access/revenuecat.js';
 import { accessSettings } from './access/rule.js';
 import { createAccessStore } from './access/store.js';
+import { showAiPermission } from './routes/app-settings.js';
 import { showReportFlag } from './reports/routes.js';
 import { createReportStore } from './reports/store.js';
 import { createAccountStore } from './profile/account.js';
@@ -209,6 +210,7 @@ const app = createApp({
   access: createAccessStore(db), // free-limits
   reports: createReportStore(db),
   showReportFlag: showReportFlag(env.REPORT_FLAG),
+  showAiPermission: showAiPermission(env.AI_PERMISSION_PAGE),
   accessSettings: accessSettings(env),
   ...(env.REVENUECAT_SECRET_KEY ? { storeReader: createStoreReader(env.REVENUECAT_SECRET_KEY, env.REVENUECAT_PROJECT_ID) } : {}), // paywall-v3
   webhookSecret: env.REVENUECAT_WEBHOOK_SECRET,

@@ -5,6 +5,7 @@ import { requireUser, type AuthSettings } from './auth.js';
 import type { DeckJobs } from './decks/jobs.js';
 import type { RandomWordsStore } from './decks/random-words.js';
 import type { KaiStore } from './kai/chat.js';
+import { appSettings } from './routes/app-settings.js';
 import { health } from './routes/health.js';
 import type { KaiChat } from './llm/kai-chat.js';
 import type { Monitoring } from './monitoring.js';
@@ -153,7 +154,7 @@ export type CardsStore = {
   addExamples?(cardId: string, examples: string[]): Promise<void>;
 };
 // Everything after users is optional so tests of other routes do not have to fake it.
-export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; wordVoices?: VoiceDeps; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; wordInfo?: WordInfoHeal; profileView?: ProfileViewStore; account?: AccountStore; loginRemover?: LoginRemover; deckPictures?: PictureLibrary; kaiTab?: KaiTab; access?: AccessStore; accessSettings?: AccessSettings; storeReader?: StoreReader; webhookSecret?: string; reports?: ReportStore; showReportFlag?: boolean } & OnboardingKaiDeps;
+export type AppDeps = AuthSettings & { monitoring?: Monitoring; planChanges?: PlanChanges; kaiNotices?: KaiNotices; users: UsersStore; profiles?: ProfilesStore; decks?: DecksStore; deckMaker?: DeckMaker; cards?: CardsStore; widget?: WidgetStore; notifications?: NotificationStore; transcriber?: Transcriber; useItJudge?: UseItJudge; wordAsker?: WordAsker; kaiReplier?: KaiReplier; deckJobs?: DeckJobs; deckWaitMs?: number; wordTests?: WordTestStore; wordPackMaker?: WordPackMaker; languageChecker?: LanguageChecker; kai?: KaiStore; kaiChat?: KaiChat; kaiNow?: () => Date; reviewNow?: () => Date; webOrigins?: string[]; progress?: ProgressStore; plans?: PlanStore; deckPlanner?: DeckPlanner; kaiScripts?: KaiScriptStore; scriptTranslator?: ScriptTranslator; randomWords?: RandomWordsStore; pictures?: PicturesStore; wordPictures?: WordPictureJobs; voices?: Pick<VoiceStore, 'read'>; voiceJobs?: VoiceJobs; wordVoices?: VoiceDeps; learnerPlan?: LearnerPlanStore; planJobs?: PlanJobs; spareJobs?: SpareJobs; wordInfo?: WordInfoHeal; profileView?: ProfileViewStore; account?: AccountStore; loginRemover?: LoginRemover; deckPictures?: PictureLibrary; kaiTab?: KaiTab; access?: AccessStore; accessSettings?: AccessSettings; storeReader?: StoreReader; webhookSecret?: string; reports?: ReportStore; showReportFlag?: boolean; showAiPermission?: boolean } & OnboardingKaiDeps;
 
 // Without deps (some unit tests) every /v1 route answers 401.
 export function createApp(deps?: AppDeps) {
@@ -171,6 +172,7 @@ export function createApp(deps?: AppDeps) {
     }),
   );
   app.route('/health', health);
+  app.route('/app-settings', appSettings(deps)); // read at every app start, before the login
   app.route('/pictures', pictureRoutes(deps?.pictures, deps?.deckPictures));
   app.route('/voices', voiceRoutes(deps?.voices));
   app.route('/webhooks/revenuecat', revenuecatWebhook(deps ?? {})); // paywall-v3: its own secret, no learner token
