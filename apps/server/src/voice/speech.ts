@@ -1,4 +1,5 @@
 import { languageName } from '../llm/make-deck.js';
+import { DEFAULT_VOICE, languageCode } from './native-voices.js';
 
 // The sound of one word or phrase, as a small MP3 (an iPhone plays it as it is). Made once per word and kept (voice/voices.ts).
 // `language`: what the learner learns, a code like "es" or a typed name.
@@ -60,20 +61,14 @@ class SaidElse extends Error {
 // `all` by default) come from it. `eleven_v4` is its newest model, "the highest fidelity … and broadest language support"
 // (90+ languages, Persian too; models page, read 2026-12-14). It takes the language as `language_code`.
 export const ELEVENLABS_MODEL = 'eleven_v4';
-// "Theo Teacher – Clear & Trustworthy", a Voice Library voice (Hamid, 2026-12-14, after listening to samples in six
-// languages: slow, clear and articulated). George, the voice before, is retired by ElevenLabs on 2026-12-31.
-// ELEVENLABS_VOICE_ID still picks another one.
-export const ELEVENLABS_VOICE = 'TIKjTeWOFujJEvXK1qIU';
+// The default voice (English). Each language has its own native voice: `voiceFor` in native-voices.ts.
+export const ELEVENLABS_VOICE = DEFAULT_VOICE;
 // How many calls may be open at once. ElevenLabs answers 429 above its plan's limit (Starter 3, Creator 5). A deck says 4 words
 // at a time and the queue runs 2 decks, so without this a busy minute failed many words at once (2026-12-14 19:56 UTC:
 // 29 failures, logged only as "Error").
 export const ELEVENLABS_AT_ONCE = 3;
 // A busy answer (429, or 5xx) is tried again after these waits; any other failure is not.
 const RETRY_WAITS_MS = [1_000, 3_000];
-
-// The language code ElevenLabs takes: the main part of a code ("zh-Hant" → "zh"). A typed-in language name has none,
-// and the model reads the language from the text.
-const languageCode = (language: string) => /^[a-z]{2,3}(?:[-_][a-z0-9]+)*$/i.exec(language.trim())?.[0].split(/[-_]/)[0]!.toLowerCase();
 
 // A tiny gate: at most `size` callers inside at once, the rest wait in turn.
 function gate(size: number) {
@@ -102,14 +97,15 @@ async function failureOf(res: Response): Promise<{ code?: string; message: strin
   return { ...(code ? { code } : {}), message: typeof o.message === 'string' ? o.message : '' };
 }
 
-type ElevenOpts = { voiceId?: string; model?: string; atOnce?: number; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> };
+// `voiceFor`: the voice of a language (native-voices.ts). Without it one voice (`voiceId`) says everything.
+type ElevenOpts = { voiceFor?: (language: string) => string; voiceId?: string; model?: string; atOnce?: number; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> };
 export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fetch, opts: ElevenOpts = {}): SpeechMaker => {
   const inside = gate(opts.atOnce ?? ELEVENLABS_AT_ONCE);
   const log = opts.log ?? ((l: string) => console.error(l));
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const voice = opts.voiceId ?? ELEVENLABS_VOICE, model = opts.model ?? ELEVENLABS_MODEL;
+  const model = opts.model ?? ELEVENLABS_MODEL;
   type Answer = { ok: true; sound: Buffer } | { ok: false; status: number; code?: string; message: string };
-  const once = (text: string, code: string | undefined) =>
+  const once = (text: string, voice: string, code: string | undefined) =>
     inside(async (): Promise<Answer> => {
       const res = await fetchFn(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
         method: 'POST',
@@ -122,9 +118,9 @@ export const elevenLabsSpeechMaker = (apiKey: string, fetchFn: typeof fetch = fe
     });
   return {
     async say(text, language) {
-      const code = languageCode(language);
+      const code = languageCode(language), voice = opts.voiceFor?.(language) ?? opts.voiceId ?? ELEVENLABS_VOICE;
       for (let attempt = 0; ; attempt++) {
-        const r = await once(text, code);
+        const r = await once(text, voice, code);
         if (r.ok) {
           if (!r.sound.length) throw new Error('speech has no audio');
           if (r.sound.length > MAX_SOUND_BYTES) throw new Error('speech is too big');
