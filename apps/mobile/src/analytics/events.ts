@@ -4,6 +4,8 @@
 // Words and decks go as ids only. `clean` (./clean.ts) also drops such fields when an event is sent.
 
 type Direction = 'got_it' | 'hard' | 'too_easy';
+// The chat box the mic is in: the Kai tab, the onboarding chat, the Use it page, Make a sentence on a card.
+export type VoicePlace = 'kai' | 'onboarding' | 'use_it' | 'sentence';
 
 export type Events = {
   // The app itself (./watch.ts, src/api/client.ts).
@@ -27,6 +29,7 @@ export type Events = {
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };
   profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; daily_minutes: number; language_apps?: string; would_pay?: string };
   onboarding_kai_turn: { turn: number; done: boolean };
+  onboarding_kai_answered: { question: 'name' | 'question'; how: 'tap' | 'typed' | 'voice' }; // the learner answered Kai
   onboarding_finished: undefined;
   first_round_started: { items: number };
   first_round_finished: undefined;
@@ -72,14 +75,20 @@ export type Events = {
   // Kai chat step 1 (2026-12-14): the Kai tab showed today's note (once per note); the dot was put on the Kai tab.
   kai_note_shown: { note_kind: string | null; asks: boolean };
   kai_dot_shown: { why: 'note' | 'notice' };
-  // Part B of Kai chat step 1: how = a tapped option or typed text; option_kind = the tapped option's kind; turn = the turn's number after the day's note.
-  kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string; how?: 'tap' | 'typed'; option_kind?: string; turn?: number };
+  // Part B of Kai chat step 1: how = a tapped option, typed text or (2026-12-15) text the mic wrote; option_kind = the tapped option's kind; turn = the turn's number after the day's note.
+  kai_message_sent: { where: 'tab' | 'notice' | 'add_word' | 'make_deck' | 'card'; ok: boolean; error: string | null; card_id?: string; how?: 'tap' | 'typed' | 'voice'; option_kind?: string; turn?: number };
   kai_sentence_judged: { good: boolean; counted: boolean }; // Kai judged a sentence the learner wrote in the Kai tab
   kai_chat_closed: { turns: number | null }; // Kai closed the talk after the note (one option: "Keep going")
   kai_chat_went_on: undefined; // the learner tapped "Keep going"
   kai_notice_shown: { notice_id: string; kind?: 'easy' | 'hard' | 'fit'; first_round?: boolean }; // b20: kind and first_round of the message read
   kai_notice_answered: { notice_id: string; answer: 'ok' | 'yes' | 'no' };
   kai_translation_set: { on: boolean };
+
+  // The mic in a chat box (2026-12-15). Never what was said. `seconds`: how long the server took to write it.
+  voice_started: { where: VoicePlace };
+  voice_written: { where: VoicePlace; seconds: number };
+  voice_cancelled: { where: VoicePlace };
+  voice_failed: { where: VoicePlace; reason: 'no_permission' | 'no_mic' | 'not_recorded' | 'heard_nothing' | 'not_written' };
 
   // Decks and words.
   deck_asked: { deck_id: string };
@@ -145,6 +154,7 @@ export type Person = {
   app_build?: string | null;
   platform?: string;
   has_widget?: boolean;
+  $internal_or_test_user?: boolean; // a phone of our team, or a simulator (./team.ts); PostHog's own name for it
   update_id?: string | null; // the over-the-air update running now (src/updates/ota.ts)
   update_channel?: string | null; // preview or production
   update_embedded?: boolean; // true = the code built into the app

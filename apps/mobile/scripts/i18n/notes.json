@@ -252,7 +252,7 @@
     "login.line": "Line under the heading on the login screen, normal version. It gives the reason to sign in: learning progress is saved to the account. It continues the thought of the heading.",
     "login.welcomeTitle": "Main heading at the top of the login screen, version for a learner who has used the app before. A warm greeting to a returning person. Keep it short.",
     "login.welcomeLine": "Line under the greeting heading on the login screen, returning-user version. \"Plan\" means the learner's own set of flashcard decks, the same word as the My plan tab.",
-    "login.apple": "Button on the login screen, first of three sign-in choices. Tapping it signs in using an Apple account. \"Apple\" is a brand name, do not translate it. Use your language's usual Apple wording.",
+    "login.apple": "Button on the login screen, first of three sign-in choices. Tapping it signs in using an Apple account. \"Apple\" is a brand name, do not translate it. Use Apple's own words for its \"Continue with Apple\" button in your language (the list is in __tests__/login-apple-words.test.ts).",
     "login.google": "Button on the login screen, second of three sign-in choices. Tapping it signs in using a Google account. \"Google\" is a brand name, do not translate it. Match the wording of the other two buttons.",
     "login.email": "Button on the login screen, third of three sign-in choices. Tapping it signs in using an email address instead of Apple or Google. Match the wording of the other two buttons.",
     "login.appleSoon": "Small centered caption under the three login buttons, only on Android and on the web, where the Apple button is not working yet. Friendly, not an error.",
