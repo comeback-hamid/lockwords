@@ -39,6 +39,9 @@ export default function TabsLayout() {
   const noteReady = useKaiNoteReady();
   useEffect(() => void loadKaiNoticeRead(), []);
   useEffect(() => {
+    // Until onboarding is finished this layout only sends the learner on, and no guest is signed in yet: every read
+    // here came back as a 401 (four on each fresh install, real data 2026-12-15).
+    if (finished !== true) return;
     // Batch 0 (G27): Kai's chat and today's opener are read ahead, so the Kai tab opens with no wait.
     // Build 12 (item 105): the plan and its first decks too, so the Decks tab and a deck open with no loading line.
     const ahead = () => {
@@ -55,7 +58,7 @@ export default function TabsLayout() {
       ahead();
     });
     return () => sub.remove();
-  }, [path]);
+  }, [path, finished]);
   const kaiDot = (unread || noteReady) && path !== '/kai';
   const why = noteReady ? 'note' : 'notice';
   useEffect(() => {

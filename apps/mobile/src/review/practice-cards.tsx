@@ -233,7 +233,7 @@ export function SentenceBody({ word, sentence, onSend }: { word: string; sentenc
           <Text style={[type.body, styles.ink, directionStyle(sentence.text)]}>{sentence.text}</Text>
         </View>
       ) : (
-        <Composer area placeholder={t('review.check.sentencePlaceholder')} maxLength={300} defaultValue={sentence?.text ?? ''} onSend={onSend} />
+        <Composer where="sentence" area placeholder={t('review.check.sentencePlaceholder')} maxLength={300} defaultValue={sentence?.text ?? ''} onSend={onSend} />
       )}
       {sentence?.state === 'waiting' ? (
         <View testID="sentence-waiting" style={styles.waiting} accessible accessibilityLabel={t('review.check.sentenceWaiting')}>
