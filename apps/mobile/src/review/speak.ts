@@ -1,8 +1,10 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { Platform } from 'react-native';
 
 import { resetAudioMode, setAudioMode } from '@/feel/audio-mode';
 import { clearSoundStates, keyOf, setSoundState as setState, soundState } from '@/review/sound-state';
 import { voiceAsker } from '@/review/voice-asker';
+import { forgetVoice, keepVoice, keptVoice } from '@/review/voice-files';
 
 // A word is said only with its sound file, made once on the server with a good AI voice (V2, Hamid 2026-12-02).
 // Hamid, 2026-12-14: **never the phone's own voice.** A word with no file yet (`voiceUrl` missing) asks the server for
@@ -70,13 +72,39 @@ const players = new Map<string, AudioPlayer>(); // by address, oldest first
 let playing: AudioPlayer | null = null;
 let wanted: string | null = null; // the word the learner tapped last; only it may start when its sound comes
 
+// The players whose sound was loaded once. On Android `isLoaded` is true only while a sound is ready to go on: at its end
+// it turns false, and a replay waited 10 s for a sound the phone had (Hamid, 2026-12-15).
+const loadedOnce = new WeakSet<AudioPlayer>();
+function isReady(player: AudioPlayer): boolean {
+  if (player.isLoaded) loadedOnce.add(player);
+  return loadedOnce.has(player);
+}
+
+// The player of one sound: from the phone when it is kept there, else downloaded whole first (src/review/voice-files.ts
+// on Android, where expo-audio's own download can leave half a file).
+function makePlayer(voiceUrl: string): AudioPlayer {
+  const kept = keptVoice(voiceUrl);
+  if (kept) return createAudioPlayer(kept);
+  if (Platform.OS !== 'android') return createAudioPlayer(voiceUrl, { downloadFirst: true });
+  const player = createAudioPlayer(null);
+  void keepVoice(voiceUrl).then(
+    (file) => {
+      if (players.get(voiceUrl) === player) player.replace(file);
+    },
+    () => {
+      if (players.get(voiceUrl) === player) dropFile(voiceUrl); // the next tap downloads it again
+    },
+  );
+  return player;
+}
+
 function loadFile(voiceUrl: string): AudioPlayer | null {
   const had = players.get(voiceUrl);
   if (had) return had;
   try {
     // Heard with the ring switch on silent; other sound (music) gets lower while the word plays.
     setAudioMode('word');
-    const player = createAudioPlayer(voiceUrl, { downloadFirst: true });
+    const player = makePlayer(voiceUrl);
     players.set(voiceUrl, player);
     for (const [oldest, old] of players) {
       if (players.size <= VOICES_KEPT) break;
@@ -114,8 +142,9 @@ export function loadVoice(voiceUrl: string | null | undefined, word?: string, ca
 // true = the file plays. false = it is not loaded (yet) or it broke.
 function playFile(voiceUrl: string): boolean {
   const player = players.get(voiceUrl);
-  if (!player?.isLoaded) return false;
+  if (!player) return false;
   try {
+    if (!isReady(player)) return false;
     if (playing && playing !== player) playing.pause();
     setAudioMode('word'); // a feedback sound (`@/feel`) may have set the quiet-on-silent mode
     // A second tap starts the word again. A file that played to its end sometimes ignores `play` until the seek is
@@ -154,19 +183,21 @@ function playWhenLoaded(word: string, voiceUrl: string) {
     // A player let go meanwhile (`VOICES_KEPT`) throws when it is read: the spinner must end then too.
     let isLoaded = false;
     try {
-      isLoaded = player.isLoaded;
+      isLoaded = isReady(player);
     } catch {
       dropFile(voiceUrl);
       return setState(word, 'none');
     }
     if (isLoaded) return setState(word, playFile(voiceUrl) ? 'ready' : 'none');
+    if (players.get(voiceUrl) !== player) return setState(word, 'none'); // its download failed
     if (Date.now() - started >= LOAD_WAIT_MS) {
       dropFile(voiceUrl); // the next tap loads it again
+      forgetVoice(voiceUrl);
       return setState(word, 'none');
     }
     setTimeout(check, LOAD_CHECK_MS);
   };
-  if (player.isLoaded) return check();
+  if (isReady(player)) return check();
   setState(word, 'loading');
   setTimeout(check, LOAD_CHECK_MS);
 }
