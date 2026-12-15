@@ -208,3 +208,17 @@ test('Make a sentence on a card, and a question about a word', async () => {
   // The model did not name its example here: the learner's own ask says there is one.
   expectStays(pairs(await json<Said>(l.me(`/v1/cards/${card.id}/ask`, 'POST', { question: 'Give me an example' }))), example(card.word));
 }, 60_000);
+
+// Found with the real model on 2026-12-15: "Give me a few ways to start" got a hello and three starts = four lines. The
+// whole answer was refused twice, and the learner saw "Kai is not here".
+test('one line too many: the first three are shown, the answer is not lost and not asked for again', async () => {
+  const l = await learner();
+  const w = l.words[0]!.word;
+  let calls = 0;
+  const starts = [`I like ${w}…`, `There is ${w}…`, `We need ${w}…`];
+  kaiChat = { answer: async () => (calls++, { lines: [{ text: 'Here are three starts:', translation: 'این هم سه شروع:' }, ...starts.map((text) => ({ text, translation: FA }))], options: starts, optionTranslations: [null, null, null], sentence: w }) };
+  const a = await turn(l.me, { text: 'Give me a few ways to start', tab: true, cardId: l.words[0]!.id });
+  expect(calls).toBe(1);
+  expect(a.messages.map((m) => m.text.replaceAll('**', ''))).toEqual(['Here are three starts:', ...starts.slice(0, 2)]);
+  expect(a.choices.map((c) => c.translation)).toEqual([null, null, null]);
+}, 60_000);
