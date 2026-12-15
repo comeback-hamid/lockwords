@@ -5,6 +5,6 @@
 export const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '';
 export const ENTITLEMENT = 'pro'; // RevenueCat's name for what the year gives
 export const YEARLY = 'lockwords_pro_yearly'; // the App Store product
-// The three testimonials need each person's written OK (the quote, the photo and the name shown) before real users see
-// them (docs/paywall.md). Until then they show in development and on the `preview` channel only.
-export const TESTIMONIALS_APPROVED = false;
+// The three testimonials show to everyone: Hamid said he has each person's consent (2026-12-15; docs/paywall.md).
+// false = only in development and on the `preview` channel, and an App Store build does not carry the photos.
+export const TESTIMONIALS_APPROVED = true;
