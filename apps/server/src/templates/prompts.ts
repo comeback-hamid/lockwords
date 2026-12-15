@@ -4,7 +4,7 @@ import { bandText } from '../decks/band.js';
 
 // The ready plans keep the mix they were written and judged with (25 % easy, 50 % at level, 25 % stretch; see
 // MIN_SHARE in checks.ts). The real server makes every plan live since 2026-12-08 and uses the mix of 2026-12-14
-// (10 / 40 / 50, src/plan/content-rules.ts); templates serve only the stand-in server (local runs, Maestro).
+// (35 % at the level, 65 % a bit above; src/plan/content-rules.ts); templates serve only the stand-in server (local runs, Maestro).
 // Making templates again would need this text, MIN_SHARE and the band meaning below changed together.
 const TEMPLATE_MIX =
   'Mix the difficulty: about 3 easy items (they may know them already: a quick win), about 5 items right at their level that are most likely new to them, and about 2 stretch items a bit above their level. So about half the deck is new to them and nothing is far too easy or far too hard. Order the items from easiest to hardest.';
