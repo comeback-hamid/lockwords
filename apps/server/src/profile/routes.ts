@@ -38,6 +38,8 @@ const ProfileViewSchema = z
     wordsPerDay: count,
     dailyMinutes: count.optional(), // b20: the daily minimum, 2 to 4 (4 when none was saved); always sent, optional for older readers
     appLanguage: z.enum(['native', 'target']).nullable(),
+    languageApps: z.string().optional(), // onboarding: how many language apps are on the phone; left out when never asked
+    wouldPay: z.string().optional(), // onboarding: would they pay; left out when never asked
     name: z.string().nullable(),
     occupation: z.string().nullable(),
     targetDate: z.string().nullable(),
