@@ -7,6 +7,7 @@ import { teachNow } from '../kai/abilities/teach.js';
 import { memoryLines, type KaiMemory } from '../kai/memory.js';
 import { INFORMAL_YOU, learnedLanguageRule, levelVoice } from './kai-voice.js';
 import { nameRule } from './name.js';
+import { plainText } from '../kai/plain-text.js';
 import { taughtWordRule } from '../kai/taught-word.js';
 
 // AI task: one turn of the New words chat. Kai answers as an agent that knows and remembers the learner.
@@ -87,13 +88,14 @@ export const KaiAnswerSchema = z.object({
       }))
     .min(1)
     .max(MAX_LINES),
-  options: z.array(z.string().trim().min(1).max(MAX_OPTION_CHARS)).max(MAX_MENU_OPTIONS).default([]),
+  // A button shows its text as it is: no ** marks (2026-12-15: "The **bug** is in my ...").
+  options: z.array(z.string().transform((o) => plainText(o).trim()).pipe(z.string().min(1).max(MAX_OPTION_CHARS))).max(MAX_MENU_OPTIONS).default([]),
   // The options in the learner's own language. Extra: anything that is not a list of texts is dropped, it never fails Kai's lines.
   optionTranslations: z
     .unknown()
     .optional()
     // An entry that is not a text (null: an option to say in the learned language) is '': that option has no translation.
-    .transform((t) => (Array.isArray(t) && t.length && t.some((o) => typeof o === 'string') ? t.map((o) => (typeof o === 'string' ? o.trim().slice(0, MAX_OPTION_CHARS * 2) : '')) : undefined)),
+    .transform((t) => (Array.isArray(t) && t.length && t.some((o) => typeof o === 'string') ? t.map((o) => (typeof o === 'string' ? plainText(o).trim().slice(0, MAX_OPTION_CHARS * 2) : '')) : undefined)),
   // What each option is: 'say' = something for the learner to say or write (a sentence, its start, a gap), 'tell' = a
   // command or an answer to Kai. Extra, like the translations: src/kai/one-language.ts decides.
   optionKinds: z.unknown().optional().transform((k) => (Array.isArray(k) ? k.map((x) => (x === 'say' || x === 'tell' ? x : null)) : undefined)),

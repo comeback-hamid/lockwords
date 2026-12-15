@@ -5,6 +5,7 @@ import { INFORMAL_YOU } from '../llm/kai-voice.js';
 import { nameRule } from '../llm/name.js';
 import type { Learner } from '../plan/learner.js';
 import { levelCode } from '../plan/template.js';
+import { plainText } from './plain-text.js';
 
 // The onboarding chat with Kai (docs/product.md 7.1 step 7, docs/v2/contract.md 8). After the name, Kai asks 2 to 4
 // short questions and decides the number itself. The second one is always the goal question (round 2: what the learner
@@ -28,7 +29,8 @@ export type OnboardingReply = { done: boolean; lines: OnboardingLine[]; options?
 export type OnboardingKai = { next(input: OnboardingInput): Promise<unknown> }; // checked by checkTurn
 
 const Line = z.object({ text: z.string().trim().min(1).max(200), translation: z.string().trim().max(300).nullish() });
-const Option = z.object({ text: z.string().trim().min(1).max(40), translation: z.string().trim().max(60).nullish() });
+const bare = z.string().transform((t) => plainText(t).trim()); // a button shows its text as it is: no ** marks
+const Option = z.object({ text: bare.pipe(z.string().min(1).max(40)), translation: bare.pipe(z.string().max(60)).nullish() });
 const text = z.string().nullish();
 const Raw = z.object({
   lines: z.array(Line).max(3),
