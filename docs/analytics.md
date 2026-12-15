@@ -15,7 +15,7 @@ Last updated 2026-12-15.
 | Lockwords · Onboarding | where people stop, the word test, the tutorial, what they answered |
 | Lockwords · Kai chat | messages per person and day, share who used voice, typed or tapped, why the mic failed |
 | Lockwords · Errors | server errors by route and status, no connection, app errors |
-| Lockwords · Paying | empty until the paywall: who pays, by "would you pay?" |
+| Lockwords · Paying | empty until the paywall is live: who pays, by "would you pay?" |
 
 All of them leave out our team's phones and Apple's test phones (`docs/events.md`, "Our own team").
 

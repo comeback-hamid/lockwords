@@ -239,7 +239,7 @@ Sent by the app:
 
 | Event | Fired when | Properties |
 |---|---|---|
-| `paywall_shown` | the paywall opens | `from` (`PaywallFrom` in `src/paywall/open.ts`: which button or moment opened it) |
+| `paywall_shown` | the paywall opens | `from` (what opened it: `minutes_used` = the button on "today's free minutes are used", `minutes_link` = the link on "practice more", `done_link` = the link on "See you tomorrow", `first_round` = by itself after the first round) |
 | `paywall_step_shown` | a step shows | `step` (1 = what you get, 2 = the free week), `from` |
 | `paywall_continue_tapped` | Continue on step 1 | none |
 | `paywall_reminder_set` | the reminder switch on step 2 is changed | `on` (true/false) |
