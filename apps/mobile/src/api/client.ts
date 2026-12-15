@@ -479,6 +479,10 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       const { response } = await client.POST('/v1/kai/report', { body: { ...report, ...(translation?.trim() ? { translation } : {}) } });
       if (!response.ok) throw new Error('request failed');
     },
+    // Android: does the server want the report flag on top of the Kai chats (REPORT_FLAG)?
+    async fetchReportFlag(): Promise<boolean> {
+      return unwrap(await client.GET('/v1/kai/report-flag')).show;
+    },
     async fetchHardWords(): Promise<HardWord[]> {
       return unwrap(await client.GET('/v1/hard-words')).words;
     },

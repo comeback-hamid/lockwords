@@ -159,7 +159,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={avoidKeyboard()}>
-      <KaiHeader pose={pose} talking={typing} listening={composerText} icon="close" onBack={close} right={translation.code ? <TranslationToggle code={translation.code} on={translation.on} onToggle={translation.toggle} /> : undefined} />
+      <KaiHeader report={{ chat: 'make_sentence', messages }} pose={pose} talking={typing} listening={composerText} icon="close" onBack={close} right={translation.code ? <TranslationToggle code={translation.code} on={translation.on} onToggle={translation.toggle} /> : undefined} />
       <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={[styles.messages, chatMessagesGrow]} {...chatScrollProps}>
         {messages.map((m, i) =>
           m.from === 'word' ? (

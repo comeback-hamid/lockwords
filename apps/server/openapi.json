@@ -4051,6 +4051,17 @@
           "first"
         ]
       },
+      "KaiReportFlag": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "show"
+        ]
+      },
       "KaiReportBadRequest": {
         "type": "object",
         "properties": {
@@ -7721,6 +7732,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccessBadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/report-flag": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Does the Android app show the report flag on top of a Kai chat?",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiReportFlag"
                 }
               }
             }

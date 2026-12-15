@@ -4,9 +4,12 @@ Google Play asks every app with a chat that writes its own answers to have a rep
 Epic: store release (`docs/roadmap.md`).
 
 ## What Changes
-- **Android:** every message of Kai has a small report icon next to it, in all three chats: the onboarding chat, the Kai tab, and Make a sentence (with its questions about the word).
-- A tap opens a short sheet: "What is wrong with this message?", four reasons, Send. Then a thank-you line. The learner never leaves the app.
-- **Server:** `POST /v1/kai/report` saves the report (who, which chat, the message's text, the reason, the time). `npx tsx scripts/reports.ts` prints them for us. Delete account removes them.
+Second look (Hamid, 2026-12-15: a flag beside every message is too much; "yes, build" one flag on top, "make it possible if I want to remove this flag from server side after approval").
+- **Android:** one small flag in the top bar of every Kai chat (the onboarding chat, the Kai tab, Make a sentence), next to the translation switch. It reports Kai's last 5 messages.
+- **Android:** press and hold a message of Kai reports that one message. This is always there.
+- Both open the same short sheet: four reasons, Send, a thank-you line. The learner never leaves the app.
+- **A server switch** (`REPORT_FLAG`, on by default) hides the flag with no new app. It never removes reporting: Google's rule also holds after the review, so press and hold stays.
+- **Server:** `POST /v1/kai/report` saves the report (who, which chat, the text, the reason, the time). `npx tsx scripts/reports.ts` prints them for us. Delete account removes them.
 - **iPhone and web:** nothing new on the screen.
 
 Out of scope (asked to Hamid, not built): the same button on word cards, quick checks and the plan.
@@ -17,11 +20,11 @@ Easy mode: the same. Other languages: every new text is translated.
 
 ## Capabilities
 ### Modified Capabilities
-- `kai/mobile`: the report button and its sheet, Android only.
+- `kai/mobile`: the flag, press and hold, and the sheet, Android only.
 - `kai/server`: the report route and how we read reports.
 - `account/server`: Delete account removes reports.
 
 ## Impact
-- Server: one new table `message_reports` (add-only migration), one new route. Old apps never call it.
-- App: `components/chat/report-message.tsx` (new), `ChatBubble`, one line in each of the three chats, `api/client.ts`, one new icon. JavaScript only: no new package, no native change.
+- Server: one new table `message_reports` (add-only migration), two new routes. Old apps never call it.
+- App: `components/chat/report-message.tsx` (new), `KaiHeader`, `ChatBubble`, one line in each of the three chats, `api/client.ts`, one new icon. JavaScript only: no new package, no native change.
 - The server part must be live before an app with the button is used.

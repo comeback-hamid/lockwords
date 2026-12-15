@@ -13,4 +13,10 @@
 ## 4. Check
 - [x] 4.1 Unit and component tests, typecheck and lint of both apps.
 - [x] 4.2 The Android emulator: the button and the sheet, with pictures.
-- [ ] 4.3 Hamid's yes on the look. Then the server part live, then the app.
+- [ ] 4.3 Hamid's yes on the look (first look: no, too many flags; see 5). Then the server part live, then the app.
+
+## 5. Second look: one flag on top (Hamid, 2026-12-15)
+- [x] 5.1 Tests first: the switch route; one flag per chat, press and hold, hidden by the server, nothing on iOS and web. See them fail.
+- [x] 5.2 Server: `REPORT_FLAG`, `GET /v1/kai/report-flag`, `openapi.json`, `.do/app.yaml`.
+- [x] 5.3 App: the flag in `KaiHeader`, press and hold in `ChatBubble`; the flag beside each bubble is gone.
+- [ ] 5.4 Texts (`npm run i18n:translate` once), docs, checks, Android pictures.

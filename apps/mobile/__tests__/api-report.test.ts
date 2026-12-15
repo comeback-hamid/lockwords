@@ -18,6 +18,13 @@ test('reportMessage posts the report and says nothing to analytics', async () =>
   expect(track).not.toHaveBeenCalled();
 });
 
+test('fetchReportFlag reads the server’s switch; a failed ask throws', async () => {
+  const answer = (status: number, body: unknown) => createApi({ baseUrl: 'http://server', getToken: async () => 'token', fetch: (async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })) as unknown as typeof fetch });
+  expect(await answer(200, { show: false }).fetchReportFlag()).toBe(false);
+  expect(await answer(200, { show: true }).fetchReportFlag()).toBe(true);
+  await expect(answer(404, {}).fetchReportFlag()).rejects.toThrow();
+});
+
 test.each([400, 404, 429, 500])('%s: it throws, so the sheet never says thank you', async (status) => {
   await expect(make(status).reportMessage({ chat: 'kai_tab', text: 'Hola', reason: 'other' })).rejects.toThrow();
 });

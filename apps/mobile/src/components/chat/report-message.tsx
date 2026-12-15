@@ -12,7 +12,9 @@ import { useT, type TextKey } from '@/i18n';
 import { colors, layout, radius, sheetShadow, space, type } from '@/theme/theme';
 
 // Report a message of Kai without leaving the app. Android only: Google Play asks for it, and Hamid wants it there
-// alone (2026-12-15). `ChatBubble` decides where it shows. The report is saved on our server (scripts/reports.ts).
+// alone (2026-12-15). Two ways in, one sheet: the flag on top of every Kai chat (`KaiHeader`, the last messages; the
+// server can hide it, report-flag.ts) and press and hold on one message (`ChatBubble`, always there).
+// The report is saved on our server (scripts/reports.ts).
 const REASONS: { value: KaiReport['reason']; key: TextKey }[] = [
   { value: 'offensive', key: 'chat.report.offensive' },
   { value: 'sexual', key: 'chat.report.sexual' },
@@ -22,28 +24,41 @@ const REASONS: { value: KaiReport['reason']; key: TextKey }[] = [
 
 type Message = Omit<KaiReport, 'reason'>;
 
-// The small flag next to Kai's bubble.
-export function ReportButton({ message }: { message: Message }) {
+// What a chat gives its header: its messages, of which only Kai's go into the report.
+export type ChatReport = { chat: KaiReport['chat']; messages: readonly { from: string; text?: string; translation?: string | null }[] };
+const LAST = 5; // the flag reports Kai's last 5 messages: the learner does not have to pick one
+const MAX = 4000; // the server takes no more; the newest letters stay
+const joined = (texts: (string | null | undefined)[]) => texts.filter((s) => s?.trim()).join('\n\n').slice(-MAX);
+
+function lastMessages({ chat, messages }: ChatReport): Message {
+  const said = messages.filter((m) => m.from === 'kai' && m.text?.trim()).slice(-LAST);
+  return { chat, text: joined(said.map((m) => m.text)), translation: joined(said.map((m) => m.translation)) || undefined };
+}
+
+// The one small flag in the top bar. The report keeps what was said when it was opened.
+export function ReportFlag({ report }: { report: ChatReport }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<Message | null>(null);
+  const message = lastMessages(report);
+  if (!message.text) return null;
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('chat.report.button')}
+        accessibilityLabel={t('chat.report.flag')}
         onPress={() => {
           Keyboard.dismiss();
-          setOpen(true);
+          setOpen(message);
         }}
         style={({ pressed }) => [styles.flag, pressed && styles.pressed]}>
         <Icon name="flag" color={colors.subtle} />
       </Pressable>
-      {open ? <ReportSheet message={message} onClose={() => setOpen(false)} /> : null}
+      {open ? <ReportSheet title={t('chat.report.titleChat')} message={open} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }
 
-function ReportSheet({ message, onClose }: { message: Message; onClose(): void }) {
+export function ReportSheet({ title, message, onClose }: { title: string; message: Message; onClose(): void }) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [reason, setReason] = useState<KaiReport['reason'] | null>(null);
@@ -67,7 +82,7 @@ function ReportSheet({ message, onClose }: { message: Message; onClose(): void }
         <View accessibilityViewIsModal style={styles.sheet}>
           <View style={styles.top}>
             <Text accessibilityRole="header" style={[type.heading, styles.title]}>
-              {state === 'sent' ? t('chat.report.thanks') : t('chat.report.title')}
+              {state === 'sent' ? t('chat.report.thanks') : title}
             </Text>
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} style={styles.close}>
               <Icon name="close" color={colors.text} />

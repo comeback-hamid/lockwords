@@ -14,3 +14,14 @@
 #### Scenario: Too many
 - **WHEN** a learner has sent 50 reports in the last 24 hours and sends one more
 - **THEN** the answer is `429` and nothing is saved
+
+### Requirement: The flag switch
+`GET /v1/kai/report-flag` SHALL answer `{ show }`. `show` is `false` only when the server setting `REPORT_FLAG` is `off`. The setting SHALL NOT change `POST /v1/kai/report`.
+
+#### Scenario: Switched off
+- **WHEN** `REPORT_FLAG` is `off`
+- **THEN** the answer is `{ "show": false }`, and a report is still saved
+
+#### Scenario: Not set
+- **WHEN** `REPORT_FLAG` is missing or any other value
+- **THEN** the answer is `{ "show": true }`

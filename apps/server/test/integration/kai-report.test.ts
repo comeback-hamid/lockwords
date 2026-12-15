@@ -5,6 +5,7 @@ import { createApp } from '../../src/app.js';
 import { createDb } from '../../src/db/client.js';
 import { createUsersStore } from '../../src/db/users.js';
 import { loadEnv } from '../../src/env.js';
+import { showReportFlag } from '../../src/reports/routes.js';
 import { createReportStore } from '../../src/reports/store.js';
 import { ISSUER, makeTestKeys } from '../helpers/tokens.js';
 
@@ -80,4 +81,18 @@ test('the newest reports can be read by us, newest first', async () => {
   await l.send({ ...REPORT, text: 'second' });
   const read = (await createReportStore(db).since(NOW)).filter((r) => r.userId === l.userId);
   expect(read.map((r) => r.text)).toEqual(['second', 'first']);
+});
+
+// REPORT_FLAG (Hamid, 2026-12-15): hides the flag in the app's top bar with no new app. Reporting itself always works.
+test('the flag shows unless the setting says off; a report is saved either way', async () => {
+  now = NOW;
+  const l = await learner();
+  const headers = { Authorization: `Bearer ${await keys.token({ sub: l.userId })}`, 'Content-Type': 'application/json' };
+  for (const [setting, show] of [[undefined, true], ['', true], ['on', true], ['maybe', true], ['off', false], [' OFF ', false]] as const) {
+    const a = createApp({ keys: keys.keys, issuer: ISSUER, users: createUsersStore(db), reports: createReportStore(db), reviewNow: () => now, showReportFlag: showReportFlag(setting) });
+    const res = await a.request('/v1/kai/report-flag', { headers });
+    expect([res.status, await res.json()]).toEqual([200, { show }]);
+    expect((await a.request('/v1/kai/report', { method: 'POST', headers, body: JSON.stringify(REPORT) })).status).toBe(204);
+  }
+  expect((await app.request('/v1/kai/report-flag')).status).toBe(401);
 });

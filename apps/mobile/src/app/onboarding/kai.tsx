@@ -334,6 +334,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       <KaiHeader
         pose={pose}
         back={canType}
+        report={{ chat: 'onboarding', messages }}
         progress={step === 'making' ? done / steps.length : step === 'ready' ? 1 : undefined}
         right={translation.code ? <TranslationToggle code={translation.code} on={translation.on} onToggle={translation.toggle} /> : undefined}
       />

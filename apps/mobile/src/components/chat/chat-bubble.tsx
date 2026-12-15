@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { KaiReport } from '@/api/client';
 import { useT } from '@/i18n';
@@ -7,33 +7,59 @@ import { colors, radius, sheetShadow, space, type } from '@/theme/theme';
 
 import { directionStyle } from './direction';
 import { boldParts, KaiText, plainText } from './kai-text';
-import { ReportButton } from './report-message';
+import { ReportSheet } from './report-message';
 
 // Figma Chat bubble. Kai: white, on the left. User: green, on the right. **word** is bold (`KaiText`).
 // One language at a time (Hamid, 2026-12-13, build 23: "people don't read it when there is the translation and the
 // original text together"). Switch on: a Kai bubble shows only its translation, in the learner's language. Switch off,
 // or no translation, or one that says the same: only Kai's line. The learner's own bubble is always as typed.
 // The text is aligned by its own script (Persian to the right, English to the left).
-// Android only: next to every message of Kai is the report flag (report-message.tsx). `chat` says in the report which chat
-// it was; on iOS and the web the bubble is drawn alone.
+// Android only: press and hold a message of Kai to report it (report-message.tsx). `chat` says in the report which chat
+// it was. On iOS and the web the bubble is a plain view.
 type Props = { from: 'kai' | 'user'; text: string; translation?: string | null; showTranslation?: boolean; chat?: KaiReport['chat'] };
 export function ChatBubble({ from, text, translation, showTranslation = false, chat = 'kai_tab' }: Props) {
   const t = useT();
   const line = bubbleLine(from, text, translation, showTranslation);
   // The bubble's name stays Kai's own line, as before this rule (screen readers, tests and Maestro find a line by it).
   const plain = plainText(text);
+  const label = from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain });
   // Shown in the screen recording (Hamid, 2026-12-14: hide nothing).
-  const bubble = (
-    <View accessible accessibilityLabel={from === 'kai' ? t('chat.bubble.kai', { text: plain }) : t('chat.bubble.you', { text: plain })} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
-      <KaiText text={line} style={[type.bodyLarge, styles.text, directionStyle(plainText(line))]} boldStyle={[type.bodyLargeStrong, styles.text]} />
+  const words = <KaiText text={line} style={[type.bodyLarge, styles.text, directionStyle(plainText(line))]} boldStyle={[type.bodyLargeStrong, styles.text]} />;
+  if (from === 'kai' && Platform.OS === 'android') {
+    return (
+      <HoldToReport label={label} message={{ chat, text, translation }}>
+        {words}
+      </HoldToReport>
+    );
+  }
+  return (
+    <View accessible accessibilityLabel={label} style={[styles.bubble, from === 'kai' ? styles.kai : styles.user]}>
+      {words}
     </View>
   );
-  if (from !== 'kai' || Platform.OS !== 'android') return bubble;
+}
+
+// Android: Kai's bubble looks the same, and press and hold opens the report sheet. A screen reader gets it as an action.
+function HoldToReport({ label, message, children }: { label: string; message: Omit<KaiReport, 'reason'>; children: ReactNode }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const report = () => {
+    Keyboard.dismiss();
+    setOpen(true);
+  };
   return (
-    <View style={styles.withReport}>
-      {bubble}
-      <ReportButton message={{ chat, text, translation }} />
-    </View>
+    <>
+      <Pressable
+        accessible
+        accessibilityLabel={label}
+        accessibilityActions={[{ name: 'longpress', label: t('chat.report.button') }]}
+        onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'longpress' ? report() : undefined)}
+        onLongPress={report}
+        style={[styles.bubble, styles.kai]}>
+        {children}
+      </Pressable>
+      {open ? <ReportSheet title={t('chat.report.title')} message={message} onClose={() => setOpen(false)} /> : null}
+    </>
   );
 }
 
@@ -116,7 +142,6 @@ const styles = StyleSheet.create({
   // Figma V3 Chat / Kai: paper with the sheet shadow, no edge, a small corner at the top left; the translation
   // under the text, with a thin line between the two (build 12, item 86). The learner's bubble is pale green.
   kai: { alignSelf: 'flex-start', gap: space[4], paddingVertical: space[12], borderRadius: 18, borderTopLeftRadius: 6, backgroundColor: colors.surface, ...sheetShadow },
-  withReport: { flexDirection: 'row', alignItems: 'center' },
   user: { alignSelf: 'flex-end', backgroundColor: colors.knowTint, marginVertical: space[8] },
   text: { color: colors.text },
   dots: { flexDirection: 'row', gap: space[4], paddingVertical: 16 },

@@ -700,6 +700,7 @@ export default function KaiChatScreen() {
       progress={making ? madeWords / making.wordCount : undefined}
       compact
       back={false}
+      report={{ chat: 'kai_tab', messages: lines }}
       left={ready ? <TranslationToggle code={translation.code} on={translation.on} onToggle={toggleTranslation} /> : undefined}
       right={<ProfileButton onPress={() => router.push('/profile')} />}
     />
