@@ -13,9 +13,9 @@ test('advanced learner: band 4 level, the mix of kinds, measured size, goal, int
   expect(p).toContain('Upper-intermediate to advanced (B2–C1).');
   // The content recipe (Hamid, 2026-12-07): kinds as counts.
   expect(p).toContain('The mix for 10 items: 4 words, 3 collocations, 2 phrases, 1 idiom.');
-  // Hamid, 2026-12-14: from A1 a deck is 10 % easy, 40 % at the level, 50 % a bit above (before: no shares at all).
-  expect(p).toContain('Mix the difficulty: about 1 easy item');
-  expect(p).toContain('about 5 items a bit above their level');
+  // Hamid, 2026-12-15: from A1 a deck is 35 % at the level and 65 % a bit above, nothing easy (one day before: 10 / 40 / 50).
+  expect(p).toContain('Mix the difficulty: about 3 items right at their level');
+  expect(p).toContain('about 7 items a bit above their level');
   expect(p).toContain('about 4,700 of the 5,000 most common words');
   expect(p).toContain('Main goal: travel');
   expect(p).toContain('Interests: food, music');

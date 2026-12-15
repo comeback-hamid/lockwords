@@ -75,7 +75,7 @@ export function checkSkeleton(decks: SkeletonDeck[], from: LevelCode, { strictFi
     const lost = deck.items.length - items.length;
     while (lost > 0 && items.length < Math.min(size.min, deck.items.length) && spares.length) {
       const spare = spares.shift()!;
-      items.push({ text: spare.text, kind: spare.kind, band: 'at_level' });
+      items.push({ text: spare.text, kind: spare.kind, band: from === 'a0' ? 'at_level' : 'stretch' }); // spares are a bit above the level (A0: at it)
     }
     const title = deck.title.trim();
     if (strictFirst && at === 0) {

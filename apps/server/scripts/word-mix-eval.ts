@@ -8,8 +8,8 @@ import { askJson, JUDGE_MODEL, list, obj, str } from '../src/plan/model.js';
 import { syllabusOf } from '../src/plan/syllabus.js';
 import { journey, LEVEL_CODES, levelCode, type SkeletonDeck } from '../src/plan/template.js';
 
-// The word-mix eval (Hamid, 2026-12-14: "10 % easy, 40 % at the level, 50 % a bit above"; docs/vocab-engine.md 2.2).
-// It makes the words of 3 decks for the same test learners (A1, A2, B1, B2; English and Spanish) with the real models,
+// The word-mix eval (Hamid, 2026-12-15: 35 % at the level, 65 % a bit above, nothing easy; docs/vocab-engine.md 2.2).
+// It makes the words of 3 decks for the same test learners (A0 to C1; English and Spanish) with the real models,
 // as a live plan does (the outline, the words, the code check, the level and teacher judge), and keeps them in
 // tmp/word-mix/<label>/. The outline of each learner is made once and kept, so two runs write the SAME decks and can be
 // compared: run it before a change to how words are made and after it, then print both.
@@ -17,19 +17,23 @@ import { journey, LEVEL_CODES, levelCode, type SkeletonDeck } from '../src/plan/
 //   ANTHROPIC_API_KEY=… npx tsx scripts/word-mix-eval.ts grade <label>   (a blind grade: the judge model gives every
 //     item its CEFR level without seeing the learner, the bands or the label; kept in the same files)
 //   npx tsx scripts/word-mix-eval.ts report <label> [<label> ...]      (no key, no model call)
-// About $1.25 for a run of the 8 learners at list prices, and $0.45 for its blind grade.
+// About $2 for a run of the 12 learners at list prices, and $0.70 for its blind grade. Name the learners to run fewer.
 
 const base: Learner = { learningLanguage: 'en', nativeLanguage: 'fa', level: 'beginner', knownWords: 400, cefr: 'A1', goal: 'move_abroad', goalOther: null, exam: null, wordsPerDay: 10, name: null, occupation: null, targetDate: null, targetNote: null, firstWords: null, goalAnswer: null };
 const es = { learningLanguage: 'es', nativeLanguage: 'en' };
 export const LEARNERS: { id: string; learner: Learner }[] = [
+  { id: 'en-a0', learner: { ...base, level: 'brand_new', knownWords: null, cefr: '' } }, // A0 has no shares: it must not change
   { id: 'en-a1', learner: base },
   { id: 'en-a2', learner: { ...base, level: 'some_basics', knownWords: 1200, cefr: 'A2' } },
   { id: 'en-b1', learner: { ...base, level: 'intermediate', knownWords: 2700, cefr: 'B1' } },
   { id: 'en-b2', learner: { ...base, level: 'advanced', knownWords: 4200, cefr: 'B2' } },
+  { id: 'en-c1', learner: { ...base, level: 'advanced', knownWords: 5000, cefr: 'C1' } },
+  { id: 'es-a0', learner: { ...base, ...es, level: 'brand_new', knownWords: null, cefr: '' } },
   { id: 'es-a1', learner: { ...base, ...es } },
   { id: 'es-a2', learner: { ...base, ...es, level: 'some_basics', knownWords: 1200, cefr: 'A2' } },
   { id: 'es-b1', learner: { ...base, ...es, level: 'intermediate', knownWords: 2700, cefr: 'B1' } },
   { id: 'es-b2', learner: { ...base, ...es, level: 'advanced', knownWords: 4200, cefr: 'B2' } },
+  { id: 'es-c1', learner: { ...base, ...es, level: 'advanced', knownWords: 5000, cefr: 'C1' } },
 ];
 
 const DIR = new URL('../tmp/word-mix/', import.meta.url).pathname;
