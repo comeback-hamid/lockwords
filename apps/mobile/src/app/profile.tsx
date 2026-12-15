@@ -244,7 +244,7 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* Apple's rule 5.1.1(i): the privacy policy is inside the app too (2026-12-15). They open in the browser. */}
-      <Text style={[type.label, styles.muted]}>{t('legal.title')}</Text>
+      <Text style={[type.label, styles.muted]}>{t('legal.title').toLocaleUpperCase(app)}</Text>
       <View testID="profile-legal" style={styles.box}>
         <Row label={t('legal.privacy')} onPress={() => openPage(PRIVACY_URL)} />
         <Row label={t('legal.terms')} onPress={() => openPage(TERMS_URL)} last />
