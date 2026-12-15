@@ -14,11 +14,13 @@ import { LangText } from "@/components/lang-text";
 import { LoadError, Waiting } from "@/components/load-state";
 import { PLANT_MIN, PlantStage } from "@/components/plant-stage";
 import { Kai } from "@/kai/kai";
+import { CARDS_WAIT_MS, EXTRA_WAIT_MS, inTime, TAPPED_WAIT_MS } from '@/platform/in-time';
 import * as KeyStore from '@/platform/key-store';
+import { savesDone } from '@/review/saver';
 import { askTutorial } from "@/review/first-round";
 import { isIntroDone } from "@/review/intro";
 import { startKaiNotice } from "@/kai-tab/start";
-import { isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
+import { getKaiNotice, isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/review/kai-notice";
 import { DayCounts, DayTotals, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
@@ -130,7 +132,7 @@ async function readPractice() {
 export async function widgetCardDue(): Promise<boolean> {
   if (!widgetSetupShown()) return false; // web: no widgets
   try {
-    const home = await api.fetchReviewHome();
+    const home = await inTime(() => api.fetchReviewHome(), EXTRA_WAIT_MS); // a late answer: no card this time
     if (!home.widgetCardOpen) return false;
     const found = getInstalled(); // a widget found on the phone: no card, before the server knows
     if (found?.lock || found?.home) return false;
@@ -191,7 +193,7 @@ export default function ReviewScreen() {
       // Today's stack from the server (no stack kept on the phone, or the kept one is gone on the server).
       const fresh = async () => {
         try {
-          const today = await api.fetchRoundItems();
+          const today = await inTime(() => api.fetchRoundItems(), CARDS_WAIT_MS);
           if (!stillMine()) return;
           if (today.items.length && !(await isIntroDone())) {
             // The onboarding practice was left before its end: it opens again full screen, with its tutorial.
@@ -209,7 +211,7 @@ export default function ReviewScreen() {
           }
           if (today.items.length) return setOpenInTab(true);
           if (today.canContinue === false) return over(!!today.wordsMaking);
-          const next = await api.nextRound();
+          const next = await inTime(() => api.nextRound(), CARDS_WAIT_MS);
           if (!stillMine()) return;
           if (!next.items.length) return over(!!next.wordsMaking);
           startRounds(next, 'next');
@@ -281,7 +283,10 @@ export default function ReviewScreen() {
   const afterKai = useCallback(async () => {
     const due = widgetAsk.current ?? widgetCardDue();
     widgetAsk.current = null;
-    if (await due) return setPhase('widget');
+    const from = getRound().phase;
+    const card = await due;
+    if (getRound().phase !== from) return; // something else opened meanwhile (a widget tap)
+    if (card) return setPhase('widget');
     toMore();
   }, [toMore]);
   // Kai's message is said in the Kai tab's chat (item 114): the tab starts with it.
@@ -291,15 +296,29 @@ export default function ReviewScreen() {
   }, [router]);
   // The last end card was swiped or tapped. Kai has a message the learner has not read: off to the Kai tab, once per
   // message. One that was read there and not answered waits there (the line on top of the Kai tab).
+  // `going`: the last card has left and what comes next is being asked. The waiting plant shows, never the empty stack
+  // the card flew off from, and each question has its time limit (2026-12-15, a tester on weak 4G).
+  const [going, setGoing] = useState(false);
+  const goingOn = useRef(false); // a swipe and a tap on the same card go on once
   const goOn = useCallback(() => {
+    if (goingOn.current) return;
+    goingOn.current = true;
+    setGoing(true);
     void (async () => {
-      const message = await loadKaiNotice();
-      if (message && isKaiNoticeUnread(message)) {
-        widgetAsk.current = widgetCardDue();
-        setPhase('kaiOpen');
-        return toKai();
+      try {
+        await inTime(savesDone, EXTRA_WAIT_MS).catch(() => {}); // Kai's message counts the last answers
+        const message = await inTime(loadKaiNotice, EXTRA_WAIT_MS).catch(getKaiNotice);
+        if (getRound().phase !== 'end') return; // a widget tap opened its word meanwhile
+        if (message && isKaiNoticeUnread(message)) {
+          widgetAsk.current = widgetCardDue();
+          setPhase('kaiOpen');
+          return toKai();
+        }
+        await afterKai();
+      } finally {
+        goingOn.current = false;
+        setGoing(false);
       }
-      await afterKai();
     })();
   }, [afterKai, toKai]);
   // A server answer was used up: the widget gets its new plan (the hard words go to the lock screen now), and Kai's
@@ -325,7 +344,7 @@ export default function ReviewScreen() {
     tapped.startOpening();
     Promise.resolve()
       .then(() => isIntroDone())
-      .then(async (introDone) => (introDone ? { cards: await api.fetchRound(undefined, first), log: open ? [] : await sessionLog() } : null))
+      .then(async (introDone) => (introDone ? { cards: await inTime(() => api.fetchRound(undefined, first), TAPPED_WAIT_MS), log: open ? [] : await sessionLog() } : null))
       .then(
         (got) => {
           const cards = got?.cards;
@@ -394,7 +413,7 @@ export default function ReviewScreen() {
       ) : null}
     </>
   );
-  if (inRound && (phase === 'round' || phase === 'end'))
+  if (inRound && (phase === 'round' || (phase === 'end' && !going)))
     return (
       <View style={styles.fill}>
         <RoundScreen inTab onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
@@ -403,7 +422,8 @@ export default function ReviewScreen() {
 
   let middle: ReactNode;
   // The learner is in the Kai tab for Kai's message (or just back from it): the practice more page is on its way.
-  if (inRound && (phase === 'kai' || phase === 'kaiOpen')) middle = <Waiting label={t('review.home.loading')} />;
+  // The same plant while the last end card's swipe asks what comes next.
+  if (inRound && (phase === 'kai' || phase === 'kaiOpen' || phase === 'end')) middle = <Waiting label={t('review.home.loading')} />;
   else if (inRound && phase === 'more')
     middle = outOfMinutes(left) ? (
       <OutOfMinutesPage usedMinutes={usedMinutes} onStop={stopToday} />

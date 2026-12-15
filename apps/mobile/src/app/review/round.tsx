@@ -17,6 +17,7 @@ import { useBlockBack } from '@/platform/back';
 import { CONFETTI_MS, Confetti, partyMs, RoundConfetti, type PartyKind } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
+import { EXTRA_WAIT_MS, inTime, ROUND_WAIT_MS } from '@/platform/in-time';
 import { NoRound } from '@/platform/no-round';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, preloadPictures, type CardRole } from '@/review/flashcard';
@@ -226,7 +227,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
     if (ending.current) return;
     ending.current = true;
     try {
-      await savesDone(); // the end cards show what the saves said
+      await inTime(savesDone, EXTRA_WAIT_MS).catch(() => {}); // the end cards show what the saves said (so far)
       const firstToday = practiceState().goals === 0;
       const dayOne = !inTab;
       endSession();
@@ -259,7 +260,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       const now = getRound();
       if (!on || now.index < now.items.length || now.phase !== 'round') return;
       onDone?.();
-      const got = await takeNext();
+      const got = await takeNext(() => live.current);
       if (!live.current || got === 'more') return;
       if (inTab) return onEmpty?.(got);
       // The first session ran out before its goal: the Review tab says why.
@@ -301,7 +302,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
   const goOn = useCallback(() => {
     const { end: now } = getRound();
     if (now && now.card < endCardsOf(now).length - 1) return setPhase('end', { ...now, card: now.card + 1 });
-    void savesDone().then(() => live.current && onGoOn?.());
+    onGoOn?.(); // at once: the card has left, so the tab shows its waiting plant while it asks what comes next
   }, [onGoOn]);
   const keyOf = (i: number, it: RoundItem) => `${era}:${practice}:${i}:${itemId(it)}`;
   const startOver = useCallback(() => {
@@ -321,7 +322,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       if (!current || itemId(current) !== itemId(it)) putBack(it);
       unrecord(itemId(it)); // the round card does not count it
       setPicked(null);
-      setFailed(true);
+      setFailed(now.phase === 'round'); // the end cards have nothing to try again
       setCanUndo(false);
       startOver();
     },
@@ -544,6 +545,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
   // Past the last item, before the round card: the swipes are being saved and the card is made. A calm waiting card
   // holds the place, so the screen is never blank (batch 0, 2026-12-08).
   const waiting = !step && phase === 'round' && !atEnd && items.length > 0 && index >= items.length;
+  // The wait ends (2026-12-15, a tester on weak 4G): saves or next cards that hang give the tab's message and Try again.
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => {
+      if (inTab) return onEmpty?.('failed');
+      void markIntroDone().then(() => live.current && router.replace('/(tabs)/review')); // the first session: the tab says it
+    }, ROUND_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, inTab, onEmpty, router]);
   // The pictures of the next few items are loaded ahead, so a card never waits for its picture.
   const ahead = items
     .slice(index + 1, index + 1 + PRELOAD_AHEAD)
