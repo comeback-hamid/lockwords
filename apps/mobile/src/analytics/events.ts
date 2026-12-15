@@ -21,11 +21,11 @@ export type Events = {
   onboarding_intro_card: { card: number };
   onboarding_app_language_pick: { pick: 'native' | 'target'; suggested: 'native' | 'target' };
   // 2026-12-14: also the app language pick, the word test (its CEFR) and the signed promise (value 'signed', never the name).
-  onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'app_language' | 'word_test' | 'goal' | 'exam' | 'promise'; value: string };
+  onboarding_step_done: { step: 'learning' | 'speaks' | 'level' | 'app_language' | 'word_test' | 'goal' | 'exam' | 'language_apps' | 'would_pay' | 'promise'; value: string };
   promise_shown: undefined; // the 2-minute promise page (O9) opened
   word_test_started: { language: string };
   word_test_finished: { cefr: string; known_words: number; out_of: number; reliable: boolean; starting_fresh: boolean; fakes_ticked: number };
-  profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; daily_minutes: number };
+  profile_saved: { learning_language: string; native_language: string; level: string; cefr: string | null; known_words: number | null; goal: string; exam: string | null; daily_minutes: number; language_apps?: string; would_pay?: string };
   onboarding_kai_turn: { turn: number; done: boolean };
   onboarding_finished: undefined;
   first_round_started: { items: number };
@@ -137,6 +137,8 @@ export type Person = {
   cefr?: string | null;
   goal?: string;
   daily_minutes?: number; // b20-practice-minutes
+  language_apps?: string; // onboarding: none, one, two_or_three, four_or_more
+  would_pay?: string; // onboarding: yes, maybe, already_pays, no
   app_language?: string;
   app_language_choice?: 'native' | 'target' | null;
   app_version?: string | null;
