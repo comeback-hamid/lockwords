@@ -479,3 +479,20 @@ export const kaiEvents = pgTable(
   },
   (t) => [index('kai_events_name_time').on(t.name, t.createdAt), index('kai_events_user').on(t.userId)],
 );
+
+// A message of Kai that a learner reported in the app (Android; Google Play asks for it). Read with scripts/reports.ts.
+export const messageReports = pgTable(
+  'message_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    chat: text('chat').notNull(), // 'onboarding' | 'kai_tab' | 'make_sentence'
+    text: text('text').notNull(), // Kai's line, as the app had it (not an id: an unread line can leave kai_messages later)
+    translation: text('translation'), // its translation, when it had one
+    reason: text('reason').notNull(), // 'offensive' | 'sexual' | 'wrong' | 'other'
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('message_reports_user_time').on(t.userId, t.createdAt), index('message_reports_time').on(t.createdAt)],
+);

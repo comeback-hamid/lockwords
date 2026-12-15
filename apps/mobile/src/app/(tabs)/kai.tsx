@@ -782,7 +782,7 @@ export default function KaiChatScreen() {
                 <ChatBubble from={l.from} text={l.text} />
               </RiseIn>
             ) : (
-              <ChatBubble from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
+              <ChatBubble chat="kai_tab" from={l.from} text={l.text} translation={l.translation} showTranslation={translation.on} />
             )}
             {wordChips[l.id] ? <WordChip {...wordChips[l.id]!} /> : null}
             {l.planChanged?.state === 'done' ? <PlanChangeCard card={l.planChanged} /> : null}

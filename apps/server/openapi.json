@@ -4026,6 +4026,69 @@
           "minutes",
           "first"
         ]
+      },
+      "KaiReportBadRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_request"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "KaiTooManyReports": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "too_many_reports"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "KaiReport": {
+        "type": "object",
+        "properties": {
+          "chat": {
+            "type": "string",
+            "enum": [
+              "onboarding",
+              "kai_tab",
+              "make_sentence"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "translation": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "offensive",
+              "sexual",
+              "wrong",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "chat",
+          "text",
+          "reason"
+        ]
       }
     },
     "parameters": {}
@@ -7644,6 +7707,60 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kai/report": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaiReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The report is saved"
+          },
+          "400": {
+            "description": "An unknown chat or reason, or an empty or too long text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiReportBadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid login token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 50 reports in 24 hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaiTooManyReports"
                 }
               }
             }

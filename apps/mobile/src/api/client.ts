@@ -55,6 +55,7 @@ export type KaiOpener = components['schemas']['KaiOpener'];
 export type KaiAsked = NonNullable<components['schemas']['KaiTurnRequest']['asked']>;
 export type KaiSentenceReview = components['schemas']['KaiSentenceReview'];
 export type KaiDot = components['schemas']['KaiDot'];
+export type KaiReport = Omit<components['schemas']['KaiReport'], 'translation'> & { translation?: string | null };
 
 // `analytics`: where the client says what happened (docs/events.md). The app gives the real tracker (src/auth/boot.ts);
 // without one (most tests) nothing is said. Only ids, numbers and fixed names go there: never a text of the learner or of Kai.
@@ -459,6 +460,11 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       if (data === undefined) throw new Refused(response.status); // the saver needs the status (src/review/saver.ts)
       track('card_swiped', { card_id: id, direction, stage: data.stage, again: data.again, replaced: !!data.replacement });
       return data;
+    },
+    // Android: the learner reports a message of Kai. Not said to analytics: the server counts them.
+    async reportMessage({ translation, ...report }: KaiReport): Promise<void> {
+      const { response } = await client.POST('/v1/kai/report', { body: { ...report, ...(translation?.trim() ? { translation } : {}) } });
+      if (!response.ok) throw new Error('request failed');
     },
     async fetchHardWords(): Promise<HardWord[]> {
       return unwrap(await client.GET('/v1/hard-words')).words;

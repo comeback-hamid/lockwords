@@ -174,7 +174,7 @@ function UseItChat({ card, script }: { card: NonNullable<ReturnType<typeof findC
               <Text style={[type.labelTag, styles.green]}>{t('useIt.movedUp', { word: card.word.toUpperCase() })}</Text>
             </View>
           ) : (
-            <ChatBubble key={i} from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
+            <ChatBubble key={i} chat="make_sentence" from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
           ),
         )}
         {typing ? <TypingBubble /> : null}

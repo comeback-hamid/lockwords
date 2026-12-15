@@ -353,7 +353,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
               <ChatBubble from="user" text={m.text} />
             </RiseIn>
           ) : (
-            <ChatBubble key={i} from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
+            <ChatBubble key={i} chat="onboarding" from={m.from} text={m.text} translation={m.from === 'kai' ? m.translation : undefined} showTranslation={translation.on} />
           ),
         )}
         {typing ? <TypingBubble /> : null}
