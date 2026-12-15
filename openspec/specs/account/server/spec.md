@@ -64,3 +64,10 @@ The server SHALL serve `GET /openapi.json`, an OpenAPI 3.1 document made from th
 #### Scenario: Document lists /v1/me
 - **WHEN** a client calls `GET /openapi.json`
 - **THEN** the answer is `200` and the document has path `/v1/me` with a `200` answer whose shape has `id`, `isGuest` and `createdAt`, and a `401` answer
+
+### Requirement: Delete account removes reports
+Delete account SHALL also remove every report the learner sent about Kai's messages.
+
+#### Scenario: Reports go too
+- **WHEN** a learner who sent a report deletes the account
+- **THEN** no report of that learner is left, and other learners' reports stay

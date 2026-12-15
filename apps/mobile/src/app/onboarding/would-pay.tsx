@@ -15,7 +15,7 @@ const ANSWERS: { value: WouldPay; text: TextKey }[] = [
   { value: 'no', text: 'onboarding.wouldPay.no' },
 ];
 
-// Would you pay for an app that grows your vocabulary? (Hamid, 2026-12-14; Figma V3 O8c 6160:9898). Then the promise.
+// Would you pay for an app that grows your vocabulary? (Hamid, 2026-12-14; Figma V3 O8c 6160:9898). Then the AI permission, then the promise.
 export default function WouldPayScreen() {
   const t = useT();
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function WouldPayScreen() {
         disabled: !answer,
         onPress: () => {
           setAnswers({ wouldPay: answer });
-          router.push('/onboarding/minutes');
+          router.push('/ai-permission'); // who gets what the learner writes, and a yes, before anything is saved
         },
       }}>
       <OptionBox<WouldPay> value={answer} onChange={setAnswer} options={ANSWERS.map((a) => ({ value: a.value, label: t(a.text) }))} />

@@ -80,7 +80,9 @@
     "login.codePage": "Log in with email, page 2. A heading, a line saying where the code was sent, six boxes for the 6-digit code from the email, a main button, and a small link to get a new code. Tone: short, calm, plain.",
     "login.switch": "A small pop-up in the middle of the screen. It shows when the learner logs in with an account that already has its own saved plan and words, while this phone also has a plan made as a guest. Using the saved account removes the plan on this phone. A main button agrees; a second button cancels. Tone: clear and calm, so the learner understands what is removed, never scary.",
     "login.ask": "A small pop-up in the middle of the screen, over the app, once a day from the learner's second practice day, until they log in. Kai, the app's friendly sprout character, waves above a title and one line. It kindly asks the learner to log in so their words and progress are safe, even on a new phone. A main button opens the login screen; a soft link says not now. Tone: warm, kind, never pushy or scary.",
-    "profile.account": "Profile tab, the account box: one row to save progress (log in), with its status at the right; a Log out row for a learner who is logged in; and Delete account. Tone: calm and short; plain and serious for deleting the account."
+    "profile.account": "Profile tab, the account box: one row to save progress (log in), with its status at the right; a Log out row for a learner who is logged in; and Delete account. Tone: calm and short; plain and serious for deleting the account.",
+    "aiPermission": "A set-up page, once, just before the learner signs the 2-minute promise. It says honestly that Kai (the small sprout character) uses AI, which companies get what the learner writes and says, and asks for a clear yes. Three short lines with icons, then one big button. Tone: calm, plain, honest; no legal language.",
+    "legal": "Links to the app's public privacy policy and terms pages: a small box on the Profile page, and two links on the page that says Kai uses AI."
   },
   "notes": {
     "common": "Shared button or label, used on many screens.",
@@ -133,6 +135,7 @@
     "chat.translation": "Screen reader name of the switch that shows a translation under Kai's lines.",
     "chat.composer": "The text box where the learner types a message.",
     "chat.voice": "Recording a voice message that is turned into text.",
+    "chat.report": "Android only. A small sheet to report a message of Kai to the people who make the app.",
     "chat.word": "A word card inside the chat with a button to add the word to a deck.",
     "newWords": "The chat with Kai where the learner asks for new words.",
     "deck.card": "A deck card inside the chat. Short labels, capital letters in English.",
@@ -258,6 +261,17 @@
     "chat.voice.failed": "Short error note near the text box, shown when the app could not turn the recording into text. The learner can type the message instead or record again.",
     "chat.voice.micRefused": "Short note near the text box on a phone, shown when the learner refused microphone access. Settings is the phone's Settings app; use the system's name for it. Lockwords is the app name.",
     "chat.voice.micRefusedWeb": "Short note near the text box in the web version, shown when the learner refused microphone access. They must give this web page permission in the browser.",
+    "chat.report.button": "Screen reader action on one message of Kai (press and hold). Report this chat message to the app's team.",
+    "chat.report.flag": "Screen reader label for the small flag icon at the top of the chat. An action: report Kai's latest messages to the app's team.",
+    "chat.report.title": "Title of the report sheet. A question to the learner: what is the problem with this message of Kai? The four answers are under it.",
+    "chat.report.titleChat": "Title of the report sheet when it is opened from the flag at the top of the chat. A question to the learner: what is the problem with the latest messages of Kai? The four answers are under it.",
+    "chat.report.offensive": "One of four reasons in the report sheet. The message is insulting, hateful or could hurt someone.",
+    "chat.report.sexual": "One of four reasons in the report sheet. The message has sexual content.",
+    "chat.report.wrong": "One of four reasons in the report sheet. What the message says is not true, for example a wrong meaning of a word.",
+    "chat.report.other": "The last of four reasons in the report sheet. Another problem than the three above.",
+    "chat.report.send": "The main button of the report sheet. An action: sends the report to the app's team. Short.",
+    "chat.report.failed": "Small red line above the Send button of the report sheet. The report did not arrive, for example with no internet. The learner can tap the button again.",
+    "chat.report.thanks": "Replaces the title of the report sheet after the report was sent. Thanks the learner; we is the app's team, not Kai.",
     "chat.word.added": "Button label on a word card in the chat, after the learner tapped it. Means this word is now saved in their deck. The button is no longer active.",
     "chat.word.already": "Button label on a word card in the chat, when the learner's saved vocabulary already contains this word. The button is not active.",
     "chat.word.addTo": "Button on a word card in the chat. Saves the shown word into a deck (a set of flashcards). {deck} is the name of that deck.",
@@ -856,6 +870,14 @@
     "paywall.quote.sofia": "What a learner said, in quotation marks. Simple spoken language.",
     "paywall.quote.sofiaWho": "Who said it: her first name, country, flag. Keep the dot and the flag. One short line, nothing added.",
     "notifications.trial.title": "Title of a notification on the lock screen, 2 days before the free trial of Pro ends. Friendly and clear.",
-    "notifications.trial.body": "Text of the same notification. {date} is a short date like Dec 22, {price} the yearly price like $49.99. The learner can cancel before that day."
+    "notifications.trial.body": "Text of the same notification. {date} is a short date like Dec 22, {price} the yearly price like $49.99. The learner can cancel before that day.",
+    "aiPermission.title": "Big title. Kai is a name: keep it. AI = artificial intelligence, in the form people use every day.",
+    "aiPermission.messages": "First line, about what the learner writes. Anthropic and OpenAI are company names: keep them in Latin letters. 'They' = these two companies' AI.",
+    "aiPermission.voice": "Second line, about the voice button in the chat. OpenAI is a company name: keep it in Latin letters.",
+    "aiPermission.notSold": "Third line. 'We' = the makers of the app.",
+    "aiPermission.agree": "The big button. The learner says yes to sharing this and goes on.",
+    "legal.title": "Small label over the box with the two links on the Profile page.",
+    "legal.privacy": "Link to the privacy policy page.",
+    "legal.terms": "Link to the terms of use page."
   }
 }

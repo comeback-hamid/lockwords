@@ -42,6 +42,9 @@ services:
         scope: RUN_TIME
         type: SECRET
         value: ${ANTHROPIC_API_KEY}
+      # android-report-message: "off" hides the report flag on top of the Android Kai chats (press and hold stays).
+      - key: REPORT_FLAG
+        value: "on"
       # free-limits (docs/product.md 9): off until the paywall ships; "test" = only learners flagged with `npm run access:set`.
       - key: FREE_LIMITS
         value: "off"

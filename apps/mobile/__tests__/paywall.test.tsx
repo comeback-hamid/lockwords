@@ -97,7 +97,7 @@ describe('step 1', () => {
     await show();
     await fireEvent.press(screen.getByRole('link', { name: 'Terms' }));
     await fireEvent.press(screen.getByRole('link', { name: 'Privacy' }));
-    expect(open.mock.calls.map(([u]) => u)).toEqual(['https://lockwords.io/terms/', 'https://lockwords.io/privacy/']);
+    expect(open.mock.calls.map(([u]) => u)).toEqual(['https://lockwords.io/terms', 'https://lockwords.io/privacy']);
   });
   test('offline: no price, no buy button; Try again loads it', async () => {
     const store = createFakeStore();

@@ -24,6 +24,7 @@ Plan: `openspec/changes/paywall-v3`. Words and prices: `docs/product.md` section
 
 The reminder switch on step 2 plans one notification on day 5, on the phone (`src/notifications/trial.ts`).
 After the first round the paywall shows once per phone, and only when the server says the learner is limited. So it goes live together with the limits (`FREE_LIMITS`).
+The page "Kai uses AI" always comes first: in onboarding, or before the tabs open for a learner who finished onboarding without it. The paywall opens only from inside the tabs, so the two are never on top of each other.
 
 ## The keys
 | Name | Where | What |
@@ -33,6 +34,8 @@ After the first round the paywall shows once per phone, and only when the server
 | `REVENUECAT_WEBHOOK_SECRET` (at least 24 letters, made up by us) | GitHub secret, and RevenueCat's webhook page | RevenueCat sends it with every webhook as the `Authorization` header |
 
 Both server secrets or none: with one missing, the deploy leaves both out and nobody becomes Pro.
+
+**Do not run the "Deploy server" workflow before `v2` is merged to `main`.** `.github/workflows/deploy.yml` sets `DEPLOY_BRANCH: main`, and the live server runs from `v2` (2026-12-15): a run would move it back to `main`. Until then the two RevenueCat secrets are added by hand to the live app spec on DigitalOcean, as `RUN_TIME` secrets like in `.do/app.yaml`, and the branch there stays `v2`. Never put their values in git, a chat or a log.
 
 ## RevenueCat's settings
 - Entitlement `pro` with the product `lockwords_pro_yearly`. The current offering has the package "Annual" with it. (Checked with the API on 2026-12-15.)

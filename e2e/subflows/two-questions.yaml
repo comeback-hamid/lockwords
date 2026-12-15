@@ -1,7 +1,7 @@
 appId: com.dailydoses.lockwords
 ---
 # The two questions after the goal (or the exam page), 2026-12-14: how many language apps, then would you pay. By id,
-# so it works in every app language. Ends on the 2-minute promise.
+# so it works in every app language. Then the AI permission. Ends on the 2-minute promise.
 - extendedWaitUntil:
     visible:
       id: "option-two_or_three"
@@ -16,5 +16,12 @@ appId: com.dailydoses.lockwords
     timeout: 10000
 - tapOn:
     id: "option-maybe"
+- tapOn:
+    id: "question-continue"
+# "Kai uses AI" (2026-12-15): the learner says yes before anything is saved.
+- extendedWaitUntil:
+    visible:
+      id: "ai-permission"
+    timeout: 10000
 - tapOn:
     id: "question-continue"

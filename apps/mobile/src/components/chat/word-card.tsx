@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { KaiWord } from '@/api/client';
 import { Text } from '@/components/app-text';
+import { LTR } from '@/platform/left-to-right';
 import { LangText } from '@/components/lang-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
@@ -53,7 +54,7 @@ export function WordCard({ word, onAdd }: Props) {
 
   return (
     <View style={styles.card}>
-      <View testID="word-row" style={[styles.wordRow, isRtl(word.word) && styles.wordRowRtl]}>
+      <View testID="word-row" style={[styles.wordRow, isRtl(word.word) && styles.wordRowRtl, LTR]}>
         <LangText style={[type.headline, styles.word, directionStyle(shownWord)]}>{shownWord}</LangText>
         <Pressable accessibilityRole="button" accessibilityLabel={t('word.say')} onPress={() => sayWord(word.word)} hitSlop={space[4]} style={({ pressed }) => [styles.speaker, pressed && styles.speakerPressed]}>
           <SpeakerIcon word={word.word} color={colors.text2} />

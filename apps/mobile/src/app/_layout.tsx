@@ -14,6 +14,7 @@ import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { SaveAskPopup } from '@/auth/save-ask-popup';
 import { clearOnFreshInstall } from '@/auth/session-storage';
+import { loadAiPermission } from '@/onboarding/ai-permission';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
 import { startPurchases } from '@/paywall/start';
@@ -58,6 +59,7 @@ export default function RootLayout() {
     clearOnFreshInstall()
       .catch(() => {})
       .then(loadAppLanguage) // the language the app was in last time, before the first screen is drawn
+      .then(loadAiPermission) // before the flag below: the tabs open only when both are known
       .then(loadOnboardingFinished)
       .then(bootSession) // silent guest sign-in; the screens never wait for it
       // Closed while the plan was being made: back to "Making your plan", not the start of onboarding (code review A6).

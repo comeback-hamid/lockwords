@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -10,7 +10,8 @@ import { Text } from '@/components/app-text';
 import { ButtonPrimary } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { useRowSide } from '@/components/row-side';
-import { PRIVACY_URL, TERMS_URL, TESTIMONIALS_APPROVED } from '@/config/purchases';
+import { openPage, PRIVACY_URL, TERMS_URL } from '@/config/legal';
+import { TESTIMONIALS_APPROVED } from '@/config/purchases';
 import { isRightToLeft, useLanguage, useT } from '@/i18n';
 import { askPermission, permission } from '@/notifications/device';
 import { keepTrialReminder } from '@/notifications/trial';
@@ -260,9 +261,9 @@ export default function PaywallScreen() {
         <View style={[styles.links, side.row]}>
           <SmallLink label={t('paywall.restore')} onPress={() => void restore()} disabled={busy} />
           <Text style={[paywallType.link, styles.soft]}>{DOT}</Text>
-          <SmallLink label={t('paywall.terms')} link onPress={() => void Linking.openURL(TERMS_URL).catch(() => {})} />
+          <SmallLink label={t('paywall.terms')} link onPress={() => openPage(TERMS_URL)} />
           <Text style={[paywallType.link, styles.soft]}>{DOT}</Text>
-          <SmallLink label={t('paywall.privacy')} link onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => {})} />
+          <SmallLink label={t('paywall.privacy')} link onPress={() => openPage(PRIVACY_URL)} />
         </View>
       </View>
       {step === 2 ? (

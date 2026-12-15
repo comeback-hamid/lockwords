@@ -13,6 +13,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Waiting } from '@/components/load-state';
 import { usePracticeWait } from '@/practice/session';
+import { openPage, PRIVACY_URL, TERMS_URL } from '@/config/legal';
 import { features } from '@/config/features';
 import { useFeelSetting } from '@/feel';
 import { useLanguage, useT } from '@/i18n';
@@ -241,6 +242,13 @@ export default function ProfileScreen() {
           {t('profile.account.deleteFailed')}
         </Text>
       ) : null}
+
+      {/* Apple's rule 5.1.1(i): the privacy policy is inside the app too (2026-12-15). They open in the browser. */}
+      <Text style={[type.label, styles.muted]}>{t('legal.title').toLocaleUpperCase(app)}</Text>
+      <View testID="profile-legal" style={styles.box}>
+        <Row label={t('legal.privacy')} onPress={() => openPage(PRIVACY_URL)} />
+        <Row label={t('legal.terms')} onPress={() => openPage(TERMS_URL)} last />
+      </View>
 
       {/* V3 (Figma P1 "your garden"): the six plant stages and the legend. The numbers are the server's. */}
       <View testID="profile-garden" style={[styles.card, styles.memory]}>

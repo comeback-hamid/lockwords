@@ -5,8 +5,6 @@
 export const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '';
 export const ENTITLEMENT = 'pro'; // RevenueCat's name for what the year gives
 export const YEARLY = 'lockwords_pro_yearly'; // the App Store product
-export const TERMS_URL = 'https://lockwords.io/terms/';
-export const PRIVACY_URL = 'https://lockwords.io/privacy/';
 // The three testimonials need each person's written OK (the quote, the photo and the name shown) before real users see
 // them (docs/paywall.md). Until then they show in development and on the `preview` channel only.
 export const TESTIMONIALS_APPROVED = false;

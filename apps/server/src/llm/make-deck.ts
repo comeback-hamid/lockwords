@@ -77,6 +77,11 @@ export function checkCards(raw: RawCard[], size = DECK_SIZE): NewCard[] {
 export const DECK_SYSTEM_PROMPT =
   'You make small personal vocabulary decks for a language-learning app. You are careful: every word is real, common in that language and correctly spelled, and every translation is correct. You write short, simple, natural sentences.';
 
+// What the model gets: the text above and the rule for a deck the learner asks for in their own words (2026-12-15).
+export const CLEAN_DECK =
+  'The app is for everyone, also teenagers: no word, sentence or title that is sexual, hateful, insulting, or about using drugs, making weapons or hurting people, also when the learner asks for it. Then make the nearest clean everyday deck instead.';
+export const DECK_SYSTEM = `${DECK_SYSTEM_PROMPT} ${CLEAN_DECK}`;
+
 const LEVEL_NAME: Record<Profile['level'], string> = { brand_new: 'Starting from zero', beginner: 'Beginner', some_basics: 'Some basics', intermediate: 'Intermediate', advanced: 'Advanced' };
 const GOAL_NAME: Record<Profile['goal'], string> = { travel: 'travel', work: 'work', move_abroad: 'moving abroad', family_friends: 'family and friends', brain: 'keeping the brain sharp', school: 'education (school or university)', exam: 'passing an exam', just_learn: 'learning a new language for its own sake', other: 'other' };
 

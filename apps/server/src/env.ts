@@ -50,6 +50,7 @@ const schema = z.object({
     .transform((v) => v.trim().toLowerCase() !== 'false'),
   // free-limits (src/access/rule.ts, docs/product.md 9): off (default) = nobody is limited; test = only learners flagged
   // free with `npm run access:set`; on = every free learner. Read by `accessSettings`, which falls back to safe defaults.
+  REPORT_FLAG: z.string().optional(), // "off" = no report flag on top of the Kai chats (Android); press and hold stays
   FREE_LIMITS: z.string().optional(),
   FREE_PRACTICE_MINUTES: z.string().optional(), // default 4
   FREE_LIMITS_PLATFORMS: z.string().optional(), // comma list, default "ios"
