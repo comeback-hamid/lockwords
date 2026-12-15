@@ -27,7 +27,7 @@ export function useScreenTracking() {
 // Onboarding keeps its answers in memory until the profile is saved. Each answer is one step of the funnel.
 // A language typed in the Other box is sent as "other", never the text. Words a day goes with `profile_saved`.
 export function useOnboardingTracking() {
-  const { learning, speaks, level, appLanguage, estimate, goal, exam, name } = useAnswers();
+  const { learning, speaks, level, appLanguage, estimate, goal, exam, languageApps, wouldPay, name } = useAnswers();
   const steps: [Events['onboarding_step_done']['step'], string | null][] = [
     ['learning', learning ? (learning.code ?? 'other') : null],
     ['speaks', speaks ? (speaks.code ?? 'other') : null],
@@ -36,6 +36,8 @@ export function useOnboardingTracking() {
     ['word_test', estimate ? (estimate.cefr ?? 'none') : null],
     ['goal', goal],
     ['exam', exam],
+    ['language_apps', languageApps],
+    ['would_pay', wouldPay],
     ['promise', name ? 'signed' : null], // the name itself is never sent
   ];
   const sent = useRef<Record<string, string | null>>({});

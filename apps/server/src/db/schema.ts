@@ -36,6 +36,8 @@ export const profiles = pgTable('profiles', {
   wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15 | 20
   dailyMinutes: integer('daily_minutes'), // b20: the daily minimum, 2 | 3 | 4; null = 4 (every learner from before)
   appLanguage: text('app_language'), // 'native' | 'target'; null = follow the level
+  languageApps: text('language_apps'), // 'none' | 'one' | 'two_or_three' | 'four_or_more'; null = never asked (before 2026-12-15)
+  wouldPay: text('would_pay'), // 'yes' | 'maybe' | 'already_pays' | 'no'; null = never asked
   occupation: text('occupation'), // answers from the onboarding chat, free text
   targetDate: text('target_date'), // ISO date
   targetNote: text('target_note'),

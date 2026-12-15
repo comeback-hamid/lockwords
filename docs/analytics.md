@@ -24,7 +24,7 @@ All of them leave out our team's phones and Apple's test phones (`docs/events.md
 | Feature | Events |
 |---|---|
 | App start, front, back, errors | `app_opened`, `app_foregrounded`, `app_backgrounded`, `screen`, `app_error`, `server_error`, `network_error` |
-| Onboarding questions | `onboarding_intro_card`, `onboarding_step_done` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `promise`), `onboarding_app_language_pick`, `word_test_started`, `word_test_finished`, `profile_saved` |
+| Onboarding questions | `onboarding_intro_card`, `onboarding_step_done` (`learning`, `speaks`, `level`, `app_language`, `word_test`, `goal`, `exam`, `language_apps`, `would_pay`, `promise`), `onboarding_app_language_pick`, `word_test_started`, `word_test_finished`, `profile_saved` |
 | The 2-minute promise page | `promise_shown`, `onboarding_step_done` with `step` = `promise` (the name is never sent) |
 | Onboarding chat and plan | `onboarding_kai_turn`, `onboarding_kai_answered` (tap, typed, voice), `plan_started`, `plan_made`, `plan_failed`, `onboarding_finished` |
 | First round and its tutorial | `first_round_started`, `tutorial_step_shown`, `tutorial_step_done` (with `seconds`), `first_round_finished` |

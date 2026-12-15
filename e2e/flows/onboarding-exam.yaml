@@ -38,6 +38,7 @@ tags:
 - assertVisible: "Other"
 - tapOn: "IELTS"
 - tapOn: "Continue"
+- runFlow: ../subflows/two-questions.yaml
 - extendedWaitUntil:
     visible: "Show up 2 minutes a day"
     timeout: 10000

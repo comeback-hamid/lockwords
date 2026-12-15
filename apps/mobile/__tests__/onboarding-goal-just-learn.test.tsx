@@ -23,12 +23,12 @@ test('the answers, in order: Education in place of School, the new one just befo
   expect(names).toEqual(['Travel', 'Work', 'Move abroad', 'Family & friends', 'Keep my brain active', 'Education', 'Pass an exam', 'I just want to learn a new language', 'Other']);
 });
 
-test('picking the new answer saves just_learn and goes on to the minutes', async () => {
+test('picking the new answer saves just_learn and goes on to the language apps question', async () => {
   await render(<GoalScreen />);
   await fireEvent.press(screen.getByRole('radio', { name: 'I just want to learn a new language' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
   expect(getAnswers()).toMatchObject({ goal: 'just_learn' });
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/language-apps');
 });
 
 test('Education still saves school', async () => {
