@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { setClient } from '@/analytics';
 import { useOnboardingTracking } from '@/analytics/watch';
@@ -54,6 +55,13 @@ test('Would you pay: four answers, one must be picked, then the promise', async 
   await fireEvent.press(go());
   expect(getAnswers().wouldPay).toBe('already_pays');
   expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+});
+
+test('a long answer makes its row taller: never squeezed, never cut', async () => {
+  await render(<WouldPayScreen />);
+  const row = StyleSheet.flatten(screen.getByTestId('option-yes').props.style);
+  expect(row.height).toBeUndefined();
+  expect(row).toMatchObject({ minHeight: 56, paddingVertical: 12 });
 });
 
 test('Back keeps the answers', async () => {
