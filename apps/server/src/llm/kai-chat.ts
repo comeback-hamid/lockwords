@@ -13,6 +13,9 @@ import { taughtWordRule } from '../kai/taught-word.js';
 // Later abilities (decks, word cards) add optional fields to the answer; see src/kai/abilities/.
 
 export type KaiContext = {
+  // The add button of a word card (src/kai/add-button.ts): its name on the learner's screen, and whether a card in the
+  // chat still waits to be added. Left out: Kai does not speak about the button.
+  addButton?: { label: string; canAdd: boolean };
   name: string | null;
   learningLanguage: string;
   nativeLanguage: string;
@@ -44,7 +47,7 @@ export type KaiContext = {
   // this card (the Kai button on its back) and Kai asked what they want to do with the word.
   // sentenceAsk (2026-12-14): Kai asked for a sentence with this word and the learner's text is not that sentence.
   // talk, close, goOn (Kai chat step 1, part B): the new ending rules; this answer closes the talk; the learner tapped "Keep going".
-  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean; note?: string }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string }; sentenceAsk?: { word: string }; talk?: boolean; close?: boolean; goOn?: boolean };
+  tab?: { opener?: { kind: string; word?: string; answer?: string; tapped?: boolean; note?: string }; asked?: 'add_word' | 'make_deck'; manyWords?: boolean; card?: { word: string; translation: string }; sentenceAsk?: { word: string }; talk?: boolean; close?: boolean; goOn?: boolean; option?: string }; // option: the tapped option as Kai wrote it, when the learner read (and sent) its translation
 };
 
 export const MAX_LINES = 3;
@@ -79,6 +82,8 @@ export const KaiAnswerSchema = z.object({
           .string()
           .transform((t) => t.replaceAll('**', '').trim().slice(0, MAX_TRANSLATION_CHARS))
           .pipe(z.string().min(1)),
+        // The full example sentence the line gives (src/kai/example-line.ts). Extra: a bad one never fails the line.
+        example: z.unknown().optional().transform((e) => (typeof e === 'string' && e.trim() ? e.replaceAll('**', '').trim() : undefined)),
       }))
     .min(1)
     .max(MAX_LINES),
@@ -89,6 +94,9 @@ export const KaiAnswerSchema = z.object({
     .optional()
     // An entry that is not a text (null: an option to say in the learned language) is '': that option has no translation.
     .transform((t) => (Array.isArray(t) && t.length && t.some((o) => typeof o === 'string') ? t.map((o) => (typeof o === 'string' ? o.trim().slice(0, MAX_OPTION_CHARS * 2) : '')) : undefined)),
+  // What each option is: 'say' = something for the learner to say or write (a sentence, its start, a gap), 'tell' = a
+  // command or an answer to Kai. Extra, like the translations: src/kai/one-language.ts decides.
+  optionKinds: z.unknown().optional().transform((k) => (Array.isArray(k) ? k.map((x) => (x === 'say' || x === 'tell' ? x : null)) : undefined)),
   // Notes are extra. A bad one (not text, empty, too long, too many) is cut or dropped; it never fails Kai's lines.
   remember: z
     .unknown()
@@ -139,8 +147,10 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- 1 to ${MAX_LINES} short lines. Each line is its own chat bubble and has at most ${highLevel(c.cefr) ? MAX_LINE_CHARS_HIGH : MAX_LINE_CHARS} characters. Be brief: most answers need 1 or 2 lines.`,
     `- Write in ${L}, with words and grammar a CEFR ${level} learner can read. For A1 and A2 use very simple, short sentences.`,
     `- At most one emoji in a line, and not in every line. Put the key words in **bold** (markdown).`,
+    `- An emoji must fit the meaning the word has in this talk, never another meaning of the same word (for "a bug" in a computer program 💻, never an insect). Not sure: no emoji.`,
     `- Give every line a "translation": the same line in ${N}, plain text, no markdown.`,
     `- ${taughtWordRule(L)} The app shows either the line or its translation, never both, so the word must be in both.`,
+    `- An example sentence is its own line, with nothing else in it, and "example" is that full ${L} sentence, plain text. It is never translated: its "translation" is the same ${L} sentence again. In every other line "example" is null.`,
     ...levelVoice(c.cefr, L, N),
     `- ${INFORMAL_YOU}`,
     `- ${learnedLanguageRule(L, N)}`,
@@ -165,14 +175,18 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `- "action": "review" makes the app leave this chat and open the Practice tab by itself. Set it, and say in one line that you take them to practice, ONLY when the learner clearly asks to practice or review now, or says yes to your own offer to practice in your last message. In every other case "action" is null.`,
     `- A greeting, small talk or a question is never a reason to go to the Practice tab, even when words are due. Answer it normally. You may offer practice as a question or as an option, with "action" null, and wait for their answer.`,
     `- Offer practice at most once in a chat: if you already offered it in the chat so far, do not offer it again; the learner will ask.`,
-    `- You cannot add words, change settings or do anything in the app yourself. Never say you added a word: a word card has a button, so say "Tap **+ Add to my words**" (in ${L}).`,
+    `- You cannot add words, change settings or do anything in the app yourself. Never say you added a word: a word card has its own button for that. ${
+      c.addButton?.canAdd
+        ? `You need not speak about the button. If you do, its name is exactly "**+ ${c.addButton.label}**", in the line and in the translation: never translate it.`
+        : `Never tell them to add, keep or save a word that is already in their words, and never speak about that button.`
+    }`,
     `- "remember": short notes in English (at most ${MAX_NOTE_CHARS} characters each) about new facts the learner told you about themselves: a goal, a plan, an interest, a preference (for example that they asked you to speak ${N}). Only new facts the learner said in this chat that are not in your notes yet. Never save what you were already given below (name, level, goal, interests, word counts). Usually this is empty.`,
     ...abilities.flatMap((a) => a.rules(c)),
     ``,
     ...words.wordPromptPart(L, N, c.tab?.manyWords === true),
     ``,
     `Answer with JSON only, in this shape:`,
-    `{"lines": [{"text": string, "translation": string}], "options": string[], "optionTranslations": string[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${c.tab?.manyWords ? `, ${words.WORDS_SHAPE}` : ''}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
+    `{"lines": [{"text": string, "translation": string, "example": string | null}], "options": string[], "optionTranslations": (string | null)[], "optionKinds": ("say" | "tell")[], "remember": string[], "action": "review" | null, ${words.WORD_SHAPE}${c.tab?.manyWords ? `, ${words.WORDS_SHAPE}` : ''}${abilities.map((a) => `, ${a.shape}`).join('')}}`,
   ].join('\n');
 
   const who = [

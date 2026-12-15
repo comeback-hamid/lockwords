@@ -129,6 +129,9 @@ const LINES = {
   tabClose3: 'Good talk today 😊 Come back tomorrow for a new note.',
   tabSentenceAsk: 'Your turn ✍️ Write one sentence with **{word}**.',
   tabGapAsk: 'Which word fits in the gap? 🤔',
+  // 2026-12-15: two options Kai's model writes itself; here so they always have their line in the learner's language.
+  tabAnotherExample: 'Another example',
+  tabAnotherWay: 'Another way to say it',
   noteAdd: '+ Add “{word}”',
   noteQuiz: 'Quiz me on “{word}”',
 } as const;
