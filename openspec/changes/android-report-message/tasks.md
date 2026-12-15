@@ -5,7 +5,7 @@
 ## 2. App
 - [ ] 2.1 Tests first: the button on Android in every Kai chat; nothing on iOS and web; the sheet, the thank-you, a failed send. See them fail.
 - [ ] 2.2 `ReportButton` and its sheet, `ChatBubble`, `api.reportMessage`, the icon.
-- [ ] 2.3 Texts with `t()`, notes, `npm run i18n:translate` once.
+- [x] 2.3 Texts with `t()`, notes, `npm run i18n:translate` once.
 
 ## 3. Docs
 - [ ] 3.1 `docs/product.md`, `docs/architecture.md`, `docs/roadmap.md`.
