@@ -54,7 +54,7 @@ Android has no products yet, so its app leaves the RevenueCat library out (`expo
 Three learners' quotes, each with a round photo and one line: name · country + flag (Hamid, 2026-12-15).
 - **The photos are never in git:** they are real people and this repository is public. They live on the Mac in `~/.config/lockwords/testimonials/` as `mina.jpg`, `lucas.jpg`, `sofia.jpg` (JPEG, under 40 KB; another folder: `LOCKWORDS_TESTIMONIALS_DIR`).
 - **How they get into the app:** `scripts/testimonial-photos.mjs` reads them, and `ios:testflight` and the over-the-air updates pass them on as `EXPO_PUBLIC_TESTIMONIAL_PHOTOS`. Only the iPhone app takes them. A missing photo: the script says so and the app shows the first letter.
-- **Who sees the row:** development and the `preview` channel (TestFlight). The `production` channel leaves the row out and does not carry the photos.
-- **Written OK, needed from each person before real users see it:** it must cover **the quote, the photo and the name we show**. "Yi-Ting" is a display name Hamid chose for that learner on 2026-12-15 (the files and text keys still say `mina`), so that person's OK must name "Yi-Ting" too.
-- **When all three are there:** set `TESTIMONIALS_APPROVED` to true in `apps/mobile/src/config/purchases.ts`. That one line opens the row and the photos for production.
-- **A TestFlight build that goes on to the App Store** must be made with `LOCKWORDS_UPDATE_CHANNEL=production`; a `preview` build would show the row to real users.
+- **Who sees the row:** everyone, since 2026-12-15: development, the `preview` channel and the `production` channel (App Store builds made after that day).
+- **Consent:** Hamid said on 2026-12-15 that he has the consent of all three people for **the quote, the photo and the name we show**, also for the display name "Yi-Ting" (the files and text keys still say `mina`). Hamid keeps the proof; it is never put in git.
+- **If someone takes it back:** set `TESTIMONIALS_APPROVED` to false in `apps/mobile/src/config/purchases.ts`. That one line hides the row and leaves the photos out for production.
+- **A TestFlight build that goes on to the App Store** must be made with `LOCKWORDS_UPDATE_CHANNEL=production`, so it takes the store's updates and not the testers'.
