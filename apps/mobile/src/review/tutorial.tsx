@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { I18nManager, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { I18nManager, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
@@ -160,6 +160,7 @@ function useLoop(ms: number, { back = false, delay = 0, restMs = 0 }: { back?: b
 export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(direction: Direction): void }) {
   const t = useT();
   const move = STEP_MOVE[step];
+  const short = useWindowDimensions().height < tutorial.shortPhone;
   const { p } = useLoop(tutorial.bobMs, { back: true });
   const bob = useAnimatedStyle(() => {
     const way = move ? BOB[move] : { x: 0, y: 0 };
@@ -177,7 +178,7 @@ export function TutorialHint({ step, onMove }: { step: TutorialStep; onMove(dire
   );
   if (move === 'too_easy')
     return (
-      <View style={styles.upPlace} pointerEvents="box-none">
+      <View style={[styles.upPlace, short && styles.upPlaceShort]} pointerEvents="box-none">
         {arrow}
         <Tip step={step} point="up" style={styles.upTip} />
       </View>
@@ -292,6 +293,9 @@ const styles = StyleSheet.create({
   sideRight: { right: -space[8], width: '100%', flexDirection: 'row-reverse' },
   sideTip: { alignSelf: 'center', flexShrink: 1 },
   upPlace: { position: 'absolute', top: 0, left: space[8], right: space[8], alignItems: 'center', gap: GAP + P, ...LTR },
+  // A short phone's picture is lower than the arrow and the tip: they start higher, so the tip ends on the picture and the
+  // word under it stays free (simulator, iPhone SE, 2026-12-15).
+  upPlaceShort: { top: -ARROW / 2 },
   upTip: { alignSelf: 'center' },
   flipPlace: { position: 'absolute', left: space[16], right: space[16], bottom: FLIP_TIP_BOTTOM, marginBottom: P + space[4], alignItems: 'center' },
   // Its middle is the middle of Undo's row, above the card (src/review/round-top.tsx).

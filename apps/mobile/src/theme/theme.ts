@@ -142,6 +142,7 @@ export const card = {
 // The first-round tutorial (Figma V3 T1 to T5, Hamid 2026-12-14): one green tip, a big arrow, the card's nudge.
 export const tutorial = {
   arrow: 88, // the big arrow's circle
+  shortPhone: 700, // a window lower than this (iPhone SE) starts step 4's arrow above the card
   arrowBob: 8, // how far the arrow bobs toward the swipe
   bobMs: 1000,
   tipSize: 28, // Mona Sans SemiBold 28/33

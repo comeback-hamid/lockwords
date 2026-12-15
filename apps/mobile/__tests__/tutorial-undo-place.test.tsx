@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { I18nManager, StyleSheet, Text, type TextStyle, type ViewStyle } from 'react-native';
+import { Dimensions, I18nManager, StyleSheet, Text, type TextStyle, type ViewStyle } from 'react-native';
 
 import { roundFrame } from '@/review/frame';
 import { TutorialLayer, UndoWaves, type TutorialStep } from '@/review/tutorial';
@@ -81,5 +81,16 @@ test.each([[false, 'left'], [true, 'right']] as const)('step 5, mirrored phone %
     expect(flat(screen.getByTestId(`tutorial-tip-triangle-${side}`).props.style).direction).toBe('ltr');
   } finally {
     I18nManager.isRTL = before;
+  }
+});
+
+// iPhone SE: the picture is lower than the arrow and the tip together, and the tip covered the word.
+test.each([[667, -tutorial.arrow / 2], [852, 0]])('step 4 in a window %i high: the arrow starts at %i', async (height, top) => {
+  const window = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height, scale: 2, fontScale: 1 });
+  try {
+    await draw(4);
+    expect(flat(undoPlace().props.style).top).toBe(top);
+  } finally {
+    window.mockRestore();
   }
 });
