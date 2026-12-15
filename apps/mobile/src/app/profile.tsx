@@ -12,6 +12,7 @@ import { rememberTranslation } from '@/components/chat/use-translation';
 import { Icon, type IconName } from '@/components/icon';
 import { LangText } from '@/components/lang-text';
 import { LoadError, Waiting } from '@/components/load-state';
+import { usePracticeWait } from '@/practice/session';
 import { features } from '@/config/features';
 import { useFeelSetting } from '@/feel';
 import { useLanguage, useT } from '@/i18n';
@@ -73,6 +74,7 @@ export default function ProfileScreen() {
   }, []);
   // Each time the tab shows: a round moves the memory numbers, and the chat can change its switch.
   useFocusEffect(load);
+  usePracticeWait(!profile); // a wait never takes from the learner's time
   // The app is in the profile's language: at once after a tap on App language, and back again if the save fails.
   useEffect(() => {
     if (profile) applyAppLanguage(profile);

@@ -17,6 +17,8 @@ export function advance(c: Clock, now: number): Clock {
 // Starts counting. Coming to the front is a fresh moment, as a touch is.
 export const run = (c: Clock, now: number): Clock => (c.at !== null ? c : { ...c, at: now, touch: now });
 export const stop = (c: Clock, now: number): Clock => ({ ...advance(c, now), at: null });
+// A wait for the app (loading): its time is not counted, and the moment after it is fresh, as a touch is (Hamid, 2026-12-15).
+export const waited = (c: Clock, now: number): Clock => (c.at === null ? c : { ...c, at: now, touch: now });
 // A touch counts only while the clock runs.
 export function touched(c: Clock, now: number): Clock {
   if (c.at === null) return c;
