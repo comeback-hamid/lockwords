@@ -17,6 +17,7 @@ import { clearOnFreshInstall } from '@/auth/session-storage';
 import { loadAiPermission } from '@/onboarding/ai-permission';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
+import { startPurchases } from '@/paywall/start';
 import { startReminders } from '@/notifications/sync';
 import { installPageStyle } from '@/platform/page-style';
 import { PracticeActivity } from '@/practice/activity';
@@ -66,11 +67,13 @@ export default function RootLayout() {
       .then(() => void (isOnboardingFinished() && syncAppLanguage(api.fetchProfile))) // the profile's app language, if it changed elsewhere
       .then(() => (stopWidgetSync = startWidgetSync())) // the widget gets its hard words when the app opens or comes back
       .then(() => (stopReminders = startReminders())) // the daily word reminder: the next 7 days are scheduled again
+      .then(() => (stopPurchases = startPurchases())) // paywall-v3: the store knows the learner by our user id
       .then(() => (stopAccess = startAccess())); // free-limits: the plan and limits, read again whenever the app comes back
     let stopWidgetSync = () => {};
     let stopReminders = () => {};
     let stopAccess = () => {};
-    return () => (stopWidgetSync(), stopReminders(), stopAccess());
+    let stopPurchases = () => {};
+    return () => (stopWidgetSync(), stopReminders(), stopAccess(), stopPurchases());
   }, []);
 
   // A tap on the widget opens `lockwords://review?first=<id>`: the router shows the Review tab, and the tab reads the id.
@@ -95,6 +98,7 @@ export default function RootLayout() {
         {/* The tabs are the bottom of the app. With the iOS swipe-back on, a swipe to the right from the screen edge
             (the Easy swipe on a review card) left the tabs for whatever screen was open before them. */}
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="paywall" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
       </Stack>
       {/* A guest is asked to log in: after a purchase, and once a day from the 2nd practice day (docs/product.md 8). */}
       {onboarded === true ? <SaveAskPopup /> : null}

@@ -250,3 +250,57 @@ export const sheetShadow = { shadowColor: shadowInk, shadowOpacity: dark ? 0.3 :
 // on both sides (src/components/app-text.tsx).
 export const handLean = 0.15;
 export const goalType = { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 32 } as const;
+
+// paywall-v3 (Figma 6165:4405, 6166:4417, 6163:4438, 6188:4429). The drawn phone is the same in both modes: it is a
+// picture of a phone; only its fade goes into the page's own color.
+export const paywallLook = {
+  side: 24,
+  smallUnder: 740, // a screen lower than this (iPhone SE, mini with big bars) gets the small sizes
+  phone: {
+    width: 236, // the sizes below are for this width; the small phone is the same drawing, scaled
+    smallWidth: 170,
+    height: 290,
+    smallScaleHeight: 284,
+    frame: 8,
+    radius: 44,
+    screenRadius: 37,
+    frameColor: '#141414',
+    screen: ['rgba(41,92,77,1)', 'rgba(33,69,61,1)', 'rgba(107,77,51,1)'], // at 14, 54 and 86 %
+    island: { width: 72, height: 20, top: 9 },
+    widget: 'rgba(255,255,255,0.16)',
+    widgetWidth: 96,
+    widgetHeight: 62,
+    widgetRadius: 16,
+    fadeFrom: 206, // the phone melts into the page from here to its bottom
+  },
+  headWidth: 290,
+  headTwoWidth: 320,
+  headTwoSmallWidth: 275,
+  check: 24,
+  rowGap: 10,
+  quoteWidth: 280,
+  quoteRadius: 18,
+  face: 32,
+  mark: 44, // the round marks of the three days
+  markSmall: 38,
+  line: 4,
+  dayHeight: 120, // from one mark to the next
+  dayHeightSmall: 103,
+  switchHeight: 56,
+  track: { width: 46, height: 28, knob: 22, pad: 3 },
+  fade: 24, // over the fixed bottom, small screens scroll under it
+} as const;
+export const paywallType = {
+  headline: { fontFamily: 'MonaSans_600SemiBold', fontSize: 30, lineHeight: 34, letterSpacing: -0.5 },
+  headlineSmall: { fontFamily: 'MonaSans_600SemiBold', fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
+  headlineOneLine: { fontFamily: 'MonaSans_600SemiBold', fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
+  day: { fontFamily: 'MonaSans_600SemiBold', fontSize: 18, lineHeight: 24 },
+  daySmall: { fontFamily: 'MonaSans_600SemiBold', fontSize: 16, lineHeight: 21 },
+  quote: { fontFamily: 'MonaSans_500Medium', fontSize: 15, lineHeight: 20 },
+  link: { fontFamily: 'MonaSans_400Regular', fontSize: 12, lineHeight: 16 },
+  mark: { fontSize: 20, lineHeight: 26 },
+  phoneClock: { fontFamily: 'MonaSans_600SemiBold', fontSize: 66, lineHeight: 72, letterSpacing: -2 },
+  phoneLock: { fontSize: 11, lineHeight: 14 },
+  phoneWord: { fontFamily: 'MonaSans_600SemiBold', fontSize: 15, lineHeight: 20 },
+  phoneMeaning: { fontFamily: 'MonaSans_500Medium', fontSize: 13, lineHeight: 18 },
+} as const;

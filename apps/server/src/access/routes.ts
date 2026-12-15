@@ -4,6 +4,7 @@ import type { AuthUser } from '../auth.js';
 import { reviewDay } from '../review/day.js';
 import { UnauthorizedSchema } from '../routes/me.js';
 import { accessOf, accessSettings, type AccessSettings } from './rule.js';
+import { mayHaveRenewed, syncLearner, type StoreReader } from './revenuecat.js';
 import type { AccessStore } from './store.js';
 
 // free-limits (docs/product.md 9, openspec/changes/free-limits). The app sends its platform as a query or body
@@ -40,7 +41,7 @@ const postSession = createRoute({
   responses: { 200: json(SessionAnswerSchema, 'Whether the session may start, and the minutes used and left today'), 400: json(BadRequest, 'Not 2, 3 or 4 minutes'), ...unauthorized },
 });
 
-export function accessRoutes(deps: { access?: AccessStore; accessSettings?: AccessSettings; reviewNow?: () => Date }) {
+export function accessRoutes(deps: { access?: AccessStore; accessSettings?: AccessSettings; storeReader?: StoreReader; reviewNow?: () => Date }) {
   const app = new OpenAPIHono<{ Variables: { user: AuthUser } }>({
     defaultHook: (result, c) => (result.success ? undefined : c.json({ error: 'bad_request' as const }, 400)),
   });
@@ -50,15 +51,20 @@ export function accessRoutes(deps: { access?: AccessStore; accessSettings?: Acce
     if (!deps.access) throw new Error('access is not set');
     return deps.access;
   };
-  const read = async (userId: string, platform: string | undefined, zone: string | undefined) => {
+  // paywall-v3: a fresh look at RevenueCat. It never fails the request: the kept row answers, and the webhook comes too.
+  const sync = async (userId: string, now: Date) => {
+    if (deps.storeReader) await syncLearner(userId, { access: store(), read: deps.storeReader, now }).catch((e: Error) => console.warn(`[access] store read failed: ${e.message}`));
+  };
+  const read = async (userId: string, platform: string | undefined, zone: string | undefined, fresh = false) => {
     const now = clock();
+    if (fresh || (deps.storeReader && mayHaveRenewed(await store().row(userId), now))) await sync(userId, now);
     const { day } = reviewDay(now, zone);
     const [row, used] = await Promise.all([store().row(userId), store().usedMinutes(userId, day)]);
     return { ...accessOf({ settings, row, platform, now }), usedMinutesToday: used };
   };
   return app
     .openapi(getAccess, async (c) => c.json(await read(c.get('user').id, c.req.valid('query').platform, c.req.header('X-Time-Zone')), 200))
-    .openapi(refreshAccess, async (c) => c.json(await read(c.get('user').id, c.req.valid('query').platform, c.req.header('X-Time-Zone')), 200))
+    .openapi(refreshAccess, async (c) => c.json(await read(c.get('user').id, c.req.valid('query').platform, c.req.header('X-Time-Zone'), true), 200))
     .openapi(postSession, async (c) => {
       const userId = c.get('user').id;
       const { minutes, first, platform } = c.req.valid('json');

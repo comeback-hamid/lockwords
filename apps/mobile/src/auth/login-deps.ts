@@ -1,3 +1,4 @@
+import { accessNow } from '@/access/access';
 import { identify, track } from '@/analytics';
 import { api } from '@/auth/boot';
 import type { LoginAuth, LoginDeps, Method, Result } from '@/auth/login';
@@ -8,15 +9,17 @@ import { GOOGLE_WAIT_MS } from '@/config/login';
 import { forgetOnboardingFinished, markOnboardingFinished } from '@/onboarding/finished';
 import { forgetThisPhone } from '@/profile/delete-account';
 import { forgetSaveAsk } from '@/auth/save-ask';
+import { movePro } from '@/paywall/start';
 
 // The real parts behind src/auth/login.ts: Supabase, our server and this phone's stores.
 
 // This phone's own settings stay when it switches to a saved account (openspec login, "Second phone").
-export const KEEP_ON_SWITCH = ['lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.reminder', 'lockwords.moreMinutes', 'lockwords.rate', 'lockwords.feel'] as const;
+export const KEEP_ON_SWITCH = ['lockwords.appLanguage', 'lockwords.appLanguageOwn', 'lockwords.reminder', 'lockwords.moreMinutes', 'lockwords.rate', 'lockwords.feel', 'lockwords.trialReminder', 'lockwords.firstPaywall'] as const;
 
 const hasPlan = () => api.fetchPlanStatus().then(() => true, () => false);
 
 async function done(kind: 'linked' | 'switched') {
+  const paid = kind === 'switched' && (accessNow()?.plan ?? 'free') !== 'free'; // the guest bought Pro on this phone
   if (kind === 'switched') {
     // Another learner: what the phone knew about the guest goes, its settings stay, the new session stays.
     await forgetThisPhone({ keep: KEEP_ON_SWITCH, newGuest: false });
@@ -25,6 +28,7 @@ async function done(kind: 'linked' | 'switched') {
   }
   await forgetSaveAsk(); // logged in: the app asks no more
   const me = await api.fetchMe().catch(() => null);
+  if (me && paid) await movePro(me.id).catch(() => {}); // before `setMe`: the plan is read again then (paywall/start.ts)
   setMe(me);
   if (me) identify(me.id);
 }

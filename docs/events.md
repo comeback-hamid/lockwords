@@ -232,24 +232,24 @@ Our phones must not be in the charts. One tap per phone:
 People from before this (no link tapped): `npm run posthog -- mark-team <person id…>`. PostHog keeps the mark for a person's later events; the group leaves out the whole person.
 **Apple's test phones** are in the same group, by their city (Cupertino): Apple opens every TestFlight build for about 4 minutes and stops in onboarding. They were 14 of the first 42 people (4 of them have no city, so these 4 need `mark-team`).
 
-## The paywall (a list for the paywall build, not sent yet)
-Names for `openspec/changes/paywall-v3`. They replace the draft names in its proposal. Add them to `events.ts` with the build. With these, "who pays, by what they said in onboarding" is one funnel: `onboarding_finished` → `paywall_shown` → `trial_started` → `rc_trial_converted_event`, split by the person property `would_pay` (the dashboard "Lockwords · Paying" is ready for them).
+## The paywall (sent by the app since `feature/paywall-v3`)
+Names for `openspec/changes/paywall-v3`. They replace the draft names in its proposal. With these, "who pays, by what they said in onboarding" is one funnel: `onboarding_finished` → `paywall_shown` → `trial_started` → `rc_trial_converted_event`, split by the person property `would_pay` (the dashboard "Lockwords · Paying" is ready for them).
 
 Sent by the app:
 
 | Event | Fired when | Properties |
 |---|---|---|
-| `paywall_shown` | the paywall opens | `from` (`onboarding`, `daily_limit`, `profile`, …: what opened it) |
+| `paywall_shown` | the paywall opens | `from` (what opened it: `minutes_used` = the button on "today's free minutes are used", `minutes_link` = the link on "practice more", `done_link` = the link on "See you tomorrow", `first_round` = by itself after the first round) |
 | `paywall_step_shown` | a step shows | `step` (1 = what you get, 2 = the free week), `from` |
 | `paywall_continue_tapped` | Continue on step 1 | none |
 | `paywall_reminder_set` | the reminder switch on step 2 is changed | `on` (true/false) |
-| `paywall_trial_tapped` | "Start my free week": the store's sheet opens | `product` (the store's product id) |
+| `paywall_trial_tapped` | the buy button ("Start my free week", or "Get Lockwords Pro"): the store's sheet opens | `product` (the store's product id), `trial` (free days were offered) |
 | `trial_started` | the store said yes and a free week began | `product`, `price` (number), `currency` (`USD`), `from` |
 | `purchase_done` | the store said yes with no free week (it was used before) | `product`, `price`, `currency`, `from` |
 | `purchase_cancelled` | the learner closed the store's sheet | `product` |
-| `purchase_failed` | the store or RevenueCat gave an error | `product`, `reason` (a fixed short name, never the store's text) |
+| `purchase_failed` | the store or RevenueCat gave an error | `product`, `reason` (`offline`, `not_allowed`, `store`, `not_ready`, `waiting` = a parent has to approve, `other`; never the store's text); `product` is null when Restore failed |
 | `purchase_restored` | Restore was tapped | `found` (true/false) |
-| `paywall_closed` | X | `step`, `from` |
+| `paywall_closed` | X, with nothing bought | `step`, `from` |
 
 Person properties with them: `plan` (`free`, `trial`, `pro`), kept up to date from RevenueCat's customer info.
 

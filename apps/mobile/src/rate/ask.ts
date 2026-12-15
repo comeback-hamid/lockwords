@@ -55,6 +55,10 @@ let last = getRound();
 let fails = 0; // the saver's count of failed saves at the last round card
 let job = 0;
 
+// The ask after the Day 1 card, while it is on its way: the paywall comes after it (paywall/try-pro.ts).
+let dayOneAsk: Promise<unknown> = Promise.resolve();
+export const dayOneAskDone = () => dayOneAsk;
+
 const onDayOneCard = (r: ReturnType<typeof getRound>) => r.phase === 'end' && !!r.end?.dayOne && r.end.card === 0;
 const inFront = () => AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
 
@@ -66,7 +70,7 @@ function onChange() {
   // the next end card, or on to Kai's message): ask then, never in the middle of a round.
   if (onDayOneCard(prev) && !onDayOneCard(now)) {
     const mine = ++job;
-    void maybeAskForReview({ well: true, dayOne: true, still: () => mine === job && screens > 0 && getRound().phase !== 'round' && inFront() });
+    dayOneAsk = maybeAskForReview({ well: true, dayOne: true, still: () => mine === job && screens > 0 && getRound().phase !== 'round' && inFront() });
     return;
   }
   // b20: the goal ends a session in the middle of the stream, so cards may still wait after it.

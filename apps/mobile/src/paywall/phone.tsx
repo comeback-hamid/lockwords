@@ -1,0 +1,81 @@
+import { StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { Text } from '@/components/app-text';
+import { LangText } from '@/components/lang-text';
+import { useLanguage } from '@/i18n';
+import { lockScreen, paper, paywallLook, paywallType, pure, radius, type } from '@/theme/theme';
+
+import { longDate } from './trial-dates';
+
+export type PhoneWord = { word: string; translation: string };
+const look = paywallLook.phone;
+const LOCK = '🔒';
+
+// Figma "Phone" on step 1: an iPhone lock screen with the learner's two hard words in the widget's big style, melting
+// into the page. A picture: screen readers hear the two words, not the clock.
+export function PaywallPhone({ words, small, now }: { words: PhoneWord[]; small: boolean; now: Date }) {
+  const language = useLanguage();
+  const scale = small ? look.smallWidth / look.width : 1;
+  return (
+    <View
+      testID="paywall-phone"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={words.map((w) => `${w.word}: ${w.translation}`).join(', ')}
+      style={{ width: look.width * scale, height: look.height * scale }}>
+      <View style={[styles.phone, { transform: [{ scale }] }]}>
+        <View style={styles.screen}>
+          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="paywall-screen" x1="0.1" y1="0" x2="0.9" y2="1">
+                <Stop offset="0.14" stopColor={look.screen[0]} />
+                <Stop offset="0.54" stopColor={look.screen[1]} />
+                <Stop offset="0.86" stopColor={look.screen[2]} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#paywall-screen)" />
+          </Svg>
+          <View style={styles.island} />
+          <Text style={paywallType.phoneLock}>{LOCK}</Text>
+          <Text style={[type.captionStrong, styles.white, styles.center]} numberOfLines={1} adjustsFontSizeToFit>
+            {longDate(now, language)}
+          </Text>
+          <Text style={[paywallType.phoneClock, styles.white]}>9:41</Text>
+          <View style={styles.widgets}>
+            {words.map((w) => (
+              <View key={w.word} style={styles.widget}>
+                <LangText style={[paywallType.phoneWord, styles.white]} numberOfLines={1} adjustsFontSizeToFit>
+                  {w.word}
+                </LangText>
+                <LangText style={[paywallType.phoneMeaning, styles.white]} numberOfLines={1} adjustsFontSizeToFit>
+                  {w.translation}
+                </LangText>
+              </View>
+            ))}
+          </View>
+        </View>
+        <Svg style={styles.fade} width={look.width + 4} height={look.height - look.fadeFrom + 2}>
+          <Defs>
+            <LinearGradient id="paywall-fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={paper.page} stopOpacity={0} />
+              <Stop offset="0.85" stopColor={paper.page} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#paywall-fade)" />
+        </Svg>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  phone: { width: look.width, height: look.height, paddingTop: look.frame, paddingHorizontal: look.frame, borderTopLeftRadius: look.radius, borderTopRightRadius: look.radius, borderBottomLeftRadius: look.radius, borderBottomRightRadius: look.radius, backgroundColor: look.frameColor, transformOrigin: 'top left' },
+  screen: { flex: 1, alignItems: 'center', borderRadius: look.screenRadius, overflow: 'hidden', paddingHorizontal: 10 },
+  island: { width: look.island.width, height: look.island.height, marginTop: look.island.top, marginBottom: 5, borderRadius: radius.pill, backgroundColor: pure.black },
+  white: { color: lockScreen.text },
+  center: { textAlign: 'center' },
+  widgets: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  widget: { width: look.widgetWidth, height: look.widgetHeight, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'flex-start', gap: 2, borderRadius: look.widgetRadius, backgroundColor: look.widget },
+  fade: { position: 'absolute', left: -2, top: look.fadeFrom } // a little wider than the phone: no dark edge stays,
+});

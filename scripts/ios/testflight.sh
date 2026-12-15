@@ -6,6 +6,9 @@
 set -euo pipefail
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 set -a; . ~/.config/lockwords/secrets.env; set +a
+# The paywall buys through RevenueCat (docs/paywall.md). Without its public iPhone key the app could not sell: stop.
+export EXPO_PUBLIC_REVENUECAT_IOS_KEY=${REVENUECAT_IOS_PUBLIC_KEY:-}
+case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "No REVENUECAT_IOS_PUBLIC_KEY (appl_...) in ~/.config/lockwords/secrets.env." >&2; exit 1 ;; esac
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); MOBILE="$ROOT/apps/mobile"
 ASC="node $ROOT/scripts/ios/asc.mjs"
 # LOCKWORDS_NO_UPLOAD=1: archive only, no upload (to check a build here). LOCKWORDS_BUILD=<n> sets the number.
@@ -34,6 +37,8 @@ done
 # goes to the App Store. Apple sends the same build to both, so pick production only for a build meant for the store.
 export LOCKWORDS_UPDATE_CHANNEL=${LOCKWORDS_UPDATE_CHANNEL:-preview}
 case "$LOCKWORDS_UPDATE_CHANNEL" in preview|production) ;; *) echo "LOCKWORDS_UPDATE_CHANNEL must be preview or production." >&2; exit 1 ;; esac
+# The testimonials' photos: from a private folder, never from git (docs/paywall.md). "{}" = the letters show.
+EXPO_PUBLIC_TESTIMONIAL_PHOTOS=$(node "$ROOT/scripts/testimonial-photos.mjs" "$LOCKWORDS_UPDATE_CHANNEL"); export EXPO_PUBLIC_TESTIMONIAL_PHOTOS
 cd "$MOBILE" && npx expo prebuild -p ios --no-install && (cd ios && pod install)
 got=$(/usr/libexec/PlistBuddy -c "Print :EXUpdatesRequestHeaders:expo-channel-name" ios/Lockwords/Supporting/Expo.plist 2>/dev/null || true)
 [ "$got" = "$LOCKWORDS_UPDATE_CHANNEL" ] || { echo "Expo.plist has update channel '$got', not '$LOCKWORDS_UPDATE_CHANNEL': stopped." >&2; exit 1; }

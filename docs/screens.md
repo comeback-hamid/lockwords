@@ -97,7 +97,13 @@ Figma file (V2): https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW · Hamid ap
 | — | **Round 4 note:** the Review tab is always the stack; R1, R1c and A9 are for the builds that are out | [open](https://www.figma.com/design/iuEbG8tNDzl5Hkc6eoWxFW/?node-id=4052-2864) |
 
 ### Free version (approved 2026-12-14; `openspec/changes/free-limits`; F4 to F7 parked: the widget is free for now)
-V3 file, page "7 · Free version (2026-12-14)". Every "Try Pro" button opens the paywall PW1 v2 (`6165:4405`), then PW2 (`6163:4438`), page "1 · Onboarding".
+V3 file, page "7 · Free version (2026-12-14)". Every "Try Pro" button opens the paywall.
+
+| ID | Screen (`src/app/paywall.tsx`, route `/paywall`) | Figma |
+|---|---|---|
+| PW1 | Step 1, what you get (small iPhone: `6166:4417`) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6165-4405) |
+| PW2 | Step 2, the free week (small iPhone: `6188:4429`) | [open](https://www.figma.com/design/r8NCAP58oDg6gIE0vaaFjl/?node-id=6163-4438) |
+| — | **No Figma frame:** the free week was used before (step 1 shows "$49.99 a year" and "Get Lockwords Pro", no step 2), and the pop-ups (offline, failed, waiting for a parent, nothing to restore) | — |
 
 | ID | Screen | Figma |
 |---|---|---|
@@ -156,8 +162,8 @@ V3 file, page "7 · Free version (2026-12-14)". Every "Try Pro" button opens the
 | O13b | Use it · Checked (thumbs up) | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=280-2253) |
 | O13c | Use it · Feedback | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=280-2335) |
 | O14 | Hard words widget | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=28-757) |
-| O15 | Trial reminder | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=135-1666) |
-| O16 | Paywall | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=135-1703) |
+| O15 | Trial reminder (V1, removed from the app with paywall-v3) | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=135-1666) |
+| O16 | Paywall (V1, removed from the app with paywall-v3) | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=135-1703) |
 | Later | · Save progress | [open](https://www.figma.com/design/HSABWihDUDlsVz85aixHiT/?node-id=28-1017) |
 
 ## New words

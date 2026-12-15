@@ -17,7 +17,7 @@ Step 1 SHALL show the learner's two hardest words on an iPhone lock screen, the 
 
 #### Scenario: Testimonials
 - **WHEN** step 1 shows
-- **THEN** a row that scrolls sideways shows Mina, Lucas and Sofia, each with photo, country and language
+- **THEN** a row that scrolls sideways shows Yi-Ting, Lucas and Sofia, each with a round photo, name, country and flag on a line that is never cut, in every language; without a photo in the build the first letter shows; a build for real users leaves the row out until each person gave a written OK for the quote, the photo and the name shown
 
 #### Scenario: Continue
 - **WHEN** the learner taps Continue
@@ -53,6 +53,47 @@ Step 2 SHALL explain the free week with a three-row timeline, a reminder switch,
 #### Scenario: Close
 - **WHEN** the learner taps the close button on step 2
 - **THEN** the paywall closes and the learner stays on the free plan
+
+### Requirement: The free week was used before
+When the store does not clearly say that this learner can have the free week, the paywall SHALL promise nothing free.
+
+#### Scenario: Used before
+- **WHEN** the paywall opens for a learner whose Apple account had the free week before
+- **THEN** step 1 shows "<yearly price> a year" and "Get Lockwords Pro", which opens the store's sheet, and step 2 never shows
+
+### Requirement: Buying and restoring
+The iPhone app SHALL buy and restore through the store, and SHALL open Pro only when the store said yes. The learner's id at the store's service is our own user id.
+
+#### Scenario: Bought
+- **WHEN** the store says yes
+- **THEN** the app asks the server to read the learner again, Pro opens, the paywall closes, and the reminder is planned for day 5 when the switch is on
+
+#### Scenario: The store's sheet is closed
+- **WHEN** the learner closes the store's sheet
+- **THEN** the same page stays, with no message
+
+#### Scenario: It failed
+- **WHEN** there is no connection, or the store gives an error
+- **THEN** a short message says so and the learner can try again
+
+#### Scenario: Restore
+- **WHEN** the learner taps Restore
+- **THEN** Pro opens when the Apple account has it, else a message says that nothing was found
+
+#### Scenario: A guest logs in
+- **WHEN** a guest who bought Pro logs in to an account they had
+- **THEN** Pro moves to that account
+
+#### Scenario: Android and the web
+- **WHEN** "Try Pro" is tapped where nothing can be sold
+- **THEN** "Lockwords Pro is coming soon" shows, with no buy button
+
+### Requirement: The paywall after the first round
+After the first round and the rating ask, the paywall SHALL open once per phone, only for a learner the server calls limited.
+
+#### Scenario: Limits off
+- **WHEN** the first round ends and the server does not limit the learner
+- **THEN** no paywall opens
 
 ### Requirement: Paywall on small screens
 On a small screen (iPhone SE, mini) each paywall step SHALL scroll, while its price line, button and links stay fixed at the bottom.

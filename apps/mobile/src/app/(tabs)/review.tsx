@@ -24,7 +24,7 @@ import { getKaiNotice, isKaiNoticeUnread, loadKaiNotice, useKaiNotice } from "@/
 import { DayCounts, DayTotals, type DayNumbers } from "@/review/day-counts";
 import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
-import { watchRounds } from "@/rate/ask";
+import { dayOneAskDone, watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review/round-keeper";
 import { itemId, type Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
@@ -34,7 +34,8 @@ import { MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-
 import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, usePracticeWait, useUsedMinutes } from "@/practice/session";
 import { accessNow, useAccess } from "@/access/access";
 import { fitPick, freeLeft, moreChoices, outOfMinutes } from "@/access/limits";
-import { tryPro } from "@/paywall/try-pro";
+import { firstRoundPaywall, tryPro } from "@/paywall/try-pro";
+import { askToSaveAfterPurchase } from "@/auth/save-ask";
 import { dropAhead } from "@/practice/stream";
 import { clearPracticeStart, practiceStartMove, usePracticeStartAsked } from "@/practice/start-ask";
 import { colors, green, layout, lift, ochre, radius, sheetShadow, space, type } from "@/theme/theme";
@@ -309,8 +310,14 @@ export default function ReviewScreen() {
     goingOn.current = true;
     setGoing(true);
     void (async () => {
+      let bought = false;
       try {
         await inTime(savesDone, EXTRA_WAIT_MS).catch(() => {}); // Kai's message counts the last answers
+        // The very first session: the paywall, after the rating ask (docs/product.md 9). Closed or bought, the way goes on.
+        if (getRound().end?.dayOne) {
+          await inTime(dayOneAskDone, EXTRA_WAIT_MS).catch(() => {});
+          bought = await firstRoundPaywall().catch(() => false); // no limit here: the learner is reading the paywall
+        }
         const message = await inTime(loadKaiNotice, EXTRA_WAIT_MS).catch(getKaiNotice);
         if (getRound().phase !== 'end') return; // a widget tap opened its word meanwhile
         if (message && isKaiNoticeUnread(message)) {
@@ -322,6 +329,7 @@ export default function ReviewScreen() {
       } finally {
         goingOn.current = false;
         setGoing(false);
+        if (bought) await askToSaveAfterPurchase(); // last, so the log in page opens on top
       }
     })();
   }, [afterKai, toKai]);

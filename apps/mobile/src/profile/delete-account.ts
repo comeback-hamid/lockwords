@@ -13,6 +13,7 @@ import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
 import { forgetReminders } from '@/notifications/sync';
+import { forgetTrialReminder, TRIAL_REMINDER_KEY } from '@/notifications/trial';
 import { forgetAccess } from '@/access/access';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
@@ -42,6 +43,7 @@ export async function forgetThisPhone({ keep = [], newGuest = true }: { keep?: r
   reset(); // analytics: the next learner is a new person
   const quiet = (work: Promise<unknown>) => work.catch(() => {});
   await quiet(clearWidget());
+  if (!keep.includes(TRIAL_REMINDER_KEY)) await quiet(forgetTrialReminder()); // first: forgetReminders plans a kept one again
   await quiet(forgetReminders()); // no reminder waits for a learner who is gone
   await quiet(forgetAccess()); // free-limits: the kept plan goes with the learner
   if (newGuest) await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only

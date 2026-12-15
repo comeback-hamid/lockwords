@@ -3,6 +3,7 @@
 // NEVER put here: what a learner typed, their name, a sentence, a line of Kai, a word's text, a token or an email.
 // Words and decks go as ids only. `clean` (./clean.ts) also drops such fields when an event is sent.
 
+type PaywallSource = 'minutes_used' | 'minutes_link' | 'done_link' | 'first_round';
 type Direction = 'got_it' | 'hard' | 'too_easy';
 // The chat box the mic is in: the Kai tab, the onboarding chat, the Use it page, Make a sentence on a card.
 export type VoicePlace = 'kai' | 'onboarding' | 'use_it' | 'sentence';
@@ -55,6 +56,18 @@ export type Events = {
   practice_more_shown: { left?: number }; // the practice more page opened. free-limits: `left` = free minutes left (only for a limited learner)
   free_limit_reached: { minutes_used: number; from: 'more_page' | 'practice_button' | 'done_page' | 'app_open' }; // free-limits: the out-of-minutes page showed
   upgrade_tapped: { from: 'minutes_used' | 'minutes_link' | 'done_link' }; // free-limits: a Try Pro button or link
+  // paywall-v3 (names: docs/events.md, "The paywall"). `from`: which button or moment opened it.
+  paywall_shown: { from: PaywallSource };
+  paywall_step_shown: { step: 1 | 2; from: PaywallSource };
+  paywall_continue_tapped: undefined;
+  paywall_reminder_set: { on: boolean };
+  paywall_trial_tapped: { product: string; trial: boolean }; // the buy button, before the store's sheet. trial: free days were offered
+  trial_started: { product: string; price: number; currency: string; from: PaywallSource };
+  purchase_done: { product: string; price: number; currency: string; from: PaywallSource }; // bought with no free days
+  purchase_restored: { found: boolean };
+  purchase_cancelled: { product: string }; // the store's sheet was closed
+  purchase_failed: { product: string | null; reason: 'offline' | 'not_allowed' | 'store' | 'not_ready' | 'waiting' | 'other' }; // waiting: a parent has to approve. product null: Restore failed
+  paywall_closed: { step: 1 | 2; from: PaywallSource }; // the X, with nothing bought
   practice_more_minutes_picked: { minutes: number; before: number }; // a tap on 2 · 3 · 4 that changed the pick
   // The end cards (2026-12-14), each shown and swiped once. `word_count`: the card's planted or watered words (0 on the
   // celebration); `more_chip`: the "+N more" chip shows.
