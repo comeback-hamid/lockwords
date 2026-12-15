@@ -13,6 +13,14 @@ const PEOPLE: { id: string; quote: TextKey; who: TextKey }[] = [
   { id: 'sofia', quote: 'paywall.quote.sofia', who: 'paywall.quote.sofiaWho' },
 ];
 
+// "Mina · Taiwan 🇹🇼 · Learning English" is too long for one line of the card: who and where on the first line, what they
+// learn on the second. Nothing is ever cut; a longer line wraps.
+const DOT = ' · ';
+export function twoLines(who: string): string {
+  const at = who.lastIndexOf(DOT);
+  return at < 0 ? who : `${who.slice(0, at)}\n${who.slice(at + DOT.length)}`;
+}
+
 export function Testimonials() {
   const t = useT();
   return (
@@ -24,9 +32,7 @@ export function Testimonials() {
             <View style={styles.face} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={[type.captionStrong, styles.letter]}>{Array.from(t(p.who))[0]}</Text>
             </View>
-            <Text style={[type.caption, styles.soft, styles.name]} numberOfLines={1} adjustsFontSizeToFit>
-              {t(p.who)}
-            </Text>
+            <Text style={[type.caption, styles.soft, styles.name]}>{twoLines(t(p.who))}</Text>
           </View>
         </View>
       ))}
