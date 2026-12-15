@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
   disabled: { opacity: opacity.disabled },
   translation: { marginTop: space[4] },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[8] },
-  title: { color: colors.text, marginRight: space[48] },
-  titleRtl: { marginRight: 0, marginLeft: space[48] }, // each text is aligned by its own script
+  title: { color: colors.text, paddingRight: space[48] },
+  titleRtl: { paddingRight: 0, paddingLeft: space[48] }, // each text is aligned by its own script
   ink: { color: colors.text },
   muted: { color: colors.muted },
   green: { color: colors.greenText },

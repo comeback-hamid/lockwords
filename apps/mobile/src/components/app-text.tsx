@@ -3,6 +3,7 @@ import { Text as NativeText, StyleSheet, type TextStyle } from 'react-native';
 
 import { isRtl } from '@/components/chat/direction';
 import { isRightToLeft, useLanguage } from '@/i18n';
+import { LTR } from '@/platform/left-to-right';
 import { fontFor, labelFontFor, topRoom } from '@/theme/script-font';
 import { handLean } from '@/theme/theme';
 
@@ -21,8 +22,9 @@ function handRoom(style: ComponentProps<typeof NativeText>['style']): TextStyle 
   return { paddingHorizontal: Math.ceil((flat.fontSize ?? 14) * handLean) };
 }
 
-const RIGHT: TextStyle = { textAlign: 'right' };
-const RIGHT_TO_LEFT: TextStyle = { textAlign: 'right', writingDirection: 'rtl' };
+// `LTR`: on a mirrored Android phone "right" would be drawn on the left (src/platform/left-to-right.ts).
+const RIGHT: TextStyle = { textAlign: 'right', ...LTR };
+const RIGHT_TO_LEFT: TextStyle = { textAlign: 'right', writingDirection: 'rtl', ...LTR };
 
 export function Text({ style, children, ...rest }: ComponentProps<typeof NativeText>) {
   const rightToLeft = isRightToLeft(useLanguage());

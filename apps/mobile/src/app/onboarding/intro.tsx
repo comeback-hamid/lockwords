@@ -17,6 +17,7 @@ import { boldAfterColon } from '@/onboarding/intro-copy';
 import { INTRO_DECKS, INTRO_LOCK_WORD, sampleWord } from '@/onboarding/sample-word';
 import { useAnswers } from '@/onboarding/store';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
+import { placeFromLeft } from '@/platform/left-to-right';
 import { colors, green, layout, levelColors, lift, ochre, radius, space, type } from '@/theme/theme';
 import { byPlace, widgetPlace } from '@/widgets/how-to';
 type Copy = { head: TextKey; line?: TextKey; bold?: boolean };
@@ -55,12 +56,12 @@ export function Intro({ welcome }: { welcome: boolean }) {
   const lock = learning ? sampleWord(learning, speaks) : INTRO_LOCK_WORD;
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (width > 0) setPage(Math.max(0, Math.min(CARDS - 1, Math.round(e.nativeEvent.contentOffset.x / width))));
+    if (width > 0) setPage(Math.max(0, Math.min(CARDS - 1, placeFromLeft(Math.round(e.nativeEvent.contentOffset.x / width), CARDS))));
   };
   const next = () => {
     if (page >= CARDS - 1) return router.push('/onboarding/level');
     setPage(page + 1);
-    scroll.current?.scrollTo({ x: (page + 1) * width, animated: true });
+    scroll.current?.scrollTo({ x: placeFromLeft(page + 1, CARDS) * width, animated: true });
   };
 
   const logo = (
@@ -268,7 +269,7 @@ function Line({ text, bold: withBold }: { text: string; bold?: boolean }) {
       {text.split('\n').map((line, i) => {
         const [lead, bold] = withBold ? boldAfterColon(line) : [line, ''];
         return (
-          <Text key={i}>
+          <Text key={i} style={styles.center}>
             {i > 0 ? '\n' : ''}
             {lead}
             {bold ? <Text style={styles.bold}>{bold}</Text> : null}

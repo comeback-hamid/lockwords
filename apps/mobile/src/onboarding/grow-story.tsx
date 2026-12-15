@@ -7,6 +7,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion';
 import { useT, type TextKey } from '@/i18n';
 import { GROW, GROW_LAST, GrowArt } from '@/onboarding/grow/grow-art';
 import { colorAt, layerOpacity, sample, type GrowText } from '@/onboarding/grow/lottie';
+import { LTR } from '@/platform/left-to-right';
 import { type } from '@/theme/theme';
 
 // Intro card 4, "Words grow like plants": Hamid's "How a word grows" (2026-12-12, docs/design/lockwords-grow.json,
@@ -76,7 +77,7 @@ export function GrowStory({ active }: { active: boolean }) {
   const k = width / GROW.w;
 
   return (
-    <View testID="intro-plants" onLayout={onLayout} style={styles.root} accessible accessibilityRole="image" accessibilityLabel={t('onboarding.intro.plantsSpoken')}>
+    <View testID="intro-plants" onLayout={onLayout} style={[styles.root, LTR]} accessible accessibilityRole="image" accessibilityLabel={t('onboarding.intro.plantsSpoken')}>
       <Pressable testID="grow-scene" onPress={replay}>
         <GrowArt frame={frame} width={width} step={step} />
         <Caption text={GROW.captions[step]!} frame={frame} k={k}>

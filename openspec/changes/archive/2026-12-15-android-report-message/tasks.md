@@ -13,7 +13,8 @@
 ## 4. Check
 - [x] 4.1 Unit and component tests, typecheck and lint of both apps.
 - [x] 4.2 The Android emulator: the button and the sheet, with pictures.
-- [ ] 4.3 Hamid's yes on the look (first look: no, too many flags; see 5). Then the server part live, then the app.
+- [x] 4.3 Hamid's yes on the look: 2026-12-15, the one-flag look (the first look had too many flags; see 5).
+- Not done: the server deploy (migration 0045) and then the app build, they wait for Hamid's yes to deploy.
 
 ## 5. Second look: one flag on top (Hamid, 2026-12-15)
 - [x] 5.1 Tests first: the switch route; one flag per chat, press and hold, hidden by the server, nothing on iOS and web. See them fail.
