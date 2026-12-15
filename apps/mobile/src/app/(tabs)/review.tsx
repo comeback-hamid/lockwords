@@ -29,6 +29,7 @@ import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review
 import type { Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { track } from "@/analytics";
+import { trackOneCopy } from "@/analytics/seen";
 import { MORE_CHOICES, MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-minutes";
 import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage } from "@/practice/session";
 import { dropAhead } from "@/practice/stream";
@@ -534,7 +535,7 @@ function PageLink({ label, onPress }: { label: string; onPress(): void }) {
 function MorePage({ onMore, onStop }: { onMore(minutes: number, changed: boolean): void; onStop(): void }) {
   const t = useT();
   const [minutes, pick, changed] = useMoreMinutes();
-  useEffect(() => track('practice_more_shown'), []);
+  useEffect(() => trackOneCopy('practice_more_shown'), []);
   const [name, setName] = useState('');
   useEffect(() => {
     let on = true;

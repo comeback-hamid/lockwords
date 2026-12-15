@@ -387,7 +387,7 @@ Source: Hamid's spoken list and his Figma walkthrough of 2026-12-08 (`~/research
 - **Settings:** Languages · Practice time ("At least 4 min"; 2, 3 or 4; b20, it replaced Words a day) · App language · Lock screen widget (how to set it up) · Translations in chat · **Daily word reminder** (a switch, build 18, 7.4a; not in the web app) · Sounds and vibration. No voice choice in this version.
 - **Account:** Save your progress (a guest: "Sign in" opens the log in page; logged in: "Saved · Apple", "Saved · Google" or the email) · **Log out** (logged in only; one question, then the phone starts again as a new guest; the account stays saved) · Delete account (section 8). No subscription row. Figma P1b.
 - **Your memory:** a diagram of spaced repetition: five stops with longer and longer gaps (1 day, 3 days, 1 week, 2 weeks, then mastered), a green square per stop that gets darker, the **number of words at each stop**, and three totals: **New · Learning · Mastered**. "Mastered = in your long-term memory."
-- **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons. Email opens two small pages: the email, then the 6-digit code (Figma P3e, P3f). No password.
+- **Log in page:** one illustration, "Log in", "So you never lose your progress.", and the three buttons, each with its logo or icon. The Apple and Google buttons follow Apple's and Google's own rules, never our colors (2026-12-15): Apple is black (white in dark mode), Google is its light button (its dark one in dark mode). The words on the Apple button are Apple's own in each language (Persian: ours, Apple has none). Email opens two small pages: the email, then the 6-digit code (Figma P3e, P3f). No password.
 - Gone with Progress: the meadow, the words map, the Today / In 3 months switch, "My words". Words are seen inside their decks.
 
 ### 7.3 Kai chat rules (every chat screen)
@@ -631,7 +631,15 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
   - If the server cannot be reached, nothing is removed and the app says so.
 
 ## 9. Free vs Pro
-**Decided by Hamid, 2026-12-14** (replaces "V2: everything is free for now"). Plan: `openspec/changes/free-limits`. Figma: V3 file, page "7 · Free version (2026-12-14)", F1 to F3 (F4 to F7, a locked widget, are parked).
+**The paywall (Hamid, 2026-12-14).**
+- **Price:** one plan, **$49.99 a year** (US; other countries from the store), **7-day free trial**, reminder on day 5. Payments through RevenueCat (set up on Hamid's setup day).
+- **The paywall** has two steps (OpenSpec change `paywall-v3`; Figma V3 `6165:4405`, `6166:4417`, `6163:4438`, `6188:4429`). Final words, Hamid "Yes, final", 2026-12-14:
+  - **Step 1 (what you get):** an iPhone lock screen with the learner's two hardest words. "Let's make these words stick". Four lines (shortened by Hamid, 2026-12-14): "Review words on your lock screen" · "A plan designed just for you" · "Learn words you'll really use" · "Review right before you forget". Testimonials: Mina (Taiwan), Lucas (Brazil), Sofia (Spain), real quotes; each person's written OK is needed before launch. "7 days free, then $49.99 a year". Button "Continue".
+  - **Step 2 (free week):** "We'll remind you before your trial ends". Today: "Everything opens. Practice as much as you like." Day 5: "We'll remind you. No surprises." Day 7: "Your year starts: $49.99. Cancel any time before, in one tap." Switch "Remind me before it ends" (on). "No payment now". Button "Start my free week".
+  - The X on either step keeps the free plan (soft paywall). The paywall comes after the first session and the rating ask.
+  - Persian is pinned (written by gpt-6.2-astra, checked by Claude Fable). All 24 languages go through the normal i18n pipeline.
+
+**Free and Pro.** **Decided by Hamid, 2026-12-14** (replaces "V2: everything is free for now"). Plan: `openspec/changes/free-limits`. Figma: V3 file, page "7 · Free version (2026-12-14)", F1 to F3 (F4 to F7, a locked widget, are parked).
 
 - **Trial and Pro: everything, no limit.** The trial is 7 days, then $49.99 a year (the paywall change).
 - **Free: 4 practice minutes a day.** Counted by the sessions the learner starts: the day's first session (their daily minimum, 2, 3 or 4) plus each "Practice for N more minutes". Only practice counts: time in Kai chat or My plan does not (Hamid, 2026-12-14).
@@ -682,7 +690,7 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
 ## 12. Open decisions
 1. App name (Lockwords is the working name).
 2. Success metric targets.
-3. Final prices.
+3. ~~Final prices~~ decided 2026-12-14: $49.99 a year, 7-day free trial (section 9).
 4. In v1 or later: daily reminder push, export to CSV, recently deleted, report this card.
 5. Where free users can sign in.
 6. Web app payment provider.

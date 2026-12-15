@@ -29,6 +29,7 @@ import { MAKE_FAILED, newWordsKaiState, OOPS_MS, newestCards, pendingDeck, QUIET
 import { showReviewDot, useReviewDot } from '@/review/dot';
 import { loadKaiNotice, useKaiNotice } from '@/review/kai-notice';
 import { ProfileButton } from '@/kai-tab/profile-button';
+import { takeSpokenSend } from '@/components/chat/spoken-send';
 import { nextKaiSend } from '@/kai-tab/sent';
 import { dayLabels } from '@/kai-tab/day-label';
 import { NoticeLine } from '@/kai-tab/notice-line';
@@ -615,7 +616,8 @@ export default function KaiChatScreen() {
     aboutCard.current = null;
     // While Kai's message after a round is being talked about, the text goes to Kai with it (on a question: the answer).
     const about = answering || card ? null : noticeTalk.id();
-    nextKaiSend({ tapped, ...(tapped && kind ? { kind } : {}) });
+    const voice = takeSpokenSend() && !tapped; // the mic wrote it
+    nextKaiSend({ tapped, ...(voice ? { voice } : {}), ...(tapped && kind ? { kind } : {}) });
     const result = answering ? await api.sendKaiAsked(text, answering) : card ? await api.sendKaiAboutCard(text, card) : about ? await api.sendKaiMessage(text, about) : await api.sendKaiMessage(text);
     setBusy(false);
     if (result.ok) {
@@ -807,7 +809,7 @@ export default function KaiChatScreen() {
         ) : null}
       </View>
       <View style={keyboard ? styles.composerTyping : styles.composer}>
-        <Composer key={draft.key} defaultValue={draft.text} placeholder={t('kai.tab.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
+        <Composer where="kai" key={draft.key} defaultValue={draft.text} placeholder={t('kai.tab.placeholder')} onSend={(text) => void send(text)} onTextChange={typed} maxLength={500} canSend={!typing && !making} />
       </View>
     </KeyboardAvoidingView>
   );
