@@ -9,6 +9,7 @@ import { LogBox, Platform } from 'react-native';
 
 import { track } from '@/analytics';
 import { startAnalytics } from '@/analytics/start';
+import { setTeamPhone, teamFromUrl } from '@/analytics/team';
 import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { SaveAskPopup } from '@/auth/save-ask-popup';
@@ -76,6 +77,8 @@ export default function RootLayout() {
   // A tap on the widget opens `lockwords://review?first=<id>`: the router shows the Review tab, and the tab reads the id.
   useEffect(() => {
     const note = (url: string | null) => {
+      const team = teamFromUrl(url);
+      if (team !== null) void setTeamPhone(team);
       const first = firstFromUrl(url);
       if (first) tapped.set(first);
       if (first) track('widget_tapped');

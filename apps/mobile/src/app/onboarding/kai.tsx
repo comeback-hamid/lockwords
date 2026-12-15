@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/analytics';
 import type { KaiOnboardingTurn, Plan, PlanStatus } from '@/api/client';
 import { api } from '@/auth/boot';
 import { ButtonPrimary } from '@/components/button';
@@ -12,6 +13,7 @@ import { avoidKeyboard, chatMessagesGrow, chatScrollProps, scrollChatToEnd, useS
 import { KaiHeader } from '@/components/chat/kai-header';
 import { firstDeck, PlanBox } from '@/components/chat/plan-box';
 import { PlanSteps } from '@/components/chat/plan-steps';
+import { takeSpokenSend } from '@/components/chat/spoken-send';
 import { ReplyOptions } from '@/components/chat/reply-options';
 import { RiseIn } from '@/components/chat/rise-in';
 import { TranslationToggle } from '@/components/chat/translation-toggle';
@@ -294,6 +296,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
     if (asking.current) return; // the options of this question were already answered
     setOpened(false);
     say(me(label, true));
+    track('onboarding_kai_answered', { question: 'question', how: 'tap' });
     answerQuestion(label);
   }
 
@@ -302,6 +305,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
     setOpened(false);
     setComposerText(false);
     say(me(text));
+    track('onboarding_kai_answered', { question: step === 'name' ? 'name' : 'question', how: takeSpokenSend() ? 'voice' : 'typed' });
     if (step !== 'name') return answerQuestion(text);
     setWaiting(true);
     try {
@@ -363,7 +367,7 @@ function KaiChat({ loaded }: { loaded: ScriptMaps | null }) {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[12]) }]}>
         {canType ? (
-          <Composer placeholder={t('onboarding.kai.answerPlaceholder')} maxLength={200} onSend={(text) => void typed(text)} onTextChange={(text) => setComposerText(text.trim() !== '')} />
+          <Composer where="onboarding" placeholder={t('onboarding.kai.answerPlaceholder')} maxLength={200} onSend={(text) => void typed(text)} onTextChange={(text) => setComposerText(text.trim() !== '')} />
         ) : step === 'ready' && !busy ? (
           <View style={styles.button}>
             <ButtonPrimary label={t('onboarding.plan.practice')} disabled={starting} onPress={() => void practice()} />

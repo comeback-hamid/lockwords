@@ -27,6 +27,7 @@ import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review
 import type { Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { track } from "@/analytics";
+import { trackOneCopy } from "@/analytics/seen";
 import { MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-minutes";
 import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, useUsedMinutes } from "@/practice/session";
 import { accessNow, useAccess } from "@/access/access";
@@ -541,7 +542,7 @@ function MorePage({ left, onMore, onStop }: { left: number | null; onMore(minute
   const choices = moreChoices(left);
   const minutes = fitPick(pick, left);
   const shownLeft = useRef(left);
-  useEffect(() => track('practice_more_shown', shownLeft.current === null ? {} : { left: shownLeft.current }), []);
+  useEffect(() => trackOneCopy('practice_more_shown', shownLeft.current === null ? {} : { left: shownLeft.current }), []);
   const name = useLearnerName();
   return (
     <>
