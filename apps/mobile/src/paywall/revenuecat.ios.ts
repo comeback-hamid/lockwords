@@ -48,6 +48,8 @@ function createRevenueCat(): Store {
           if (linked === null) Purchases.configure({ apiKey: REVENUECAT_IOS_KEY, appUserID: userId });
           else await Purchases.logIn(userId);
           linked = userId;
+          // RevenueCat's own PostHog events (a renewal, a cancel) go to the same person as the app's (docs/events.md).
+          void Purchases.setAttributes({ $posthogUserId: userId }).catch(() => {});
         });
       return linking;
     },
@@ -57,7 +59,7 @@ function createRevenueCat(): Store {
       // Only a clear "yes" promises a free week: Apple gives it once per Apple account.
       const may = days === null ? null : (await Purchases.checkTrialOrIntroductoryPriceEligibility([product.identifier]))[product.identifier]?.status;
       const eligible = may === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
-      return { productId: product.identifier, price: product.priceString, weekPrice: product.pricePerWeekString ?? null, trialDays: eligible ? days : null };
+      return { productId: product.identifier, price: product.priceString, weekPrice: product.pricePerWeekString ?? null, trialDays: eligible ? days : null, amount: product.price, currency: product.currencyCode };
     },
     async buy(): Promise<BuyResult> {
       try {

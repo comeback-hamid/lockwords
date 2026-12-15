@@ -6,13 +6,14 @@ import * as none from '@/paywall/revenuecat';
 // What the app hands to RevenueCat, and how its answers are read (src/paywall/revenuecat.ios.ts).
 const sdk = jest.mocked(Purchases);
 const intro = { price: 0, priceString: '$0.00', cycles: 1, period: 'P1W', periodUnit: 'WEEK', periodNumberOfUnits: 1 };
-const product = { identifier: 'lockwords_pro_yearly', priceString: '$49.99', pricePerWeekString: '$0.96', introPrice: intro };
+const product = { identifier: 'lockwords_pro_yearly', priceString: '$49.99', pricePerWeekString: '$0.96', price: 49.99, currencyCode: 'USD', introPrice: intro };
 const annual = { identifier: '$rc_annual', product };
 const info = (over: object | null) => ({ entitlements: { active: over ? { pro: { periodType: 'TRIAL', willRenew: true, ...over } } : {} } });
 const fails = (code: string, userCancelled = false) => Object.assign(new Error('x'), { code, userCancelled });
 
 beforeEach(() => {
   jest.resetAllMocks();
+  sdk.setAttributes.mockResolvedValue(undefined);
   sdk.getOfferings.mockResolvedValue({ current: { annual, availablePackages: [annual] } } as never);
   sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({ lockwords_pro_yearly: { status: 2 } } as never);
 });
@@ -25,6 +26,7 @@ async function linked() {
 test('the learner is our own user id; another learner is a log in, the same one nothing', async () => {
   const store = await linked();
   expect(sdk.configure).toHaveBeenCalledWith({ apiKey: expect.any(String), appUserID: 'user-1' });
+  expect(sdk.setAttributes).toHaveBeenCalledWith({ $posthogUserId: 'user-1' });
   await store.link('user-1');
   expect(sdk.logIn).not.toHaveBeenCalled();
   await store.link('user-2');
@@ -39,7 +41,7 @@ test('no learner yet: nothing can be bought for nobody', async () => {
 });
 test('the offer: the store’s texts, and the free days only for a learner Apple still gives them to', async () => {
   const store = await linked();
-  expect(await store.offer()).toEqual({ productId: 'lockwords_pro_yearly', price: '$49.99', weekPrice: '$0.96', trialDays: 7 });
+  expect(await store.offer()).toEqual({ productId: 'lockwords_pro_yearly', price: '$49.99', weekPrice: '$0.96', trialDays: 7, amount: 49.99, currency: 'USD' });
   for (const status of [0, 1, 3]) {
     sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({ lockwords_pro_yearly: { status } } as never);
     expect((await store.offer()).trialDays).toBeNull();

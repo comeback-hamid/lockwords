@@ -1,3 +1,5 @@
+import { isRightToLeft } from '@/i18n';
+
 // The dates of a free trial that starts now. The reminder comes 2 days before the end (7 days: on day 5).
 const REMIND_BEFORE = 2;
 const REMIND_HOUR = 10; // in the morning, the phone's own time
@@ -17,6 +19,9 @@ export function shortDate(date: Date, language: string): string {
 export function longDate(date: Date, language: string): string {
   return inWords(date, language, { weekday: 'long', month: 'long', day: 'numeric' });
 }
+// A price inside a right-to-left text: kept together, so "$49.99" does not turn into "49.99$" (Unicode "isolate").
+export const inText = (price: string) => (price && isRightToLeft() ? `\u2068${price}\u2069` : price);
+
 function inWords(date: Date, language: string, how: Intl.DateTimeFormatOptions) {
   try {
     return date.toLocaleDateString(`${language}-u-nu-latn`, how);

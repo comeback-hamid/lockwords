@@ -55,7 +55,7 @@ export function PaywallPhone({ words, small, now }: { words: PhoneWord[]; small:
             ))}
           </View>
         </View>
-        <Svg style={styles.fade} width="100%" height={look.height - look.fadeFrom}>
+        <Svg style={styles.fade} width={look.width + 4} height={look.height - look.fadeFrom + 2}>
           <Defs>
             <LinearGradient id="paywall-fade" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={paper.page} stopOpacity={0} />
@@ -70,12 +70,12 @@ export function PaywallPhone({ words, small, now }: { words: PhoneWord[]; small:
 }
 
 const styles = StyleSheet.create({
-  phone: { width: look.width, height: look.height, paddingTop: look.frame, paddingHorizontal: look.frame, borderTopLeftRadius: look.radius, borderTopRightRadius: look.radius, borderBottomLeftRadius: look.radius, borderBottomRightRadius: look.radius, backgroundColor: look.frameColor, transformOrigin: 'top left', overflow: 'hidden' },
+  phone: { width: look.width, height: look.height, paddingTop: look.frame, paddingHorizontal: look.frame, borderTopLeftRadius: look.radius, borderTopRightRadius: look.radius, borderBottomLeftRadius: look.radius, borderBottomRightRadius: look.radius, backgroundColor: look.frameColor, transformOrigin: 'top left' },
   screen: { flex: 1, alignItems: 'center', borderRadius: look.screenRadius, overflow: 'hidden', paddingHorizontal: 10 },
   island: { width: look.island.width, height: look.island.height, marginTop: look.island.top, marginBottom: 5, borderRadius: radius.pill, backgroundColor: pure.black },
   white: { color: lockScreen.text },
   center: { textAlign: 'center' },
   widgets: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  widget: { width: look.widgetWidth, height: look.widgetHeight, paddingHorizontal: 10, justifyContent: 'center', gap: 2, borderRadius: look.widgetRadius, backgroundColor: look.widget },
-  fade: { position: 'absolute', left: 0, right: 0, top: look.fadeFrom },
+  widget: { width: look.widgetWidth, height: look.widgetHeight, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'flex-start', gap: 2, borderRadius: look.widgetRadius, backgroundColor: look.widget },
+  fade: { position: 'absolute', left: -2, top: look.fadeFrom } // a little wider than the phone: no dark edge stays,
 });

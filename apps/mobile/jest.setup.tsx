@@ -131,6 +131,6 @@ jest.mock('@/platform/phone-signals', () => ({ ...jest.requireActual('@/platform
 // `__tests__/paywall-revenuecat.test.ts` checks what we hand to it and how its answers are read.
 jest.mock('react-native-purchases', () => {
   const errors = jest.requireActual('@revenuecat/purchases-typescript-internal');
-  const calls = ['configure', 'logIn', 'getOfferings', 'purchasePackage', 'restorePurchases', 'syncPurchases', 'getCustomerInfo', 'checkTrialOrIntroductoryPriceEligibility'];
+  const calls = ['configure', 'logIn', 'getOfferings', 'purchasePackage', 'restorePurchases', 'syncPurchases', 'getCustomerInfo', 'checkTrialOrIntroductoryPriceEligibility', 'setAttributes'];
   return { __esModule: true, default: Object.fromEntries(calls.map((c) => [c, jest.fn()])), PURCHASES_ERROR_CODE: errors.PURCHASES_ERROR_CODE, INTRO_ELIGIBILITY_STATUS: errors.INTRO_ELIGIBILITY_STATUS };
 });

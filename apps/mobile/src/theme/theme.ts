@@ -270,6 +270,9 @@ export const paywallLook = {
     widgetRadius: 16,
     fadeFrom: 206, // the phone melts into the page from here to its bottom
   },
+  headWidth: 290,
+  headTwoWidth: 320,
+  headTwoSmallWidth: 275,
   check: 24,
   rowGap: 10,
   quoteWidth: 280,

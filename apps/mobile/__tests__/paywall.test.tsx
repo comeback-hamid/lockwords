@@ -61,7 +61,7 @@ describe('step 1', () => {
     for (const word of ['reluctant', 'reacio', 'postpone', 'aplazar']) expect(screen.getByText(word)).toBeOnTheScreen();
     expect(screen.queryByText('third')).toBeNull();
     expect(button('Continue')).toBeEnabled();
-    expect(events).toEqual([['paywall_shown', { from: 'minutes_used' }], ['paywall_step_viewed', { step: 1, from: 'minutes_used' }]]);
+    expect(events).toEqual([['paywall_shown', { from: 'minutes_used' }], ['paywall_step_shown', { step: 1, from: 'minutes_used' }]]);
   });
   test('the three learners', async () => {
     await show();
@@ -116,7 +116,7 @@ describe('step 1', () => {
     expect(screen.queryByText(/free|trial/i)).toBeNull();
     await fireEvent.press(button('Get Lockwords Pro'));
     await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
-    expect(events).toContainEqual(['subscription_bought', { from: 'minutes_used', product: 'lockwords_pro_yearly' }]);
+    expect(events).toContainEqual(['purchase_done', { product: 'lockwords_pro_yearly', price: 49.99, currency: 'USD', from: 'minutes_used' }]);
     expect(names()).not.toContain('trial_started');
     expect(keepTrialReminder).not.toHaveBeenCalled();
   });
@@ -129,7 +129,7 @@ describe('step 2', () => {
     expect(screen.getByRole('header', { name: 'We’ll remind you before your trial ends' })).toBeOnTheScreen();
     for (const line of ['Today', 'Everything opens. Practice as much as you like.', 'Dec 20 · day 5', 'We’ll remind you. No surprises.', 'Dec 22 · day 7', 'Your year starts: $49.99. Cancel any time before, in one tap.', 'No payment now', '7 days free, then $49.99 a year ($0.96 a week)']) expect(screen.getByText(line)).toBeOnTheScreen();
     expect(button('Start my free week')).toBeEnabled();
-    expect(names()).toEqual(['paywall_shown', 'paywall_step_viewed', 'paywall_continue_tapped', 'paywall_step_viewed']);
+    expect(names()).toEqual(['paywall_shown', 'paywall_step_shown', 'paywall_continue_tapped', 'paywall_step_shown']);
   });
   test('back, and the switch stays off when step 2 shows again', async () => {
     await show();
@@ -140,7 +140,7 @@ describe('step 2', () => {
     expect(screen.getByRole('header', { name: 'Let’s make these words stick' })).toBeOnTheScreen();
     await toStep2();
     expect(screen.getByRole('switch').props.accessibilityState.checked).toBe(false);
-    expect(events).toContainEqual(['paywall_reminder_toggled', { on: false }]);
+    expect(events).toContainEqual(['paywall_reminder_set', { on: false }]);
     await fireEvent.press(button('Start my free week'));
     await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
     expect(keepTrialReminder).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('step 2', () => {
     await toStep2();
     await fireEvent.press(button('Start my free week'));
     expect(await answer).toBe('purchased');
-    expect(events).toContainEqual(['trial_started', { from: 'minutes_used', product: 'lockwords_pro_yearly' }]);
+    expect(events).toContainEqual(['trial_started', { product: 'lockwords_pro_yearly', price: 49.99, currency: 'USD', from: 'minutes_used' }]);
     expect(keepTrialReminder).toHaveBeenCalledWith({ title: 'Your free trial ends soon', body: 'On Dec 22 your year starts: $49.99. Cancel any time before.', at: new Date(2026, 11, 20, 10) });
     expect(names()).not.toContain('paywall_closed');
   });
@@ -173,6 +173,15 @@ describe('step 2', () => {
   });
 });
 
+test('Persian: Hamid’s own lines, and the price stays in one piece inside the right-to-left text', async () => {
+  setLanguage('fa');
+  await show();
+  expect(screen.getByText('بیا کاری کنیم این کلمه‌ها یادت بمونن')).toBeOnTheScreen();
+  expect(screen.getByText('7 روز رایگان، بعدش سالی \u2068$49.99\u2069')).toBeOnTheScreen();
+  await fireEvent.press(button('ادامه'));
+  expect(button('هفته‌ی رایگانم رو شروع کنم')).toBeOnTheScreen();
+});
+
 describe('the other ends of a purchase', () => {
   const buyWith = async (buy: never) => {
     await show(createFakeStore({ buy }));
@@ -184,7 +193,7 @@ describe('the other ends of a purchase', () => {
     await buyWith({ kind: 'cancelled' } as never);
     expect(alert).not.toHaveBeenCalled();
     expect(mockRouter.back).not.toHaveBeenCalled();
-    expect(events.at(-1)).toEqual(['purchase_cancelled', { from: 'minutes_used' }]);
+    expect(events.at(-1)).toEqual(['purchase_cancelled', { product: 'lockwords_pro_yearly' }]);
     expect(button('Start my free week')).toBeEnabled();
   });
   test.each([
@@ -194,7 +203,7 @@ describe('the other ends of a purchase', () => {
   ])('failed (%s): says so and stays', async (reason, title) => {
     await buyWith({ kind: 'failed', reason } as never);
     expect(alert.mock.calls[0]![0]).toBe(title);
-    expect(events.at(-1)).toEqual(['purchase_failed', { from: 'minutes_used', reason }]);
+    expect(events.at(-1)).toEqual(['purchase_failed', { product: 'lockwords_pro_yearly', reason }]);
     expect(mockRouter.back).not.toHaveBeenCalled();
   });
   test('waiting for a parent: not bought yet', async () => {
@@ -211,7 +220,7 @@ describe('the other ends of a purchase', () => {
     const answer = openPaywall({ from: 'minutes_used' });
     await fireEvent.press(button('Restore'));
     expect(await answer).toBe('restored');
-    expect(events.filter(([e]) => e === 'purchase_restored').map(([, p]) => p)).toEqual([{ from: 'minutes_used', found: false }, { from: 'minutes_used', found: true }]);
+    expect(events.filter(([e]) => e === 'purchase_restored').map(([, p]) => p)).toEqual([{ found: false }, { found: true }]);
   });
 });
 

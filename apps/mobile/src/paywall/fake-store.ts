@@ -3,7 +3,7 @@ import type { BuyResult, Offer, RestoreResult, Status, Store } from './store-typ
 // A pretend store for tests and development: no money, no App Store. It can never run in a release build (store.ts).
 // `EXPO_PUBLIC_FAKE_STORE` = `trial` (a new learner), `used` (the free week is used up) or `offline`.
 type Plan = { offer?: Offer | Error; buy?: BuyResult; restore?: RestoreResult };
-export const FAKE_OFFER: Offer = { productId: 'lockwords_pro_yearly', price: '$49.99', weekPrice: '$0.96', trialDays: 7 };
+export const FAKE_OFFER: Offer = { productId: 'lockwords_pro_yearly', price: '$49.99', weekPrice: '$0.96', trialDays: 7, amount: 49.99, currency: 'USD' };
 
 export function createFakeStore(plan: Plan = {}): Store & { linked: string[]; moved: number } {
   let status: Status = { pro: false, trial: false, willRenew: false };

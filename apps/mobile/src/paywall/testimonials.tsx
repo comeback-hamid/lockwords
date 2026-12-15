@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   card: { width: paywallLook.quoteWidth, justifyContent: 'space-between', gap: 10, paddingHorizontal: space[16], paddingVertical: 14, borderRadius: paywallLook.quoteRadius, backgroundColor: paper.sheet, ...sheetShadow },
   ink: { color: ink.primary },
   soft: { color: ink.secondary },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   face: { width: paywallLook.face, height: paywallLook.face, borderRadius: paywallLook.face / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: green.pale },
   letter: { color: green.deep, textAlign: 'center' },
   name: { flex: 1 },

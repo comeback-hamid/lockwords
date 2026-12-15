@@ -11,7 +11,7 @@ import { ButtonPrimary } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { useRowSide } from '@/components/row-side';
 import { PRIVACY_URL, TERMS_URL, TESTIMONIALS_APPROVED } from '@/config/purchases';
-import { useLanguage, useT } from '@/i18n';
+import { isRightToLeft, useLanguage, useT } from '@/i18n';
 import { askPermission, permission } from '@/notifications/device';
 import { keepTrialReminder } from '@/notifications/trial';
 import { answerPaywall, type PaywallAnswer, type PaywallFrom } from '@/paywall/open';
@@ -19,7 +19,7 @@ import { PaywallPhone } from '@/paywall/phone';
 import { getStore } from '@/paywall/store';
 import type { FailReason, Offer } from '@/paywall/store-types';
 import { Testimonials } from '@/paywall/testimonials';
-import { shortDate, trialDates } from '@/paywall/trial-dates';
+import { inText, shortDate, trialDates } from '@/paywall/trial-dates';
 import { usePaywallWords } from '@/paywall/use-words';
 import { tell } from '@/platform/dialog';
 import { colors, green, ink, layout, ochre, paper, paywallLook, paywallType, radius, space, type } from '@/theme/theme';
@@ -41,6 +41,7 @@ export default function PaywallScreen() {
   const params = useLocalSearchParams<{ from?: string }>();
   const from = FROMS.find((f) => f === params.from) ?? 'minutes_used';
   const side = useRowSide();
+  const rtl = isRightToLeft(language);
   const [step, setStep] = useState<1 | 2>(1);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,7 +64,7 @@ export default function PaywallScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page
   }, []);
   useEffect(() => {
-    if (!noStore) track('paywall_step_viewed', { step, from });
+    if (!noStore) track('paywall_step_shown', { step, from });
   }, [step, from, noStore]);
 
   const leave = useCallback(
@@ -82,6 +83,7 @@ export default function PaywallScreen() {
     leave('closed');
   }, [from, step, leave]);
   useEffect(() => {
+    if (Platform.OS !== 'android') return; // only Android has a back button
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (step === 2) setStep(1);
       else close();
@@ -103,20 +105,20 @@ export default function PaywallScreen() {
     const store = getStore();
     if (!store || !offer || busy) return;
     setBusy(true);
-    track('paywall_trial_tapped', { from, trial: days !== null });
+    track('paywall_trial_tapped', { product: offer.productId, trial: days !== null });
     const result = await store.buy().catch(() => ({ kind: 'failed', reason: 'other' }) as const);
     if (result.kind === 'bought') {
-      track(result.trial ? 'trial_started' : 'subscription_bought', { from, product: offer.productId });
+      track(result.trial ? 'trial_started' : 'purchase_done', { product: offer.productId, price: offer.amount, currency: offer.currency, from });
       if (result.trial && days !== null && remind) await planReminder(days, offer.price);
       return leave('purchased');
     }
     setBusy(false);
-    if (result.kind === 'cancelled') return track('purchase_cancelled', { from });
+    if (result.kind === 'cancelled') return track('purchase_cancelled', { product: offer.productId });
     if (result.kind === 'waiting') {
-      track('purchase_failed', { from, reason: 'waiting' });
+      track('purchase_failed', { product: offer.productId, reason: 'waiting' });
       return tell(t('paywall.waiting.title'), t('paywall.waiting.line'));
     }
-    track('purchase_failed', { from, reason: result.reason });
+    track('purchase_failed', { product: offer.productId, reason: result.reason });
     problem(result.reason);
   }
 
@@ -130,7 +132,7 @@ export default function PaywallScreen() {
       track('notification_permission_answered', { granted: allowed === 'granted' });
     }
     // Kept also without the permission: turned on later in Settings, it is still planned.
-    await keepTrialReminder({ title: t('notifications.trial.title'), body: t('notifications.trial.body', { date: shortDate(endOn, language), price }), at: remindOn });
+    await keepTrialReminder({ title: t('notifications.trial.title'), body: t('notifications.trial.body', { date: shortDate(endOn, language), price: inText(price) }), at: remindOn });
     if (allowed !== 'granted') tell(t('notifications.refused.title'), t('paywall.reminderOff'));
     else track('notification_scheduled', { kind: 'trial' });
   }
@@ -141,22 +143,22 @@ export default function PaywallScreen() {
     setBusy(true);
     const result = await store.restore().catch(() => ({ kind: 'failed', reason: 'other' }) as const);
     if (result.kind === 'restored') {
-      track('purchase_restored', { from, found: true });
+      track('purchase_restored', { found: true });
       return leave('restored');
     }
     setBusy(false);
     if (result.kind === 'cancelled') return;
     if (result.kind === 'failed') {
-      track('purchase_failed', { from, reason: result.reason });
+      track('purchase_failed', { product: null, reason: result.reason });
       return problem(result.reason);
     }
-    track('purchase_restored', { from, found: false });
+    track('purchase_restored', { found: false });
     tell(t('paywall.nothing.title'), t('paywall.nothing.line'));
   }
 
   if (noStore) return <View style={styles.root} />;
   const free = days !== null;
-  const price = offer?.price ?? '';
+  const price = inText(offer?.price ?? '');
   const startLabel = days === 7 ? t('paywall.startWeek') : t('paywall.startTrial');
   const quotes = TESTIMONIALS_APPROVED || Updates.channel !== 'production';
 
@@ -166,7 +168,7 @@ export default function PaywallScreen() {
         {step === 1 ? (
           <>
             <PaywallPhone words={words ?? []} small={small} now={now} />
-            <Text accessibilityRole="header" style={[small ? paywallType.headlineOneLine : paywallType.headline, styles.ink, styles.center, small ? styles.headSmall : styles.head]} numberOfLines={small ? 1 : undefined} adjustsFontSizeToFit={small}>
+            <Text accessibilityRole="header" style={[small ? paywallType.headlineOneLine : paywallType.headline, styles.ink, styles.center, small ? styles.headSmall : styles.head, rtl || small ? null : styles.narrow]}>
               {t('paywall.headline')}
             </Text>
             <View style={styles.lines}>
@@ -183,7 +185,7 @@ export default function PaywallScreen() {
           </>
         ) : (
           <>
-            <Text accessibilityRole="header" style={[small ? paywallType.headlineSmall : paywallType.headline, styles.ink, styles.wide, styles.headTwo, small && styles.headTwoSmall]}>
+            <Text accessibilityRole="header" style={[small ? paywallType.headlineSmall : paywallType.headline, styles.ink, styles.wide, styles.headTwo, small && styles.headTwoSmall, rtl ? null : small ? styles.narrowTwoSmall : styles.narrowTwo]}>
               {t('paywall.remind.headline')}
             </Text>
             <View testID="paywall-days" style={styles.wide}>
@@ -196,7 +198,7 @@ export default function PaywallScreen() {
               accessibilityLabel={t('paywall.switch')}
               accessibilityState={{ checked: remind }}
               onPress={() => {
-                track('paywall_reminder_toggled', { on: !remind });
+                track('paywall_reminder_set', { on: !remind });
                 setRemind(!remind);
               }}
               style={[styles.switch, side.row]}>
@@ -241,7 +243,7 @@ export default function PaywallScreen() {
               disabled={!offer || busy}
               onPress={() => {
                 if (!free) return void buy();
-                track('paywall_continue_tapped', { from });
+                track('paywall_continue_tapped');
                 setStep(2);
               }}
             />
@@ -250,7 +252,7 @@ export default function PaywallScreen() {
           <>
             <Text style={[paywallType.quote, styles.strong, styles.center]}>{t('paywall.noPayment')}</Text>
             <Text testID="paywall-price" style={[type.caption, styles.soft, styles.center]} numberOfLines={1} adjustsFontSizeToFit>
-              {offer?.weekPrice ? t('paywall.priceWeek', { days: days ?? 0, price, week: offer.weekPrice }) : t('paywall.price', { days: days ?? 0, price })}
+              {offer?.weekPrice ? t('paywall.priceWeek', { days: days ?? 0, price, week: inText(offer.weekPrice) }) : t('paywall.price', { days: days ?? 0, price })}
             </Text>
             <ButtonPrimary label={startLabel} disabled={busy} onPress={() => void buy()} />
           </>
@@ -314,6 +316,10 @@ const styles = StyleSheet.create({
   strong: { color: green.forest, fontFamily: type.bodyStrong.fontFamily },
   center: { textAlign: 'center' },
   wide: { alignSelf: 'stretch' },
+  // Two even lines, as in Figma ("Let’s make these / words stick").
+  narrow: { maxWidth: paywallLook.headWidth },
+  narrowTwo: { maxWidth: paywallLook.headTwoWidth },
+  narrowTwoSmall: { maxWidth: paywallLook.headTwoSmallWidth },
   head: { marginTop: -28, marginBottom: space[16] }, // the headline stands on the phone's faded foot
   headSmall: { marginTop: space[4], marginBottom: space[12] },
   headTwo: { marginTop: layout.minTapTarget + space[8], marginBottom: space[32] },

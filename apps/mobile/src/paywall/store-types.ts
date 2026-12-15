@@ -2,8 +2,9 @@
 // and development (fake-store.ts), and none (Android and the web until they have products).
 
 // The yearly plan. Every price is the store's own text, in the learner's money; none is ever written in our texts.
+// `amount` and `currency` are for analytics only.
 // `trialDays`: the free days this learner gets. null = none: no offer, or this Apple account had its free week.
-export type Offer = { productId: string; price: string; weekPrice: string | null; trialDays: number | null };
+export type Offer = { productId: string; price: string; weekPrice: string | null; trialDays: number | null; amount: number; currency: string };
 export type FailReason = 'offline' | 'not_allowed' | 'store' | 'not_ready' | 'other';
 export type BuyResult = { kind: 'bought'; trial: boolean } | { kind: 'cancelled' } | { kind: 'waiting' } | { kind: 'failed'; reason: FailReason };
 export type RestoreResult = { kind: 'restored' } | { kind: 'nothing' } | { kind: 'cancelled' } | { kind: 'failed'; reason: FailReason };
