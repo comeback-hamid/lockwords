@@ -52,7 +52,9 @@ export type Events = {
   practice_goal_reached: { minutes: number; extra: boolean; planted: number; watered: number; streak_days: number | null };
   // `changed`: on the practice more page, the learner tapped another number before the button (false = the kept pick).
   practice_more_tapped: { minutes: number; from: 'more' | 'done'; changed?: boolean };
-  practice_more_shown: undefined; // the practice more page opened
+  practice_more_shown: { left?: number }; // the practice more page opened. free-limits: `left` = free minutes left (only for a limited learner)
+  free_limit_reached: { minutes_used: number; from: 'more_page' | 'practice_button' | 'done_page' | 'app_open' }; // free-limits: the out-of-minutes page showed
+  upgrade_tapped: { from: 'minutes_used' | 'minutes_link' | 'done_link' }; // free-limits: a Try Pro button or link
   practice_more_minutes_picked: { minutes: number; before: number }; // a tap on 2 · 3 · 4 that changed the pick
   // The end cards (2026-12-14), each shown and swiped once. `word_count`: the card's planted or watered words (0 on the
   // celebration); `more_chip`: the "+N more" chip shows.
@@ -134,8 +136,8 @@ export type Events = {
 };
 
 export type EventName = keyof Events;
-// An event with no properties is called with its name only.
-export type PropsOf<E extends EventName> = Events[E] extends undefined ? [] : [props: Events[E]];
+// An event with no properties is called with its name only, and so may one whose properties are all optional.
+export type PropsOf<E extends EventName> = Events[E] extends undefined ? [] : object extends Events[E] ? [props?: Events[E]] : [props: Events[E]];
 export type Track = <E extends EventName>(event: E, ...props: PropsOf<E>) => void;
 
 // What we keep about a person (docs/events.md, "Person properties"). No name, no email.
@@ -146,6 +148,7 @@ export type Person = {
   cefr?: string | null;
   goal?: string;
   daily_minutes?: number; // b20-practice-minutes
+  plan?: 'free' | 'trial' | 'pro'; // free-limits (GET /v1/access)
   language_apps?: string; // onboarding: none, one, two_or_three, four_or_more
   would_pay?: string; // onboarding: yes, maybe, already_pays, no
   app_language?: string;
