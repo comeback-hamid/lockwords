@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { I18nManager, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Direction } from '@/api/client';
@@ -8,6 +8,8 @@ import { Icon, type IconName } from '@/components/icon';
 import { useReduceMotion } from '@/components/use-reduce-motion';
 import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
+import { FitText, type Steps } from '@/review/fit-text';
+import { roundFrame } from '@/review/frame';
 import { card, green, ink, lift, radius, space, tutorial, type } from '@/theme/theme';
 
 // The first-round tutorial (Figma V3 T1 to T5, Hamid approved 2026-12-14; it replaced the green coach sheet with Kai,
@@ -43,10 +45,13 @@ const SIDE_TOP = `${parseFloat(card.pictureBackLeast) / 2}%` as const;
 const FLIP_TIP_BOTTOM = `${100 - parseFloat(card.pictureFront)}%` as const;
 // Step 5: Undo's middle, from the card's left edge (src/review/round-top.tsx: the 24 pt icon lines up with the card).
 const UNDO_MIDDLE = 12;
-const UNDO_TIP_LEFT = -space[12];
+// Its tip stands beside it, in the same row (Hamid's iPhone, 2026-12-15: under Undo it covered the label of a practice
+// card), after the biggest ring and the tip's triangle. It ends before the speaker at the other side.
+const UNDO_TIP_LEFT = UNDO_MIDDLE + (tutorial.wave * tutorial.waveMost) / 2 + P + space[4] / 2;
+const UNDO_TIP_END = space[24] + space[8];
 // Left stays left in a right-to-left app language. The phone's layout takes `direction`; a browser page is never
 // mirrored by us, and react-native-web does not know the style.
-const LTR = Platform.OS === 'web' ? {} : ({ direction: 'ltr' } as const);
+export const LTR = Platform.OS === 'web' ? {} : ({ direction: 'ltr' } as const);
 const typing = process.env.NODE_ENV !== 'test'; // Jest reads the whole text at once
 const moving = typing; // Jest has no frames: the loops stand still
 
@@ -100,19 +105,25 @@ export function KaiButtonCoach() {
   return (
     <Animated.View testID="kai-coach" entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} pointerEvents="none" style={styles.kaiCoach}>
       <Typed text={text} shown={shown} style={[type.smallStrong, styles.kaiCoachText]} />
-      <Icon name="right" size={16} color={ink.onGreen} />
+      {/* A mirrored phone has the Kai button on the left. */}
+      <Icon name={I18nManager.isRTL ? 'left' : 'right'} size={16} color={ink.onGreen} />
     </Animated.View>
   );
 }
 
 // The tip: one short line or two in big text on forest green, with a small triangle that points at what to do.
-function Tip({ step, point, pointAt, style }: { step: TutorialStep; point: 'up' | 'down' | 'left' | 'right'; pointAt?: number; style?: object }) {
+// The tip's own box has no padding, and the triangle is placed in points: React Native measures `100%` and `50%` of a
+// floating box inside its parent's padding, so the triangle lay on the text (2026-12-15: the cut "T" of "Tap to go back").
+// `oneLine` (step 5): the row of Undo has room for one line, so a long text gets smaller letters first.
+function Tip({ step, point, oneLine = false, style }: { step: TutorialStep; point: 'up' | 'down' | 'left' | 'right'; oneLine?: boolean; style?: object }) {
   const t = useT();
   const text = t(TIP[step]);
   return (
     <View testID="tutorial-tip" accessibilityRole="text" accessibilityLabel={text.replace(/\n/g, ' ')} style={[styles.tip, style]}>
-      <Text style={styles.tipText}>{text}</Text>
-      <View testID="tutorial-tip-pointer" style={[styles.pointer, POINTER[point], pointAt !== undefined && { left: pointAt - P, marginLeft: 0 }]} />
+      <View testID="tutorial-tip-inside" style={[styles.tipInside, oneLine && styles.tipInsideLow]}>
+        {oneLine ? <FitText text={text} steps={TIP_STEPS} maxLines={1} style={styles.tipColor} /> : <Text style={[TIP_STEPS[0], styles.tipColor]}>{text}</Text>}
+      </View>
+      <View testID="tutorial-tip-pointer" style={[styles.pointer, POINTER[point]]} />
     </View>
   );
 }
@@ -187,7 +198,9 @@ export function TutorialLayer({ step, onMove }: { step: TutorialStep; onMove(dir
     tap('soft');
   }, [step]);
   return (
-    <View testID="tutorial-layer" style={styles.layer} pointerEvents="box-none">
+    // Steps 1 to 4 teach a swipe: left is left. Step 5 points at Undo, which a mirrored phone (Persian, Arabic) draws on
+    // the right: its layer goes with the phone.
+    <View testID="tutorial-layer" style={[styles.layer, step !== 5 && LTR]} pointerEvents="box-none">
       {step === 1 ? (
         <>
           <View style={styles.flipPlace} pointerEvents="none">
@@ -197,7 +210,7 @@ export function TutorialLayer({ step, onMove }: { step: TutorialStep; onMove(dir
         </>
       ) : step === 5 ? (
         <View style={styles.undoPlace} pointerEvents="none">
-          <Tip step={5} point="up" pointAt={UNDO_MIDDLE - UNDO_TIP_LEFT} />
+          <Tip step={5} point="left" oneLine style={styles.undoTip} />
         </View>
       ) : (
         <TutorialHint step={step} onMove={onMove} />
@@ -220,7 +233,7 @@ export function UndoWaves({ children }: { children: ReactNode }) {
 
 function Wave({ delay }: { delay: number }) {
   const { p, still } = useLoop(tutorial.waveMs, { delay });
-  const style = useAnimatedStyle(() => (still ? { opacity: delay === 0 ? 1 : 0 } : { opacity: 0.9 * (1 - p.get()), transform: [{ scale: 0.6 + 1.6 * p.get() }] }));
+  const style = useAnimatedStyle(() => (still ? { opacity: delay === 0 ? 1 : 0 } : { opacity: 0.9 * (1 - p.get()), transform: [{ scale: 0.6 + (tutorial.waveMost - 0.6) * p.get() }] }));
   return <Animated.View pointerEvents="none" style={[styles.wave, style]} />;
 }
 
@@ -237,17 +250,22 @@ export function TutorialDots({ step }: { step: TutorialStep }) {
 
 const triangle = { width: 0, height: 0, borderStyle: 'solid', borderColor: 'transparent' } as const;
 const POINTER = StyleSheet.create({
-  down: { ...triangle, top: '100%', left: '50%', marginLeft: -P, borderLeftWidth: P, borderRightWidth: P, borderTopWidth: P, borderTopColor: green.forest },
-  up: { ...triangle, bottom: '100%', left: '50%', marginLeft: -P, borderLeftWidth: P, borderRightWidth: P, borderBottomWidth: P, borderBottomColor: green.forest },
-  left: { ...triangle, right: '100%', top: '50%', marginTop: -P, borderTopWidth: P, borderBottomWidth: P, borderRightWidth: P, borderRightColor: green.forest },
-  right: { ...triangle, left: '100%', top: '50%', marginTop: -P, borderTopWidth: P, borderBottomWidth: P, borderLeftWidth: P, borderLeftColor: green.forest },
+  down: { ...triangle, bottom: -P, left: '50%', marginLeft: -P, borderLeftWidth: P, borderRightWidth: P, borderTopWidth: P, borderTopColor: green.forest },
+  up: { ...triangle, top: -P, left: '50%', marginLeft: -P, borderLeftWidth: P, borderRightWidth: P, borderBottomWidth: P, borderBottomColor: green.forest },
+  left: { ...triangle, left: -P, top: '50%', marginTop: -P, borderTopWidth: P, borderBottomWidth: P, borderRightWidth: P, borderRightColor: green.forest },
+  right: { ...triangle, right: -P, top: '50%', marginTop: -P, borderTopWidth: P, borderBottomWidth: P, borderLeftWidth: P, borderLeftColor: green.forest },
 });
 
+const tipFont = { fontFamily: type.title.fontFamily };
+const TIP_STEPS: Steps = [{ ...tipFont, fontSize: tutorial.tipSize, lineHeight: tutorial.tipLine }, { ...tipFont, ...tutorial.tipSmaller[0] }, { ...tipFont, ...tutorial.tipSmaller[1] }];
+
 const styles = StyleSheet.create({
-  // Over the card (the top card has z-index 2). `direction: 'ltr'`: left is left in every app language.
-  layer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5, elevation: 5, ...LTR },
-  tip: { paddingHorizontal: space[16] + space[4], paddingVertical: space[12], borderRadius: tutorial.tipRadius, backgroundColor: green.forest, ...lift, shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  tipText: { fontFamily: type.title.fontFamily, fontSize: tutorial.tipSize, lineHeight: tutorial.tipLine, color: ink.onGreen },
+  // Over the card (the top card has z-index 2).
+  layer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 5, elevation: 5 },
+  tip: { borderRadius: tutorial.tipRadius, backgroundColor: green.forest, ...lift, shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  tipInside: { paddingHorizontal: space[16] + space[4], paddingVertical: space[12] },
+  tipInsideLow: { paddingHorizontal: space[16], paddingVertical: space[8] },
+  tipColor: { color: ink.onGreen },
   pointer: { position: 'absolute' },
   arrow: { width: ARROW, height: ARROW, borderRadius: ARROW / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: green.forest, ...lift, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 6 },
   arrowIcon: { transform: [{ scale: ARROW / 2 / 24 }] }, // the 24 pt arrow, drawn at half the circle
@@ -258,7 +276,9 @@ const styles = StyleSheet.create({
   upPlace: { position: 'absolute', top: 0, left: space[8], right: space[8], alignItems: 'center', gap: GAP + P, ...LTR },
   upTip: { alignSelf: 'center' },
   flipPlace: { position: 'absolute', left: space[16], right: space[16], bottom: FLIP_TIP_BOTTOM, marginBottom: P + space[4], alignItems: 'center' },
-  undoPlace: { position: 'absolute', top: space[24], left: UNDO_TIP_LEFT, right: space[16], alignItems: 'flex-start' },
+  // The row of Undo, above the card (src/review/round-top.tsx); a tip taller than the row uses the free room around it.
+  undoPlace: { position: 'absolute', top: -(roundFrame.cardTop + roundFrame.controls), height: roundFrame.controls, left: UNDO_TIP_LEFT, right: UNDO_TIP_END, flexDirection: 'row', alignItems: 'center' },
+  undoTip: { flexShrink: 1 },
   // Under the speaker, above "Tap to flip" (Figma T1).
   tapPlace: { position: 'absolute', bottom: space[48] + space[4], alignSelf: 'center', width: tutorial.tapRing, height: tutorial.tapRing, alignItems: 'center', justifyContent: 'center' },
   tapRing: { position: 'absolute', width: tutorial.tapRing, height: tutorial.tapRing, borderRadius: tutorial.tapRing / 2, borderWidth: 3, borderColor: green.forest },

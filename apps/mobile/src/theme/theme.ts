@@ -146,6 +146,7 @@ export const tutorial = {
   bobMs: 1000,
   tipSize: 28, // Mona Sans SemiBold 28/33
   tipLine: 33,
+  tipSmaller: [{ fontSize: 22, lineHeight: 26 }, { fontSize: 17, lineHeight: 22 }], // step 5, when one line has no room at 28
   tipRadius: 18,
   pointer: 12, // the tip's small triangle: half its width, and its height
   nudge: 38, // the card moves this far toward the swipe, then springs back
@@ -154,7 +155,8 @@ export const tutorial = {
   tease: 28, // degrees the card starts to turn on the tap step
   nudgeEveryMs: 2000,
   tapRing: 56,
-  wave: 44, // the rings around Undo start this big
+  wave: 44, // the rings around Undo
+  waveMost: 1.4, // how big a ring gets: it stays on the screen and under the practice clock (2026-12-15)
   waveMs: 1500,
   dot: 6,
   dotLong: 20,
