@@ -22,9 +22,11 @@ export function limitedFetch(base: () => typeof fetch) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), ms);
     try {
+      // The limit stays on while the answer is read: it may stop halfway. A cancel after the end does nothing.
       return await base()(input, { signal: stop.signal });
-    } finally {
+    } catch (error) {
       clearTimeout(timer);
+      throw error;
     }
   };
 }

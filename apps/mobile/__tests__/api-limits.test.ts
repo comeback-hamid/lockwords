@@ -29,3 +29,9 @@ test('the next cards, Undo and everything that is read are cancelled after 20 se
 test('calls that wait for the AI have no limit', () => {
   for (const path of ['/v1/kai/chat/turns', '/v1/checks/k1/answer', '/v1/voices/word', '/v1/plan']) expect(limitOf('POST', `https://api.test${path}`)).toBeNull();
 });
+test('an answer that starts and then stops halfway is cancelled too', async () => {
+  const half = (_: Request, init?: RequestInit) =>
+    Promise.resolve({ ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }), ...Object.fromEntries(['json', 'text'].map((read) => [read, () => new Promise((_ok, fail) => init?.signal?.addEventListener('abort', () => fail(new Error('aborted'))))])) });
+  const slow = createApi({ baseUrl: 'https://api.test', getToken: async () => null, fetch: half as unknown as typeof fetch });
+  await ends(slow.nextRound(), 20_000);
+});
