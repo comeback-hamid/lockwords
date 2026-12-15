@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { platform } from '@/access/access';
 import { api } from '@/auth/boot';
 import * as KeyStore from '@/platform/key-store';
 import { appNow } from '@/review/dev-clock';
@@ -26,7 +27,11 @@ export type Stage = 'play' | 'ended' | 'more' | 'done';
 // `minutes`: the daily minimum (onboarding, Profile). `extraMinutes`: the length of a "Practice for N more minutes"
 // session, picked on the practice more page (2, 3 or 4; Hamid, 2026-12-14). It is extra time for now only: it never
 // changes `minutes`, the promise or the reminders. null = the day's first session.
-export type Practice = { day: string; dayMs: number; startMs: number; extra: boolean; goals: number; stage: Stage; minutes: number; extraMinutes: number | null };
+// free-limits (Hamid, 2026-12-14): `usedMinutes` = the minutes of the sessions started today (the day's first one,
+// counted at its goal, plus each "more" session); a free learner has 4 a day (src/access/). `pending` = session
+// starts the server has not heard of yet (offline), sent in order with the next call.
+export type SessionStart = { minutes: number; first: boolean };
+export type Practice = { day: string; dayMs: number; startMs: number; extra: boolean; goals: number; stage: Stage; minutes: number; extraMinutes: number | null; usedMinutes: number; pending: SessionStart[] };
 
 // Dev builds may make a minute shorter, so a Maestro flow reaches the goal fast. Release builds ignore it.
 const devMinute = Number(process.env.EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS);
@@ -36,7 +41,7 @@ const KEEP_EVERY_MS = 5_000;
 export const DEFAULT_MINUTES = 2; // Hamid, 2026-12-13: onboarding asks for 2 minutes
 
 const today = () => reviewDayOf(appNow());
-const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes, extraMinutes: null });
+const fresh = (minutes = DEFAULT_MINUTES): Practice => ({ day: today(), dayMs: 0, startMs: 0, extra: false, goals: 0, stage: 'play', minutes, extraMinutes: null, usedMinutes: 0, pending: [] });
 let state: Practice = fresh();
 let clock: Clock = newClock();
 let ticker: ReturnType<typeof setInterval> | null = null;
@@ -57,7 +62,8 @@ function keep() {
   }
 }
 // Nothing changed: no save and no new render (a screen that reloads on each render would never stop).
-const same = (a: Practice, b: Practice) => (Object.keys(b) as (keyof Practice)[]).every((k) => a[k] === b[k]) && Object.keys(a).length === Object.keys(b).length;
+const sameValue = (x: unknown, y: unknown) => x === y || (Array.isArray(x) && Array.isArray(y) && JSON.stringify(x) === JSON.stringify(y)); // `pending` is a new list after each read
+const same = (a: Practice, b: Practice) => (Object.keys(b) as (keyof Practice)[]).every((k) => sameValue(a[k], b[k])) && Object.keys(a).length === Object.keys(b).length;
 function set(next: Practice, save = true) {
   if (same(state, next)) return;
   state = next;
@@ -74,6 +80,29 @@ function send(force = false) {
     .then(() => void (sent = Math.max(sent, s)))
     .catch(() => {}); // tried again later; the clock goes on
 }
+// free-limits: tell the server about the sessions it has not heard of, one by one in order. A failed call stops; the
+// next session start or a later send tries again. The larger count of the phone and the server wins.
+let telling = false;
+function tellSessions() {
+  if (telling || state.pending.length === 0) return;
+  telling = true;
+  const [first] = state.pending;
+  const day = state.day;
+  void Promise.resolve()
+    .then(() => api.startPracticeSession(first!.minutes, first!.first, platform()))
+    .then((answer) => {
+      telling = false;
+      if (state.day !== day) return;
+      set({ ...state, pending: state.pending.slice(1), usedMinutes: Math.max(state.usedMinutes, answer?.usedMinutes ?? 0) });
+      tellSessions();
+    })
+    .catch(() => void (telling = false)); // offline: told later
+}
+function sessionStarted(minutes: number, first: boolean, next: Practice) {
+  set({ ...next, usedMinutes: next.usedMinutes + minutes, pending: [...next.pending, { minutes, first }] });
+  tellSessions();
+}
+
 // A new review day: 0:00, the day's first session. A running clock goes on counting from 0:00.
 function checkDay() {
   if (state.day === today()) return;
@@ -81,6 +110,7 @@ function checkDay() {
   sent = 0;
   tried = 0;
   goalSent = false;
+  telling = false;
   newSessionLog(); // yesterday's answers are not this session's (the end cards count from the log)
   set(fresh(state.minutes));
 }
@@ -105,6 +135,7 @@ function tick() {
       goalSent = true;
       send(true);
     } else send();
+    if (state.pending.length && Math.floor(state.dayMs / 1000) % SEND_EVERY_S === 0) tellSessions();
     if (now() - kept >= KEEP_EVERY_MS) keep();
     notify();
   }
@@ -138,28 +169,31 @@ export function setPracticeMinutes(minutes: number) {
 // The server's numbers at the start: the larger count of today's seconds wins.
 let streak: number | null = null;
 export const knownStreak = () => streak;
-export function fromServer(summary: { practiceSeconds?: number; goalMinutes?: number; streakDays?: number }) {
+export function fromServer(summary: { practiceSeconds?: number; goalMinutes?: number; streakDays?: number; sessionMinutes?: number }) {
   checkDay();
   if (summary.streakDays != null) streak = summary.streakDays;
   const ms = Math.max(state.dayMs, (summary.practiceSeconds ?? 0) * 1000);
   sent = Math.max(sent, summary.practiceSeconds ?? 0);
   tried = Math.max(tried, sent);
   clock = { ...clock, ms };
-  set({ ...state, dayMs: ms, minutes: summary.goalMinutes ?? state.minutes });
+  set({ ...state, dayMs: ms, minutes: summary.goalMinutes ?? state.minutes, usedMinutes: Math.max(state.usedMinutes, summary.sessionMinutes ?? 0) });
 }
 
 // The goal was reached and the card on screen was finished: the end cards come.
 export function endSession() {
   goalSent = true;
   send(true);
-  set({ ...state, stage: 'ended', goals: state.goals + 1 });
+  const next: Practice = { ...state, stage: 'ended', goals: state.goals + 1 };
+  // free-limits: the day's first session is counted at its goal ("more" sessions when they start).
+  if (state.goals === 0 && !state.extra) sessionStarted(state.minutes, true, next);
+  else set(next);
 }
 export const toMorePage = () => set({ ...state, stage: 'more' });
 // "Practice for N more minutes" (and "Practice more" on the done page): a new session from 0:00.
 // `minutes`: the learner's pick on the practice more page; left out = as long as the daily minimum.
 export function moreSession(minutes?: number) {
   goalSent = false;
-  set({ ...state, stage: 'play', extra: true, startMs: state.dayMs, extraMinutes: minutes ?? null });
+  sessionStarted(minutes ?? state.minutes, false, { ...state, stage: 'play', extra: true, startMs: state.dayMs, extraMinutes: minutes ?? null });
 }
 export const doneToday = () => set({ ...state, stage: 'done' });
 
@@ -173,7 +207,8 @@ export async function loadPractice(): Promise<void> {
       const ms = Math.max(saved.dayMs, state.dayMs, clock.ms);
       clock = { ...clock, ms };
       goalSent = saved.stage !== 'play';
-      set({ ...saved, extraMinutes: saved.extraMinutes ?? null, dayMs: ms }, false);
+      set({ ...saved, extraMinutes: saved.extraMinutes ?? null, usedMinutes: Math.max(saved.usedMinutes ?? 0, state.usedMinutes), pending: saved.pending ?? [], dayMs: ms }, false);
+      tellSessions();
     } else if (saved) set(fresh(saved.minutes ?? DEFAULT_MINUTES));
   } catch {
     // A broken value: the day starts again.
@@ -188,6 +223,7 @@ export function resetPractice(opts: { keepStore?: boolean } = {}) {
   tried = 0;
   kept = 0;
   goalSent = false;
+  telling = false;
   state = fresh();
   if (!opts.keepStore) void Promise.resolve().then(() => KeyStore.deleteItemAsync(PRACTICE_KEY)).catch(() => {});
   notify();
@@ -196,6 +232,11 @@ export function resetPractice(opts: { keepStore?: boolean } = {}) {
 const read = () => state;
 export function usePractice(): Practice {
   return useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), read, read);
+}
+// free-limits: today's session minutes only, so a screen that reads them does not draw again on every clock tick.
+const readUsed = () => state.usedMinutes;
+export function useUsedMinutes(): number {
+  return useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), readUsed, readUsed);
 }
 // The clock of the session on screen, for the top row: m:ss and the circle. It reads the seconds from the state it
 // subscribes to, never from `sessionSeconds()`: the React Compiler kept a plain call's first value for good, and the
