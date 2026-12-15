@@ -126,6 +126,8 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   client.use({
     onResponse({ request, response, schemaPath }) {
       if (response.ok || (response.status === 404 && NO_PLAN.includes(schemaPath))) return;
+      // Asked with no login (the guest is not signed in yet): the server is right to refuse. Nothing broke.
+      if (response.status === 401 && !request.headers.has('Authorization')) return;
       track('server_error', { status: response.status, route: withoutIds(schemaPath), method: request.method });
     },
     onError({ request, schemaPath }) {
@@ -158,7 +160,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       // after the day's note (both only when the server gave them).
       const sent = takeKaiSend();
       const turn = result.ok ? result.turn.turn : undefined;
-      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}), ...(sent ? { how: sent.tapped ? 'tap' : 'typed' } : {}), ...(sent?.tapped && sent.kind ? { option_kind: sent.kind } : {}), ...(turn ? { turn } : {}) });
+      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}), ...(sent ? { how: sent.tapped ? 'tap' : sent.voice ? 'voice' : 'typed' } : {}), ...(sent?.tapped && sent.kind ? { option_kind: sent.kind } : {}), ...(turn ? { turn } : {}) });
       if (result.ok) {
         const { review, choices } = result.turn;
         if (review) track('kai_sentence_judged', { good: review.good, counted: review.counted });
