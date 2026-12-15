@@ -23,6 +23,11 @@ test('a question passes as it is; an empty translation is left out', () => {
   });
 });
 
+test('an option never has the ** marks: a button shows its text as it is', () => {
+  const options = [{ text: 'A **job** interview', translation: 'Una **entrevista**' }, { text: 'Meetings', translation: 'Reuniones' }];
+  expect(checkTurn(input(), raw({ options })).options).toEqual([{ text: 'A job interview', translation: 'Una entrevista' }, { text: 'Meetings', translation: 'Reuniones' }]);
+});
+
 test('options: 2 to 4 are kept, any other number is dropped', () => {
   const opts = (n: number) => Array.from({ length: n }, (_, i) => ({ text: `Option ${i + 1}`, translation: `Opción ${i + 1}` }));
   expect(checkTurn(input(), raw({ options: opts(3) })).options).toEqual(opts(3));

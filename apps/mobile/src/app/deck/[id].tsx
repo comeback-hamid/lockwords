@@ -20,6 +20,7 @@ import { PRACTICE_GAP, PracticeButton, practiceRoom } from '@/decks/practice-but
 import { PlantStage } from '@/components/plant-stage';
 import { SwipeRow } from '@/decks/swipe-row';
 import { useT } from '@/i18n';
+import { usePracticeWait } from '@/practice/session';
 import { colors, layout, radius, space, type } from '@/theme/theme';
 import { shownTitle } from '@/i18n/app-language';
 
@@ -43,6 +44,7 @@ export default function DeckScreen() {
   const topPicture = pictureFromParams({ kind, picture });
   const load = useCallback(() => api.fetchDeck(id), [id]);
   const { data: deck, failed, retry, refresh } = useLoad(load, false, keptDeck(id));
+  usePracticeWait(!deck); // a wait never takes from the learner's time
   useEffect(() => {
     if (deck) keepDeck(deck);
   }, [deck]);

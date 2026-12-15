@@ -8,6 +8,7 @@ import { keepSentences, translationsWithSentences } from '../../src/kai/example-
 import { labelledChoices } from '../../src/kai/one-language.js';
 import { endOptions } from '../../src/kai/options.js';
 import { buildKaiPrompt, KaiAnswerSchema, type KaiContext } from '../../src/llm/kai-chat.js';
+import { UseItSchema } from '../../src/llm/use-it.js';
 
 // Hamid, 2026-12-15 (his iPhone, app in Persian, translation switch on, the chat about "a bug"):
 // 1. two of three options were English, 2. the example was only a Persian sentence, 3. Kai said to tap
@@ -183,4 +184,16 @@ test('the screenshot’s turn: the whole sentence in English, no add line, every
   expect(saved[0]!.kai[1]!.translation).toBe('I found **a bug** in the code.');
   expect(saved[0]!.kai[0]!.translation).toContain('حتماً'); // Kai's talk is translated
   expect(saved[0]!.choices!.map((c) => c.translation)).toEqual(['یک مثال دیگر', 'باهاش یه جمله بسازم', 'یه جور دیگه بگو']);
+});
+
+// ---- 6. No stars on a button ----
+// Seen with the real model on 2026-12-15: the option "The **bug** is in my ...". A button shows its text as it is.
+test('an option and a follow-up question never have the ** marks, in both languages', () => {
+  const a = KaiAnswerSchema.parse({ lines: [{ text: 'Use **a bug**.', translation: 'از a bug استفاده کن.' }], options: ['The **bug** is in my ...', '**Quiz me**'], optionTranslations: [null, '**امتحانم کن**'] });
+  expect(a.options).toEqual(['The bug is in my ...', 'Quiz me']);
+  expect(a.optionTranslations).toEqual(['', 'امتحانم کن']);
+  expect(a.lines[0]!.text).toBe('Use **a bug**.'); // a bubble keeps them: the app draws them bold
+  const v = UseItSchema.parse({ good: true, lines: ['Great!'], followUp: 'Why “**a**”?', followUpTranslation: 'چرا **a**؟' });
+  expect([v.followUp, v.followUpTranslation]).toEqual(['Why “a”?', 'چرا a؟']);
+  expect(UseItSchema.parse({ good: true, lines: ['Great!'] }).followUp ?? null).toBeNull();
 });

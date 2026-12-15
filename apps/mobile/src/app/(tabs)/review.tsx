@@ -26,12 +26,12 @@ import { appNow, syncDevClock } from "@/review/dev-clock";
 import { dayNumbers } from "@/review/day-counts";
 import { dayOneAskDone, watchRounds } from "@/rate/ask";
 import { readKept, reopen, reviewDayOf, startKeeping, type Kept } from "@/review/round-keeper";
-import type { Round } from "@/review/types";
+import { itemId, type Round } from "@/review/types";
 import { addToRound, backFromUseIt, getRound, newSessionLog, putFirst, restoreLog, setOpenInTab, setPhase, setRound, startRounds, useOpenInTab, useRound } from "@/review/round-store";
 import { track } from "@/analytics";
 import { trackOneCopy } from "@/analytics/seen";
 import { MORE_DEFAULT, loadMoreMinutes, saveMoreMinutes } from "@/practice/more-minutes";
-import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, useUsedMinutes } from "@/practice/session";
+import { doneToday, fromServer, loadPractice, moreSession, practiceState, toMorePage, usePracticeWait, useUsedMinutes } from "@/practice/session";
 import { accessNow, useAccess } from "@/access/access";
 import { fitPick, freeLeft, moreChoices, outOfMinutes } from "@/access/limits";
 import { firstRoundPaywall, tryPro } from "@/paywall/try-pro";
@@ -106,6 +106,10 @@ async function checkKept(kept: Kept, onGone: () => void) {
   if (now.items !== shown || now.phase !== 'round') return;
   const open = reopen({ ...kept, items: now.items, index: now.index, rest: now.rest }, server);
   if (!open) return onGone();
+  // The card the learner looks at stays, also when the server no longer has it: a late answer never takes a card away in
+  // the middle (Hamid, 2026-12-15). Its swipe is then refused quietly (src/review/saver.ts).
+  const shownNow = now.items[now.index];
+  if (shownNow && !open.items.slice(open.index).some((i) => itemId(i) === itemId(shownNow))) open.items.splice(open.index, 0, shownNow);
   setRound([...open.items, ...open.rest], kept.source, open.index, { info: kept.info, log: getRound().log });
 }
 
@@ -397,7 +401,12 @@ export default function ReviewScreen() {
     load();
   }, [load, afterKai, toMore]);
   useFocusEffect(watchRounds); // "Rate the app": the phone's rating prompt after a good session (src/rate/ask.ts)
+  // Another tab covers this one: what loads here holds the practice clock no more.
+  const [inFront, setInFront] = useState(true);
+  useFocusEffect(useCallback(() => (setInFront(true), () => setInFront(false)), []));
   useFocusEffect(onFocus);
+  const loadingNow = inRound ? phase === 'kai' || phase === 'kaiOpen' || (phase === 'end' && going) : view.kind === 'loading' || view.kind === 'failed';
+  usePracticeWait(inFront && loadingNow);
   const widgetUrl = useWidgetUrl();
 
   function closeWidgetCard() {
@@ -424,7 +433,7 @@ export default function ReviewScreen() {
   if (inRound && (phase === 'round' || (phase === 'end' && !going)))
     return (
       <View style={styles.fill}>
-        <RoundScreen inTab onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
+        <RoundScreen inTab inFront={inFront} onDone={onDone} onGoOn={goOn} onEmpty={onEmpty} />
       </View>
     );
 

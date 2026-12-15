@@ -1,4 +1,6 @@
 import createClient from 'openapi-fetch';
+
+import { limitedFetch } from '@/api/limits';
 import { Refused } from './refused';
 
 import { withoutIds } from '@/analytics/clean';
@@ -68,7 +70,7 @@ const KAI_RETRY_MS = 1_500;
 
 // The one place the app talks to our server. Types come from the server's OpenAPI file (npm run api:gen).
 export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 2000, analytics }: Options) {
-  const client = createClient<paths>({ baseUrl, fetch: customFetch });
+  const client = createClient<paths>({ baseUrl, fetch: limitedFetch(() => customFetch ?? globalThis.fetch) });
   // Analytics never breaks a call: a tracker that throws is ignored.
   const track: Track = (event, ...props) => {
     try {

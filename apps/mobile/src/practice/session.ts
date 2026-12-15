@@ -9,7 +9,7 @@ import { reviewDayOf } from '@/review/round-keeper';
 import { newSessionLog } from '@/review/round-store';
 
 import { onActivity } from './activity-note';
-import { advance, newClock, run, stop, touched, type Clock } from './clock';
+import { advance, newClock, run, stop, touched, waited, type Clock } from './clock';
 
 // b20-practice-minutes (docs/product.md 7.2 "Practice minutes"; specs/review/mobile): the day's practice time and the
 // session on screen. A session starts at 0:00 and ends at the learner's minutes (2, 3 or 4): the day's first one, then
@@ -18,6 +18,8 @@ import { advance, newClock, run, stop, touched, type Clock } from './clock';
 // front) and at the goal. A send that fails is tried again 30 s later; it never shows an error.
 // Hamid, 2026-12-13: the clock runs on every screen while the app is in front (`PracticeActivity` at the app's root);
 // only 10 s with no touch, scroll or typing pauses it. It never goes down.
+// Hamid, 2026-12-15: a wait for the app never takes from the learner's time. While any part of the app that is on screen
+// waits (`practiceWait`), the clock stands still.
 // Kept on the phone (`lockwords.practice`, in SECURE_KEYS), so a restart the same review day opens where it was; the
 // next review day (04:00) starts at 0:00.
 // `stage`: 'play' = the clock and the cards; 'ended' = the goal was reached, the end cards and what follows them;
@@ -125,9 +127,31 @@ export const goalSeconds = () => goalSecondsOf(state);
 export const sessionSeconds = () => sessionSecondsOf(state);
 export const goalHit = () => state.stage === 'play' && sessionSeconds() >= goalSeconds();
 
+// The waits that are open now, with the moment each began. One wait holds the clock for `MAX_WAIT_MS` at most, so a wait
+// that is forgotten never freezes the clock.
+export const MAX_WAIT_MS = 60_000;
+const waits = new Map<symbol, number>();
+const waiting = () => [...waits.values()].some((since) => now() - since < MAX_WAIT_MS);
+const counted = () => (waiting() ? waited(clock, now()) : advance(clock, now()));
+// The app waits (cards, a sound, an answer of the server): the clock stands still until the function it gives is called.
+export function practiceWait(): () => void {
+  tick(); // the time up to the wait counts
+  const id = Symbol('wait');
+  waits.set(id, now());
+  return () => {
+    if (!waits.has(id)) return;
+    clock = counted(); // the time of the wait is left out
+    waits.delete(id);
+  };
+}
+// For a screen: the clock stands still while `on`. The screen says `on` only while the learner sees it.
+export function usePracticeWait(on: boolean) {
+  useEffect(() => (on ? practiceWait() : undefined), [on]);
+}
+
 function tick() {
   checkDay();
-  clock = advance(clock, now());
+  clock = counted();
   const was = state.dayMs;
   state = { ...state, dayMs: clock.ms };
   if (state.dayMs !== was) {
@@ -152,13 +176,13 @@ export function practiceRun(on: boolean) {
   }
   if (ticker) clearInterval(ticker);
   ticker = null;
-  clock = stop(clock, now());
+  clock = stop(counted(), now());
   state = { ...state, dayMs: clock.ms };
   keep();
   send(true);
   notify();
 }
-export const practiceTouch = () => void (clock = touched(clock, now()));
+export const practiceTouch = () => void (clock = waiting() ? waited(clock, now()) : touched(clock, now()));
 onActivity(practiceTouch); // typing in a text field or the chat box
 
 // The learner's minutes (onboarding, Profile, the server's summary).
@@ -218,6 +242,7 @@ export async function loadPractice(): Promise<void> {
 export function resetPractice(opts: { keepStore?: boolean } = {}) {
   if (ticker) clearInterval(ticker);
   ticker = null;
+  waits.clear();
   clock = newClock();
   sent = 0;
   tried = 0;
