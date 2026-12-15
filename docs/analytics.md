@@ -31,7 +31,7 @@ change).
 `app_version`, `app_build`, `has_widget`. Set when the profile is saved at the end of onboarding, and kept up to date
 when the profile is read or changed.
 
-**Screen recordings:** every iPhone and Android session is recorded from app start (PostHog Session replay; text boxes
+**Screen recordings:** every session of a `preview` build (TestFlight, the APK on lockwords.io) is recorded from app start, never the store version (PostHog Session replay; text boxes
 and chat bubbles hidden). In PostHog: Session replay, or open a person and see all their recordings.
 
 ## The 3 funnels to make in PostHog
