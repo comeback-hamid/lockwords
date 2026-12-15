@@ -5,6 +5,7 @@ import { useContentWidth } from '@/platform/web-layout';
 
 import type { ChatDeck } from '@/api/client';
 import { DeckCard, type PictureCount } from '@/components/chat/deck-card';
+import { placeFromLeft } from '@/platform/left-to-right';
 import { useT } from '@/i18n';
 import { colors, layout, space } from '@/theme/theme';
 
@@ -49,7 +50,7 @@ export function DeckIdeas({ decks, showTranslation, making, locked, count, drawi
         snapToInterval={step}
         decelerationRate="fast"
         scrollEventThrottle={16}
-        onScroll={(e) => setPage(Math.max(0, Math.min(shown.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))))}
+        onScroll={(e) => setPage(Math.max(0, Math.min(shown.length - 1, placeFromLeft(Math.round(e.nativeEvent.contentOffset.x / step), shown.length))))}
         contentContainerStyle={styles.row}
       >
         {shown.map((d) => (

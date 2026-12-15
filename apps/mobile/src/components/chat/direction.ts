@@ -1,5 +1,7 @@
 import type { TextStyle } from 'react-native';
 
+import { leftToRight } from '@/platform/left-to-right';
+
 // Each text of a chat is aligned by its own script, not by the app's language:
 // a Persian line is right-aligned and its English translation under it left-aligned, and the other way round.
 
@@ -21,4 +23,8 @@ export function isRtl(text: string): boolean {
 
 const RTL: TextStyle = { textAlign: 'right', writingDirection: 'rtl' };
 const LTR: TextStyle = { textAlign: 'left', writingDirection: 'ltr' };
-export const directionStyle = (text: string): TextStyle => (isRtl(text) ? RTL : LTR);
+// `direction`: on a mirrored Android phone left and right would change places (src/platform/left-to-right.ts).
+export const directionStyle = (text: string): TextStyle => ({ ...(isRtl(text) ? RTL : LTR), ...leftToRight() });
+// A word that heads a card, with the page's own lines under it: it starts where they start. That is the left, and the
+// right where the phone mirrors the page. A right-to-left word stands on the right everywhere.
+export const headingSide = (text: string): TextStyle => (isRtl(text) ? directionStyle(text) : LTR);
