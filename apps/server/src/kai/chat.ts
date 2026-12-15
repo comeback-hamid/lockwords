@@ -7,7 +7,7 @@ import { keepSentences } from './example-line.js';
 import { EXAMPLE_WORD } from '../llm/examples.js';
 import { labelledChoices, learnedChoices, learnedLines, linesInLearned, type Languages } from './one-language.js';
 import { withTaughtWords } from './taught-word.js';
-import { KaiAnswerSchema, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
+import { KaiAnswerSchema, MAX_LINES, type KaiAnswer, type KaiChat, type KaiContext } from '../llm/kai-chat.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { inFull } from '../llm/make-deck.js';
 import { reviewDay } from '../review/day.js';
@@ -152,11 +152,18 @@ const NOTHING: TurnResult = { ok: true, userMessage: null, messages: [], options
 // Both tries share one limit of 20 seconds, so a turn never takes longer than that.
 // 2026-12-14: an answer with no line in the learned language is a wrong shape too (it would show the learner's own
 // language with the translation switch off). If the second try is the same, it is kept: an answer is never lost to this.
+// One line too many is cut, not refused: a hello and three ways to start a sentence lost the whole answer (2026-12-15).
+// More than that is a wrong answer, as before.
+const oneTooMany = (a: unknown): unknown => {
+  const lines = (a as { lines?: unknown } | null)?.lines;
+  return Array.isArray(lines) && lines.length === MAX_LINES + 1 ? { ...(a as object), lines: lines.slice(0, MAX_LINES) } : a;
+};
+
 async function ask(kaiChat: KaiChat, ctx: KaiContext, languages: Languages): Promise<KaiAnswer | null> {
   const deadline = Date.now() + KAI_LIMIT_MS;
   let own: KaiAnswer | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const parsed = KaiAnswerSchema.safeParse(await kaiChat.answer(ctx, deadline));
+    const parsed = KaiAnswerSchema.safeParse(oneTooMany(await kaiChat.answer(ctx, deadline)));
     if (!parsed.success) continue;
     if (linesInLearned(parsed.data.lines, languages)) return parsed.data;
     own = parsed.data;
