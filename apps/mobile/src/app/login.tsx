@@ -14,9 +14,10 @@ import { appleCredential, googleCredential } from '@/auth/ways/native';
 import { Text } from '@/components/app-text';
 import { loginSetup } from '@/config/login';
 import { Icon } from '@/components/icon';
+import { useRowSide } from '@/components/row-side';
 import { Kai, kaiSizeFor } from '@/kai/kai';
 import { useT, type TextKey } from '@/i18n';
-import { colors, layout, radius, sheetShadow, space, type } from '@/theme/theme';
+import { colors, layout, radius, sheetShadow, signIn, space, type } from '@/theme/theme';
 
 const WAYS: { key: 'apple' | 'google' | 'email'; text: TextKey }[] = [
   { key: 'apple', text: 'login.apple' },
@@ -31,8 +32,8 @@ const KAI_O0L = kaiSizeFor(160); // Figma O0-L "Kai / Idle", 148 × 160
 const MARKS = { apple: require('../../assets/profile/apple.svg'), google: require('../../assets/profile/google.svg') };
 
 // Log in has two Figma frames. From the welcome screen ("I already have an account", route `/welcome-back`): O0-L, a big idle
-// Kai, "Welcome back", a dark Apple button. From Profile → Save your progress: P3, Kai says hello in a soft square, a
-// green Apple button. Both: two lines and the three ways in.
+// Kai, "Welcome back". From Profile → Save your progress: P3, Kai says hello in a soft square. Both: two lines and the
+// same three buttons, each with its mark. The Apple and Google buttons follow the makers' rules (`signIn` in the theme).
 // The three ways (openspec login-apple-google-email): Apple and Google open the phone's own sheet (iPhone; Google on
 // Android) or Supabase's page (the web; Apple on Android); email opens /login-email. The rules: src/auth/login.ts.
 // Where Apple is not set up yet (Android and the web, docs/tech-debt.md) its button is off and the footer says so.
@@ -51,6 +52,7 @@ export function LoginView({ welcome }: { welcome: boolean }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const side = useRowSide(); // the mark stands before the words, also in a right-to-left app
   const params = useFrom();
   const from: From = welcome ? 'welcome' : params.from === 'after_purchase' || params.from === 'daily_ask' ? params.from : 'profile';
   const [busy, setBusy] = useState<Method | null>(null);
@@ -100,7 +102,7 @@ export function LoginView({ welcome }: { welcome: boolean }) {
       <View style={styles.buttons}>
         {WAYS.map(({ key, text }) => {
           const off = (busy !== null && busy !== key) || !isReady(key);
-          const onLight = key === 'apple' ? (welcome ? colors.canvas : colors.white) : colors.text;
+          const brand = key === 'email' ? null : signIn[key];
           return (
             <Pressable
               key={key}
@@ -110,14 +112,13 @@ export function LoginView({ welcome }: { welcome: boolean }) {
               accessibilityState={{ disabled: off, busy: busy === key }}
               disabled={off}
               onPress={() => void go(key)}
-              style={[styles.button, welcome ? styles.lined : styles.secondary, key === 'apple' && (welcome ? styles.appleDark : styles.appleGreen), off && styles.off]}>
+              style={[styles.button, side.row, brand ? { borderWidth: 1, backgroundColor: brand.fill, borderColor: brand.line } : styles.secondary, off && styles.off]}>
               {busy === key ? (
-                <ActivityIndicator color={onLight} />
+                <ActivityIndicator color={brand?.text ?? colors.text} />
               ) : (
                 <>
-                  {/* Figma O0-L: each way has its mark in front of the words. Figma P3 has no marks. */}
-                  {!welcome ? null : key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" tintColor={key === 'apple' ? colors.canvas : undefined} />}
-                  <Text style={[type.button, key === 'apple' ? (welcome ? styles.onDark : styles.onGreen) : styles.ink]}>{t(text)}</Text>
+                  {key === 'email' ? <Icon name="mail" color={colors.text} /> : <Image testID={`login-mark-${key}`} source={MARKS[key]} style={styles.mark} contentFit="contain" tintColor={key === 'apple' ? signIn.apple.text : undefined} />}
+                  <Text style={[type.button, { color: brand?.text ?? colors.text }]}>{t(text)}</Text>
                 </>
               )}
             </Pressable>
@@ -144,17 +145,9 @@ const styles = StyleSheet.create({
   kaiAlone: { marginBottom: space[12] },
   art: { width: ART, height: ART, borderRadius: ART_CORNER, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: space[12] },
   buttons: { paddingHorizontal: space[24], gap: space[12] }, // Figma: 345 wide, 12 apart
-  button: { height: layout.buttonHeight, borderRadius: radius.control, flexDirection: 'row', gap: space[8], alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  lined: { borderWidth: 1.5, borderColor: colors.line }, // Figma O0-L
-  secondary: { ...sheetShadow }, // Figma P3: Button/Secondary, no line
+  button: { height: layout.buttonHeight, borderRadius: radius.control, gap: space[8], alignItems: 'center', justifyContent: 'center' },
+  secondary: { backgroundColor: colors.surface, ...sheetShadow }, // Figma Button/Secondary
   mark: { width: 20, height: 20 },
-  // Sign in with Apple: ink on O0-L (light text on it; in dark mode ink is light, so the text is the page color),
-  // forest green on P3.
-  appleDark: { backgroundColor: colors.text, borderColor: colors.text },
-  // Figma P3: Button/Primary, with its hard dark green edge at the bottom.
-  appleGreen: { backgroundColor: colors.button, borderBottomWidth: 3, borderBottomColor: colors.buttonLift, shadowOpacity: 0, elevation: 0 },
-  onDark: { color: colors.canvas },
-  onGreen: { color: colors.white },
   ink: { color: colors.text },
   text2: { color: colors.text2 },
   muted: { color: colors.muted },
