@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Direction, ReviewCard } from '@/api/client';
 import { api } from '@/auth/boot';
 import { Icon } from '@/components/icon';
-import { LateSpinner } from '@/components/load-state';
+import { Waiting } from '@/components/load-state';
 import { useT } from '@/i18n';
 import { shownTitle } from '@/i18n/app-language';
 import { play, prepareSounds, tap, tapRoll } from '@/feel';
@@ -30,9 +30,10 @@ import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
+import { useSoundState } from '@/review/sound-state';
 import { EndCard, endCardsOf } from '@/practice/end-cards';
 import { makeSessionEnd } from '@/practice/session-end';
-import { endSession, goalSecondsOf, practiceState, practiceTouch, sessionSecondsOf, usePractice } from '@/practice/session';
+import { endSession, goalSecondsOf, practiceState, practiceTouch, sessionSecondsOf, usePractice, usePracticeWait } from '@/practice/session';
 import { AHEAD_AT, askAhead, takeNext } from '@/practice/stream';
 import { advance, cameBack, getRound, onRoundChange, practiceLater, putBack, record, recordAfter, replaceCurrent, setOpenInTab, setPhase, swiped, undone, unrecord, useRound } from '@/review/round-store';
 import { saveCheck, saveSwipe, savesDone } from '@/review/saver';
@@ -85,17 +86,28 @@ const KEY_MOVE = { hard: 'hard', easy: 'got_it', known: 'too_easy' } as const;
 // the end cards (src/practice/end-cards.tsx) come in the card's place; after the last one `onGoOn` (Kai's message, the
 // widget card, the practice more page). The very first session (full screen) ends on the Day 1 card in the tab.
 // `onDone`: a server answer was used up (the widget gets its new hard words).
-export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: { inTab?: boolean; onDone?: () => void; onGoOn?: () => void; onEmpty?: (why: 'soon' | 'allDone' | 'failed') => void }) {
+// `inFront`: false while another tab covers the round; its waits do not hold the practice clock then.
+export default function RoundScreen({ inTab = false, inFront = true, onDone, onGoOn, onEmpty }: { inTab?: boolean; inFront?: boolean; onDone?: () => void; onGoOn?: () => void; onEmpty?: (why: 'soon' | 'allDone' | 'failed') => void }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { items, index, phase, end } = useRound();
   const atEnd = phase === 'end' && !!end;
-  const item = items[index];
-  const next = items[index + 1];
+  // b20: the clock runs while a card of the stream shows (and the tab is open, and the app is in front).
+  const prac = usePractice();
+  const playing = prac.stage === 'play' && phase === 'round';
+  // The goal: the card on screen is finished first (`goalAt` = its place); the end cards come after its swipe or answer.
+  const hit = playing && sessionSecondsOf(prac) >= goalSecondsOf(prac);
+  const [goalAt, setGoalAt] = useState<number | null>(null);
+  const [ended, setEnded] = useState(false); // the end cards are being made
+  // Hamid, 2026-12-15 ("don't jump out"): that card was the last one. While the end cards are made (the saves, the streak:
+  // seconds on a weak connection) no new card comes up, else it would be taken away while the learner reads it.
+  const closing = phase === 'round' && (ended || (goalAt !== null && index > goalAt));
+  const item = closing ? undefined : items[index];
+  const next = closing ? undefined : items[index + 1];
   const card = item?.kind === 'card' ? item.card : undefined;
   const check = item?.kind === 'check' ? item.check : undefined;
-  useBlockBack(item !== undefined); // Android: Back (and the edge swipe that is Back) does not leave a round
+  useBlockBack(item !== undefined || closing); // Android: Back (and the edge swipe that is Back) does not leave a round
   // Which card is flipped (by id), so a new card always starts on its front.
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -166,6 +178,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
   // The full-screen round has a Close button, except in the very first round (the onboarding practice, Figma O12).
   const [canClose, setCanClose] = useState(false);
   const undoing = useRef(false);
+  const [undoWaits, setUndoWaits] = useState(false); // Undo asks the server
   const live = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // How far the top card is dragged (0..1), shared with the card under it.
@@ -215,18 +228,13 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
     };
   }, [inTab, withTutorial]);
 
-  // b20: the clock runs while a card of the stream shows (and the tab is open, and the app is in front).
-  const prac = usePractice();
-  const playing = prac.stage === 'play' && phase === 'round';
-  // The goal: the card on screen is finished first (`goalAt` = its place); the end cards come after its swipe or answer.
-  const hit = playing && sessionSecondsOf(prac) >= goalSecondsOf(prac);
-  const [goalAt, setGoalAt] = useState<number | null>(null);
   if (!hit && goalAt !== null) setGoalAt(null);
   else if (hit && goalAt === null) setGoalAt(item ? index : -1);
   const ending = useRef(false);
   const finish = useCallback(async () => {
     if (ending.current) return;
     ending.current = true;
+    setEnded(true);
     try {
       await inTime(savesDone, EXTRA_WAIT_MS).catch(() => {}); // the end cards show what the saves said (so far)
       const firstToday = practiceState().goals === 0;
@@ -242,6 +250,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       void markIntroDone().then(() => live.current && router.replace('/(tabs)/review'));
     } finally {
       ending.current = false;
+      if (live.current) setEnded(false);
     }
   }, [inTab, router]);
   useEffect(() => {
@@ -490,6 +499,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
     if (step) return step === 5 ? endTutorial() : undefined;
     if (undoing.current) return; // two taps in one frame (or a held key) take back one swipe
     undoing.current = true;
+    setUndoWaits(true);
     setCanUndo(false);
     if (goOnTimer.current) clearTimeout(goOnTimer.current);
     try {
@@ -505,6 +515,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
       // Nothing to take back (or no connection): the round stays as it is.
     } finally {
       undoing.current = false;
+      if (live.current) setUndoWaits(false);
     }
   }
 
@@ -524,7 +535,7 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
     practiceTouch(); // a key is a touch for the clock
     if (step) return; // the tutorial is taught by touch
     if (atEnd) return action === 'undo' ? undefined : goOn();
-    if (action === 'undo') return canUndo ? void undo() : undefined;
+    if (action === 'undo') return canUndo && !closing ? void undo() : undefined;
     if (!card) return;
     if (action === 'flip') setFlippedId((id) => (id === card.id ? null : card.id));
     else press(KEY_MOVE[action]);
@@ -542,10 +553,15 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
     setFlippedId((now) => (now === id ? null : id));
     if (step === 1) setStep(2);
   };
-  const showUndo = step ? step === 5 : canUndo && !atEnd;
+  const showUndo = step ? step === 5 : canUndo && !atEnd && !closing;
   // Past the last item, before the round card: the swipes are being saved and the card is made. A calm waiting card
   // holds the place, so the screen is never blank (batch 0, 2026-12-08).
-  const waiting = !step && phase === 'round' && !atEnd && items.length > 0 && index >= items.length;
+  const waiting = !step && phase === 'round' && !atEnd && items.length > 0 && (closing || index >= items.length);
+  // Hamid, 2026-12-15: a wait never takes from the learner's time. The clock stands still while the next cards, the sound
+  // of the word on screen, Kai's verdict on a sentence, or Undo is on its way.
+  const soundWaits = useSoundState(item?.card.word ?? '') === 'loading' && item !== undefined;
+  const verdictWaits = check !== undefined && sentence?.id === check.id && sentence.state.state === 'waiting';
+  usePracticeWait(inFront && (waiting || undoWaits || (!atEnd && (soundWaits || verdictWaits))));
   // The wait ends (2026-12-15, a tester on weak 4G): saves or next cards that hang give the tab's message and Try again.
   useEffect(() => {
     if (!waiting) return;
@@ -652,8 +668,9 @@ export default function RoundScreen({ inTab = false, onDone, onGoOn, onEmpty }: 
         {step ? <TutorialLayer step={step} onMove={(direction) => commit(direction, true)} /> : null}
         {coachOn ? <KaiButtonCoach /> : null}
         {waiting ? (
-          <View testID="round-waiting" accessible accessibilityLabel={t('review.round.saving')} style={styles.waiting}>
-            <LateSpinner />
+          // The growing plant, not a small spinner: on a weak connection this card stays for seconds (2026-12-15).
+          <View testID="round-waiting" style={styles.waiting}>
+            <Waiting label={t('review.round.saving')} />
           </View>
         ) : null}
         {easyNote && !atEnd ? <TooEasyNote key={easyNote} /> : null}

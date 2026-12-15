@@ -23,6 +23,7 @@ import { useT } from '@/i18n';
 import { loadKaiNotice } from '@/review/kai-notice';
 import { Kai } from '@/kai/kai';
 import { confirmAction } from '@/platform/dialog';
+import { usePracticeWait } from '@/practice/session';
 import { PLAN_WAIT_MS } from '@/onboarding/kai-questions';
 import { colors, decksLook, layout, space, type } from '@/theme/theme';
 
@@ -89,6 +90,7 @@ export default function DecksScreen() {
   // Every time the tab shows: decks get prepared in the background, and a round moves the level squares.
   const busy = useRef(false); // an order or a delete is being saved: its answer is the newest plan
   const [focused, setFocused] = useState(false);
+  usePracticeWait(focused && !plan && (plan === undefined || failed)); // the list loads: not the learner's time
   const refreshUntil = useRef(0);
   useFocusEffect(
     useCallback(() => {
