@@ -26,6 +26,7 @@ import { resetLooks } from '../widget/plan.js';
 import { UnauthorizedSchema } from './me.js';
 import { translationsWithSentences } from '../kai/example-line.js';
 import { translationsKeeping } from '../kai/taught-word.js';
+import type { VoiceJobs } from '../voice/jobs.js';
 
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { 'application/json': { schema } } });
 const error = <T extends string>(code: T, name: string) => z.object({ error: z.literal(code) }).openapi(name);
@@ -168,7 +169,7 @@ const postAsk = createRoute({
   },
 });
 
-type Deps = { wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date; access?: Pick<AccessStore, 'usedMinutes'> } & CardTalkDeps;
+type Deps = { voiceJobs?: Pick<VoiceJobs, 'start'>; wordInfo?: WordInfoHeal; kaiNotices?: Pick<KaiNotices, 'check'>; planJobs?: PlanJobs; spareJobs?: SpareJobs; cards?: CardsStore; widget?: WidgetStore; useItJudge?: UseItJudge; wordAsker?: WordAsker; reviewNow?: () => Date; access?: Pick<AccessStore, 'usedMinutes'> } & CardTalkDeps;
 // Build 12 (95), Kai is one chat: a talk about a card joins the Kai thread (src/kai/card-talk.ts).
 type CardTalkDeps = { kai?: Pick<KaiStore, 'addTalk'> } & Parameters<typeof scriptReader>[0];
 
@@ -217,6 +218,7 @@ export function reviewRoutes(deps: Deps) {
       void deps.planJobs?.openDeck(userId).catch(() => {}); // a round starts: pictures that failed are drawn again (src/plan/pictures.ts)
       void deps.spareJobs?.retry(userId).catch(() => {});
       void deps.wordInfo?.(userId).catch(() => {}); // cards with no word info line get theirs (src/review/word-info.ts)
+      void deps.voiceJobs?.start({ refresh: userId }).catch(() => {}); // sounds by another voice than the language's are said again (src/voice/voices.ts)
       return c.json(await roundOut(c, need('cards'), userId, now, today, { deckId, first }), 200);
     })
     .openapi(getHardWords, async (c) => c.json({ words: await need('cards').hardWords(c.get('user').id) }, 200))
