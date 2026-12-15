@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -43,6 +43,7 @@ export function Intro({ welcome }: { welcome: boolean }) {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const short = useWindowDimensions().height < SHORT_SCREEN;
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   useEffect(() => track('onboarding_intro_card', { card: welcome ? 0 : page + 1 }), [welcome, page]); // analytics: 0 = the welcome screen
@@ -77,13 +78,13 @@ export function Intro({ welcome }: { welcome: boolean }) {
         <View style={styles.welcomeTop}>{logo}</View>
         <View style={styles.welcomeMiddle}>
           <View testID="welcome-kai">
-            <Kai state="greeting" playKey={waves} size={HELLO_KAI} onPress={wave} />
+            <Kai state="greeting" playKey={waves} size={short ? HELLO_KAI_SHORT : HELLO_KAI} onPress={wave} />
           </View>
           <Text accessibilityRole="header" style={[type.title, styles.ink, styles.center]}>
             {t('onboarding.welcome.title')}
           </Text>
         </View>
-        <Hills />
+        <Hills height={short ? HILLS_SHORT : HILLS_HEIGHT} />
         <View style={styles.footer}>
           <ButtonPrimary label={t('onboarding.welcome.start')} onPress={() => router.push('/onboarding/learning')} />
           <TextLink label={t('onboarding.welcome.haveAccount')} onPress={() => router.push('/welcome-back')} />
@@ -93,7 +94,8 @@ export function Intro({ welcome }: { welcome: boolean }) {
 
   const pictures: ReactNode[] = [
     <View key="lock">
-      {logo}
+      {/* No room for the name on a short screen: the line under the title was cut. */}
+      {short ? null : logo}
       <View style={[styles.phoneWrap, overhang(KAI_1)]}>
         <LockPhone word={lock.word} translation={lock.translation} height={PHONE_H} width={PHONE_W} stage={0} whole />
         <CornerKai testID="intro-kai-1" state="reading" at={KAI_1} />
@@ -177,6 +179,11 @@ const DECK_ROW = 73;
 const DECK_PICTURE = 56;
 
 // Whole points per Kai unit (the spec's view box is 28 wide) keep the pixels crisp.
+// iPhone SE, and an iPad (it shows the app in an iPhone SE window): Kai covered the logo and the sun covered the
+// greeting (found before the App Store review, 2026-12-15). There Kai and the hills are smaller.
+const SHORT_SCREEN = 740;
+const HELLO_KAI_SHORT = 224;
+const HILLS_SHORT = 130;
 const HELLO_KAI = 308; // Figma O0a: Kai is about 200 wide
 // Kai on the intro cards, from Figma: its height, and the gap from the picture's right and bottom edges to Kai's
 // figure (negative = Kai sticks out over the edge). O0b phone 20..373 × 152..491, Kai 240..360 × 372..502;
@@ -247,9 +254,9 @@ const overhang = (at: KaiSpot) => ({ marginBottom: Math.max(0, -at.bottom - spac
 
 // Figma O0a: soft green hills over the buttons, and the sun. The hills are drawn on a 393 × 220 box and stretch to
 // the width; the sun is a circle of its own, so it stays round.
-function Hills() {
+function Hills({ height }: { height: number }) {
   return (
-    <View style={[styles.hills, { height: HILLS_HEIGHT }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View testID="welcome-hills" style={[styles.hills, { height }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.sun} />
       <Svg width="100%" height="100%" viewBox="0 40 393 220" preserveAspectRatio="none">
         <Path d="M0 120 C 80 80, 170 90, 260 110 S 360 120, 393 100 L 393 260 L 0 260 Z" fill={green.mint} />

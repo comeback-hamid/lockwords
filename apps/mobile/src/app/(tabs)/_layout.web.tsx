@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useT } from '@/i18n';
+import { useAiPermission } from '@/onboarding/ai-permission';
 import { useOnboardingFinished } from '@/onboarding/finished';
 import { startRoute } from '@/onboarding/flow';
 import { contentWidth, WEB, webMode } from '@/platform/web-layout';
@@ -16,6 +17,7 @@ import { colors } from '@/theme/theme';
 export default function TabsLayout() {
   const t = useT();
   const finished = useOnboardingFinished();
+  const aiAgreed = useAiPermission();
   const dot = useReviewDot();
   const onReview = usePathname() === '/review';
   useEffect(() => {
@@ -24,6 +26,7 @@ export default function TabsLayout() {
   const { width } = useWindowDimensions();
   if (finished === null) return null;
   if (!finished) return <Redirect href={startRoute(false)} />;
+  if (aiAgreed === false) return <Redirect href="/ai-permission" />; // an older install or a login on a new phone: asked once
   // A wide window: the tabs are a side bar on the left and each screen is a centered column (`web-layout`).
   const mode = webMode(width);
   const side = mode === 'desktop';

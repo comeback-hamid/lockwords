@@ -4,7 +4,7 @@ import { z as zod } from 'zod';
 
 import { checkLanguagePrompt, LanguageCheckSchema, type LanguageChecker } from './check-language.js';
 import { buildKaiPrompt, type KaiChat } from './kai-chat.js';
-import { checkCards, DECK_SIZE, DECK_SYSTEM_PROMPT, deckPrompt, ProposalSchema, type DeckInput, type DeckMaker, wantsMeaning, promptLanguage, inFull } from './make-deck.js';
+import { checkCards, DECK_SIZE, DECK_SYSTEM, deckPrompt, ProposalSchema, type DeckInput, type DeckMaker, wantsMeaning, promptLanguage, inFull } from './make-deck.js';
 import { checkReply, type KaiReplier } from './kai-reply.js';
 import { AskSchema, type WordAsker } from './ask-word.js';
 import { planPrompt, PlanSchema, type DeckPlanner } from './plan-decks.js';
@@ -13,7 +13,7 @@ import { ShortVerdictSchema, UseItSchema, type UseItJudge } from './use-it.js';
 import { listedLanguage } from '../onboarding/languages.js';
 import { marks } from '../kai/script.js';
 import { nameRule } from './name.js';
-import { INFORMAL_YOU } from './kai-voice.js';
+import { INFORMAL_YOU, SAFE_KAI } from './kai-voice.js';
 import { taughtWordRule } from '../kai/taught-word.js';
 import { askJson, STRONG_MODEL } from '../plan/model.js';
 
@@ -80,7 +80,7 @@ const DeckAnswer = zod.object({
 // gpt-6.2-astra writes when the server has an OpenAI key (docs/content-recipe.md); the Claude call below is the backup.
 async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput, openaiKey?: string) {
   if (openaiKey) {
-    const raw = await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM_PROMPT, prompt: deckPrompt(i), schema: deckSchema(wantsMeaning(i)), maxTokens: 16000, timeoutMs: DECK_TIMEOUT_MS, effort: 'low' });
+    const raw = await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM, prompt: deckPrompt(i), schema: deckSchema(wantsMeaning(i)), maxTokens: 16000, timeoutMs: DECK_TIMEOUT_MS, effort: 'low' });
     return deckCards(raw, i);
   }
   const res = await fetchFn('https://api.anthropic.com/v1/messages', {
@@ -89,7 +89,7 @@ async function askDeck(apiKey: string, fetchFn: Fetch, i: DeckInput, openaiKey?:
     body: JSON.stringify({
       model: CONTENT_MODEL,
       max_tokens: 32000,
-      system: DECK_SYSTEM_PROMPT,
+      system: DECK_SYSTEM,
       messages: [{ role: 'user', content: deckPrompt(i) }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: deckSchema(wantsMeaning(i)) } },
     }),
@@ -124,7 +124,7 @@ Answer with JSON only: {"title": string, "titleTranslation": string, "reason": s
   return {
     propose: async (i) => {
       const { title, titleTranslation, reason } = openaiKey
-        ? ProposalSchema.parse(await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM_PROMPT, prompt: propose(i), schema: PROPOSAL_JSON, maxTokens: 2000, timeoutMs: TIMEOUT_MS, effort: 'low' }))
+        ? ProposalSchema.parse(await askJson({ apiKey, openaiKey, fetchFn, model: CONTENT_MODEL, system: DECK_SYSTEM, prompt: propose(i), schema: PROPOSAL_JSON, maxTokens: 2000, timeoutMs: TIMEOUT_MS, effort: 'low' }))
         : await ask(propose(i), ProposalSchema);
       return { title, reason, ...(titleTranslation ? { titleTranslation } : {}) };
     },
@@ -150,14 +150,14 @@ export function claudeUseItJudge(apiKey: string, fetchFn: Fetch = fetch): UseItJ
   return {
     check: (i) =>
       ask(
-        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. They wrote one sentence to practice the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it kindly. "good" is true when the word is used correctly and the sentence can be understood (small mistakes are fine).\n${INFORMAL_YOU}\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 4 very short lines, each starting with one emoji, key words in **bold**. If good: praise, then one tip or a more natural way to say it. If not: say what is wrong and how to fix it. If the text is not a try at a sentence but a request (for an example, for help, for the meaning), in any language: do not judge it and do not call it wrong. "good" is false; give what they asked for (a request for an example gets one new example sentence with the word) and invite them to write their own sentence.\nIf good, also give "followUp": one very short question (at most 6 words, in ${spoken(i)}) the learner might ask next about this word or your tip, like "Why “le”?". Otherwise null.${i.chat === 'target' ? ` Also give "followUpTranslation": that question in ${inFull(i.nativeLanguage)} (null with no followUp).` : ''}${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"good": boolean, "lines": string[], "followUp": string | null${i.chat === 'target' ? ', "followUpTranslation": string | null, "translations": string[]' : ''}, "examples": string[]}`,
+        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. They wrote one sentence to practice the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it kindly. "good" is true when the word is used correctly and the sentence can be understood (small mistakes are fine).\n${INFORMAL_YOU} ${SAFE_KAI}\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 4 very short lines, each starting with one emoji, key words in **bold**. If good: praise, then one tip or a more natural way to say it. If not: say what is wrong and how to fix it. If the text is not a try at a sentence but a request (for an example, for help, for the meaning), in any language: do not judge it and do not call it wrong. "good" is false; give what they asked for (a request for an example gets one new example sentence with the word) and invite them to write their own sentence.\nIf good, also give "followUp": one very short question (at most 6 words, in ${spoken(i)}) the learner might ask next about this word or your tip, like "Why “le”?". Otherwise null.${i.chat === 'target' ? ` Also give "followUpTranslation": that question in ${inFull(i.nativeLanguage)} (null with no followUp).` : ''}${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"good": boolean, "lines": string[], "followUp": string | null${i.chat === 'target' ? ', "followUpTranslation": string | null, "translations": string[]' : ''}, "examples": string[]}`,
         UseItSchema,
       ),
     // Build 12 (Hamid, 2026-12-09, item 99): not strict. Fine or a tiny slip: "Great!", nothing else. A real grammar
     // problem: one short line with the fix in bold (`tip`), and the whole sentence said right (`fix`, for an older app).
     short: (i) =>
       ask(
-        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. On a practice card they made one sentence with the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it as Kai, a friendly tutor who is NOT strict. The goal is that the learner uses the word, not a perfect sentence.\n"good" is false only when the text is empty, does not use the word (or a form of it), or cannot be understood. Everything else is good.\n${INFORMAL_YOU}\nFirst decide: is there a REAL grammar problem? A real problem is a wrong verb form or tense, a wrong word order, a missing or wrong word that a native speaker would clearly hear as a mistake, or the word used with the wrong meaning. NOT a problem (a tiny slip, say nothing about it): capital letters, punctuation, accents, a small typo, style, or a sentence that is right but could sound more natural.\nYour answer has two parts, shown apart: "verdict" is the feedback line, and "tip" is a small box under it that is shown only when it is really needed. Everything you write is in ${spoken(i)}.\n"verdict" is always there and reads well alone. It is short praise, at most 3 words, with one emoji at the end: "Great! 👍", "Amazing! 🎉", "Well done! 👏" (not always the same one). Only when the sentence is poor ("good" is false, or it is very hard to follow) it is one kind line that starts with "Next time, " and says the one thing to do, at most 8 words, like "Next time, use the word in your sentence 🙂". It never names a grammar mistake: that is the tip's job.\n"tip" is null most of the time. Give one only when it is really needed: there is a real problem. Then it is ONE short line, to the point, at most 10 words, that names the fix of the most important problem only, with the right words and the wrong words in **bold**, like "Use **were**, not **was**." (the words of the sentence stay in ${i.learningLanguage}). Never two tips, never a lesson, never a tip about style. When you are not sure the tip is needed, it is null.\n"fix" goes with the tip: the whole sentence said right, in ${i.learningLanguage}, as close to theirs as possible. With no tip it is null.\nWhen "good" is false: "tip" and "fix" are null.\nAnswer with JSON only: {"good": boolean, "verdict": string, "tip": string | null, "fix": string | null}`,
+        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. On a practice card they made one sentence with the word "${i.word}" (${i.translation}):\n"${i.sentence}"\nJudge it as Kai, a friendly tutor who is NOT strict. The goal is that the learner uses the word, not a perfect sentence.\n"good" is false only when the text is empty, does not use the word (or a form of it), or cannot be understood. Everything else is good.\n${INFORMAL_YOU} ${SAFE_KAI}\nFirst decide: is there a REAL grammar problem? A real problem is a wrong verb form or tense, a wrong word order, a missing or wrong word that a native speaker would clearly hear as a mistake, or the word used with the wrong meaning. NOT a problem (a tiny slip, say nothing about it): capital letters, punctuation, accents, a small typo, style, or a sentence that is right but could sound more natural.\nYour answer has two parts, shown apart: "verdict" is the feedback line, and "tip" is a small box under it that is shown only when it is really needed. Everything you write is in ${spoken(i)}.\n"verdict" is always there and reads well alone. It is short praise, at most 3 words, with one emoji at the end: "Great! 👍", "Amazing! 🎉", "Well done! 👏" (not always the same one). Only when the sentence is poor ("good" is false, or it is very hard to follow) it is one kind line that starts with "Next time, " and says the one thing to do, at most 8 words, like "Next time, use the word in your sentence 🙂". It never names a grammar mistake: that is the tip's job.\n"tip" is null most of the time. Give one only when it is really needed: there is a real problem. Then it is ONE short line, to the point, at most 10 words, that names the fix of the most important problem only, with the right words and the wrong words in **bold**, like "Use **were**, not **was**." (the words of the sentence stay in ${i.learningLanguage}). Never two tips, never a lesson, never a tip about style. When you are not sure the tip is needed, it is null.\n"fix" goes with the tip: the whole sentence said right, in ${i.learningLanguage}, as close to theirs as possible. With no tip it is null.\nWhen "good" is false: "tip" and "fix" are null.\nAnswer with JSON only: {"good": boolean, "verdict": string, "tip": string | null, "fix": string | null}`,
         ShortVerdictSchema,
       ),
   };
@@ -202,7 +202,7 @@ export function claudeWordAsker(apiKey: string, fetchFn: Fetch = fetch): WordAsk
   return {
     ask: (i) =>
       ask(
-        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. They practice the word "${i.word}" (${i.translation}).${i.sentence ? `\nThey wrote: "${i.sentence}"` : ''}\nThey ask: "${i.question}"\n${INFORMAL_YOU}\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 3 very short lines, key words in **bold**, an example in ${i.learningLanguage} when it helps. Only help with language learning; if the question is about something else, say so kindly in one line.${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"lines": string[]${i.chat === 'target' ? ', "translations": string[]' : ''}, "examples": string[]}`,
+        `A learner who speaks ${inFull(i.nativeLanguage)} is learning ${inFull(i.learningLanguage)}. They practice the word "${i.word}" (${i.translation}).${i.sentence ? `\nThey wrote: "${i.sentence}"` : ''}\nThey ask: "${i.question}"\n${INFORMAL_YOU} ${SAFE_KAI}\nAnswer as Kai, a friendly tutor, in ${spoken(i)}: 1 to 3 very short lines, key words in **bold**, an example in ${i.learningLanguage} when it helps. Only help with language learning; if the question is about something else, say so kindly in one line.${alsoTranslated(i)}${newExamples(i)}\nAnswer with JSON only: {"lines": string[]${i.chat === 'target' ? ', "translations": string[]' : ''}, "examples": string[]}`,
         AskSchema,
       ),
   };
@@ -226,7 +226,7 @@ const KAI_SCHEMA = {
 const KAI_SCHEMA_TRANSLATED = { ...KAI_SCHEMA, required: [...KAI_SCHEMA.required, 'translations'], properties: { ...KAI_SCHEMA.properties, translations: { type: 'array', items: { type: 'string' } } } };
 const KAI_SYSTEM =
   'You are Kai, the friendly tutor in a language-learning app (Lockwords), in an onboarding chat. Speak as yourself (I, me), never about "Kai". You read one message the learner typed and decide if it answers the current question. If it does, return onScript true and the answer. If it does not (a question, small talk, anything else), return onScript false and 1 or 2 very short lines (each under 120 characters) that answer them kindly, each with one emoji, key words in **bold**, in the language the chat is in (named below). Never ask a new question and never change the subject of the chat: the app asks its own question again after your lines.' +
-  ` ${INFORMAL_YOU}`;
+  ` ${INFORMAL_YOU} ${SAFE_KAI}`;
 const KAI_ANSWER: Record<string, string> = {
   name: 'the name only (for "I am Maya" → "Maya"); Kai asked their name to greet them',
   language: '"native" if they want to chat in the first option, "target" for the second option',

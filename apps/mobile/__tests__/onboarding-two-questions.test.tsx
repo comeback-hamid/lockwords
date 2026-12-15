@@ -45,7 +45,7 @@ test('How many language apps: four answers, one must be picked, then the next qu
   expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/would-pay');
 });
 
-test('Would you pay: four answers, one must be picked, then the promise', async () => {
+test('Would you pay: four answers, one must be picked, then the AI permission (Hamid, 2026-12-15)', async () => {
   await render(<WouldPayScreen />);
   expect(screen.getByRole('header', { name: 'Would you pay for an app that grows your vocabulary?' })).toBeOnTheScreen();
   expect(screen.getByText('10/12')).toBeOnTheScreen();
@@ -54,7 +54,7 @@ test('Would you pay: four answers, one must be picked, then the promise', async 
   await fireEvent.press(screen.getByRole('radio', { name: 'I already pay for one' }));
   await fireEvent.press(go());
   expect(getAnswers().wouldPay).toBe('already_pays');
-  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+  expect(mockRouter.push).toHaveBeenCalledWith('/ai-permission');
 });
 
 test('a long answer makes its row taller: never squeezed, never cut', async () => {

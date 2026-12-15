@@ -2,6 +2,10 @@
 
 ## Run of 2026-12-15
 
+Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 8 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
+
+- Fixed by the checker: 0
+- Fixes refused (they broke a rule, the writer's line stays): 1
 Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs). 2 app texts and 0 of Kai's lines were made in this run. Hamid's own lines (pinned) were not touched.
 
 - Fixed by the checker: 0
@@ -10,6 +14,7 @@ Written by `gpt-6.2-astra`, checked by `claude-fable-5-2` (scripts/translate.mjs
 
 | key | English | before | after | why |
 | --- | --- | --- | --- | --- |
+| **fix refused** `aiPermission.title` | Kai uses AI | Kai با AI کار می‌کنه | Kai با هوش مصنوعی کار می‌کنه | The everyday Persian word is «هوش مصنوعی», which the first line on this screen already uses; the Latin "AI" is not plain for all readers. The fix broke a rule: is much longer than the English text (28 letters for 11) |
 
 ## Run of 2026-12-15
 

@@ -67,7 +67,9 @@
     "login.codePage": "Log in with email, page 2. A heading, a line saying where the code was sent, six boxes for the 6-digit code from the email, a main button, and a small link to get a new code. Tone: short, calm, plain.",
     "login.switch": "A small pop-up in the middle of the screen. It shows when the learner logs in with an account that already has its own saved plan and words, while this phone also has a plan made as a guest. Using the saved account removes the plan on this phone. A main button agrees; a second button cancels. Tone: clear and calm, so the learner understands what is removed, never scary.",
     "login.ask": "A small pop-up in the middle of the screen, over the app, once a day from the learner's second practice day, until they log in. Kai, the app's friendly sprout character, waves above a title and one line. It kindly asks the learner to log in so their words and progress are safe, even on a new phone. A main button opens the login screen; a soft link says not now. Tone: warm, kind, never pushy or scary.",
-    "profile.account": "Profile tab, the account box: one row to save progress (log in), with its status at the right; a Log out row for a learner who is logged in; and Delete account. Tone: calm and short; plain and serious for deleting the account."
+    "profile.account": "Profile tab, the account box: one row to save progress (log in), with its status at the right; a Log out row for a learner who is logged in; and Delete account. Tone: calm and short; plain and serious for deleting the account.",
+    "aiPermission": "A set-up page, once, just before the learner signs the 2-minute promise. It says honestly that Kai (the small sprout character) uses AI, which companies get what the learner writes and says, and asks for a clear yes. Three short lines with icons, then one big button. Tone: calm, plain, honest; no legal language.",
+    "legal": "Links to the app's public privacy policy and terms pages: a small box on the Profile page, and two links on the page that says Kai uses AI."
   },
   "notes": {
     "common": "Shared button or label, used on many screens.",
@@ -814,6 +816,14 @@
     "review.free.moreLink": "Small quiet text link at the bottom of the page after a practice session, for a learner on the free version. Offers a free 7-day trial of Pro (the paid version; keep the word Pro) to practise longer.",
     "review.free.doneLink": "Quiet text link on the calm \"See you tomorrow!\" page, for a learner who has used today's free minutes. Offers a free trial of Pro (the paid version; keep the word Pro) to practise longer.",
     "paywall.soon.title": "Title of a small system pop-up. Pro (the paid version of the app; keep the words Lockwords and Pro) cannot be bought yet; it comes soon.",
-    "paywall.soon.line": "Text in the same pop-up, under the title. Pro can be tried here soon; until then the learner keeps their free practice minutes every day."
+    "paywall.soon.line": "Text in the same pop-up, under the title. Pro can be tried here soon; until then the learner keeps their free practice minutes every day.",
+    "aiPermission.title": "Big title. Kai is a name: keep it. AI = artificial intelligence, in the form people use every day.",
+    "aiPermission.messages": "First line, about what the learner writes. Anthropic and OpenAI are company names: keep them in Latin letters. 'They' = these two companies' AI.",
+    "aiPermission.voice": "Second line, about the voice button in the chat. OpenAI is a company name: keep it in Latin letters.",
+    "aiPermission.notSold": "Third line. 'We' = the makers of the app.",
+    "aiPermission.agree": "The big button. The learner says yes to sharing this and goes on.",
+    "legal.title": "Small label over the box with the two links on the Profile page.",
+    "legal.privacy": "Link to the privacy policy page.",
+    "legal.terms": "Link to the terms of use page."
   }
 }
