@@ -17,7 +17,7 @@ import { useBlockBack } from '@/platform/back';
 import { CONFETTI_MS, Confetti, partyMs, RoundConfetti, type PartyKind } from '@/review/confetti';
 import { isTutorial, takeTutorial, useTutorialRoute } from '@/review/first-round';
 import { KeyHints } from '@/platform/key-hints';
-import { EXTRA_WAIT_MS, inTime, ROUND_WAIT_MS } from '@/platform/in-time';
+import { CARDS_WAIT_MS, EXTRA_WAIT_MS, inTime, ROUND_WAIT_MS } from '@/platform/in-time';
 import { NoRound } from '@/platform/no-round';
 import { ROUND_TEST_ID, useRoundKeys } from '@/platform/round-keys';
 import { Flashcard, preloadPictures, type CardRole } from '@/review/flashcard';
@@ -26,6 +26,7 @@ import { isIntroDone, markIntroDone } from '@/review/intro';
 import { startKaiWord } from '@/kai-tab/start';
 import { RoundTop, UndoButton } from '@/review/round-top';
 import { sayWord } from '@/review/speak';
+import { keepVoicesAhead } from '@/review/voice-files';
 import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
@@ -502,8 +503,8 @@ export default function RoundScreen({ inTab = false, inFront = true, onDone, onG
     setCanUndo(false);
     if (goOnTimer.current) clearTimeout(goOnTimer.current);
     try {
-      await savesDone(); // the server takes back its last swipe, so ours must be there first
-      const before = await api.undoSwipe();
+      await inTime(savesDone, CARDS_WAIT_MS); // the server takes back its last swipe, so ours must be there first
+      const before = await api.undoSwipe(); // its own limit: src/api/limits.ts
       if (!live.current) return;
       undone(before);
       setEasyNote(0); // the Too easy swipe was taken back
@@ -576,6 +577,12 @@ export default function RoundScreen({ inTab = false, inFront = true, onDone, onG
     .map((it) => (it.card as ReviewCard & { imageUrl?: string | null }).imageUrl)
     .join(' ');
   useEffect(() => preloadPictures(ahead.split(' ')), [ahead]);
+  // Their sounds too (2026-12-15): on a weak connection a word is heard at once when its card comes.
+  const soundsAhead = items
+    .slice(index + 1, index + 1 + PRELOAD_AHEAD)
+    .map((it) => it.card.voiceUrl)
+    .join(' ');
+  useEffect(() => keepVoicesAhead(soundsAhead.split(' ')), [soundsAhead]);
 
   // A browser reloaded the full-screen round (the first one): its items lived in memory and are gone. Review starts
   // the round again; an empty screen with no way on would look broken (found by the web test `edges`, 2026-12-08).

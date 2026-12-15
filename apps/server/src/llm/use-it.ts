@@ -1,12 +1,16 @@
 import { z } from 'zod';
 
+import { plainText } from '../kai/plain-text.js';
+
 // AI task: judge one sentence the learner wrote with a word, and answer as Kai in short lines (**bold** allowed).
 // chat: the language Kai speaks in the learner's chats. 'target' = the language they learn, with each line also in
 // their own language (`translations`, one per line) for the translation switch. 'native' = their own language only.
 // avoid: example sentences Kai must not give again: the card's own example and every one given before (src/llm/examples.ts).
 export type UseItInput = { word: string; translation: string; sentence: string; learningLanguage: string; nativeLanguage: string; chat?: 'native' | 'target'; avoid?: string[] };
 // followUp: one short question the learner might ask next about the word (for example "Why “le”?"), or nothing.
-export const UseItSchema = z.object({ good: z.boolean(), lines: z.array(z.string().min(1).max(200)).min(1).max(4), followUp: z.string().min(1).max(60).nullish(), followUpTranslation: z.string().trim().min(1).max(120).nullish().catch(null), translations: z.array(z.string()).nullish(), examples: z.array(z.string()).nullish().catch(null) }); // examples: every full example sentence in `lines`, as plain text (never sent to the app)
+// The follow-up question is a button: it shows its text as it is, so no ** marks.
+const button = (max: number) => z.string().transform((t) => plainText(t).trim()).pipe(z.string().min(1).max(max));
+export const UseItSchema = z.object({ good: z.boolean(), lines: z.array(z.string().min(1).max(200)).min(1).max(4), followUp: button(60).nullish(), followUpTranslation: button(120).nullish().catch(null), translations: z.array(z.string()).nullish(), examples: z.array(z.string()).nullish().catch(null) }); // examples: every full example sentence in `lines`, as plain text (never sent to the app)
 export type UseItResult = z.infer<typeof UseItSchema>;
 // V3 batch 3 (Hamid, 2026-12-08): Make a sentence as a practice card gets a short answer: one verdict and, only when
 // needed, one fixed sentence. Kai encourages: `good` is false only when the sentence is empty, does not use the word
