@@ -132,6 +132,7 @@ export const wordVoices = pgTable(
     id: uuid('id').primaryKey().defaultRandom(), // random, so the address cannot be guessed
     language: text('language').notNull(), // the learned language as the profile has it, lower case ("es", or a typed name)
     text: text('text').notNull(), // the word or phrase that is said
+    voice: text('voice').notNull().default(''), // the ElevenLabs voice its language had when it was made (native-voices.ts); '' = not known
     data: bytea('data').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
