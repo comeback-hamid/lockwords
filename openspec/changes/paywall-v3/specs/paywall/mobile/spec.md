@@ -17,7 +17,7 @@ Step 1 SHALL show the learner's two hardest words on an iPhone lock screen, the 
 
 #### Scenario: Testimonials
 - **WHEN** step 1 shows
-- **THEN** a row that scrolls sideways shows Mina, Lucas and Sofia, each with country and language; a build for real users leaves the row out until each person gave a written OK
+- **THEN** a row that scrolls sideways shows Yi-Ting, Lucas and Sofia, each with a round photo, name, country and flag on a line that is never cut, in every language; without a photo in the build the first letter shows; a build for real users leaves the row out until each person gave a written OK for the quote, the photo and the name shown
 
 #### Scenario: Continue
 - **WHEN** the learner taps Continue

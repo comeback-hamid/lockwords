@@ -53,6 +53,7 @@ describe('approved languages and pinned texts', () => {
       'paywall.endDay.line': 'اشتراک یک‌ساله‌ت شروع می‌شه: {price}. قبلش هر وقت خواستی، با یه کلیک لغوش کن.',
       'paywall.switch': 'قبل از اینکه تموم شه، یادم بنداز',
       'paywall.startWeek': 'هفته‌ی رایگانم رو شروع کنم',
+      'paywall.quote.minaWho': 'یی‌تینگ · تایوان 🇹🇼', // Hamid, 2026-12-15
     });
     expect(pinned['onboarding.promise.title']).not.toMatch(/[؟?]/); // a promise is a statement, never a question
     expect(pinnedProblems('fa', fa, notesFile.pinned)).toEqual([]);

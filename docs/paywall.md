@@ -47,5 +47,11 @@ Android has no products yet, so its app leaves the RevenueCat library out (`expo
 - Pages with no store: `EXPO_PUBLIC_FAKE_STORE=trial npm run web -w @lockwords/mobile`, then `/paywall?from=minutes_used`. Also `used` and `offline`. Never in a release build.
 - Real buying in the sandbox: a TestFlight build and a sandbox tester. Test subscriptions renew much faster than real ones, and nobody pays.
 
-## Before real users
-- The three testimonials need each person's written OK. Until `TESTIMONIALS_APPROVED` is true (`src/config/purchases.ts`) a production build leaves them out.
+## The testimonials
+Three learners' quotes, each with a round photo and one line: name · country + flag (Hamid, 2026-12-15).
+- **The photos are never in git:** they are real people and this repository is public. They live on the Mac in `~/.config/lockwords/testimonials/` as `mina.jpg`, `lucas.jpg`, `sofia.jpg` (JPEG, under 40 KB; another folder: `LOCKWORDS_TESTIMONIALS_DIR`).
+- **How they get into the app:** `scripts/testimonial-photos.mjs` reads them, and `ios:testflight` and the over-the-air updates pass them on as `EXPO_PUBLIC_TESTIMONIAL_PHOTOS`. Only the iPhone app takes them. A missing photo: the script says so and the app shows the first letter.
+- **Who sees the row:** development and the `preview` channel (TestFlight). The `production` channel leaves the row out and does not carry the photos.
+- **Written OK, needed from each person before real users see it:** it must cover **the quote, the photo and the name we show**. "Yi-Ting" is a display name Hamid chose for that learner on 2026-12-15 (the files and text keys still say `mina`), so that person's OK must name "Yi-Ting" too.
+- **When all three are there:** set `TESTIMONIALS_APPROVED` to true in `apps/mobile/src/config/purchases.ts`. That one line opens the row and the photos for production.
+- **A TestFlight build that goes on to the App Store** must be made with `LOCKWORDS_UPDATE_CHANNEL=production`; a `preview` build would show the row to real users.

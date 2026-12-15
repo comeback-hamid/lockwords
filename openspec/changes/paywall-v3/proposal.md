@@ -5,7 +5,7 @@ Epic: free vs Pro and the paywall (`docs/product.md` section 9; `docs/roadmap.md
 
 ## What Changes
 - **Two screens, in this order.** Step 1 (what you get) → Continue → Step 2 (how the free week works) → "Start my free week" opens the store's purchase sheet. The X on either screen closes the paywall and the learner stays on the free plan.
-- **Step 1:** an iPhone lock screen with the learner's **two hardest words** from their first round (the big lock-screen widget style), the headline, four lines with check marks, three testimonials in a row that scrolls sideways (Mina, Lucas, Sofia, with photos), "7 days free, then $49.99 a year", Continue, Restore · Terms · Privacy.
+- **Step 1:** an iPhone lock screen with the learner's **two hardest words** from their first round (the big lock-screen widget style), the headline, four lines with check marks, three testimonials in a row that scrolls sideways (Yi-Ting, Lucas, Sofia: photo, name, country and flag), "7 days free, then $49.99 a year", Continue, Restore · Terms · Privacy.
 - **Step 2:** headline, a three-step timeline (Today, day 5 with its date, day 7 with its date), the "Remind me before it ends" switch (on at first), "No payment now", the price line with the weekly price, "Start my free week", Restore · Terms · Privacy.
 - **Small screens** (iPhone SE, mini): the page scrolls; the price, the button and the links stay fixed at the bottom.
 - **Final words** (English, and Persian pinned: written by gpt-6.2-astra, checked by Claude Fable; Step 1 lines shortened by Hamid, 2026-12-14, "Picks OK"):
@@ -27,7 +27,7 @@ Epic: free vs Pro and the paywall (`docs/product.md` section 9; `docs/roadmap.md
 | Step 2 button | Start my free week | هفته‌ی رایگانم رو شروع کنم |
 
 - The price always comes from the store (RevenueCat), never from the text: "$49.99" above is the US price.
-- Testimonials (until the written OKs and photos are there: the first letter in a circle, and a production build leaves the row out): real quotes from `~/Downloads/testimonials-standalone.html` (Hamid, 2026-12-14). Before launch, each person's written OK to use name and photo is needed.
+- Testimonials: real quotes from `~/Downloads/testimonials-standalone.html` (Hamid, 2026-12-14). Under each quote only name · country + flag (Hamid, 2026-12-15: "learning …" did not fit). "Yi-Ting" is a display name Hamid chose on 2026-12-15 (it was "Mina"; the quote and the photo are the same). The photos are never in this public repository; the build adds them, and without one the first letter shows. Before launch each person's written OK is needed for the quote, the photo and the name shown; until then a build for real users leaves the row out.
 
 - **Real buying (Hamid, 2026-12-15: "yes, paywall should be real now").** The iPhone buys through RevenueCat (`react-native-purchases`), one access, `pro`. The server learns who has Pro from RevenueCat itself (a webhook with a secret, and its own read), never from the phone. Restore, cancelled, failed, offline and "waiting for a parent" each have their answer. Android and the web have no products: "coming soon" stays there, with no buy button. How it works: `docs/paywall.md`.
 - **The free week was used before:** Apple gives it once. Such a learner sees only "<yearly price> a year" and "Get Lockwords Pro", no step 2 and no "free". (New words, Hamid has not seen them yet.)

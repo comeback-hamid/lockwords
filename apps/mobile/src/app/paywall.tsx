@@ -160,7 +160,7 @@ export default function PaywallScreen() {
   const free = days !== null;
   const price = inText(offer?.price ?? '');
   const startLabel = days === 7 ? t('paywall.startWeek') : t('paywall.startTrial');
-  const quotes = TESTIMONIALS_APPROVED || Updates.channel !== 'production';
+  const quotes = TESTIMONIALS_APPROVED || __DEV__ || Updates.channel === 'preview';
 
   return (
     <View testID="paywall" style={[styles.root, { paddingTop: insets.top }]}>
