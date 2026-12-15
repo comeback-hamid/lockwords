@@ -98,13 +98,16 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   };
   // A listed language is a code ("es", "zh-Hant"). One typed in the Other box is the learner's own text: sent as "other".
   const languageFact = (value: string) => (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(value) ? value : 'other');
-  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; dailyMinutes?: number }) => ({
+  const profileFacts = (p: { learningLanguage: string; nativeLanguage: string; level: string; cefr: string | null; goal: string; dailyMinutes?: number; languageApps?: string; wouldPay?: string }) => ({
     learning_language: languageFact(p.learningLanguage),
     native_language: languageFact(p.nativeLanguage),
     level: p.level,
     cefr: p.cefr,
     goal: p.goal,
     daily_minutes: p.dailyMinutes ?? 4, // b20: the daily minimum (words a day is no longer the learner's choice)
+    // The two onboarding questions of 2026-12-14; a learner from before them has neither.
+    ...(p.languageApps ? { language_apps: p.languageApps } : {}),
+    ...(p.wouldPay ? { would_pay: p.wouldPay } : {}),
   });
   const roundFacts = (round: Round) => {
     const cards = round.items.flatMap((i) => (i.kind === 'card' ? [i.card] : []));
@@ -126,6 +129,8 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
   client.use({
     onResponse({ request, response, schemaPath }) {
       if (response.ok || (response.status === 404 && NO_PLAN.includes(schemaPath))) return;
+      // Asked with no login (the guest is not signed in yet): the server is right to refuse. Nothing broke.
+      if (response.status === 401 && !request.headers.has('Authorization')) return;
       track('server_error', { status: response.status, route: withoutIds(schemaPath), method: request.method });
     },
     onError({ request, schemaPath }) {
@@ -158,7 +163,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
       // after the day's note (both only when the server gave them).
       const sent = takeKaiSend();
       const turn = result.ok ? result.turn.turn : undefined;
-      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}), ...(sent ? { how: sent.tapped ? 'tap' : 'typed' } : {}), ...(sent?.tapped && sent.kind ? { option_kind: sent.kind } : {}), ...(turn ? { turn } : {}) });
+      track('kai_message_sent', { where, ok: result.ok, error: result.ok ? null : result.error, ...(body.cardId ? { card_id: body.cardId } : {}), ...(sent ? { how: sent.tapped ? 'tap' : sent.voice ? 'voice' : 'typed' } : {}), ...(sent?.tapped && sent.kind ? { option_kind: sent.kind } : {}), ...(turn ? { turn } : {}) });
       if (result.ok) {
         const { review, choices } = result.turn;
         if (review) track('kai_sentence_judged', { good: review.good, counted: review.counted });
@@ -439,6 +444,14 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     // b20-practice-minutes: today's active practice seconds (the day's total; the server keeps the larger number).
     async savePracticeTime(seconds: number): Promise<components['schemas']['PracticeDay']> {
       return unwrap(await client.POST('/v1/review/practice-time', { body: { seconds } }));
+    },
+    // free-limits: the learner's plan and limits on this platform (`ios`, `android`, `web`).
+    async fetchAccess(platform: string): Promise<components['schemas']['Access']> {
+      return unwrap(await client.GET('/v1/access', { params: { query: { platform } } }));
+    },
+    // free-limits: a practice session starts (the day's first, or a "Practice for N more minutes"). The server counts it.
+    async startPracticeSession(minutes: number, first: boolean, platform: string): Promise<components['schemas']['PracticeSessionAnswer']> {
+      return unwrap(await client.POST('/v1/review/practice-session', { body: { minutes: minutes as 2 | 3 | 4, first, platform } }));
     },
     async fetchSummary(): Promise<ReviewSummary> {
       return unwrap(await client.GET('/v1/review/summary'));

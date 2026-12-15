@@ -2,10 +2,13 @@ import { PgBoss } from 'pg-boss';
 
 import { createDb } from '../src/db/client.js';
 import { sendVoiceJob } from '../src/voice/jobs.js';
-import { forgetVoices, missingVoices, remakeCost } from '../src/voice/store.js';
+import { readCredits, tooMuch } from '../src/voice/credits.js';
+import { forgetVoices, makeCost, missingVoices, remakeCost } from '../src/voice/store.js';
 
-// Every kept word sound made again with the new voice and speed (Hamid, 2026-12-14: Theo, slow and clear, 0.65).
-// Dry run by default: it only counts the sounds and the ElevenLabs characters it would cost, and reads the plan's quota.
+// Every word sound of the prepared decks made again at once. Not needed for a new voice: since 2026-12-15 the server
+// replaces an old sound by itself when its learner reaches the word (`refreshVoices`). Only for a change of every sound.
+// Dry run by default: it counts everything it would make and the ElevenLabs credits that costs. It refuses to run when
+// the credits left do not cover all of it, or cannot be read.
 //
 //   npm run voices:remake -w @lockwords/server                     count only, changes nothing
 //   npm run voices:remake -w @lockwords/server -- --run            forget every kept sound, queue every deck
@@ -23,27 +26,18 @@ const limitArg = process.argv.indexOf('--limit');
 const limit = limitArg > 0 ? Number(process.argv[limitArg + 1]) : Infinity;
 if (limitArg > 0 && (!Number.isInteger(limit) || limit < 1)) throw new Error('--limit must be a whole number above 0');
 
-// The plan's characters this month (ElevenLabs answers with them; the key is never printed).
-async function quota(): Promise<string> {
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) return 'no ELEVENLABS_API_KEY here, so the quota was not read';
-  const res = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(15_000) }).catch(() => undefined);
-  if (!res?.ok) return `the quota could not be read (${res?.status ?? 'no answer'})`;
-  const s = (await res.json()) as { tier?: string; character_count?: number; character_limit?: number };
-  const used = s.character_count ?? 0, all = s.character_limit ?? 0;
-  return `plan ${s.tier ?? '?'}: ${used.toLocaleString('en')} of ${all.toLocaleString('en')} characters used, ${(all - used).toLocaleString('en')} left this month`;
-}
-
 const { db, pool } = createDb(url);
-const cost = await remakeCost(db);
-console.log(`Kept word sounds: ${cost.sounds}. Used by a live card: ${cost.used} (${cost.cards} cards).`);
-console.log(`Making those ${cost.used} again costs about ${cost.characters.toLocaleString('en')} ElevenLabs characters (one call per sound).`);
-console.log(`ElevenLabs ${await quota()}.`);
-const before = await missingVoices(db);
-const silent = before.reduce((n, d) => n + d.words, 0);
-if (silent) console.log(`(Also ${silent} card${silent === 1 ? '' : 's'} with no sound yet: the server makes them anyway.)`);
+const kept = await remakeCost(db);
+const cost = await makeCost(db, 'all');
+const credits = process.env.ELEVENLABS_API_KEY ? await readCredits(process.env.ELEVENLABS_API_KEY) : null;
+const no = tooMuch(cost.characters, credits);
+console.log(`Kept word sounds: ${kept.sounds}. Used by a live card: ${kept.used} (${kept.cards} cards).`);
+console.log(`--run makes ${cost.sounds} sounds in all, silent cards included: about ${cost.characters.toLocaleString('en')} ElevenLabs credits. Decks nobody opened are left out.`);
+console.log(credits ? `ElevenLabs plan ${credits.tier}: ${credits.used.toLocaleString('en')} of ${credits.limit.toLocaleString('en')} credits used, ${credits.left.toLocaleString('en')} left this month.` : 'ElevenLabs credits: not known.');
+if (no) console.log(no);
 
-if (run) {
+if (run && no) process.exitCode = 1;
+else if (run) {
   const r = await forgetVoices(db, 'all');
   const missing = await missingVoices(db);
   const batch = missing.slice(0, limit);

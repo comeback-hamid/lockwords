@@ -75,6 +75,12 @@ export const colors = {
 };
 // Colors that never change with the mode (the Sign in with Apple button, the drawn phone's island).
 export const pure = { white: '#ffffff', black: '#000000' } as const;
+// The "Continue with Apple" and "Continue with Google" buttons: the makers' own colors, never ours (checked 2026-12-15).
+// Apple: only black or white, black on a light page and white on a dark one. Google: its light and its dark button.
+export const signIn = {
+  apple: dark ? { fill: pure.white, line: pure.white, text: pure.black } : { fill: pure.black, line: pure.black, text: pure.white },
+  google: dark ? { fill: '#131314', line: '#8e918f', text: '#e3e3e3' } : { fill: pure.white, line: '#747775', text: '#1f1f1f' },
+};
 
 // Word level square: New + Stage 1..5.
 // Round 5, part C: the bright confetti colors (Figma variables confetti/*), for the quick check's and the round card's
@@ -142,10 +148,12 @@ export const card = {
 // The first-round tutorial (Figma V3 T1 to T5, Hamid 2026-12-14): one green tip, a big arrow, the card's nudge.
 export const tutorial = {
   arrow: 88, // the big arrow's circle
+  shortPhone: 700, // a window lower than this (iPhone SE) starts step 4's arrow above the card
   arrowBob: 8, // how far the arrow bobs toward the swipe
   bobMs: 1000,
   tipSize: 28, // Mona Sans SemiBold 28/33
   tipLine: 33,
+  tipSmaller: [{ fontSize: 22, lineHeight: 26 }, { fontSize: 17, lineHeight: 22 }], // step 5, when one line has no room at 28
   tipRadius: 18,
   pointer: 12, // the tip's small triangle: half its width, and its height
   nudge: 38, // the card moves this far toward the swipe, then springs back
@@ -154,7 +162,8 @@ export const tutorial = {
   tease: 28, // degrees the card starts to turn on the tap step
   nudgeEveryMs: 2000,
   tapRing: 56,
-  wave: 44, // the rings around Undo start this big
+  wave: 44, // the rings around Undo
+  waveMost: 1.4, // how big a ring gets: it stays on the screen and under the practice clock (2026-12-15)
   waveMs: 1500,
   dot: 6,
   dotLong: 20,
@@ -190,7 +199,9 @@ export const type = {
   calloutMedium: { fontFamily: 'MonaSans_500Medium', fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: 'MonaSans_400Regular', fontSize: 13, lineHeight: 18 },
   captionStrong: { fontFamily: 'MonaSans_600SemiBold', fontSize: 13, lineHeight: 18 },
-  button: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17, lineHeight: 22 },
+  // No line height (Figma says 22): each font takes the line it needs, so the words stand in the middle of the button.
+  // Vazirmatn (Persian, Arabic, Urdu) needs 27; in 22 the phone took the rest off the top and the words sat 4 pt too high.
+  button: { fontFamily: 'MonaSans_600SemiBold', fontSize: 17 },
   tab: { fontFamily: 'MonaSans_500Medium', fontSize: 11, lineHeight: 13 },
   tabActive: { fontFamily: 'MonaSans_600SemiBold', fontSize: 11, lineHeight: 13 },
   label: { fontFamily: 'JetBrainsMono_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.48 }, // Paper/Label (4%)

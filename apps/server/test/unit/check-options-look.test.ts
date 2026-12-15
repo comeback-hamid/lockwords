@@ -39,6 +39,14 @@ describe('quick check options all look alike', () => {
     expect(sameLook(['the bill', 'tip', 'a menu'], 0)).toEqual(['the bill', 'the tip', 'the menu']);
   });
 
+  // Hamid's phone, 2026-12-15 ("default"): "the suggested as best" and "the chosen at random" beside "the automatic
+  // choice". A wrong option of several words with no article may not be a noun: "the" must not be put in front of it.
+  it('never puts "the" before a phrase that may not be a noun: then no option has an article', () => {
+    expect(sameLook(['suggested as best', 'chosen at random', 'the automatic choice'], 2)).toEqual(['suggested as best', 'chosen at random', 'automatic choice']);
+    expect(sameLook(['Suggested as best.', 'a random pick', 'The automatic choice.'], 2)).toEqual(['Suggested as best.', 'Random pick.', 'Automatic choice.']);
+    expect(sameLook(['a random pick', 'bill', 'the automatic choice'], 2)).toEqual(['the random pick', 'the bill', 'the automatic choice']);
+  });
+
   it('keeps articles when the right one has one too, and never strips a word that is the whole option', () => {
     expect(sameLook(['la cuenta', 'el menú', 'una mesa'], 0)).toEqual(['la cuenta', 'el menú', 'una mesa']);
     expect(sameLook(['the', 'a', 'water'], 2)).toEqual(['the', 'a', 'water']);

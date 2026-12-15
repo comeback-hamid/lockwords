@@ -1,0 +1,20 @@
+appId: com.dailydoses.lockwords
+---
+# The two questions after the goal (or the exam page), 2026-12-14: how many language apps, then would you pay. By id,
+# so it works in every app language. Ends on the 2-minute promise.
+- extendedWaitUntil:
+    visible:
+      id: "option-two_or_three"
+    timeout: 10000
+- tapOn:
+    id: "option-two_or_three"
+- tapOn:
+    id: "question-continue"
+- extendedWaitUntil:
+    visible:
+      id: "option-already_pays"
+    timeout: 10000
+- tapOn:
+    id: "option-maybe"
+- tapOn:
+    id: "question-continue"

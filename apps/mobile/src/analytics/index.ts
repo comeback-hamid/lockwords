@@ -55,10 +55,15 @@ export function setPerson(props: Person): void {
   if (who) quiet(() => client?.capture('$set', { $set: fresh } as unknown as Props));
 }
 
+// What belongs to the phone and not to the learner. The next person on the same phone has it too: it is only set once
+// per app start, so without this a person made by Delete account had no platform and no version (found in the real
+// data, 2026-12-15).
+const OF_THE_PHONE: (keyof Person)[] = ['platform', 'app_version', 'app_build', 'app_language', 'update_id', 'update_channel', 'update_embedded', '$internal_or_test_user'];
+
 // Delete account: this phone has a new learner. The next `identify` starts a new person.
 export function reset(): void {
   who = null;
-  person = {};
+  person = Object.fromEntries(Object.entries(person).filter(([key]) => (OF_THE_PHONE as string[]).includes(key)));
   quiet(() => client?.reset());
 }
 

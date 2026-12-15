@@ -87,6 +87,9 @@ const loneEnd = /(?<!\.)\.$/;
 // languages are only stripped: their article depends on the noun's gender.
 const ARTICLE = /^(?:(?:the|an?|el|la|los|las|unos?|unas?|le|les|une|des|der|die|das|dem|den|eine[mnrs]?|ein|il|lo|gli|uno|os|as|um|uma)\s+|l['’])(?=\S)/i;
 const THE = /^the\s+(?=\S)/i;
+// But never "the" before a phrase that came without an article: it may not be a noun ("the suggested as best" beside
+// "the automatic choice", Hamid's phone 2026-12-15). Then the article goes from every option, the right one too.
+const notSurelyNoun = (option: string) => !ARTICLE.test(option) && /\S\s+\S/.test(option);
 function sameArticle(right: string, option: string): string {
   if (!ARTICLE.test(right)) return option.replace(ARTICLE, '');
   if (THE.test(right) && !THE.test(option)) return `${right.match(THE)![0].trimEnd()} ${option.replace(ARTICLE, '')}`;
@@ -98,9 +101,10 @@ export function sameLook(options: string[], answer: number): string[] {
   if (right === undefined) return options;
   const capital = hasCase(right[0] ?? '') && right[0] === right[0]!.toUpperCase();
   const period = loneEnd.test(right);
+  const bare = THE.test(right) && options.some((o, i) => i !== answer && notSurelyNoun(o));
   return options.map((o, i) => {
-    if (i === answer || !o) return o;
-    let out = sameArticle(right, o);
+    if (!o || (i === answer && !bare)) return o;
+    let out = bare ? o.replace(ARTICLE, '') : sameArticle(right, o);
     if (capital && hasCase(out[0]!)) out = out[0]!.toUpperCase() + out.slice(1);
     if (period && !/[.!?…。]$/.test(out)) out += '.';
     if (!period && loneEnd.test(out)) out = out.slice(0, -1);

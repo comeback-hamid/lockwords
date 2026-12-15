@@ -36,6 +36,8 @@ export const profiles = pgTable('profiles', {
   wordsPerDay: integer('words_per_day').notNull().default(10), // 5 | 10 | 15 | 20
   dailyMinutes: integer('daily_minutes'), // b20: the daily minimum, 2 | 3 | 4; null = 4 (every learner from before)
   appLanguage: text('app_language'), // 'native' | 'target'; null = follow the level
+  languageApps: text('language_apps'), // 'none' | 'one' | 'two_or_three' | 'four_or_more'; null = never asked (before 2026-12-15)
+  wouldPay: text('would_pay'), // 'yes' | 'maybe' | 'already_pays' | 'no'; null = never asked
   occupation: text('occupation'), // answers from the onboarding chat, free text
   targetDate: text('target_date'), // ISO date
   targetNote: text('target_note'),
@@ -132,6 +134,7 @@ export const wordVoices = pgTable(
     id: uuid('id').primaryKey().defaultRandom(), // random, so the address cannot be guessed
     language: text('language').notNull(), // the learned language as the profile has it, lower case ("es", or a typed name)
     text: text('text').notNull(), // the word or phrase that is said
+    voice: text('voice').notNull().default(''), // the ElevenLabs voice its language had when it was made (native-voices.ts); '' = not known
     data: bytea('data').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -90,7 +90,7 @@ describe('O8 Goal → O8c Which exam?', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/exam');
   });
 
-  test('five exams; one must be picked; then the minutes question', async () => {
+  test('five exams; one must be picked; then the language apps question', async () => {
     await render(<ExamScreen />);
     expect(screen.getByRole('header', { name: 'Which exam?' })).toBeOnTheScreen();
     for (const name of ['IELTS', 'TOEFL', 'GRE', 'Cambridge (FCE, CAE)', 'Other']) expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
@@ -98,7 +98,7 @@ describe('O8 Goal → O8c Which exam?', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'TOEFL' }));
     await fireEvent.press(button('Continue'));
     expect(getAnswers().exam).toBe('toefl');
-    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+    expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/language-apps');
   });
 });
 

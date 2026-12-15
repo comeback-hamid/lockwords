@@ -1,4 +1,5 @@
 import { api } from '@/auth/boot';
+import { CARDS_WAIT_MS, inTime, TAPPED_WAIT_MS } from '@/platform/in-time';
 import { preloadPictures } from '@/review/flashcard';
 import { appendItems, getRound } from '@/review/round-store';
 import { savesDone } from '@/review/saver';
@@ -26,15 +27,19 @@ export function askAhead() {
 export const dropAhead = () => void (ahead = null);
 
 // The stream ran out: the next answer joins it. 'more' = new items; 'soon' = new words are being made; 'allDone' =
-// nothing more today; 'failed' = it could not be loaded.
-export async function takeNext(): Promise<'more' | 'soon' | 'allDone' | 'failed'> {
+// nothing more today; 'failed' = it could not be loaded, or not in time. `wanted`: false once the round left the screen
+// (an answer that comes after that joins nothing).
+export async function takeNext(wanted: () => boolean = () => true): Promise<'more' | 'soon' | 'allDone' | 'failed'> {
   const early = ahead;
   ahead = null;
   try {
-    const asked = early ? await early.next : null;
+    // An early answer that hangs is given up: the server is asked again.
+    const asked = early ? await inTime(() => early.next, TAPPED_WAIT_MS).catch(() => null) : null;
+    if (!wanted()) return 'failed';
     if (asked && appendItems(asked)) return 'more';
-    await savesDone(); // the last answers are on the server, so it sends what comes after them
-    const next = await api.nextRound();
+    await inTime(savesDone, CARDS_WAIT_MS); // the last answers are on the server, so it sends what comes after them
+    const next = await inTime(() => api.nextRound(), CARDS_WAIT_MS);
+    if (!wanted()) return 'failed';
     if (appendItems(next) || appendItems(next, true)) return 'more'; // nothing new: a word of this round may come again
     return next.wordsMaking ? 'soon' : 'allDone';
   } catch {

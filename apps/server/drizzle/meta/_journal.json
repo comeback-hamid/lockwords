@@ -302,6 +302,20 @@
       "when": 1797267243181,
       "tag": "0042_free_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797333196930,
+      "tag": "0043_word_voice_native",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797335843245,
+      "tag": "0044_two_questions",
+      "breakpoints": true
     }
   ]
 }

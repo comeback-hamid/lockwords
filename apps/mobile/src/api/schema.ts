@@ -3954,6 +3954,10 @@ export interface components {
             /** @enum {string|null} */
             appLanguage?: "native" | "target" | null;
             dailyMinutes?: 2 | 3 | 4;
+            /** @enum {string} */
+            languageApps?: "none" | "one" | "two_or_three" | "four_or_more";
+            /** @enum {string} */
+            wouldPay?: "yes" | "maybe" | "already_pays" | "no";
         };
         BadRequest: {
             /** @enum {string} */
@@ -4676,6 +4680,8 @@ export interface components {
             dailyMinutes?: number;
             /** @enum {string|null} */
             appLanguage: "native" | "target" | null;
+            languageApps?: string;
+            wouldPay?: string;
             name: string | null;
             occupation: string | null;
             targetDate: string | null;

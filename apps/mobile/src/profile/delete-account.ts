@@ -12,6 +12,7 @@ import { forgetOnboardingFinished } from '@/onboarding/finished';
 import { resetAnswers } from '@/onboarding/store';
 import { forgetPreloadedKai } from '@/kai-tab/preload';
 import { forgetReminders } from '@/notifications/sync';
+import { forgetAccess } from '@/access/access';
 import { rememberTranslation } from '@/components/chat/use-translation';
 import { clearReviewDot } from '@/review/dot';
 import { forgetKaiHint } from '@/review/kai-hint';
@@ -41,6 +42,7 @@ export async function forgetThisPhone({ keep = [], newGuest = true }: { keep?: r
   const quiet = (work: Promise<unknown>) => work.catch(() => {});
   await quiet(clearWidget());
   await quiet(forgetReminders()); // no reminder waits for a learner who is gone
+  await quiet(forgetAccess()); // free-limits: the kept plan goes with the learner
   if (newGuest) await quiet(supabase.auth.signOut({ scope: 'local' })); // this phone only
   // What is kept in memory, so the app is new without a restart.
   setMe(null);
