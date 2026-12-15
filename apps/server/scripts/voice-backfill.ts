@@ -2,7 +2,8 @@ import { PgBoss } from 'pg-boss';
 
 import { createDb } from '../src/db/client.js';
 import { sendVoiceJob } from '../src/voice/jobs.js';
-import { forgetVoices, missingVoices, voicesByLanguage } from '../src/voice/store.js';
+import { readCredits, tooMuch } from '../src/voice/credits.js';
+import { forgetVoices, makeCost, missingVoices, voicesByLanguage } from '../src/voice/store.js';
 
 // Sounds for older cards: cards made before word sounds (2026-12-02), or whose sound failed. This script only counts,
 // or hands jobs to the running server; the server makes them (one audio call per new word, about $0.0016 each).
@@ -36,6 +37,14 @@ if (redoArg > 0 && (!redo || redo.startsWith('--'))) throw new Error('--redo nee
 const { db, pool } = createDb(url);
 if (process.argv.includes('--languages')) {
   for (const l of await voicesByLanguage(db)) console.log(`${l.language}\t${l.sounds} sound${l.sounds === 1 ? '' : 's'}`);
+}
+// With ElevenLabs, --run starts only when the credits cover everything it would make.
+const cost = await makeCost(db, redo);
+console.log(`To make in all: ${cost.sounds} sounds, about ${cost.characters.toLocaleString('en')} ElevenLabs credits.`);
+const no = process.env.ELEVENLABS_API_KEY ? tooMuch(cost.characters, await readCredits(process.env.ELEVENLABS_API_KEY)) : null;
+if (run && no) {
+  await pool.end();
+  throw new Error(no);
 }
 if (redo) {
   const r = await forgetVoices(db, redo, { dryRun: !run });
