@@ -7,7 +7,7 @@ import CardsScreen from '@/app/onboarding/cards';
 import WelcomeBackScreen from '@/app/welcome-back';
 import { SwipeDemo } from '@/onboarding/swipe-demo';
 import { resetAnswers } from '@/onboarding/store';
-import { colors } from '@/theme/theme';
+import { colors, pure } from '@/theme/theme';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
@@ -48,20 +48,20 @@ test('intro 3: the big Figma card: "tip", a filled GOT IT stamp, "Tap to see the
   expect(flat(screen.getByTestId('demo-stamp-hard', all).props.style).backgroundColor).toBe(colors.hard);
 });
 
-test('Log in from the welcome screen (Figma O0-L): Welcome back, a big idle Kai, no square, dark Apple button', async () => {
+test('Log in from the welcome screen (Figma O0-L): Welcome back, a big idle Kai, no square, a black Apple button', async () => {
   await render(<WelcomeBackScreen />);
   expect(screen.getByRole('header', { name: 'Welcome back' })).toBeOnTheScreen();
   expect(screen.getByText('Sign in to see your plan.')).toBeOnTheScreen();
   expect(kai('login-kai').state).toBe('idle');
   expect(kaiHeight(kai('login-kai').width)).toBe(160); // "Kai / Idle", 148 × 160
   expect(flat(screen.getByTestId('login-kai', all).props.style).backgroundColor).toBeUndefined();
-  expect(flat(screen.getByRole('button', { name: 'Continue with Apple' }).props.style).backgroundColor).toBe(colors.text);
+  expect(flat(screen.getByRole('button', { name: 'Continue with Apple' }).props.style).backgroundColor).toBe(pure.black);
 });
 
-test('Log in from Profile (Figma P3): Log in, Kai says hello in the square, a green Apple button', async () => {
+test('Log in from Profile (Figma P3): Log in, Kai says hello in the square, a black Apple button', async () => {
   await render(<LoginScreen />);
   expect(screen.getByRole('header', { name: 'Log in' })).toBeOnTheScreen();
   expect(kai('login-kai').state).toBe('greeting');
   expect(kaiHeight(kai('login-kai').width)).toBe(150); // "Kai / Hello", 138 × 150
-  expect(flat(screen.getByRole('button', { name: 'Continue with Apple' }).props.style).backgroundColor).toBe(colors.button);
+  expect(flat(screen.getByRole('button', { name: 'Continue with Apple' }).props.style).backgroundColor).toBe(pure.black); // Apple's rule, 2026-12-15 (was green)
 });
