@@ -30,6 +30,11 @@ describe('the colors follow the phone', () => {
     expect(t.colors.white).toBe('#ffffff');
   });
 
+  test("the Apple and Google buttons take the makers' own light and dark colors", () => {
+    expect(themeIn('light').signIn).toEqual({ apple: { fill: '#000000', line: '#000000', text: '#ffffff' }, google: { fill: '#ffffff', line: '#747775', text: '#1f1f1f' } });
+    expect(themeIn('dark').signIn).toEqual({ apple: { fill: '#ffffff', line: '#ffffff', text: '#000000' }, google: { fill: '#131314', line: '#8e918f', text: '#e3e3e3' } });
+  });
+
   test('a phone in dark mode gets every Figma Dark color', () => {
     const t = themeIn('dark');
     expect(t.scheme).toBe('dark');
