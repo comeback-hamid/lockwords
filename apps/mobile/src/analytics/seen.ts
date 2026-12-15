@@ -20,9 +20,9 @@ export function forgetWordInfoSeen() {
 }
 
 // After onboarding the tabs are mounted twice for a while (the copy from the app's start is still under the new one), so
-// a moment both copies see came as two events in the same millisecond (real data, 2026-12-15). The same event with the
+// a moment both copies see came as two events 0 or 1 ms apart (every pair in the real data, 2026-12-15). The same event with the
 // same properties within this time is one moment.
-const COPIES_MS = 1000;
+const COPIES_MS = 50;
 const last = new Map<string, number>();
 export const trackOneCopy = ((event: EventName, ...props: unknown[]) => {
   const key = `${event}:${JSON.stringify(props[0] ?? null)}`;

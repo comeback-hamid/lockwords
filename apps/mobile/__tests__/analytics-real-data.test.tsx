@@ -67,13 +67,13 @@ test('after Delete account the next person still has the phone’s facts (platfo
   expect(calls.at(-1)).toEqual(['identify', 'u2', { platform: 'ios', app_version: '1.0.0', app_build: '28', app_language: 'fa', update_id: 'u' }]);
 });
 
-test('two copies of the tabs say the same thing in the same moment: counted once; later it counts again', () => {
+test('two copies of the tabs say the same thing in the same moment: counted once; a page shown again a moment later counts again', () => {
   const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
   trackOneCopy('practice_more_shown');
   trackOneCopy('practice_more_shown');
   trackOneCopy('kai_dot_shown', { why: 'note' });
   trackOneCopy('kai_dot_shown', { why: 'note' });
-  now.mockReturnValue(1_005_000);
+  now.mockReturnValue(1_000_100);
   trackOneCopy('practice_more_shown');
   now.mockRestore();
   expect(calls.map(([e]) => e)).toEqual(['practice_more_shown', 'kai_dot_shown', 'practice_more_shown']);
