@@ -3,6 +3,7 @@ import { CARDS_WAIT_MS, inTime, TAPPED_WAIT_MS } from '@/platform/in-time';
 import { preloadPictures } from '@/review/flashcard';
 import { appendItems, getRound } from '@/review/round-store';
 import { savesDone } from '@/review/saver';
+import { keepVoicesAhead } from '@/review/voice-files';
 import type { Round } from '@/review/types';
 
 // b20-practice-minutes (specs/review/mobile, "Cards with no rounds"): the practice screen shows the server's items one
@@ -12,7 +13,7 @@ import type { Round } from '@/review/types';
 // round (Hamid, 2026-12-14: a word card shows once in a round). Only when the server has truly nothing new after the
 // saves may a word of this round come again.
 export const AHEAD_AT = 3;
-const PRELOAD_FIRST = 3; // the pictures of the next answer's first cards are loaded while the last ones show
+const PRELOAD_FIRST = 3; // the pictures and sounds of the next answer's first cards are loaded while the last ones show
 type Ahead = { next: Promise<Round | null> };
 let ahead: Ahead | null = null;
 
@@ -21,7 +22,7 @@ export function askAhead() {
   if (ahead || info.canContinue === false) return;
   ahead = { next: Promise.resolve()
       .then(() => api.nextRound())
-      .then((r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), r))
+      .then((r) => (preloadPictures(r.items.slice(0, PRELOAD_FIRST).map((i) => (i.card as { imageUrl?: string | null }).imageUrl)), keepVoicesAhead(r.items.slice(0, PRELOAD_FIRST).map((i) => i.card.voiceUrl)), r))
       .catch(() => null) };
 }
 export const dropAhead = () => void (ahead = null);
