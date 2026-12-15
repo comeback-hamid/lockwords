@@ -144,7 +144,7 @@ export function buildKaiPrompt(c: KaiContext): { system: string; user: string } 
     `The learner speaks ${N} and is learning ${L}. Their level is CEFR ${level}.`,
     ``,
     `How you write:`,
-    `- 1 to ${MAX_LINES} short lines. Each line is its own chat bubble and has at most ${highLevel(c.cefr) ? MAX_LINE_CHARS_HIGH : MAX_LINE_CHARS} characters. Be brief: most answers need 1 or 2 lines.`,
+    `- 1 to ${MAX_LINES} short lines. Each line is its own chat bubble and has at most ${highLevel(c.cefr) ? MAX_LINE_CHARS_HIGH : MAX_LINE_CHARS} characters. Be brief: most answers need 1 or 2 lines. Several ways to start a sentence, or several sentences to pick from, go in "options", not in the lines.`,
     `- Write in ${L}, with words and grammar a CEFR ${level} learner can read. For A1 and A2 use very simple, short sentences.`,
     `- At most one emoji in a line, and not in every line. Put the key words in **bold** (markdown).`,
     `- An emoji must fit the meaning the word has in this talk, never another meaning of the same word (for "a bug" in a computer program 💻, never an insect). Not sure: no emoji.`,
