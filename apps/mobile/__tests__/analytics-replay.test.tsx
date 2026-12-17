@@ -8,8 +8,13 @@ import { ChatBubble } from '@/components/chat/chat-bubble';
 test('the phone records the whole screen with nothing hidden; no logs and no network calls are recorded', () => {
   expect(replayOptions(false)).toEqual({
     enableSessionReplay: true,
-    sessionReplayConfig: { maskAllTextInputs: false, maskAllImages: false, maskAllSandboxedViews: false, captureLog: false, captureNetworkTelemetry: false },
+    sessionReplayConfig: { maskAllTextInputs: false, maskAllImages: false, maskAllSandboxedViews: false, captureLog: false, captureNetworkTelemetry: false, throttleDelayMs: 500 },
   });
+});
+
+// Smoother videos (Hamid, 2026-12-17: "Yes, smoother"): up to 2 pictures a second, not PostHog's default of 1.
+test('the recording takes up to 2 pictures a second', () => {
+  expect(replayOptions(false)).toMatchObject({ sessionReplayConfig: { throttleDelayMs: 500 } });
 });
 
 test('the web app does not record', () => {

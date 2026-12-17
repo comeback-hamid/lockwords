@@ -59,7 +59,7 @@ export function posthogOptions(web: boolean, channel: string | null | undefined)
 // has no native plugin (`@posthog/react-native-plugin`). The PostHog project decides how many sessions are kept.
 // Nothing is hidden (Hamid, 2026-12-14: "don't hide anything"): text boxes, chat bubbles, texts and pictures all show.
 // (Until then the iPhone hid every text, because its text-box setting also caught React Native's plain text.)
-// No console logs and no network calls are recorded.
+// No console logs and no network calls are recorded. Up to 2 pictures a second (Hamid, 2026-12-17: "smoother").
 // The store version does not record (Hamid, 2026-12-15): only a build on the `preview` update channel does (TestFlight,
 // and the APK on lockwords.io). A build with any other channel, or none, never records.
 export function recordsScreen(web: boolean, channel: string | null | undefined): boolean {
@@ -76,6 +76,7 @@ export function replayOptions(off: boolean) {
       maskAllSandboxedViews: false,
       captureLog: false,
       captureNetworkTelemetry: false,
+      throttleDelayMs: 500, // up to 2 pictures a second, for smoother videos (Hamid, 2026-12-17). PostHog's default is 1.
     },
   } as const;
 }
