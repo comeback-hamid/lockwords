@@ -138,6 +138,7 @@ Check real answers by hand with `npx tsx scripts/kai-try.ts` in `apps/server` (2
 
 ## Errors
 `apps/server/src/monitoring.ts`. A failed AI call writes one line, `ai failure <time> <task> <model> <reason>` (reason: `timeout`, `status NNN`, `bad_shape` or the error's name). An unhandled route error writes the route pattern and stack lines. With `SENTRY_DSN` set (GitHub secret `SENTRY_DSN`, then run "Deploy server") the same goes to Sentry, with no request data, learner text, email, token or user. Never send or log an error's message from an AI call: it can quote what a learner wrote. A new AI maker is wrapped with `watch(...)` in `src/index.ts`.
+The iPhone app (`apps/mobile/src/monitoring/`): a release iPhone build on the cloud server reports crashes to Sentry when `SENTRY.dsn` in `src/config/monitoring.ts` is set; nothing is sent in a dev build, in Jest, on a local server, on Android or in the browser. A report keeps the error type and stack, the screen (a route without ids), the app version and build and the phone's system. It never holds the error's text, a request, breadcrumbs, a person or the phone's name (`scrub.ts`). A new native package: it needs a new TestFlight build.
 
 ## Run it all locally (no cloud accounts)
 `npm run dev:up` from the repo root: checks Docker → starts local Supabase (login only, `127.0.0.1:54321`) → writes `apps/server/.env` and `apps/mobile/.env.local` if missing → creates the databases → runs migrations → starts the server on `:8787`. Then `cd apps/mobile && npm run ios`.

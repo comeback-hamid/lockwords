@@ -9,6 +9,8 @@ import { useAnswers } from '@/onboarding/store';
 import { getRound, onRoundChange, type SessionEnd } from '@/review/round-store';
 
 import type { Events, Track } from './events';
+import { monitoring } from '@/monitoring';
+
 import { setPerson, track, withoutIds } from './index';
 
 // The moments that make no server call, watched from one place so the screens stay free of analytics
@@ -20,7 +22,10 @@ export function useScreenTracking() {
   const read = (Router as { usePathname?: () => string }).usePathname;
   const path = read ? read() : null;
   useEffect(() => {
-    if (path) track('screen', { route: withoutIds(path) });
+    if (path) {
+      track('screen', { route: withoutIds(path) });
+      monitoring.setScreen(path); // the screen is a tag of a crash report
+    }
   }, [path]);
 }
 

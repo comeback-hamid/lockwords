@@ -88,6 +88,10 @@ jest.mock('posthog-react-native', () => ({
   PostHog: jest.fn(() => ({ capture: jest.fn(), identify: jest.fn(), reset: jest.fn(), flush: jest.fn(async () => {}) })),
 }));
 
+// Crash reports (src/monitoring) are native too, and off in Jest. The package is replaced so no test can reach it or the
+// network. `__tests__/monitoring.test.ts` gives its own fake.
+jest.mock('@sentry/react-native', () => ({ init: jest.fn(), setTag: jest.fn() }));
+
 // Over-the-air updates (src/updates/ota.ts) are native. Tests get a stand-in that is off, like a dev build:
 // no update id, no channel, nothing downloads. `__tests__/ota-updates.test.ts` passes its own fake.
 jest.mock('expo-updates', () => ({
