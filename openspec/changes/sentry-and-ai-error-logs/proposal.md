@@ -27,4 +27,4 @@ None. No screen changes. Easy mode and other languages: nothing.
 ### Modified Capabilities
 
 ## Impact
-`apps/server/src/llm/*` (the silent catches), `apps/server/src/app.ts`, a new `apps/server/src/monitoring.ts`; `apps/mobile` root layout and a native package (needs a new dev build); env names `SENTRY_DSN` (server) and `EXPO_PUBLIC_SENTRY_DSN` (app). Hamid creates the Sentry projects and gives the two keys.
+`apps/server/src/llm/*` (the silent catches), `apps/server/src/app.ts`, a new `apps/server/src/monitoring.ts`; `apps/mobile` root layout and a native package (needs a new dev build); `SENTRY_DSN` (server, a GitHub secret) and the app's key in `apps/mobile/src/config/monitoring.ts` (public by design, like the PostHog key; `EXPO_PUBLIC_SENTRY_DSN` can override it for one build). Hamid creates the Sentry projects and gives the two keys.

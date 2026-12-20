@@ -17,6 +17,7 @@ import { clearOnFreshInstall } from '@/auth/session-storage';
 import { loadAiPage, loadAiPermission, useAiPermission } from '@/onboarding/ai-permission';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
+import { startMonitoring } from '@/monitoring/start';
 import { startPurchases } from '@/paywall/start';
 import { startReminders } from '@/notifications/sync';
 import { installPageStyle } from '@/platform/page-style';
@@ -38,6 +39,7 @@ SplashScreen.preventAutoHideAsync();
 LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI']);
 installPageStyle(); // the browser only
 startAnalytics(); // release builds only; nothing in a dev build or in tests (src/analytics, docs/events.md)
+startMonitoring(); // crash reports: iPhone release builds with a Sentry key only (src/monitoring)
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
