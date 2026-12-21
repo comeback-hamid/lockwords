@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 import { track } from '@/analytics';
 import { api } from '@/auth/boot';
-import { getMe } from '@/auth/me-store';
+import { isNobody } from '@/auth/me-store';
 import * as KeyStore from '@/platform/key-store';
 import { getRound, onRoundChange } from '@/review/round-store';
 import { tapped } from '@/widgets/tapped';
@@ -48,14 +48,14 @@ export function useKept(): Kept {
 
 // Makes the waiting notifications again from the server's words: the next 7 days, one a day. It runs when the app
 // starts, when it comes to the front and after a round. Reminders off, no permission or no learner: nothing waits.
-// It never throws. With no connection the phone keeps what it had.
+// It never throws. With no connection the phone keeps what it had, also when the app was started with none.
 let running: Promise<void> = Promise.resolve();
 export function syncReminders(now: () => Date = () => new Date()): Promise<void> {
   running = running.then(async () => {
     if (!device.supported) return;
     try {
       const state = await loadKept();
-      if (!getMe() || !state.on || (await device.permission()) !== 'granted') return await device.cancelAll();
+      if (isNobody() || !state.on || (await device.permission()) !== 'granted') return await device.cancelAll();
       const { words } = await api.fetchNotificationWords();
       // The texts are in the app's language (their own for Brand new and Beginner, the learned one above, 7.6); a day
       // takes its turn of the seven texts, with the learner's saved daily minutes, else the 2-minute promise.

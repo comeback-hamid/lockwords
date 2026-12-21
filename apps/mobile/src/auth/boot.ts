@@ -23,7 +23,7 @@ setVoiceAsker((word, cardId) => api.wordVoice(word, cardId));
 // the client's start): a new guest, never the account of the deleted app (session-storage.ts, `forgetOldSession`).
 export async function bootSession() {
   const me = await startSession({ clearOnFreshInstall: async () => (await clearOnFreshInstall(), forgetOldSession(() => supabase.auth.getSession())), ensureGuest: () => ensureGuest(supabase.auth), fetchMe: api.fetchMe });
-  setMe(me);
+  setMe(me, { unreached: me === null });
   if (me) identify(me.id); // analytics knows the learner by the guest id only
 
 }

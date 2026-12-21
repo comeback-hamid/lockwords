@@ -111,6 +111,31 @@ test('no connection: it does not throw and keeps what waits', async () => {
   expect(mockDevice.replaceAll).not.toHaveBeenCalled();
 });
 
+// 2026-12-16: one start with no connection left nobody signed in, and that deleted every reminder that waited.
+test('the app started with no connection: the reminders that wait are kept, also each time it comes back', async () => {
+  keep({ on: true, asked: true });
+  setMe(null, { unreached: true });
+  mockApi.fetchNotificationWords.mockRejectedValue(new Error('offline'));
+  await syncReminders(() => NOW);
+  await syncReminders(() => NOW);
+  expect(mockDevice.cancelAll).not.toHaveBeenCalled();
+  expect(mockDevice.replaceAll).not.toHaveBeenCalled();
+});
+
+test('the connection is back after such a start: the reminders get the new words without a restart', async () => {
+  keep({ on: true, asked: true });
+  setMe(null, { unreached: true });
+  await syncReminders(() => NOW);
+  expect(mockDevice.replaceAll).toHaveBeenCalledTimes(1);
+  expect(mockDevice.cancelAll).not.toHaveBeenCalled();
+});
+
+test('started with no connection and the reminder is off: nothing waits', async () => {
+  setMe(null, { unreached: true });
+  await syncReminders(() => NOW);
+  expect(mockDevice.cancelAll).toHaveBeenCalledTimes(1);
+});
+
 test('a finished round is counted and kept, and the reminders are made again', async () => {
   keep({ on: true, asked: true });
   await noteRoundEnd(new Date(2026, 11, 9, 10));
