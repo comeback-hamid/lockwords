@@ -16,11 +16,12 @@ Plan: `openspec/changes/paywall-v3`. Words and prices: `docs/product.md` section
 | Case | What shows |
 |---|---|
 | Free week never used | Step 1, Continue, step 2, "Start my free week" |
-| Free week used before (Apple says so) | Step 1 with the yearly price and "Get Lockwords Pro". No "free" anywhere, no step 2 |
+| Free week used before (Apple or Google says so) | Step 1 with the yearly price and "Get Lockwords Pro". No "free" anywhere, no step 2 |
 | Closed the App Store's sheet | Back on the page, nothing said |
 | Offline, failed, not allowed | A short pop-up; nothing is charged by us |
 | A parent has to approve | A pop-up; Pro opens when the parent says yes |
-| Android, web, or a build with no key | "Lockwords Pro is coming soon". No buy button |
+| A Google purchase waiting for approval (cash, a parent) | A pop-up; Pro opens when it is paid |
+| The web, or a build with no key | "Lockwords Pro is coming soon". No buy button |
 
 The reminder switch on step 2 plans one notification on day 5, on the phone (`src/notifications/trial.ts`).
 After the first round the paywall shows once per phone, and only when the server says the learner is limited. So it goes live together with the limits (`FREE_LIMITS`).
@@ -29,7 +30,8 @@ The page "Kai uses AI" always comes first: in onboarding, or before the tabs ope
 ## The keys
 | Name | Where | What |
 |---|---|---|
-| `REVENUECAT_IOS_PUBLIC_KEY` (`appl_…`) | `~/.config/lockwords/secrets.env` | The app's key. `ios:testflight` and the over-the-air updates put it in the app and stop without it |
+| `REVENUECAT_IOS_PUBLIC_KEY` (`appl_…`) | `~/.config/lockwords/secrets.env` | The iPhone app's key. `ios:testflight` and the over-the-air updates put it in the app and stop without it |
+| `REVENUECAT_ANDROID_PUBLIC_KEY` (`goog_…`) | `~/.config/lockwords/secrets.env` | The Android app's key (paywall-android, 2026-12-21). `android:release` and the over-the-air updates put it in the app and stop without it |
 | `REVENUECAT_SECRET_KEY` (`sk_…`, **API v2**) | GitHub secret | The server reads customers with it. Needs "customer information: read" |
 | `REVENUECAT_WEBHOOK_SECRET` (at least 24 letters, made up by us) | GitHub secret, and RevenueCat's webhook page | RevenueCat sends it with every webhook as the `Authorization` header |
 
@@ -43,8 +45,12 @@ Both server secrets or none: with one missing, the deploy leaves both out and no
 - Restore behavior: "Transfer to new App User ID".
 - PostHog integration: see `docs/events.md`.
 
-## Android later
-Android has no products yet, so its app leaves the RevenueCat library out (`expo.autolinking.android.exclude` in `apps/mobile/package.json`). To sell there: make the Play products, remove that line, add `revenuecat.android.ts`.
+## Android (paywall-android, 2026-12-21)
+Android buys the same plan through Google Play: the subscription `lockwords_pro_yearly`, base plan `yearly` ($49.99 US, 7 days free for new subscribers). RevenueCat names it `lockwords_pro_yearly:yearly`; the app finds the yearly package by the part before the colon. One store file serves both phones (`src/paywall/revenuecat-native.ts`; `revenuecat.ios.ts` and `revenuecat.android.ts` bring it in; the web's `revenuecat.ts` has none).
+- Google shows a free phase only to a learner who may still have it, so on Android the app asks nothing more (Apple needs the eligibility call).
+- Step 1 on Android shows a home screen with the widget (Android has no lock screen widget) and the line "Review words on your home screen".
+- RevenueCat's Play app (`Lockwords (Play Store)`) needs a Google Cloud service account with access in Play Console, so it can check purchases. Real-time developer notifications (Pub/Sub) are optional.
+- Test a purchase with a license tester (Play Console, Settings, License testing) on an internal testing build: no money moves.
 
 ## Trying it
 - Pages with no store: `EXPO_PUBLIC_FAKE_STORE=trial npm run web -w @lockwords/mobile`, then `/paywall?from=minutes_used`. Also `used` and `offline`. Never in a release build.
