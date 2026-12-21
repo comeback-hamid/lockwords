@@ -15,5 +15,5 @@
 - Not done: Android and web reports (they wait for Hamid's word).
 
 ## 3. Rollout
-- [ ] 3.1 Not done: the Sentry projects and keys. Hamid creates them and puts the keys in `~/.config/lockwords/secrets.env`; then we set them on the server and in the iPhone build.
-- [ ] 3.2 After the keys: send one test error from the server and one from the iPhone build and see both in Sentry. Then update `docs/roadmap.md`.
+- [x] 3.1 Done 2026-12-21: projects `lockwords-server` and `lockwords-app` in the Sentry organization `dailydoses-dc` (it also holds another app of Hamid's: touch only `lockwords-*`). Server key = `SENTRY_DSN` on the live app and as a GitHub secret; app key in `apps/mobile/src/config/monitoring.ts`.
+- [ ] 3.2 Server: done 2026-12-21, the test error from the live server is in Sentry. Not done: the test error from an iPhone build, it needs the next TestFlight build (Hamid's yes).

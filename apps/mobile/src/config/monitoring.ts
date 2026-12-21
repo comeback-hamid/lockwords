@@ -4,5 +4,5 @@
 // The project is `lockwords-app` in the Sentry organization `dailydoses-dc`. Empty = the app sends nothing.
 // `EXPO_PUBLIC_SENTRY_DSN` can give another key for one build.
 export const SENTRY = {
-  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
+  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? 'https://576fcb395c8a1d39eb85a641359456cd@o4512618249519104.ingest.us.sentry.io/4512641182269440',
 } as const;
