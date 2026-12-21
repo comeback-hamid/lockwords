@@ -1,7 +1,7 @@
-import { memo, useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import Svg, { Ellipse, G, Path, Rect } from 'react-native-svg';
+import Svg, { Ellipse, G, Path, Rect, type GProps } from 'react-native-svg';
 
 import { useReduceMotion } from '@/components/use-reduce-motion';
 
@@ -17,7 +17,19 @@ import { GARDEN_STILLS, restMatrix, stillLayers, type GardenClip, type GardenLay
 // Reduce Motion: the still at once. No sound and no tap of its own: those stay with the round.
 export const GARDEN = SPEC as unknown as GardenSpec;
 const web = Platform.OS === 'web';
-export const AnimatedG = Animated.createAnimatedComponent(G);
+type Shown = { display?: 'inline' | 'none' };
+// Reanimated's types leave `display` out of an animated G; react-native-svg has it (GroupNativeComponent, setDisplay).
+export const AnimatedG = Animated.createAnimatedComponent(G as ComponentType<GProps & Shown>);
+/**
+ * A garden part is only ever on or off, so it is shown or hidden with `display`, never with `opacity`. On Android,
+ * react-native-svg 15.16 crashes ("Underflow in restore", GroupView.drawGroup) when a group's opacity goes below 1,
+ * back to 1 and below 1 again inside a see-through group (software-mansion/react-native-svg#3136; Google Play,
+ * 2026-12-20, on the watering film). A hidden group is not drawn at all, so that path is never taken.
+ */
+export const shownAs = (on: boolean): 'inline' | 'none' => {
+  'worklet';
+  return on ? 'inline' : 'none';
+};
 type Matrix = [number, number, number, number, number, number];
 
 /** The still of a stage number the server sends: below 0 a seed, above 5 a full bloom. */
@@ -93,12 +105,13 @@ export type FrameClock = Pick<SharedValue<number>, 'get'>;
 
 function Moving({ layer, clock, children }: { layer: GardenLayer; clock: FrameClock; children: ReactNode }) {
   const first = transformAt(layer, 0);
-  const props = useAnimatedProps<{ opacity: number; transform?: string; matrix?: number[] }>(() => {
+  const props = useAnimatedProps<{ display: 'inline' | 'none'; transform?: string; matrix?: number[] }>(() => {
     const { matrix, opacity } = transformAt(layer, clock.get());
-    return web ? { transform: `matrix(${matrix.join(' ')})`, opacity } : { matrix, opacity };
+    const display = shownAs(opacity === 1);
+    return web ? { transform: `matrix(${matrix.join(' ')})`, display } : { matrix, display };
   }, [layer, clock]);
   return (
-    <AnimatedG transform={first.matrix as Matrix} opacity={first.opacity} animatedProps={props}>
+    <AnimatedG transform={first.matrix as Matrix} display={shownAs(first.opacity === 1)} animatedProps={props}>
       {children}
     </AnimatedG>
   );
@@ -117,7 +130,7 @@ export function Layers({ layers, clock }: { layers: GardenLayer[]; clock?: Frame
           );
         const first = clock ? transformAt(l, 0) : { matrix: restMatrix(l), opacity: 1 };
         return (
-          <G key={i} transform={first.matrix as Matrix} opacity={first.opacity}>
+          <G key={i} transform={first.matrix as Matrix} display={shownAs(first.opacity === 1)}>
             {children}
           </G>
         );
