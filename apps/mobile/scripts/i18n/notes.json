@@ -832,6 +832,7 @@
     "paywall.soon.line": "Text in the same pop-up, under the title. Pro can be tried here soon; until then the learner keeps their free practice minutes every day.",
     "paywall.headline": "Big headline of the paywall's first page, under a picture of a phone lock screen that shows two words the learner found hard. 'Stick' = stay in memory. Short: two lines at most.",
     "paywall.line.lockScreen": "First of four short lines with a check mark: what the learner gets. One line.",
+    "paywall.line.homeScreen": "First of four short lines with a check mark, on Android only: the learner reviews words in the widget on the phone's home screen (Android has no lock screen widget). Use Google's own word for the home screen. One line.",
     "paywall.line.plan": "Second line with a check mark: a learning plan made for this one learner. One line.",
     "paywall.line.words": "Third line with a check mark: useful words, fitting the learner's life. One line.",
     "paywall.line.time": "Fourth line with a check mark: reviews come at the best moment, just before a word is forgotten. One line.",

@@ -96,14 +96,5 @@
       "<rootDir>/jest.setup.tsx"
     ],
     "resolver": "react-native-reanimated/jest/resolver"
-  },
-  "expo": {
-    "autolinking": {
-      "android": {
-        "exclude": [
-          "react-native-purchases"
-        ]
-      }
-    }
   }
 }

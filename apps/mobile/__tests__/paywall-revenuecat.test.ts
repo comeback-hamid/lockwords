@@ -91,9 +91,11 @@ test('restore, move and status', async () => {
   sdk.getCustomerInfo.mockResolvedValue(info({ willRenew: false }) as never);
   expect(await store.status()).toEqual({ pro: true, trial: true, willRenew: false });
 });
-test('Android: the file for other platforms has no store, and the Android app is built without the SDK', () => {
-  expect(jest.requireActual<{ expo: { autolinking: { android: { exclude: string[] } } } }>('../package.json').expo.autolinking.android.exclude).toContain('react-native-purchases');
+// paywall-android (Hamid, 2026-12-21: "turn it on for android") replaced "the Android app is built without the SDK".
+test('the web file has no store and no SDK; the Android app is built with the SDK', () => {
+  expect(jest.requireActual<{ expo?: { autolinking?: unknown } }>('../package.json').expo?.autolinking).toBeUndefined();
   const { readFileSync } = jest.requireActual<typeof import('fs')>('fs');
   expect(readFileSync(`${__dirname}/../src/paywall/revenuecat.ts`, 'utf8')).not.toMatch(/from 'react-native-purchases'/);
-  expect(none).toHaveProperty('realStore', null); // no key yet, on every platform
+  expect(readFileSync(`${__dirname}/../src/paywall/revenuecat.android.ts`, 'utf8')).toMatch(/revenuecat-native/);
+  expect(none).toHaveProperty('realStore', null);
 });
