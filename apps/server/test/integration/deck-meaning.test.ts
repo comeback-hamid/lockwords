@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 
 import { createApp } from '../../src/app.js';
@@ -32,14 +33,18 @@ const makeDeck = async (call: Awaited<ReturnType<typeof learner>>) => {
   return (await (await call(`/v1/decks/${deck.id}/generate`, 'POST')).json()) as { status: string; cards: Card[] };
 };
 
-test('an advanced learner: every card keeps its meaning, in the deck and in the round; the translation is still there', async () => {
+test('an advanced learner gets the translation too, never the definition in the learned language (Hamid, 2026-12-23), in the deck and in the round', async () => {
   const call = await learner('advanced', 4600);
   const deck = await makeDeck(call);
   expect(deck.status).toBe('ready');
-  expect(deck.cards[0]).toMatchObject({ word: 'la cuenta', translation: 'the bill', meaning: 'El papel que dice cuánto debes pagar.' });
-  expect(deck.cards.every((c) => typeof c.meaning === 'string')).toBe(true);
+  expect(deck.cards[0]).toMatchObject({ word: 'la cuenta', translation: 'the bill' });
+  expect(deck.cards.some((c) => 'meaning' in c)).toBe(false);
   const round = ((await (await call('/v1/review')).json()) as { cards: Card[] }).cards;
-  expect(round[1]).toMatchObject({ word: 'la propina', translation: 'the tip', meaning: 'Dinero extra que dejas por un buen servicio.' });
+  expect(round[1]).toMatchObject({ word: 'la propina', translation: 'the tip' });
+  expect(round.some((c) => 'meaning' in c)).toBe(false);
+  // It is still kept with the card: pick the meaning uses it from B2.
+  const kept = await db.execute(sql`select meaning from cards where word = 'la propina' and meaning is not null limit 1`);
+  expect(kept.rows).toHaveLength(1);
 });
 
 test('a beginner: no card has a meaning', async () => {

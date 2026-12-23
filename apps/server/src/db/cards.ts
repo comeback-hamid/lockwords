@@ -6,11 +6,14 @@ import { countedDays, goalSeconds, keptSeconds, minutesOf } from '../review/prac
 import { isPlanted } from '../review/srs.js';
 import type { TodayEvent } from '../review/summary.js';
 import type { createDb } from './client.js';
+import { plantedSql, unseenSql } from './growth.js';
 import { picturePath } from './pictures.js';
 import { cardExamples, cards, decks, profiles, reviewDays, reviewEvents } from './schema.js';
 
 // The hard words list is the whole list, so it matches the count on the Progress tab. The limit only guards the answer's size.
 const HARD_WORDS_MAX = 500;
+const WIDGET_FILL_MAX = 60; // 48 hours have 64 day slots of 5 looks a word: far more words than the widget can show
+const forWidget = (r: { card: typeof cards.$inferSelect }) => ({ id: r.card.id, word: r.card.word, translation: r.card.translation, createdAt: r.card.createdAt, example: r.card.example, stage: r.card.stage, ...(r.card.pictureId ? { imageUrl: picturePath(r.card.pictureId) } : {}) });
 
 export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsStore & ReviewStore {
   const mine = () => cardRows(db);
@@ -97,7 +100,20 @@ export function createCardsStore(db: ReturnType<typeof createDb>['db']): CardsSt
         .where(and(kept(userId), eq(decks.status, 'ready'), eq(cards.hard, true), eq(cards.known, false)))
         .orderBy(asc(cards.createdAt), asc(cards.position))
         .limit(HARD_WORDS_MAX);
-      return rows.map((r) => ({ id: r.card.id, word: r.card.word, translation: r.card.translation, createdAt: r.card.createdAt, example: r.card.example, stage: r.card.stage, ...(r.card.pictureId ? { imageUrl: picturePath(r.card.pictureId) } : {}) }));
+      return rows.map(forWidget);
+    },
+    async widgetFill(userId, dayEnd) {
+      const live = and(kept(userId), eq(decks.status, 'ready'), eq(cards.known, false), sql`${cards.translation} <> ''`);
+      const [seen, coming] = await Promise.all([
+        mine().where(and(live, plantedSql)).orderBy(asc(cards.dueAt), asc(cards.position), asc(cards.id)).limit(WIDGET_FILL_MAX),
+        mine().where(and(live, unseenSql)).orderBy(asc(decks.position), asc(decks.createdAt), asc(cards.position), asc(cards.id)).limit(WIDGET_FILL_MAX),
+      ]);
+      const isDue = (r: (typeof seen)[number]) => r.card.dueAt != null && r.card.dueAt < dayEnd;
+      return [
+        ...seen.filter(isDue).map((r) => ({ ...forWidget(r), kind: 'review' as const })),
+        ...coming.map((r) => ({ ...forWidget(r), kind: 'new' as const })),
+        ...seen.filter((r) => !isDue(r)).map((r) => ({ ...forWidget(r), kind: 'review' as const })), // nothing new either: the next ones to come back
+      ];
     },
     async remove(userId, id) {
       return db.transaction(async (tx) => {

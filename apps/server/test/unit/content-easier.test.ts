@@ -57,7 +57,7 @@ test('Arabic gets its vowel marks in every prompt that writes Arabic; other lang
   expect(scriptRule('es')).toBe('');
   const ar: Learner = { learningLanguage: 'ar', nativeLanguage: 'fa', level: 'brand_new', knownWords: null, cefr: 'A0', goal: 'travel', goalOther: null, exam: null, wordsPerDay: 10, name: null, occupation: null, targetDate: null, targetNote: null, firstWords: null };
   const tpl = { id: 'x', learning: 'ar', from: 'a0', to: 'a1', decks: [{ title: 't', items: [{ text: 'a', kind: 'word' as const, band: 'easy' as const }] }] };
-  expect(tailorPrompt({ learner: ar, from: 'a0', to: 'a1', template: tpl })).toMatch(/harakat/);
+  expect(tailorPrompt({ learner: ar, from: 'a1', to: 'a2', template: { ...tpl, from: 'a1', to: 'a2' } })).toMatch(/harakat/);
   expect(contentPrompt(ar, { title: 't', situation: null }, [{ text: 'صَبَاحُ الْخَيْرِ' }])).toMatch(/harakat/);
   expect(checksPrompt(ar, [{ word: 'صَبَاحُ الْخَيْرِ' }], 'native')).toMatch(/harakat/);
   expect(deckPrompt({ topic: 'family', learningLanguage: 'ar', nativeLanguage: 'fa', cefr: 'A0', level: 'brand_new', knownWords: null, goal: 'travel', goalOther: null, interests: [], wordCount: 10 })).toMatch(/harakat/);

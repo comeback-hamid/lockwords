@@ -91,7 +91,7 @@ export const cards = pgTable('cards', {
   translation: text('translation').notNull(),
   example: text('example').notNull(),
   exampleTranslation: text('example_translation').notNull(),
-  meaning: text('meaning'), // a short definition in the learned language (top band only); null = the card back shows the translation
+  meaning: text('meaning'), // a short definition in the learned language (top band only), for the options of pick the meaning; never sent on a card since 2026-12-23
   stage: integer('stage').notNull().default(0), // 0 = seed … 5 = full bloom, for a planted word (the server owns SRS); an unseen word has 0 too
   // SRS and plant growth (item 107, src/review/srs.ts). plantedAt: the first sight; null = unseen, not a plant yet.
   // misses: Hard swipes and wrong answers in a row (a Got it sets it back to 0); lastMissAt: the newest of them.

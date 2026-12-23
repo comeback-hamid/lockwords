@@ -109,6 +109,7 @@ export type ReviewCard = { id: string; deckId: string; deckTopic: string; deckTi
 export type WidgetStore = { get(userId: string): Promise<WidgetState | null>; save(userId: string, state: WidgetState): Promise<void> };
 // b20-practice-minutes: a review day's practice time and goal, as the summary and the practice-time answer show them.
 export type PracticeDay = { seconds: number; goalMinutes: number; goalReached: boolean };
+export type WidgetWord = { id: string; word: string; translation: string; createdAt: Date; example: string; imageUrl?: string | null; stage?: number }; // imageUrl: the stored picture path; stage: 0 to 5
 export type CardsStore = {
   round(userId: string, now: Date, today?: ReviewDay, deckId?: string): Promise<(ReviewCard & CardState)[]>; // today = due by review day and the daily number of new words
   // V2 review (src/review/store.ts): the round with its quick checks, spare words, check answers, the review day, the widget card.
@@ -146,7 +147,9 @@ export type CardsStore = {
   get(userId: string, id: string): Promise<(ReviewCard & CardState) | null>; // null also for another user's card
   save(id: string, patch: CardState): Promise<void>;
   hardWords(userId: string): Promise<{ word: string; translation: string }[]>;
-  widgetWords?(userId: string): Promise<{ id: string; word: string; translation: string; createdAt: Date; example: string; imageUrl?: string | null; stage?: number }[]>; // the hard words, for the widget plan. imageUrl: the stored picture path; stage: 0 to 5
+  widgetWords?(userId: string): Promise<WidgetWord[]>; // the hard words, for the widget plan
+  // With no hard word the widget still shows a word (Hamid, 2026-12-23): due before `dayEnd`, then the words of the coming decks, then the rest.
+  widgetFill?(userId: string, dayEnd: Date): Promise<(WidgetWord & { kind: 'review' | 'new' })[]>;
   languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string; chatLanguage?: string | null; level?: string | null; cefr?: string | null }>; // chatLanguage: 'native' | 'target', the language Kai speaks in chats. level, cefr: for the practice language (build 18, `practiceIn`)
   remove?(userId: string, id: string): Promise<boolean>; // false = no such card for this user (or already removed)
   // Round 2: the example sentences Kai already gave for this card (oldest first), and keeping new ones. Stores without them (some tests) leave both out.
