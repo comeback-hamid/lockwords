@@ -4,7 +4,8 @@ import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { WidgetProps } from './timeline';
 
-// The Lockwords widget (V3 Figma page "5 · Profile and widgets": W1, W3, W3b, the five-looks story). Hard words only.
+// The Lockwords widget (V3 Figma page "5 · Profile and widgets": W1, W3, W3b, the five-looks story). Hard words first; with none, words to
+// review and coming words, so it always shows a word (Hamid, 2026-12-23).
 // Four sizes: next to the date and rectangular on the lock screen, small and medium on the home screen.
 // This function runs in the widget's own small runtime: no hooks, no network, no values from outside the function.
 // Everything it shows comes in `props` (src/widgets/timeline.ts), put there by the app (src/widgets/sync.ts).
@@ -51,7 +52,7 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
     const picture = (width: number, height: number) =>
       props.picture ? <Image uiImage={props.picture} modifiers={[resizable(), widgetAccentedRenderingMode('desaturated'), aspectRatio({ contentMode: 'fill' }), frame({ width, height }), clipShape('roundedRectangle', 14), opacity(tinted ? 0.55 : 1)]} /> : null;
     const label = (
-      <Text modifiers={[font({ size: 10, weight: 'medium', design: 'monospaced' }), kerning(0.6), foregroundStyle(isWord ? c.label : c.brand), lineLimit(1)]}>{isWord ? 'HARD WORD' : 'LOCKWORDS'}</Text>
+      <Text modifiers={[font({ size: 10, weight: 'medium', design: 'monospaced' }), kerning(0.6), foregroundStyle(isWord ? c.label : c.brand), lineLimit(1)]}>{isWord ? (props.label ?? 'HARD WORD') : 'LOCKWORDS'}</Text>
     );
     const meaning = (lines: number) => <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted), lineLimit(lines), minimumScaleFactor(0.8), ...wide(props.meaning)]}>{props.meaning}</Text>;
     const background = [containerBackground(c.card, 'widget'), widgetURL(props.url)];
@@ -121,4 +122,4 @@ const Lockwords = (props: WidgetProps, environment: WidgetEnvironment) => {
   );
 };
 
-export default createWidget<WidgetProps>('Lockwords', Lockwords, { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: '', url: 'lockwords://review' });
+export default createWidget<WidgetProps>('Lockwords', Lockwords, { kind: 'empty', word: 'No words yet', meaning: 'Open Lockwords', look: 0, kai: '', url: 'lockwords://review' });

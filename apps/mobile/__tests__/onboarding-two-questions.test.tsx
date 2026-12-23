@@ -47,7 +47,7 @@ test('How many language apps: four answers, one must be picked, then the next qu
 
 test('Would you pay: four answers, one must be picked, then the AI permission (Hamid, 2026-12-15)', async () => {
   await render(<WouldPayScreen />);
-  expect(screen.getByRole('header', { name: 'Would you pay for an app that grows your vocabulary?' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Would you pay for an app that does only one thing: grow your vocabulary?' })).toBeOnTheScreen();
   expect(screen.getByText('10/12')).toBeOnTheScreen();
   expect(radios()).toEqual(['Yes, if it helps me really use new words', 'Maybe, if the price is fair', 'I already pay for one', 'No, only free apps']);
   expect(go()).toBeDisabled();

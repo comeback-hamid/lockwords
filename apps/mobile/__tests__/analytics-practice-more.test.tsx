@@ -74,25 +74,25 @@ beforeEach(() => {
 });
 afterEach(() => setClient(null));
 
-test('the page shown once; the kept pick (3) goes with changed: false', async () => {
+test('the page shown once; the kept pick (4) goes with changed: false', async () => {
   await render(<ReviewScreen />);
   await toMorePage();
-  await fireEvent.press(screen.getByRole('button', { name: 'Practice for 3 more minutes' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Practice for 4 more minutes' }));
   expect(named('practice_more')).toEqual([
     ['practice_more_shown', {}],
-    ['practice_more_tapped', { minutes: 3, from: 'more', changed: false }],
+    ['practice_more_tapped', { minutes: 4, from: 'more', changed: false }],
   ]);
 });
 
 test('a tap on another number is said with the number before it; the same number again says nothing', async () => {
   await render(<ReviewScreen />);
   await toMorePage();
-  await fireEvent.press(screen.getByTestId('more-choice-3')); // already the pick
-  await fireEvent.press(screen.getByTestId('more-choice-4'));
-  await fireEvent.press(screen.getByRole('button', { name: 'Practice for 4 more minutes' }));
+  await fireEvent.press(screen.getByTestId('more-choice-4')); // already the pick
+  await fireEvent.press(screen.getByTestId('more-choice-6'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Practice for 6 more minutes' }));
   expect(named('practice_more')).toEqual([
     ['practice_more_shown', {}],
-    ['practice_more_minutes_picked', { minutes: 4, before: 3 }],
-    ['practice_more_tapped', { minutes: 4, from: 'more', changed: true }],
+    ['practice_more_minutes_picked', { minutes: 6, before: 4 }],
+    ['practice_more_tapped', { minutes: 6, from: 'more', changed: true }],
   ]);
 });

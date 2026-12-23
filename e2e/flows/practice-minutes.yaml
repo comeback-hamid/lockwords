@@ -1,7 +1,7 @@
 # b20-practice-minutes (2B; openspec/changes/b20-practice-minutes, specs/review/mobile): the practice screen has a clock
 # and no rounds. After the first session (the Day 1 card at its goal), a session on the Practice tab: the clock at 0:00,
 # cards with no round card, the goal's end cards ("You made it!", the planted words, the watered words), the practice
-# more page ("How much time do you have?" 2 · 3 · 4 min, starting on 3; the flow picks 2, 2026-12-14), "Practice for 2
+# more page ("How much time do you have?" 2 · 4 · 6 min, starting on 4; the flow picks 2, 2026-12-14), "Practice for 2
 # more minutes" (the clock at 0:00 again, "You did 2 more minutes!" at its goal; the page then starts on 2, the
 # remembered pick), then "I'm done for today" ("See you tomorrow!", kept after a restart) and "Practice more".
 # The watered card's picture loops: on Android set EXPO_PUBLIC_KAI_STILL=1 (it holds this picture still too).
@@ -26,9 +26,9 @@ tags:
         id: "widget-card"
     commands:
       - tapOn: "Close"
-# The practice more page: one big button, the three choices (it starts on 3) and a quiet link
+# The practice more page: one big button, the three choices (it starts on 4) and a quiet link
 - extendedWaitUntil:
-    visible: "Practice for 3 more minutes"
+    visible: "Practice for 4 more minutes"
     timeout: 15000
 - assertVisible: "How much time do you have\\?"
 - assertVisible: "I.m done for today"

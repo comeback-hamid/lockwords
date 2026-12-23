@@ -2,7 +2,8 @@ import type { WidgetPlan } from '@/api/client';
 
 // What one widget entry shows. The widget's own code can read nothing else (no network, no storage).
 export type WidgetProps = {
-  kind: 'word' | 'empty' | 'stale'; // a hard word · no hard words · the timeline ran out (the app was not opened for 7 days)
+  kind: 'word' | 'empty'; // a word · no word at all yet (no plan, or signed out)
+  label?: string; // the small label over the word on the home screen: HARD WORD, REVIEW or NEW WORD
   word: string;
   meaning: string;
   look: number; // how many of the five squares are filled: 1 to 5 in a day slot, 0 to 5 at night (a night turn is not a look), 0 for the other kinds
@@ -24,6 +25,8 @@ const POSES: KaiPose[] = ['greeting', 'idle', 'thinking', 'speaking', 'celebrate
 export const poseOf = (look: number): KaiPose => POSES[look - 1] ?? 'idle';
 
 const REVIEW = 'lockwords://review';
+// Why the word is on the widget (Hamid, 2026-12-23: always a word). An older server sends no kind: hard words only.
+const LABELS = { hard: 'HARD WORD', review: 'REVIEW', new: 'NEW WORD' } as const;
 
 // The lock screen widget is 160 points wide. Next to Kai, about 12 letters of the word and 14 of the meaning fit at
 // full size. Longer text gets the whole width and Kai is left out (Hamid, 2026-11-25).
@@ -53,7 +56,7 @@ const DAY_MS = 86_400_000;
 export const DAYS_AHEAD = 7; // how far the timeline goes when the app is not opened
 
 // The server's plan covers 48 hours. After its end the app repeats it: the same words in the same order, at the same
-// times of day, until the timeline covers 7 days. So the hard words go on taking turns when the app is not opened
+// times of day, until the timeline covers 7 days. So the words go on taking turns when the app is not opened
 // (Hamid, 2026-12-03). The next sync replaces everything. Only whole days are repeated, so a night slot stays a
 // night slot; a plan shorter than a day is not repeated. Answers when the timeline ends.
 function repeatPlan(entries: TimelineEntry[], end: number): number {
@@ -74,10 +77,10 @@ function repeatPlan(entries: TimelineEntry[], end: number): number {
 // The server's plan as the widget's timeline. The server decided the words, the order and the looks.
 export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: HomeExtras = {}): TimelineEntry[] {
   const inColor = (pose: KaiPose) => (home.color?.[pose] ? { kaiColor: home.color[pose] } : {});
-  if (plan.slots.length === 0 || !plan.endsAt) return [{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: kai.idle, url: REVIEW, ...inColor('idle') } }];
+  if (plan.slots.length === 0 || !plan.endsAt) return [{ date: now, props: { kind: 'empty', word: 'No words yet', meaning: 'Open Lockwords', look: 0, kai: kai.idle, url: REVIEW, ...inColor('idle') } }];
   const entries: TimelineEntry[] = plan.slots.map((s) => ({
     date: new Date(s.at),
-    props: { kind: 'word', word: s.word, meaning: s.translation, look: s.look, kai: roomForKai(s.word, s.translation) ? kai[poseOf(s.look)] : '', url: `${REVIEW}?first=${s.cardId}`,
+    props: { kind: 'word', label: LABELS[s.kind ?? 'hard'], word: s.word, meaning: s.translation, look: s.look, kai: roomForKai(s.word, s.translation) ? kai[poseOf(s.look)] : '', url: `${REVIEW}?first=${s.cardId}`,
       ...(s.example ? { example: markWord(s.example, s.word) } : {}),
       ...(home.pictures?.[s.cardId] ? { picture: home.pictures[s.cardId] } : {}),
       ...inColor(poseOf(s.look)),
@@ -87,6 +90,10 @@ export function toTimeline(plan: WidgetPlan, now: Date, kai: KaiFiles, home: Hom
   // A plan that starts later than now (an older server had no slots at night): the next word shows already, so the
   // widget is never blank.
   if (entries[0]!.date.getTime() > now.getTime()) entries.unshift({ date: now, props: entries[0]!.props });
-  entries.push({ date: new Date(repeatPlan(entries, new Date(plan.endsAt).getTime())), props: { kind: 'stale', word: 'Open Lockwords', meaning: 'for your hard words', look: 0, kai: kai.greeting, url: REVIEW, ...inColor('greeting') } });
+  // The list ran out (7 days without the app): the widget keeps its last entry, so that one is a word too, never a
+  // message (Hamid, 2026-12-23; before: "Open Lockwords · for your hard words").
+  const end = repeatPlan(entries, new Date(plan.endsAt).getTime());
+  const last = entries[entries.length - 1]!.props;
+  entries.push({ date: new Date(end), props: (entries.find((e) => e.props.url !== last.url) ?? entries[0]!).props });
   return entries;
 }

@@ -182,8 +182,8 @@ function CardBack({ card, imageUrl, onSay, onKai, kaiHint = false, heading = fal
       <View style={styles.backBody}>
         <View style={styles.head}>
           <Word card={card} heading={heading} start met={met} />
-          {/* Higher levels read the meaning in the language they learn (Figma O12c); others the translation. */}
-          <LangText style={[type.heading, styles.text2]}>{card.meaning ?? card.translation}</LangText>
+          {/* Always the learner's own language, at every level (Hamid, 2026-12-23; before, B2 and up read a definition). */}
+          <LangText style={[type.heading, styles.text2]}>{card.translation}</LangText>
         </View>
         <View style={styles.example}>
           <Text accessibilityLabel={card.example} style={[type.body, styles.ink, fontFor(card.example, type.body), directionStyle(card.example)]}>

@@ -37,7 +37,7 @@ Person properties:
 | `cefr` | text or null | `A2` | profile saved or read |
 | `goal` | text | `travel` | profile saved or read |
 | `language_apps` | text | `none`, `one`, `two_or_three`, `four_or_more` | profile saved or read (onboarding, "How many language apps are on your phone?"; none for learners from before 2026-12-15) |
-| `would_pay` | text | `yes`, `maybe`, `already_pays`, `no` | profile saved or read (onboarding, "Would you pay for an app that grows your vocabulary?"; the same) |
+| `would_pay` | text | `yes`, `maybe`, `already_pays`, `no` | profile saved or read (onboarding, "Would you pay for an app that does only one thing: grow your vocabulary?"; the same) |
 | `daily_minutes` | number | `4` | profile saved, read, or changed (b20: the daily minimum; replaced `words_per_day`) |
 | `plan` | text | `free` | free-limits: `free`, `trial` or `pro`, each time `GET /v1/access` answers |
 | `app_language` | text | `fa` | app start, and when the app's language changes |
@@ -102,7 +102,7 @@ PostHog also adds its own properties to every event (`$app_version`, `$app_build
 | `practice_more_shown` | the practice more page opens (2026-12-14) | `left` (number, free-limits: the free minutes left; only for a limited learner, else none) | Review tab `MorePage` |
 | `free_limit_reached` | free-limits: the out-of-minutes page shows | `minutes_used` (number, today's session minutes), `from` (`more_page`, `practice_button`, `done_page`, `app_open`) | Review tab |
 | `upgrade_tapped` | free-limits: a "Try Pro" button or link is tapped | `from` (`minutes_used` = the out-of-minutes button, `minutes_link` = the link on the practice more page, `done_link` = the link on "See you tomorrow") | `paywall/open.ts` |
-| `practice_more_minutes_picked` | a tap on 2 · 3 · 4 that changes the pick (2026-12-14) | `minutes` (number, the new pick), `before` (number) | Review tab `MorePage` |
+| `practice_more_minutes_picked` | a tap on 2 · 4 · 6 that changes the pick (2026-12-14) | `minutes` (number, the new pick), `before` (number) | Review tab `MorePage` |
 | `end_card_shown` | an end card shows (2026-12-14) | `card` (`celebrate`, `planted`, `watered`), `index`, `of` (numbers: its place and how many cards), `word_count` (the card's words, 0 on the celebration), `more_chip` (true = "+N more" shows), `day_one` (the Day 1 card), `streak_days` (number or null) | `analytics/watch.ts` `watchEndCards` |
 | `end_card_swiped` | an end card is swiped or tapped away (2026-12-14) | `card`, `index`, `of` | `analytics/watch.ts` `watchEndCards` |
 | `word_info_seen` | the word info line shows on a turned card, once per card per app run (2026-12-14) | `card_id` (text), `parts` (number, 1 to 3), `level` (text, `B1`, or null) | `analytics/seen.ts`, called by `review/flashcard.tsx` |

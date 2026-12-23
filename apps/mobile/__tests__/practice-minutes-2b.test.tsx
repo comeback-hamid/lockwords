@@ -12,7 +12,7 @@ import type { Round } from '@/review/types';
 // b20-practice-minutes, app part 2B (specs/review/mobile): the practice screen has a clock, no rounds and no round card.
 // The cards flow from one server answer to the next until the learner's minutes are reached; the card on screen is
 // finished first; then the end cards (celebration, planted, watered), Kai's message and the widget card as before, and
-// the practice more page ("Practice for 3 more minutes", "I'm done for today").
+// the practice more page ("Practice for 4 more minutes", "I'm done for today").
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
@@ -181,33 +181,33 @@ describe('the planted and watered cards', () => {
 });
 
 describe('after the end cards', () => {
-  test('the practice more page: "Practice for 3 more minutes" (it starts on 3) starts a new session at 0:00', async () => {
+  test('the practice more page: "Practice for 4 more minutes" (it starts on 4) starts a new session at 0:00', async () => {
     await render(<ReviewScreen />);
     await reachGoal();
     await gotIt();
     await tapEndCard(); // celebration
     await tapEndCard(); // watered (the words were planted before)
-    await screen.findByRole('button', { name: 'Practice for 3 more minutes' });
+    await screen.findByRole('button', { name: 'Practice for 4 more minutes' });
     expect(screen.getByRole('button', { name: 'I’m done for today' })).toBeOnTheScreen();
     expect(screen.queryByText(/planted|watered/)).toBeNull(); // no counts on this page
-    await fireEvent.press(screen.getByRole('button', { name: 'Practice for 3 more minutes' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Practice for 4 more minutes' }));
     await screen.findByRole('button', { name: 'Got it' });
     expect(screen.getByText('0:00')).toBeOnTheScreen();
     expect(topWord()).toBe('w1'); // the cards that waited come first
   });
 
-  test('the extra minutes reached: "You did 3 more minutes!" with Kai cheering', async () => {
+  test('the extra minutes reached: "You did 4 more minutes!" with Kai cheering', async () => {
     await render(<ReviewScreen />);
     await reachGoal();
     await gotIt();
     await tapEndCard();
     await tapEndCard();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Practice for 3 more minutes' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Practice for 4 more minutes' }));
     await screen.findByRole('button', { name: 'Got it' });
     await reachGoal();
     await gotIt();
     await screen.findByTestId('end-card');
-    expect(screen.getByRole('header', { name: 'You did 3 more minutes!' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'You did 4 more minutes!' })).toBeOnTheScreen();
     expect(screen.getByTestId('kai-cheer')).toBeOnTheScreen();
   });
 
@@ -235,10 +235,10 @@ describe('after the end cards', () => {
     await gotIt();
     await tapEndCard();
     await tapEndCard();
-    await screen.findByRole('button', { name: 'Practice for 3 more minutes' });
+    await screen.findByRole('button', { name: 'Practice for 4 more minutes' });
     await first.unmount();
     setOpenInTab(false);
     await render(<ReviewScreen />);
-    await screen.findByRole('button', { name: 'Practice for 3 more minutes' });
+    await screen.findByRole('button', { name: 'Practice for 4 more minutes' });
   });
 });

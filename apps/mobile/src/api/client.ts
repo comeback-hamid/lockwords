@@ -458,7 +458,7 @@ export function createApi({ baseUrl, getToken, fetch: customFetch, deckPollMs = 
     },
     // free-limits: a practice session starts (the day's first, or a "Practice for N more minutes"). The server counts it.
     async startPracticeSession(minutes: number, first: boolean, platform: string): Promise<components['schemas']['PracticeSessionAnswer']> {
-      return unwrap(await client.POST('/v1/review/practice-session', { body: { minutes: minutes as 2 | 3 | 4, first, platform } }));
+      return unwrap(await client.POST('/v1/review/practice-session', { body: { minutes: minutes as 2 | 3 | 4 | 6, first, platform } }));
     },
     async fetchSummary(): Promise<ReviewSummary> {
       return unwrap(await client.GET('/v1/review/summary'));
