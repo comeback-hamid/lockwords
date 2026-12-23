@@ -169,7 +169,7 @@ export function createApp(deps?: AppDeps) {
     '*',
     cors({
       origin: (origin) => (origin && (deps?.webOrigins?.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) ? origin : null),
-      allowHeaders: ['Authorization', 'Content-Type', 'X-Time-Zone'],
+      allowHeaders: ['Authorization', 'Content-Type', 'X-Time-Zone', 'X-Practice'],
       allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       maxAge: 86400,
     }),
