@@ -1,7 +1,7 @@
 ## 1. Google Play and RevenueCat (no code)
-- [ ] 1.1 Subscription `lockwords_pro_yearly`, base plan `yearly` $49.99, 7-day free offer for new subscribers
+- [x] 1.1 Subscription `lockwords_pro_yearly`, base plan `yearly` $49.99, 7-day free offer for new subscribers
 - [ ] 1.2 Google Cloud service account with Play access; JSON in RevenueCat; Play app in RevenueCat (`goog_` key). Done: the Play app and its `goog_` key (saved in secrets.env). Not done: the service account, the Cloud console asks for Hamid's password
-- [ ] 1.3 Product in RevenueCat entitlement `pro` and the "Annual" package of the current offering
+- [x] 1.3 Product in RevenueCat entitlement `pro` and the "Annual" package of the current offering
 - [ ] 1.4 Real-time developer notifications (Pub/Sub topic from RevenueCat)
 
 ## 2. App
