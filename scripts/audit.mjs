@@ -4,10 +4,14 @@
 //
 // Skipped: picomatch. Hamid decided on 2026-11-17 to skip every picomatch advisory, in every session.
 // It reaches us only through React Native and Expo build tools, and GHSA-fc5q-39xc-vjpf covers every version (no fix to move to).
+//
+// Skipped: domutils. Hamid decided on 2026-12-24 (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr).
+// It reaches us only through react-native-svg > css-select, which we do not import, so it is not in the built app.
+// The fixed version (4.1.0) breaks css-select 5. Remove this skip when react-native-svg moves to a css-select that takes it.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const SKIPPED_PACKAGES = ['picomatch'];
+export const SKIPPED_PACKAGES = ['picomatch', 'domutils'];
 const BLOCKING = new Set(['high', 'critical']);
 
 /** The advisories that fail the check: high or critical, and not in a skipped package. */
