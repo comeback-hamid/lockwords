@@ -29,22 +29,44 @@ const setPage = (next: boolean | null) => {
   listeners.forEach((l) => l());
 };
 
-// Asked once at every app start (src/app/_layout.tsx), with no login: a new learner has none yet. Never throws.
-export async function loadAiPage() {
-  setPage(null);
+// The app stops waiting after WAIT_MS, but the question stays open: on a slow connection the answer took longer than
+// that, and a hidden page was shown (seen on Android, 2026-12-24). A late answer still counts.
+const GIVE_UP_MS = 20_000;
+let answered = false;
+let asking: Promise<void> | null = null;
+async function ask() {
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), WAIT_MS);
+  const timer = setTimeout(() => stop.abort(), GIVE_UP_MS);
   try {
     const res = await fetch(`${backend.apiUrl}/app-settings`, { signal: stop.signal });
     const { aiPermission } = (await res.json()) as { aiPermission?: unknown };
-    if (!res.ok || typeof aiPermission !== 'boolean') throw new Error('no answer');
+    if (!res.ok || typeof aiPermission !== 'boolean') return;
+    answered = true;
     setPage(aiPermission);
     await SecureStore.setItemAsync(AI_PAGE_KEY, aiPermission ? 'on' : 'off').catch(() => {});
   } catch {
-    setPage((await SecureStore.getItemAsync(AI_PAGE_KEY).catch(() => null)) !== 'off');
+    // no connection: the last answer counts, and "Would you pay" asks again
   } finally {
     clearTimeout(timer);
+    asking = null;
   }
+}
+
+// Asked at every app start (src/app/_layout.tsx), with no login: a new learner has none yet. Never throws.
+export async function loadAiPage() {
+  answered = false;
+  setPage(null);
+  asking = ask();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([asking, new Promise<void>((done) => (timer = setTimeout(done, WAIT_MS)))]);
+  clearTimeout(timer);
+  if (answered) return;
+  const last = await SecureStore.getItemAsync(AI_PAGE_KEY).catch(() => null);
+  if (!answered) setPage(last !== 'off');
+}
+// The page before it in onboarding: no answer yet (the app was opened with no connection) = ask again.
+export function askAiPageAgain() {
+  if (!answered && !asking && page !== null) asking = ask();
 }
 export const aiPageHidden = () => page === false;
 
