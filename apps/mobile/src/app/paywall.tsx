@@ -17,6 +17,7 @@ import { askPermission, permission } from '@/notifications/device';
 import { keepTrialReminder } from '@/notifications/trial';
 import { answerPaywall, type PaywallAnswer, type PaywallFrom } from '@/paywall/open';
 import { PaywallPhone } from '@/paywall/phone';
+import { byPlace } from '@/widgets/how-to';
 import { getStore } from '@/paywall/store';
 import type { FailReason, Offer } from '@/paywall/store-types';
 import { Testimonials } from '@/paywall/testimonials';
@@ -28,7 +29,8 @@ import { colors, green, ink, layout, ochre, paper, paywallLook, paywallType, rad
 // The paywall (openspec paywall-v3; Figma V3 6165:4405 and 6163:4438, small 6166:4417 and 6188:4429). Two steps on one
 // page: what you get, then how the free week works. The X keeps the free plan. Every price and the free days come from
 // the store; a learner whose free week is used up sees no "free" at all and buys on step 1.
-const LINES = ['paywall.line.lockScreen', 'paywall.line.plan', 'paywall.line.words', 'paywall.line.time'] as const;
+// Line 1 names where the words show: the lock screen on an iPhone, the home screen on Android (paywall-android).
+const lines = () => [byPlace({ lock: 'paywall.line.lockScreen', home: 'paywall.line.homeScreen', none: 'paywall.line.lockScreen' } as const), 'paywall.line.plan', 'paywall.line.words', 'paywall.line.time'] as const;
 const DOT = '·';
 const FROMS: readonly PaywallFrom[] = ['minutes_used', 'minutes_link', 'done_link', 'first_round'];
 
@@ -173,7 +175,7 @@ export default function PaywallScreen() {
               {t('paywall.headline')}
             </Text>
             <View style={styles.lines}>
-              {LINES.map((line) => (
+              {lines().map((line) => (
                 <View key={line} style={[styles.line, side.row]}>
                   <View style={styles.check}>
                     <Icon name="check" color={ink.onGreen} />

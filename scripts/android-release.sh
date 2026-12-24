@@ -15,6 +15,12 @@ npx expo prebuild -p android --clean --no-install
 grep -q "expo-channel-name&quot;:&quot;$LOCKWORDS_UPDATE_CHANNEL&quot;" android/app/src/main/AndroidManifest.xml \
   || { echo "AndroidManifest.xml does not have update channel '$LOCKWORDS_UPDATE_CHANNEL': stopped." >&2; exit 1; }
 echo "Over-the-air update channel: $LOCKWORDS_UPDATE_CHANNEL"
+# Android sells Pro through Google Play (docs/paywall.md, paywall-android). Without RevenueCat's Google key the app
+# could not sell: stop. The testimonials' photos come from a private folder, never from git.
+set -a; . ~/.config/lockwords/secrets.env; set +a
+export EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=${REVENUECAT_ANDROID_PUBLIC_KEY:-}
+case "$EXPO_PUBLIC_REVENUECAT_ANDROID_KEY" in goog_*) ;; *) echo "No REVENUECAT_ANDROID_PUBLIC_KEY (goog_...) in ~/.config/lockwords/secrets.env." >&2; exit 1 ;; esac
+EXPO_PUBLIC_TESTIMONIAL_PHOTOS=$(node "../../scripts/testimonial-photos.mjs" "$LOCKWORDS_UPDATE_CHANNEL"); export EXPO_PUBLIC_TESTIMONIAL_PHOTOS
 (cd android && ./gradlew app:assembleRelease app:bundleRelease -x lint -x test)
 out=build/android
 version=$(node -p "require('./app.json').expo.version")
