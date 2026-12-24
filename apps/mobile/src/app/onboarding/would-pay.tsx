@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT, type TextKey } from '@/i18n';
-import { aiPageHidden } from '@/onboarding/ai-permission';
+import { aiPageHidden, askAiPageAgain } from '@/onboarding/ai-permission';
 import { stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers, type Answers } from '@/onboarding/store';
 
@@ -21,6 +21,7 @@ export default function WouldPayScreen() {
   const t = useT();
   const router = useRouter();
   const [answer, setAnswer] = useState(getAnswers().wouldPay);
+  useEffect(askAiPageAgain, []); // does the server want the AI page? Usually known since the start
   return (
     <QuestionScreen
       step={stepFor('would-pay')}
