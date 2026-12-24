@@ -112,3 +112,29 @@ test('a server that never answers: the app goes on by itself after a short wait'
   await render(<TabsLayout />);
   expect(mockRedirect).toHaveBeenCalledWith('/ai-permission');
 });
+
+// Seen on Android, 2026-12-24: the answer came after the short wait, and a hidden page was shown.
+test('a slow connection: an answer that comes after the short wait still counts in onboarding', async () => {
+  jest.useFakeTimers();
+  mockFetch.mockImplementation(() => new Promise((yes) => setTimeout(() => yes({ ok: true, json: async () => ({ aiPermission: false }) }), 6000)));
+  await act(async () => {
+    await loadAiPermission();
+    const asked = loadAiPage();
+    await jest.advanceTimersByTimeAsync(3000);
+    await asked; // the app goes on, the question stays open
+    await jest.advanceTimersByTimeAsync(4000);
+  });
+  jest.useRealTimers();
+  await answerWouldPay();
+  expect(mockFetch).toHaveBeenCalledTimes(1);
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+  expect(mockKept.get(AI_PAGE_KEY)).toBe('off');
+});
+
+test('opened with no connection, online again at "Would you pay": it is asked again there', async () => {
+  mockFetch.mockRejectedValue(new Error('offline'));
+  await start();
+  server({ aiPermission: false });
+  await answerWouldPay();
+  expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/minutes');
+});
