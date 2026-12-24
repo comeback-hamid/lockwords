@@ -17,7 +17,7 @@ import { advance, newClock, run, stop, touched, waited, type Clock } from './clo
 // server (`POST /v1/review/practice-time`) every 30 s while the clock runs, when the clock stops (the app leaves the
 // front) and at the goal. A send that fails is tried again 30 s later; it never shows an error.
 // Hamid, 2026-12-13: the clock runs on every screen while the app is in front (`PracticeActivity` at the app's root);
-// only 10 s with no touch, scroll or typing pauses it. It never goes down.
+// only 30 s with no touch, scroll or typing pauses it. It never goes down.
 // Hamid, 2026-12-15: a wait for the app never takes from the learner's time. While any part of the app that is on screen
 // waits (`practiceWait`), the clock stands still.
 // Kept on the phone (`lockwords.practice`, in SECURE_KEYS), so a restart the same review day opens where it was; the
@@ -27,7 +27,7 @@ import { advance, newClock, run, stop, touched, waited, type Clock } from './clo
 export const PRACTICE_KEY = 'lockwords.practice';
 export type Stage = 'play' | 'ended' | 'more' | 'done';
 // `minutes`: the daily minimum (onboarding, Profile). `extraMinutes`: the length of a "Practice for N more minutes"
-// session, picked on the practice more page (2, 3 or 4; Hamid, 2026-12-14). It is extra time for now only: it never
+// session, picked on the practice more page (2, 4 or 6; Hamid, 2026-12-23). It is extra time for now only: it never
 // changes `minutes`, the promise or the reminders. null = the day's first session.
 // free-limits (Hamid, 2026-12-14): `usedMinutes` = the minutes of the sessions started today (the day's first one,
 // counted at its goal, plus each "more" session); a free learner has 4 a day (src/access/). `pending` = session
@@ -40,6 +40,9 @@ const devMinute = Number(process.env.EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS);
 export const MINUTE_S = __DEV__ && devMinute > 0 ? devMinute : 60;
 const SEND_EVERY_S = 30;
 const KEEP_EVERY_MS = 5_000;
+// The clock is read four times a second and drawn when its second changes. Read once a second, a late timer made one
+// second stay on screen for two and the next one skipped, as if the clock had stopped (Hamid, 2026-12-23).
+const TICK_MS = 250;
 export const DEFAULT_MINUTES = 2; // Hamid, 2026-12-13: onboarding asks for 2 minutes
 
 const today = () => reviewDayOf(appNow());
@@ -133,7 +136,7 @@ export const MAX_WAIT_MS = 60_000;
 const waits = new Map<symbol, number>();
 const waiting = () => [...waits.values()].some((since) => now() - since < MAX_WAIT_MS);
 const counted = () => (waiting() ? waited(clock, now()) : advance(clock, now()));
-// The app waits (cards, a sound, an answer of the server): the clock stands still until the function it gives is called.
+// The app waits (cards, an answer of the server): the clock stands still until the function it gives is called.
 export function practiceWait(): () => void {
   tick(); // the time up to the wait counts
   const id = Symbol('wait');
@@ -152,9 +155,10 @@ export function usePracticeWait(on: boolean) {
 function tick() {
   checkDay();
   clock = counted();
-  const was = state.dayMs;
+  const was = state;
+  if (clock.ms === was.dayMs) return;
   state = { ...state, dayMs: clock.ms };
-  if (state.dayMs !== was) {
+  if (Math.floor(state.dayMs / 1000) !== Math.floor(was.dayMs / 1000) || sessionSecondsOf(state) !== sessionSecondsOf(was)) {
     if (goalHit() && !goalSent) {
       goalSent = true;
       send(true);
@@ -171,7 +175,7 @@ export function practiceRun(on: boolean) {
   if (on === (clock.at !== null)) return;
   if (on) {
     clock = run({ ...clock, ms: state.dayMs }, now());
-    ticker = setInterval(tick, 1000);
+    ticker = setInterval(tick, TICK_MS);
     return;
   }
   if (ticker) clearInterval(ticker);

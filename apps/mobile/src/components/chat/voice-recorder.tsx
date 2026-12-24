@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { useT } from '@/i18n';
+import { noteActivity } from '@/practice/activity-note';
 import { colors, radius, space, type } from '@/theme/theme';
 
 import { VOICE_RECORDING } from './recording-options';
@@ -61,6 +62,7 @@ export function VoiceRecorder({ onCancel, onStop }: { onCancel(): void; onStop(u
     const timer = setInterval(() => {
       const now = recorder.getStatus();
       if (!now.isRecording) return;
+      noteActivity(); // speaking keeps the practice clock going, as typing does
       setDuration(now.durationMillis);
       setLevels((l) => pushLevel(l, level(now.metering)));
     }, LEVEL_MS);

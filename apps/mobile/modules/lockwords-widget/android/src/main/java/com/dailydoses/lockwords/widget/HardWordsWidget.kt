@@ -87,7 +87,9 @@ class HardWordsWidget : AppWidgetProvider() {
     private fun views(context: Context, entry: Entry, medium: Boolean, id: Int): RemoteViews {
       val isWord = entry.kind == "word"
       val v = RemoteViews(context.packageName, if (medium) R.layout.lw_widget_medium else R.layout.lw_widget_small)
-      // The label: HARD WORD for a word, LOCKWORDS else (two views, so each keeps its theme color in light and dark).
+      // The label: HARD WORD, REVIEW or NEW WORD for a word, LOCKWORDS else (two views, so each keeps its theme color in
+      // light and dark).
+      if (entry.label.isNotEmpty()) v.setTextViewText(R.id.lw_label, entry.label)
       v.setViewVisibility(R.id.lw_label, if (isWord) View.VISIBLE else View.GONE)
       v.setViewVisibility(R.id.lw_label_brand, if (isWord) View.GONE else View.VISIBLE)
       v.setTextViewText(R.id.lw_word, entry.word)

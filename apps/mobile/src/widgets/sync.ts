@@ -65,7 +65,7 @@ export async function syncWidget(now = new Date()): Promise<void> {
   }
 }
 
-// Delete account: the widget forgets the learner's words now (it shows "No hard words"), and their pictures are deleted.
+// Delete account: the widget forgets the learner's words now (it shows "No words yet"), and their pictures are deleted.
 export async function clearWidget(now = new Date()): Promise<void> {
   if (Platform.OS !== 'ios') return;
   const kai = await kaiPictures.kaiFiles().catch(() => NO_KAI);

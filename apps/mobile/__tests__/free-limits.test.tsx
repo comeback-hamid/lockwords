@@ -71,14 +71,14 @@ describe('the rule (src/access/limits.ts)', () => {
     expect(freeLeft(FREE, 6)).toBe(0);
   });
   test('the choices that fit; out of minutes under 2; the pick moves down to what fits', () => {
-    expect(moreChoices(null)).toEqual([2, 3, 4]);
+    expect(moreChoices(null)).toEqual([2, 4, 6]);
     expect(moreChoices(2)).toEqual([2]);
-    expect(moreChoices(3)).toEqual([2, 3]);
+    expect(moreChoices(4)).toEqual([2, 4]);
     expect(outOfMinutes(null)).toBe(false);
     expect(outOfMinutes(2)).toBe(false);
     expect(outOfMinutes(1)).toBe(true);
-    expect(fitPick(3, 2)).toBe(2);
-    expect(fitPick(3, null)).toBe(3);
+    expect(fitPick(4, 2)).toBe(2);
+    expect(fitPick(6, null)).toBe(6);
   });
 });
 

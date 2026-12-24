@@ -43,10 +43,11 @@ test('after the plan’s last slot its first slot comes again: the same words in
   expect(at(start + 3 * DAY + 0.2 * HOUR).word).not.toBe(at(start + 3 * DAY + 0.7 * HOUR).word); // still changing 3 days later
 });
 
-test('after 7 days without the app the widget says "Open Lockwords"', () => {
+test('after 7 days without the app the widget still shows a word (Hamid, 2026-12-23)', () => {
   const entries = toTimeline(plan, now, kai);
-  expect(entries.at(-1)).toEqual({ date: new Date(start + 7 * DAY), props: expect.objectContaining({ kind: 'stale', word: 'Open Lockwords' }) });
-  expect(entries.filter((e) => e.props.kind === 'stale')).toHaveLength(1);
+  expect(entries.at(-1)).toEqual({ date: new Date(start + 7 * DAY), props: expect.objectContaining({ kind: 'word' }) });
+  expect(entries.every((e) => e.props.kind === 'word' && e.props.word)).toBe(true);
+  expect(entries.at(-1)!.props.word).not.toBe(entries.at(-2)!.props.word);
 });
 
 test('a plan that starts inside a half hour (97 slots): its last 48 hours are repeated, with no hole and no slot twice', () => {
@@ -59,7 +60,7 @@ test('a plan that starts inside a half hour (97 slots): its last 48 hours are re
 test('a plan shorter than a day is not repeated', () => {
   const entries = toTimeline(planOf(start, 10), now, kai);
   expect(entries).toHaveLength(11);
-  expect(entries.at(-1)).toEqual({ date: new Date(start + 10 * HALF_HOUR), props: expect.objectContaining({ kind: 'stale' }) });
+  expect(entries.at(-1)).toEqual({ date: new Date(start + 10 * HALF_HOUR), props: expect.objectContaining({ kind: 'word' }) });
 });
 
 test('one hard word stays for the 7 days; its look and Kai’s pose still change', () => {
@@ -70,7 +71,7 @@ test('one hard word stays for the 7 days; its look and Kai’s pose still change
 });
 
 test('a night slot of a word with no look yet is still a word: no filled square, Kai rests, a tap opens that word', () => {
-  expect(toTimeline(plan, now, kai)[0]!.props).toEqual({ kind: 'word', word: 'w0', meaning: 't0', look: 0, kai: 'i', url: 'lockwords://review?first=c0' });
+  expect(toTimeline(plan, now, kai)[0]!.props).toEqual({ kind: 'word', label: 'HARD WORD', word: 'w0', meaning: 't0', look: 0, kai: 'i', url: 'lockwords://review?first=c0' });
 });
 
 test('Android: the same entries, so the home screen widget also changes every 30 minutes for 7 days', () => {
@@ -81,5 +82,5 @@ test('Android: the same entries, so the home screen widget also changes every 30
   expect([at(start + 0.2 * HOUR), at(start + 0.7 * HOUR), at(start + 2.7 * HOUR)]).toEqual(['w0', 'w1', 'w0']);
   expect(at(start + 48.2 * HOUR)).toBe('w0');
   expect(at(start + 5 * DAY + 0.2 * HOUR)).not.toBe(at(start + 5 * DAY + 0.7 * HOUR));
-  expect(entries.at(-1)).toMatchObject({ at: start + 7 * DAY, kind: 'stale' });
+  expect(entries.at(-1)).toMatchObject({ at: start + 7 * DAY, kind: 'word' });
 });

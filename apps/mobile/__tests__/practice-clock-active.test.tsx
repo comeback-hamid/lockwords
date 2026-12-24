@@ -7,8 +7,8 @@ import { loadPractice, practiceRun, practiceTouch, resetPractice, sessionSeconds
 
 // Practice clock fix (Hamid, 2026-12-13, build 23: "sometimes it's stuck at zero, sometimes at 28 seconds"). The new
 // rule (docs/product.md 7.2 "Practice minutes"): the clock counts every second while the app is in front and the
-// learner is active, on any screen. No touch, scroll or typing for more than 10 s pauses it; the next touch starts it
-// again. The app in the background pauses it. It never goes down.
+// learner is active, on any screen. No touch, scroll or typing for more than 30 s (10 s until Hamid, 2026-12-23) pauses
+// it; the next touch starts it again. The app in the background pauses it. It never goes down.
 jest.mock('@/auth/boot', () => ({ api: { savePracticeTime: jest.fn(async () => ({})) } }));
 const mockStore = new Map<string, string>();
 jest.mock('@/platform/key-store', () => ({
@@ -48,16 +48,16 @@ afterEach(() => {
 });
 
 describe('the clock (pure)', () => {
-  test('the idle time is one named constant: 10 seconds', () => {
-    expect(IDLE_MS).toBe(10_000);
+  test('the idle time is one named constant: 30 seconds', () => {
+    expect(IDLE_MS).toBe(30_000);
   });
 
-  test('no touch for more than 10 s pauses it; the next touch starts it again', () => {
+  test('no touch for more than 30 s pauses it; the next touch starts it again', () => {
     let c = run(newClock(), 0);
-    c = advance(c, 30 * S);
-    expect(seconds(c)).toBe(10);
-    c = touched(c, 40 * S); // back after a pause: the pause does not count
-    expect(seconds(advance(c, 43 * S))).toBe(13);
+    c = advance(c, 50 * S);
+    expect(seconds(c)).toBe(30);
+    c = touched(c, 60 * S); // back after a pause: the pause does not count
+    expect(seconds(advance(c, 63 * S))).toBe(33);
   });
 
   test('a touch every few seconds: every second counts', () => {
@@ -136,18 +136,18 @@ describe('on any screen, while active', () => {
     expect(sessionSeconds()).toBe(35);
   });
 
-  test('idle for more than 10 s: paused; the next touch starts it again', async () => {
+  test('idle for more than 30 s: paused; the next touch starts it again', async () => {
     await render(
       <PracticeActivity on>
         <Text>Kai</Text>
       </PracticeActivity>,
     );
     await fireEvent(screen.getByText('Kai'), 'touchStart', { nativeEvent: {} });
-    tick(25 * S);
-    expect(sessionSeconds()).toBe(10);
+    tick(45 * S);
+    expect(sessionSeconds()).toBe(30);
     await fireEvent(screen.getByText('Kai'), 'touchStart', { nativeEvent: {} });
     tick(3 * S);
-    expect(sessionSeconds()).toBe(13);
+    expect(sessionSeconds()).toBe(33);
   });
 
   test('off (onboarding not finished): nothing counts', async () => {
@@ -166,9 +166,9 @@ describe('typing counts', () => {
   test('a key in a text field keeps the clock going', () => {
     const { noteActivity } = jest.requireActual<typeof import('@/practice/activity-note')>('@/practice/activity-note');
     practiceRun(true);
-    tick(8 * S);
+    tick(25 * S);
     noteActivity();
-    tick(8 * S);
-    expect(sessionSeconds()).toBe(16);
+    tick(25 * S);
+    expect(sessionSeconds()).toBe(50);
   });
 });

@@ -168,18 +168,14 @@ describe('Practice: what holds the clock', () => {
     expect(sessionSeconds()).toBe(before);
   });
 
-  test('the sound of the word on screen is loading; another word’s sound holds nothing', async () => {
+  // Hamid, 2026-12-23: "Timer sometimes stops for no reason." The card can be read and swiped while its sound loads, so
+  // the sound no longer holds the clock (it did from 2026-12-15).
+  test('the sound of the word on screen is loading: the clock goes on', async () => {
     await openOn([asCard(1), asCard(2)]);
-    await act(async () => setSoundState('w2', 'loading'));
-    await spend(3);
-    expect(sessionSeconds()).toBeGreaterThanOrEqual(2);
-    const before = sessionSeconds();
     await act(async () => setSoundState('w1', 'loading'));
+    const before = sessionSeconds();
     await spend(8);
-    expect(sessionSeconds()).toBe(before);
-    await act(async () => setSoundState('w1', 'ready'));
-    await spend(3);
-    expect(sessionSeconds()).toBeGreaterThanOrEqual(before + 2);
+    expect(sessionSeconds()).toBeGreaterThanOrEqual(before + 7);
   });
 
   test('Undo asks the server', async () => {
