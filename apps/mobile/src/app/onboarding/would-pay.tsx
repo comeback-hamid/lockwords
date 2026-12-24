@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { OptionBox } from '@/components/option-box';
 import { QuestionScreen } from '@/components/question-screen';
 import { useT, type TextKey } from '@/i18n';
+import { aiPageHidden } from '@/onboarding/ai-permission';
 import { stepFor } from '@/onboarding/flow';
 import { getAnswers, setAnswers, type Answers } from '@/onboarding/store';
 
@@ -29,7 +30,7 @@ export default function WouldPayScreen() {
         disabled: !answer,
         onPress: () => {
           setAnswers({ wouldPay: answer });
-          router.push('/ai-permission'); // who gets what the learner writes, and a yes, before anything is saved
+          router.push(aiPageHidden() ? '/onboarding/minutes' : '/ai-permission'); // who gets what the learner writes, and a yes, before anything is saved
         },
       }}>
       <OptionBox<WouldPay> value={answer} onChange={setAnswer} options={ANSWERS.map((a) => ({ value: a.value, label: t(a.text) }))} />
