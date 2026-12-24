@@ -29,7 +29,7 @@ The server SHALL count a look for a word for every 30-minute widget slot of that
 - **THEN** its stage, due date and hard mark are what they were
 
 ### Requirement: Widget plan
-`GET /v1/widget/plan` SHALL answer `200` with `{ slots, endsAt }` for the signed-in learner: one slot for every half hour of the next 48 hours, day and night, and the end of the last slot. A slot has `at`, `cardId`, `word`, `translation` and `look` (1 to 5; in a night slot the looks the word has so far, 0 to 5). Only hard words are in the plan. The server keeps the plan to count looks. The call carries the learner's time zone. Without a valid token the answer is `401`.
+`GET /v1/widget/plan` SHALL answer `200` with `{ slots, endsAt }` for the signed-in learner: one slot for every half hour of the next 48 hours, day and night, and the end of the last slot. A slot has `at`, `cardId`, `word`, `translation` and `look` (1 to 5; in a night slot the looks the word has so far, 0 to 5). Each slot has `kind`: `hard`, `review` or `new`. The server keeps the plan to count looks. The call carries the learner's time zone. Without a valid token the answer is `401`.
 
 #### Scenario: Turns
 - **WHEN** the learner has 8 hard words with 0 looks
@@ -39,8 +39,15 @@ The server SHALL count a look for a word for every 30-minute widget slot of that
 - **WHEN** the learner has one hard word
 - **THEN** every slot is that word with looks 1 to 5, and after the 5th a new lap starts at look 1
 
+### Requirement: Always a word
+With a hard word, only hard words are in the plan. With none, the plan SHALL hold the words due today, then the new words of the ready decks in plan order, then the other reviewed words by due date (Hamid, 2026-12-23). A card with no translation is never shown.
+
 #### Scenario: No hard words
-- **WHEN** the learner has cards but none is hard
+- **WHEN** the learner has a word due today, new words in a ready deck, and none is hard
+- **THEN** the word due today is first with `kind` `review`, then the new words with `kind` `new`
+
+#### Scenario: No ready deck
+- **WHEN** the learner has no word in a ready deck
 - **THEN** `slots` is empty
 
 ### Requirement: Night turns
@@ -51,7 +58,7 @@ In the night slots (23:00 to 07:00) the words of the group SHALL take turns, one
 - **THEN** every night slot has another word than the slot before it, all 5 words show in the night, and the looks go on at 07:00 where they stopped
 
 ### Requirement: Widget order
-The plan SHALL hold only hard cards (the hard mark of the Review rules) that are not known and not removed. Up to 6 words take turns: the words whose looks have started, filled up with the oldest waiting cards. In the group the word with the fewest looks is next, then the oldest card. When every hard word has 5 looks, a new lap starts and every word counts from 0 again.
+While the learner has a hard card, the plan SHALL hold only hard cards (the hard mark of the Review rules) that are not known and not removed. Up to 6 words take turns: the words whose looks have started, filled up with the oldest waiting cards. In the group the word with the fewest looks is next, then the oldest card. When every hard word has 5 looks, a new lap starts and every word counts from 0 again.
 
 #### Scenario: The plan is made again
 - **WHEN** the learner has 12 hard words and the plan is asked for again every half hour

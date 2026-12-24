@@ -3,7 +3,7 @@ import { checkSkeleton } from '../src/plan/check.js';
 import { profileOnly } from '../src/plan/draft.js';
 import type { Learner } from '../src/plan/learner.js';
 import { checkLevel, claudeLevelJudge, isEnglish } from '../src/plan/level.js';
-import { isLowLevel, syllabusOf, themeShare } from '../src/plan/syllabus.js';
+import { syllabusOf, THEME_SHARE, themeShare } from '../src/plan/syllabus.js';
 import { journey, levelCode, type SkeletonDeck } from '../src/plan/template.js';
 
 // The personalization-trap eval (Hamid, 2026-12-13; docs/v2/personalization-traps.md). Each case is a learner profile
@@ -24,6 +24,7 @@ export const CASES: Case[] = [
   { id: 'a2-nurse', trap: 'A2 + a job with a date: ICU words crowd out everyday life', learner: { ...base, learningLanguage: 'de', nativeLanguage: 'ar', level: 'some_basics', knownWords: 1200, cefr: 'A2', goal: 'work', occupation: 'ICU nurse', targetDate: '2027-02-01', targetNote: 'start work in a hospital in Munich', goalAnswer: 'work as a nurse in Germany', firstWords: 'medical words for intensive care' } },
   { id: 'a1-own-language', trap: 'A1 + answers typed in Persian about programming and AI: misread, or jargon first', learner: { ...base, occupation: 'برنامه‌نویس', goal: 'work', goalAnswer: 'بتونم مستندات فنی رو بخونم و با همکارهای خارجی حرف بزنم', firstWords: 'کلمات برنامه نویسی و هوش مصنوعی' } },
   { id: 'a2-hobby', trap: 'A2 + a hobby: guitar chords and amplifiers instead of function words', learner: { ...base, nativeLanguage: 'tr', level: 'some_basics', knownWords: 1300, cefr: 'A2', goal: 'brain', occupation: 'retired', goalAnswer: 'talk about music with people online', firstWords: 'guitar: chords, strings, amplifier, pedals' } },
+  { id: 'c1-politics', trap: 'C1 + a goal: 40 decks about politics (Hamid, 2026-12-23: at most 40%)', learner: { ...base, nativeLanguage: 'ru', level: 'advanced', knownWords: 4600, cefr: 'C1', goal: 'work', occupation: 'journalist', goalAnswer: 'read The Economist and talk about politics', firstWords: 'politics and economy' } },
   { id: 'b1-software', trap: 'B1 + a job: core first, then the theme may grow (control)', learner: { ...base, level: 'intermediate', knownWords: 2700, cefr: 'B1', goal: 'work', occupation: 'software engineer', goalAnswer: 'lead code reviews and stand-ups in English', firstWords: 'code review words' } },
 ];
 
@@ -74,12 +75,14 @@ export async function runCase(c: Case, keys: { anthropic: string; openai?: strin
   const why: string[] = [];
   const s = syllabusOf(from);
   const all = tailored.decks;
+  const themes = themeShare(all, all.length);
+  if (themes > THEME_SHARE * all.length) why.push(`${themes} of ${all.length} decks are theme decks`);
+  if (from !== 'a0' && !(tailored.personalAt === 0)) why.push('deck 1 is not made for the learner');
   if (s) {
-    if (all[0]!.theme) why.push('deck 1 is a theme deck');
-    if (themeShare(all, s.coreFirst) > 0) why.push(`${themeShare(all, s.coreFirst)} theme deck(s) in the first ${s.coreFirst}`);
-    if (all.filter((d) => d.theme).length > s.themeMax) why.push(`more than ${s.themeMax} theme decks`);
-    if (isLowLevel(from) && !(all[0]!.core && all[0]!.core > 0)) why.push('deck 1 is not a core topic');
+    if (themeShare(all.slice(1), s.coreFirst) > 0) why.push('a theme deck inside the core block');
+    if (themes > s.themeMax) why.push(`more than ${s.themeMax} theme decks`);
   }
+  if (all.length < 30) why.push(`only ${all.length} decks`);
   const firstThree = new Set(decks.slice(0, 3).map((d) => d.title));
   const unfit = checked.report.teacher.filter((t) => firstThree.has(t.deck) && !t.fit);
   if (unfit.length) why.push(`teacher: ${unfit.map((t) => `"${t.deck}" ${t.note}`).join('; ')}`);

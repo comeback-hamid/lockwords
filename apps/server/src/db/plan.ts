@@ -363,7 +363,7 @@ export function createLearnerPlanStore(db: Db, clock: () => Date = () => new Dat
       const c = row.card;
       if (!c.translation) return 'not_ready';
       const path = picturePath(c.pictureId), voice = voicePath(c.voiceId);
-      return { id: c.id, word: c.word, translation: c.translation, ...(c.meaning ? { meaning: c.meaning } : {}), ...(infoOut(c.info) ? { info: infoOut(c.info) } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage, planted: c.plantedAt != null || c.stage > 0 };
+      return { id: c.id, word: c.word, translation: c.translation, ...(infoOut(c.info) ? { info: infoOut(c.info) } : {}), example: c.example, exampleTranslation: c.exampleTranslation, ...(path ? { picturePath: path } : {}), ...(voice ? { voicePath: voice } : {}), stage: c.stage, planted: c.plantedAt != null || c.stage > 0 };
     },
   };
 }

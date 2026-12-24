@@ -88,8 +88,9 @@ test('sessions: Pro has no limit; a new review day starts at 0', async () => {
   now = new Date('2026-12-14T10:00:00Z');
 });
 
-test('sessions: only 2, 3 or 4 minutes', async () => {
+test('sessions: only 2, 3, 4 or 6 minutes (6 since 2026-12-23; app versions before that send 3)', async () => {
   const l = await learner({});
+  for (const minutes of [2, 3, 4, 6]) expect((await l.call('/v1/review/practice-session', 'POST', { minutes, first: false, platform: 'ios' })).status).toBe(200);
   for (const minutes of [1, 5, 2.5]) expect((await l.call('/v1/review/practice-session', 'POST', { minutes, first: true, platform: 'ios' })).status).toBe(400);
 });
 

@@ -7,8 +7,19 @@ const advisory = (name, severity, url = `https://github.com/advisories/${name}`)
 // The shape of `npm audit --json`: a package's `via` holds advisories (objects) or the names of packages it gets them from.
 const report = (vulnerabilities) => ({ vulnerabilities });
 
-test('picomatch is the only skipped package', () => {
-  assert.deepEqual(SKIPPED_PACKAGES, ['picomatch']);
+test('picomatch and domutils are the only skipped packages', () => {
+  assert.deepEqual(SKIPPED_PACKAGES, ['picomatch', 'domutils']);
+});
+
+test('a high domutils advisory does not block, nor do the packages that only depend on it', () => {
+  const found = blocking(
+    report({
+      domutils: { name: 'domutils', severity: 'high', via: [advisory('domutils', 'high')] },
+      'css-select': { name: 'css-select', severity: 'high', via: ['domutils'] },
+      'react-native-svg': { name: 'react-native-svg', severity: 'high', via: ['css-select'] },
+    }),
+  );
+  assert.deepEqual(found, []);
 });
 
 test('a high picomatch advisory does not block, nor do the packages that only depend on it', () => {
