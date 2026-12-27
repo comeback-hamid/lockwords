@@ -11,6 +11,9 @@ import { longDate } from './trial-dates';
 
 export type PhoneWord = { word: string; translation: string };
 const look = paywallLook.phone;
+// The wallpaper has its size in points: "100%" leaves out the screen's side padding, and a dark band stayed at the right.
+const screenWidth = look.width - 2 * look.frame;
+const screenHeight = look.height - look.frame;
 const LOCK = '🔒';
 const home = look.home;
 const ICONS = [home.icon1, home.icon2, home.icon2, home.icon1];
@@ -45,7 +48,7 @@ export function PaywallPhone({ words, small, now }: { words: PhoneWord[]; small:
       style={{ width: look.width * scale, height: look.height * scale }}>
       <View style={[styles.phone, { transform: [{ scale }] }]}>
         <View style={styles.screen}>
-          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Svg testID="paywall-phone-wallpaper" style={styles.wallpaper} width={screenWidth} height={screenHeight}>
             <Defs>
               <LinearGradient id="paywall-screen" x1="0.1" y1="0" x2="0.9" y2="1">
                 <Stop offset="0.14" stopColor={look.screen[0]} />
@@ -98,6 +101,7 @@ export function PaywallPhone({ words, small, now }: { words: PhoneWord[]; small:
 const styles = StyleSheet.create({
   phone: { width: look.width, height: look.height, paddingTop: look.frame, paddingHorizontal: look.frame, borderTopLeftRadius: look.radius, borderTopRightRadius: look.radius, borderBottomLeftRadius: look.radius, borderBottomRightRadius: look.radius, backgroundColor: look.frameColor, transformOrigin: 'top left' },
   screen: { flex: 1, alignItems: 'center', borderRadius: look.screenRadius, overflow: 'hidden', paddingHorizontal: 10 },
+  wallpaper: { position: 'absolute', left: 0, top: 0, width: screenWidth, height: screenHeight },
   island: { width: look.island.width, height: look.island.height, marginTop: look.island.top, marginBottom: 5, borderRadius: radius.pill, backgroundColor: pure.black },
   white: { color: lockScreen.text },
   center: { textAlign: 'center' },

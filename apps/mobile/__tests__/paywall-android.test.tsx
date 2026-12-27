@@ -1,11 +1,12 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import Purchases from 'react-native-purchases';
 
 import PaywallScreen from '@/app/paywall';
 import { createFakeStore } from '@/paywall/fake-store';
 import { createStoreForTests, freeDays, storeKey } from '@/paywall/revenuecat.android';
 import { setStoreForTests } from '@/paywall/store';
+import { paywallLook } from '@/theme/theme';
 
 // paywall-android (Hamid, 2026-12-21 "turn it on for android"): Android buys Pro through Google Play with RevenueCat,
 // like the iPhone. Google gives the free week in a "free phase" of the plan, and only shows offers a learner may get.
@@ -73,4 +74,15 @@ test('Android step 1 shows the home screen, never a lock screen', async () => {
   expect(screen.getByText('Review words on your home screen')).toBeOnTheScreen();
   expect(screen.queryByText('Review words on your lock screen')).toBeNull();
   expect(screen.getByTestId('paywall-phone-home')).toBeOnTheScreen();
+});
+
+test('the phone picture: the wallpaper fills the whole screen of the phone, with no dark band at the right', async () => {
+  // "100%" was measured without the screen's side padding, so the wallpaper ended 20 points early (2026-12-27).
+  Platform.OS = 'android';
+  setStoreForTests(createFakeStore());
+  await render(<PaywallScreen />);
+  await act(async () => {});
+  const { width, height, frame } = paywallLook.phone;
+  const wallpaper = StyleSheet.flatten(screen.getByTestId('paywall-phone-wallpaper', { includeHiddenElements: true }).props.style);
+  expect(wallpaper).toMatchObject({ width: width - 2 * frame, height: height - frame });
 });
