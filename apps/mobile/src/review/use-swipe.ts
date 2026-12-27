@@ -6,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Direction } from '@/api/client';
 import { useReduceMotion } from '@/components/use-reduce-motion';
+import { KAI_STILL_FOR_TESTS } from '@/kai/still-for-tests';
 import { nudgeOffset, type Nudge } from '@/review/nudge';
 import { allowedMove, flyTarget, labelStrength, swipeDirection } from '@/review/swipe';
 import { NO_PULL, type Pull } from '@/review/swipe-tint';
@@ -38,7 +39,7 @@ const moves = process.env.NODE_ENV !== 'test';
 // no tint, no stamp, and the card under it does not rise.
 export function useSwipe({ enabled, lead, onSwipe, only = null, allowed = true, pull, leaves = null, nudge = null }: { enabled: boolean; lead: SharedValue<number>; onSwipe(direction: Direction): void; only?: Direction | null; allowed?: boolean; pull?: SharedValue<Pull>; leaves?: Direction | null; nudge?: Nudge | null }) {
   const { width, height } = useWindowDimensions();
-  const still = useReduceMotion();
+  const still = useReduceMotion() || KAI_STILL_FOR_TESTS;
   const n = useSharedValue(0); // the nudge: 0 = at rest, 1 = full
   const nudgeKind = useSharedValue<Nudge | null>(nudge);
   const nudging = enabled && !!nudge && !still && moves;

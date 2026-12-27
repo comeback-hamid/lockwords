@@ -9,7 +9,9 @@ appId: com.dailydoses.lockwords
         id: "end-card"
     commands:
       - runFlow: close-reminder-ask.yaml  # build 18: Kai's reminder sheet may cover the card
+      - runFlow: close-rating.yaml
       - tapOn:
           id: "end-card"
       - waitForAnimationToEnd:
           timeout: 1500
+- runFlow: close-rating.yaml

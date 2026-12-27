@@ -1,0 +1,12 @@
+# The phone's own "Enjoying Lockwords?" window (src/rate/ask.ts) opens over the end cards after a good session and
+# covers them (found 2026-12-24 on iOS 26.5). Flows that are not about the rating answer "Not Now". Harmless when it is
+# not there.
+appId: com.dailydoses.lockwords
+---
+- runFlow:
+    when:
+      visible: "Tap a star to rate it on the App Store\\."
+    commands:
+      - tapOn: "Not Now"
+      - waitForAnimationToEnd:
+          timeout: 1500
