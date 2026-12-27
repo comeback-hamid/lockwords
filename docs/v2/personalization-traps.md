@@ -6,6 +6,12 @@ A1, A2 you have to give them the same template for all users at that level. Pers
 higher levels."
 
 ## The rule, by level
+**Changed by Hamid on 2026-12-23** ("personalization backfires … you always have to keep 60% of the decks generic"). A
+theme deck is now every deck made for what the learner told us, their main goal too. At every level at most 40% are theme
+decks, at every point of the plan (C: `placeCore`). A0: none. A1 and up: the first deck is made for the learner; at A1
+to B1 the core block follows it. This replaces "a theme deck is never first" below and "personalization leads" from B2.
+The first deck at A1 gets the judge while the plan is made (J). The text below is the rule of 2026-12-13.
+
 - **A0–A2: a teacher's core syllabus.** Every learner at the level gets the same core topics, in the same order
   (greetings, numbers, family, food, home, daily routine, …). The list is `SYLLABUS` in
   `apps/server/src/plan/syllabus.ts`, taken from the order of our own judged English templates. The learner's theme

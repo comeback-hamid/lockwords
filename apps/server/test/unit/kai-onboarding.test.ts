@@ -60,17 +60,19 @@ test('answers: trimmed, empty ones left out, at most 300 characters', () => {
 
 test('a date is kept only when it is a real day that is not in the past', () => {
   const turns = [kai('q'), me('a'), kai('q'), me('a')];
-  const date = (targetDate: string) => checkTurn(input(turns), raw({ done: true, lines: [], answers: { occupation: '', targetDate, targetNote: 'ready for my interview', firstWords: '' } })).answers;
+  const date = (targetDate: string) => checkTurn(input(turns, { goal: 'exam', exam: 'ielts' }), raw({ done: true, lines: [], answers: { occupation: '', targetDate, targetNote: 'ready for my interview', firstWords: '' } })).answers;
   expect(date('2027-01-20')).toEqual({ targetDate: '2027-01-20', targetNote: 'ready for my interview' });
   expect(date('2026-02-30').targetDate).toBeUndefined();
   expect(date('next month').targetDate).toBeUndefined();
   expect(date('2025-01-20').targetDate).toBeUndefined();
 });
 
-test('a date is only for exam, travel, moving and work goals', () => {
+test('a date is only for an exam (Hamid, 2026-12-23; before: travel, moving and work too)', () => {
   const turns = [kai('q'), me('a'), kai('q'), me('a')];
-  const r = checkTurn(input(turns, { goal: 'brain' }), raw({ done: true, lines: [], answers: { occupation: '', targetDate: '2027-01-20', targetNote: 'sharp', firstWords: '' } }));
-  expect(r.answers).toEqual({});
+  for (const goal of ['brain', 'travel', 'move_abroad', 'work'] as const) {
+    const r = checkTurn(input(turns, { goal }), raw({ done: true, lines: [], answers: { occupation: '', targetDate: '2027-01-20', targetNote: 'sharp', firstWords: '' } }));
+    expect(r.answers).toEqual({});
+  }
 });
 
 // --- the prompt ---
@@ -84,9 +86,10 @@ test('the prompt says what Kai knows, and never lets Kai ask for the level', () 
   expect(prompt).toContain('2026-12-02');
 });
 
-test('the date question is offered only for the four goals', () => {
-  expect(onboardingPrompt(input()).prompt).toMatch(/date/i);
-  expect(onboardingPrompt(input([], { goal: 'brain' })).prompt).toMatch(/do not ask for a date/i);
+test('the date question is offered only for an exam', () => {
+  expect(onboardingPrompt(input([], { goal: 'exam', exam: 'ielts' })).prompt).toMatch(/may ask for the day of their exam/i);
+  for (const goal of ['brain', 'travel', 'move_abroad', 'work'] as const) expect(onboardingPrompt(input([], { goal })).prompt).toMatch(/do not ask for a date/i);
+  expect(onboardingPrompt(input()).system).toMatch(/never ask when/i);
 });
 
 // --- the stand-in (local runs and tests) ---
@@ -103,12 +106,15 @@ async function play(l: Partial<Learner>, answers: string[]) {
   return seen;
 }
 
-test('stand-in, work goal: job, date, what first, then done with the answers', async () => {
+test('stand-in, work goal: job, goal, what first, then done with the answers; a date in the goal is not kept', async () => {
   const seen = await play({}, ['Product designer', 'A job interview on 2027-01-20', 'Words for my interview']);
   expect(seen).toHaveLength(4);
   expect(seen[0]!.options).toBeUndefined(); // the job is an open question
   expect(seen[2]!.options!.length).toBeGreaterThanOrEqual(2);
-  expect(seen[3]).toMatchObject({ done: true, answers: { occupation: 'Product designer', targetDate: '2027-01-20', firstWords: 'Words for my interview' } });
+  expect(seen[3]).toMatchObject({ done: true, answers: { occupation: 'Product designer', firstWords: 'Words for my interview' } });
+  expect(seen[3]!.answers.targetDate).toBeUndefined();
+  const exam = await play({ goal: 'exam', exam: 'ielts' }, ['Nurse', 'Pass my exam on 2027-01-20', 'Words for speaking']);
+  expect(exam[3]!.answers.targetDate).toBe('2027-01-20');
 });
 
 test('stand-in, brain goal: two questions and no date', async () => {

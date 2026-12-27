@@ -382,7 +382,7 @@ Before you answer, check every item: Is the word real and correctly spelled? Doe
 
 **Checks after the answer:** drop items with no word, translation or example; drop duplicates (case-insensitive); fewer than 10 left → treat as failed.
 
-**What the card shows:** low levels (a0–a2) see the translation in their own language; high levels (b1–b2) see the simple meaning in the target language. Every word has a pronunciation button.
+**What the card shows:** every level sees the translation in the learner's own language (Hamid, 2026-12-23). Every word has a pronunciation button.
 
 ### 2.4 Timing (so the deck is ready and fits the level)
 

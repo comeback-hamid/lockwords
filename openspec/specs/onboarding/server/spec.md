@@ -329,3 +329,10 @@ The onboarding Kai chat SHALL be told the learner's daily minutes in place of th
 #### Scenario: The plan box
 - **WHEN** a learner who picked 2 minutes reads the plan
 - **THEN** the plan has `dailyMinutes: 2` and still has `wordsPerDay`
+
+### Requirement: A date only for an exam
+Kai SHALL ask for a date, and the server SHALL keep one, only when the learner's goal is "Pass an exam" (Hamid, 2026-12-23).
+
+#### Scenario: A trip
+- **WHEN** a learner with the goal "travel" says they go to Spain in May
+- **THEN** Kai asks no date and `targetDate` stays empty

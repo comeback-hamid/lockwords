@@ -1974,7 +1974,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The hard words for the widget, one per 30-minute slot, for the next 48 hours */
+                /** @description The words for the widget (the hard ones; with none, words to review and coming words), one per 30-minute slot, for the next 48 hours */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3896,7 +3896,7 @@ export interface paths {
                         "application/json": components["schemas"]["PracticeSessionAnswer"];
                     };
                 };
-                /** @description Not 2, 3 or 4 minutes */
+                /** @description Not 2, 3, 4 or 6 minutes */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4460,6 +4460,8 @@ export interface components {
             example?: string;
             imageUrl?: string;
             stage?: number;
+            /** @enum {string} */
+            kind?: "hard" | "review" | "new";
         };
         NotificationWords: {
             /** @enum {string} */
@@ -4963,7 +4965,7 @@ export interface components {
             error: "bad_request";
         };
         PracticeSessionStart: {
-            minutes: 2 | 3 | 4;
+            minutes: 2 | 3 | 4 | 6;
             first: boolean;
             platform?: string;
         };

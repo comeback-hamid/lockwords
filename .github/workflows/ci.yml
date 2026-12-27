@@ -96,7 +96,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Fails on high and critical advisories. Skips picomatch (see scripts/audit.mjs for why).
+      # Fails on high and critical advisories. Skips picomatch and domutils (see scripts/audit.mjs for why).
       - name: npm audit (high and critical)
         run: npm run audit
       - name: script tests (audit rule, docs pages)

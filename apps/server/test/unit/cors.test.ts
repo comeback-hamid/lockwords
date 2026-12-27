@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { beforeAll, expect, test } from 'vitest';
 
 import { createApp, type UsersStore } from '../../src/app.js';
@@ -37,4 +39,13 @@ test('WEB_ORIGINS is a comma list in the environment', () => {
   const env = loadEnv({ ...base, WEB_ORIGINS: 'https://a.example, https://b.example' });
   expect(env.WEB_ORIGINS).toEqual(['https://a.example', 'https://b.example']);
   expect(loadEnv({ ...base, WEB_ORIGINS: undefined }).WEB_ORIGINS).toEqual([]);
+});
+
+// Found on 2026-12-23: the app sends X-Practice on every call since V3 batch 3 (#225), and a browser then refused every answer.
+test('a browser may send every header the app sends', async () => {
+  const client = readFileSync(new URL('../../../mobile/src/api/client.ts', import.meta.url), 'utf8');
+  const sent = [...client.matchAll(/headers\.set\('([^']+)'/g)].map((m) => m[1]!.toLowerCase());
+  expect(sent).toContain('x-practice');
+  const allowed = ((await preflight('http://localhost:8095')).headers.get('Access-Control-Allow-Headers') ?? '').toLowerCase().split(',').map((h) => h.trim());
+  for (const header of sent) expect(allowed).toContain(header);
 });

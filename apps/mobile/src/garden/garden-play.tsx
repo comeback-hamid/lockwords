@@ -7,7 +7,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion';
 import { KAI_STILL_FOR_TESTS } from '@/kai/still-for-tests';
 
 import { stillLayers, type GardenClip, type GardenSpec, type GardenStill } from './still';
-import { AnimatedG, GARDEN, Layers } from './word-plant';
+import { AnimatedG, GARDEN, Layers, shownAs } from './word-plant';
 
 // Garden clips joined into one small film (Hamid, 2026-12-14; preview: research/lockscreen-words/practice-end-2026-12-14/
 // watering-animation-preview.html). The clips come from the guide's garden (garden-spec.json) and are drawn by the
@@ -69,9 +69,10 @@ export function filmAt(film: GardenFilm, ms: number, loop = false): { id: string
 function Part({ part, time }: { part: GardenPart; time: SharedValue<number> }) {
   const { clip, start, last } = part;
   const frame = useDerivedValue(() => partFrame(time.get(), start, clip.durationMs, clip.frames));
-  const props = useAnimatedProps(() => ({ opacity: partOn(time.get(), start, clip.durationMs, last) ? 1 : 0 }));
+  // Shown or hidden with `display`, never `opacity` (see `shownAs` in word-plant.tsx: an Android crash).
+  const props = useAnimatedProps(() => ({ display: shownAs(partOn(time.get(), start, clip.durationMs, last)) }));
   return (
-    <AnimatedG opacity={start === 0 ? 1 : 0} animatedProps={props}>
+    <AnimatedG display={shownAs(start === 0)} animatedProps={props}>
       <Layers layers={clip.layers} clock={frame} />
     </AnimatedG>
   );

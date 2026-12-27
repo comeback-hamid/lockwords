@@ -17,7 +17,7 @@ On iOS the app SHALL load `GET /v1/widget/plan` and give the slots to the widget
 - **THEN** the widget timeline is not changed and no error shows
 
 ### Requirement: Lock screen widgets
-The widget "Lockwords" SHALL offer two lock screen sizes that follow Figma "Widgets" (v1 frames): rectangular and inline. It shows hard words only, and never a number of cards. They use no color and have no buttons. A word or meaning that is too long gets a smaller font, then is cut with "…".
+The widget "Lockwords" SHALL offer two lock screen sizes that follow Figma "Widgets" (v1 frames): rectangular and inline. It always shows a word of the plan, hard words first (Hamid, 2026-12-23), and never a number of cards. They use no color and have no buttons. A word or meaning that is too long gets a smaller font, then is cut with "…".
 
 #### Scenario: Rectangular
 - **WHEN** the current slot is a word
@@ -39,13 +39,13 @@ The widget "Lockwords" SHALL offer two lock screen sizes that follow Figma "Widg
 - **WHEN** the current slot is look 3 of the hard word "la cuenta"
 - **THEN** the rectangular widget shows "la cuenta" and "the bill" only
 
-#### Scenario: No hard words
-- **WHEN** the plan has no slots, or the widget was added before the app had a plan
-- **THEN** it shows "No hard words" and "Swipe left in Review"
+#### Scenario: No words
+- **WHEN** the plan has no slots (no deck is ready), or the widget was added before the app had a plan
+- **THEN** it shows "No words yet" and "Open Lockwords"
 
 #### Scenario: The list ran out
 - **WHEN** the time is after `endsAt`
-- **THEN** it shows "Open Lockwords" and "for your hard words"
+- **THEN** it still shows a word of the plan
 
 ### Requirement: A tap opens Review on that word
 A tap on the widget while it shows a word SHALL open the app on the Review tab, inside the round, with that word as the first card. A tap on the "No hard words" or "Open Lockwords" entry opens the Review tab as it is. If the round cannot be loaded, the Review tab shows its own error.
@@ -63,7 +63,7 @@ A tap on the widget while it shows a word SHALL open the app on the Review tab, 
 - **THEN** the Review tab opens as it is
 
 ### Requirement: Home screen widgets
-The widget "Lockwords" SHALL offer a small and a medium home screen size that follow Figma "Widgets" (v1 frames). They follow the phone's light or dark look, use one color on a tinted or clear home screen, and have no buttons. Kai is in color in every word, also a long one. A meaning or example in a right-to-left script is aligned to the right. They show hard words only. A tap opens Review on that word, as on the lock screen.
+The widget "Lockwords" SHALL offer a small and a medium home screen size that follow Figma "Widgets" (v1 frames). They follow the phone's light or dark look, use one color on a tinted or clear home screen, and have no buttons. Kai is in color in every word, also a long one. A meaning or example in a right-to-left script is aligned to the right. The label SHALL say why the word is there: "HARD WORD", "REVIEW" or "NEW WORD". A tap opens Review on that word, as on the lock screen.
 
 #### Scenario: Small
 - **WHEN** the current slot is look 1 of "el mesero"
@@ -81,9 +81,9 @@ The widget "Lockwords" SHALL offer a small and a medium home screen size that fo
 - **WHEN** the phone is in dark mode
 - **THEN** the widget uses the dark colors of the Figma dark frame
 
-#### Scenario: No hard words
+#### Scenario: No words
 - **WHEN** the plan has no slots
-- **THEN** the widget shows "No hard words", "Swipe left in Review" and Kai
+- **THEN** the widget shows "No words yet", "Open Lockwords" and Kai
 
 ### Requirement: Pictures for the widget
 When the app hands over a plan, it SHALL save the picture of each slot's word as a file in the folder shared with the widget, once per picture, and delete the picture files of words that are no longer in the plan. The server's pictures are small already (512×410), so they are saved as they are. A picture that cannot be downloaded is skipped. The app marks the word in the example for bold (`**word**`), the same way the review card finds it.
@@ -97,7 +97,7 @@ When the app hands over a plan, it SHALL save the picture of each slot's word as
 - **THEN** the plan is still handed over and that word shows with no picture
 
 ### Requirement: Android home screen widget
-On Android the app SHALL offer one home screen widget "Lockwords" that shows the learner's hard words with the same plan as the iOS widgets: one entry per 30-minute slot, the look (1 to 5) as five squares, Kai's pose by the look, and "No hard words" or "Open Lockwords" when there is no word to show. It SHALL follow the phone's light or dark look. Android phones have no lock screen widgets, so there is none.
+On Android the app SHALL offer one home screen widget "Lockwords" that shows the learner's words with the same plan as the iOS widgets: one entry per 30-minute slot, the look (1 to 5) as five squares, Kai's pose by the look, and "No words yet" only when no deck is ready. It SHALL follow the phone's light or dark look. Android phones have no lock screen widgets, so there is none.
 
 #### Scenario: Small
 - **WHEN** the widget is 2 by 2 cells and the current entry is look 1 of "el mesero"
@@ -111,9 +111,9 @@ On Android the app SHALL offer one home screen widget "Lockwords" that shows the
 - **WHEN** the app handed over a plan and is then closed, and the next slot starts
 - **THEN** the widget shows that slot's word without the app being opened
 
-#### Scenario: No hard words
+#### Scenario: No words
 - **WHEN** the plan has no slots
-- **THEN** the widget shows "No hard words", "Swipe left in Review" and Kai
+- **THEN** the widget shows "No words yet", "Open Lockwords" and Kai
 
 #### Scenario: The plan ran out
 - **WHEN** the time is after the plan's end

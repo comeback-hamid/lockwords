@@ -129,9 +129,9 @@ beforeEach(async () => {
 test('GET /v1/widget/plan: only what the widget needs, and the plan is kept', async () => {
   const p = await plan();
   expect(p.slots.slice(0, 3)).toEqual([
-    { at: '2026-11-25T09:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 1 },
-    { at: '2026-11-25T09:30:00.000Z', cardId: 'c2', word: 'w2', translation: 't2', look: 1 },
-    { at: '2026-11-25T10:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 2 },
+    { at: '2026-11-25T09:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 1, kind: 'hard' },
+    { at: '2026-11-25T09:30:00.000Z', cardId: 'c2', word: 'w2', translation: 't2', look: 1, kind: 'hard' },
+    { at: '2026-11-25T10:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 2, kind: 'hard' },
   ]);
   expect(p.endsAt).toBe(p.slots.length ? new Date(new Date(p.slots.at(-1)!.at).getTime() + 30 * 60_000).toISOString() : null);
   expect(kept!.slots.length).toBe(p.slots.length);

@@ -56,7 +56,7 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       const base: Template | null = template ?? (draft ? { id: 'draft', learning: learner.learningLanguage, from, to, decks: draft } : null);
 
       let decks: SkeletonDeck[] | null = null;
-      let personalAt: number | null = null; // where the deck the model wrote for this learner is (A0–B1: a theme deck goes after the core block)
+      let personalAt: number | null = null; // where the deck the model wrote for this learner is: deck 1, or null = none
       if (base) {
         // One strong call, one more try. A wrong or failed answer never costs the learner their plan: the template (or draft) is good as it is.
         for (let attempt = 0; attempt < 2 && !decks; attempt++) {
@@ -92,14 +92,13 @@ export async function makePlan(deps: MakeDeps, userId: string): Promise<boolean>
       // A plan with no template is judged on the decks that are made ready now (the first three): 40 calls would make
       // the learner wait too long. A plan made from a draft too: the draft was not judged, and its first three decks
       // include the tailored first deck.
-      // The deck written for this learner is judged wherever it is (from A0 to B1 a theme deck sits after the core block).
       // From A2 to B1 the judge is also the teacher check (Hamid, 2026-12-13), in the same calls. At A0–A1 the plan
-      // waits for no judge, as before (a Fable call would add about 5 to 12 s to "Making your plan"): deck 1 is a core
-      // deck written without the theme; every later deck, the theme deck too, gets the teacher check when it is
-      // prepared, in the background (prepare.ts).
-      const judged = (_deck: SkeletonDeck, at: number) => (template ? at === personalAt : at < 3 || at === personalAt);
+      // waits for no judge (about 5 to 12 s more on "Making your plan"), but for one deck: at A1 the first deck made for
+      // the learner (since 2026-12-23) gets the teacher check, so "light bulb" never comes back to deck 1. Every later
+      // deck gets the teacher check when it is prepared, in the background (prepare.ts).
+      const judged = (_deck: SkeletonDeck, at: number) => (template || from === 'a1' ? at === personalAt : at < 3 || at === personalAt);
       if (deps.level && (!template || personalAt != null)) {
-        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged });
+        const checked = await checkLevel(decks, { language: learner.learningLanguage, from, knownWords: learner.knownWords, judge: deps.level, judged, teacher: from === 'a1' && personalAt != null });
         decks = checkSkeleton(checked.decks, from, { english });
       }
       lap('level');
