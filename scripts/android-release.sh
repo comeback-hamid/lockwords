@@ -21,7 +21,7 @@ set -a; . ~/.config/lockwords/secrets.env; set +a
 export EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=${REVENUECAT_ANDROID_PUBLIC_KEY:-}
 case "$EXPO_PUBLIC_REVENUECAT_ANDROID_KEY" in goog_*) ;; *) echo "No REVENUECAT_ANDROID_PUBLIC_KEY (goog_...) in ~/.config/lockwords/secrets.env." >&2; exit 1 ;; esac
 EXPO_PUBLIC_TESTIMONIAL_PHOTOS=$(node "../../scripts/testimonial-photos.mjs" "$LOCKWORDS_UPDATE_CHANNEL"); export EXPO_PUBLIC_TESTIMONIAL_PHOTOS
-(cd android && ./gradlew app:assembleRelease app:bundleRelease -x lint -x test)
+(cd android && ./gradlew -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m" app:assembleRelease app:bundleRelease -x lint -x test)
 out=build/android
 version=$(node -p "require('./app.json').expo.version")
 mkdir -p "$out"

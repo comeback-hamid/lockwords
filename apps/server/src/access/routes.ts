@@ -25,7 +25,7 @@ const AccessSchema = z
   .openapi('Access');
 const PlatformQuery = z.object({ platform: z.string().max(20).optional() });
 const SessionSchema = z
-  .object({ minutes: z.union([z.literal(2), z.literal(3), z.literal(4)]), first: z.boolean(), platform: z.string().max(20).optional() })
+  .object({ minutes: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(6)]), first: z.boolean(), platform: z.string().max(20).optional() })
   .openapi('PracticeSessionStart');
 const SessionAnswerSchema = z
   .object({ allowed: z.boolean(), usedMinutes: z.number().int(), leftMinutes: z.number().int().nullable() }) // leftMinutes null = no limit
@@ -38,7 +38,7 @@ const postSession = createRoute({
   path: '/review/practice-session',
   security,
   request: { body: { required: true, content: { 'application/json': { schema: SessionSchema } } } },
-  responses: { 200: json(SessionAnswerSchema, 'Whether the session may start, and the minutes used and left today'), 400: json(BadRequest, 'Not 2, 3 or 4 minutes'), ...unauthorized },
+  responses: { 200: json(SessionAnswerSchema, 'Whether the session may start, and the minutes used and left today'), 400: json(BadRequest, 'Not 2, 3, 4 or 6 minutes'), ...unauthorized },
 });
 
 export function accessRoutes(deps: { access?: AccessStore; accessSettings?: AccessSettings; storeReader?: StoreReader; reviewNow?: () => Date }) {

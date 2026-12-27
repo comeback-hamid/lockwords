@@ -1861,6 +1861,14 @@
           },
           "stage": {
             "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "review",
+              "new"
+            ]
           }
         },
         "required": [
@@ -4035,6 +4043,12 @@
                 "enum": [
                   4
                 ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  6
+                ]
               }
             ]
           },
@@ -5962,7 +5976,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The hard words for the widget, one per 30-minute slot, for the next 48 hours",
+            "description": "The words for the widget (the hard ones; with none, words to review and coming words), one per 30-minute slot, for the next 48 hours",
             "content": {
               "application/json": {
                 "schema": {
@@ -7727,7 +7741,7 @@
             }
           },
           "400": {
-            "description": "Not 2, 3 or 4 minutes",
+            "description": "Not 2, 3, 4 or 6 minutes",
             "content": {
               "application/json": {
                 "schema": {

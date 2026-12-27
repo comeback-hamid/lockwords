@@ -107,7 +107,7 @@ The card back SHALL show the "Use it" button only when the server marks the card
 - **THEN** there is no "Use it" button
 
 ### Requirement: Meaning on the card back
-The card back SHALL show the card's `meaning` in the place of the translation when the card has one. A card with no meaning shows the translation.
+The card back SHALL show the translation in the learner's own language at every level (Hamid, 2026-12-23), also when an older server sends a `meaning`.
 
 #### Scenario: Card with a meaning
 - **WHEN** a card with the meaning "El sabor que alguien le da a la comida." is flipped
@@ -148,7 +148,7 @@ The top row of the practice screen SHALL show, on the left, a small round clock 
 - **THEN** it says "1 of 4 minutes"
 
 ### Requirement: Active time only
-The clock SHALL count every second while the app is in front, onboarding is done and the learner was active in the last 10 seconds, on any screen (Hamid, 2026-12-13). A touch, a drag or scroll, or typing is activity. A longer pause counts as 10 seconds; the next touch starts the clock again. It never goes down. Time counts to the review day it was spent on, so the clock starts again at 0:00 after 04:00, also while it runs.
+The clock SHALL count every second while the app is in front, onboarding is done and the learner was active in the last 30 seconds, on any screen (Hamid, 2026-12-23). A touch, a drag or scroll, typing or speaking to Kai is activity. A longer pause counts as 30 seconds; a picture or a sound that loads never stops it; the next touch starts the clock again. It never goes down. Time counts to the review day it was spent on, so the clock starts again at 0:00 after 04:00, also while it runs.
 
 #### Scenario: The app goes to the background
 - **WHEN** the clock shows 1:10 and the learner leaves the app for 5 minutes
@@ -156,7 +156,7 @@ The clock SHALL count every second while the app is in front, onboarding is done
 
 #### Scenario: No touch
 - **WHEN** the learner looks at a card for 45 seconds without a touch, then swipes
-- **THEN** 10 seconds of that time count, the clock stood still after them, and it runs again from the swipe
+- **THEN** 30 seconds of that time count, the clock stood still after them, and it runs again from the swipe
 
 #### Scenario: Another tab
 - **WHEN** the learner uses the My plan tab or the Kai tab for a minute, touching it every few seconds, and comes back
@@ -298,7 +298,7 @@ After the end cards the practice screen SHALL show a page (not a card) with Kai 
 - **THEN** the practice more page shows
 
 ### Requirement: The learner picks the extra minutes
-Under the button the practice more page SHALL ask "How much time do you have?" with three choices: 2 · 3 · 4 minutes, starting on 3. A tap SHALL change the button's number and be kept on the phone (`lockwords.moreMinutes`, in `SECURE_KEYS`); the page SHALL start on the kept pick next time. The pick is this session's length only: it SHALL NOT change the daily minimum, the promise line or the reminder texts.
+Under the button the practice more page SHALL ask "How much time do you have?" with three choices: 2 · 4 · 6 minutes, starting on 4. A tap SHALL change the button's number and be kept on the phone (`lockwords.moreMinutes`, in `SECURE_KEYS`); the page SHALL start on the kept pick next time. The pick is this session's length only: it SHALL NOT change the daily minimum, the promise line or the reminder texts.
 
 #### Scenario: A longer pick
 - **WHEN** a learner with a daily minimum of 2 minutes taps "4 min" and then the button
@@ -310,11 +310,11 @@ Under the button the practice more page SHALL ask "How much time do you have?" w
 
 #### Scenario: Delete account
 - **WHEN** the learner deletes the account and a new learner reaches the page
-- **THEN** it starts on 3
+- **THEN** it starts on 4
 
 #### Scenario: A start from another place
 - **WHEN** a session is started with no pick (the done page's "Practice more", the My plan tab's Practice button)
-- **THEN** it is as long as the learner's last pick, or 3 minutes with none
+- **THEN** it is as long as the learner's last pick, or 4 minutes with none
 
 ### Requirement: Done for today
 "I'm done for today" SHALL show a calm page: Kai awake and happy (never the sleeping pose), "See you tomorrow!", the day's numbers (the next requirement) and a quiet "Practice more" link that starts a session. The practice tab shows this page for the rest of the review day. The next review day starts a new session at 0:00.

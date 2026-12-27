@@ -111,7 +111,8 @@ export const toCard = (r: { card: typeof cards.$inferSelect; deckTopic: string; 
   translation: r.card.translation,
   example: r.card.example,
   exampleTranslation: r.card.exampleTranslation,
-  ...(r.card.meaning ? { meaning: r.card.meaning } : {}),
+  // The card's definition in the learned language (B2 and up) is not sent: every level reads the translation on the back
+  // (Hamid, 2026-12-23). App versions before that show `meaning` in its place when they get one.
   ...(infoOut(r.card.info) ? { info: infoOut(r.card.info) } : {}),
   stage: r.card.stage,
   ...(r.card.pictureId ? { imageUrl: picturePath(r.card.pictureId) } : {}),

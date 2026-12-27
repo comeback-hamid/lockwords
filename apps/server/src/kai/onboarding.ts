@@ -15,7 +15,7 @@ import { plainText } from './plain-text.js';
 export const MIN_QUESTIONS = 2;
 export const MAX_QUESTIONS = 4;
 const MAX_ANSWER_CHARS = 300; // the same limit as PUT /v1/profile/chat
-const DATE_GOALS = ['exam', 'travel', 'move_abroad', 'work'];
+const DATE_GOALS = ['exam']; // Hamid, 2026-12-23: a date is asked and kept only for an exam (before: also travel, moving and work)
 
 export type OnboardingTurn = { from: 'kai' | 'user'; text: string };
 // today: the learner's day (2026-12-02), so "in three weeks" becomes a date.
@@ -107,7 +107,7 @@ export const ONBOARDING_SYSTEM = `You are Kai, the small friendly tutor of Lockw
 What you may ask about, in this order, each at most once:
 1. Their job, or what they study. Always your first question. An open question: no options.
 2. Their goal: what they want to reach with the language in the next 3 to 6 months. Always your second question, for every learner. Ask it in your own words for this learner (use their job and why they learn). Give 2 or 3 options that fit this learner, plus they can type. Do not ask for a date in this question.
-3. A date they must be ready for. Only when the task below says you may, and only when their goal answer names something that has a day (an exam, a trip, a move, an interview) and they gave no date yet. Never push for a date: if they give none, or say they have none, accept it and move on.
+3. A date they must be ready for. Only when the task below says you may (they learn for an exam) and they gave no date yet. For any other goal never ask when, how soon or by what day, also when they speak of a trip, a move or an interview. Never push for a date: if they give none, or say they have none, accept it and move on.
 4. What they want to learn first. Last question. Give 2 to 4 options that fit their goal and their level, plus they can type.
 
 Rules:
@@ -121,7 +121,7 @@ Rules:
 - Never greet: no "hi", "hello" or "nice to meet you", and do not start with their name. The app already said hello and their name.
 - Your style: 1 or 2 short lines per turn, as separate chat bubbles. The first line reacts to what they just said (when they said something), the last line is the question. One emoji per line at most. Put ** around the one or two key words of a line. Each line under 90 characters.
 - When you have enough, set "done" to true and write one short closing line that reacts to their last answer (do not say the plan is ready; the app says what comes next). No question, no options.
-- "answers" is what you know so far from their answers, in their own words, short: "occupation" (job or field of study), "goal" (what they want to reach in the next 3 to 6 months, at most 12 words, without the date; empty when they skipped the goal question), "targetDate" (the date as YYYY-MM-DD; work it out from today's date when they say "in three weeks" or "20 January"; empty when there is none), "targetNote" (what the date is for: the exam, the trip, the interview), "firstWords" (what they want to learn first; empty when they let you choose). Use an empty string for what you do not know. Fill it on every turn.`;
+- "answers" is what you know so far from their answers, in their own words, short: "occupation" (job or field of study), "goal" (what they want to reach in the next 3 to 6 months, at most 12 words, without the date; empty when they skipped the goal question), "targetDate" (the date as YYYY-MM-DD; work it out from today's date when they say "in three weeks" or "20 January"; empty when there is none), "targetNote" (what the date is for: the exam), "firstWords" (what they want to learn first; empty when they let you choose). Use an empty string for what you do not know. Fill it on every turn.`;
 
 export function onboardingPrompt(input: OnboardingInput): { system: string; prompt: string } {
   const l = input.learner;
@@ -141,7 +141,7 @@ export function onboardingPrompt(input: OnboardingInput): { system: string; prom
 - Today is ${input.today}.
 
 Your task now:
-- ${dated ? 'You may ask for a date they must be ready for (an exam day, a trip, a move, an interview), after the goal question, when they gave none.' : 'Do not ask for a date: this goal has none.'}
+- ${dated ? 'You may ask for the day of their exam, after the goal question, when they gave none.' : 'Do not ask for a date.'}
 - Questions answered so far: ${asked}. ${asked === 0 ? 'Ask question 1 now: their job, or what they study.' : asked === 1 ? 'Ask the goal question now (question 2): what they want to reach in the next 3 to 6 months.' : asked >= MAX_QUESTIONS - 1 ? 'The next one is your last.' : 'Stop now if you know enough.'}
 
 Languages:
@@ -176,7 +176,7 @@ const FIRST: Record<string, string[]> = {
 };
 const line = (text: string) => ({ text, translation: text.replaceAll('**', '') }); // the stand-in speaks English in every language
 
-// Job, then the goal question (always), then "what first" for the goals that can have a date. A date is read from
+// Job, then the goal question (always), then "what first" for the goals in FIRST. A date is read from
 // the goal answer when the learner typed one ("A job interview on 2027-01-20"); the stand-in never asks for one.
 export const fixtureOnboardingKai: OnboardingKai = {
   next: async ({ learner, turns }) => {
@@ -188,7 +188,7 @@ export const fixtureOnboardingKai: OnboardingKai = {
     const ask = (lines: string[], options: string[] = []) => ({ done: false, lines: lines.map(line), options: options.map(line), answers });
     if (mine.length === 0) return ask([`You learn ${languageName(learner.learningLanguage)} for **${GOAL[learner.goal] ?? 'you'}**.`, 'What do you **do**? 💼']);
     if (mine.length === 1) return ask(['Got it! ✏️', 'What do you want to reach in the next **3 to 6 months**? 🎯'], REACH[learner.goal] ?? ['Read with ease', 'Talk with ease', 'Know more words']);
-    if (dated && mine.length === 2) return ask(['Last question: what do you want to learn **first**? 🌱'], [...FIRST[learner.goal]!, 'You choose for me']);
+    if (FIRST[learner.goal] && mine.length === 2) return ask(['Last question: what do you want to learn **first**? 🌱'], [...FIRST[learner.goal]!, 'You choose for me']);
     return { done: true, lines: [], options: [], answers };
   },
 };

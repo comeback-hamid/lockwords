@@ -13,5 +13,5 @@
 ## 3. Check and ship
 - [ ] 3.1 Quick check: tests, types, lint; a sandbox purchase with a Play license tester on the emulator
 - [ ] 3.2 Version code 8 to Google Play (review), APK on lockwords.io
-- [ ] 3.3 Data safety and content rating updated. Done: "Purchase history" saved as a draft in Data safety. Not done: sending it, and the content rating (its form has no draft), both go with version 8
+- [ ] 3.3 Data safety and content rating updated. Done: "Purchase history" saved as a draft in Data safety. Not done: sending it, and the content rating (its form has no draft), both go with version 10 (9 is skipped)
 - [x] 3.4 `docs/paywall.md`, `docs/product.md` section 9, `docs/roadmap.md`

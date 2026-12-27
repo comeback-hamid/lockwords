@@ -245,7 +245,7 @@ Random Words decks SHALL lose words and be removed like any deck. A random deck 
 - **THEN** the word is added (`already` is false)
 
 ### Requirement: Meaning for high levels
-When the learner's deck band is the top one (B2–C1), the deck maker SHALL ask for a `meaning` for every word: one short definition in the language being learned. It is saved with the card and sent as `meaning` in `GET /v1/decks/{id}` and `GET /v1/review`. For lower bands a card has no `meaning`. A meaning that is missing, longer than 140 characters, or that repeats the word itself is not saved; the card is kept.
+When the learner's deck band is the top one (B2–C1), the deck maker SHALL ask for a `meaning` for every word: one short definition in the language being learned. It is saved with the card for the quick checks and SHALL NOT be sent with a card: the card shows the translation at every level (Hamid, 2026-12-23). For lower bands a card has no `meaning`. A meaning that is missing, longer than 140 characters, or that repeats the word itself is not saved; the card is kept.
 
 #### Scenario: Advanced learner
 - **WHEN** a learner in the top band makes a deck
@@ -368,3 +368,14 @@ A deck the check changed SHALL be prepared again like a deck of a Kai plan chang
 #### Scenario: The next deck changed
 - **WHEN** the check changed the deck after the first one
 - **THEN** its new words are prepared before the learner meets them
+
+### Requirement: At most 40% of a plan is personal
+A plan SHALL have at most 40% theme decks (decks made for the learner's goal, job, field of study, hobby, interest or exam), counted over the whole plan and at every point of it after the first four decks (Hamid, 2026-12-23). The first deck SHALL be made for the learner when they told us something, at every level but A0. An A0 plan SHALL have no theme deck. The words of a generic deck SHALL be written without the learner's job, goal or answers.
+
+#### Scenario: The writer makes everything about the goal
+- **WHEN** a C1 learner's outline comes back with 30 theme decks and 24 generic decks
+- **THEN** the plan has 40 decks, 16 of them theme decks, and the first deck is a theme deck
+
+#### Scenario: Brand new
+- **WHEN** an A0 learner says they travel to Japan
+- **THEN** the plan has the core topics only

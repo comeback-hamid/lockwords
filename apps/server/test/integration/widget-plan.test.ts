@@ -15,7 +15,7 @@ const { db, pool } = createDb(env.DATABASE_URL);
 let now = new Date('2026-11-25T09:00:00Z');
 const userId = crypto.randomUUID();
 let call: (path: string, method?: string, body?: unknown) => Promise<Response>;
-type Plan = { slots: { at: string; cardId: string; word: string; look: number }[]; endsAt: string | null };
+type Plan = { slots: { at: string; cardId: string; word: string; look: number; kind: string }[]; endsAt: string | null };
 const plan = async () => (await (await call('/v1/widget/plan')).json()) as Plan;
 const round = async (query = '') => ((await (await call(`/v1/review${query}`)).json()) as { cards: { id: string; word: string; lookOnly?: boolean }[] }).cards;
 const looks = async () => (await db.execute(sql`select looks from widget_plans where user_id = ${userId}`)).rows[0]?.looks;
@@ -33,8 +33,15 @@ beforeAll(async () => {
 });
 afterAll(() => pool.end());
 
-test('no hard words: an empty plan', async () => {
-  expect(await plan()).toEqual({ slots: [], endsAt: null });
+// Hamid, 2026-12-23: "You always have to show a word." Hard words first; with none, the words to review; then the words
+// of the coming decks. (Before: hard words only, and an empty plan with none.)
+test('no hard words, nothing to review: the words of the coming decks, in their order', async () => {
+  const p = await plan();
+  expect(p.slots.slice(0, 5).map((s) => [s.word, s.kind])).toEqual([['w0', 'new'], ['w1', 'new'], ['w2', 'new'], ['w3', 'new'], ['w0', 'new']]);
+  expect(p.endsAt).not.toBeNull();
+  const w2 = await card('w2');
+  expect((await round(`?first=${w2.id}`))[0]!.id).toBe(w2.id); // a tap on it opens Practice with that word
+  await db.execute(sql`delete from widget_plans where user_id = ${userId}`);
 });
 
 test('two words swiped Hard take turns; passed slots become looks in the database; SRS is untouched', async () => {
@@ -79,6 +86,17 @@ test('swiped Hard again: its looks start at 0; a word that is no longer hard lea
   const p = await plan();
   expect(new Set(p.slots.map((s) => s.word))).toEqual(new Set(['w1']));
   expect(p.slots[0]!.look).toBe(1);
+});
+
+test('no hard word left: the words due today come first, also easy ones, then the coming words, then the ones reviewed already', async () => {
+  await db.execute(sql`update cards set hard = false, known = false, planted_at = now(), stage = 3, due_at = '2026-12-20T10:00:00Z' where word in ('w1', 'w2') and deck_id in (select id from decks where user_id = ${userId})`);
+  await db.execute(sql`update cards set due_at = '2026-11-26T09:00:00Z' where word = 'w2' and deck_id in (select id from decks where user_id = ${userId})`);
+  await db.execute(sql`delete from widget_plans where user_id = ${userId}`);
+  expect((await plan()).slots.slice(0, 4).map((s) => [s.word, s.kind])).toEqual([['w2', 'review'], ['w0', 'new'], ['w3', 'new'], ['w1', 'review']]);
+  // One hard word: only hard words again.
+  await db.execute(sql`update cards set hard = true where word = 'w1' and deck_id in (select id from decks where user_id = ${userId})`);
+  const p = await plan();
+  expect(new Set(p.slots.map((s) => `${s.word} ${s.kind}`))).toEqual(new Set(['w1 hard']));
 });
 
 test('another learner’s card as `first` is ignored', async () => {

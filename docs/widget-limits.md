@@ -82,7 +82,7 @@ All from AD `/widgetkit/keeping-a-widget-up-to-date`.
 
 - The app and the widget share one folder, the **app group** (`group.com.dailydoses.lockwords`). The app writes, the widget reads.
 - With `expo-widgets` the app calls `updateTimeline(entries)`. The widget then runs alone from that list (`policy: .atEnd`).
-- The widget cannot ask the server by itself. If the app is not opened for 7 days, the list runs out and the widget keeps its last entry. So the last entry must be a good one ("Open Lockwords · for your hard words").
+- The widget cannot ask the server by itself. If the app is not opened for 7 days, the list runs out and the widget keeps its last entry. So the last entry is a word too (2026-12-23).
 - A silent push can ask iOS to reload a widget (iOS 26), but it cannot bring new words without our app code running, and it needs the paid Apple account. Not in v1.
 - `expo-widgets` cannot tell us whether the person added the widget. So the metric "Widget added" (`docs/product.md` 5) cannot be measured yet. A tap on the widget can be counted.
 

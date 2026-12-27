@@ -110,8 +110,8 @@ Every app text that names the Review or Decks tab SHALL use the new name: "Back 
 - **THEN** the dialog says "Its 12 words leave Practice. This cannot be undone."
 
 #### Scenario: Empty widget
-- **WHEN** the learner has no hard words
-- **THEN** the widget says "No hard words · Swipe left in Practice"
+- **WHEN** the learner has no ready deck
+- **THEN** the widget says "No words yet · Open Lockwords"
 
 #### Scenario: Kai's quiz option
 - **WHEN** a chat quiz in the Kai tab ends
