@@ -5,7 +5,7 @@ appId: com.dailydoses.lockwords
 ---
 - runFlow:
     when:
-      visible: "Tap a star to rate it on the App Store\\."
+      visible: "Enjoying Lockwords\\?"  # not the line under it: Apple writes "App Store" with a no-break space
     commands:
       - tapOn: "Not Now"
       - waitForAnimationToEnd:
