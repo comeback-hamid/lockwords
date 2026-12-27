@@ -14,7 +14,7 @@ Epic: free vs Pro and the paywall (`docs/product.md` section 9; `openspec/change
 - **Free week used before:** Google, like Apple, gives it once; such a learner sees the yearly price and "Get Lockwords Pro".
 - **Restore:** "Restore" asks Google Play. A purchase waiting for a parent or a slow payment ("pending") gets the same pop-up as Apple's "Ask to Buy".
 - **Keys:** `REVENUECAT_ANDROID_PUBLIC_KEY` (`goog_…`) in `~/.config/lockwords/secrets.env`; the Android release build, the APK on lockwords.io and the over-the-air updates put it in the app.
-- **A new native Android build** (version code 8 for internal testing, 10 for the store) is needed, because the library is native. It goes to Google Play with a store review, and a new APK goes on lockwords.io.
+- **A new native Android build** (version codes 8 and 10 for internal testing, 10 for the store) is needed, because the library is native. It goes to Google Play with a store review, and a new APK goes on lockwords.io.
 - **Store forms:** Data safety gets "Purchase history" (collected, for app functions, not shared); the content rating questionnaire says the app sells digital goods. Both are true answers.
 
 When learners meet the paywall does not change: once after the first round, and only when the server says the learner is limited (`FREE_LIMITS`). The "Try Pro" links work at once.
