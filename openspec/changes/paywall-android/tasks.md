@@ -1,6 +1,6 @@
 ## 1. Google Play and RevenueCat (no code)
 - [x] 1.1 Subscription `lockwords_pro_yearly`, base plan `yearly` $49.99, 7-day free offer for new subscribers
-- [ ] 1.2 Google Cloud service account with Play access; JSON in RevenueCat; Play app in RevenueCat (`goog_` key). Done: the Play app and its `goog_` key (saved in secrets.env). Done 2026-12-24: the three Google APIs, the service account `revenuecat` (Pub/Sub Editor, Monitoring Viewer) and its Play Console access. Not done: the JSON key, the organization rule `iam.disableServiceAccountKeyCreation` forbids key files (waits for Hamid's yes)
+- [x] 1.2 Google Cloud service account `revenuecat` with Play access (Pub/Sub Editor, Monitoring Viewer); Play app in RevenueCat (`goog_` key in secrets.env). Done 2026-12-27: the key was made on the Mac, Google has only its public half (valid to 2036-12-24), the JSON is in RevenueCat (sent by its API) and in `~/.config/lockwords/google-play-revenuecat.json`. Both organization rules on keys are on again
 - [x] 1.3 Product in RevenueCat entitlement `pro` and the "Annual" package of the current offering
 - [ ] 1.4 Real-time developer notifications (Pub/Sub topic from RevenueCat)
 

@@ -49,7 +49,7 @@ Both server secrets or none: with one missing, the deploy leaves both out and no
 Android buys the same plan through Google Play: the subscription `lockwords_pro_yearly`, base plan `yearly` ($49.99 US, 7 days free for new subscribers). RevenueCat names it `lockwords_pro_yearly:yearly`; the app finds the yearly package by the part before the colon. One store file serves both phones (`src/paywall/revenuecat-native.ts`; `revenuecat.ios.ts` and `revenuecat.android.ts` bring it in; the web's `revenuecat.ts` has none).
 - Google shows a free phase only to a learner who may still have it, so on Android the app asks nothing more (Apple needs the eligibility call).
 - Step 1 on Android shows a home screen with the widget (Android has no lock screen widget) and the line "Review words on your home screen".
-- RevenueCat's Play app (`Lockwords (Play Store)`) needs a Google Cloud service account with access in Play Console, so it can check purchases. Real-time developer notifications (Pub/Sub) are optional.
+- RevenueCat's Play app (`Lockwords (Play Store)`) has a Google Cloud service account with access in Play Console (`revenuecat`, project `lockwords-515012`), so it can check purchases. Its key ends on 2036-12-24; the file is `~/.config/lockwords/google-play-revenuecat.json`, never in git. Real-time developer notifications (Pub/Sub) are optional.
 - Test a purchase with a license tester (Play Console, Settings, License testing) on an internal testing build: no money moves.
 
 ## Trying it
