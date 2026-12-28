@@ -24,13 +24,12 @@ tags:
 - assertVisible: "10 planted · [0-9,]+ to go"
 - assertVisible:
     id: "plan-bar"
-- assertVisible:
-    id: "plan-sentence"
+- assertVisible: "Your next [0-9,]+ words"  # the goal line is gone (2026-12-14)
 # The strip and the rows: the deck in use first, the plan in order
 - assertVisible: "45 decks"
 - assertVisible: "Edit"
 - assertVisible: "Open deck, For you: A job interview"
-- assertVisible: "Open deck, Meeting and greeting people"
+- assertVisible: "Open deck, Writing everyday work emails"
 - assertNotVisible: "Chat with Kai.*"
 # Every deck row has a picture (round 2, part 2): no empty picture box
 - assertNotVisible:
@@ -38,7 +37,7 @@ tags:
 # A prepared deck: its page, then one word's card (back side only)
 - tapOn: "Open deck, For you: A job interview"
 - extendedWaitUntil:
-    visible: "A2 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
+    visible: "B1 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
     timeout: 15000
 - assertVisible: "Tap a word for its card · swipe left to remove"
 - assertNotVisible: "Practice these words"
@@ -64,10 +63,10 @@ tags:
 - extendedWaitUntil:
     notVisible: "my word 1, .*"
     timeout: 10000
-- assertVisible: "A2 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
+- assertVisible: "B1 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
 - tapOn: "Back"
 # A skeleton deck (not among the next two): words only, no card opens
-- tapOn: "Open deck, Family and relationships"
+- tapOn: "Open deck, Talking in meetings"
 - extendedWaitUntil:
     visible: "Kai makes these cards when you get close to this deck."
     timeout: 15000
@@ -87,24 +86,24 @@ tags:
 - waitForAnimationToEnd:
     timeout: 3000
 - assertVisible:
-    text: "Your daily routine, .*"
+    text: "Quick messages on chat, .*"
     below: "For you: A job interview, .*"
 - assertVisible:
-    text: "Meeting and greeting people, .*"
-    below: "Your daily routine, .*"
+    text: "Writing everyday work emails, .*"
+    below: "Quick messages on chat, .*"
 # Android: the row is under the screen here (a shorter view than the iPhone): scroll to it first
 - scrollUntilVisible:
-    element: "Cafés and restaurants, .*"
+    element: "Deadlines and time pressure, .*"
     direction: DOWN
     timeout: 20000
 - swipe:
-    from: "Cafés and restaurants, .*"
+    from: "Deadlines and time pressure, .*"
     direction: LEFT
-- tapOn: "Delete Cafés and restaurants"
+- tapOn: "Delete Deadlines and time pressure"
 - assertVisible: "Remove this deck?"
 - tapOn: "Remove"
 - extendedWaitUntil:
-    notVisible: "Cafés and restaurants, .*"
+    notVisible: "Deadlines and time pressure, .*"
     timeout: 10000
 - scrollUntilVisible:
     element: "Done"
@@ -120,6 +119,6 @@ tags:
     visible: "44 decks"
     timeout: 15000
 - assertVisible:
-    text: "Open deck, Meeting and greeting people"
-    below: "Open deck, Your daily routine"
+    text: "Open deck, Writing everyday work emails"
+    below: "Open deck, Quick messages on chat"
 - stopRecording

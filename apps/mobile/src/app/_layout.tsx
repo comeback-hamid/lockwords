@@ -14,6 +14,7 @@ import { useAnalytics } from '@/analytics/watch';
 import { api, bootSession } from '@/auth/boot';
 import { SaveAskPopup } from '@/auth/save-ask-popup';
 import { clearOnFreshInstall } from '@/auth/session-storage';
+import { KAI_STILL_FOR_TESTS } from '@/kai/still-for-tests';
 import { loadAiPage, loadAiPermission, useAiPermission } from '@/onboarding/ai-permission';
 import { isOnboardingFinished, loadOnboardingFinished, useOnboardingFinished } from '@/onboarding/finished';
 import { resumeOnStart } from '@/onboarding/resume';
@@ -37,6 +38,8 @@ SplashScreen.preventAutoHideAsync();
 // no debugger open its banner covered the word test's "I don't know any of these" (found 2026-12-09). And Expo's notice
 // that live reload lost its link to the dev server: the app runs on, and the banner covered the word test again.
 LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered', 'navigation.isFocused() was called while rendering', 'Cannot connect to Expo CLI']);
+// The Maestro flows: no yellow banner at all. It lies over the tab bar and took the tap meant for a tab (found 2026-12-27).
+if (KAI_STILL_FOR_TESTS) LogBox.ignoreAllLogs();
 installPageStyle(); // the browser only
 startAnalytics(); // release builds only; nothing in a dev build or in tests (src/analytics, docs/events.md)
 startMonitoring(); // crash reports: iPhone release builds with a Sentry key only (src/monitoring)

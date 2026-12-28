@@ -17,16 +17,17 @@ tags:
 - tapOn: "Continue"
 - runFlow: ../subflows/intro-cards.yaml
 # Since #206 the app is in the learner's own language from the moment it is picked: the level page is in Persian.
-- assertVisible: "سطح .* تو"
+- assertVisible: "چقدر .* بلدی؟"
 - assertNotVisible: "Your English level"
-- tapOn: "از صفر"
+- tapOn:
+    id: "option-brand_new"
 - tapOn: "ادامه"
 # "Keep going in Persian?" (b20): Brand new keeps Persian, the suggested pick
 - tapOn:
     id: "question-continue"
 # No word test: straight to the goal, in Persian
 - extendedWaitUntil:
-    visible: "چرا یاد می‌گیری؟"
+    visible: "چرا داری این زبان رو یاد می‌گیری؟"
     timeout: 15000
 - assertNotVisible: "BASIC WORDS"
 - tapOn: "سفر"
@@ -35,7 +36,7 @@ tags:
 # The 2-minute promise (2026-12-14), in Persian: sign with a name, then the main button
 - extendedWaitUntil:
     visible:
-      id: "minutes-picture"
+      id: "promise-name"
     timeout: 10000
 - tapOn:
     id: "promise-name"
@@ -52,7 +53,7 @@ tags:
     timeout: 30000
 - tapOn: "پیام.*"
 - inputText: "I am a nurse"
-- tapOn: "ارسال"
+- tapOn: "بفرست"
 - extendedWaitUntil:
     visible: "A trip"
     timeout: 30000
@@ -63,15 +64,15 @@ tags:
 - tapOn: "At the airport"
 # The plan box and the practice button in Persian
 - extendedWaitUntil:
-    visible: "بیا اولین دسته‌ات را تمرین کنیم"
+    visible: "بریم دسته‌ی اولت رو تمرین کنیم"
     timeout: 90000
-- assertVisible: "برنامه را ببین"
+- assertVisible: "دیدن برنامه"
 # "Making your plan" is in one language (round 2, part 1): with the switch on, its steps are in Persian only
-- assertVisible: "در حال ساخت برنامهٔ تو.*"
+- assertVisible: "دارم برنامه‌ت رو می‌سازم.*"
 - assertNotVisible: "Making your plan.*"
 - assertNotVisible: "MAKING YOUR PLAN"
 - assertNotVisible: "Let.s practice your first deck"
-- tapOn: "بیا اولین دسته‌ات را تمرین کنیم"
+- tapOn: "بریم دسته‌ی اولت رو تمرین کنیم"
 # The tutorial in Persian
 - extendedWaitUntil:
     visible: "روی کارت بزن.*"

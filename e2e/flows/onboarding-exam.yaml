@@ -69,6 +69,6 @@ tags:
 - extendedWaitUntil:
     visible: "Let.s practice your first deck"
     timeout: 90000
-- assertVisible: "Ready for your IELTS on 14 March\\."
-- assertVisible: ".*AT LEAST 3 MIN A DAY.*"
+- assertNotVisible: "Ready for your IELTS.*"  # the goal line is gone from the plan box (Hamid, 2026-12-14)
+- assertVisible: ".*AT LEAST 2 MIN A DAY.*"
 - stopRecording

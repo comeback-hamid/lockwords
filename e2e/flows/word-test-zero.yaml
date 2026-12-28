@@ -11,6 +11,9 @@ tags:
 - runFlow: ../subflows/to-level.yaml
 - tapOn: "Brand new"
 - tapOn: "Continue|Continuar"
+# "Keep going in English?" (b20-language-guess): the suggested pick
+- tapOn:
+    id: "question-continue"
 - assertVisible: "Why are you learning\\?|¿Por qué estás aprendiendo\\?"
 - assertNotVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - stopRecording

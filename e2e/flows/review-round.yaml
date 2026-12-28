@@ -81,7 +81,7 @@ tags:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
 # b20: the celebration card; its label ends with "Continue"
-- assertVisible: "You made it!.*Continue"
+- assertVisible: "You did \\d+ more minutes!.*Continue"  # a "Practice for N more minutes" session
 # The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words. Item 107: the line
 # is "A2 · N PLANTED · M TO GO" (no word count), so planted and to go must add up to 20
 - tapOn: "My plan"

@@ -18,24 +18,18 @@ tags:
 # Round 2: the words of the first round come back (round 5, docs/v2/round-5.md D). The Hard word (my word 9) first, as
 # its word card: Got it. Then practice checks for the Got it words: skip one, then answer the next one wrong.
 - runFlow: ../subflows/next-round.yaml
-- runFlow:
-    file: ../subflows/until-word.yaml
-    env: { WORD: "my word 9" }  # build 12: checks may come first
-- extendedWaitUntil:
-    visible: "my word 9"
-    timeout: 20000
-- assertVisible: "TAP TO FLIP"
-- tapOn: "Got it"
+# Hamid, 2026-12-14 ("a card came back twice"): a word card shows once in a stream, so the Hard word (my word 9) has no
+# second card today; it comes back tomorrow (review-next-day.yaml).
 - runFlow: ../subflows/until-check.yaml  # build 12: word cards can come before a check
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "Skip"
     timeout: 15000
 - tapOn: "Skip"
 - waitForAnimationToEnd:
     timeout: 1500
 - runFlow: ../subflows/until-check.yaml  # build 12: never two checks next to each other while a word card can go between
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "Skip"
     timeout: 10000
 - runFlow: ../subflows/check-wrong.yaml
 # The check goes on by itself after 1.5 s (build 12, item 103)
@@ -48,7 +42,7 @@ tags:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
 # b20: the celebration card
-- assertVisible: "You made it!.*Continue"
+- assertVisible: "You did \\d+ more minutes!.*Continue"  # a "Practice for N more minutes" session
 # b20: through the end cards to "Practice for 4 more minutes", and the end cards again at its goal
 - runFlow:
     file: ../subflows/continue-round.yaml

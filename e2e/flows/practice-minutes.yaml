@@ -65,6 +65,8 @@ tags:
 - extendedWaitUntil:
     visible: "See you tomorrow!"
     timeout: 20000
+- waitForAnimationToEnd:  # the day's numbers come in a moment later and move the button
+    timeout: 3000
 - tapOn: "Practice more"
 - extendedWaitUntil:
     visible:

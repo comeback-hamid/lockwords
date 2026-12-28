@@ -4,7 +4,7 @@
 appId: com.dailydoses.lockwords
 ---
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - repeat:
     times: 12
@@ -13,7 +13,7 @@ appId: com.dailydoses.lockwords
     commands:
       - runFlow:
           when:
-            visible: "QUICK CHECK|PRACTICE"
+            visible: "Skip"  # not "PRACTICE": the Practice tab has that name too
           commands:
             - tapOn: "Skip"
       - runFlow:

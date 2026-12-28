@@ -27,14 +27,9 @@ tags:
 # The answer goes back to Review by itself; the widget card may wait first, then the next round starts
 - waitForAnimationToEnd:
     timeout: 3000
-- runFlow:
-    when:
-      visible:
-        id: "widget-card"
-    commands:
-      - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # the widget card, then b20's practice more page
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 # No step 2 (docs/product.md 7.2, build 18 item 115): after a message Kai is quiet for 7 days, whatever happens. The

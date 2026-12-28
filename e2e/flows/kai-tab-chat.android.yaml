@@ -28,11 +28,15 @@ tags:
 - assertVisible: "Message"
 - assertVisible: "Ask Kai or add a word…"
 # The translation switch
+- tapOn: "Translation, on.*"  # b20-language-guess: it starts on when the app is in the learner's language
+- extendedWaitUntil:
+    visible: "Translation, off.*"
+    timeout: 10000
 - tapOn: "Translation, off.*"
 - extendedWaitUntil:
     visible: "Translation, on.*"
     timeout: 10000
-- tapOn: "Translation, on.*"
+- tapOn: "Translation, on.*"  # off for the rest: the stand-in Kai's own Spanish lines
 # Build 12 (item 94): no buttons above the text box
 - assertNotVisible: "Add a word"
 - assertNotVisible: "Make your own deck"

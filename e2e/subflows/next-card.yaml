@@ -10,7 +10,7 @@ appId: com.dailydoses.lockwords
     commands:
       - runFlow:
           when:
-            visible: "QUICK CHECK|PRACTICE"
+            visible: "Skip"  # not "PRACTICE": the Practice tab has that name too
           commands:
             - tapOn: "Skip"
       - runFlow:

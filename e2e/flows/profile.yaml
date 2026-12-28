@@ -16,16 +16,16 @@ tags:
     visible: "Maya"
     timeout: 15000
 - assertVisible: "Learning English · speaks Spanish"
-- assertVisible: "LEVEL A2"
-- assertVisible: "AT LEAST 4 MIN A DAY"  # b20: was 10 WORDS A DAY
+- assertVisible: "LEVEL B1"  # b20-level-fit: picks Intermediate, test A2 = B1
+- assertVisible: "AT LEAST 2 MIN A DAY"  # Hamid, 2026-12-13: onboarding asks for 2
 - assertVisible: "YOUR GOAL"
 - assertVisible:
     id: "profile-goal"
-# Practice time (b20, was words a day): 2 minutes, saved
-- tapOn: "Practice time, At least 4 min"
-- tapOn: "2 min"
+# Practice time (b20, was words a day): 3 minutes, saved
+- tapOn: "Practice time, At least 2 min"
+- tapOn: "3 min"
 - extendedWaitUntil:
-    visible: "AT LEAST 2 MIN A DAY"
+    visible: "AT LEAST 3 MIN A DAY"
     timeout: 10000
 # App language: the learner's own language, then back
 - tapOn: "App language, English"
@@ -35,7 +35,7 @@ tags:
     timeout: 10000
 # The tabs follow (round 5: they are under the Profile page, reached with the back arrow)
 - tapOn: "Atrás"
-- assertVisible: "Mazos"
+- assertVisible: "Mi plan"
 - tapOn: "Perfil"
 - tapOn: "Idioma de la app, Español"
 - tapOn: "English"
@@ -45,7 +45,11 @@ tags:
 - tapOn: "Back"
 - assertVisible: "My plan"
 - tapOn: "Profile"
-# Translations in chat: off for A2, switch it on
+# Translations in chat: one tap changes it, one more changes it back
+- tapOn: "Translations in chat, On"
+- extendedWaitUntil:
+    visible: "Translations in chat, Off"
+    timeout: 10000
 - tapOn: "Translations in chat, Off"
 - extendedWaitUntil:
     visible: "Translations in chat, On"
@@ -58,11 +62,11 @@ tags:
     visible: "Set up lock screen widget"
     timeout: 10000
 - tapOn: "Back"
-# Guest only for now (docs/product.md 8): no "Save your progress" row, so nothing opens the log in page. Delete account is there.
+# A guest sees "Save your progress · Sign in" (log in, 2026-12-14) and Delete account
 - scrollUntilVisible:
     element: "Delete account"
     direction: DOWN
-- assertNotVisible: "Save your progress.*"
+- assertVisible: "Save your progress.*"
 # Your garden (V3, Figma P1; was "Your memory"): the plant stages and the same three totals, read from the garden's label
 - scrollUntilVisible:
     element: "Words at each stage: .*"
@@ -77,6 +81,6 @@ tags:
 - runFlow: ../subflows/kai-tab.yaml
 - tapOn: "Profile"
 - extendedWaitUntil:
-    visible: "AT LEAST 2 MIN A DAY"
+    visible: "AT LEAST 3 MIN A DAY"
     timeout: 15000
 - stopRecording

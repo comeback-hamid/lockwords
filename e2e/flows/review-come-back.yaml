@@ -1,6 +1,6 @@
 # Swiped words come back in the next round (round 5, docs/v2/round-5.md D), and the play button on quick checks (C).
-# The first round swiped "my word 9" Hard and the other words Got it. The next round starts with the words coming back:
-# Hard first, as its word card again; then the Got it words as practice checks. A Spell it practice check has the play
+# The first round swiped "my word 9" Hard and the other words Got it. The words come back as practice
+# checks (no word card twice in a stream: Hamid, 2026-12-14). A Spell it practice check has the play
 # button ("Tap to hear it again"; V3 batch 3: quick checks have none). Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
@@ -12,18 +12,12 @@ tags:
 - startRecording: review-come-back
 - runFlow: ../subflows/finish-onboarding.yaml
 - runFlow: ../subflows/next-round.yaml
-# Hard first: its word card again
-- runFlow:
-    file: ../subflows/until-word.yaml
-    env: { WORD: "my word 9" }  # build 12: checks may come first
-- extendedWaitUntil:
-    visible: "my word 9"
-    timeout: 20000
-- assertVisible: "TAP TO FLIP"
-- tapOn: "Got it"
+# Hamid, 2026-12-14 ("a card came back twice"): a word card shows once in a stream, so the Hard word (my word 9) has no
+# second card today; it comes back tomorrow (review-next-day.yaml).
 # Then the Got it words of the round before come back as practice checks
+- runFlow: ../subflows/until-check.yaml
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE"
+    visible: "Skip"
     timeout: 15000
 # A quick check shows its word; a Spell it practice card (V3, A0 to A2) only says it
 - runFlow:

@@ -15,3 +15,16 @@ appId: com.dailydoses.lockwords
       - waitForAnimationToEnd:
           timeout: 1500
 - runFlow: close-rating.yaml
+# The rating window hides the card under it, which ends the taps above too soon: tap the cards that are left.
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: "end-card"
+    commands:
+      - tapOn:
+          id: "end-card"
+      - waitForAnimationToEnd:
+          timeout: 1500
+# After the second session Kai's reminder question opens over the practice more page.
+- runFlow: close-reminder-ask.yaml

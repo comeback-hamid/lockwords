@@ -26,7 +26,7 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
+    visible: "TAP TO FLIP|Skip|Close|Not now"
     timeout: 20000
 - runFlow:
     when:
@@ -34,6 +34,8 @@ tags:
         id: "widget-card"
     commands:
       - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # b20: the practice more page
+- runFlow: ../subflows/close-login-ask.yaml
 - runFlow:
     file: ../subflows/until-word.yaml
     env: { WORD: "my word 9" }
@@ -50,7 +52,7 @@ tags:
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "TAP TO FLIP|QUICK CHECK|PRACTICE|Close"
+    visible: "TAP TO FLIP|Skip|Close|Not now"
     timeout: 20000
 - runFlow:
     when:
@@ -58,6 +60,8 @@ tags:
         id: "widget-card"
     commands:
       - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # b20: the practice more page
+- runFlow: ../subflows/close-login-ask.yaml
 - assertNotVisible:
     id: "review-card"
     text: "my word 11, .*"
@@ -77,7 +81,7 @@ tags:
             - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
-- assertVisible: "QUICK CHECK|PRACTICE"
+- assertVisible: "Skip"
 - assertVisible: "Skip"
 # Any swipe skips the check: nothing changes and its word comes back as a normal card
 - swipe:

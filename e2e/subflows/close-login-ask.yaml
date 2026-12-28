@@ -1,0 +1,17 @@
+# Log in (docs/product.md 8, 2026-12-14): from the 2nd practice day on, Kai asks once a day "Save your progress". Says
+# "Not now". It opens a moment after the page, so wait for it a little. Harmless when it does not come.
+appId: com.dailydoses.lockwords
+---
+- extendedWaitUntil:
+    visible:
+      id: "login-ask"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "login-ask"
+    commands:
+      - tapOn: "Not now"
+      - waitForAnimationToEnd:
+          timeout: 1500
