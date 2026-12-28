@@ -1,0 +1,27 @@
+# Android twin of play-round-slow.yaml: the end of the first practice is found by the id of its card.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 60
+    while:
+      notVisible:
+        id: "end-card"
+    commands:
+      - runFlow: close-reminder-ask.yaml
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: ${ANSWER}
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow: close-reminder-ask.yaml
+- extendedWaitUntil:
+    visible:
+      id: "end-card"
+    timeout: 20000

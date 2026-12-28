@@ -12,7 +12,11 @@ tags:
     clearState: true
     clearKeychain: true
 - startRecording: review-come-back
-- runFlow: ../subflows/finish-onboarding.yaml
+# Spell it is a practice of A0 to A2 only (docs/product.md 7.2). Since b20-level-fit an Intermediate learner who tests A2
+# has a B1 plan and never gets it, so this learner says "Some basics" (A2).
+- runFlow:
+    file: ../subflows/finish-onboarding.yaml
+    env: { LEVEL: "some_basics" }
 - runFlow: ../subflows/next-round.yaml
 # Hamid, 2026-12-14 ("a card came back twice"): a word card shows once in a stream, so the Hard word (my word 9) has no
 # second card today; it comes back tomorrow (review-next-day.yaml).

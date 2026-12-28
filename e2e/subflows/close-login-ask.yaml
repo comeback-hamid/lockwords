@@ -1,16 +1,15 @@
 # Log in (docs/product.md 8, 2026-12-14): from the 2nd practice day on, Kai asks once a day "Save your progress". Says
-# "Not now". It opens a moment after the page, so wait for it a little. Harmless when it does not come.
+# "Not now". It opens a moment after the page, so wait for it a little. Found by its title: Maestro does not see the id
+# of the pop-up (2026-12-28). Harmless when it does not come.
 appId: com.dailydoses.lockwords
 ---
 - extendedWaitUntil:
-    visible:
-      id: "login-ask"
+    visible: "Save your progress"
     timeout: 8000
     optional: true
 - runFlow:
     when:
-      visible:
-        id: "login-ask"
+      visible: "Save your progress"
     commands:
       - tapOn: "Not now"
       - waitForAnimationToEnd:

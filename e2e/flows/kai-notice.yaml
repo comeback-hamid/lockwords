@@ -38,6 +38,15 @@ tags:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
 - runFlow: ../subflows/next-round.yaml
+# The check of the next decks is ready (b20-level-fit, docs/product.md 7.2): after the next session Kai says once what
+# changed. That is the end of the same message, not a new one.
+- extendedWaitUntil:
+    visible: ".*I checked your next decks.*"
+    timeout: 20000
+- tapOn: "Back to Practice"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: ../subflows/next-round.yaml
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }

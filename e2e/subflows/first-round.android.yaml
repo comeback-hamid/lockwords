@@ -7,7 +7,7 @@
 # answered wrong), one Hard. Ends on the Day 1 card at the first goal (b20). The stand-in deck's words are "my word 1" to 20.
 appId: com.dailydoses.lockwords
 ---
-- tapOn: "Let.s practice your first deck"
+- tapOn: "Let.s practice your first deck|Vamos a practicar tu primer mazo"
 # Tutorial: 1 tap · 2 Hard (left) · 3 Got it (right) · 4 Too easy (up) · 5 Undo
 # Each swipe waits for the card to settle. On a very busy emulator a swipe can arrive as a short drag that does not
 # count, so a step still on screen gets the same swipe once more; the step must still move on (found 2026-12-08).
@@ -116,6 +116,6 @@ appId: com.dailydoses.lockwords
 # setup, EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS=30, the goal is 2:00: after these 10 words); then the first goal's Day 1
 # card (testID end-card) comes.
 - runFlow:
-    file: play-round.android.yaml
+    file: play-round-slow.android.yaml
     env: { ANSWER: "Got it" }
 - assertVisible: "Day 1 done!.*"
