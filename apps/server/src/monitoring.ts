@@ -76,6 +76,8 @@ function startSentry(dsn: string): Send {
       delete event.breadcrumbs;
       delete event.extra;
       delete event.server_name;
+      // Our messages are made here. The SDK adds a stack with no type to them, and Sentry would title it "<unknown>".
+      if (event.message) delete event.exception;
       for (const exception of event.exception?.values ?? []) exception.value = exception.type; // the message may quote text
       return event;
     },
