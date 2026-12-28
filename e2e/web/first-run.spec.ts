@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { box, card, check, drag, finishOnboarding, nextRound, onTop, playRound, press, say, see, shown, skipTo, tap } from './helpers';
+import { box, card, check, drag, finishOnboarding, nextRound, onTop, pageErrors, playRound, press, say, see, shown, skipTo, tap } from './helpers';
 
 // The whole web app, as a new learner, in one go (the phone's `first-run`, `review-round` and `kai-tab-chat` flows in
 // a browser; V2/V3): onboarding, the first round with the keyboard and the mouse, its two quick checks, the Day 1 card,
@@ -8,8 +8,7 @@ import { box, card, check, drag, finishOnboarding, nextRound, onTop, playRound, 
 // It talks to the local stack with the stand-in AI, so every answer is known (the deck's words are "my word 1" to 20).
 
 test('a new learner goes through the whole web app', async ({ page, browserName }) => {
-  const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(String(e)));
+  const problems = pageErrors(page);
   page.on('dialog', (d) => void d.accept());
 
   await finishOnboarding(page);

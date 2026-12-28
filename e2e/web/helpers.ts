@@ -194,3 +194,13 @@ export async function nextRound(page: Page) {
   await more.click();
   await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
 }
+
+// The page's own script errors. Left out: Safari cancels the last practice seconds sent while the page is closed or loaded
+// again, and logs that as an error although the app catches it (it keeps the seconds and sends them later).
+export function pageErrors(page: Page) {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => {
+    if (!/\/v1\/review\/practice-time due to access control checks/.test(String(e))) problems.push(String(e));
+  });
+  return problems;
+}

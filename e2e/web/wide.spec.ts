@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { box, card, finishOnboarding, nextRound, onTop, playRound, press, see, shown, WELCOME } from './helpers';
+import { box, card, finishOnboarding, nextRound, onTop, pageErrors, playRound, press, see, shown, WELCOME } from './helpers';
 
 // The web app in a wide window (web-desktop-layout, Figma page "Web"), then made narrower: the side bar and the
 // columns, the keys named under the card, and Kai moving (web-live-kai). V2/V3: the tabs are Decks · Review · Kai.
@@ -14,8 +14,7 @@ async function moves(page: Page, l: ReturnType<typeof shown>) {
 }
 
 test('a wide window: one column for onboarding, a side bar and columns for the tabs', async ({ page }) => {
-  const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(String(e)));
+  const problems = pageErrors(page);
 
   await test.step('Hello: Kai moves, and the screen is one centered 480 column with no side bar', async () => {
     await page.goto('/');

@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { box, card, check, finishOnboarding, nextRound, onTop, playRound, press, say, see, shown, skipTo, tap, text, throughTutorial, throughWelcome, WELCOME } from './helpers';
+import { box, card, check, finishOnboarding, nextRound, onTop, pageErrors, playRound, press, say, see, shown, skipTo, tap, text, throughTutorial, throughWelcome, WELCOME } from './helpers';
 
 // What a browser can do that a phone app cannot (found by probing the built web app, 2026-11-25; V2/V3 since
 // 2026-12-08): reload any page, open any address, lose the connection, press keys while another tab is open. None of
 // it may end on a blank or a developer page.
 test('reloads, odd addresses and a lost connection', async ({ page }) => {
-  const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(String(e)));
+  const problems = pageErrors(page);
 
   await test.step('a reload in the middle of onboarding starts onboarding again', async () => {
     await page.goto('/');
