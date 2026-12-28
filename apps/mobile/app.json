@@ -39,7 +39,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 10,
+      "versionCode": 11,
       "package": "com.dailydoses.lockwords"
     },
     "web": {

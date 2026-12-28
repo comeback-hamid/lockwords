@@ -3,6 +3,8 @@
 // - Link first: the login is added to the guest this phone already is, so the user id and every row stay.
 // - A login that belongs to another account (a second phone, after a reinstall): switch to that account. When this
 //   phone's guest has a plan, ask first. Then the empty guest is dropped on the server (DELETE /v1/me with its token).
+// - The same account again (a second log in): nothing is dropped and the phone keeps everything (2026-12-28: a tester
+//   lost their account this way).
 // Never logs a token or an email.
 
 export type Provider = 'apple' | 'google';
@@ -20,8 +22,10 @@ export type LoginAuth = {
   signInWithOtp(a: { email: string; options: { shouldCreateUser: false } }): Answer;
   verifyOtp(a: { email: string; token: string; type: 'email' | 'email_change' }): Answer;
 };
+export type Learner = { id: string; isGuest: boolean };
 export type LoginDeps = {
   auth: LoginAuth;
+  learner?(): Promise<Learner | null>; // who this phone is right now (the Supabase session)
   guestToken(): Promise<string | null>; // the login token of this phone's guest, before a switch
   hasPlan(): Promise<boolean>; // this phone's guest has a plan
   confirmSwitch(): Promise<boolean>; // "Use your saved progress?" (Figma P3g)
@@ -46,8 +50,20 @@ const EMAIL_TAKEN = new Set(['email_exists', 'user_already_exists', 'email_addre
 async function mayLeaveGuest(deps: LoginDeps) {
   return !(await deps.hasPlan().catch(() => true)) || (await deps.confirmSwitch());
 }
-async function switched(deps: LoginDeps, guest: string | null): Promise<Result> {
-  if (guest) await deps.dropGuest(guest).catch(() => {}); // an empty guest left behind is harmless
+// Who the phone is before a sign in. Read it before the session changes, then give it to `switched`.
+export type Before = { token: string | null; learner: Learner | null | undefined }; // undefined: not asked
+export async function whoBefore(deps: LoginDeps): Promise<Before> {
+  return { token: await deps.guestToken(), learner: await deps.learner?.() };
+}
+// After a sign in. DELETE /v1/me removes a whole account, so only a guest that is surely another learner is dropped.
+export async function switched(deps: LoginDeps, before: Before): Promise<Result> {
+  const now = await deps.learner?.().catch(() => null);
+  if (before.learner && now?.id === before.learner.id) {
+    await deps.done('linked');
+    return { ok: true, kind: 'linked' };
+  }
+  const mayDrop = !deps.learner || (before.learner?.isGuest === true && !!now);
+  if (before.token && mayDrop) await deps.dropGuest(before.token).catch(() => {}); // an empty guest left behind is harmless
   await deps.done('switched');
   return { ok: true, kind: 'switched' };
 }
@@ -57,7 +73,7 @@ export async function loginWithProvider(provider: Provider, credential: () => Pr
   try {
     const cred = await credential();
     if (!cred) return fail('cancelled');
-    const guest = await deps.guestToken();
+    const before = await whoBefore(deps);
     const linked = await deps.auth.linkIdentity({ provider, ...cred });
     if (!linked.error) {
       await deps.done('linked');
@@ -67,7 +83,7 @@ export async function loginWithProvider(provider: Provider, credential: () => Pr
     if (!(await mayLeaveGuest(deps))) return fail('cancelled');
     const signedIn = await deps.auth.signInWithIdToken({ provider, ...cred });
     if (signedIn.error) return fail(reasonOf(signedIn.error));
-    return await switched(deps, guest);
+    return await switched(deps, before);
   } catch (error) {
     return fail(reasonOf(error));
   }
@@ -91,10 +107,10 @@ export async function sendEmailCode(email: string, deps: LoginDeps): Promise<Ema
 // Email, step 2: the code from the mail.
 export async function verifyEmailCode(email: string, code: string, mode: 'link' | 'signin', deps: LoginDeps): Promise<Result> {
   try {
-    const guest = mode === 'signin' ? await deps.guestToken() : null;
+    const before = mode === 'signin' ? await whoBefore(deps) : null;
     const verified = await deps.auth.verifyOtp({ email, token: code, type: mode === 'link' ? 'email_change' : 'email' });
     if (verified.error) return fail(reasonOf(verified.error));
-    if (mode === 'signin') return await switched(deps, guest);
+    if (before) return await switched(deps, before);
     await deps.done('linked');
     return { ok: true, kind: 'linked' };
   } catch (error) {

@@ -2,7 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import type { FailReason, LoginDeps, Provider, Result } from '@/auth/login';
-import { reasonOf } from '@/auth/login';
+import { reasonOf, switched } from '@/auth/login';
 import { supabase } from '@/auth/supabase';
 import * as KeyStore from '@/platform/key-store';
 
@@ -63,13 +63,10 @@ export async function finishRedirect(url: string, deps: LoginDeps): Promise<Resu
   }
   const code = parts.get('code');
   if (!code) return fail('other');
+  const learner = pending.step === 'signin' ? await deps.learner?.() : undefined; // the session is still the old one here
   const exchanged = await supabase.auth.exchangeCodeForSession(code);
   if (exchanged.error) return fail(reasonOf(exchanged.error));
-  if (pending.step === 'signin') {
-    if (pending.guest) await deps.dropGuest(pending.guest).catch(() => {});
-    await deps.done('switched');
-    return { ok: true, kind: 'switched' };
-  }
+  if (pending.step === 'signin') return switched(deps, { token: pending.guest, learner });
   await deps.done('linked');
   return { ok: true, kind: 'linked' };
 }

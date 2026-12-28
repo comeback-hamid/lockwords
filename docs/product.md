@@ -624,10 +624,11 @@ Found with the content eval (`docs/content-eval.md`, `docs/content-recipe.md`). 
   - iPhone: Apple's and Google's own sheets. Android: Google's sheet; Apple through a web page, and only once its setup is made (until then the button is off and a line says it is coming). Web: both through a web page.
   - **Logging in keeps the guest's progress:** the login is added to the same account, nothing moves.
   - **The login already has an account** (a second phone, or a new install): the learner gets that account back. If this phone's guest has a plan, a question asks first: "Use your saved progress?" (Figma P3g). Yes: the phone's guest is removed. No merge.
+  - **The same login again** (this phone already is that account): nothing changes and nothing is removed. Only a guest is ever removed by a log in, never a saved account.
   - **Google blocked** (Iran without a VPN): after 10 seconds the page says "Google can't be reached right now. Try Apple or email."
   - A wrong or old email code has one message: "That code is not right, or it is too old."
 - **Asks to log in** (a guest only; stop once they log in):
-  - **After a purchase:** the log in page opens at once, and again **every time they open the app** until they log in, so they never lose what they paid for. (The paywall calls `askToSaveAfterPurchase`.)
+  - **After a purchase:** the log in page opens at once, and again **every time they open the app** until they log in, so they never lose what they paid for. Never a second log in page over an open one. (The paywall calls `askToSaveAfterPurchase`.)
   - **Everyone else:** from the **2nd practice day** on, Kai asks kindly **once a day** in a pop-up: "Save your progress", "Log in", "Not now" (Figma LA). Never during onboarding.
 - Progress syncs across iOS, Android and the web app after logging in.
 - **Log out** (Profile, logged in only): one question; the phone forgets the account and starts again as a new guest at the welcome screen. The account stays saved.
