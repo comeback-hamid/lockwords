@@ -13,7 +13,7 @@
 - [x] 2.5 Found by the first test purchase (2026-12-28): a second log in page opened after the purchase, and the same Google login again removed the learner's own account. One log in page at a time; a log in never removes the learner's own account
 
 ## 3. Check and ship
-- [ ] 3.1 The purchase itself worked on 2026-12-28 on a real Samsung A52s (version 10, a test card: free week, $49.99, `pro` from the store). Still to do: the same again on version 11 with the log in after it, and the paywall that opens by itself after the first round. Quick check: tests, types, lint; a sandbox purchase with a Play license tester on an Android phone. The paywall opens only for a limited learner: live `FREE_LIMITS=test` with `ios,android` since 2026-12-27; still to do: flag the tester with `npm run access:set -- free`
-- [ ] 3.2 Version code 11 to Google Play (review), APK on lockwords.io. 10 is on internal testing since 2026-12-27 and does not go public (the log in bug, 2.5)
+- [x] 3.1 Sandbox purchase on a real Samsung A52s, 2026-12-28, version 11 from internal testing: the paywall opened by itself after the first round, a test purchase of the yearly plan, one log in page after it (Google, `linked`), the same account and its words kept, `pro` from the store; logging out and in again came back to the same account. Version 10 the same day showed the log in bug (2.5)
+- [ ] 3.2 Version code 11 to Google Play (review), APK on lockwords.io. 11 is on internal testing since 2026-12-28; 10 does not go public (the log in bug, 2.5)
 - [ ] 3.3 Data safety and content rating updated. Done: "Purchase history" saved as a draft in Data safety. Not done: sending it, and the content rating (its form has no draft), both go with version 11
 - [x] 3.4 `docs/paywall.md`, `docs/product.md` section 9, `docs/roadmap.md`
