@@ -14,6 +14,6 @@
 
 ## 3. Check and ship
 - [x] 3.1 Sandbox purchase on a real Samsung A52s, 2026-12-28, version 11 from internal testing: the paywall opened by itself after the first round, a test purchase of the yearly plan, one log in page after it (Google, `linked`), the same account and its words kept, `pro` from the store; logging out and in again came back to the same account. Version 10 the same day showed the log in bug (2.5)
-- [ ] 3.2 Version code 11 to Google Play (review), APK on lockwords.io. 11 is on internal testing since 2026-12-28; 10 does not go public (the log in bug, 2.5)
-- [ ] 3.3 Data safety and content rating updated. Done: "Purchase history" saved as a draft in Data safety. Not done: sending it, and the content rating (its form has no draft), both go with version 11
+- [ ] 3.2 Version code 11 to Google Play (review), APK on lockwords.io. 11 is on internal testing and sent to the public review on 2026-12-28 (managed publishing: goes public only on Hamid's yes); 10 does not go public (the log in bug, 2.5)
+- [x] 3.3 Data safety ("Purchase history") and content rating (sells digital goods, no random items; same ages as before) sent to Google for review with version 11 on 2026-12-28
 - [x] 3.4 `docs/paywall.md`, `docs/product.md` section 9, `docs/roadmap.md`
