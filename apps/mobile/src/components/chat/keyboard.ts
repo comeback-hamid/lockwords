@@ -5,9 +5,13 @@ import { Keyboard, Platform } from 'react-native';
 // Return closes the keyboard, and in a chat any scroll of the messages (up or down) closes it too.
 export const closeKeyboard = () => Keyboard.dismiss();
 
+// In a browser 'on-drag' closes the keyboard at every scroll, also when the list itself goes to its end: Kai's answer came
+// while the learner was typing, the text box let go and the next letters were lost (found by e2e/web, 2026-12-28).
+export const dismissMode = (os: string = Platform.OS) => (os === 'web' ? ('none' as const) : ('on-drag' as const));
+
 // Spread on the ScrollView of every chat's messages. A tap on an option or a card still works with the keyboard up.
 // Give the list `chatMessagesGrow` in its contentContainerStyle: a short chat then keeps its options at the bottom.
-export const chatScrollProps = { testID: 'chat-messages', keyboardShouldPersistTaps: 'handled', keyboardDismissMode: 'on-drag', onScrollBeginDrag: closeKeyboard } as const;
+export const chatScrollProps = { testID: 'chat-messages', keyboardShouldPersistTaps: 'handled', keyboardDismissMode: dismissMode(), onScrollBeginDrag: closeKeyboard } as const;
 
 // The reply options are the last item of the message list. When the keyboard opens, the list scrolls to its end,
 // so the newest line and the options stay in view above the keyboard (and still scroll with the chat).

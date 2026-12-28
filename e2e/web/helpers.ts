@@ -38,36 +38,48 @@ export async function drag(page: Page, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-// V3 (batch 2): the first screen is the welcome ("Hello, I'm Kai"); "Let's start" opens the four intro cards.
+const byId = (page: Page, id: string) => shown(page.getByTestId(id));
+// V3 (batch 2): the first screen is the welcome ("Hello, I'm Kai"); "Let's start" opens the first question.
 export const WELCOME = 'Hello, I’m Kai';
-export async function throughIntro(page: Page) {
+export async function throughWelcome(page: Page) {
   await see(page, WELCOME, 60_000);
   await press(page, 'Let’s start');
-  await see(page, 'Learn a word every time you unlock.');
-  for (const next of ['A plan for your next 1,000 words', 'Review by swiping.', 'Spaced repetition: you review each word on a schedule, so it sticks.']) {
-    await press(page, 'Next');
-    await see(page, next);
-  }
-  await press(page, 'Get started');
   await see(page, 'What do you want to learn?');
 }
+// The intro cards: three in a browser (no lock screen card, src/app/onboarding/intro.tsx). Since b20 (#362) they come
+// after the two language pages, in the learner's own language, so they are read by test IDs. Next on the last card opens the level page.
+async function throughIntro(page: Page) {
+  await expect(byId(page, 'intro-card-1')).toBeVisible();
+  for (const n of [2, 3]) {
+    await byId(page, 'intro-next').click();
+    await expect(byId(page, `intro-card-${n}`)).toBeVisible();
+    await page.waitForTimeout(700); // the card comes to rest
+  }
+  await byId(page, 'intro-next').click();
+  await expect(byId(page, 'option-intermediate')).toBeVisible();
+}
+const goOn = (page: Page) => byId(page, 'question-continue').click();
 
 // A new learner from the welcome into the first round, as the phone's `to-plan` and `first-round` flows (V2 onboarding,
-// V3 start): English for a Spanish speaker, Intermediate, the word test at A2, Work, 10 words a day, Kai's chat with the
+// V3 start): English for a Spanish speaker, Intermediate, "Keep going in Spanish?", the word test at A2, Work, the two
+// questions, the AI permission, the 2-minute promise, Kai's chat with the
 // stand-in AI, the plan, then the first round's 5 tutorial steps. Ends on the first word card of the round.
 export async function finishOnboarding(page: Page) {
-  await test.step('onboarding: welcome, intro cards, languages, level', async () => {
+  await test.step('onboarding: welcome, languages, intro cards, level, app language', async () => {
     await page.goto('/');
-    await throughIntro(page);
+    await throughWelcome(page);
     await tap(page, 'English', true);
     await press(page, 'Continue');
-    await see(page, 'What language do you speak?');
+    await see(page, 'What is your mother tongue?');
     await tap(page, 'Spanish', true);
     // The app speaks the learner's own language (Spanish) until the level is known (docs/product.md 7.6).
     await press(page, /^(Continue|Continuar)$/);
-    await see(page, /Your English level|Tu nivel de English/);
-    await tap(page, /^(Intermediate|Intermedio)$/);
-    await press(page, /^(Continue|Continuar)$/);
+    await throughIntro(page);
+    await byId(page, 'option-intermediate').click();
+    await goOn(page);
+    // "Keep going in Spanish?" (b20): the suggested pick for Intermediate is English
+    await expect(byId(page, 'option-target')).toBeVisible();
+    await goOn(page);
   });
 
   await test.step('the word test (A2)', async () => {
@@ -86,16 +98,22 @@ export async function finishOnboarding(page: Page) {
     await see(page, 'About level A2');
   });
 
-  await test.step('goal, words a day, Kai\'s chat and the plan', async () => {
+  await test.step('goal, two questions, the promise, Kai\'s chat and the plan', async () => {
     await press(page, 'Continue');
     await see(page, 'Why are you learning?');
     await tap(page, 'Work', true);
     await press(page, 'Continue');
-    await see(page, 'How many new words a day?');
-    await tap(page, '10 words', true);
-    await press(page, 'Continue');
-    await see(page, /What.s your name/, 30_000);
-    await say(page, 'Maya');
+    // How many language apps, would you pay (2026-12-14), then the AI permission (2026-12-15)
+    await byId(page, 'option-two_or_three').click();
+    await goOn(page);
+    await byId(page, 'option-maybe').click();
+    await goOn(page);
+    await expect(byId(page, 'ai-permission')).toBeVisible();
+    await goOn(page);
+    // The 2-minute promise (2026-12-14), signed with the name: Kai does not ask for it any more
+    await see(page, 'Show up 2 minutes a day');
+    await byId(page, 'promise-name').fill('Maya');
+    await press(page, 'I promise');
     // Kai's lines come one by one behind typing dots: answer only once the question is on screen and the dots are gone.
     await see(page, 'Nice to meet you, Maya', 30_000);
     await see(page, 'What do you do?', 30_000);
@@ -112,17 +130,19 @@ export async function finishOnboarding(page: Page) {
   await test.step('the first round\'s tutorial (5 steps, Figma T1 to T5)', () => throughTutorial(page));
 }
 
+// The tip's arrow keeps nudging, so it never stands still as `click` wants: clicked while it moves, as a learner does.
+const hint = (page: Page, name: string) => shown(page.getByRole('button', { name, exact: true })).click({ force: true });
 // The first round's tutorial (Figma T1 to T5, 2026-12-14): tap, left, right, up, Undo. Each tip is two short lines.
 // Ends on the first word card of the round.
 export async function throughTutorial(page: Page, first = 'my word 1') {
   await see(page, /Tap the card\s+to flip/, 30_000);
   await card(page).click();
   await see(page, /Swipe left\s+if it’s hard/);
-  await press(page, 'Swipe left');
+  await hint(page, 'Swipe left');
   await see(page, /Swipe right\s+if it’s easy/);
-  await press(page, 'Swipe right');
+  await hint(page, 'Swipe right');
   await see(page, /Swipe up\s+if it’s too easy/);
-  await press(page, 'Swipe up');
+  await hint(page, 'Swipe up');
   await see(page, 'Tap to go back');
   await press(page, 'Undo');
   await onTop(page, first);
@@ -145,14 +165,32 @@ export async function skipTo(page: Page, word: string) {
   }
   await onTop(page, word, 1);
 }
-// As the phone's `play-round` subflow: every check skipped, every word card answered, until the round card.
+// As the phone's `play-round` subflow: practice until the goal (b20: there are no rounds any more), then the end card.
+// The built web app counts real minutes (a short one works only in a dev build), so the first session takes 2 minutes.
+// The clock counts a pause of up to 30 seconds, so a slow learner, about 20 seconds a card, reaches the goal without
+// using up the day's new words, and the next words are known.
+export const endCard = (page: Page) => shown(page.getByTestId('end-card'));
 export async function playRound(page: Page, answer: 'Got it' | 'Hard' | 'Too easy') {
-  const end = shown(page.getByTestId('round-card'));
-  for (let i = 0; i < 40 && !(await end.isVisible()); i++) {
-    await expect(card(page).or(check(page)).or(end)).toBeVisible({ timeout: 20_000 });
+  for (let i = 0; i < 12; i++) {
+    if (await endCard(page).waitFor({ timeout: 20_000 }).then(() => true, () => false)) return;
     if (await check(page).isVisible()) await button(page, 'Skip').click();
     else if (await card(page).isVisible()) await button(page, answer).click();
-    await page.waitForTimeout(600);
   }
-  await expect(end).toBeVisible();
+  await expect(endCard(page)).toBeVisible();
+}
+// As the phone's `next-round` subflow: the end cards go by a click each, then the practice more page starts the next
+// session. There is no commitment page (build 18) and no widget setup card in a browser (V3 batch 6, #232).
+export async function nextRound(page: Page) {
+  const more = shown(page.getByRole('button', { name: /^Practice for \d+ more minutes$/ }));
+  // After the first session Kai opens the Kai tab and congratulates; this answer goes back to Practice.
+  const keep = shown(page.getByRole('button', { name: /^Cool, I.ll keep swiping/ }));
+  await expect(async () => {
+    if (await endCard(page).isVisible()) await endCard(page).click();
+    if (await keep.isVisible()) await keep.click();
+    await expect(more).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 40_000 });
+  await expect(page.getByText('Keep it going?').locator('visible=true')).toHaveCount(0);
+  await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
+  await more.click();
+  await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { box, card, check, finishOnboarding, onTop, playRound, press, see, shown, WELCOME } from './helpers';
+import { box, card, finishOnboarding, nextRound, onTop, playRound, press, see, shown, WELCOME } from './helpers';
 
 // The web app in a wide window (web-desktop-layout, Figma page "Web"), then made narrower: the side bar and the
 // columns, the keys named under the card, and Kai moving (web-live-kai). V2/V3: the tabs are Decks · Review · Kai.
@@ -40,11 +40,8 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
 
   await test.step('the first round ends; the Day 1 card (no commitment page since build 18, no widget card in a browser)', async () => {
     await playRound(page, 'Got it');
-    await see(page, 'Day 1 done!');
-    await shown(page.getByTestId('round-card')).click();
-    // No widget setup card in a browser (V3 batch 6, #232): the next round starts.
-    await expect(page.getByText('Put your hard words on your lock screen').locator('visible=true')).toHaveCount(0);
-    await expect(card(page).or(check(page))).toBeVisible({ timeout: 40_000 });
+    await see(page, /Day 1 done!/);
+    await nextRound(page);
   });
 
   await test.step('the side bar: three rows on the left, the open one marked, no bar at the bottom', async () => {
@@ -73,7 +70,7 @@ test('a wide window: one column for onboarding, a side bar and columns for the t
     await shown(page.getByRole('tab', { name: 'My plan' })).click();
     await see(page, 'YOUR PLAN');
     await press(page, 'Open deck, For you: A job interview');
-    await see(page, /^20 WORDS/);
+    await see(page, /\d+ PLANTED · \d+ TO GO/); // item 107: was "20 WORDS"
     const row = shown(page.getByText('my word 11', { exact: true }));
     await row.evaluate((e) => e.scrollIntoView({ block: 'center' })); // not at the window's edge
     await page.waitForTimeout(300);
