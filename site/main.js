@@ -3,6 +3,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const menu = find('.menu');
   const nav = find('nav');
+  // "Get the app" opens the iPhone link; on an Android phone it opens Google Play.
+  if (/Android/i.test(navigator.userAgent)) find('#get-app').href = 'https://play.google.com/store/apps/details?id=com.dailydoses.lockwords';
   function showMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('open', open);
