@@ -4,23 +4,16 @@
 appId: com.dailydoses.lockwords
 ---
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - repeat:
-    times: 12
+    times: 25
     while:
       notVisible: "${WORD}"
     commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK|PRACTICE"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "TAP TO FLIP"
-            notVisible: "${WORD}"
-          commands:
-            - tapOn: "Got it"
+      # one tap for both kinds of card: about 2 seconds instead of 9 (see play-round.yaml)
+      - tapOn:
+          text: "Skip|Got it"
+          optional: true
       - waitForAnimationToEnd:
           timeout: 1500

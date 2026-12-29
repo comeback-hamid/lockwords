@@ -16,7 +16,8 @@ const ANSWERS: { value: WouldPay; text: TextKey }[] = [
   { value: 'no', text: 'onboarding.wouldPay.no' },
 ];
 
-// Would you pay for an app that grows your vocabulary? (Hamid, 2026-12-14; Figma V3 O8c 6160:9898). Then the AI permission, then the promise.
+// Would you pay for an app that does only one thing: grow your vocabulary? (Hamid, 2026-12-14; "only" since
+// 2026-12-23; Figma V3 O8c 6160:9898). Then the AI permission, then the promise.
 export default function WouldPayScreen() {
   const t = useT();
   const router = useRouter();

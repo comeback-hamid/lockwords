@@ -11,6 +11,9 @@ tags:
 - runFlow: ../subflows/to-level.yaml
 - tapOn: "Some basics"
 - tapOn: "Continue|Continuar"
+# "Keep going in English?" (b20-language-guess): the suggested pick
+- tapOn:
+    id: "question-continue"
 - assertVisible: "BASIC WORDS|PALABRAS BÁSICAS"
 - tapOn: "la casa"
 - tapOn: "la noche"

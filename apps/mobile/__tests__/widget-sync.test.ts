@@ -24,16 +24,22 @@ test('Kai’s pose follows the look: waves, rests, thinks, speaks, cheers', () =
   expect(poseOf(0)).toBe('idle');
 });
 
-test('a plan becomes one entry per slot and a last "open the app" entry', () => {
+// Hamid, 2026-12-23: always a word. The last entry stays when the list runs out, so it is a word too.
+test('a plan becomes one entry per slot and a last entry that is a word too', () => {
   const entries = toTimeline(plan, now, kai);
   expect(entries.map((e) => e.date.toISOString())).toEqual(['2026-11-25T09:00:00.000Z', '2026-11-25T09:30:00.000Z', '2026-11-25T10:00:00.000Z']);
-  expect(entries[0]!.props).toEqual<WidgetProps>({ kind: 'word', word: 'w1', meaning: 't1', look: 3, kai: 't', url: 'lockwords://review?first=c1' });
+  expect(entries[0]!.props).toEqual<WidgetProps>({ kind: 'word', label: 'HARD WORD', word: 'w1', meaning: 't1', look: 3, kai: 't', url: 'lockwords://review?first=c1' });
   expect(entries[1]!.props).toMatchObject({ kind: 'word', word: 'w2', look: 1, kai: 'g', url: 'lockwords://review?first=c2' });
-  expect(entries[2]!.props).toEqual<WidgetProps>({ kind: 'stale', word: 'Open Lockwords', meaning: 'for your hard words', look: 0, kai: 'g', url: 'lockwords://review' });
+  expect(entries[2]!.props).toEqual(entries[0]!.props); // not the word that was just there
 });
 
-test('no hard words: one "no hard words" entry, from now', () => {
-  expect(toTimeline({ slots: [], endsAt: null }, now, kai)).toEqual([{ date: now, props: { kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, kai: 'i', url: 'lockwords://review' } }]);
+test('the label says why the word is here', () => {
+  const slots = (['hard', 'review', 'new'] as const).map((kind, i) => ({ ...slot(`2026-11-25T0${i + 6}:00:00.000Z`, i, 1), kind }));
+  expect(toTimeline({ slots, endsAt: '2026-11-25T08:30:00.000Z' }, now, kai).slice(0, 3).map((e) => e.props.label)).toEqual(['HARD WORD', 'REVIEW', 'NEW WORD']);
+});
+
+test('no word at all yet (no deck is ready): one entry that opens the app', () => {
+  expect(toTimeline({ slots: [], endsAt: null }, now, kai)).toEqual([{ date: now, props: { kind: 'empty', word: 'No words yet', meaning: 'Open Lockwords', look: 0, kai: 'i', url: 'lockwords://review' } }]);
 });
 
 test('at night the first word shows at once, though its slot starts in the morning', () => {
@@ -102,7 +108,7 @@ test('an entry carries the example with the word marked, the saved picture and K
   const color = { greeting: 'G', idle: 'I', thinking: 'T', speaking: 'S', celebrate: 'C' };
   const [entry, last] = toTimeline({ slots, endsAt: '2026-11-25T09:30:00.000Z' }, now, kai, { color, pictures: { c1: 'file:///w/pic-p1.webp' } });
   expect(entry!.props).toMatchObject({ example: '¿Nos trae la **cuenta**, por favor?', picture: 'file:///w/pic-p1.webp', kaiColor: 'T' });
-  expect(last!.props).toMatchObject({ kind: 'stale', kaiColor: 'G' });
+  expect(last!.props).toMatchObject({ kind: 'word', word: 'la cuenta', kaiColor: 'T' });
 });
 
 test('a long word keeps Kai in color: only the small lock screen widget drops Kai', () => {
@@ -144,7 +150,7 @@ describe('the plant stage next to the word', () => {
       { at: '2026-11-25T09:30:00.000Z', cardId: 'c2', word: 'w2', translation: 't2', look: 1, stage: 0 },
     ];
     const entries = toTimeline({ slots, endsAt: '2026-11-25T10:00:00.000Z' }, now, kai, { plants });
-    expect(entries.map((e) => e.props.plant)).toEqual(['P2', 'P0', undefined]); // the "open the app" entry has none
+    expect(entries.map((e) => e.props.plant)).toEqual(['P2', 'P0', 'P2']); // the last entry is a word too
   });
   test('a stage out of range is a seed or a full bloom; an older server (no stage) or no files: no plant', () => {
     const slots = [{ at: '2026-11-25T09:00:00.000Z', cardId: 'c1', word: 'w1', translation: 't1', look: 1, stage: 9 }];

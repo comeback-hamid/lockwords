@@ -32,14 +32,9 @@ tags:
 - launchApp
 # Wait for the stack to load (on a slow Android emulator the widget card came after the check below)
 - extendedWaitUntil:
-    visible: "Close it to start the next round.|TAP TO FLIP|QUICK CHECK|Make a sentence with .*"
+    visible: "Close it to start the next round.|TAP TO FLIP|QUICK CHECK|Make a sentence with .*|Practice for .*"
     timeout: 30000
-- runFlow:
-    when:
-      visible:
-        id: "widget-card"
-    commands:
-      - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # the widget card, then b20's practice more page
 # A check needs 2 other items before it in a normal round (server round.ts, EVERY = 3): swipe the word cards Got it
 # until the Make a sentence card is on top.
 - extendedWaitUntil:

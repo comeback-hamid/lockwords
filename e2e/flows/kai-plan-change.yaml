@@ -22,12 +22,14 @@ tags:
 - tapOn: "Message.*"
 - inputText: "Cambiar mi plan"
 - tapOn: "Send"
+# The translation switch is on here: Kai's lines and commands show in the learner's language only (2026-12-13, 12-15),
+# which is English for the stand-in Kai
 - extendedWaitUntil:
-    visible: "Más difícil"
+    visible: "Harder"
     timeout: 30000
-- tapOn: "Más difícil"
+- tapOn: "Harder"
 - extendedWaitUntil:
-    visible: ".*cambiando tu .*plan.*"
+    visible: ".*changing your plan.*"
     timeout: 30000
 # The change runs in the background; then Kai says it is done, with the card
 - extendedWaitUntil:
@@ -36,9 +38,9 @@ tags:
 - assertVisible:
     id: "plan-change-card"
 - assertVisible: "Decks you already started did not change."
-- assertVisible: "Ver mi plan"
-- assertVisible: "Cambiar otra cosa"
-- tapOn: "Ver mi plan"
+- assertVisible: "Show my plan"
+- assertVisible: "Change something else"
+- tapOn: "Show my plan"
 - extendedWaitUntil:
     visible: "YOUR PLAN"
     timeout: 15000

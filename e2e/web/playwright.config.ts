@@ -8,7 +8,7 @@ const phone = { viewport: { width: 390, height: 844 } };
 export default defineConfig({
   testDir: '.',
   outputDir: '../videos/web',
-  timeout: 240_000,
+  timeout: 480_000, // the first session takes its real 2 minutes
   expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,

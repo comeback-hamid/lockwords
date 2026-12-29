@@ -343,17 +343,17 @@ describe('the practice more page and the done page (Figma E3, E4)', () => {
     mockApi.savePracticeTime.mockResolvedValue(undefined as never);
   });
 
-  test('"Great work, Maya!", the button, "How much time do you have?" with 2 · 3 · 4; it starts on 3; "I’m done for today" stays', async () => {
+  test('"Great work, Maya!", the button, "How much time do you have?" with 2 · 4 · 6 (Hamid, 2026-12-23; before: 2 · 3 · 4); it starts on 4; "I’m done for today" stays', async () => {
     await render(<ReviewScreen />);
     await toMorePage();
     expect(await screen.findByRole('header', { name: 'Great work, Maya!' })).toBeOnTheScreen();
     expect(screen.getByText('Want to keep going?')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Practice for 3 more minutes' })).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^more-choice-/).map((c) => c.props.accessibilityLabel)).toEqual(['2 minutes', '3 minutes', '4 minutes']);
+    expect(screen.getByRole('button', { name: 'Practice for 4 more minutes' })).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^more-choice-/).map((c) => c.props.accessibilityLabel)).toEqual(['2 minutes', '4 minutes', '6 minutes']);
     expect(screen.getByText('2 min')).toBeOnTheScreen();
-    expect(screen.getByText('3 min')).toBeOnTheScreen();
     expect(screen.getByText('4 min')).toBeOnTheScreen();
-    expect([selected(2), selected(3), selected(4)]).toEqual([false, true, false]);
+    expect(screen.getByText('6 min')).toBeOnTheScreen();
+    expect([selected(2), selected(4), selected(6)]).toEqual([false, true, false]);
     expect(screen.getByRole('button', { name: 'I’m done for today' })).toBeOnTheScreen();
     expect(screen.queryByText(/planted|watered/)).toBeNull(); // no counts on this page
   });
@@ -368,37 +368,37 @@ describe('the practice more page and the done page (Figma E3, E4)', () => {
   test('a tap on a choice changes the button’s number, and the phone remembers it for next time', async () => {
     const first = await render(<ReviewScreen />);
     await toMorePage();
-    await fireEvent.press(screen.getByTestId('more-choice-4'));
-    expect(screen.getByRole('button', { name: 'Practice for 4 more minutes' })).toBeOnTheScreen();
-    expect([selected(2), selected(3), selected(4)]).toEqual([false, false, true]);
+    await fireEvent.press(screen.getByTestId('more-choice-6'));
+    expect(screen.getByRole('button', { name: 'Practice for 6 more minutes' })).toBeOnTheScreen();
+    expect([selected(2), selected(4), selected(6)]).toEqual([false, false, true]);
     await settle();
-    expect(await KeyStore.getItemAsync(MORE_MINUTES_KEY)).toBe('4');
-    expect(await loadMoreMinutes()).toBe(4);
+    expect(await KeyStore.getItemAsync(MORE_MINUTES_KEY)).toBe('6');
+    expect(await loadMoreMinutes()).toBe(6);
     // The page shown again (the app came back to the tab): it starts on the last pick.
     await first.unmount();
     setOpenInTab(false);
     await render(<ReviewScreen />);
-    expect(await screen.findByRole('button', { name: 'Practice for 4 more minutes' })).toBeOnTheScreen();
-    expect(selected(4)).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Practice for 6 more minutes' })).toBeOnTheScreen();
+    expect(selected(6)).toBe(true);
   });
 
-  test('the pick is this session’s length only: the clock’s goal is 4 minutes, the daily minimum stays 2, and its end card says "4 more minutes"', async () => {
+  test('the pick is this session’s length only: the clock’s goal is 6 minutes, the daily minimum stays 2, and its end card says "6 more minutes"', async () => {
     await render(<ReviewScreen />);
     await toMorePage();
-    await fireEvent.press(screen.getByTestId('more-choice-4'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Practice for 4 more minutes' }));
+    await fireEvent.press(screen.getByTestId('more-choice-6'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Practice for 6 more minutes' }));
     await screen.findByRole('button', { name: 'Got it' });
-    expect(practiceState()).toMatchObject({ stage: 'play', extra: true, minutes: 2, extraMinutes: 4 });
-    expect(goalSeconds()).toBe(240);
-    expect(screen.getByLabelText('0 of 4 minutes')).toBeOnTheScreen();
-    // 3 minutes are not the goal of this session; 4 are.
+    expect(practiceState()).toMatchObject({ stage: 'play', extra: true, minutes: 2, extraMinutes: 6 });
+    expect(goalSeconds()).toBe(360);
+    expect(screen.getByLabelText('0 of 6 minutes')).toBeOnTheScreen();
+    // 3 minutes are not the goal of this session; 6 are.
     await act(() => setSessionSecondsForTests(200));
     await gotIt();
     await settle();
     expect(getRound().phase).toBe('round');
-    await act(() => setSessionSecondsForTests(240));
+    await act(() => setSessionSecondsForTests(360));
     await gotIt();
-    expect(await screen.findByRole('header', { name: 'You did 4 more minutes!' }, { timeout: 3000 })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'You did 6 more minutes!' }, { timeout: 3000 })).toBeOnTheScreen();
     expect(practiceState().minutes).toBe(2);
   });
 
@@ -411,9 +411,11 @@ describe('the practice more page and the done page (Figma E3, E4)', () => {
     expect(goalSeconds()).toBe(120);
   });
 
-  test('a value on the phone that is not a choice: 3', async () => {
-    await KeyStore.setItemAsync(MORE_MINUTES_KEY, '9');
-    expect(await loadMoreMinutes()).toBe(3);
+  test('a value on the phone that is not a choice (3, picked before 2026-12-23): 4', async () => {
+    for (const old of ['9', '3']) {
+      await KeyStore.setItemAsync(MORE_MINUTES_KEY, old);
+      expect(await loadMoreMinutes()).toBe(4);
+    }
   });
 
   test('the key is forgotten with the account and on a fresh install (SECURE_KEYS)', () => {
@@ -421,7 +423,7 @@ describe('the practice more page and the done page (Figma E3, E4)', () => {
   });
 
   test('"See you tomorrow!": Kai awake and happy, the small numbers, and "Practice more" starts a session of the last pick', async () => {
-    await KeyStore.setItemAsync(MORE_MINUTES_KEY, '4');
+    await KeyStore.setItemAsync(MORE_MINUTES_KEY, '6');
     await render(<ReviewScreen />);
     await toMorePage();
     await fireEvent.press(screen.getByRole('button', { name: 'I’m done for today' }));
@@ -433,7 +435,7 @@ describe('the practice more page and the done page (Figma E3, E4)', () => {
     expect(screen.getByTestId('day-seed-still-seed', hidden)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Practice more' }));
     await screen.findByRole('button', { name: 'Got it' });
-    expect(practiceState()).toMatchObject({ stage: 'play', extra: true, minutes: 2, extraMinutes: 4 });
+    expect(practiceState()).toMatchObject({ stage: 'play', extra: true, minutes: 2, extraMinutes: 6 });
   });
 });
 

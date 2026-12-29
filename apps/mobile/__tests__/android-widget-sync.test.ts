@@ -29,9 +29,9 @@ test('the plan reaches the widget as plain entries: when, the word, its look, wh
   expect(mockSetEntries).toHaveBeenCalledTimes(1);
   const entries = JSON.parse(mockSetEntries.mock.calls[0]![0] as string);
   expect(entries).toEqual([
-    { at: Date.parse('2026-11-25T09:00:00.000Z'), kind: 'word', word: 'w1', meaning: 't1', look: 3, url: 'lockwords://review?first=c1', example: 'I see **w1** here' },
-    { at: Date.parse('2026-11-25T09:30:00.000Z'), kind: 'word', word: 'w2', meaning: 't2', look: 1, url: 'lockwords://review?first=c2', example: '' },
-    { at: Date.parse('2026-11-25T10:00:00.000Z'), kind: 'stale', word: 'Open Lockwords', meaning: 'for your hard words', look: 0, url: 'lockwords://review', example: '' },
+    { at: Date.parse('2026-11-25T09:00:00.000Z'), kind: 'word', word: 'w1', meaning: 't1', look: 3, url: 'lockwords://review?first=c1', example: 'I see **w1** here', label: 'HARD WORD' },
+    { at: Date.parse('2026-11-25T09:30:00.000Z'), kind: 'word', word: 'w2', meaning: 't2', look: 1, url: 'lockwords://review?first=c2', example: '', label: 'HARD WORD' },
+    { at: Date.parse('2026-11-25T10:00:00.000Z'), kind: 'word', word: 'w1', meaning: 't1', look: 3, url: 'lockwords://review?first=c1', example: 'I see **w1** here', label: 'HARD WORD' },
   ]);
 });
 
@@ -40,11 +40,11 @@ test('the same entries as the iOS widgets, in the same order (one rule for both 
   expect(androidEntries(timeline).map((e) => [e.at, e.word, e.look, e.url])).toEqual(timeline.map((e) => [e.date.getTime(), e.props.word, e.props.look, e.props.url]));
 });
 
-test('no hard words: the widget says so', async () => {
+test('no word at all yet: the widget says so', async () => {
   mockApi.fetchWidgetPlan.mockResolvedValue({ slots: [], endsAt: null });
   await syncWidget(now);
   const entries = JSON.parse(mockSetEntries.mock.calls[0]![0] as string);
-  expect(entries).toEqual([{ at: now.getTime(), kind: 'empty', word: 'No hard words', meaning: 'Swipe left in Practice', look: 0, url: 'lockwords://review', example: '' }]);
+  expect(entries).toEqual([{ at: now.getTime(), kind: 'empty', word: 'No words yet', meaning: 'Open Lockwords', look: 0, url: 'lockwords://review', example: '' }]);
 });
 
 test('no connection: the widget keeps what it had, and nothing is thrown', async () => {
@@ -71,5 +71,5 @@ test('a word with a stage hands its stage (0 to 5) to the Android widget; no sta
   mockApi.fetchWidgetPlan.mockResolvedValue({ slots: [{ ...slot('2026-11-25T09:00:00.000Z', 1, 3), stage: 4 }, { ...slot('2026-11-25T09:30:00.000Z', 2, 1), stage: 12 }, slot('2026-11-25T09:45:00.000Z', 3, 1)], endsAt: '2026-11-25T10:00:00.000Z' });
   await syncWidget(now);
   const entries = JSON.parse(mockSetEntries.mock.calls[0]![0] as string);
-  expect(entries.map((e: { stage?: number }) => e.stage)).toEqual([4, 5, undefined, undefined]);
+  expect(entries.map((e: { stage?: number }) => e.stage)).toEqual([4, 5, undefined, 4]);
 });

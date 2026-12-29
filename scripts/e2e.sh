@@ -121,6 +121,6 @@ videos=e2e/videos
 mkdir -p "$videos"
 find "$run" -name '*.mp4' -exec cp {} "$videos"/ \;
 # LOCKWORDS_E2E_KEEP=<folder>: keep Maestro's own output (screenshots of failed steps, logs) there, to read after a run.
-if [[ -n "${LOCKWORDS_E2E_KEEP:-}" ]]; then rm -rf "$LOCKWORDS_E2E_KEEP" && mkdir -p "$LOCKWORDS_E2E_KEEP" && cp -R "$run"/. "$LOCKWORDS_E2E_KEEP"/; fi
+if [[ -n "${LOCKWORDS_E2E_KEEP:-}" ]]; then rm -rf "$LOCKWORDS_E2E_KEEP" && mkdir -p "$(dirname "$LOCKWORDS_E2E_KEEP")" && mv "$run" "$LOCKWORDS_E2E_KEEP"; fi  # moved, not copied: a full pass is 13 GB
 rm -rf "$run"
 exit $status

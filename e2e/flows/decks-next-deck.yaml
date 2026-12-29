@@ -1,7 +1,7 @@
 # The next deck starts by itself (docs/product.md 7.2): when the deck in use has no new word left, the next deck of the
 # plan gives the new words. The first deck has 20 words. Round 4 caps new words at 20 a day, or 2 times "words a day"
 # (A1), so the learner first takes 15 words a day (cap 30); then rounds go on from the round card until a word of
-# "Meeting and greeting people" comes. Local stack, stand-in AI.
+# "Writing everyday work emails" comes. Local stack, stand-in AI.
 appId: com.dailydoses.lockwords
 tags:
   - decks
@@ -17,19 +17,13 @@ tags:
 # Not run since: the new-word cap this flow counts on is checked again with app group 2B.
 - tapOn: "Back"
 - tapOn: "Practice"
-# V3 (#304): the Day 1 card was left on the way to the Kai tab, so the widget setup card waits: close it, a round starts
-- extendedWaitUntil:
-    visible:
-      id: "widget-card"
-    timeout: 15000
-- tapOn: "Close"
-- waitForAnimationToEnd:
-    timeout: 2000
+# The widget setup card, then b20's practice more page: a session starts
+- runFlow: ../subflows/next-round.yaml
 # Round after round (practice skipped, Got it on each word) until the second deck's name is on a word card
 - repeat:
     times: 5
     while:
-      notVisible: "Meeting and greeting people deck.*"
+      notVisible: "Writing everyday work emails deck.*"
     commands:
       - runFlow:
           when:
@@ -40,7 +34,7 @@ tags:
       - repeat:
           times: 30
           while:
-            notVisible: "Meeting and greeting people deck.*|round-card-never"
+            notVisible: "Writing everyday work emails deck.*|round-card-never"
           commands:
             - runFlow: ../subflows/close-reminder-ask.yaml  # build 18: the reminder sheet after round 2
             - runFlow:
@@ -48,22 +42,19 @@ tags:
                   visible:
                     id: "end-card"
                 commands:
-                  - runFlow: ../subflows/end-cards.yaml  # b20: the end cards in place of the round card
-                  - runFlow: ../subflows/close-commitment.yaml
-                  - waitForAnimationToEnd:
-                      timeout: 1500
+                  - runFlow: ../subflows/next-round.yaml  # b20: the end cards, then the practice more page
             - runFlow:
                 when:
-                  visible: "QUICK CHECK|PRACTICE"
+                  visible: "Skip"
                 commands:
                   - tapOn: "Skip"
             - runFlow:
                 when:
                   visible: "Got it"
-                  notVisible: "Meeting and greeting people deck.*"
+                  notVisible: "Writing everyday work emails deck.*"
                 commands:
                   - tapOn: "Got it"
             - waitForAnimationToEnd:
                 timeout: 1500
-- assertVisible: "Meeting and greeting people deck.*"  # V3: the deck link over the card (was the deck name alone)
+- assertVisible: "Writing everyday work emails deck.*"  # V3: the deck link over the card (was the deck name alone)
 - stopRecording

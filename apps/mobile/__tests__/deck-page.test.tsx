@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import type { Deck } from '@/api/client';
 import DeckScreen from '@/app/deck/[id]';
@@ -158,11 +158,12 @@ describe('A tapped word in a prepared deck (Figma D3b)', () => {
     expect(screen.queryByTestId('card-popup')).toBeNull();
   });
 
-  test('a card with no picture shows the empty picture, and the meaning wins over the translation', async () => {
+  test('a card with no picture shows the empty picture, and the back has the learner\'s own language (Hamid, 2026-12-23), not the English meaning', async () => {
     await loaded(deck({ cards: cards(1, { imageUrl: null, meaning: 'to contact someone again' }) }));
     await fireEvent.press(row('follow up'));
     expect(screen.getByTestId('card-picture-placeholder')).toBeOnTheScreen();
-    expect(screen.getByText('to contact someone again')).toBeOnTheScreen();
+    expect(screen.queryByText('to contact someone again')).toBeNull();
+    expect(within(screen.getByTestId('card-popup')).getByText(cards(1)[0]!.translation)).toBeOnTheScreen();
   });
 });
 

@@ -1,0 +1,31 @@
+# The first practice, at a learner's pace: about 9 seconds a card. Maestro waits up to 7 seconds for a line that is not
+# there, so the three checks below set the pace. Keep it slow: later steps count on a first practice of 10 to 13 new
+# words (2026-12-28: at the pace of play-round.yaml it was 22, and the words the flows look for were gone). For later
+# sessions use play-round.yaml.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 60
+    while:
+      # an end card, or the phone's rating window that covers it (found 2026-12-27: the loop then ran to its 60 times)
+      notVisible: "(Day 1 done!|You made it!|You did|You planted|You watered).*|Enjoying Lockwords\\?"
+    commands:
+      - runFlow: close-reminder-ask.yaml
+      - runFlow:
+          when:
+            visible: "Skip"  # not "PRACTICE": the Practice tab has that name too
+          commands:
+            - tapOn: "Skip"
+      - runFlow:
+          when:
+            visible: "Got it"
+          commands:
+            - tapOn: ${ANSWER}
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow: close-rating.yaml
+- runFlow: close-reminder-ask.yaml
+- extendedWaitUntil:
+    visible:
+      id: "end-card"
+    timeout: 20000

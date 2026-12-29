@@ -1,0 +1,50 @@
+# Android twin of check-wrong.yaml: the practice clock moves every second, so after a tap Maestro waited for a quiet
+# screen until the red answer (1.5 s) was gone. The two taps wait 100 ms here.
+# Answer the check on top wrong, whatever its type, and wait until it shows the wrong answer (then "Go on").
+# V3 batch 3: a practice check can be Spell it (docs/product.md 7.0; A0 to A2 from a stage). Its tiles are never in
+# the word's own order (src/review/spell.ts), so tapping the first free tile until every slot is full spells it wrong.
+appId: com.dailydoses.lockwords
+---
+- evalScript: ${output.answeredWrong = false}
+- runFlow:
+    when:
+      visible: "PICK THE MEANING"
+    commands:
+      - tapOn:
+          text: "≈ something else"
+          waitToSettleTimeoutMs: 100
+      - assertVisible:
+          id: "check-wrong-.*"
+      - evalScript: ${output.answeredWrong = true}
+- runFlow:
+    when:
+      visible: "FILL THE GAP"
+    commands:
+      - tapOn:
+          text: "not my word .*"
+          waitToSettleTimeoutMs: 100
+      - assertVisible:
+          id: "check-wrong-.*"
+      - evalScript: ${output.answeredWrong = true}
+- runFlow:
+    when:
+      visible:
+        id: "spell-slots"
+    commands:
+      - repeat:
+          times: 30
+          while:
+            notVisible:
+              id: "spell-answer"
+          commands:
+            - tapOn:
+                id: "spell-tile-.*"
+                enabled: true
+                index: 0
+      - assertVisible:
+          id: "spell-answer"
+      - evalScript: ${output.answeredWrong = true}
+# The red answer shows for 1.5 s only (build 12: then the practice leaves as a swipe), so each kind is checked right
+# after its tap above: on a slow Mac the other kinds' "is it showing?" checks took longer than that.
+# One of the three kinds was on screen and answered wrong
+- assertTrue: ${output.answeredWrong}

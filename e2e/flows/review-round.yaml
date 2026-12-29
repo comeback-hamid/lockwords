@@ -14,7 +14,7 @@ tags:
 - runFlow: ../subflows/next-round.yaml
 - runFlow:
     file: ../subflows/next-card.yaml
-    env: { WORD: "my word 11" }
+    env: { WORD: "my word 14" }
 - assertVisible: "TAP TO FLIP"
 # b20: the practice clock at the top (it replaced the progress bar), no "N words left"
 - assertVisible:
@@ -26,8 +26,8 @@ tags:
     id: "card-front"
 - assertVisible:
     id: "card-back"
-- assertVisible: "≈ my word 11"
-- assertVisible: "I use my word 11 every day."
+- assertVisible: "≈ my word 14"
+- assertVisible: "I use my word 14 every day."
 - assertVisible: "Make a sentence with Kai"
 # Got it (swipe right)
 - swipe:
@@ -35,7 +35,7 @@ tags:
     end: "95%, 40%"
 - runFlow:
     file: ../subflows/next-card.yaml
-    env: { WORD: "my word 12" }
+    env: { WORD: "my word 15" }
 # Hard (swipe left)
 - swipe:
     start: "50%, 40%"
@@ -45,49 +45,49 @@ tags:
 # Undo takes the Hard back (right away: a skipped practice check after it ends the Undo)
 - tapOn: "Undo"
 - extendedWaitUntil:
-    visible: "my word 12"
+    visible: "my word 15"
     timeout: 10000
 - tapOn: "Hard"
 - runFlow:
     file: ../subflows/next-card.yaml
-    env: { WORD: "my word 13" }
+    env: { WORD: "word 16" }
 # Too easy (swipe up): the word leaves the deck, a spare word takes its place
 - swipe:
     start: "50%, 55%"
     end: "50%, 8%"
 - runFlow:
     file: ../subflows/next-card.yaml
-    env: { WORD: "my word 14" }
+    env: { WORD: "word 17" }
 # V3: the round Kai button opens the Kai tab about this word (make a sentence, more examples, a question). Back in
 # Review, the round is where it was.
 - tapOn:
     id: "card-front"
 - tapOn: "Make a sentence with Kai"
 - extendedWaitUntil:
-    visible: ".*Let.s look at .*my word 14.*"
+    visible: ".*Let.s look at .*word 17.*"
     timeout: 20000
-- assertVisible: "Make a sentence with “my word 14”"
+- assertVisible: "Make a sentence with “word 17”"
 - tapOn: "Practice"
 - extendedWaitUntil:
-    visible: "my word 14"
+    visible: "word 17"
     timeout: 10000
 - tapOn: "Got it"
 - runFlow:
     file: ../subflows/next-card.yaml
-    env: { WORD: "my word 15" }
+    env: { WORD: "word 18" }
 - tapOn: "Got it"
 # b20: the session (practice checks skipped) ends at the goal with the end cards
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Got it" }
 # b20: the celebration card; its label ends with "Continue"
-- assertVisible: "You made it!.*Continue"
-# The deck: "my word 13" left it (Too easy), a spare word took its place, so it still has 20 words. Item 107: the line
+- assertVisible: "You did \\d+ more minutes!.*Continue"  # a "Practice for N more minutes" session
+# The deck: "word 16" left it (Too easy), a spare word took its place, so it still has 20 words. Item 107: the line
 # is "A2 · N PLANTED · M TO GO" (no word count), so planted and to go must add up to 20
 - tapOn: "My plan"
 - tapOn: "Open deck, For you: A job interview"
 - extendedWaitUntil:
     visible: ".* · (1 PLANTED · 19 TO GO|2 PLANTED · 18 TO GO|3 PLANTED · 17 TO GO|4 PLANTED · 16 TO GO|5 PLANTED · 15 TO GO|6 PLANTED · 14 TO GO|7 PLANTED · 13 TO GO|8 PLANTED · 12 TO GO|9 PLANTED · 11 TO GO|10 PLANTED · 10 TO GO|11 PLANTED · 9 TO GO|12 PLANTED · 8 TO GO|13 PLANTED · 7 TO GO|14 PLANTED · 6 TO GO|15 PLANTED · 5 TO GO|16 PLANTED · 4 TO GO|17 PLANTED · 3 TO GO|18 PLANTED · 2 TO GO|19 PLANTED · 1 TO GO|20 PLANTED · 0 TO GO)"
     timeout: 15000
-- assertNotVisible: "my word 13, .*"
+- assertNotVisible: "word 16, .*"
 - stopRecording

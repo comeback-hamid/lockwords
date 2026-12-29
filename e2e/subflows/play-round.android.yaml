@@ -5,22 +5,16 @@
 appId: com.dailydoses.lockwords
 ---
 - repeat:
-    times: 60
+    times: 150
     while:
       notVisible:
         id: "end-card"
     commands:
-      - runFlow: close-reminder-ask.yaml
-      - runFlow:
-          when:
-            visible: "Skip"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "Got it"
-          commands:
-            - tapOn: ${ANSWER}
+      # One tap for both kinds of card, and no check for the reminder sheet: see play-round.yaml (2026-12-28)
+      - tapOn:
+          text: "Skip|${ANSWER}"
+          optional: true
+          waitToSettleTimeoutMs: 500
       - waitForAnimationToEnd:
           timeout: 1500
 - runFlow: close-reminder-ask.yaml

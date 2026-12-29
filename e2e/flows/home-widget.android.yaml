@@ -41,22 +41,16 @@ tags:
     optional: true
 - tapOn: "Back"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Practice for \\d+ more minutes"  # b20: the practice more page comes between two sessions
     timeout: 20000
 - assertNotVisible:
     id: "widget-card"
-# The next round starts with the Hard word coming back (round 5, docs/v2/round-5.md D): due now, so a widget tap would
-# show it as a normal card (docs/product.md 7.4). Got it on it first: then it is not due today (as lock-widgets.yaml).
-- runFlow:
-    file: ../subflows/until-word.yaml
-    env: { WORD: "my word 9" }  # build 12: checks may come first (as lock-widgets.yaml)
+- runFlow: ../subflows/next-round.yaml
 - extendedWaitUntil:
-    visible: "my word 9"
-    timeout: 15000
-- tapOn: "Got it"
-- extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
-    timeout: 15000
+    visible: "Skip|TAP TO FLIP"
+    timeout: 20000
+# Hamid, 2026-12-14: a word card shows once in a stream, so the Hard word has no second card today (as lock-widgets.yaml).
+# So a tap on the widget opens it as a look card at once.
 # A tap on the widget: Review opens on that word, as a look card (not due today: flip and Next, no swipe)
 - openLink: ${maestro.copiedText}
 - tapOn:
@@ -73,6 +67,6 @@ tags:
     id: "card-back"
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
+    visible: "Skip|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
     timeout: 15000
 - stopRecording

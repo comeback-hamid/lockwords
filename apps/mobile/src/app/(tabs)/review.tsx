@@ -245,7 +245,7 @@ export default function ReviewScreen() {
   }, []);
   // "Practice for N more minutes" (and "Practice more" on the done page): a new session at 0:00; the items that waited
   // come first (the stream asks the server when none waits).
-  // `minutes`: the pick on the practice more page (2, 3 or 4). It is this session's length only; the daily minimum
+  // `minutes`: the pick on the practice more page (2, 4 or 6). It is this session's length only; the daily minimum
   // stays as it is. Left out (a start from another place, as the My plan tab's Practice button): the learner's last
   // pick, read from the phone (3 with none).
   const practiceMore = useCallback((from: 'more' | 'done', minutes?: number, changed?: boolean) => {
@@ -527,7 +527,7 @@ export default function ReviewScreen() {
   );
 }
 
-// The learner's last pick of extra minutes, read from the phone (3 until it is read, and when there is none).
+// The learner's last pick of extra minutes, read from the phone (4 until it is read, and when there is none).
 // `changed`: the learner tapped another number on this page (analytics: the kept pick or a new one).
 function useMoreMinutes(): [number, (minutes: number) => void, boolean] {
   const [minutes, setMinutes] = useState<number>(MORE_DEFAULT);
@@ -565,7 +565,7 @@ function PageLink({ label, onPress, small }: { label: string; onPress(): void; s
 }
 
 // The practice more page (specs/review/mobile, "Practice more"; Figma E3, 6150:4026): Kai cheers once, then rests;
-// "Great work, <name>!", one big button, "How much time do you have?" with 2 · 3 · 4 minutes, and a quiet link.
+// "Great work, <name>!", one big button, "How much time do you have?" with 2 · 4 · 6 minutes, and a quiet link.
 // No counts. A tap on a choice changes the button's number and is kept on the phone for next time; it is extra time
 // for now only (it never changes the daily minimum or the reminders).
 // free-limits (Figma F1): for a limited learner only the choices that fit; with one choice left, no chips and no ask,
