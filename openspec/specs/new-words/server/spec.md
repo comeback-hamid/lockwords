@@ -143,7 +143,7 @@ A user SHALL get at most 200 turns in 24 hours. After that a turn answers `429` 
 - **THEN** the answer is `429` and nothing is saved
 
 ### Requirement: Translation setting
-`PUT /v1/kai/chat/translation` with `{ on }` SHALL save the caller's choice. `translationOn` in the chat answer is the saved choice, or, when nothing is saved, `true` for CEFR A1 and A2 and `false` for B1 and above. When the learner picked the level Intermediate or Advanced and did not keep their own language in onboarding (`appLanguage` is not `native`), it SHALL be `false` whatever the CEFR is.
+`PUT /v1/kai/chat/translation` with `{ on }` SHALL save the caller's choice. `translationOn` in the chat answer is the saved choice, or, when nothing is saved, `true` for CEFR A1 and A2 and `false` for B1 and above. When the learner kept their own language (`appLanguage` is `native`), it SHALL be `true` whatever the level and the CEFR are. For any other learner who picked the level Intermediate or Advanced, it SHALL be `false` whatever the CEFR is.
 
 #### Scenario: Default by level
 - **WHEN** an A2 user and a B1 user who never changed the setting read the chat
@@ -152,6 +152,10 @@ A user SHALL get at most 200 turns in 24 hours. After that a turn answers `429` 
 #### Scenario: A word test lower than the picked level
 - **WHEN** a user picked Intermediate, switched the app to the learned language, got A2 in the word test, never changed the setting and reads the chat
 - **THEN** `translationOn` is `false`
+
+#### Scenario: A learner who kept their own language
+- **WHEN** a user picked Intermediate, kept their own language, got B2 in the word test, never changed the setting and reads the chat
+- **THEN** `translationOn` is `true`
 
 #### Scenario: Saved choice
 - **WHEN** the A2 user sends `{ "on": false }` and reads the chat again
