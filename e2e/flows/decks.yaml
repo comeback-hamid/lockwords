@@ -19,13 +19,12 @@ tags:
 - assertVisible: "10 planted · [0-9,]+ to go"
 - assertVisible:
     id: "plan-bar"
-- assertVisible:
-    id: "plan-sentence"
+- assertVisible: "Your next [0-9,]+ words"  # the goal line is gone (2026-12-14)
 # The strip and the rows: the deck in use first, the plan in order
 - assertVisible: "45 decks"
 - assertVisible: "Edit"
 - assertVisible: "Open deck, For you: A job interview"
-- assertVisible: "Open deck, Meeting and greeting people"
+- assertVisible: "Open deck, Writing everyday work emails"
 - assertNotVisible: "Chat with Kai.*"
 # Every deck row has a picture (round 2, part 2): no empty picture box
 - assertNotVisible:
@@ -33,7 +32,7 @@ tags:
 # A prepared deck: its page, then one word's card (back side only)
 - tapOn: "Open deck, For you: A job interview"
 - extendedWaitUntil:
-    visible: "A2 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
+    visible: "B1 · 10 PLANTED · 10 TO GO"  # item 107: was "20 WORDS · A2 · 10 LEARNING"
     timeout: 15000
 - assertVisible: "Tap a word for its card · swipe left to remove"
 - assertNotVisible: "Practice these words"
@@ -59,15 +58,15 @@ tags:
 - extendedWaitUntil:
     notVisible: "my word 1, .*"
     timeout: 10000
-- assertVisible: "A2 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
+- assertVisible: "B1 · 9 PLANTED · 10 TO GO"  # item 107: was "19 WORDS"; my word 1 was planted in round 1
 - tapOn: "Back"
 # A skeleton deck (not among the next two): words only, no card opens. Its row starts under the floating tab bar
 # (the V3 band is taller), where a tap opens Review: bring it to the middle first.
 - scrollUntilVisible:
-    element: "Open deck, Family and relationships"
+    element: "Open deck, Talking in meetings"
     direction: DOWN
     centerElement: true
-- tapOn: "Open deck, Family and relationships"
+- tapOn: "Open deck, Talking in meetings"
 - extendedWaitUntil:
     visible: "Kai makes these cards when you get close to this deck."
     timeout: 15000
@@ -90,25 +89,25 @@ tags:
 - tapOn: "Edit"
 - assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
 - assertVisible: "Done"
-# The 3rd row's handle (iPhone 17 Pro points; item 107's garden made the band taller, so the rows moved down)
+# The 3rd row's handle (iPhone 17 Pro points; the goal line left the band on 2026-12-14, so the rows moved up)
 - swipe:
-    start: "360, 680"
-    end: "360, 560"
+    start: "360, 617"
+    end: "360, 497"
     duration: 1500
 - waitForAnimationToEnd:
     timeout: 3000
 - assertVisible:
-    text: "Your daily routine, .*"
+    text: "Quick messages on chat, .*"
     below: "For you: A job interview, .*"
 - assertVisible:
-    text: "Meeting and greeting people, .*"
-    below: "Your daily routine, .*"
+    text: "Writing everyday work emails, .*"
+    below: "Quick messages on chat, .*"
 # The garden band is taller (item 107), so this row starts under the screen's edge. In Edit the band stays put and
 # only the list under it scrolls: short swipes on the list until the row shows, then two more so it clears the tab bar.
 - repeat:
     times: 12
     while:
-      notVisible: "Cafés and restaurants, .*"
+      notVisible: "Deadlines and time pressure, .*"
     commands:
       - swipe:
           start: "50%, 80%"
@@ -124,13 +123,13 @@ tags:
 - waitForAnimationToEnd:
     timeout: 2000
 - swipe:
-    from: "Cafés and restaurants, .*"
+    from: "Deadlines and time pressure, .*"
     direction: LEFT
-- tapOn: "Delete Cafés and restaurants"
+- tapOn: "Delete Deadlines and time pressure"
 - assertVisible: "Remove this deck?"
 - tapOn: "Remove"
 - extendedWaitUntil:
-    notVisible: "Cafés and restaurants, .*"
+    notVisible: "Deadlines and time pressure, .*"
     timeout: 10000
 - tapOn: "Done"
 - assertVisible: "44 decks"
@@ -142,6 +141,6 @@ tags:
     visible: "44 decks"
     timeout: 15000
 - assertVisible:
-    text: "Open deck, Meeting and greeting people"
-    below: "Open deck, Your daily routine"
+    text: "Open deck, Writing everyday work emails"
+    below: "Open deck, Quick messages on chat"
 - stopRecording

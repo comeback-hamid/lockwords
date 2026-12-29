@@ -1,5 +1,5 @@
-# An advanced learner (B2 and up) sees the meaning in the language they learn on the card back, not the translation
-# (docs/product.md 7.2, Figma O12c). A learner of Spanish (C1): no template for Spanish, so the plan is made by the
+# An advanced learner (B2 and up) sees their mother tongue on the card back, as every level does (Hamid, 2026-12-23;
+# before: the meaning in the language they learn; docs/product.md 7.2). A learner of Spanish (C1): no template for Spanish, so the plan is made by the
 # model (here the stand-in: decks "Mazo 1…", words "palabra 1 1…"), behind the same screens. From A2 up the app's
 # own text is in the language they learn (7.6), so the steps name the buttons in English or Spanish. Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
@@ -17,7 +17,7 @@ tags:
 # The 2-minute promise (2026-12-14): sign with a name, then the main button. Kai's chat does not ask the name.
 - extendedWaitUntil:
     visible:
-      id: "minutes-picture"
+      id: "promise-name"
     timeout: 10000
 - tapOn:
     id: "promise-name"
@@ -46,10 +46,11 @@ tags:
     visible:
       id: "tutorial-tip"
     timeout: 30000
-- assertVisible: "palabra 1 1"
+- assertVisible: "my word 1"  # the first deck is personal at every level from A1 (Hamid, 2026-12-23): was the plan's "palabra 1 1"
 - tapOn:
     id: "card-front"
-# The back: the meaning (stand-in: one fixed line), not the translation "≈ palabra 1 1"
-- assertVisible: "Something people often say or use."
-- assertNotVisible: "≈ palabra 1 1"
+# The back: the mother tongue, also for an advanced learner (Hamid, 2026-12-23), in place of the meaning in the language
+# they learn
+- assertVisible: "≈ my word 1"
+- assertNotVisible: "Something people often say or use."
 - stopRecording

@@ -4,21 +4,14 @@
 appId: com.dailydoses.lockwords
 ---
 - repeat:
-    times: 15
+    times: 25
     while:
       notVisible: ${WORD}
     commands:
-      - runFlow:
-          when:
-            visible: "QUICK CHECK|PRACTICE"
-          commands:
-            - tapOn: "Skip"
-      - runFlow:
-          when:
-            visible: "TAP TO FLIP"
-            notVisible: ${WORD}
-          commands:
-            - tapOn: "Got it"
+      # one tap for both kinds of card: about 2 seconds instead of 9 (see play-round.yaml)
+      - tapOn:
+          text: "Skip|Got it"
+          optional: true
       - waitForAnimationToEnd:
           timeout: 1500
 - assertVisible: ${WORD}

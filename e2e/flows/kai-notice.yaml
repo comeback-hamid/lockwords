@@ -27,14 +27,9 @@ tags:
 # The answer goes back to Review by itself; the widget card may wait first, then the next round starts
 - waitForAnimationToEnd:
     timeout: 3000
-- runFlow:
-    when:
-      visible:
-        id: "widget-card"
-    commands:
-      - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # the widget card, then b20's practice more page
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 # No step 2 (docs/product.md 7.2, build 18 item 115): after a message Kai is quiet for 7 days, whatever happens. The
@@ -43,11 +38,30 @@ tags:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
 - runFlow: ../subflows/next-round.yaml
+# The check of the next decks is ready (b20-level-fit, docs/product.md 7.2): after the next session Kai says once what
+# changed. That is the end of the same message, not a new one.
+- extendedWaitUntil:
+    visible: ".*I checked your next decks.*"
+    timeout: 20000
+- tapOn: "Back to Practice"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: ../subflows/next-round.yaml
 - runFlow:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
 - runFlow: ../subflows/next-round.yaml
-- assertNotVisible:
-    id: "composer"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible:
+          id: "composer"
+# Android also lists a "write a sentence" card under the top card, whose text box has the same id: look for the hint
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: "Ask Kai or add a word…"
 - assertNotVisible: "Kai has a message for you"
 - stopRecording

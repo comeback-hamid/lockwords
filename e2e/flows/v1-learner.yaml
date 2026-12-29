@@ -25,6 +25,10 @@ tags:
     env: { USER_ID: "${maestro.copiedText}" }
 - stopApp
 - launchApp
+- extendedWaitUntil:
+    visible: "TAP TO FLIP|Skip|Close|Not now|Practice for .*"
+    timeout: 20000
+- runFlow: ../subflows/close-login-ask.yaml
 - tapOn: "My plan"
 - extendedWaitUntil:
     visible: "Make my plan"
@@ -45,15 +49,10 @@ tags:
 - tapOn: "Practice"
 # Round 4: the widget card opened above still waits on the empty stack; closing it starts the next round
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue|Put your hard words on your lock screen"
+    visible: "Skip|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue|Practice for .*|Put your hard words on your lock screen"
     timeout: 20000
-- runFlow:
-    when:
-      visible:
-        id: "widget-card"
-    commands:
-      - tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # the widget card, then b20's practice more page
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
+    visible: "Skip|TAP TO FLIP|(You made it!|You did|You planted|You watered).*Continue"
     timeout: 20000
 - stopRecording

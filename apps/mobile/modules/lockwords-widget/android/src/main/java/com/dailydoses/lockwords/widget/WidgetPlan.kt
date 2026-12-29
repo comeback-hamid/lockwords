@@ -6,18 +6,19 @@ import org.json.JSONArray
 // (src/widgets/sync.android.ts): the server decided the words, the order and the looks. Nothing is sorted or counted here.
 data class Entry(
   val at: Long, // milliseconds since 1970: shown from this moment
-  val kind: String, // "word" · "empty" (no hard words) · "stale" (the plan ran out)
+  val kind: String, // "word" · "empty" (no word yet) · "stale" (no plan at all; before 2026-12-23 also a plan that ran out)
   val word: String,
   val meaning: String,
   val look: Int, // 1 to 5 for a word, 0 for the other kinds
   val url: String, // where a tap goes
   val example: String, // the example sentence, the word marked **like this**; "" = none
-  val stage: Int = -1 // V3: the word's plant stage, 0 (seed) to 5 (full bloom); -1 = not sent (an older app or server)
+  val stage: Int = -1, // V3: the word's plant stage, 0 (seed) to 5 (full bloom); -1 = not sent (an older app or server)
+  val label: String = "" // HARD WORD, REVIEW or NEW WORD; "" = not sent: HARD WORD
 )
 
 object WidgetPlan {
   // What the widget shows before the app has handed over a plan (a new install, or signed out).
-  val NONE = Entry(0, "stale", "Open Lockwords", "for your hard words", 0, "lockwords://review", "")
+  val NONE = Entry(0, "stale", "Open Lockwords", "for your words", 0, "lockwords://review", "")
 
   fun parse(json: String?): List<Entry> {
     if (json.isNullOrBlank()) return emptyList()
@@ -33,7 +34,8 @@ object WidgetPlan {
           look = o.optInt("look", 0),
           url = o.optString("url", NONE.url),
           example = o.optString("example"),
-          stage = o.optInt("stage", -1)
+          stage = o.optInt("stage", -1),
+          label = o.optString("label")
         )
       }
     } catch (e: Exception) {

@@ -6,6 +6,7 @@ import type { Direction } from '@/api/client';
 import { Text } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icon';
 import { useReduceMotion } from '@/components/use-reduce-motion';
+import { KAI_STILL_FOR_TESTS } from '@/kai/still-for-tests';
 import { play, tap } from '@/feel';
 import { useT, type TextKey } from '@/i18n';
 import { FitText, type Steps } from '@/review/fit-text';
@@ -139,7 +140,7 @@ function Tip({ step, point, oneLine = false, style }: { step: TutorialStep; poin
 
 // A value that goes 0 → 1 again and again (`back`: then 1 → 0). Still with Reduce Motion, and in Jest (no frames).
 function useLoop(ms: number, { back = false, delay = 0, restMs = 0 }: { back?: boolean; delay?: number; restMs?: number } = {}) {
-  const still = useReduceMotion();
+  const still = useReduceMotion() || KAI_STILL_FOR_TESTS;
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(0);

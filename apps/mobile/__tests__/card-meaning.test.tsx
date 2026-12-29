@@ -12,12 +12,12 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 const card = (over: Partial<ReviewCard> = {}): ReviewCard => ({ id: 'c1', deckId: 'd1', deckTopic: 'Cooking', word: 'la sazón', translation: 'the seasoning', example: 'Mi abuela tiene muy buena sazón.', exampleTranslation: 'My grandmother’s cooking has great flavor.', stage: 0, canUseIt: true, ...over });
 
-test('a card with a meaning shows it on the back, in place of the translation (Figma O12c)', async () => {
+test('the back always shows the translation, also when the card has a definition (Hamid, 2026-12-23; it was the other way round, Figma O12c)', async () => {
   setRound([card({ meaning: 'El sabor que alguien le da a la comida.' })]);
   await render(<RoundScreen />);
   await fireEvent.press(screen.getByTestId('review-card'));
-  expect(screen.getByText('El sabor que alguien le da a la comida.')).toBeOnTheScreen();
-  expect(screen.queryByText('the seasoning')).toBeNull();
+  expect(screen.getByText('the seasoning')).toBeOnTheScreen();
+  expect(screen.queryByText('El sabor que alguien le da a la comida.')).toBeNull();
   expect(screen.getByText('My grandmother’s cooking has great flavor.')).toBeOnTheScreen(); // the example keeps its translation
 });
 

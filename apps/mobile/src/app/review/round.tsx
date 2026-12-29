@@ -31,7 +31,6 @@ import { loadWordSound, useWordSound } from '@/review/word-sound';
 import type { SentenceState } from '@/review/practice-cards';
 import { QuickCheckCard } from '@/review/quick-check';
 import { SkipHint } from '@/review/skip-hint';
-import { useSoundState } from '@/review/sound-state';
 import { EndCard, endCardsOf } from '@/practice/end-cards';
 import { makeSessionEnd } from '@/practice/session-end';
 import { endSession, goalSecondsOf, practiceState, practiceTouch, sessionSecondsOf, usePractice, usePracticeWait } from '@/practice/session';
@@ -558,11 +557,11 @@ export default function RoundScreen({ inTab = false, inFront = true, onDone, onG
   // Past the last item, before the round card: the swipes are being saved and the card is made. A calm waiting card
   // holds the place, so the screen is never blank (batch 0, 2026-12-08).
   const waiting = !step && phase === 'round' && !atEnd && items.length > 0 && (closing || index >= items.length);
-  // Hamid, 2026-12-15: a wait never takes from the learner's time. The clock stands still while the next cards, the sound
-  // of the word on screen, Kai's verdict on a sentence, or Undo is on its way.
-  const soundWaits = useSoundState(item?.card.word ?? '') === 'loading' && item !== undefined;
+  // Hamid, 2026-12-15: a wait never takes from the learner's time. The clock stands still while the next cards, Kai's
+  // verdict on a sentence, or Undo is on its way. The word's sound does not stop it (Hamid, 2026-12-23): the card can
+  // be read and swiped meanwhile, and the clock looked broken when each new card stopped it for a moment.
   const verdictWaits = check !== undefined && sentence?.id === check.id && sentence.state.state === 'waiting';
-  usePracticeWait(inFront && (waiting || undoWaits || (!atEnd && (soundWaits || verdictWaits))));
+  usePracticeWait(inFront && (waiting || undoWaits || (!atEnd && verdictWaits)));
   // The wait ends (2026-12-15, a tester on weak 4G): saves or next cards that hang give the tab's message and Try again.
   useEffect(() => {
     if (!waiting) return;

@@ -13,23 +13,12 @@ appId: com.dailydoses.lockwords
         id: "review-card"
         text: "${WORD}, .*"
     commands:
-      - runFlow:
-          when:
-            visible: "Skip"
-          commands:
-            - tapOn: "Skip"
-      # Round 5 (part D), as in next-card.yaml: a word card of another word coming back is passed with Got it
-      - runFlow:
-          when:
-            visible: "TAP TO FLIP"
-            notVisible:
-              id: "review-card"
-              text: "${WORD}, .*"
-          commands:
-            # optional: Android also lists a word card under a check, and a check has no Got it
-            - tapOn:
-                text: "Got it"
-                optional: true
+      # One tap for both kinds of card (a check has Skip and no Got it, a word card the other way round), without the
+      # wait for a quiet screen: the practice clock never lets it be quiet (2026-12-28)
+      - tapOn:
+          text: "Skip|Got it"
+          optional: true
+          waitToSettleTimeoutMs: 500
       - waitForAnimationToEnd:
           timeout: 1500
 - assertVisible:

@@ -15,9 +15,9 @@ tags:
     id: "plan-steps"
 - assertVisible:
     id: "plan-box"
-# V3 (Figma O10f, #297): the title "Your next N words", then one line "45 DECKS · 1,000 WORDS · AT LEAST 4 MIN A DAY"
+# V3 (Figma O10f, #297): the title "Your next N words", then one line "45 DECKS · 1,000 WORDS · AT LEAST 2 MIN A DAY"
 - assertVisible: "Your next [0-9,]+ words"
-- assertVisible: "45 DECKS · [0-9,]+ WORDS · AT LEAST 4 MIN A DAY"
+- assertVisible: "45 DECKS · [0-9,]+ WORDS · AT LEAST 2 MIN A DAY"
 - assertVisible: "FIRST DECK"
 - assertVisible: "For you: A job interview"
 # No typing after the plan box
@@ -27,7 +27,7 @@ tags:
 - assertVisible:
     id: "plan-sheet"
 - assertVisible: "45 decks"
-- assertVisible: "Meeting and greeting people.*"
+- assertVisible: "Writing everyday work emails.*"  # b20-level-fit: picks Intermediate, test A2 = B1, goal Work
 - tapOn: "Close"
 - assertNotVisible:
     id: "plan-sheet"
@@ -57,9 +57,9 @@ tags:
 - extendedWaitUntil:
     visible: "Put your hard words on your lock screen"
     timeout: 15000
-- tapOn: "Close"
+- runFlow: ../subflows/next-round.yaml  # X on the card, then b20's "Practice for N more minutes"
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Start"
 - stopRecording

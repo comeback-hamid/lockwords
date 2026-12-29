@@ -3,7 +3,11 @@
 # 2,100 words, A2) → goal Work → the 2-minute promise, signed "Maya" (Hamid, 2026-12-14) → Kai's chat (no name question: job, the goal question, what first) → "Making your plan" →
 # "Your plan is ready". Used with runFlow after launchApp with clearState. Needs the local stack with the stand-in AI
 # (no OPENAI_API_KEY, no ANTHROPIC_API_KEY): the stand-in Kai asks 3 questions, the plan comes from en-a2-b1.
+# The level picked is Intermediate (plan B1: said B1, tested A2). A flow that needs another level gives LEVEL, the end of
+# the option's test ID: LEVEL "some_basics" makes an A2 plan.
 appId: com.dailydoses.lockwords
+env:
+  LEVEL: ${LEVEL || "intermediate"}
 ---
 - runFlow: welcome.yaml
 # O1 I'm learning, O1c I speak
@@ -17,9 +21,9 @@ appId: com.dailydoses.lockwords
 # O3 Level. Since #206 the app speaks the learner's own language (Spanish) from "I speak" until the level is picked,
 # so this screen is read by test IDs, not by its text. Intermediate switches the app to English (the learned language).
 - assertVisible:
-    id: "option-intermediate"
+    id: "option-${LEVEL}"
 - tapOn:
-    id: "option-intermediate"
+    id: "option-${LEVEL}"
 - tapOn:
     id: "question-continue"
 # O3b "Keep going in Spanish?" (b20): the suggested pick for Intermediate is the learned language, English
@@ -44,6 +48,12 @@ appId: com.dailydoses.lockwords
 - tapOn:
     id: "promise-name"
 - inputText: "Maya"
+# Android: the open keyboard moves the button up over this line, so the keyboard closes first (found 2026-12-28)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - assertVisible: "Signed today"
 - tapOn: "I promise"
 # O10 Kai greets by name and never asks for it: the stand-in's three questions come at once

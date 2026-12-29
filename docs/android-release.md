@@ -24,8 +24,8 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 - A phone without a cable: send the file, open it on the phone, allow "install unknown apps" for the app that opened it.
 - A debug build of Lockwords on the same device has another signature: remove it first (`adb uninstall com.dailydoses.lockwords`).
 
-## Publish the APK on lockwords.io
-Lockwords is on Google Play since 2026-12-20, and the Android button on https://lockwords.io opens its page there. For people without Google Play, the small "Download the APK" link under the button (the site has had the APK since 2026-12-14) goes to
+## Publish the APK (GitHub Releases)
+Lockwords is on Google Play since 2026-12-20, and the Android button on https://lockwords.io opens its page there. Since 2026-12-28 the site links only to Google Play (Hamid), so it no longer offers the APK. The download address still works for anyone who has it:
 `https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`, the APK of the newest GitHub Release (the repo is public).
 
 **No longer updated (Hamid, 2026-12-28: people get the app from Google Play).** Do not publish a new APK here after a merge or a release. The steps below stay only in case he asks for one.

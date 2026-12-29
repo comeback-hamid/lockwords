@@ -5,7 +5,7 @@ appId: com.dailydoses.lockwords
 - repeat:
     times: 12
     while:
-      notVisible: "QUICK CHECK|PRACTICE"
+      notVisible: "Skip"  # not "PRACTICE": the Practice tab has that name too
     commands:
       - runFlow:
           when:

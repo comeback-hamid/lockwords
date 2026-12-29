@@ -1,27 +1,49 @@
 # Kai's message answered No (docs/product.md 7.2 "Kai notices the level"; build 18, item 114: the talk is in the Kai tab;
 # item 115: only on a clear sign in the last 20 new words). There is no step 2: after a message Kai is quiet for 7 days,
-# so the question Kai asks is the too-hard one: 10 or more of the last 20 new words Hard → "These words look hard right
-# now… Shall I make your next 10 cards a bit easier?" · "Yes, easier please" · "No, I like a challenge". No → "Love
+# so the question Kai asks is the too-hard one: 10 or more of the last 20 new words Hard → "Some of your words are
+# hard right now. Shall I check your next decks and make the ones that are too hard easier?" (b20-level-fit) ·
+# "Yes, please" · "No, I like a challenge". No → "Love
 # it! 💪 We keep going as we are.", nothing changes, "Back to Practice" goes back and the next round starts. (The helper's
 # build-18 draft tested a step 2 after "too easy"; the product removed it in V3 batch 0, so this follows the doc.)
 # Needs the local stack with the stand-in AI. Dev build.
 appId: com.dailydoses.lockwords
 tags:
   - kai
+onFlowComplete:  # also after a failure, so the next flow starts on today
+  - runScript:
+      file: ../scripts/clock.js
+      env: { DAYS: "0" }
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 - startRecording: kai-notice-no
 - runFlow: ../subflows/finish-onboarding.yaml
+# Kai needs 20 new words after the first 10, and a day has at most 20 new words (docs/product.md 7.2, round 4): so the
+# message comes on day 2 at the earliest (2026-12-28; the flow waited for it on day 1). One more session today, then
+# the next day.
+- runFlow: ../subflows/next-round.yaml
+- runFlow:
+    file: ../subflows/play-round.yaml
+    env: { ANSWER: "Hard" }
+- runFlow: ../subflows/end-cards.yaml
+- runScript:
+    file: ../scripts/clock.js
+    env: { DAYS: "1" }
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "TAP TO FLIP|Skip|Close|Not now"
+    timeout: 20000
+- runFlow: ../subflows/close-login-ask.yaml
 - runFlow:
     file: ../subflows/continue-until-notice.yaml
     env: { ANSWER: "Hard" }
 # The swipe on the round card opened the Kai tab; Kai asks there
 - extendedWaitUntil:
-    visible: ".*look .*hard.* right now.*"
+    visible: ".*Some of your words are .*hard.* right now.*"
     timeout: 30000
-- assertVisible: "Yes, easier please"
+- assertVisible: "Yes, please"
 - tapOn: "No, I like a challenge"
 - extendedWaitUntil:
     visible: ".*Love it!.*"
@@ -29,8 +51,11 @@ tags:
 - assertNotVisible:
     id: "kai-notice-line"
 - tapOn: "Back to Practice"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: ../subflows/next-round.yaml  # the widget card, then b20's practice more page
 - extendedWaitUntil:
-    visible: "QUICK CHECK|PRACTICE|TAP TO FLIP"
+    visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - assertNotVisible: "Kai has a message for you"
 - stopRecording

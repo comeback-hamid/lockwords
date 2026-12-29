@@ -3,7 +3,7 @@
 appId: com.dailydoses.lockwords
 ---
 - runFlow: to-kai-answers.yaml
-# O10e Making your plan → O10f Your plan is ready
+# O10e Making your plan → O10f Your plan is ready (in Spanish for an A2 learner: the translation switch starts on)
 - extendedWaitUntil:
-    visible: "Let.s practice your first deck"
+    visible: "Let.s practice your first deck|Vamos a practicar tu primer mazo"
     timeout: 90000

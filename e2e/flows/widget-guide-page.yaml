@@ -12,9 +12,7 @@ tags:
 - startRecording: widget-guide-page
 - runFlow: ../subflows/finish-onboarding.yaml
 # Round 4: the widget card comes between rounds, after the round card is swiped (not on the round card itself)
-- swipe:
-    id: end-card
-    direction: LEFT
+- runFlow: ../subflows/end-cards.yaml  # b20: more end cards, and the phone's rating window
 - runFlow: ../subflows/close-commitment.yaml
 - extendedWaitUntil:
     visible: "Set up the widget"
@@ -39,9 +37,9 @@ tags:
 - assertVisible:
     id: "guide-video-home"
 - tapOn: "Set up home screen widget"
-- extendedWaitUntil:
-    visible: ".*(then hold an empty spot|swipe up to go home).*"
-    timeout: 10000
+- scrollUntilVisible:  # the line is under the button, below the fold
+    element: ".*(then hold an empty spot|swipe up to go home).*"
+    direction: DOWN
 # The lock screen widget is on the phone: its part is a green box, the home part stays
 - openLink: lockwords://dev-widgets?set=lock
 - tapOn:
