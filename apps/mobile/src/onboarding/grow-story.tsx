@@ -111,7 +111,8 @@ function Caption({ text, frame, k, children }: { text: GrowText; frame: SharedVa
   );
 }
 
-// A label under a stage, in the design's colors: grey before its stage, green on it, darker after it.
+// A label under a stage, in the design's colors: grey before its stage, green on it, darker after it. A label of
+// one word stays on one line and shrinks to fit: with two lines allowed, "Dominadas" broke as "Dominada / s".
 function Label({ text, k, at, lit, marker, children }: { text: GrowText; k: number; at: 'next' | 'lit' | 'past'; lit: boolean; marker: number; children: string }) {
   const x = sample(text.ks.p, 0)[0]!;
   const y = restY(text);
@@ -119,7 +120,7 @@ function Label({ text, k, at, lit, marker, children }: { text: GrowText; k: numb
   const color = colorAt(text.color, at === 'next' ? 0 : at === 'lit' ? marker + 30 : GROW_LAST); // the design's color at that time
   return (
     <View pointerEvents="none" style={[styles.label, { left: (x - LABEL_WIDTH / 2) * k, width: LABEL_WIDTH * k, top: y * k - BASELINE * size }]}>
-      <Text testID="intro-plant-time" accessibilityState={{ selected: lit }} aria-selected={lit} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2} style={[lit ? type.tabActive : type.tab, styles.center, { fontSize: size, lineHeight: size * 1.25, color }]}>
+      <Text testID="intro-plant-time" accessibilityState={{ selected: lit }} aria-selected={lit} numberOfLines={children.includes(' ') ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2} style={[lit ? type.tabActive : type.tab, styles.center, { fontSize: size, lineHeight: size * 1.25, color }]}>
         {children}
       </Text>
     </View>
