@@ -24,11 +24,11 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 - A phone without a cable: send the file, open it on the phone, allow "install unknown apps" for the app that opened it.
 - A debug build of Lockwords on the same device has another signature: remove it first (`adb uninstall com.dailydoses.lockwords`).
 
-## Publish the APK on lockwords.io
-Lockwords is on Google Play since 2026-12-20, and the Android button on https://lockwords.io opens its page there. For people without Google Play, the small "Download the APK" link under the button (the site has had the APK since 2026-12-14) goes to
+## Publish the APK (GitHub Releases)
+Lockwords is on Google Play since 2026-12-20, and the Android button on https://lockwords.io opens its page there. Since 2026-12-28 the site links only to Google Play (Hamid), so it no longer offers the APK. The download address still works for anyone who has it:
 `https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`, the APK of the newest GitHub Release (the repo is public).
 
-**Keep it current (Hamid, 2026-12-14: "always keep the apk updated on the website").** Every merge into `v2` that needs a new native build (a native package, `app.json`, `plugins/`, an Expo upgrade) ends with a new APK here. A JavaScript-only change goes out as an over-the-air update on `preview` (`docs/ota-updates.md`), which the site APK takes too.
+Every merge into `v2` that needs a new native build (a native package, `app.json`, `plugins/`, an Expo upgrade) still ends with a new APK there, so testers without Google Play stay current. A JavaScript-only change goes out as an over-the-air update on `preview` (`docs/ota-updates.md`), which the APK takes too.
 
 To send out a new APK:
 1. Raise `android.versionCode` in `apps/mobile/app.json` by one (a phone installs over an older APK only with a higher number). Merge that into `v2`.

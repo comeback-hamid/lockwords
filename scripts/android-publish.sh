@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build the Android APK and publish it as the newest GitHub Release, so the lockwords.io button gives it.
+# Build the Android APK and publish it as the newest GitHub Release, for people without Google Play.
 # Usage: npm run android:publish      (raise android.versionCode in apps/mobile/app.json first, merge, then run on that commit)
 #        npm run android:publish -- --no-build   publishes the APK already built from this commit (after a check on the emulator)
 # Download link (always the newest): https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk
-# See docs/android-release.md, "Publish the APK on lockwords.io".
+# See docs/android-release.md, "Publish the APK (GitHub Releases)".
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=comeback-hamid/lockwords
