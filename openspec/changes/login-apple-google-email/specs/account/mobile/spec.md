@@ -34,6 +34,17 @@ When the login already belongs to another account, the app SHALL switch to that 
 - **WHEN** the app switches to account A
 - **THEN** the app language, reminder time and practice minutes on this phone stay as they were
 
+### Requirement: Logging in never removes the learner's own account
+After a sign in the app SHALL remove the account this phone had only when that account was a guest and the phone is now surely another account. When it is the same account, the app SHALL keep everything on the phone and treat it as a normal log in.
+
+#### Scenario: The same login twice
+- **WHEN** a learner who is already account A logs in again with a login of account A
+- **THEN** nothing is removed from the server or the phone, and the app goes back to where the learner was
+
+#### Scenario: A saved account switches
+- **WHEN** a phone that is the saved account A signs in as account B
+- **THEN** the phone is account B and account A stays on the server
+
 ### Requirement: Google when Google cannot be reached
 A Google tap that cannot reach Google within 10 seconds, or fails with a network error, SHALL show "Google can't be reached right now. Try Apple or email." and change nothing.
 
@@ -50,6 +61,10 @@ A signed-in learner SHALL see a Log out row on Profile. Log out SHALL clear the 
 
 ### Requirement: Ask to sign in after a purchase
 `askToSaveAfterPurchase()` SHALL make the app show the log in page at every app open while the learner is a guest, with "Not now". Signing in SHALL stop it.
+
+#### Scenario: Back from Google's sheet
+- **WHEN** the log in page is open and the app comes back from Google's or Apple's sheet
+- **THEN** no second log in page opens
 
 #### Scenario: Skipped after purchase
 - **WHEN** the hook was called and the learner taps "Not now", then opens the app again

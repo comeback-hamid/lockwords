@@ -42,6 +42,10 @@ export function loginDeps(confirmSwitch: () => Promise<boolean>): LoginDeps {
   return {
     auth: supabase.auth as unknown as LoginAuth,
     guestToken: async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
+    learner: async () => {
+      const user = (await supabase.auth.getSession()).data.session?.user;
+      return user ? { id: user.id, isGuest: user.is_anonymous === true } : null;
+    },
     hasPlan,
     confirmSwitch,
     dropGuest,

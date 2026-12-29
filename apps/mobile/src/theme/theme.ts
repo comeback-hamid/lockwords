@@ -272,6 +272,8 @@ export const paywallLook = {
     widgetHeight: 62,
     widgetRadius: 16,
     fadeFrom: 206, // the phone melts into the page from here to its bottom
+    // Android (paywall-android): a home screen. A punch-hole camera, the status bar, the widget, a row of app icons.
+    home: { camera: 12, cameraTop: 10, statusSide: 16, widgetTop: 22, icon: 40, iconRadius: 12, iconGap: 12, iconsTop: 18, icon1: 'rgba(255,255,255,0.22)', icon2: 'rgba(255,255,255,0.14)' },
   },
   headWidth: 290,
   headTwoWidth: 320,

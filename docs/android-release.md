@@ -28,7 +28,7 @@ GRADLE_USER_HOME=~/.config/lockwords/gradle-home npm run android:release
 Lockwords is on Google Play since 2026-12-20, and the Android button on https://lockwords.io opens its page there. Since 2026-12-28 the site links only to Google Play (Hamid), so it no longer offers the APK. The download address still works for anyone who has it:
 `https://github.com/comeback-hamid/lockwords/releases/latest/download/Lockwords.apk`, the APK of the newest GitHub Release (the repo is public).
 
-Every merge into `v2` that needs a new native build (a native package, `app.json`, `plugins/`, an Expo upgrade) still ends with a new APK there, so testers without Google Play stay current. A JavaScript-only change goes out as an over-the-air update on `preview` (`docs/ota-updates.md`), which the APK takes too.
+**No longer updated (Hamid, 2026-12-28: people get the app from Google Play).** Do not publish a new APK here after a merge or a release. The steps below stay only in case he asks for one.
 
 To send out a new APK:
 1. Raise `android.versionCode` in `apps/mobile/app.json` by one (a phone installs over an older APK only with a higher number). Merge that into `v2`.
