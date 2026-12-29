@@ -57,12 +57,20 @@ The word card's button text and the answer of adding a word SHALL name the deck 
 ## MODIFIED Requirements
 
 ### Requirement: Translation setting
-`PUT /v1/kai/chat/translation` with `{ on }` SHALL save the caller's choice. `translationOn` in the chat answer is the saved choice, or, when nothing is saved, `true` for A0 and A1 and `false` for A2 and above. With no CEFR level it is `true` for Brand new and Beginner.
+`PUT /v1/kai/chat/translation` with `{ on }` SHALL save the caller's choice. `translationOn` in the chat answer is the saved choice, or, when nothing is saved, `true` for A0, A1 and A2 and `false` for B1 and above. With no CEFR level it is `true` for Brand new, Beginner and Some basics. When the learner kept their own language (`appLanguage` is `native`), it SHALL be `true` whatever the level and the CEFR are. For any other learner who picked the level Intermediate or Advanced, it SHALL be `false` whatever the CEFR is.
 
 #### Scenario: Default by level
-- **WHEN** an A1 user and an A2 user who never changed the setting read the chat
-- **THEN** the A1 user gets `translationOn: true` and the A2 user gets `false`
+- **WHEN** an A2 user and a B1 user who never changed the setting read the chat
+- **THEN** the A2 user gets `translationOn: true` and the B1 user gets `false`
+
+#### Scenario: A word test lower than the picked level
+- **WHEN** a user picked Intermediate, switched the app to the learned language, got A2 in the word test, never changed the setting and reads the chat
+- **THEN** `translationOn` is `false`
+
+#### Scenario: A learner who kept their own language
+- **WHEN** a user picked Intermediate, kept their own language, got B2 in the word test, never changed the setting and reads the chat
+- **THEN** `translationOn` is `true`
 
 #### Scenario: Saved choice
-- **WHEN** the A1 user sends `{ "on": false }` and reads the chat again
+- **WHEN** the A2 user sends `{ "on": false }` and reads the chat again
 - **THEN** `translationOn` is `false`

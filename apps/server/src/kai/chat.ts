@@ -103,9 +103,13 @@ export function nextNotes(existing: readonly string[], incoming: readonly string
 
 // The learner's own choice wins. With none: on for A0, A1 and A2, off from B1 (V2, docs/product.md 7.6; A2: Hamid, 2026-12-14).
 // No CEFR yet: on for Brand new, Beginner and Some basics.
-export function defaultTranslationOn(saved: boolean | null, cefr: string | null, level: Profile['level']): boolean {
+// Picked Intermediate or Advanced: the onboarding chat started off, so a lower word test does not turn it on later
+// (Hamid, 2026-12-29). Kept their own language (`native`): the onboarding chat started on, so it stays on at every level
+// and with every word test, until they change it (Hamid, 2026-12-29).
+export function defaultTranslationOn(saved: boolean | null, cefr: string | null, level: Profile['level'], appLanguage?: Profile['appLanguage']): boolean {
   if (saved !== null) return saved;
-  if (level === 'brand_new') return true;
+  if (level === 'brand_new' || appLanguage === 'native') return true;
+  if (level === 'intermediate' || level === 'advanced') return false;
   if (cefr) return /^A[012]/.test(cefr); // A0 to A2 (A2: Hamid, 2026-12-14)
   return level === 'beginner' || level === 'some_basics';
 }
@@ -334,7 +338,7 @@ export async function readChat(deps: Pick<Deps, 'kai' | 'profiles'>, userId: str
     choices: before === undefined && last?.from === 'kai' ? (last.choices ?? last.options.map((text) => ({ text, translation: null, action: null }))) : [],
     // What the chat offers when Kai's newest line has no options (Figma K1): as Kai last wrote them, or in English.
     menu: before === undefined ? (menu ?? MENU.map((text) => ({ text, translation: null, action: null }))) : [],
-    translationOn: defaultTranslationOn(facts.translationOn, profile?.cefr ?? null, profile?.level ?? 'beginner'),
+    translationOn: defaultTranslationOn(facts.translationOn, profile?.cefr ?? null, profile?.level ?? 'beginner', profile?.appLanguage),
     nativeLanguage: profile?.nativeLanguage ?? null, // the translation button shows its code ("EN")
   };
 }
