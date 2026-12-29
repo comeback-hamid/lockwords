@@ -126,13 +126,20 @@ test('translation default: a lower word test does not turn it on for Intermediat
       expect(defaultTranslationOn(null, cefr, level, 'target')).toBe(false);
       expect(defaultTranslationOn(true, cefr, level)).toBe(true); // their own choice still wins
     }
-  // Kept their own language in onboarding: it started on, so a low test keeps it on.
-  expect(defaultTranslationOn(null, 'A2', 'intermediate', 'native')).toBe(true);
   // The lower levels stay as they were, whatever the app language is.
   for (const app of ['native', 'target', null] as const) {
     expect(defaultTranslationOn(null, 'A1', 'some_basics', app)).toBe(true);
     expect(defaultTranslationOn(null, 'A2', 'beginner', app)).toBe(true);
   }
+});
+
+// Hamid, 2026-12-29: they kept their own language, so the onboarding chat started on; the Kai tab then showed it off.
+test('translation default: on at every level for a learner who kept their own language', () => {
+  for (const level of ['brand_new', 'beginner', 'some_basics', 'intermediate', 'advanced'] as const)
+    for (const cefr of ['A0', 'A2', 'B1', 'C2', null]) {
+      expect(defaultTranslationOn(null, cefr, level, 'native')).toBe(true);
+      expect(defaultTranslationOn(false, cefr, level, 'native')).toBe(false); // their own choice still wins
+    }
 });
 
 // ---- Routes, with fake stores ----
@@ -211,7 +218,7 @@ test('read: an empty chat has no messages and no options; the default follows th
   // Picked Intermediate, the word test says A2: off, as in the onboarding chat; on when they kept their own language.
   profilesByUser[ids.b] = { ...profile, level: 'intermediate', cefr: 'A2', appLanguage: 'target' };
   expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(false);
-  profilesByUser[ids.b] = { ...profile, level: 'intermediate', cefr: 'A2', appLanguage: 'native' };
+  profilesByUser[ids.b] = { ...profile, level: 'intermediate', cefr: 'B2', appLanguage: 'native' };
   expect((await json<Chat>(bob('/v1/kai/chat'))).translationOn).toBe(true);
 });
 
