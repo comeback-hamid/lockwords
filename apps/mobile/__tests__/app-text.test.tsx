@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import { Platform, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 
 import { Text } from '@/components/app-text';
 import { addLanguage, setLanguage, useT } from '@/i18n';
@@ -127,6 +127,25 @@ describe('Text in the hand font (Caveat)', () => {
   it('keeps a hand-font text’s own padding', async () => {
     await render(<Text style={[type.hand, { paddingHorizontal: 32 }]}>Hi</Text>);
     expect(styleOf('Hi').paddingHorizontal).toBe(32);
+  });
+
+  it('on Android the room is inside the text: Android cuts the ink at the text, not at its padding (2026-12-29)', async () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    try {
+      await render(<Text testID="hand" style={type.handTitle}>Day {1} done!</Text>);
+      const text = screen.getByTestId('hand');
+      expect(text).toHaveTextContent('\u00A0Day 1 done!\u00A0', { normalizer: (s: string) => s } as never);
+      expect(StyleSheet.flatten(text.props.style as StyleProp<TextStyle>)?.paddingHorizontal).toBeUndefined();
+      expect(text.props.accessibilityLabel).toBe('Day 1 done!');
+      await render(<Text testID="own" style={[type.hand, { paddingHorizontal: 32 }]}>Hi</Text>); // a padding of its own does not help there
+      expect(screen.getByTestId('own')).toHaveTextContent('\u00A0Hi\u00A0', { normalizer: (s: string) => s } as never);
+      expect(StyleSheet.flatten(screen.getByTestId('own').props.style as StyleProp<TextStyle>)?.paddingHorizontal).toBe(32);
+      await render(<Text testID="plain" style={type.title}>Plain</Text>);
+      expect(screen.getByTestId('plain').props.children).toBe('Plain');
+      expect(screen.getByTestId('plain').props.accessibilityLabel).toBeUndefined();
+    } finally {
+      os.restore();
+    }
   });
 
   it('adds nothing to other fonts', async () => {

@@ -17,6 +17,10 @@ import { handLean } from '@/theme/theme';
 //   Layouts are not mirrored in this version (docs/tech-debt.md).
 // Caveat (the hand font) leans right: iOS cut the last letter ("Day 1 done!" lost its "!"). Room on both sides keeps
 // centered text centered. A text with its own side padding keeps it.
+// Android cuts at the text, not at its padding ("Day 1 done!" had half a "!"), so there the room is a hard space on both
+// sides, inside the text (0.24 of the size in Caveat), also when the text has a padding of its own. Screen readers and
+// test tools get the text without it.
+const HARD_SPACE = '\u00A0';
 function handRoom(style: ComponentProps<typeof NativeText>['style']): TextStyle | null {
   const flat = StyleSheet.flatten(style);
   if (!flat?.fontFamily?.startsWith('Caveat')) return null;
@@ -44,10 +48,12 @@ export function Text({ style, children, ...rest }: ComponentProps<typeof NativeT
   const rtlText = isRtl(text);
   const ownDirection = flat?.writingDirection !== undefined;
   const side = !free ? (rtlText && !ownDirection ? READ_RIGHT_TO_LEFT : null) : rtlText ? RIGHT_TO_LEFT : rightToLeft ? RIGHT : null;
+  const hand = handRoom(style);
+  const spaced = Platform.OS === 'android' && text !== '' && flat?.fontFamily?.startsWith('Caveat') === true;
   const marked = Platform.OS === 'android' && rtlText && flat?.writingDirection !== 'ltr' && startsLeftToRight(text);
   return (
-    <NativeText {...rest} style={[style, handRoom(style), fontFor(text, style) ?? labelFontFor(text, style), side, topRoom(text, style)]}>
-      {marked ? [RIGHT_TO_LEFT_MARK, ...Children.toArray(children)] : children}
+    <NativeText {...(spaced ? { accessibilityLabel: text } : null)} {...rest} style={[style, spaced ? null : hand, fontFor(text, style) ?? labelFontFor(text, style), side, topRoom(text, style)]}>
+      {marked || spaced ? [marked ? RIGHT_TO_LEFT_MARK : '', spaced ? HARD_SPACE : '', ...Children.toArray(children), spaced ? HARD_SPACE : ''] : children}
     </NativeText>
   );
 }

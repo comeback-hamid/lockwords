@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   inner: { flex: 1, padding: space[24], alignItems: 'center', justifyContent: 'center', gap: space[12] },
   tape: { position: 'absolute', top: TAPE_MIDDLE - TAPE.height / 2, alignSelf: 'center', transform: [{ rotate: '4deg' }] },
   center: { textAlign: 'center' },
-  hand: { paddingHorizontal: space[8] },
+  hand: { paddingHorizontal: Platform.OS === 'android' ? 0 : space[8] }, // Android: the room is inside the text (app-text.tsx)
   line: { maxWidth: 300 },
   text2: { color: colors.text2 },
   // The word cards start under the tape, never in the middle of a tall empty card (one word looked lost there).

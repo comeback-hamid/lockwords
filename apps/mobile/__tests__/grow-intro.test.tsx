@@ -50,6 +50,11 @@ test('the story names every stage in the learner language, as app text', async (
   expect(screen.getByLabelText('A new word starts as a seed. Reviews after one day, three days, one week and one month help it grow from a sprout into a flower. A full bloom means the word is mastered.')).toBeTruthy();
 });
 
+test('a label of one word has one line, so a long word shrinks and never breaks ("Dominada / s", 2026-12-29)', async () => {
+  await render(<GrowStory active />);
+  expect(screen.getAllByTestId('intro-plant-time', all).map((el) => el.props.numberOfLines)).toEqual([2, 2, 2, 2, 2, 1]);
+});
+
 test('Reduce Motion: the last frame and its line at once, the last label lit', async () => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await render(<GrowStory active />);
