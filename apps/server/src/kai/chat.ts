@@ -104,11 +104,12 @@ export function nextNotes(existing: readonly string[], incoming: readonly string
 // The learner's own choice wins. With none: on for A0, A1 and A2, off from B1 (V2, docs/product.md 7.6; A2: Hamid, 2026-12-14).
 // No CEFR yet: on for Brand new, Beginner and Some basics.
 // Picked Intermediate or Advanced: the onboarding chat started off, so a lower word test does not turn it on later
-// (Hamid, 2026-12-29). Only a learner who kept their own language in onboarding (it started on) still follows the test.
+// (Hamid, 2026-12-29). Kept their own language (`native`): the onboarding chat started on, so it stays on at every level
+// and with every word test, until they change it (Hamid, 2026-12-29).
 export function defaultTranslationOn(saved: boolean | null, cefr: string | null, level: Profile['level'], appLanguage?: Profile['appLanguage']): boolean {
   if (saved !== null) return saved;
-  if (level === 'brand_new') return true;
-  if ((level === 'intermediate' || level === 'advanced') && appLanguage !== 'native') return false;
+  if (level === 'brand_new' || appLanguage === 'native') return true;
+  if (level === 'intermediate' || level === 'advanced') return false;
   if (cefr) return /^A[012]/.test(cefr); // A0 to A2 (A2: Hamid, 2026-12-14)
   return level === 'beginner' || level === 'some_basics';
 }
