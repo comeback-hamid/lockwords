@@ -11,6 +11,8 @@ appId: com.dailydoses.lockwords
 # Tutorial: 1 tap · 2 Hard (left) · 3 Got it (right) · 4 Too easy (up) · 5 Undo
 # Each swipe waits for the card to settle. On a very busy emulator a swipe can arrive as a short drag that does not
 # count, so a step still on screen gets the same swipe once more; the step must still move on (found 2026-12-08).
+# The next step's text is read in place of looking for the old one: a look for something that is gone takes 7 seconds, and
+# the practice clock already runs. For the same reason taps do not wait for a quiet screen (see swipe-to.android.yaml).
 - extendedWaitUntil:
     visible: "Tap the card to flip"
     timeout: 30000
@@ -24,9 +26,12 @@ appId: com.dailydoses.lockwords
 - swipe:
     start: "50%, 40%"
     end: "5%, 40%"
+- copyTextFrom:
+    text: "Swipe right if it.s easy"
+    optional: true
 - runFlow:
     when:
-      visible: "Swipe left if it.s hard"
+      true: ${(maestro.copiedText || '').indexOf('Swipe right') < 0}
     commands:
       - swipe:
           start: "50%, 40%"
@@ -39,9 +44,12 @@ appId: com.dailydoses.lockwords
 - swipe:
     start: "50%, 40%"
     end: "95%, 40%"
+- copyTextFrom:
+    text: "Swipe up if it.s too easy"
+    optional: true
 - runFlow:
     when:
-      visible: "Swipe right if it.s easy"
+      true: ${(maestro.copiedText || '').indexOf('Swipe up') < 0}
     commands:
       - swipe:
           start: "50%, 40%"
@@ -61,8 +69,11 @@ appId: com.dailydoses.lockwords
       - swipe:
           start: "50%, 50%"
           end: "50%, 10%"
+# Step 5's tip "Tap to go back" is drawn above its layer, and Android lists it with a broken frame, so Maestro cannot find it
+# (found 2026-12-28; it is on the screen). The waves around Undo are there in step 5 only.
 - extendedWaitUntil:
-    visible: "Tap to go back"
+    visible:
+      id: "undo-waves"
     timeout: 10000
 - tapOn: "Undo"
 # The round
@@ -75,12 +86,16 @@ appId: com.dailydoses.lockwords
 - runFlow:
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 3" }
-- tapOn: "Got it"
+- tapOn:
+    text: "Got it"
+    waitToSettleTimeoutMs: 500
 # Quick check 1, after card 3: pick the meaning of the 2nd word. Right: the option turns green.
 - extendedWaitUntil:
     visible: "PICK THE MEANING"
     timeout: 10000
-- tapOn: "≈ my word 2"
+- tapOn:
+    text: "≈ my word 2"
+    waitToSettleTimeoutMs: 500
 # Android twin: no check of the green mark here (see the top of this file). Build 12 (item 103): it goes on by itself.
 - extendedWaitUntil:
     visible: "my word 4"
@@ -94,12 +109,16 @@ appId: com.dailydoses.lockwords
 - runFlow:
     file: swipe-to.yaml
     env: { ANSWER: "Got it", NEXT: "my word 7" }
-- tapOn: "Got it"
+- tapOn:
+    text: "Got it"
+    waitToSettleTimeoutMs: 500
 # Quick check 2, after card 7: fill the gap for the 6th word. Wrong: red, then it goes on by itself (build 12, item 103).
 - extendedWaitUntil:
     visible: "FILL THE GAP"
     timeout: 10000
-- tapOn: "not my word 6"
+- tapOn:
+    text: "not my word 6"
+    waitToSettleTimeoutMs: 500
 - assertVisible:
     id: "check-wrong-.*"
 - extendedWaitUntil:
@@ -111,11 +130,13 @@ appId: com.dailydoses.lockwords
 - runFlow:
     file: swipe-to.yaml
     env: { ANSWER: "Hard", NEXT: "my word 10" }
-- tapOn: "Got it"
+- tapOn:
+    text: "Got it"
+    waitToSettleTimeoutMs: 500
 # b20-practice-minutes (2B): no round card. The session goes on until the goal (with the short minute of the e2e
 # setup, EXPO_PUBLIC_PRACTICE_MINUTE_SECONDS=30, the goal is 2:00: after these 10 words); then the first goal's Day 1
 # card (testID end-card) comes.
 - runFlow:
-    file: play-round-slow.android.yaml
+    file: play-round-slow.yaml
     env: { ANSWER: "Got it" }
 - assertVisible: "Day 1 done!.*"

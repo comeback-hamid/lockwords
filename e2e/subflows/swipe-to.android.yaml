@@ -1,0 +1,15 @@
+# Android twin of swipe-to.yaml (e2e/README.md, "Android"). Two differences: the tap does not wait for a quiet screen (the
+# practice clock changes every second, so Maestro waited about 9 seconds after each tap and the 2-minute goal came before
+# the 10 words; found 2026-12-28), and the next word is looked for on the top card only (Android also lists the card under it).
+appId: com.dailydoses.lockwords
+---
+- tapOn:
+    text: ${ANSWER}
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      id: "review-card"
+      text: "${NEXT}, .*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 1500

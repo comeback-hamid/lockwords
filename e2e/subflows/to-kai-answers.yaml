@@ -48,6 +48,12 @@ env:
 - tapOn:
     id: "promise-name"
 - inputText: "Maya"
+# Android: the open keyboard moves the button up over this line, so the keyboard closes first (found 2026-12-28)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - assertVisible: "Signed today"
 - tapOn: "I promise"
 # O10 Kai greets by name and never asks for it: the stand-in's three questions come at once

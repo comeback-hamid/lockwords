@@ -47,7 +47,9 @@ onFlowComplete:  # also after a failure, so the next flow starts on today
     visible: "my word 9"
     timeout: 20000
 - assertVisible: "TAP TO FLIP"
-- tapOn: "Got it"
+- tapOn:
+    text: "Got it"
+    waitToSettleTimeoutMs: 500
 # Day 4: words met before and not reviewed since are due (a seed comes back after 1 day). Some of them come as checks.
 # Day 2's round was left open; on a new day it is not kept.
 - runScript:
@@ -82,7 +84,9 @@ onFlowComplete:  # also after a failure, so the next flow starts on today
           when:
             visible: "TAP TO FLIP"
           commands:
-            - tapOn: "Got it"
+            - tapOn:
+                text: "Got it"
+                waitToSettleTimeoutMs: 500  # the practice clock never lets the screen be quiet
             - waitForAnimationToEnd:
                 timeout: 1500
 - assertVisible: "Skip"

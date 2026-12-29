@@ -79,9 +79,10 @@ tags:
 - tapOn: "Edit"
 - assertVisible: "DRAG TO REORDER · SWIPE LEFT TO REMOVE"
 - assertVisible: "Done"
+# The goal line left the band on 2026-12-14, so the rows moved up
 - swipe:
-    start: "90%, 70%"
-    end: "90%, 59%"
+    start: "90%, 64%"
+    end: "90%, 53%"
     duration: 1500
 - waitForAnimationToEnd:
     timeout: 3000

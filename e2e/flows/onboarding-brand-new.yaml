@@ -51,7 +51,8 @@ tags:
 - extendedWaitUntil:
     visible: ".*What do you .*do.*"
     timeout: 30000
-- tapOn: "پیام.*"
+# The text box is "پیام". The flag ("پیام‌های Kai رو گزارش کن") and the voice button ("پیام صوتی") start with the same word.
+- tapOn: "پیام(?!‌| صوتی).*"
 - inputText: "I am a nurse"
 - tapOn: "بفرست"
 - extendedWaitUntil:

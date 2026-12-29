@@ -1,0 +1,26 @@
+# Android twin of continue-until-notice.yaml (e2e/README.md, "Android"). One difference: Android also lists the card
+# under the top card, and a "write a sentence" card has a text box with the same id as Kai's. So the sign is the hint
+# of Kai's own text box (2026-12-28).
+# Rounds with ${ANSWER} on every new word until, after a round card, the app opens the Kai tab with Kai's message
+# (build 18, item 114: Kai's message is a talk in the Kai tab, no screen of its own on Review; it comes only between
+# rounds, never in one). The sign is the Kai tab's text box. Ends in the Kai tab, while Kai types or has said it.
+appId: com.dailydoses.lockwords
+---
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        text: "Ask Kai or add a word…"
+    commands:
+      - runFlow: next-round.yaml
+      - runFlow:
+          when:
+            notVisible:
+              text: "Ask Kai or add a word…"
+          commands:
+            - runFlow:
+                file: play-round.yaml
+                env: { ANSWER: "${ANSWER}" }
+- assertVisible:
+    text: "Ask Kai or add a word…"
+- assertNotVisible: "Kai has a message for you"

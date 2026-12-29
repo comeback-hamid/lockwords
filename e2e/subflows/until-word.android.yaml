@@ -9,29 +9,37 @@ appId: com.dailydoses.lockwords
     visible: "Skip|TAP TO FLIP"
     timeout: 20000
 - repeat:
-    times: 12
+    times: 25
     while:
       notVisible:
-        id: "review-card"
-        text: "${WORD}, .*"
+        # the word, or the goal's card: the 2 minutes can be over one card before the word (2026-12-28)
+        id: "review-card|end-card"
+        text: "${WORD}, .*|.*\\. Continue"
     commands:
-      - runFlow:
-          when:
-            visible: "Skip"
-          commands:
-            - tapOn: "Skip"
-            # let the next card come on top before the Got it rule below looks (else it hit WORD itself)
-            - waitForAnimationToEnd:
-                timeout: 1500
-      - runFlow:
-          when:
-            visible: "TAP TO FLIP"
+      # One tap for both kinds of card (a check has Skip and no Got it, a word card the other way round), without the
+      # wait for a quiet screen: the practice clock never lets it be quiet (2026-12-28)
+      - tapOn:
+          text: "Skip|Got it"
+          optional: true
+          waitToSettleTimeoutMs: 500
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      visible:
+        id: "end-card"
+    commands:
+      - runFlow: next-round.yaml  # the goal's cards, then "Practice for N more minutes"
+      - repeat:
+          times: 25
+          while:
             notVisible:
               id: "review-card"
               text: "${WORD}, .*"
           commands:
             - tapOn:
-                text: "Got it"
+                text: "Skip|Got it"
                 optional: true
-      - waitForAnimationToEnd:
-          timeout: 1500
+                waitToSettleTimeoutMs: 500
+            - waitForAnimationToEnd:
+                timeout: 1500

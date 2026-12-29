@@ -51,7 +51,17 @@ tags:
     file: ../subflows/play-round.yaml
     env: { ANSWER: "Too easy" }
 - runFlow: ../subflows/next-round.yaml
-- assertNotVisible:
-    id: "composer"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible:
+          id: "composer"
+# Android also lists a "write a sentence" card under the top card, whose text box has the same id: look for the hint
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: "Ask Kai or add a word…"
 - assertNotVisible: "Kai has a message for you"
 - stopRecording
