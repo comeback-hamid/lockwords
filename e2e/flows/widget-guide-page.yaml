@@ -1,5 +1,5 @@
 # The iOS widget how-to page (openspec widget-guide-page, widget-added-check): two parts, lock screen and home screen,
-# each a step video with a Set up button; the button starts picture in picture and says the next move. A widget on the
+# each a step video with a Set up button; the button says to watch the video and the next move. A widget on the
 # phone turns its part into a green box; with both, two boxes and no video. Then the widget card on Review home is gone.
 # Maestro cannot add a real widget: the dev-only address lockwords://dev-widgets fakes iOS's answer. Dev build, local stack.
 appId: com.dailydoses.lockwords
@@ -26,7 +26,7 @@ tags:
     id: "guide-video-lock"
 - assertNotVisible: "I set it up"
 - assertNotVisible: "Hold your lock screen, then tap Customize."
-# The lock screen button: the video floats (or, with no picture in picture, the line says to watch first)
+# The lock screen button: the line says to watch the video first (no floating window: Apple rule 2.5.4)
 - tapOn: "Set up lock screen widget"
 - extendedWaitUntil:
     visible: ".*press the side button.*"

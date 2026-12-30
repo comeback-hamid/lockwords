@@ -23,24 +23,16 @@ On iOS the widget how-to page SHALL show two parts, "Lock screen widget" and "Ho
 - **WHEN** an Android learner opens the how-to page
 - **THEN** it shows the drawn phone and the 3 home screen steps, and no videos
 
-### Requirement: The button starts picture in picture
-A tap on a set up button SHALL move that part's video to a picture in picture window that keeps playing in a loop, and show a line under the button: "Press the side button, then hold your lock screen." (lock screen) or "Swipe up to go home, then hold an empty spot." (home screen). When the learner comes back to the app, the window closes and the video plays on the page again.
+### Requirement: The button says to watch the video first
+A tap on a set up button SHALL play that part's video on the page and show a line under the button: "Watch the video, then press the side button." (lock screen) or "Watch the video, then swipe up to go home." (home screen). The app SHALL NOT use picture in picture and SHALL NOT ask for the `audio` background mode (Hamid, 2026-12-30: Apple rejected build 31 for it, rule 2.5.4).
 
 #### Scenario: Lock screen button
 - **WHEN** the learner taps "Set up lock screen widget"
-- **THEN** a small window plays the lock screen video and the page says "Press the side button, then hold your lock screen."
+- **THEN** the video plays on the page and the line says "Watch the video, then press the side button."
 
-#### Scenario: Back in the app
-- **WHEN** the learner comes back to the app while the window plays
-- **THEN** the window closes and the video plays on the page
-
-#### Scenario: The learner closes the window
-- **WHEN** the learner closes the small window
-- **THEN** nothing else changes
-
-#### Scenario: No picture in picture
-- **WHEN** the phone cannot start picture in picture, or the lock screen hides it (the iPhone test)
-- **THEN** the button does not start a window; the line says "Watch the video, then press the side button." (or "… then swipe up to go home.") and the video keeps playing on the page
+#### Scenario: The learner leaves the app
+- **WHEN** the learner goes to the home screen after the tap
+- **THEN** no video window stays on the screen
 
 ### Requirement: A widget that is set up shows a green box
 When the app knows a widget kind is on the phone, its part SHALL show a big green box with a tick and "Lock screen widget is set up" or "Home screen widget is set up", in place of its video and button. When both are set up, the page shows two green boxes and no video. The box changes while the page is open, when the learner comes back to the app.
