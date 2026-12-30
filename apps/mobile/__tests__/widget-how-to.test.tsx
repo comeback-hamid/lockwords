@@ -1,24 +1,23 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, AppState, Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
+import appJson from '../app.json';
 import WidgetHowToScreen from '@/app/widget-how-to';
 import { useInstalledWidgets, type Installed } from '@/widgets/installed';
 
 // The iOS widget how-to page (openspec widget-guide-page): two parts, lock screen and home screen. A part that is not
-// set up plays its step video with a big button that moves the video to picture in picture. A part that is set up is a
+// set up plays its step video with a big button that says what to do next (no picture in picture: Apple rule 2.5.4). A part that is set up is a
 // green box with a tick. The videos are English; the page text is in the app language.
 type Player = { play: jest.Mock; pause: jest.Mock; loop: boolean; muted: boolean; listeners: Record<string, (p: { status: string }) => void> };
 const mockPlayers: Record<string, Player> = {};
 const mockStart = jest.fn(async (_kind: string) => {});
-const mockStop = jest.fn(async (_kind: string) => {});
-const mockPipSupported = jest.fn(() => true);
-const mockViewProps: Record<string, { onPictureInPictureStop?: () => void }> = {};
+const mockViewProps: Record<string, object> = {};
 jest.mock('expo-video', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   const kindOf = (source: unknown) => { const s = JSON.stringify(source ?? ''); return s.includes('steps-android') ? 'android' : s.includes('steps-home') ? 'home' : 'lock'; }; // by file name: a folder name may say android too
   return {
-    isPictureInPictureSupported: () => mockPipSupported(),
+    isPictureInPictureSupported: () => true,
     useVideoPlayer: (source: unknown, setup?: (p: Player) => void) => {
       const kind = kindOf(source);
       if (!mockPlayers[kind]) {
@@ -29,10 +28,10 @@ jest.mock('expo-video', () => {
       }
       return mockPlayers[kind];
     },
-    VideoView: React.forwardRef(function MockVideoView(props: { player: Player; testID?: string; onPictureInPictureStop?: () => void }, ref) {
+    VideoView: React.forwardRef(function MockVideoView(props: { player: Player; testID?: string }, ref) {
       const kind = Object.entries(mockPlayers).find(([, p]) => p === props.player)?.[0] ?? 'lock';
       mockViewProps[kind] = props;
-      React.useImperativeHandle(ref, () => ({ startPictureInPicture: () => mockStart(kind), stopPictureInPicture: () => mockStop(kind) }));
+      React.useImperativeHandle(ref, () => ({ startPictureInPicture: () => mockStart(kind) }));
       return <View testID={`guide-video-${kind}`} />;
     }),
   };
@@ -45,17 +44,13 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 const mockInstalled = jest.mocked(useInstalledWidgets);
 const installed = (v: Installed) => mockInstalled.mockReturnValue(v);
-const appState = new Set<(s: string) => void>();
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
   for (const k of Object.keys(mockPlayers)) delete mockPlayers[k];
-  mockPipSupported.mockReturnValue(true);
   installed(null);
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-  appState.clear();
-  jest.spyOn(AppState, 'addEventListener').mockImplementation((_e, fn) => (appState.add(fn as (s: string) => void), { remove: () => appState.delete(fn as (s: string) => void) }) as never);
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -76,45 +71,25 @@ test('nothing set up: two parts, each a playing muted video in a loop and its bu
   expect(screen.queryByRole('button', { name: 'I set it up' })).toBeNull();
 });
 
-test('the lock screen button starts picture in picture and says the next move', async () => {
+test('the set up buttons play the video and say to watch it first; no picture in picture, even on a phone that has it', async () => {
   await render(<WidgetHowToScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Set up lock screen widget' }));
-  expect(mockStart).toHaveBeenCalledWith('lock');
-  expect(screen.getByText('Press the side button, then hold your lock screen.')).toBeOnTheScreen();
-});
-
-test('the home screen button: its own window and line', async () => {
-  await render(<WidgetHowToScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Set up home screen widget' }));
-  expect(mockStart).toHaveBeenCalledWith('home');
-  expect(screen.getByText('Swipe up to go home, then hold an empty spot.')).toBeOnTheScreen();
-});
-
-test('back in the app: the window closes and the video plays on the page', async () => {
-  await render(<WidgetHowToScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Set up lock screen widget' }));
   mockPlayers.lock!.play.mockClear();
-  await act(async () => appState.forEach((fn) => fn('active')));
-  expect(mockStop).toHaveBeenCalledWith('lock');
-  await act(async () => mockViewProps.lock?.onPictureInPictureStop?.());
-  expect(mockPlayers.lock!.play).toHaveBeenCalled();
-});
-
-test('no picture in picture: no window; the line says to watch the video first', async () => {
-  mockPipSupported.mockReturnValue(false);
-  await render(<WidgetHowToScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Set up lock screen widget' }));
-  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockPlayers.lock!.play).toHaveBeenCalled();
   expect(screen.getByText('Watch the video, then press the side button.')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Set up home screen widget' }));
   expect(screen.getByText('Watch the video, then swipe up to go home.')).toBeOnTheScreen();
+  expect(mockStart).not.toHaveBeenCalled();
+  for (const k of ['lock', 'home']) expect(mockViewProps[k]).not.toHaveProperty('allowsPictureInPicture');
 });
 
-test('picture in picture fails to start: the same fallback line, no error', async () => {
-  mockStart.mockRejectedValueOnce(new Error('no'));
-  await render(<WidgetHowToScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Set up lock screen widget' }));
-  expect(screen.getByText('Watch the video, then press the side button.')).toBeOnTheScreen();
+// Apple rejected build 31 (rule 2.5.4): the app must not ask for the `audio` background mode.
+test('app.json: no plugin asks for background audio', () => {
+  const plugins = appJson.expo.plugins as (string | [string, Record<string, unknown>])[];
+  const options = (name: string) => plugins.find((p): p is [string, Record<string, unknown>] => Array.isArray(p) && p[0] === name)?.[1];
+  expect(options('expo-video')).toMatchObject({ supportsPictureInPicture: false, supportsBackgroundPlayback: false });
+  expect(options('expo-audio')).toMatchObject({ enableBackgroundPlayback: false });
+  expect(appJson.expo.ios.infoPlist).not.toHaveProperty('UIBackgroundModes');
 });
 
 test('lock screen set up: its green box in place of the video; the home part stays', async () => {

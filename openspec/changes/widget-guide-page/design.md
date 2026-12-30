@@ -9,6 +9,7 @@ The how-to page (`app/widget-how-to.tsx`) has a drawn phone (`LockPhone`), 3 ste
 - **No step list on the page** (Hamid): the steps are in the videos, and a list would make the page long.
 - **English only in the videos** (Hamid): a video cannot show app text, and 21 copies would add about 36 MB. The page text is in the app language.
 - **Landscape, still pictures** (Hamid: "mostly static", "not too fast"): a picture in picture window has the shape of its video; a wide, short window can sit away from the spot to tap.
+- **Changed 2026-12-30 (Hamid): no picture in picture.** Apple rejected build 31 for the `audio` background mode it needs. The next line is the old decision.
 - **`expo-video`** with `allowsPictureInPicture` and `startPictureInPicture()` on the tap. Not `startsPictureInPictureAutomatically`: that would start it every time the learner leaves the page.
 - **The app does not close itself.** iOS does not allow it, and Apple rejects apps that try. The line under the button says the one move to make.
 - **Green box in place of the video**, not next to it (Hamid's first choice): the page shows only what is left.

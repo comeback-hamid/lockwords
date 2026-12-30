@@ -28,6 +28,7 @@ None.
 - `widgets/mobile`: the how-to page on iOS: two videos, two buttons, picture in picture, the green boxes.
 
 ## Impact
+- **Changed 2026-12-30:** no picture in picture and no `audio` background mode any more (Apple rule 2.5.4); the video plays on the page only.
 - App: `app/widget-how-to.tsx`, new `src/widgets/guide-video.tsx` and `src/widgets/widget-done-box.tsx`, `assets/widget/steps-lock-en.mp4`, `assets/widget/steps-home-en.mp4`, 8 text keys in 21 languages.
 - New package `expo-video` with picture in picture on (`app.json`; it adds the `audio` background mode iOS asks for). Needs a new native build (TestFlight).
 - The videos are made by a script from simulator screenshots: `~/research/lockscreen-words/widget-tutorial/make-steps.py`.
