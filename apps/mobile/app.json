@@ -98,7 +98,7 @@
           ]
         }
       ],
-      ["expo-video", { "supportsPictureInPicture": true }],
+      ["expo-video", { "supportsPictureInPicture": false, "supportsBackgroundPlayback": false }],
       [
         "expo-notifications",
         {
