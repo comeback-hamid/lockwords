@@ -62,6 +62,11 @@ if strings "$APP/main.jsbundle" | grep -Eq '(localhost|127\.0\.0\.1):54321'; the
   echo "The built app points at a local server (port 54321): stopped before the upload." >&2; exit 1
 fi
 echo "The app talks to the cloud server."
+# Third check: Apple rejected build 31 for the "audio" background mode (rule 2.5.4). Nothing in the app may ask for it.
+if /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$APP/Info.plist" 2>/dev/null | grep -qw audio; then
+  echo "The built app asks for background audio (UIBackgroundModes): Apple rejects that. Stopped before the upload." >&2; exit 1
+fi
+echo "No background audio."
 if [ -n "$NO_UPLOAD" ]; then echo "LOCKWORDS_NO_UPLOAD: archive at $OUT/Lockwords.xcarchive, nothing uploaded."; exit 0; fi
 xcodebuild -exportArchive -archivePath "$OUT/Lockwords.xcarchive" -exportPath "$OUT/export" -exportOptionsPlist "$ROOT/scripts/ios/export-options.plist" \
   -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
